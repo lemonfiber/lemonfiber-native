@@ -816,7 +816,7 @@ enum WireField: string implements NamesAWireField
     /** A service log line's mouth, and the live stream a channel opened for a member is renewed and stopped by. */
     case Stream = 'stream';
 
-    /** The name a stack gives what it showed before a yes: an update's reading, a restart's rehearsal. */
+    /** The name a stack gives what it showed before a yes: an update's reading, a restart's rehearsal; and the walk a stack would give. */
     case Offer = 'offer';
 
     /** What kind of thing a holding is: on the shelf, and on a title read in full. */

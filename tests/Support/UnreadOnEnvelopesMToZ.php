@@ -56,6 +56,10 @@ final readonly class UnreadOnEnvelopesMToZ
             'because' => 'The push service the stack reaches this phone through. The phone confirms the registration by the `fingerprint` of the address it sent, the switch names the distributor by what it is called (`N4-R29`), and no requirement asks a screen to name the host.',
         ],
         [
+            'path' => 'PushEndpointEnvelope.note',
+            'because' => 'What waking costs where an endpoint is reached through a push service a browser vendor runs (`ARCH-R504`). This phone wakes through the distributor the switch names (`N4-R29`), and no requirement asks it to show the note (`N1-R17`).',
+        ],
+        [
             'path' => 'PushEndpointEnvelope.registered',
             'because' => 'When the stack registered the endpoint. The switch says whether the stack wakes this phone (`N4-R26`), and no requirement asks when it began to.',
         ],
@@ -253,6 +257,10 @@ final readonly class UnreadOnEnvelopesMToZ
         [
             'path' => 'UndoEnvelope.reversed[].action.id',
             'because' => 'The identifier, inside a service, of what a removal or a reconfigure is about. What each reversal was against is drawn from `target` and what going back did from `does`; an identifier inside a service names nothing an operator can look up from a phone.',
+        ],
+        [
+            'path' => 'UndoEnvelope.reversed[].action.serial',
+            'because' => 'The serial number of the authenticator metadata an import kept. Going back keeps it as it stands, and `does` says so and is drawn; the serial names a file the operator has no copy of on a phone.',
         ],
         [
             'path' => 'UndoEnvelope.reversed[].action.resource',

@@ -7,13 +7,17 @@ namespace Modules\Operator\Internal\Presenters;
 use Modules\Kernel\Api\AWalkthrough;
 use Modules\Kernel\Api\HowTheImportLinked;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheWalkOnOffer;
 use Modules\Kernel\Api\WalkthroughStep;
 use Modules\Kernel\Api\WhatToDoNext;
 use Modules\Kernel\Api\WhereItStopped;
+use Modules\Kernel\Api\WhichWalk;
+use Modules\Kernel\Api\WhyTheWalkthroughStopped;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AsText;
 use Modules\Operator\Internal\ViewModels\AStepOnAsShown;
 use Modules\Operator\Internal\ViewModels\AWalkthroughLineAsShown;
+use Modules\Operator\Internal\ViewModels\TheWalkOnOfferAsShown;
 use Modules\Operator\Internal\ViewModels\TheWalkthroughAsRecorded;
 use Modules\Operator\Internal\ViewModels\WhatTheWalkthroughTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\WhereItStoppedAsShown;
@@ -48,6 +52,21 @@ final readonly class HowAWalkthroughReads
             record: null,
             road: $road,
         );
+    }
+
+    /** The walk the stack would give if one started now, or what a walk would stop at first. */
+    public function onOffer(TheWalkOnOffer $offer): TheWalkOnOfferAsShown
+    {
+        return $offer->either(
+            walking: static fn(WhichWalk $walk): TheWalkOnOfferAsShown => new TheWalkOnOfferAsShown('health.walkthrough.would_give', $walk->saidOnTheScreen(), wouldStop: false),
+            stopping: static fn(WhyTheWalkthroughStopped $why): TheWalkOnOfferAsShown => new TheWalkOnOfferAsShown('health.walkthrough.would_stop', $why->saidOnTheScreen(), wouldStop: true),
+        );
+    }
+
+    /** The stack did not say which walk it would give. */
+    public function offerUnsaid(): TheWalkOnOfferAsShown
+    {
+        return new TheWalkOnOfferAsShown('health.walkthrough.offer_unsaid', '', wouldStop: false);
     }
 
     /** This device no longer holds a session for the stack. */

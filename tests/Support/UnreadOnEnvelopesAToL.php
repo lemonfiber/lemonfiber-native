@@ -360,9 +360,20 @@ final readonly class UnreadOnEnvelopesAToL
         ],
         [
             'path' => 'DeviceKeysEnvelope.keys[].app',
-            'because' => 'The app identity a phone key was registered from. `N29-R7` lists a phone key with where it '
-                . 'lives; which build made it is the stack\'s to check at registration (`C10-R29`), and its spelling '
-                . 'is a package and a certificate digest nobody acts on from a phone.',
+            'because' => 'What made a device key: the app a phone key was registered from, or a browser\'s authenticator '
+                . 'model. `N29-R7` lists a device key with where it lives, which is read; which build or model made it '
+                . 'is the stack\'s to check at registration (`C10-R29`, `C10-R35`), and its spelling is a package and a '
+                . 'certificate digest, or an AAGUID, that nobody acts on from a phone.',
+        ],
+        [
+            'path' => 'DeviceKeysEnvelope.keys[].credential',
+            'because' => 'The credential id a browser asks its authenticator for a key by. It is the browser\'s to sign '
+                . 'with (`C10-R37`); `N29-R7` names a device key by the name it was registered under.',
+        ],
+        [
+            'path' => 'DeviceKeysEnvelope.metadata',
+            'because' => 'The authenticator metadata the stack keeps for browsers\' keys (`C10-R39`). Importing it is '
+                . 'not offered here, and no requirement asks a phone to show the file kept (`N1-R17`).',
         ],
         [
             'path' => 'DeviceKeysEnvelope.keys[].fingerprint',

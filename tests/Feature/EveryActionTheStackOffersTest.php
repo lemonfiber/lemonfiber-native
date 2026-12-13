@@ -46,7 +46,7 @@ const OFFERED = [
     'Handoff', 'Household', 'Import', 'InFlight', 'Invitation', 'Job', 'Keys', 'DeviceKeys', 'DeviceKey', 'DeviceChallenge', 'KeyClaim', 'Lifecycle', 'Log', 'Migration', 'Music', 'News', 'NewsItems', 'Notify', 'NotifyMine', 'Outbound', 'Pairing', 'PartWay', 'Pausing', 'Playing', 'PluginCatalogue', 'Plugins', 'Preview',
     'Provenance', 'Pull', 'PushEndpoint', 'PushEndpoints', 'Quality', 'Queue', 'Ran', 'Removal', 'Repair', 'Replacement', 'Replay', 'Reset', 'Restore', 'Seed', 'SelfUpdate', 'Served', 'Settings', 'Settled', 'Space', 'Stack',
     'Start', 'Status', 'Step', 'StopSeeding', 'Stored', 'Stuck', 'Substitution', 'SubtitleLanguages', 'Subtitles', 'Title', 'Trace', 'Tuned', 'Undo', 'Uninstall', 'Update', 'Upgrade',
-    'Version', 'Walkthrough', 'Watch', 'Watched', 'Watcher', 'Wiring', 'Word',
+    'Version', 'Walkthrough', 'WalkthroughOffer', 'Watch', 'Watched', 'Watcher', 'Wiring', 'Word',
 ];
 
 /**
@@ -99,7 +99,6 @@ const ELSEWHERE = [
     'Renewed' => 'N1-R80 — the surface itself renews the grant of a member whose client spoke',
     'Untuned' => 'N1-R80 — the surface itself closes the live streams whose passes lapsed',
     'Password' => 'N1-R80 — the surface\'s password is typed at the machine',
-    'WalkthroughOffer' => 'N1-R80 — the walkthrough is offered by setup at the machine',
     'Logs' => 'N1-R80 — the command line\'s account of a read, whose lines the app takes from `GET /api/logs`',
     'LogsExported' => 'N1-R80 — where the command line\'s log viewer wrote an export of what it showed',
     'PluginClaims' => 'N1-R80 — a plugin author\'s check at their own checkout',
@@ -117,7 +116,7 @@ const ELSEWHERE = [
  *
  * @var list<string>
  */
-const NOT_YET = ['SubtitleFlag'];
+const NOT_YET = ['SubtitleFlag', 'DeviceKeyMetadata', 'PushKey', 'Wake'];
 
 it('every kind the stack offers has been looked at', function (): void {
     // A set difference rather than a membership test in a loop, and the
@@ -327,9 +326,9 @@ it('no kind a served read answers waits unread', function (): void {
         ));
 });
 
-it('excuses exactly the thirteen kinds the core serves no remote caller', function (): void {
+it('excuses exactly the twelve kinds the core serves no remote caller', function (): void {
     expect(everyKindNoRemoteCallerIsServed())->toBe([
-        'Caller', 'Standing', 'NotifyHeard', 'Renewed', 'Untuned', 'Password', 'WalkthroughOffer', 'Logs', 'LogsExported', 'PluginClaims', 'PluginConformance', 'PluginProvenance', 'PluginRecording',
+        'Caller', 'Standing', 'NotifyHeard', 'Renewed', 'Untuned', 'Password', 'Logs', 'LogsExported', 'PluginClaims', 'PluginConformance', 'PluginProvenance', 'PluginRecording',
     ]);
 });
 

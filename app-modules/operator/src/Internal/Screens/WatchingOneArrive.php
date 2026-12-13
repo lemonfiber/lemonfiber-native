@@ -23,6 +23,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\TheGlossary;
+use Modules\Kernel\Api\TheWalkOnOffer;
 use Modules\Kernel\Api\WalkingThrough;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhatToWalk;
@@ -35,6 +36,7 @@ use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\HowAWalkthroughReads;
 use Modules\Operator\Internal\ShowsWhatItsWordsMean;
 use Modules\Operator\Internal\TheOnlyJob;
+use Modules\Operator\Internal\ViewModels\TheWalkOnOfferAsShown;
 use Modules\Operator\Internal\ViewModels\TheWalkthroughAsRecorded;
 use Modules\Operator\Internal\ViewModels\WhatTheWalkthroughTurnedOutToBe;
 use Modules\Operator\Internal\WhatTheWalkIsFollowedWith;
@@ -52,8 +54,9 @@ use function view;
  * Watching one thing arrive: a walkthrough of fetching it, narrated end to end.
  *
  * Before one is started it shows the road a walk takes, each step in the
- * glossary's words. Started from here with a title, or with nothing so the
- * stack picks something likely to work. While it runs the job is followed
+ * glossary's words, and, read on the next frame, the walk the stack would
+ * give or what a walk would stop at first. Started from here with a title,
+ * or with nothing so the stack picks something likely to work. While it runs the job is followed
  * through {@see \Modules\Operator\Internal\FollowsAJob}, hearing none of its lines: the stage it is at is
  * taken on the same wakes from the walk's own stream, {@see HearsWhereTheWalkIs};
  * once it finishes, what it said is drawn
@@ -105,6 +108,9 @@ final class WatchingOneArrive extends NativeComponent implements AwaitsAnOutcome
      * {@see HowCurrentThisStackIs::$answered}'s reason.
      */
     public bool $willBeFoundAgain = true;
+
+    /** The walk on offer, once a frame has read it. Public for {@see HowCurrentThisStackIs::$answered}'s reason. */
+    public ?TheWalkOnOfferAsShown $onOffer = null;
 
     public function __construct(
         private readonly WalkingThrough $walking,
@@ -177,6 +183,7 @@ final class WatchingOneArrive extends NativeComponent implements AwaitsAnOutcome
     /** Ask after the walk again, keeping it. */
     public function again(): void
     {
+        $this->onOffer = null;
         $this->askAfterAgain();
     }
 
@@ -195,6 +202,30 @@ final class WatchingOneArrive extends NativeComponent implements AwaitsAnOutcome
         }
 
         return $this->whatBecameOfTheJob();
+    }
+
+    /** Whether the walk on offer waits for the next frame, this one having read the glossary. */
+    public function offerIsBeingRead(): bool
+    {
+        return ! $this->walkOnOffer() instanceof TheWalkOnOfferAsShown;
+    }
+
+    /** The walk on offer, read on a frame of its own, or nothing while it waits. */
+    public function walkOnOffer(): ?TheWalkOnOfferAsShown
+    {
+        if ($this->onOffer instanceof TheWalkOnOfferAsShown || ! $this->mayReadItsStack()) {
+            return $this->onOffer;
+        }
+
+        $stack = $this->stack();
+
+        return $this->onOffer = $this->storage->resume($stack->id())->either(
+            held: fn(Session $session): TheWalkOnOfferAsShown => $this->walking->walkOnOffer($stack, $session)->either(
+                told: static fn(TheWalkOnOffer $offer): TheWalkOnOfferAsShown => new HowAWalkthroughReads()->onOffer($offer),
+                refused: $this->lettingGoIfRefused($stack, static fn(): TheWalkOnOfferAsShown => new HowAWalkthroughReads()->offerUnsaid()),
+            ),
+            notHeld: static fn(): TheWalkOnOfferAsShown => new HowAWalkthroughReads()->offerUnsaid(),
+        );
     }
 
     /** Where this screen's words are explained from. */
@@ -244,6 +275,7 @@ final class WatchingOneArrive extends NativeComponent implements AwaitsAnOutcome
     private function start(WhatToWalk $asked): void
     {
         $stack = $this->stack();
+        $this->onOffer = null;
         $this->forget();
         $this->leftRunning->forget($stack->id(), KindOfWork::Walkthrough);
         $this->listenToANewWalk();

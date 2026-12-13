@@ -155,6 +155,21 @@
              glossary's word for it, explained where the glossary carries it. --}}
         <x-design::title>{{ __('health.walkthrough.offer') }}</x-design::title>
         <x-design::body>{{ __('health.walkthrough.offer_explained') }}</x-design::body>
+        @if ($this->offerIsBeingRead())
+            {{-- This frame read the glossary, so the walk on offer is read on the next one. --}}
+            <x-design::row :headline="__('health.walkthrough.reading_offer')" />
+            <x-design::the-next-frame />
+        @elseif ($this->walkOnOffer()->wouldStop)
+            <x-design::notice tone="attention">
+                <x-design::strong>{{ __($this->walkOnOffer()->heading) }}</x-design::strong>
+                <x-design::body>{{ __($this->walkOnOffer()->said) }}</x-design::body>
+            </x-design::notice>
+        @elseif ($this->walkOnOffer()->said !== '')
+            <x-design::note>{{ __($this->walkOnOffer()->heading) }}</x-design::note>
+            <x-design::body>{{ __($this->walkOnOffer()->said) }}</x-design::body>
+        @else
+            <x-design::note>{{ __($this->walkOnOffer()->heading) }}</x-design::note>
+        @endif
         <x-design::heading>{{ __('health.walkthrough.road') }}</x-design::heading>
         @forelse ($this->answer()->road as $step)
             <x-design::card>

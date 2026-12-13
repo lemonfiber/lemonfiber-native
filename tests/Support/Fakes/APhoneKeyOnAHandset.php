@@ -63,6 +63,12 @@ final class APhoneKeyOnAHandset
         return new self('software', null);
     }
 
+    /** A phone whose bridge says a key lives where only a browser keeps one. */
+    public static function inABrowsersPlace(string $lives): self
+    {
+        return new self($lives, null);
+    }
+
     /** A phone that can keep no key, for this reason. */
     public static function keepingNone(WhyThisPhoneHoldsNoKey $why): self
     {

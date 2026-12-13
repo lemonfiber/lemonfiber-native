@@ -435,6 +435,7 @@ final readonly class EveryAdapterCallThatReads
                 => new Guards($clients, $entropy)->letGo($stack, $session, Job::named('a-job')),
             'Guides::walk' => static fn(): object
                 => new Guides($clients, $entropy)->walk($stack, $session, WhatToWalk::called('Sintel')),
+            'Guides::walkOnOffer' => static fn(): object => new Guides($clients, $entropy)->walkOnOffer($stack, $session),
             'Guides::whatBecameOf' => static fn(): object
                 => new Guides($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
             'Heralds::toldAbout' => static fn(): object => new Heralds($clients)->toldAbout($stack, $session),

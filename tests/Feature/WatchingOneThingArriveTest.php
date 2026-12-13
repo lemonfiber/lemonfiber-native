@@ -16,9 +16,11 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\TheGlossary;
 use Modules\Kernel\Api\TheLinesItSaid;
+use Modules\Kernel\Api\TheWalkOnOffer;
 use Modules\Kernel\Api\WalkthroughStep;
 use Modules\Kernel\Api\WhatElseItIsCalled;
 use Modules\Kernel\Api\WhatTheServicesWereSaying;
+use Modules\Kernel\Api\WhatTheStackWouldWalk;
 use Modules\Kernel\Api\WhatToDoNext;
 use Modules\Kernel\Api\WhatToWalk;
 use Modules\Kernel\Api\WhatWasWalked;
@@ -139,12 +141,19 @@ function everythingAStateSays(WhatTheWalkthroughTurnedOutToBe $answer): array
     ];
 }
 
-it('before a walk, asks only for the glossary and draws the road a walk takes', function (): void {
+it('before a walk, asks for the glossary and then, on the next frame, the offer, and draws the walk on offer and the road a walk takes', function (): void {
     $walking = AStackThatWalksThrough::whichWalked(HowTheWalkthroughIsGoing::stillRunning());
     $explaining = AStackThatExplainsItsWords::with(TheGlossary::of(
         AWord::explained('grab', 'Sending a release to the download client', '')->writtenAs(WhatElseItIsCalled::formsOf('grabbing')),
     ));
     $screen = TheWalkthroughScreenOfTheLoft::theWalkthroughScreen($walking, explaining: $explaining);
+    $first = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($first->said())->toContain(__('health.walkthrough.reading_offer'), __('health.walkthrough.road'))
+        ->and($first->said())->not->toContain(__('health.walkthrough.would_give'))
+        ->and($screen->waitsForTheNextFrame())->toBeTrue()
+        ->and($walking->offersAsked())->toBe(0);
+
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
     expect(everythingAStateSays($screen->answer()))->toBe([
@@ -154,8 +163,11 @@ it('before a walk, asks only for the glossary and draws the road a walk takes', 
         ->and($walking->walked())->toBe([])
         ->and($walking->followed())->toBe([])
         ->and($explaining->askings())->toBe(1)
+        ->and($walking->offersAsked())->toBe(1)
         ->and($drawn->said())->toContain(
             __('health.walkthrough.offer'),
+            __('health.walkthrough.would_give'),
+            __('health.walkthrough.shape.pipeline'),
             __('health.walkthrough.blank_picks'),
             __('health.walkthrough.road'),
             __('health.at_stage', ['stage' => 'choosing']),
@@ -163,10 +175,15 @@ it('before a walk, asks only for the glossary and draws the road a walk takes', 
             __('stacks.words.in_place', ['word' => 'grab', 'short' => 'Sending a release to the download client']),
             __('health.at_stage', ['stage' => 'available']),
         )
-        ->and($drawn->said())->not->toContain(__('health.walkthrough.no_road'))
+        ->and($drawn->said())->not->toContain(__('health.walkthrough.no_road'), __('health.walkthrough.reading_offer'))
         ->and($drawn->offers())->toContain(__('health.walkthrough.walk'))
         ->and($drawn->offers())->not->toContain(__('health.ask_again'))
         ->and(WhatTheFieldsHold::on($screen))->toBe(['']);
+
+    WhatTheDeviceWouldDraw::by($screen);
+
+    expect($walking->offersAsked())->toBe(1)
+        ->and($explaining->askings())->toBe(1);
 });
 
 it('before a walk, says what stood in the way of reaching the machine, and leaves a way back', function (): void {
@@ -179,6 +196,88 @@ it('before a walk, says what stood in the way of reaching the machine, and leave
     ])
         ->and($drawn->offers())->toContain(__('health.ask_again'))
         ->and($walking->walked())->toBe([]);
+});
+
+it('before a walk, says what a walk started now would stop at first, in a stopped walk\'s own sentence, and still offers starting one', function (): void {
+    $walking = AStackThatWalksThrough::whichWalked(HowTheWalkthroughIsGoing::stillRunning())
+        ->offering(WhatTheStackWouldWalk::told(TheWalkOnOffer::stoppingAt(WhyTheWalkthroughStopped::NoIndexers)));
+    $screen = TheWalkthroughScreenOfTheLoft::theWalkthroughScreen($walking);
+    WhatTheDeviceWouldDraw::by($screen);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($drawn->said())->toContain(__('health.walkthrough.would_stop'), __('health.walkthrough.stopped.no-indexers'))
+        ->and($drawn->said())->not->toContain(__('health.walkthrough.would_give'))
+        ->and($drawn->offers())->toContain(__('health.walkthrough.walk'));
+
+    $screen->walk();
+
+    expect($walking->walked())->toHaveCount(1);
+});
+
+it('before a walk, says the stack did not say which walk it would give, and still offers starting one', function (): void {
+    $walking = AStackThatWalksThrough::whichWalked(HowTheWalkthroughIsGoing::stillRunning())
+        ->offering(WhatTheStackWouldWalk::refused(Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead)));
+    $keychain = AKeychainInMemory::working();
+    $screen = TheWalkthroughScreenOfTheLoft::theWalkthroughScreen($walking, $keychain);
+    WhatTheDeviceWouldDraw::by($screen);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($screen->answer()->stands->went->met)->toBe('')
+        ->and($drawn->said())->toContain(__('health.walkthrough.offer_unsaid'), __('health.walkthrough.road'))
+        ->and($drawn->said())->not->toContain(__('health.walkthrough.would_give'), __('health.walkthrough.would_stop'))
+        ->and($drawn->offers())->toContain(__('health.walkthrough.walk'))
+        ->and($keychain->isHolding(TheWalkthroughScreenOfTheLoft::theStackAWalkRunsOn()->id()))->toBeTrue();
+});
+
+it('lets go of the session when the stack refuses it for the offer, and says the offer went unsaid', function (): void {
+    $walking = AStackThatWalksThrough::whichWalked(HowTheWalkthroughIsGoing::stillRunning())
+        ->offering(WhatTheStackWouldWalk::refused(Obstacle::of(KindOfObstacle::CredentialWasRefused)));
+    $keychain = AKeychainInMemory::working();
+    $screen = TheWalkthroughScreenOfTheLoft::theWalkthroughScreen($walking, $keychain);
+    WhatTheDeviceWouldDraw::by($screen);
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('health.walkthrough.offer_unsaid'))
+        ->and($keychain->isHolding(TheWalkthroughScreenOfTheLoft::theStackAWalkRunsOn()->id()))->toBeFalse();
+});
+
+it('says the offer went unsaid when the session is gone by the frame that reads it, and asks for none', function (): void {
+    $walking = AStackThatWalksThrough::whichWalked(HowTheWalkthroughIsGoing::stillRunning());
+    $keychain = AKeychainInMemory::working();
+    $screen = TheWalkthroughScreenOfTheLoft::theWalkthroughScreen($walking, $keychain);
+    WhatTheDeviceWouldDraw::by($screen);
+    $keychain->forget(TheWalkthroughScreenOfTheLoft::theStackAWalkRunsOn()->id());
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('health.walkthrough.offer_unsaid'))
+        ->and($walking->offersAsked())->toBe(0);
+});
+
+it('reads the offer again after asking again, and after a walk is started', function (): void {
+    $walking = AStackThatWalksThrough::whichWalked(HowTheWalkthroughIsGoing::stillRunning());
+    $screen = TheWalkthroughScreenOfTheLoft::theWalkthroughScreen($walking);
+    WhatTheDeviceWouldDraw::by($screen);
+    WhatTheDeviceWouldDraw::by($screen);
+
+    $screen->again();
+
+    expect($screen->onOffer)->toBeNull();
+
+    WhatTheDeviceWouldDraw::by($screen);
+    WhatTheDeviceWouldDraw::by($screen);
+    $screen->walk();
+
+    expect($screen->onOffer)->toBeNull()
+        ->and($walking->offersAsked())->toBe(2);
+});
+
+it('asks for no offer while a walk runs, and draws none', function (): void {
+    $walking = AStackThatWalksThrough::whichWalked(HowTheWalkthroughIsGoing::stillRunning());
+    $screen = TheWalkthroughScreenOfTheLoft::theWalkthroughScreen($walking);
+    $screen->walk();
+    $asked = $walking->offersAsked();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($walking->offersAsked())->toBe($asked)
+        ->and($drawn->said())->not->toContain(__('health.walkthrough.would_give'), __('health.walkthrough.offer_unsaid'));
 });
 
 it('walks what was typed, empties the box, and says it is running', function (): void {

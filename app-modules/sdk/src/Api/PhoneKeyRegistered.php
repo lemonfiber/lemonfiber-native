@@ -36,7 +36,7 @@ final readonly class PhoneKeyRegistered
 
         return APhoneKey::standing(
             APhoneKeysName::of(Required::text($data, WireField::Name, MintingIsUnreadable::missing(Kind::DeviceKey, WireField::Name))),
-            WhereAPhoneKeyLives::tryFrom($backing) ?? throw MintingIsUnreadable::backing($backing),
+            self::onThisPhone($backing),
             AMomentAsWritten::byTheStack(Required::number($data, WireField::Registered, MintingIsUnreadable::missing(Kind::DeviceKey, WireField::Registered))),
             AMomentAsWritten::unwritten(),
         );
@@ -52,5 +52,13 @@ final readonly class PhoneKeyRegistered
     private static function payload(Envelope $envelope): mixed
     {
         return DeviceKeyEnvelope::in($envelope)->data;
+    }
+
+    /** Where the key this phone registered lives, refused where the word is not a phone's. */
+    private static function onThisPhone(string $backing): WhereAPhoneKeyLives
+    {
+        $lives = WhereAPhoneKeyLives::tryFrom($backing);
+
+        return $lives?->isOnAPhone() === true ? $lives : throw MintingIsUnreadable::backing($backing);
     }
 }

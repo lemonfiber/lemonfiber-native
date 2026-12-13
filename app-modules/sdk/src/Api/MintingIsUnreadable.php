@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
+use function array_filter;
 use function array_map;
+use function array_values;
 use function implode;
 
 use InvalidArgumentException;
@@ -31,9 +33,9 @@ final class MintingIsUnreadable extends InvalidArgumentException
     public static function backing(string $said): self
     {
         return new self(sprintf(
-            'The device-key envelope says the key lives in `%s`, and this app knows only %s.',
+            'The device-key envelope says the key this phone registered lives in `%s`, and a phone keeps one only in %s.',
             $said,
-            implode(', ', array_map(static fn(WhereAPhoneKeyLives $where): string => $where->value, WhereAPhoneKeyLives::cases())),
+            implode(', ', array_map(static fn(WhereAPhoneKeyLives $where): string => $where->value, array_values(array_filter(WhereAPhoneKeyLives::cases(), static fn(WhereAPhoneKeyLives $where): bool => $where->isOnAPhone())))),
         ));
     }
 }

@@ -23,6 +23,10 @@ final readonly class UnreadOnThePluginRollbacks
             'because' => 'For `UndoEnvelope.reversed[].action.id`\'s reason: the same rollback report, carried inside a plugin install that did not hold.',
         ],
         [
+            'path' => 'PluginsEnvelope.install.reversed.reversed[].action.serial',
+            'because' => 'For `UndoEnvelope.reversed[].action.serial`\'s reason: the same rollback report, carried inside a plugin install that did not hold.',
+        ],
+        [
             'path' => 'PluginsEnvelope.install.reversed.reversed[].action.resource',
             'because' => 'For `UndoEnvelope.reversed[].action.resource`\'s reason: the same rollback report, carried inside a plugin install that did not hold.',
         ],
@@ -113,6 +117,10 @@ final readonly class UnreadOnThePluginRollbacks
         [
             'path' => 'PluginsEnvelope.removal.went_back.reversed[].action.id',
             'because' => 'As `PluginsEnvelope.install.reversed.reversed[].action.id`: what taking the plugin\'s changes off the machine came to is the same rollback report, read by the same reader.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.removal.went_back.reversed[].action.serial',
+            'because' => 'As `PluginsEnvelope.install.reversed.reversed[].action.serial`: what taking the plugin\'s changes off the machine came to is the same rollback report, read by the same reader.',
         ],
         [
             'path' => 'PluginsEnvelope.removal.went_back.reversed[].action.resource',
@@ -207,6 +215,10 @@ final readonly class UnreadOnThePluginRollbacks
             'because' => 'As `PluginsEnvelope.install.reversed.reversed[].action.id`: what putting the installed version\'s changes back came to is the same rollback report, read by the same reader.',
         ],
         [
+            'path' => 'PluginsEnvelope.update.went_back.reversed[].action.serial',
+            'because' => 'As `PluginsEnvelope.install.reversed.reversed[].action.serial`: what putting the installed version\'s changes back came to is the same rollback report, read by the same reader.',
+        ],
+        [
             'path' => 'PluginsEnvelope.update.went_back.reversed[].action.resource',
             'because' => 'As `PluginsEnvelope.install.reversed.reversed[].action.resource`: what putting the installed version\'s changes back came to is the same rollback report, read by the same reader.',
         ],
@@ -297,6 +309,10 @@ final readonly class UnreadOnThePluginRollbacks
         [
             'path' => 'PluginsEnvelope.update.install.reversed.reversed[].action.id',
             'because' => 'As `PluginsEnvelope.install.reversed.reversed[].action.id`: an update carries the new version\'s install account whole, and the one reader reads both.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.update.install.reversed.reversed[].action.serial',
+            'because' => 'As `PluginsEnvelope.install.reversed.reversed[].action.serial`: an update carries the new version\'s install account whole, and the one reader reads both.',
         ],
         [
             'path' => 'PluginsEnvelope.update.install.reversed.reversed[].action.resource',

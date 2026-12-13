@@ -75,3 +75,20 @@ it('reads the opt-in only from the patch\'s own prose, never from a line it writ
     expect($ran['exit'])->toBe(1)
         ->and($ran['holds'])->toBe(WHAT_THE_PACKAGE_SHIPS);
 });
+
+/**
+ * What running the patch script again over this tree's installed packages came to.
+ *
+ * @return array{exit: int|null, said: string, wrote: string}
+ */
+function patchedAgain(): array
+{
+    $run = new Process([PHP_BINARY, 'scripts/patch_nativephp.php'], base_path());
+    $run->run();
+
+    return ['exit' => $run->getExitCode(), 'said' => $run->getErrorOutput(), 'wrote' => $run->getOutput()];
+}
+
+it('applies every patch again to the tree an install already patched, and rewrites nothing', function (): void {
+    expect(patchedAgain())->toBe(['exit' => 0, 'said' => '', 'wrote' => '']);
+});

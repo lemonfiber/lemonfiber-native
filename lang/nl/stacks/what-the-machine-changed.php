@@ -78,6 +78,8 @@ return [
             'unask' => 'De beheerder wordt gevraagd te verwijderen wat gevraagd was, en het verzoek gaat van de lijst van het huishouden; niets wat de beheerder al had wordt verwijderd',
             'unsynced' => 'De beheerder blijft zoals de kwaliteitssynchronisatie hem liet; alleen opnieuw synchroniseren zet hem terug',
             'let-in' => 'Een apparaat dat een lid binnenliet blijft staan zoals het is; het houdt zijn eigen sessie bij de mediaserver',
+            'keep-metadata' => 'De geïmporteerde authenticatormetadata blijft zoals ze is; een ouder bestand zou terugbrengen wat het nieuwere veranderde',
+            'unrepinned' => 'Het certificaat dat gekoppelde telefoons vastpinnen blijft zoals het is; een telefoon die aan het vervangen certificaat gekoppeld was, wordt opnieuw gekoppeld',
         ],
     ],
 ];

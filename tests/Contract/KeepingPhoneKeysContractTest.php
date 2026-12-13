@@ -141,6 +141,15 @@ it('lists every phone key with where it lives, when it was registered and last u
     }
 });
 
+it('lists a key a browser registered beside the phones\' keys, with where its authenticator keeps it', function (string $backing): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make(whatAStackSaysOfItsPhoneKeys(backing: $backing))]);
+
+    expect(everythingThePhoneKeysSay(new PhoneKeyKeepers(new PinnedClients())->listedOn(aStackKeepingPhoneKeys(), Session::of('a-session-not-a-secret'))))
+        ->toBe(sprintf("Galaxy A51 · 7f3a|%s|1790845200|1791707400|standing\niPhone 12 mini · 01bc|enclave|1791709200|never|standing", $backing))
+        ->and(WhatTheContractAccepts::complaintsAbout('DeviceKeysEnvelope', whatAStackSaysOfItsPhoneKeys(backing: $backing)))->toBe([]);
+})->with(['security-key', 'platform']);
+
 it('revokes a phone key by name and comes away with the listing as it stands after', function (): void {
     foreach (everyWayOfKeepingPhoneKeys(MockResponse::make(whatAStackSaysOfItsPhoneKeys(revoked: true))) as $which => $make) {
         $said = everythingThePhoneKeysSay($make()->revokedOn(aStackKeepingPhoneKeys(), Session::of('a-session-not-a-secret'), APhoneKeysName::of('Galaxy A51 · 7f3a')));
