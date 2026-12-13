@@ -185,6 +185,18 @@ it('pairing is offered at the end of the sequence and not before', function (): 
     expect($screen->pairingIsOffered())->toBeTrue();
 });
 
+it('never offers pairing to a phone whose holder has not said they run the house, wherever the sequence stands', function (): void {
+    $screen = theScreenAFirstRunLandsOn();
+
+    $screen->goOn();
+    $screen->goOn();
+    $screen->goOn();
+
+    expect($screen->firstRunIsAt())->toBe(WhereTheFirstRunIs::Pairing)
+        ->and($screen->theFirstRunIsStillRunning())->toBeTrue()
+        ->and($screen->pairingIsOffered())->toBeFalse();
+});
+
 it('a device holding a pairing is offered pairing and never the sequence', function (): void {
     $screen = theScreenAFirstRunLandsOn(aStackAlreadyPaired());
 
