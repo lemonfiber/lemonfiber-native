@@ -25,7 +25,7 @@ $templates = Template::all();
 // checking nothing once there are screens to check.
 it('has templates to check', function () use ($templates): void {
     expect($templates)->not->toBeEmpty();
-})->skip($templates === [], 'No Blade template exists yet. These rules apply as soon as one does.');
+});
 
 foreach ($templates as $template) {
     // F3 — Blade holds no logic
