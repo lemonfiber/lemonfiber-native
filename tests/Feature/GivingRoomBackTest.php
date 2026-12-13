@@ -291,6 +291,18 @@ it('offers nothing to agree to where the offer no longer holds the category, and
         ->and($screen->wasAgreedTo())->toBeFalse();
 });
 
+it('sends nothing for a category the offer it holds does not hold, once the screen is about another', function (): void {
+    $givingBack = AStackThatGivesBackRoom::untouched();
+    $screen = theGivingBackScreen(AStackThatMeasuresItsRoom::with(aRoomOffering(theOrphansOnOffer())), $givingBack);
+    $screen->answer();
+    $screen->setParams(['stack' => theStackRoomIsGivenBackOn()->id()->stored(), 'about' => WhatALineIsAbout::Seeding->value]);
+
+    $screen->agree();
+
+    expect($givingBack->asked())->toBe([])
+        ->and($screen->wasAgreedTo())->toBeFalse();
+});
+
 it('names no category where it was opened on none the stack gives, and asks the stack nothing', function (mixed $category): void {
     $measuring = AStackThatMeasuresItsRoom::with(aRoomOffering(theOrphansOnOffer()));
     $screen = theGivingBackScreen($measuring, AStackThatGivesBackRoom::untouched(), category: $category);
