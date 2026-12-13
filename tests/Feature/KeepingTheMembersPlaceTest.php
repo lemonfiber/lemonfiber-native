@@ -5,8 +5,10 @@ declare(strict_types=1);
 use Bootstrap\Composition\NativePHP\WhenThePlayerMoves;
 use Modules\Household\Internal\Playing\KeepsTheChannelOpen;
 use Modules\Household\Internal\Playing\KeepsTheMembersPlace;
+use Modules\Household\Internal\Playing\PutsATitleOnScreen;
 use Modules\Household\Internal\Playing\TheChannelOnScreen;
 use Modules\Household\Internal\Playing\WhatIsPlaying;
+use Modules\Household\Internal\Playing\WhatPressingPlayCameTo;
 use Modules\Household\Internal\Screens\WhatThisTitleIs;
 use Modules\Kernel\Api\AGrant;
 use Modules\Kernel\Api\ATitleToPlay;
@@ -26,6 +28,7 @@ use Tests\Support\ATitleThatPlays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\APlayerOnAHandset;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
+use Tests\Support\Fakes\AShelfThatWasRead;
 use Tests\Support\Fakes\AStackThatGrants;
 use Tests\Support\Fakes\AStackThatKeepsThePlace;
 use Tests\Support\Fakes\ATunerThatAnswered;
@@ -49,14 +52,30 @@ function aGrantAskedForAgain(): AGrant
 /** `a1` put on the player by Play, over these. */
 function aPlaybackUnderWay(?AStackThatKeepsThePlace $core = null, ?AKeychainInMemory $keychain = null): APlaybackHeard
 {
+    return aPlaybackOn(ATitleThatPlays::onTheShelf(), static fn(PutsATitleOnScreen $titles): WhatPressingPlayCameTo => $titles->theTitle(ATitleThatPlays::theStack(), HoldingId::called('a1')), $core, $keychain);
+}
+
+/** The episode `e2` put on the player by its Play on the series `a1`'s page. */
+function anEpisodeUnderWay(): APlaybackHeard
+{
+    return aPlaybackOn(ATitleThatPlays::theSeriesOnTheShelf(), static fn(PutsATitleOnScreen $titles): WhatPressingPlayCameTo => $titles->theEpisode(ATitleThatPlays::theStack(), HoldingId::called('a1'), HoldingId::called('e2')));
+}
+
+/**
+ * What `$press` put on the player from this shelf, over these.
+ *
+ * @param Closure(PutsATitleOnScreen): WhatPressingPlayCameTo $press
+ */
+function aPlaybackOn(AShelfThatWasRead $shelf, Closure $press, ?AStackThatKeepsThePlace $core = null, ?AKeychainInMemory $keychain = null): APlaybackHeard
+{
     $keychain ??= ATitleThatPlays::signedIn();
     $core ??= AStackThatKeepsThePlace::keeping();
     $player = APlayerOnAHandset::working();
     $playing = new WhatIsPlaying();
-    $titles = TheTitlesOnScreen::over(ATitleThatPlays::onTheShelf(), $keychain, $player, $playing, AStackThatGrants::granting(TheTitlesOnScreen::aGrant(), aGrantAskedForAgain()));
-    $titles->theTitle(ATitleThatPlays::theStack(), HoldingId::called('a1'));
+    $titles = TheTitlesOnScreen::over($shelf, $keychain, $player, $playing, AStackThatGrants::granting(TheTitlesOnScreen::aGrant(), aGrantAskedForAgain()));
+    $press($titles);
 
-    return new APlaybackHeard(new KeepsTheMembersPlace($player, $playing, $core, $keychain, $titles), $playing, $player, $core, $keychain);
+    return new APlaybackHeard(new KeepsTheMembersPlace($player, $playing, $core, $keychain, $titles), $playing, $player, $core, $keychain, $titles);
 }
 
 /** What keeps a channel open, with none on the player. */
@@ -134,6 +153,32 @@ it('tells where it stopped, closes the player and keeps why for the page', funct
         ->and($under->playing->howItStoppedOn(HoldingId::called('a1')))->toBe($is)
         ->and($under->playing->howItStoppedOn(HoldingId::called('a2')))->toBe(PlaybackIs::Closed);
 })->with([PlaybackIs::StoppedOutOfReach, PlaybackIs::StoppedByThePin, PlaybackIs::StoppedOnTheFormat]);
+
+it('tells the episode\'s place, and keeps why it stopped for the page of the series it was played from', function (): void {
+    $under = anEpisodeUnderWay();
+    $under->player->standing(standing(PlaybackIs::Playing, 30), standing(PlaybackIs::StoppedByThePin, 40));
+
+    $under->place->heard();
+    $under->place->heard();
+
+    expect($under->core->told())->toBe(['e2 at 30', 'e2 at 40'])
+        ->and($under->playing->howItStoppedOn(HoldingId::called('a1')))->toBe(PlaybackIs::StoppedByThePin)
+        ->and($under->playing->howItStoppedOn(HoldingId::called('e2')))->toBe(PlaybackIs::Closed);
+});
+
+it('says nothing more of a stop once the title it stopped is played again', function (): void {
+    $under = aPlaybackUnderWay();
+    $under->player->standing(standing(PlaybackIs::StoppedByThePin, 61));
+    $under->place->heard();
+    $stoppedFirst = $under->playing->howItStoppedOn(HoldingId::called('a1'));
+
+    $under->play->theTitle(ATitleThatPlays::theStack(), HoldingId::called('a1'));
+
+    expect($stoppedFirst)->toBe(PlaybackIs::StoppedByThePin)
+        ->and($under->player->opened())->toHaveCount(2)
+        ->and($under->playing->now())->not->toBeNull()
+        ->and($under->playing->howItStoppedOn(HoldingId::called('a1')))->toBe(PlaybackIs::Closed);
+});
 
 it('asks for a grant again where the door refused one, and puts the title back where it stopped', function (): void {
     $under = aPlaybackUnderWay();
