@@ -266,6 +266,28 @@ it('tells a stack that wakes the phone to forget it before removing it, saying s
         ->and($woken->keepsAnythingOf($loft->id()))->toBeFalse();
 });
 
+it('tells a stack still owed the removal of its address to forget it before removing it, saying so as it asks', function (): void {
+    $loft = aStackThatMayWakeThePhone('a', 'The loft');
+    $keeping = AStackThatKeepsWakes::reachable();
+    $phone = new APhoneOnItsStackSettings($loft);
+    $woken = AWakingPhone::waking(DistributorsOnAPhone::with(), $keeping, theKeysNamedOn($loft));
+    $page = $phone->pageOf($loft, woken: $woken, wakers: AWakingPhone::choosing(DistributorsOnAPhone::with()));
+    $page->wakingTurned(on: true);
+    $keeping->goesAway();
+    $page->wakingTurned(on: false);
+    $keeping->comesBack();
+
+    expect($woken->forTheStack($loft->id())->owesARemoval())->toBeTrue();
+
+    $page->askToRemove();
+    $asking = WhatTheDeviceWouldDraw::by($page);
+    $page->removeTheStack();
+
+    expect($asking->said())->toContain(__('waking.removing_tells', ['name' => 'The loft']))
+        ->and($keeping->holds($loft, 'galaxy-a51-7f3a'))->toBe('')
+        ->and($phone->stacks->configured()->knows($loft->id()))->toBeFalse();
+});
+
 it('says a stack that could not be told still holds the address before removing it, and removes it once told so', function (): void {
     $loft = aStackThatMayWakeThePhone('a', 'The loft');
     $keeping = AStackThatKeepsWakes::reachable();
