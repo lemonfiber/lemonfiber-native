@@ -188,6 +188,9 @@ final class CompositionRoot extends ServiceProvider
     /** The setting that names what a build leaves out of the application it bundles. */
     private const string WHAT_A_BUILD_LEAVES_OUT = 'nativephp.cleanup_exclude_files';
 
+    /** The switch NativePHP's build reads to keep the push entitlement and copy a Firebase file in. */
+    private const string THE_SWITCH_THAT_KEEPS_A_PUSH_ENTITLEMENT = 'nativephp.permissions.push_notifications';
+
     /** What only a developer's checkout holds: the analyser's cache, branches kept before deleting, and coverage reports. */
     private const array WHAT_ONLY_A_CHECKOUT_HOLDS = ['.phpstan-cache', '.branch-backups', 'coverage'];
 
@@ -237,6 +240,7 @@ final class CompositionRoot extends ServiceProvider
 
         config()->set(self::THE_SCHEME_LINKS_OPEN_US_AT, AJoinLink::scheme());
         config()->set(self::WHAT_A_BUILD_LEAVES_OUT, $this->whatABuildLeavesOut());
+        config()->set(self::THE_SWITCH_THAT_KEEPS_A_PUSH_ENTITLEMENT, value: false);
 
         $this->bindThePlatform();
         $this->bindWhatThePhoneKeeps();
