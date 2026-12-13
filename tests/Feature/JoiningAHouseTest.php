@@ -7,6 +7,7 @@ use Modules\Connection\Api\Introducing;
 use Modules\Connection\Api\Remembering;
 use Modules\Connection\Api\RememberingTheWayIn;
 use Modules\Connection\Api\TheWayIn;
+use Modules\Household\Internal\Screens\WhatYouCanWatch;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AJoinLink;
 use Modules\Kernel\Api\Fingerprint;
@@ -41,6 +42,7 @@ use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhatTheRouterHolds;
+use Tests\Support\WhereAScreenCanSendYou;
 
 /** The moment every code in this file is scanned at. */
 const JOINED_AT = 1_000;
@@ -185,7 +187,7 @@ it('signs in with the name and password given, keeps the session and lands on Ho
         ->and($keychain->isHolding(StackId::rememberedAs(THE_HOUSE)))->toBeTrue()
         ->and($screen->getNavigationIntent()?->type)->toBe(NavigationIntent::RESET)
         ->and($screen->getNavigationIntent()?->uri)->toBe($home)
-        ->and(NativeRouter::resolve($home))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($home))->toBe(WhatYouCanWatch::class);
 });
 
 it('offers nothing to the door until a name and a password are typed', function (string $name, string $password): void {
@@ -259,7 +261,7 @@ it('reads every way a sign-in can go wrong as what stood in the way of joining',
 ]);
 
 it('is reached from the first screen', function (): void {
-    expect(NativeRouter::resolve(AScreenWithoutAStack::JoiningAHouse->value))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt(AScreenWithoutAStack::JoiningAHouse->value))->toBe(JoiningAHouse::class);
 });
 
 /**

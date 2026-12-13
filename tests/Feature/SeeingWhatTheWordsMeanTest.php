@@ -18,6 +18,7 @@ use Modules\Kernel\Api\TheGlossary;
 use Modules\Kernel\Api\TheWordsOnAScreen;
 use Modules\Kernel\Api\WhatElseItIsCalled;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\WhatTheWordsMean;
 use Modules\Operator\Internal\ViewModels\AWordAsShown;
 use Modules\Stacks\Api\AStacksScreen;
@@ -29,6 +30,7 @@ use Tests\Support\Fakes\AStackThatExplainsItsWords;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhatTheFieldsHold;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // What lemonfiber's words mean, as the stack's glossary explains them.
 //
@@ -195,8 +197,8 @@ it('refuses a route parameter that is not text', function (): void {
 it('the way here and the way back are routes', function (): void {
     $screen = theWordsScreen(AStackThatExplainsItsWords::with(aFewWords()));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull()
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Words)))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Words)))->toBe(WhatTheWordsMean::class);
 });
 
 it('renders its own view', function (): void {
@@ -234,7 +236,7 @@ it('opens on no word where the route names none, or a blank', function (string .
 it('the way to one word is a route to this screen', function (): void {
     $screen = theWordsScreen(AStackThatExplainsItsWords::with(aFewWords()));
 
-    expect(NativeRouter::resolve($screen->goes()->about(AStacksScreen::WordAbout, AWordInUse::named('pin'))))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->about(AStacksScreen::WordAbout, AWordInUse::named('pin'))))->toBe(WhatTheWordsMean::class);
 });
 
 it('carries a word with a space or a slash to the screen as it was drawn', function (): void {

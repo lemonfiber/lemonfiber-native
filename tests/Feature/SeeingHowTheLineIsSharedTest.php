@@ -31,8 +31,8 @@ use Modules\Kernel\Api\WhereTheMonthStands;
 use Modules\Kernel\Api\WhetherItGoesThroughTheTunnel;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\HowTheLineIsSharedHere;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Stacks\Api\AStacksScreen;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -42,6 +42,7 @@ use Tests\Support\Fakes\AStackThatSharesItsLine;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // How this machine shares its line with the household.
 //
@@ -219,7 +220,7 @@ it('refuses a route parameter that is not text', function (): void {
 it('the way back to the machine is a route as well', function (): void {
     $screen = theLineScreen(AStackThatRationsItsLine::with(aCappedLine()));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class);
 });
 
 it('renders its own view', function (): void {

@@ -38,10 +38,10 @@ use Modules\Kernel\Api\WhoChoseIt;
 use Modules\Kernel\Api\WhoPutItThere;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Presenters\HowWhatLeavesReads;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\WhatLeavesHere;
 use Modules\Operator\Internal\ViewModels\WhatHostedBackEndsSend;
 use Modules\Stacks\Api\AStacksScreen;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -49,6 +49,7 @@ use Tests\Support\Fakes\AStackThatSaysWhatLeavesIt;
 use Tests\Support\Fakes\AStackThatSaysWhereAlertsGo;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Everything that leaves this machine, in three lists.
 //
@@ -245,7 +246,7 @@ it('refuses a route parameter that is not text', function (): void {
 it('the way back to the machine is a route as well', function (): void {
     $screen = theLeavingScreen(AStackThatSaysWhatLeavesIt::with(aMachineThatSendsThings()));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class);
 });
 
 it('renders its own view', function (): void {

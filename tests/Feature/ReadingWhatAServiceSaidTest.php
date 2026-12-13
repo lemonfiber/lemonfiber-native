@@ -23,6 +23,7 @@ use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\Stream;
 use Modules\Kernel\Api\TheWordsOnAScreen;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\WhatThisServiceSaid;
 use Modules\Operator\Internal\ViewModels\AFoldOfLinesAsShown;
 use Modules\Operator\Internal\ViewModels\WhatOneLineSays;
@@ -38,6 +39,7 @@ use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheWayToItsWords;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhatTheFieldsHold;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Logs offered as a bounded, searchable read that names the service
 // and states the view is a window rather than the whole.
@@ -581,7 +583,7 @@ it('the builder and the router agree about which service a path names', function
 it('the way back to the machine is a route as well', function (): void {
     $screen = theLogScreen(AServiceThatSpoke::saying(aWindowWorthReading()));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class);
 });
 
 it('renders its own view', function (): void {

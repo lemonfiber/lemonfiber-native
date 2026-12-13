@@ -25,6 +25,8 @@ use Modules\Kernel\Api\TurnedDown;
 use Modules\Kernel\Api\Waiting;
 use Modules\Kernel\Api\Wanted;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
+use Modules\Operator\Internal\Screens\SignIntoAStack;
 use Modules\Operator\Internal\Screens\WhatTheHouseholdAsked;
 use Modules\Operator\Internal\ViewModels\WhatOneRequestSays;
 use Modules\Requests\Api\KeepingWhatWasAsked;
@@ -42,6 +44,7 @@ use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhatTheFieldsHold;
 use Tests\Support\WhatThePhoneKeeps;
+use Tests\Support\WhereAScreenCanSendYou;
 
 /** When the screen is drawn. */
 const WHEN_THE_REQUESTS_ARE_READ = 1_790_899_200;
@@ -381,8 +384,8 @@ it('the way back from the requests screen is a route as well', function (): void
     // came to see what the house asked, answered it, and want the machine.
     $screen = theRequestsScreen(AHouseholdThatAsked::wanting(aHouseholdMidWeek()));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull()
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::SignIn)))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::SignIn)))->toBe(SignIntoAStack::class);
 });
 
 it('renders the frame it is named for', function (): void {

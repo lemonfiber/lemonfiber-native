@@ -33,6 +33,8 @@ use Modules\Kernel\Api\WhatWasMended;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\NotAJobItFollows;
 use Modules\Operator\Internal\PluginActFollowed;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
+use Modules\Operator\Internal\Screens\SignIntoAStack;
 use Modules\Operator\Internal\Screens\WhatWouldBePutRight;
 use Modules\Operator\Internal\ViewModels\WhatTheStackWouldPutRight;
 use Modules\Operator\Internal\ViewModels\WhatThisStackPutRight;
@@ -46,6 +48,7 @@ use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatWouldMend;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // What a repair does, what else it affects and whether it can be undone,
 // stated before anybody is asked to confirm.
@@ -279,8 +282,8 @@ it('the screen is registered under the route that reaches it', function (): void
 it('the way back to the machine is a route as well', function (): void {
     $screen = theRepairsScreen(AStackThatWouldMend::offering(aListingWorthReading()));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull()
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::SignIn)))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::SignIn)))->toBe(SignIntoAStack::class);
 });
 
 it('renders its own view', function (): void {

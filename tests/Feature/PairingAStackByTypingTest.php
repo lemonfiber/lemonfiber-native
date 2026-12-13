@@ -17,12 +17,13 @@ use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhyAStackCannotBeRemembered;
 use Modules\Operator\Internal\Screens\PairByTyping;
+use Modules\Operator\Internal\Screens\SignIntoAStack;
 use Modules\Wayfinding\Api\AScreenWithoutAStack;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Pairing without a camera, and the comparison that makes it
 // safe enough to allow.
@@ -293,7 +294,8 @@ it('a paired stack leads to signing into it, rather than to a sentence about whe
     expect($screen->went())->toBe(HowThePairingWent::Paired)
         ->and($screen->onwardsTo())->toStartWith('/stacks/')
         ->and($screen->onwardsTo())->toEndWith('/sign-in')
-        ->and(NativeRouter::resolve($screen->onwardsTo()))->not->toBeNull(
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->onwardsTo()))->toBe(
+            SignIntoAStack::class,
             'Pairing leads to a URI the navigation stack does not know.',
         );
 });
@@ -318,7 +320,7 @@ it('refuses to say where it leads until something has actually been paired', fun
     $screen->confirm();
 
     expect($screen->onwardsTo())->not->toBe('/stacks//sign-in')
-        ->and(NativeRouter::resolve($screen->onwardsTo()))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->onwardsTo()))->toBe(SignIntoAStack::class);
 });
 
 it('offers a way out of pairing at any point', function (): void {

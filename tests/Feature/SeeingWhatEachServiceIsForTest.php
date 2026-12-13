@@ -22,17 +22,18 @@ use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatTheServicesAreFor;
 use Modules\Kernel\Api\WhatWasDropped;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\WhatEachServiceIsFor;
 use Modules\Operator\Internal\ViewModels\AServiceAsCatalogued;
 use Modules\Operator\Internal\ViewModels\AServiceDroppedAsShown;
 use Modules\Stacks\Api\AStacksScreen;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatCatalogues;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // What each service on this machine is for, and what became of any the stack
 // dropped.
@@ -225,6 +226,6 @@ it('renders its own view, is reached from the machine, and the way back is a rou
     $screen = theCatalogueScreen(AStackThatCatalogues::with(aCatalogueOfTwo()));
 
     expect($screen->render()->name())->toBe('operator::what-each-service-is-for')
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Catalogue)))->not->toBeNull()
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Catalogue)))->toBe(WhatEachServiceIsFor::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class);
 });

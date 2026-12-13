@@ -28,6 +28,8 @@ use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItWouldNeed;
 use Modules\Kernel\Api\WhatLeansOnIt;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
+use Modules\Operator\Internal\Screens\WhatThisServiceSaid;
 use Modules\Operator\Internal\Screens\WhatThisServiceWaitsFor;
 use Modules\Operator\Internal\Screens\WhatThisStackRuns;
 use Modules\Operator\Internal\ViewModels\WhatOneServiceSays;
@@ -44,6 +46,7 @@ use Tests\Support\WhatAMachineRuns;
 use Tests\Support\WhatANeedSays;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhatThePhoneKeeps;
+use Tests\Support\WhereAScreenCanSendYou;
 
 /** The machine whose services this screen is about. */
 function theStackWhoseServicesAreRead(): Stack
@@ -341,8 +344,8 @@ it('the screen is registered under the route that reaches it', function (): void
 it('the way back to the machine and on to the logs are routes as well', function (): void {
     $screen = theServicesScreen(AStackThatSupervises::with(WhatAMachineRuns::twoThings()));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull()
-        ->and(NativeRouter::resolve($screen->goes()->about(AStacksScreen::Logs, ServiceId::called('sonarr'))))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->about(AStacksScreen::Logs, ServiceId::called('sonarr'))))->toBe(WhatThisServiceSaid::class);
 });
 
 it('renders its own view', function (): void {

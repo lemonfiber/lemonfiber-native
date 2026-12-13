@@ -21,7 +21,6 @@ use Modules\Operator\Internal\Screens\PairingAPhone;
 use Modules\Operator\Internal\TheOnlyJob;
 use Modules\Wayfinding\Internal\TheMenu;
 use Modules\Wayfinding\Internal\WhereInTheMenu;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\ACodeOfWhatItWasGiven;
 use Tests\Support\Fakes\AJobThatSays;
@@ -32,6 +31,7 @@ use Tests\Support\Fakes\AZoneThatIsSet;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Pairing a phone: nothing asked on open, a code made on a tap and followed
 // while the stack makes it, the code with its line and its compare code, the
@@ -289,6 +289,6 @@ it('stops asking after a code whose session ended while it was being made', func
 it('is the screen the menu opens under Access', function (): void {
     $screen = thePairingScreen(AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfThePairingCode::noOutcome()));
 
-    expect(NativeRouter::resolve(TheMenu::PairAPhone->screen()->forTheStack($screen->stack()->id())))->not->toBeNull()
+    expect(WhereAScreenCanSendYou::theScreenAt(TheMenu::PairAPhone->screen()->forTheStack($screen->stack()->id())))->toBe(PairingAPhone::class)
         ->and(TheMenu::PairAPhone->group())->toBe(WhereInTheMenu::Access);
 });

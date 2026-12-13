@@ -22,7 +22,6 @@ use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\PausingTheDownloads;
 use Modules\Operator\Internal\ViewModels\ADownloadClientAsShown;
 use Modules\Stacks\Api\AStacksScreen;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -30,6 +29,7 @@ use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatPausesDownloads;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 /**
  * One line of the catalogue, as text, for filling another.
@@ -391,6 +391,6 @@ it('renders its own view, and is reached from Services each way', function (): v
     $screen = thePausingScreen(aStackRehearsingAPause(HowPausingIsGoing::stillRunning()));
 
     expect($screen->render()->name())->toBe('operator::pausing-the-downloads')
-        ->and(NativeRouter::resolve($screen->goes()->about(AStacksScreen::Downloads, WhatToDoWithTheDownloads::Pause)))->not->toBeNull()
-        ->and(NativeRouter::resolve($screen->goes()->about(AStacksScreen::Downloads, WhatToDoWithTheDownloads::Resume)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->about(AStacksScreen::Downloads, WhatToDoWithTheDownloads::Pause)))->toBe(PausingTheDownloads::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->about(AStacksScreen::Downloads, WhatToDoWithTheDownloads::Resume)))->toBe(PausingTheDownloads::class);
 });

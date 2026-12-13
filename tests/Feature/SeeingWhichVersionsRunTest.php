@@ -17,15 +17,16 @@ use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\WhatAReleaseDelivers;
 use Modules\Kernel\Api\WhatRunsHere;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\WhichVersionsRunHere;
 use Modules\Stacks\Api\AStacksScreen;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatNamesItsVersions;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Which versions the machine runs, and what the running release changed.
 //
@@ -223,9 +224,9 @@ it('the machine is asked once for a frame, and again when asked to', function ()
 it('the way here and the way back are routes', function (): void {
     $screen = theVersionsScreen(AStackThatNamesItsVersions::with(versionsWithTheirNotes()));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Versions)))->not->toBeNull()
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Versions)))->toBe(WhichVersionsRunHere::class)
         ->and($screen->goes()->to(AStacksScreen::Versions))->toBe(AStacksScreen::Versions->forTheStack($screen->stack()->id()))
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class);
 });
 
 it('renders its own view', function (): void {

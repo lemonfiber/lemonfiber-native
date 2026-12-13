@@ -35,7 +35,6 @@ use Modules\Operator\Internal\ViewModels\ARunAsShown;
 use Modules\Operator\Internal\ViewModels\ARunOffered;
 use Modules\Operator\Internal\ViewModels\WhatOneFindingSays;
 use Modules\Stacks\Api\AStacksScreen;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -47,6 +46,7 @@ use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheHealthScreenOfTheLoft;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 /** A finding the stack left unverified because checking it disturbs something, bounded as a case says. */
 function aFindingThatDisturbs(string $check, Category $family, string $title, string $disturbs, ?int $seconds): Finding
@@ -125,8 +125,8 @@ it('offers running every check on Health, and a family\'s checks while that fami
         ->and(WhatTheDeviceWouldDraw::by($health)->offers())->toContain($familyOffer)
         ->and(array_map(static fn(ARunOffered $run): string => $run->covers->word(), $health->runsOffered()))->toBe([WhatARunCovers::EVERY, 'vpn'])
         ->and($health->goes()->about(AStacksScreen::RunChecks, WhatARunCovers::theFamily(Category::Vpn)))->toBe(AStacksScreen::RunChecks->forTheStacks($stack, WhatARunCovers::theFamily(Category::Vpn)))
-        ->and(NativeRouter::resolve($health->goes()->about(AStacksScreen::RunChecks, WhatARunCovers::theFamily(Category::Vpn))))->not->toBeNull()
-        ->and(NativeRouter::resolve($health->goes()->about(AStacksScreen::RunChecks, WhatARunCovers::everyCheck())))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($health->goes()->about(AStacksScreen::RunChecks, WhatARunCovers::theFamily(Category::Vpn))))->toBe(WhatRunningChecksDisturbs::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($health->goes()->about(AStacksScreen::RunChecks, WhatARunCovers::everyCheck())))->toBe(WhatRunningChecksDisturbs::class);
 });
 
 it('offers nothing to run on a route that names no run this app knows', function (): void {

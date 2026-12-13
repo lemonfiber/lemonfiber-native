@@ -21,6 +21,7 @@ use Modules\Kernel\Api\Stuck;
 use Modules\Kernel\Api\TheGlossary;
 use Modules\Kernel\Api\WhatElseItIsCalled;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\WhatStoppedComingIn;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
@@ -31,6 +32,7 @@ use Tests\Support\Fakes\AStackThatExplainsItsWords;
 use Tests\Support\Fakes\AStackThatStalled;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Stuck downloads are reachable.
 //
@@ -248,7 +250,7 @@ it('the screen is registered under the route that reaches it', function (): void
 it('the way back to the machine is a route as well', function (): void {
     $screen = theStalledScreen(AStackThatStalled::with(aWeekOfStalledDownloads()));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class);
 });
 
 it('renders its own view', function (): void {

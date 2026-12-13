@@ -32,10 +32,10 @@ use Modules\Kernel\Api\WhereTheHandoffStands;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\AskingSomebodyIn;
 use Modules\Operator\Internal\Screens\ConnectingADeviceForThem;
+use Modules\Operator\Internal\Screens\WhereTheHouseholdComesIn;
 use Modules\Operator\Internal\TheOnlyJob;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Internal\TheMenu;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\ACodeOfWhatItWasGiven;
 use Tests\Support\Fakes\AJobThatSays;
@@ -47,6 +47,7 @@ use Tests\Support\Fakes\AStackThatInvites;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Connecting a member's device: nothing asked on open, the hand-off asked for
 // on a tap and followed while the stack works it out, the address as a code
@@ -257,7 +258,7 @@ it('offers to invite somebody with no account, with their name already typed', f
         ->and($drawn)->not->toContain(__('stacks.handoff.on_their_device'))
         ->and(WhatTheDeviceWouldDraw::by($screen)->offers())->toContain(__('stacks.handoff.invite_them'))
         ->and($screen->goes()->inviting('Sam'))->toBe(AStacksScreen::InviteNamed->forTheStacks($stack, SomebodyInTheHousehold::called('Sam')))
-        ->and(NativeRouter::resolve($screen->goes()->inviting('a/b')))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->inviting('a/b')))->toBe(AskingSomebodyIn::class);
 });
 
 it('sends what else there is to do to the screen that does it', function (WhatTheHandoffNeedsNext $next, string $said): void {
@@ -396,9 +397,9 @@ it('the way here is a route, with the name encoded', function (): void {
     $screen = theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::noOutcome()));
     $stack = theStackADeviceConnectsTo()->id();
 
-    expect(NativeRouter::resolve($screen->goes()->connecting('a/b')))->not->toBeNull()
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->connecting('a/b')))->toBe(ConnectingADeviceForThem::class)
         ->and($screen->goes()->connecting('a/b'))->toBe(sprintf('/stacks/%s/device/a%%2Fb', $stack->stored()))
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::FrontDoor)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::FrontDoor)))->toBe(WhereTheHouseholdComesIn::class);
 });
 
 it('renders its own view', function (): void {

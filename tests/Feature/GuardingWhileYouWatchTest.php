@@ -23,11 +23,11 @@ use Modules\Kernel\Api\WhatTheGuardSaw;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\Screens\GuardingWhileYouWatch;
+use Modules\Operator\Internal\Screens\WhatKeepsRunningHere;
 use Modules\Operator\Internal\TheOnlyJob;
 use Modules\Operator\Internal\ViewModels\HowTheGuardWent;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Attributes\Poll;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -38,6 +38,7 @@ use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheDevicePresses;
 use Tests\Support\WhatAMachineRuns;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // A guard on the data location, held while its screen asks: naming the
 // forms, the question before it starts, the guard guarding, the four ways it
@@ -508,8 +509,8 @@ it('a stack that declares no forms says so', function (): void {
 it('the way here, from what keeps running, and the way to hosting one are routes', function (): void {
     $screen = theGuardScreen(AStackThatGuards::whichGuarded(HowTheGuardIsGoing::stillGuarding()));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Guard)))->not->toBeNull()
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Hosting)))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Guard)))->toBe(GuardingWhileYouWatch::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Hosting)))->toBe(WhatKeepsRunningHere::class);
 });
 
 it('renders its own view', function (): void {

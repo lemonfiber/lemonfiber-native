@@ -30,7 +30,6 @@ use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhyItemsStayed;
 use Modules\Operator\Internal\Screens\GivingRoomBack;
 use Modules\Stacks\Api\AStacksScreen;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -39,6 +38,7 @@ use Tests\Support\Fakes\AStackThatGivesBackRoom;
 use Tests\Support\Fakes\AStackThatMeasuresItsRoom;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Giving back one category of the room the stack offers as costing nothing.
 //
@@ -401,5 +401,5 @@ it('is reached by a route of its own, about one category', function (): void {
     $goes = theGivingBackScreen(AStackThatMeasuresItsRoom::with(aRoomOffering()), AStackThatGivesBackRoom::untouched())->goes()->about(AStacksScreen::GiveBack, WhatALineIsAbout::Extracted);
 
     expect($goes)->toBe(sprintf('/stacks/%s/give-back/extracted', theStackRoomIsGivenBackOn()->id()->stored()))
-        ->and(NativeRouter::resolve($goes))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($goes))->toBe(GivingRoomBack::class);
 });

@@ -30,6 +30,7 @@ use Modules\Kernel\Api\WhatToFollow;
 use Modules\Kernel\Api\WhereItGotTo;
 use Modules\Kernel\Api\WhereTheServicesDisagree;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\WhereThisGotTo;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
@@ -45,6 +46,7 @@ use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TracesToFollow;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhatTheFieldsHold;
+use Tests\Support\WhereAScreenCanSendYou;
 
 /** When the screen is drawn. */
 const WHEN_THE_TRACE_IS_READ = 1_790_420_400;
@@ -267,7 +269,7 @@ it('is reached by a route carrying the title as it was drawn, and goes back to h
     $screen = theTraceScreen(AStackThatTraces::with(aFilmThatArrived()));
 
     expect(NativeRouter::resolve($screen->goes()->about(AStacksScreen::Trace, WhatToFollow::called('AC/DC: Live'))))->toHaveKey('params.about', 'AC/DC: Live')
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull()
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class)
         ->and($screen->render()->name())->toBe('operator::where-this-got-to');
 });
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Household\Internal\Screens\WhatYouCanWatch;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowItStands;
@@ -15,10 +16,10 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\HowCurrentThisStackIs;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\SignIntoAStack;
 use Modules\Wayfinding\Api\AScreenWithoutAStack;
 use Modules\Wayfinding\Api\AStackToChooseAsShown;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\AWayInRemembered;
 use Tests\Support\Fakes\ADoorThatWasKnockedOn;
@@ -32,6 +33,7 @@ use Tests\Support\Fakes\StandingsInMemory;
 use Tests\Support\TheWaysAround;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhatThePhoneKeeps;
+use Tests\Support\WhereAScreenCanSendYou;
 
 /** A moment the kept words were heard at: ten seconds before the moment the phone the tests make reads. */
 const HEARD_AT = 1_789_999_990;
@@ -186,7 +188,7 @@ it('reads nothing of what the phone kept while the list is shut', function (): v
     expect(aTabToChooseFrom()->stacksToChooseFrom())->toHaveCount(0);
 });
 
-it('opens another stack where choosing it leads, and shuts the list as it does', function (?Whose $whose, string $leads): void {
+it('opens another stack where choosing it leads, and shuts the list as it does', function (?Whose $whose, string $leads, string $opens): void {
     $barn = theBarnToChooseFrom();
     $keychain = AKeychainInMemory::working();
 
@@ -200,11 +202,11 @@ it('opens another stack where choosing it leads, and shuts the list as it does',
 
     expect($screen->choosingAStack)->toBeFalse()
         ->and(whereItWasSent($screen))->toBe(sprintf($leads, $barn->id()->stored()))
-        ->and(NativeRouter::resolve(whereItWasSent($screen)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt(whereItWasSent($screen)))->toBe($opens);
 })->with([
-    'nobody signed in, to its sign-in' => [null, '/stacks/%s/sign-in'],
-    'the operator signed in, to its health' => [Whose::theOperator(), '/stacks/%s'],
-    'a member signed in, to their Home' => [Whose::member('the-member-the-server-files-them-under'), '/stacks/%s/watch'],
+    'nobody signed in, to its sign-in' => [null, '/stacks/%s/sign-in', SignIntoAStack::class],
+    'the operator signed in, to its health' => [Whose::theOperator(), '/stacks/%s', HowThisStackIs::class],
+    'a member signed in, to their Home' => [Whose::member('the-member-the-server-files-them-under'), '/stacks/%s/watch', WhatYouCanWatch::class],
 ]);
 
 it('only shuts the list when the current stack is chosen', function (): void {

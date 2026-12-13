@@ -23,13 +23,13 @@ use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\WhatLettingItGoCosts;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\HowFullThisMachineIs;
 use Modules\Operator\Internal\Screens\LettingADownloadGo;
 use Modules\Operator\Internal\ViewModels\ADownloadAsShown;
 use Modules\Operator\Internal\ViewModels\ASizeAsShown;
 use Modules\Operator\Internal\ViewModels\HowLettingItGoWent;
 use Modules\Operator\Internal\ViewModels\WhatLettingItGoWouldShow;
 use Modules\Stacks\Api\AStacksScreen;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -37,6 +37,7 @@ use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatStopsSeeding;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Stopping seeding one download: what it costs first, as its own act; the
 // yes, sent against that offer and nothing else; and the stack's report of
@@ -540,8 +541,8 @@ it('renders its own view, and the way back is a route', function (): void {
     $screen = theLettingGoScreen(aStackOfferingToLetTheFilmGo(HowLettingItGoIsGoing::stillRunning()));
 
     expect($screen->render()->name())->toBe('operator::letting-a-download-go')
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Room)))->not->toBeNull()
-        ->and(NativeRouter::resolve($screen->goes()->lettingGo('Some Film/2024')))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Room)))->toBe(HowFullThisMachineIs::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->lettingGo('Some Film/2024')))->toBe(LettingADownloadGo::class);
 });
 
 it('asked again before anything was read, asks for the offer when the frame reads it, and only then', function (): void {

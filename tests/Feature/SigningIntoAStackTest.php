@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Connection\Api\HowTheSignInWent;
 use Modules\Connection\Api\RememberingTheWayIn;
 use Modules\Connection\Api\TheWayIn;
+use Modules\Household\Internal\Screens\WhatYouCanWatch;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowLong;
@@ -20,11 +21,12 @@ use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\WhenToTryAgain;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
+use Modules\Operator\Internal\Screens\SigningInByACode;
 use Modules\Operator\Internal\Screens\SignIntoAStack;
 use Modules\Operator\Internal\ViewModels\TheCodeWay;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Api\AScreenWithoutAStack;
-use Native\Mobile\Edge\NativeRouter;
 use Native\Mobile\Edge\NavigationIntent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\AWayInRemembered;
@@ -33,6 +35,7 @@ use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // The password exchanged once, and the three things that can
 // come back.
@@ -471,7 +474,8 @@ it('takes them to the report once they are in, rather than describing where it i
 
     expect($screen->isSignedIn())->toBeTrue()
         ->and($screen->onwardsTo())->toBe(sprintf('/stacks/%s', aStackToSignInto()->id()->stored()))
-        ->and(NativeRouter::resolve($screen->onwardsTo()))->not->toBeNull(
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->onwardsTo()))->toBe(
+            HowThisStackIs::class,
             'Signing in leads to a URI the navigation stack does not know, so the '
             . 'operator would tap into nothing.',
         );
@@ -502,7 +506,8 @@ it('takes a member straight to their own application, on Home, in place of every
         ->and($screen->getNavigationIntent()?->type)->toBe(NavigationIntent::RESET)
         ->and($screen->getNavigationIntent()?->uri)->toBe($screen->onwardsTo())
         ->and($screen->onwardsTo())->toBe(sprintf('/stacks/%s/watch', aStackToSignInto()->id()->stored()))
-        ->and(NativeRouter::resolve($screen->onwardsTo()))->not->toBeNull(
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->onwardsTo()))->toBe(
+            WhatYouCanWatch::class,
             'A member signing in leads to a URI the navigation stack does not know, so '
             . 'they would tap into nothing.',
         );
@@ -766,7 +771,7 @@ it('offers a member signing in a code after their password, and never the operat
         ->and($member->theCodeWay()->offered)->toBeTrue()
         ->and($member->theCodeWay()->leads)->toBeFalse()
         ->and($member->codeWayAt())->toBe(AStacksScreen::SignInByCode->forTheStack(aStackToSignInto()->id()))
-        ->and(NativeRouter::resolve($member->codeWayAt()))->not->toBeNull()
+        ->and(WhereAScreenCanSendYou::theScreenAt($member->codeWayAt()))->toBe(SigningInByACode::class)
         ->and(signInScreen(aDoorThatOpens())->theCodeWay())->toEqual(TheCodeWay::notOffered())
         ->and([signInScreen(aDoorThatOpens())->theCodeWay()->offered, signInScreen(aDoorThatOpens())->theCodeWay()->leads, signInScreen(aDoorThatOpens())->theCodeWay()->besideARefusal])->toBe([false, false, false])
         ->and(signInScreen(aDoorThatOpens())->codeWayAt())->toBe('')

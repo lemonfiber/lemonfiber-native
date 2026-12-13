@@ -21,15 +21,16 @@ use Modules\Kernel\Api\TheTroubles;
 use Modules\Kernel\Api\WhatToWatchOn;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhyPlaybackMayStruggle;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\WhichAppToWatchOn;
 use Modules\Stacks\Api\AStacksScreen;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatAdvises;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Which app the household should watch on, device by device.
 //
@@ -220,8 +221,8 @@ it('refuses a route parameter that is not text', function (): void {
 it('the way here and the way back are routes', function (): void {
     $screen = theAdviceScreen(AStackThatAdvises::advising(adviceForEveryDevice()));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull()
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Clients)))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Clients)))->toBe(WhichAppToWatchOn::class);
 });
 
 it('renders its own view', function (): void {

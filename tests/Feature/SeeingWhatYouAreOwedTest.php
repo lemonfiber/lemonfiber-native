@@ -33,6 +33,7 @@ use Modules\Kernel\Api\Waiting;
 use Modules\Kernel\Api\Wanted;
 use Modules\Kernel\Api\WaysToBeTold;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\SignIntoAStack;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Api\TheHouseholdsTabs;
 use Native\Mobile\Edge\NativeRouter;
@@ -45,6 +46,7 @@ use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhatTheKeychainStillHolds;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // What a member is told before they ask for anything.
 //
@@ -263,7 +265,7 @@ it('the way on to signing in is a route', function (): void {
     $screen = theOwedScreen(AMemberWhoIsOwed::owed(whatThisMemberIsTold()));
 
     expect($screen->signIn())->toBe(AStacksScreen::SignIn->forTheStack(theStackAMemberReadsFrom()->id()))
-        ->and(NativeRouter::resolve($screen->signIn()))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->signIn()))->toBe(SignIntoAStack::class);
 });
 
 it('is the member\'s Requests tab, titled Requests, and offers no way back to the machine', function (): void {

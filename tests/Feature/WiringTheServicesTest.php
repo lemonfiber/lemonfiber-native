@@ -44,6 +44,7 @@ use Modules\Kernel\Api\WhoSetIt;
 use Modules\Kernel\Api\WhoSettledIt;
 use Modules\Kernel\Api\WhyItWasChosen;
 use Modules\Operator\Internal\Screens\HowTheServicesAreWired;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\ViewModels\AClaimantAsShown;
 use Modules\Operator\Internal\ViewModels\AConnectionAsShown;
 use Modules\Operator\Internal\ViewModels\TheWiringAsShown;
@@ -52,7 +53,6 @@ use Modules\Sdk\Api\JobLines;
 use Modules\Sdk\Api\PinnedClients;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Internal\TheMenu;
-use Native\Mobile\Edge\NativeRouter;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\PendingRequest;
@@ -70,6 +70,7 @@ use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatAMachineRuns;
 use Tests\Support\WhatTheContractAccepts;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 use Tests\Support\WhereEachOpenResumed;
 
 // Wiring the services to each other, and how each connection turned out.
@@ -535,8 +536,8 @@ it('refuses a route parameter that is not text', function (): void {
 it('the way here and the way back are routes', function (): void {
     $screen = theWiringScreen(AStackThatWires::answering());
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull()
-        ->and(NativeRouter::resolve(TheMenu::Connections->screen()->forTheStack($screen->stack()->id())))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt(TheMenu::Connections->screen()->forTheStack($screen->stack()->id())))->toBe(HowTheServicesAreWired::class);
 });
 
 it('renders its own view', function (): void {

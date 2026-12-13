@@ -39,7 +39,6 @@ use Modules\Operator\Internal\ViewModels\APieceAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheBundleWent;
 use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
 use Modules\Wayfinding\Internal\TheMenu;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -50,6 +49,7 @@ use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatABundleSays;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 /** When the screen is drawn. */
 const WHEN_HELP_IS_ASKED = 1_790_503_200;
@@ -691,7 +691,7 @@ it('forgets what handing over came to once the choices change or a bundle is des
 it('is reached from the machine it is about, and goes back to it', function (): void {
     $screen = theHelpScreen(AStackThatBundles::whichGathered(HowTheBundleIsGoing::stillRunning()));
 
-    expect(NativeRouter::resolve(TheMenu::GetHelp->screen()->forTheStack($screen->stack()->id())))->not->toBeNull()
+    expect(WhereAScreenCanSendYou::theScreenAt(TheMenu::GetHelp->screen()->forTheStack($screen->stack()->id())))->toBe(AskingForHelpHere::class)
         ->and(TheMenu::GetHelp->screen()->forTheStack($screen->stack()->id()))->toBe(sprintf('/stacks/%s/help', theStackHelpIsAskedAbout()->id()->stored()))
         ->and($screen->render()->name())->toBe('operator::asking-for-help-here');
 });
