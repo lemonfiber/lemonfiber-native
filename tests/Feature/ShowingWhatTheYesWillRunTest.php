@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Modules\Kernel\Api\AgreedTo;
+use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\HowAgreedWorkIsGoing;
 use Modules\Kernel\Api\HowAServiceRuns;
@@ -133,6 +134,18 @@ it('puts the rehearsal away with the question, whichever way it is answered', fu
     expect($agreed->willRun)->toBeNull()
         ->and($declined->willRun)->toBeNull()
         ->and($supervising->whatItWasToldToDo())->toEqual([AgreedTo::theService(WhatToDoWithIt::Restart, ServiceId::called('sonarr'))]);
+});
+
+it('carries back with the yes the name the stack gave what its rehearsal offers', function (): void {
+    $offer = AnOffer::named('the-restart-offer');
+    $supervising = TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done(TheThingScreenOfTheShed::aRehearsedRestartOfSonarr()->offering($offer)));
+    $screen = TheThingScreenOfTheShed::theScreen($supervising);
+
+    TheThingScreenOfTheShed::whatAskingToRestartSonarrDrew($screen);
+    $screen->agree();
+
+    expect($supervising->whatItWasToldToDo())->toEqual([AgreedTo::theService(WhatToDoWithIt::Restart, ServiceId::called('sonarr'))->quoting($offer)])
+        ->and($screen->offered)->toBeNull();
 });
 
 it('puts away that a rehearsal could not be read with the question it was about', function (): void {
