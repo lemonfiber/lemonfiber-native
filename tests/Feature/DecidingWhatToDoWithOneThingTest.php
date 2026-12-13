@@ -31,6 +31,8 @@ use Modules\Kernel\Api\WhatLeansOnIt;
 use Modules\Kernel\Api\WhatStartingItWouldComeTo;
 use Modules\Kernel\Api\WhatToDoWithIt;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\WhatThisServiceSaid;
+use Modules\Operator\Internal\Screens\WhatThisStackRuns;
 use Modules\Operator\Internal\Screens\WhatToDoWithThis;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
@@ -47,6 +49,7 @@ use Tests\Support\WhatAMachineRuns;
 use Tests\Support\WhatANeedSays;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhatThePhoneKeeps;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // One thing this machine runs, and the verbs about it.
 //
@@ -639,8 +642,8 @@ it('the screen is registered under the route that reaches it', function (): void
 it('the way back to the machine and on to the logs are routes as well', function (): void {
     $screen = theThingScreen(AStackThatSupervises::with(WhatAMachineRuns::twoThings())->declaring(WhatAMachineRuns::libraryAndFull()));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Services)))->not->toBeNull()
-        ->and(NativeRouter::resolve($screen->goes()->about(AStacksScreen::Logs, ServiceId::called('sonarr'))))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Services)))->toBe(WhatThisStackRuns::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->about(AStacksScreen::Logs, ServiceId::called('sonarr'))))->toBe(WhatThisServiceSaid::class);
 });
 
 it('draws the fetch\'s warning where a length would stand, and no length', function (): void {

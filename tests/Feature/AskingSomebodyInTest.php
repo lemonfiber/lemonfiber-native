@@ -32,10 +32,10 @@ use Modules\Kernel\Api\WhoWasSwitchedOff;
 use Modules\Kernel\Api\WhoWasTakenBack;
 use Modules\Kernel\Api\WhyNothingWasShared;
 use Modules\Operator\Internal\Screens\AskingSomebodyIn;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\ViewModels\AMemberAsShown;
 use Modules\Operator\Internal\ViewModels\AnUnratedChoiceAsShown;
 use Modules\Stacks\Api\AStacksScreen;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\ACodeOfWhatItWasGiven;
 use Tests\Support\Fakes\AJobThatSays;
@@ -46,6 +46,7 @@ use Tests\Support\Fakes\AStackThatInvites;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Asking somebody in: what an invitation grants before it is sent, sending
 // it, handing it over, and letting somebody choose a new password.
@@ -814,8 +815,8 @@ it('refuses a route parameter that is not text', function (): void {
 it('the way here and the way back are routes', function (): void {
     $screen = theInvitationScreen(AStackThatInvites::answering());
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull()
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Invite)))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Invite)))->toBe(AskingSomebodyIn::class);
 });
 
 it('renders its own view', function (): void {

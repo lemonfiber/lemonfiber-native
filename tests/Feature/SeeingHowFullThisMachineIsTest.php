@@ -39,13 +39,14 @@ use Modules\Kernel\Api\WhereTheRoomStands;
 use Modules\Kernel\Api\WhereTheRoomWent;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\HowFullThisMachineIs;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
+use Modules\Operator\Internal\Screens\LettingADownloadGo;
 use Modules\Operator\Internal\ViewModels\ACategoryAsShown;
 use Modules\Operator\Internal\ViewModels\ADownloadAsShown;
 use Modules\Operator\Internal\ViewModels\ALineAsShown;
 use Modules\Operator\Internal\ViewModels\ASizeAsShown;
 use Modules\Operator\Internal\ViewModels\AVolumeAsShown;
 use Modules\Stacks\Api\AStacksScreen;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -55,6 +56,7 @@ use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheWayToItsWords;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // How full this machine is, and where the room went.
 //
@@ -255,7 +257,7 @@ it('opens stopping seeding on the download whose row it is on, by its own screen
     $goes = $screen->goes()->lettingGo('Some.Film.2024');
 
     expect($goes)->toBe(sprintf('/stacks/%s/room/Some.Film.2024', theStackWhoseRoomIsRead()->id()->stored()))
-        ->and(NativeRouter::resolve($goes))->not->toBeNull()
+        ->and(WhereAScreenCanSendYou::theScreenAt($goes))->toBe(LettingADownloadGo::class)
         ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('stacks.room.at_the_machine'));
 });
 
@@ -369,8 +371,8 @@ it('refuses a route parameter that is not text', function (): void {
 it('the way here and the way back are routes', function (): void {
     $screen = theRoomScreen(AStackThatMeasuresItsRoom::with(aFillingLoft()));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull()
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Room)))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Room)))->toBe(HowFullThisMachineIs::class);
 });
 
 it('renders its own view', function (): void {

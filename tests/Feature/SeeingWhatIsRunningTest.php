@@ -21,16 +21,18 @@ use Modules\Kernel\Api\WhatAnUpdateWouldBring;
 use Modules\Kernel\Api\WhatIsReleased;
 use Modules\Kernel\Api\WhereThisCopyStands;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\WhatIsRunningHere;
+use Modules\Operator\Internal\Screens\WhichVersionsRunHere;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Internal\TheMenu;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatChecksItself;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Which version of lemonfiber the machine runs, and whether a newer one exists.
 //
@@ -139,7 +141,7 @@ it('leads to which versions run, and what the running release changed', function
     $screen = theCopyScreen(AStackThatChecksItself::with(aCopyWithANewerVersion()));
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('stacks.versions.road_in'))
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Versions)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Versions)))->toBe(WhichVersionsRunHere::class);
 });
 
 it('says what an update brings and leaves behind, and that the services are updated elsewhere', function (): void {
@@ -212,8 +214,8 @@ it('refuses a route parameter that is not text', function (): void {
 it('the way here and the way back are routes', function (): void {
     $screen = theCopyScreen(AStackThatChecksItself::with(aCopyWithANewerVersion()));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull()
-        ->and(NativeRouter::resolve(TheMenu::About->screen()->forTheStack($screen->stack()->id())))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt(TheMenu::About->screen()->forTheStack($screen->stack()->id())))->toBe(WhatIsRunningHere::class);
 });
 
 it('renders its own view', function (): void {

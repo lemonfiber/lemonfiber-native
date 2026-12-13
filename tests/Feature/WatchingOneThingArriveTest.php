@@ -29,6 +29,7 @@ use Modules\Kernel\Api\WhereTheWalkthroughIs;
 use Modules\Kernel\Api\WhichWalk;
 use Modules\Kernel\Api\WhyTheWalkthroughStopped;
 use Modules\Operator\Internal\Screens\WatchingOneArrive;
+use Modules\Operator\Internal\Screens\WhichAppToWatchOn;
 use Modules\Operator\Internal\TheOnlyJob;
 use Modules\Operator\Internal\ViewModels\AStepOnAsShown;
 use Modules\Operator\Internal\ViewModels\TheWalkthroughAsRecorded;
@@ -47,6 +48,7 @@ use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WalkthroughsToFollow;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhatTheFieldsHold;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Watching one thing arrive: a walkthrough started, followed while it runs,
 // and its record drawn once it finishes.
@@ -402,7 +404,7 @@ it('names what to do next where it finished, and what the import did', function 
         ->and($offered)->not->toContain(__(WhatToDoNext::MoreContent->saidOnTheScreen()))
         ->and($offered)->not->toContain(__(WhatToDoNext::Household->saidOnTheScreen()))
         ->and($drawn)->toContain(__('health.walkthrough.where_to_watch'))
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Clients)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Clients)))->toBe(WhichAppToWatchOn::class);
 
     expect($drawn)->toContain(
         __('health.walkthrough.what_next'),

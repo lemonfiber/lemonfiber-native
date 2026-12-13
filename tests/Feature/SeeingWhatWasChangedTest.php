@@ -21,11 +21,12 @@ use Modules\Kernel\Api\WhenItWasMade;
 use Modules\Kernel\Api\WhereItStopsShort;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Presenters\HowTheRecordReads;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
+use Modules\Operator\Internal\Screens\PuttingThatRunBack;
 use Modules\Operator\Internal\Screens\WhatWasChangedHere;
 use Modules\Operator\Internal\ViewModels\AMomentOnTheRecord;
 use Modules\Operator\Internal\ViewModels\WhatOneRecordedChangeSays;
 use Modules\Stacks\Api\AStacksScreen;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -33,6 +34,7 @@ use Tests\Support\Fakes\AStackThatKeepsARecord;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // What this machine has changed about itself, and how far each change goes back.
 //
@@ -307,7 +309,7 @@ it('refuses a route parameter that is not text', function (): void {
 it('the way back to the machine is a route as well', function (): void {
     $screen = theRecordScreen(AStackThatKeepsARecord::with(TheRecord::reaching('the last 50 runs')));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class);
 });
 
 it('renders its own view', function (): void {
@@ -334,5 +336,5 @@ it('leads from each moment to putting back what was done then, by the stamp the 
         ->and(array_map(static fn(AMomentOnTheRecord $moment): string => $moment->leadsWith, $moments))
         ->toBe(['Pointed Sonarr at the new library', 'Wrote the first configuration'])
         ->and($ways)->toHaveCount(2)
-        ->and(NativeRouter::resolve($screen->goes()->puttingARunBack($moments[0]->stamp)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->puttingARunBack($moments[0]->stamp)))->toBe(PuttingThatRunBack::class);
 });

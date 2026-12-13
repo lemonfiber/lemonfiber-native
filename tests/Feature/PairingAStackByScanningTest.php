@@ -18,13 +18,14 @@ use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhyAStackCannotBeRemembered;
 use Modules\Kernel\Api\WhyNothingWasScanned;
 use Modules\Operator\Internal\Screens\PairByScanning;
+use Modules\Operator\Internal\Screens\SignIntoAStack;
 use Modules\Wayfinding\Api\AScreenWithoutAStack;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\Fakes\ACameraInMemory;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Pairing with a camera, where nobody compares hex.
 //
@@ -298,7 +299,8 @@ it('a paired stack leads to signing into it, rather than to a sentence about whe
     expect($screen->went())->toBe(HowThePairingWent::Paired)
         ->and($screen->onwardsTo())->toStartWith('/stacks/')
         ->and($screen->onwardsTo())->toEndWith('/sign-in')
-        ->and(NativeRouter::resolve($screen->onwardsTo()))->not->toBeNull(
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->onwardsTo()))->toBe(
+            SignIntoAStack::class,
             'Pairing leads to a URI the navigation stack does not know.',
         );
 });

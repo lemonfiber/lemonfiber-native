@@ -28,10 +28,13 @@ use Modules\Kernel\Api\WhatTheCheckSaid;
 use Modules\Kernel\Api\WhoPutItThere;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\HowThisStackIs;
+use Modules\Operator\Internal\Screens\WhatStoppedComingIn;
+use Modules\Operator\Internal\Screens\WhatTheHouseholdAsked;
+use Modules\Operator\Internal\Screens\WhatThisServiceSaid;
+use Modules\Operator\Internal\Screens\WhatWouldBePutRight;
 use Modules\Operator\Internal\ViewModels\WhatOneFindingSays;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Internal\TheMenu;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AnObstacleOfEachKind;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -42,6 +45,7 @@ use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheHealthScreenOfTheLoft;
 use Tests\Support\WhatMarkupDraws;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // An operator away from the machine can see whether their stack is
 // doing what it should.
@@ -652,7 +656,7 @@ it('what the household asked for is one tap from the machine it is about', funct
 
     expect($screen->goes()->to(AStacksScreen::Requests))
         ->toBe(AStacksScreen::Requests->forTheStack(TheHealthScreenOfTheLoft::theStackBeingLookedAt()->id()))
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Requests)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Requests)))->toBe(WhatTheHouseholdAsked::class);
 });
 
 it('what this machine would put right is one tap from the machine', function (): void {
@@ -665,7 +669,7 @@ it('what this machine would put right is one tap from the machine', function ():
 
     expect($screen->goes()->to(AStacksScreen::Repairs))
         ->toBe(AStacksScreen::Repairs->forTheStack(TheHealthScreenOfTheLoft::theStackBeingLookedAt()->id()))
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Repairs)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Repairs)))->toBe(WhatWouldBePutRight::class);
 });
 
 it('what stopped coming in is one tap from the machine', function (): void {
@@ -677,7 +681,7 @@ it('what stopped coming in is one tap from the machine', function (): void {
 
     expect(TheMenu::StuckDownloads->screen()->forTheStack($screen->stack()->id()))
         ->toBe(AStacksScreen::Stuck->forTheStack(TheHealthScreenOfTheLoft::theStackBeingLookedAt()->id()))
-        ->and(NativeRouter::resolve(TheMenu::StuckDownloads->screen()->forTheStack($screen->stack()->id())))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt(TheMenu::StuckDownloads->screen()->forTheStack($screen->stack()->id())))->toBe(WhatStoppedComingIn::class);
 });
 
 it('a finding about a service offers what that service said', function (): void {
@@ -703,7 +707,7 @@ it('a finding about a service offers what that service said', function (): void 
             TheHealthScreenOfTheLoft::theStackBeingLookedAt()->id(),
             ServiceId::called('gluetun'),
         ))
-        ->and(NativeRouter::resolve($screen->logsOf($rows[0]->service)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->logsOf($rows[0]->service)))->toBe(WhatThisServiceSaid::class);
 });
 
 it('a finding about the machine has no log to go to, and asking for one comes away quietly', function (): void {
@@ -731,7 +735,7 @@ it('a finding about the machine has no log to go to, and asking for one comes aw
 
     expect($rows[0]->service)->toBe('')
         ->and($screen->logsOf($rows[0]->service))->toBe($screen->goes()->to(AStacksScreen::Health))
-        ->and(NativeRouter::resolve($screen->logsOf($rows[0]->service)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->logsOf($rows[0]->service)))->toBe(HowThisStackIs::class);
 });
 
 it('a name that is only whitespace is no name either', function (): void {

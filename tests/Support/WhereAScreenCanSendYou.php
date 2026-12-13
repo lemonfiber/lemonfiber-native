@@ -109,7 +109,7 @@ final readonly class WhereAScreenCanSendYou
     /** The screen a launch lands on, or nothing where the router serves none. */
     public function atLaunch(): string
     {
-        return self::theClassServing(self::AT_LAUNCH);
+        return self::theScreenAt(self::AT_LAUNCH);
     }
 
     /**
@@ -165,6 +165,15 @@ final readonly class WhereAScreenCanSendYou
         }
 
         return $reached;
+    }
+
+    /** The screen the router opens at this path, or empty where it opens none. */
+    public static function theScreenAt(string $path): string
+    {
+        $resolved = NativeRouter::resolve($path);
+        $class = is_array($resolved) ? $resolved['class'] ?? null : null;
+
+        return is_string($class) ? $class : '';
     }
 
     /**
@@ -277,7 +286,7 @@ final readonly class WhereAScreenCanSendYou
         $found = [];
 
         foreach (Screens::everyPathAScreenHandsOut() as $case => $path) {
-            $class = self::theClassServing($path);
+            $class = self::theScreenAt($path);
 
             if ($class !== '') {
                 $found[$case] = $class;
@@ -285,14 +294,6 @@ final readonly class WhereAScreenCanSendYou
         }
 
         return $found;
-    }
-
-    private static function theClassServing(string $path): string
-    {
-        $resolved = NativeRouter::resolve($path);
-        $class = is_array($resolved) ? $resolved['class'] ?? null : null;
-
-        return is_string($class) ? $class : '';
     }
 
     /**

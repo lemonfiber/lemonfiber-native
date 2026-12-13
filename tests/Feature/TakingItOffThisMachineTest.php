@@ -36,6 +36,7 @@ use Modules\Kernel\Api\WhatWasLeftBehind;
 use Modules\Kernel\Api\WhereTakingItOffGot;
 use Modules\Kernel\Api\WhichRemoval;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\TakingACopyHere;
 use Modules\Operator\Internal\Screens\TakingItOffThisMachine;
 use Modules\Operator\Internal\ViewModels\ASizeAsShown;
 use Modules\Operator\Internal\ViewModels\OneLineItReachesAsShown;
@@ -47,7 +48,6 @@ use Modules\Operator\Internal\ViewModels\TheReadingAsShown;
 use Modules\Operator\Internal\ViewModels\WhatTakingItOffDidAsShown;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Internal\TheMenu;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -55,6 +55,7 @@ use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatTakesItOff;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Taking lemonfiber off this machine: four removals, each read on its own and
 // agreed to against the reading on the screen, then followed to what it did.
@@ -836,10 +837,10 @@ it('the way here and the way to a copy are routes', function (): void {
     $screen = theTakingItOffScreen(aStackReadingTheRemoval(aReadingOfTakingItOff()));
     $stack = theMachineLemonfiberLeaves()->id();
 
-    expect(NativeRouter::resolve(TheMenu::Uninstall->screen()->forTheStack($screen->stack()->id())))->not->toBeNull()
+    expect(WhereAScreenCanSendYou::theScreenAt(TheMenu::Uninstall->screen()->forTheStack($screen->stack()->id())))->toBe(TakingItOffThisMachine::class)
         ->and(TheMenu::Uninstall->screen()->forTheStack($screen->stack()->id()))->toBe(AStacksScreen::Uninstall->forTheStack($stack))
         ->and(TheMenu::Uninstall->screen()->forTheStack($screen->stack()->id()))->toBe(sprintf('/stacks/%s/uninstall', $stack->stored()))
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Copy)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Copy)))->toBe(TakingACopyHere::class);
 });
 
 it('renders its own view', function (): void {

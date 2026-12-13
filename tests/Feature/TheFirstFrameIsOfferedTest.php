@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\View;
 use Modules\Connection\Api\Opening;
+use Modules\Household\Internal\Screens\WhatYouCanWatch;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Instant;
@@ -16,8 +17,10 @@ use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\Stacks;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhyNothingWasShared;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\PairByScanning;
 use Modules\Operator\Internal\Screens\PairByTyping;
+use Modules\Operator\Internal\Screens\SignIntoAStack;
 use Modules\Operator\Internal\Screens\YourStacks;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Api\TheHouseholdsTabs;
@@ -33,6 +36,7 @@ use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\Fakes\StandingsInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhatThePhoneKeeps;
+use Tests\Support\WhereAScreenCanSendYou;
 
 /** A stack this device is already paired with. */
 function aPairedStack(string $called, string $seed = 'a'): Stack
@@ -133,7 +137,8 @@ it('the road out of the first frame leads somewhere that is served', function ()
     // and `F12`'s walk is what says a person can still get there from here.
     $screen = theLaunchScreen(StacksInMemory::holding());
 
-    expect(NativeRouter::resolve($screen->scanningIsAt()))->not->toBeNull(
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->scanningIsAt()))->toBe(
+        PairByScanning::class,
         'The camera road out of the first frame is not registered. An operator with '
         . 'no stack paired would tap it and stay where they are.',
     );
@@ -191,8 +196,8 @@ it('tapping a signed-in stack goes to the report, not back to the password', fun
     // And both URIs are ones the navigation stack knows, which a string
     // comparison cannot see: a route declared `/stacks/{stack}` and a link
     // built as `/stack/...` would both look right here and meet nowhere.
-    expect(NativeRouter::resolve($screen->tappingGoesTo($loft)))->not->toBeNull()
-        ->and(NativeRouter::resolve($screen->tappingGoesTo($shed)))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->tappingGoesTo($loft)))->toBe(HowThisStackIs::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->tappingGoesTo($shed)))->toBe(SignIntoAStack::class);
 });
 
 it('tapping a stack a member is signed into goes to their Home', function (): void {
@@ -217,7 +222,8 @@ it('tapping a stack a member is signed into goes to their Home', function (): vo
 
     expect($screen->tappingGoesTo($loft))->toBe(TheHouseholdsTabs::Home->screen()->forTheStack($loft->id()))
         ->and(TheHouseholdsTabs::Home->screen())->toBe(AStacksScreen::Shelf)
-        ->and(NativeRouter::resolve($screen->tappingGoesTo($loft)))->not->toBeNull(
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->tappingGoesTo($loft)))->toBe(
+            WhatYouCanWatch::class,
             'A member tapping their machine lands on a URI the navigation stack does '
             . 'not know, so they would tap into nothing.',
         );
@@ -311,7 +317,8 @@ it('a stack in the list leads to that stack and no other', function (): void {
     // is the half a string comparison cannot see: a route declared as
     // `/stacks/{stack}/sign-in` and a link built as `/stack/...` would both
     // look right here and meet nowhere.
-    expect(NativeRouter::resolve($screen->signInAt($loft)))->not->toBeNull(
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->signInAt($loft)))->toBe(
+        SignIntoAStack::class,
         'The list links to a URI the navigation stack does not know, so tapping a '
         . 'stack would reach nothing. Check the route declared in the operator '
         . "module's provider against what `signInAt()` builds.",

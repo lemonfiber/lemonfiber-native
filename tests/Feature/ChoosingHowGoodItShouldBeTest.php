@@ -30,11 +30,11 @@ use Modules\Kernel\Api\WhereTheAskingStands;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WordsToChooseFrom;
 use Modules\Operator\Internal\Screens\ChoosingHowGood;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\ViewModels\APresetAsShown;
 use Modules\Operator\Internal\ViewModels\AStacksWordOnAChip;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Internal\TheMenu;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -42,6 +42,7 @@ use Tests\Support\Fakes\AStackThatChoosesQuality;
 use Tests\Support\Fakes\AStackThatUpgrades;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // How good the media should be: what is in force, choosing, confirming a held
 // choice, and upgrading what is already here.
@@ -633,8 +634,8 @@ it('refuses a route parameter that is not text', function (): void {
 it('the way here and the way back are routes', function (): void {
     $screen = theQualityScreen(AStackThatChoosesQuality::met(Obstacle::of(KindOfObstacle::DeviceHasNoNetwork)));
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull()
-        ->and(NativeRouter::resolve(TheMenu::Quality->screen()->forTheStack($screen->stack()->id())))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt(TheMenu::Quality->screen()->forTheStack($screen->stack()->id())))->toBe(ChoosingHowGood::class);
 });
 
 it('renders its own view', function (): void {

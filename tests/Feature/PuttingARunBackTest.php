@@ -31,6 +31,7 @@ use Modules\Kernel\Api\WhenItWasMade;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Presenters\HowTheRecordReads;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\PuttingThatRunBack;
 use Modules\Operator\Internal\ViewModels\AChangeAndWhyAsShown;
 use Modules\Operator\Internal\ViewModels\AChangeGoneBackAsShown;
@@ -39,7 +40,6 @@ use Modules\Operator\Internal\ViewModels\HowPuttingARunBackWent;
 use Modules\Operator\Internal\ViewModels\WhatOneRecordedChangeSays;
 use Modules\Operator\Internal\ViewModels\WhatPuttingARunBackWouldShow;
 use Modules\Stacks\Api\AStacksScreen;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -49,6 +49,7 @@ use Tests\Support\Fakes\AStackThatPutsRunsBack;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Putting back one run the record shows: the record's own rows first, as the
 // agreement; the yes, sent for that run and nothing else; and the stack's
@@ -633,5 +634,5 @@ it('renders its own view, and the way back to the machine is a route', function 
 
     expect($screen->render()->name())->toBe('operator::putting-that-run-back')
         ->and($screen->stampNamed())->toBe(THE_RUN_PUT_BACK)
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class);
 });

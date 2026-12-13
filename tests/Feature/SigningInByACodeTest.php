@@ -6,6 +6,7 @@ use Modules\Codes\Api\QrCodes;
 use Modules\Connection\Api\HowTheSignInWent;
 use Modules\Connection\Api\RememberingTheWayIn;
 use Modules\Connection\Api\TheWayIn;
+use Modules\Household\Internal\Screens\WhatYouCanWatch;
 use Modules\Kernel\Api\ACodeToApprove;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AWaitingCode;
@@ -29,7 +30,6 @@ use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\SigningInByACode;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Attributes\Poll;
-use Native\Mobile\Edge\NativeRouter;
 use Native\Mobile\Edge\NavigationIntent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\AWayInRemembered;
@@ -41,6 +41,7 @@ use Tests\Support\Fakes\AZoneThatIsSet;
 use Tests\Support\Fakes\PagesThatOpen;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 const WHEN_THE_CODE_LAPSES = 1_789_380_900;
 
@@ -148,7 +149,7 @@ it('lands on Home once the code was approved, keeping the session and rememberin
         ->and($screen->theCode())->toBeNull()
         ->and($screen->getNavigationIntent()?->type)->toBe(NavigationIntent::RESET)
         ->and($screen->getNavigationIntent()?->uri)->toBe(AStacksScreen::Shelf->forTheStack($house))
-        ->and(NativeRouter::resolve(AStacksScreen::Shelf->forTheStack($house)))->not->toBeNull()
+        ->and(WhereAScreenCanSendYou::theScreenAt(AStacksScreen::Shelf->forTheStack($house)))->toBe(WhatYouCanWatch::class)
         ->and($remembered->ledWithOn($house))->toBe(TheWayIn::Code);
 });
 
@@ -294,5 +295,5 @@ it('names no service, in any language it speaks', function (): void {
 });
 
 it('is reached from the route the sign-in screens send to', function (): void {
-    expect(NativeRouter::resolve(AStacksScreen::SignInByCode->forTheStack(aHouseThatSignsInByACode()->id())))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt(AStacksScreen::SignInByCode->forTheStack(aHouseThatSignsInByACode()->id())))->toBe(SigningInByACode::class);
 });

@@ -27,7 +27,6 @@ use Modules\Operator\Internal\Screens\TakingSomebodyOut;
 use Modules\Operator\Internal\ViewModels\ARemovalAsShown;
 use Modules\Operator\Internal\ViewModels\TheRemovalTurnedOutToBe;
 use Modules\Stacks\Api\AStacksScreen;
-use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\ACodeOfWhatItWasGiven;
 use Tests\Support\Fakes\AJobThatSays;
@@ -38,6 +37,7 @@ use Tests\Support\Fakes\AStackThatInvites;
 use Tests\Support\Fakes\AStackThatTakesThemOut;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // Taking somebody out of the household: what it would cost before anything is
 // agreed to, the yes, and how far it reached, in the stack's three words.
@@ -498,10 +498,10 @@ it('the way here and the way back are routes, with the name encoded', function (
     $screen = theRemovalScreen(AStackThatTakesThemOut::answering());
     $stack = theStackSomebodyLeaves()->id();
 
-    expect(NativeRouter::resolve($screen->goes()->takingOut('anna')))->not->toBeNull()
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->takingOut('anna')))->toBe(TakingSomebodyOut::class)
         ->and($screen->goes()->takingOut('a/b'))->toBe(AStacksScreen::TakeOut->forTheStacks($stack, SomebodyInTheHousehold::called('a/b')))
         ->and($screen->goes()->takingOut('a/b'))->toBe(sprintf('/stacks/%s/household/a%%2Fb', $stack->stored()))
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Invite)))->not->toBeNull();
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Invite)))->toBe(AskingSomebodyIn::class);
 });
 
 it('renders its own view', function (): void {

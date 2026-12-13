@@ -34,6 +34,7 @@ use Modules\Kernel\Api\WhereThingsAreKept;
 use Modules\Kernel\Api\WhetherItHoldsASecret;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Presenters\HowTheCopyRunningReads;
+use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\WhatThisMachineKeepsHere;
 use Modules\Operator\Internal\ViewModels\ARootAsShown;
 use Modules\Operator\Internal\ViewModels\SomethingBesideAsShown;
@@ -43,7 +44,6 @@ use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\Storekeepers;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeComponent;
-use Native\Mobile\Edge\NativeRouter;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Tests\Support\AroundThePhone;
@@ -57,6 +57,7 @@ use Tests\Support\Fakes\AStackThatSaysWhatItKeeps;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 // What this machine keeps, where, and why, and the copies it holds.
 //
@@ -355,8 +356,8 @@ it('refuses a route parameter that is not text', function (): void {
 it('the way back to the machine is a route as well', function (): void {
     $screen = theKeepingScreen(AStackThatSaysWhatItKeeps::with(whatTheLoftKeeps()), twoCopies());
 
-    expect(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Health)))->not->toBeNull()
-        ->and(NativeRouter::resolve($screen->goes()->to(AStacksScreen::Keeps)))->not->toBeNull();
+    expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Keeps)))->toBe(WhatThisMachineKeepsHere::class);
 });
 
 it('renders its own view', function (): void {
