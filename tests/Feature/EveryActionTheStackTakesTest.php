@@ -40,6 +40,7 @@ const NOT_SENT_BECAUSE = [
     'push-woken' => 'N4-R31 — confirming a wake means opening the push, and the app never opens one, so a push stays a wake',
     'play' => 'N3-R45 — a title plays through the grant the core gave this device, and `play` answers a browser a pass in an address',
     'companion-certificate' => 'N1-R79 — replacing the certificate paired phones pin is done at the machine: the phone that asked would refuse the machine once it is replaced',
+    'logs-export' => 'N1-R84 — the export is a file written beneath the stack\'s directory on the machine, which the app cannot open; it reads the same lines through `GET /api/logs`',
     'quality-reapply' => 'N24-R5 — its whole effect is overwriting a quality configuration the operator edited by hand, which the app does not offer (N19-R4)',
 ];
 
@@ -49,7 +50,7 @@ const NOT_SENT_BECAUSE = [
  * Moving one out is the work: building the screen that sends it, or writing the
  * requirement that says why the app does not.
  */
-const NOT_SENT_YET = ['subtitle-flag', 'logs-export'];
+const NOT_SENT_YET = ['subtitle-flag'];
 
 /**
  * Every action the contract lists, by its name, with the request class that sends it.

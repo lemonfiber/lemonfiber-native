@@ -373,7 +373,7 @@ final readonly class UnreadOnEnvelopesAToL
         [
             'path' => 'DeviceKeysEnvelope.metadata',
             'because' => 'The authenticator metadata the stack keeps for browsers\' keys (`C10-R39`). Importing it is '
-                . 'not offered here, and no requirement asks a phone to show the file kept (`N1-R17`).',
+                . 'the web console\'s (`N1-R85`), and no requirement asks a phone to show the file kept (`N1-R17`).',
         ],
         [
             'path' => 'DeviceKeysEnvelope.keys[].fingerprint',

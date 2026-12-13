@@ -100,7 +100,10 @@ const ELSEWHERE = [
     'Untuned' => 'N1-R80 — the surface itself closes the live streams whose passes lapsed',
     'Password' => 'N1-R80 — the surface\'s password is typed at the machine',
     'Logs' => 'N1-R80 — the command line\'s account of a read, whose lines the app takes from `GET /api/logs`',
-    'LogsExported' => 'N1-R80 — where the command line\'s log viewer wrote an export of what it showed',
+    'LogsExported' => 'N1-R84 — an export of the logs is a file written beneath the stack\'s directory on the machine, and the app reads the same lines through `GET /api/logs`',
+    'DeviceKeyMetadata' => 'N1-R85 — authenticator metadata verifies a browser\'s key alone, a phone\'s verifying against the platform roots the core ships, and the web console imports it',
+    'PushKey' => 'N1-R86 — the stack\'s WebPush key is for a browser to subscribe with; the phone registers its distributor\'s endpoint with the key pair it made',
+    'Wake' => 'N1-R86 — a wake is asked about by the id inside a push the phone never opens',
     'PluginClaims' => 'N1-R80 — a plugin author\'s check at their own checkout',
     'PluginConformance' => 'N1-R80 — a plugin author\'s check at their own checkout',
     'PluginProvenance' => 'N1-R80 — a plugin author\'s check at their own checkout',
@@ -116,7 +119,7 @@ const ELSEWHERE = [
  *
  * @var list<string>
  */
-const NOT_YET = ['SubtitleFlag', 'DeviceKeyMetadata', 'PushKey', 'Wake'];
+const NOT_YET = ['SubtitleFlag'];
 
 it('every kind the stack offers has been looked at', function (): void {
     // A set difference rather than a membership test in a loop, and the
@@ -326,9 +329,9 @@ it('no kind a served read answers waits unread', function (): void {
         ));
 });
 
-it('excuses exactly the twelve kinds the core serves no remote caller', function (): void {
+it('excuses exactly the eleven kinds the core serves no remote caller', function (): void {
     expect(everyKindNoRemoteCallerIsServed())->toBe([
-        'Caller', 'Standing', 'NotifyHeard', 'Renewed', 'Untuned', 'Password', 'Logs', 'LogsExported', 'PluginClaims', 'PluginConformance', 'PluginProvenance', 'PluginRecording',
+        'Caller', 'Standing', 'NotifyHeard', 'Renewed', 'Untuned', 'Password', 'Logs', 'PluginClaims', 'PluginConformance', 'PluginProvenance', 'PluginRecording',
     ]);
 });
 
