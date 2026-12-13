@@ -92,6 +92,7 @@ it('reads as unknown, and says what stopped it, where a subscription could not b
     $line = theLineAfter(minutesIn(0), WhatWasHeard::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)));
 
     expect($line->said)->toBe('health.standing.unknown')
+        ->and($line->tone)->toBe('unknown')
         ->and($line->counted)->toBe('')
         ->and($line->howMany)->toBe(0)
         ->and($line->worst)->toBe('')
