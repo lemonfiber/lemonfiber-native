@@ -5,31 +5,20 @@ declare(strict_types=1);
 use Modules\Household\Internal\Playing\WhatIsPlaying;
 use Modules\Household\Internal\Screens\WhatThisTitleIs;
 use Modules\Household\Internal\Screens\WhatYouCanWatch;
-use Modules\Kernel\Api\AnEpisode;
 use Modules\Kernel\Api\APartWay;
-use Modules\Kernel\Api\ASeason;
-use Modules\Kernel\Api\ATitle;
 use Modules\Kernel\Api\ATitleToPlay;
-use Modules\Kernel\Api\Episodes;
-use Modules\Kernel\Api\Genres;
 use Modules\Kernel\Api\Granting;
 use Modules\Kernel\Api\HearIn;
 use Modules\Kernel\Api\Holding;
 use Modules\Kernel\Api\HoldingId;
 use Modules\Kernel\Api\HowFarIn;
-use Modules\Kernel\Api\HowLongItRuns;
-use Modules\Kernel\Api\ItsDetails;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Medium;
-use Modules\Kernel\Api\NumberedAs;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\PartWays;
-use Modules\Kernel\Api\Seasons;
 use Modules\Kernel\Api\TheirLanguages;
 use Modules\Kernel\Api\WhatTheTitleIs;
 use Modules\Kernel\Api\WhenItCameOut;
-use Modules\Kernel\Api\WhenItWasReleased;
-use Modules\Kernel\Api\WhereItPlays;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhyPlayingDidNotStart;
 use Modules\Watching\Api\KeepingTheirLanguages;
@@ -71,15 +60,6 @@ function aPageToPressPlayOn(AShelfThatWasRead $watching, APlayerOnAHandset $play
     $page->setParams(['stack' => $stack->id()->stored(), 'about' => 'a1']);
 
     return $page;
-}
-
-/** A series answered as `a1`: its first episode streams, its second does not. */
-function aSeriesToPressPlayOn(): ATitle
-{
-    return ATitle::of(Holding::of(HoldingId::called('a1'), 'Slow Horses', Medium::Series, WhenItCameOut::in(2022)), ItsDetails::of('', HowLongItRuns::unstated(), Genres::of(), '', WhenItWasReleased::unstated()), WhereItPlays::doesNotStream(), Seasons::of(ASeason::of('Season 1', Episodes::of(
-        AnEpisode::of(HoldingId::called('e1'), 'Failure\'s Contagious', NumberedAs::number(1), HowLongItRuns::minutes(49), '', ATitleThatPlays::streamingAtTheDoor('e1')),
-        AnEpisode::of(HoldingId::called('e2'), 'Work Drinks', NumberedAs::number(2), HowLongItRuns::minutes(47), '', ATitleThatPlays::streamingAtTheDoor('e2')),
-    ))));
 }
 
 /**
@@ -132,7 +112,7 @@ it('hands the player the languages the member chose on this phone, read afresh o
 });
 
 it('plays a series\' first episode from its own Play, and the episode pressed from the episode\'s', function (): void {
-    $watching = AShelfThatWasRead::holdingNothing()->answeringTheTitle(WhatTheTitleIs::told(aSeriesToPressPlayOn()));
+    $watching = ATitleThatPlays::theSeriesOnTheShelf();
     $player = APlayerOnAHandset::working();
     $page = aPageToPressPlayOn($watching, $player);
 
