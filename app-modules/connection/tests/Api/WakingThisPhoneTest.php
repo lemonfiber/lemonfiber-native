@@ -267,6 +267,17 @@ it('clears alongside every store, dropping every registration, and owes each sta
         ->and(wokenNow($waking->forTheStack(theLoftWakingThePhone()->id())))->toBe('owed galaxy-a51-7f3a');
 });
 
+it('keeps nothing of a wake on a phone with no secure storage, and asks the stack to forget the endpoint again', function (): void {
+    $seal = ASealInMemory::withNoSecureStorage();
+    $kept = WakingKeptInMemory::empty();
+    $stack = AStackThatKeepsWakes::reachable();
+    $waking = AWakingPhone::waking(DistributorsOnAPhone::with(), $stack, aKeyNamedOnTheLoft(), $kept, $seal);
+
+    expect(turnedOn($waking->turnOn(theLoftWakingThePhone(), aSessionOnTheLoft(), DistributorsOnAPhone::ntfy())))->toBe('not kept')
+        ->and($kept->found($seal->stack(theLoftWakingThePhone()->id()))->holdsSomething())->toBeFalse()
+        ->and($stack->holds(theLoftWakingThePhone(), 'galaxy-a51-7f3a'))->toBe('');
+});
+
 it('reads waking it cannot open as off', function (): void {
     $seal = ASealInMemory::working();
     $kept = WakingKeptInMemory::empty();
