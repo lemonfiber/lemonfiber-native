@@ -176,8 +176,10 @@ it('follows the distributor: a changed endpoint is registered in place of the ol
     $waking = AWakingPhone::waking($phone, $stack, aKeyNamedOnTheLoft());
     $waking->turnOn(theLoftWakingThePhone(), aSessionOnTheLoft(), DistributorsOnAPhone::ntfy());
     $held = $stack->holds(theLoftWakingThePhone(), 'galaxy-a51-7f3a');
+    $asked = $stack->timesAsked();
 
-    expect(wokenNow($waking->followTheDistributor(theLoftWakingThePhone(), aSessionOnTheLoft())))->toBe(keptAt($held));
+    expect(wokenNow($waking->followTheDistributor(theLoftWakingThePhone(), aSessionOnTheLoft())))->toBe(keptAt($held))
+        ->and($stack->timesAsked())->toBe($asked);
 
     $phone->movesTheEndpointOf(theLoftWakingThePhone()->id(), 'https://ntfy.sh/upMoved?up=1');
 
@@ -210,11 +212,30 @@ it('keeps the old endpoint while the stack cannot be told of a new one', functio
 it('turns waking off where a changed endpoint is refused by the stack', function (): void {
     $phone = DistributorsOnAPhone::with();
     $kept = WakingKeptInMemory::empty();
-    AWakingPhone::waking($phone, AStackThatKeepsWakes::reachable(), aKeyNamedOnTheLoft(), $kept)->turnOn(theLoftWakingThePhone(), aSessionOnTheLoft(), DistributorsOnAPhone::ntfy());
+    $seal = ASealInMemory::working();
+    AWakingPhone::waking($phone, AStackThatKeepsWakes::reachable(), aKeyNamedOnTheLoft(), $kept, $seal)->turnOn(theLoftWakingThePhone(), aSessionOnTheLoft(), DistributorsOnAPhone::ntfy());
     $phone->movesTheEndpointOf(theLoftWakingThePhone()->id(), 'https://ntfy.sh/upMoved?up=1');
-    $refusing = AWakingPhone::waking($phone, AStackThatKeepsWakes::refusingTheAddress(), aKeyNamedOnTheLoft(), $kept);
+    $refusing = AWakingPhone::waking($phone, AStackThatKeepsWakes::refusingTheAddress(), aKeyNamedOnTheLoft(), $kept, $seal);
 
-    expect(wokenNow($refusing->followTheDistributor(theLoftWakingThePhone(), aSessionOnTheLoft())))->toBe('off');
+    expect(wokenNow($refusing->forTheStack(theLoftWakingThePhone()->id())))->toStartWith('on ')
+        ->and(wokenNow($refusing->followTheDistributor(theLoftWakingThePhone(), aSessionOnTheLoft())))->toBe('off')
+        ->and(wokenNow($refusing->forTheStack(theLoftWakingThePhone()->id())))->toBe('off');
+});
+
+it('owes a stack that refuses to forget the endpoint its removal, and sends it once the stack lets it go', function (): void {
+    $phone = DistributorsOnAPhone::with();
+    $kept = WakingKeptInMemory::empty();
+    $seal = ASealInMemory::working();
+    AWakingPhone::waking($phone, AStackThatKeepsWakes::reachable(), aKeyNamedOnTheLoft(), $kept, $seal)->turnOn(theLoftWakingThePhone(), aSessionOnTheLoft(), DistributorsOnAPhone::ntfy());
+    $refusing = AStackThatKeepsWakes::reachable()->alreadyHolds(theLoftWakingThePhone(), 'galaxy-a51-7f3a', 'https://ntfy.sh/up1?up=1')->refusesToForget();
+
+    expect(wokenNow(AWakingPhone::waking($phone, $refusing, aKeyNamedOnTheLoft(), $kept, $seal)->turnOff(theLoftWakingThePhone(), aSessionOnTheLoft())))->toBe('owed galaxy-a51-7f3a')
+        ->and($refusing->holds(theLoftWakingThePhone(), 'galaxy-a51-7f3a'))->toBe('https://ntfy.sh/up1?up=1');
+
+    $lettingGo = AStackThatKeepsWakes::reachable()->alreadyHolds(theLoftWakingThePhone(), 'galaxy-a51-7f3a', 'https://ntfy.sh/up1?up=1');
+
+    expect(wokenNow(AWakingPhone::waking($phone, $lettingGo, aKeyNamedOnTheLoft(), $kept, $seal)->sendWhatIsOwed(theLoftWakingThePhone(), aSessionOnTheLoft())))->toBe('off')
+        ->and($lettingGo->holds(theLoftWakingThePhone(), 'galaxy-a51-7f3a'))->toBe('');
 });
 
 it('tells the stack to forget the endpoint as it is removed from the phone, and says where it could not be told', function (): void {

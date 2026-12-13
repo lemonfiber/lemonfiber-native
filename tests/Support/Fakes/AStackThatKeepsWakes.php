@@ -35,11 +35,15 @@ final class AStackThatKeepsWakes implements RegisteringAWake
     /** What the stack says of an address that is not `https`. */
     public const string NOT_HTTPS = 'A push endpoint is reached over https, and that address is not.';
 
+    public const string KEPT_FOR_NOW = 'That push endpoint is kept until the stack can let it go.';
+
     /** @var array<string, string> each endpoint a stack keeps, by stack and name */
     private array $endpoints = [];
 
     /** How many times the stack was asked anything. */
     private int $asked = 0;
+
+    private bool $refusingToForget = false;
 
     private function __construct(private bool $reachable, private readonly bool $refusingEveryAddress) {}
 
@@ -90,6 +94,10 @@ final class AStackThatKeepsWakes implements RegisteringAWake
             return WhatRemovingAWakeCameTo::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer));
         }
 
+        if ($this->refusingToForget) {
+            return WhatRemovingAWakeCameTo::refused(ARefusalInItsWords::said(self::KEPT_FOR_NOW, '', WhatTheRefusalNamed::nothing()));
+        }
+
         unset($this->endpoints[$this->onTheStack($stack, $name->shown())]);
 
         return WhatRemovingAWakeCameTo::removed();
@@ -107,6 +115,14 @@ final class AStackThatKeepsWakes implements RegisteringAWake
     public function comesBack(): self
     {
         $this->reachable = true;
+
+        return $this;
+    }
+
+    /** The stack refuses to let go of an endpoint it holds: for a test to arrange. */
+    public function refusesToForget(): self
+    {
+        $this->refusingToForget = true;
 
         return $this;
     }
