@@ -45,7 +45,7 @@ $templates = Template::all();
 
 it('has templates to check', function () use ($templates): void {
     expect($templates)->not->toBeEmpty();
-})->skip($templates === [], 'No Blade template exists yet. This rule applies as soon as one does.');
+});
 
 foreach ($templates as $template) {
     // F7 — no template reads a value that has one destination

@@ -37,10 +37,7 @@ it('has modules to check', function () use ($modules): void {
     expect($modules)->not->toBeEmpty(
         'No module holds a class yet, so every boundary rule below is vacuous.',
     );
-})->skip(
-    $modules === [],
-    'No module holds a class yet. These rules apply as soon as one does.',
-);
+});
 
 // The three boundary questions are asked by reading each file's imports rather
 // than by a Pest namespace expectation. The expectation resolves a string
