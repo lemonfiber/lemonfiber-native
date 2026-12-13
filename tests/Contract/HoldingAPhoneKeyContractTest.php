@@ -256,6 +256,15 @@ it('throws away a key the phone says lives somewhere no stack accepts', function
         ->and(whereAPhoneKeyCouldLive($phone->whereItCouldLive()))->toBe('Failed');
 });
 
+it('throws away a key the phone says lives where only a browser keeps one', function (string $lives): void {
+    $handset = APhoneKeyOnAHandset::inABrowsersPlace($lives);
+    $phone = overAHandsetsKeyStore($handset);
+
+    expect(thePublicHalfMade($phone->madeFor(aStackForAPhoneKey())))->toBe('Failed')
+        ->and($handset->holds('lemonfiber.phone-key.a stack'))->toBeFalse()
+        ->and(whereAPhoneKeyCouldLive($phone->whereItCouldLive()))->toBe('Failed');
+})->with(['security-key', 'platform']);
+
 it('names a new key for what the phone is called, and four characters that tell two apart', function (): void {
     foreach (everyPhoneThatKeepsKeys() as $which => $make) {
         expect($make()->nameForANewKey()->shown())->toMatch('/\A\S.* · [0-9a-f]{4}\z/u', $which);

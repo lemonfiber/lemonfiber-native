@@ -197,6 +197,9 @@ return [
     'walkthrough' => [
         'offer' => 'Watch one thing arrive, from the search to the library',
         'offer_explained' => 'The stack fetches one thing and says what it is doing at each step, so you see the whole road once. If a step is broken, this is where it shows.',
+        'would_give' => 'Started now, the stack gives this walk:',
+        'would_stop' => 'Started now, a walk would stop first:',
+        'offer_unsaid' => 'The stack did not say which walk it would give. You can still start one.',
         'road' => 'The steps',
         'no_road' => 'The walk names no steps.',
         'walk_label' => 'What to fetch',

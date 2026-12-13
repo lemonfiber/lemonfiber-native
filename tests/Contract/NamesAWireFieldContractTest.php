@@ -79,6 +79,7 @@ use Modules\Sdk\Api\Fields\UpdateField;
 use Modules\Sdk\Api\Fields\UpgradeField;
 use Modules\Sdk\Api\Fields\VersionField;
 use Modules\Sdk\Api\Fields\WalkthroughField;
+use Modules\Sdk\Api\Fields\WalkthroughOfferField;
 use Modules\Sdk\Api\Fields\WatcherField;
 use Modules\Sdk\Api\Fields\WiringField;
 use Modules\Sdk\Api\NamesAWireField;
@@ -178,6 +179,7 @@ function everyFieldNamedOnTheWire(): array
         ...WatcherField::cases(),
         ...VersionField::cases(),
         ...WalkthroughField::cases(),
+        ...WalkthroughOfferField::cases(),
         ...WiringField::cases(),
     ];
 }

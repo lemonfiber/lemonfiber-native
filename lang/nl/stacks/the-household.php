@@ -129,6 +129,8 @@ return [
             'strongbox' => 'In de eigen beveiligingschip van de telefoon',
             'enclave' => 'In de Secure Enclave van de iPhone, daar gezet door deze app',
             'tee' => 'In het afgeschermde deel van de processor van de telefoon',
+            'security-key' => 'Op een beveiligingssleutel die een browser registreerde',
+            'platform' => 'In de ingebouwde authenticator van het apparaat waarop een browser hem registreerde',
         ],
         'registered' => 'Geregistreerd :when',
         'used' => 'Maakte voor het laatst een sleutel :when',

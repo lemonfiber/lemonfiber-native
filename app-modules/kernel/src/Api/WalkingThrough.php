@@ -27,6 +27,9 @@ interface WalkingThrough
      */
     public function walk(Stack $stack, Session $session, WhatToWalk $asked): Underway;
 
+    /** The walk the stack would give if one started now, starting nothing. */
+    public function walkOnOffer(Stack $stack, Session $session): WhatTheStackWouldWalk;
+
     /** What became of a walkthrough started, by the handle starting it answered. */
     public function whatBecameOf(Stack $stack, Session $session, Job $job): HowTheWalkthroughIsGoing;
 }

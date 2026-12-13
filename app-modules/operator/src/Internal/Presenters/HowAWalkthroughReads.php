@@ -7,13 +7,18 @@ namespace Modules\Operator\Internal\Presenters;
 use Modules\Kernel\Api\AWalkthrough;
 use Modules\Kernel\Api\HowTheImportLinked;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheWalkOnOffer;
 use Modules\Kernel\Api\WalkthroughStep;
+use Modules\Kernel\Api\WhatTheStackWouldWalk;
 use Modules\Kernel\Api\WhatToDoNext;
 use Modules\Kernel\Api\WhereItStopped;
+use Modules\Kernel\Api\WhichWalk;
+use Modules\Kernel\Api\WhyTheWalkthroughStopped;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AsText;
 use Modules\Operator\Internal\ViewModels\AStepOnAsShown;
 use Modules\Operator\Internal\ViewModels\AWalkthroughLineAsShown;
+use Modules\Operator\Internal\ViewModels\TheWalkOnOfferAsShown;
 use Modules\Operator\Internal\ViewModels\TheWalkthroughAsRecorded;
 use Modules\Operator\Internal\ViewModels\WhatTheWalkthroughTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\WhereItStoppedAsShown;
@@ -29,12 +34,12 @@ use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
 final readonly class HowAWalkthroughReads
 {
     /**
-     * Nothing was started from this screen, so there is nothing to follow; only the road a walk takes.
+     * Nothing was started from this screen, so there is nothing to follow; only the road a walk takes and the walk on offer.
      *
      * The steps in the order the contract declares them, which is the order
      * a walk takes them, each the stack's own word.
      */
-    public function notStarted(): WhatTheWalkthroughTurnedOutToBe
+    public function notStarted(WhatTheStackWouldWalk $offer): WhatTheWalkthroughTurnedOutToBe
     {
         $road = [];
 
@@ -47,6 +52,13 @@ final readonly class HowAWalkthroughReads
             wasStarted: false,
             record: null,
             road: $road,
+            offer: $offer->either(
+                told: static fn(TheWalkOnOffer $told): TheWalkOnOfferAsShown => $told->either(
+                    walking: static fn(WhichWalk $walk): TheWalkOnOfferAsShown => new TheWalkOnOfferAsShown('health.walkthrough.would_give', $walk->saidOnTheScreen(), wouldStop: false),
+                    stopping: static fn(WhyTheWalkthroughStopped $why): TheWalkOnOfferAsShown => new TheWalkOnOfferAsShown('health.walkthrough.would_stop', $why->saidOnTheScreen(), wouldStop: true),
+                ),
+                refused: static fn(): TheWalkOnOfferAsShown => new TheWalkOnOfferAsShown('health.walkthrough.offer_unsaid', '', wouldStop: false),
+            ),
         );
     }
 
@@ -138,6 +150,7 @@ final readonly class HowAWalkthroughReads
                 ),
             ),
             road: [],
+            offer: TheWalkOnOfferAsShown::none(),
         );
     }
 
@@ -150,6 +163,7 @@ final readonly class HowAWalkthroughReads
             wasStarted: true,
             record: null,
             road: [],
+            offer: TheWalkOnOfferAsShown::none(),
         );
     }
 }

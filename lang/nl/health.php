@@ -193,6 +193,9 @@ return [
     'walkthrough' => [
         'offer' => 'Kijk hoe één ding binnenkomt, van de zoektocht tot de bibliotheek',
         'offer_explained' => 'De stack haalt één ding op en zegt bij elke stap wat hij doet, zodat je de hele weg één keer ziet. Is er een stap stuk, dan zie je het hier.',
+        'would_give' => 'Nu begonnen geeft de stack deze walkthrough:',
+        'would_stop' => 'Nu begonnen zou een walkthrough eerst stoppen:',
+        'offer_unsaid' => 'De stack zei niet welke walkthrough hij zou geven. Je kunt er toch een beginnen.',
         'road' => 'De stappen',
         'no_road' => 'De walkthrough noemt geen stappen.',
         'walk_label' => 'Wat ophalen',

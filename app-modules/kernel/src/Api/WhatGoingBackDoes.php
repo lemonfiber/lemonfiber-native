@@ -97,6 +97,12 @@ enum WhatGoingBackDoes: string
     /** A device a member let in is left as it stands, because the device holds its own session at the media server. */
     case LetIn = 'let-in';
 
+    /** The authenticator metadata imported is left as it stands; an older file would bring back what the newer one changed. */
+    case KeepMetadata = 'keep-metadata';
+
+    /** The certificate paired phones pin is left as it is; a phone paired against the one replaced is paired again instead. */
+    case Unrepinned = 'unrepinned';
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {

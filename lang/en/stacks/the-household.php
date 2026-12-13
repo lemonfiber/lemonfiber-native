@@ -135,6 +135,8 @@ return [
             'strongbox' => 'In the phone\'s own security chip',
             'enclave' => 'In the iPhone\'s Secure Enclave, placed there by this app',
             'tee' => 'In the phone\'s protected processor area',
+            'security-key' => 'On a security key a browser registered',
+            'platform' => 'In the authenticator built into the device a browser registered it on',
         ],
         'registered' => 'Registered :when',
         'used' => 'Last made a key :when',

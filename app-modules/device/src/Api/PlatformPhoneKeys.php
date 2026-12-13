@@ -113,7 +113,7 @@ final readonly class PlatformPhoneKeys implements HoldingAPhoneKey
     {
         $where = WhereAPhoneKeyLives::tryFrom($lives);
 
-        return $where === null
+        return $where?->isOnAPhone() !== true
             ? WhereThisPhoneCanKeepAKey::nowhere(WhyThisPhoneHoldsNoKey::Failed)
             : WhereThisPhoneCanKeepAKey::in($where);
     }
@@ -133,7 +133,7 @@ final readonly class PlatformPhoneKeys implements HoldingAPhoneKey
     {
         $where = WhereAPhoneKeyLives::tryFrom($lives);
 
-        if ($where === null) {
+        if ($where?->isOnAPhone() !== true) {
             $this->keys->forget($alias);
 
             return APhoneKeyMade::not(WhyThisPhoneHoldsNoKey::Failed);

@@ -17,4 +17,5 @@ requirement = [
   { id = "N24-R8", state = "done", evidence = ["app-modules/kernel/src/Api/WhereItStopped.php", "app-modules/kernel/src/Api/WhyTheWalkthroughStopped.php", "app-modules/kernel/tests/Api/AWalkthroughTest.php", "app-modules/sdk/tests/Api/WalkthroughsTest.php"] },
   { id = "N24-R9", state = "done", evidence = ["app-modules/kernel/src/Api/HowTheImportLinked.php", "app-modules/kernel/tests/Api/AWalkthroughTest.php", "app-modules/sdk/tests/Api/WalkthroughsTest.php"] },
   { id = "N24-R10", state = "done", evidence = ["app-modules/kernel/src/Api/WhatBecameOfTheChoice.php", "app-modules/kernel/tests/Api/APresetToChooseTest.php", "app-modules/kernel/tests/Api/TheQualityChosenTest.php"] },
+  { id = "N24-R11", state = "done", evidence = ["app-modules/kernel/src/Api/TheWalkOnOffer.php", "app-modules/sdk/src/Api/TheWalkOnOfferRead.php", "app-modules/operator/src/Internal/Presenters/HowAWalkthroughReads.php", "tests/Contract/AskingWhichWalkIsOnOfferContractTest.php", "tests/Feature/WatchingOneThingArriveTest.php"] },
 ]

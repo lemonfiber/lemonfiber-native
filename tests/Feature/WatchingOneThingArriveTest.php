@@ -16,9 +16,11 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\TheGlossary;
 use Modules\Kernel\Api\TheLinesItSaid;
+use Modules\Kernel\Api\TheWalkOnOffer;
 use Modules\Kernel\Api\WalkthroughStep;
 use Modules\Kernel\Api\WhatElseItIsCalled;
 use Modules\Kernel\Api\WhatTheServicesWereSaying;
+use Modules\Kernel\Api\WhatTheStackWouldWalk;
 use Modules\Kernel\Api\WhatToDoNext;
 use Modules\Kernel\Api\WhatToWalk;
 use Modules\Kernel\Api\WhatWasWalked;
@@ -139,7 +141,7 @@ function everythingAStateSays(WhatTheWalkthroughTurnedOutToBe $answer): array
     ];
 }
 
-it('before a walk, asks only for the glossary and draws the road a walk takes', function (): void {
+it('before a walk, asks for the glossary and the offer alone, and draws the walk on offer and the road a walk takes', function (): void {
     $walking = AStackThatWalksThrough::whichWalked(HowTheWalkthroughIsGoing::stillRunning());
     $explaining = AStackThatExplainsItsWords::with(TheGlossary::of(
         AWord::explained('grab', 'Sending a release to the download client', '')->writtenAs(WhatElseItIsCalled::formsOf('grabbing')),
@@ -154,8 +156,11 @@ it('before a walk, asks only for the glossary and draws the road a walk takes', 
         ->and($walking->walked())->toBe([])
         ->and($walking->followed())->toBe([])
         ->and($explaining->askings())->toBe(1)
+        ->and($walking->offersAsked())->toBe(1)
         ->and($drawn->said())->toContain(
             __('health.walkthrough.offer'),
+            __('health.walkthrough.would_give'),
+            __('health.walkthrough.shape.pipeline'),
             __('health.walkthrough.blank_picks'),
             __('health.walkthrough.road'),
             __('health.at_stage', ['stage' => 'choosing']),
@@ -179,6 +184,44 @@ it('before a walk, says what stood in the way of reaching the machine, and leave
     ])
         ->and($drawn->offers())->toContain(__('health.ask_again'))
         ->and($walking->walked())->toBe([]);
+});
+
+it('before a walk, says what a walk started now would stop at first, in a stopped walk\'s own sentence, and still offers starting one', function (): void {
+    $walking = AStackThatWalksThrough::whichWalked(HowTheWalkthroughIsGoing::stillRunning())
+        ->offering(WhatTheStackWouldWalk::told(TheWalkOnOffer::stoppingAt(WhyTheWalkthroughStopped::NoIndexers)));
+    $screen = TheWalkthroughScreenOfTheLoft::theWalkthroughScreen($walking);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($drawn->said())->toContain(__('health.walkthrough.would_stop'), __('health.walkthrough.stopped.no-indexers'))
+        ->and($drawn->said())->not->toContain(__('health.walkthrough.would_give'))
+        ->and($drawn->offers())->toContain(__('health.walkthrough.walk'));
+
+    $screen->walk();
+
+    expect($walking->walked())->toHaveCount(1);
+});
+
+it('before a walk, says the stack did not say which walk it would give, and still offers starting one', function (): void {
+    $walking = AStackThatWalksThrough::whichWalked(HowTheWalkthroughIsGoing::stillRunning())
+        ->offering(WhatTheStackWouldWalk::refused(Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead)));
+    $screen = TheWalkthroughScreenOfTheLoft::theWalkthroughScreen($walking);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($screen->answer()->stands->went->met)->toBe('')
+        ->and($drawn->said())->toContain(__('health.walkthrough.offer_unsaid'), __('health.walkthrough.road'))
+        ->and($drawn->said())->not->toContain(__('health.walkthrough.would_give'), __('health.walkthrough.would_stop'))
+        ->and($drawn->offers())->toContain(__('health.walkthrough.walk'));
+});
+
+it('asks for no offer while a walk runs, and draws none', function (): void {
+    $walking = AStackThatWalksThrough::whichWalked(HowTheWalkthroughIsGoing::stillRunning());
+    $screen = TheWalkthroughScreenOfTheLoft::theWalkthroughScreen($walking);
+    $screen->walk();
+    $asked = $walking->offersAsked();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($walking->offersAsked())->toBe($asked)
+        ->and($drawn->said())->not->toContain(__('health.walkthrough.would_give'), __('health.walkthrough.offer_unsaid'));
 });
 
 it('walks what was typed, empties the box, and says it is running', function (): void {

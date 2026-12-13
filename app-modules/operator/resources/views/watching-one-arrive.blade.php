@@ -155,6 +155,17 @@
              glossary's word for it, explained where the glossary carries it. --}}
         <x-design::title>{{ __('health.walkthrough.offer') }}</x-design::title>
         <x-design::body>{{ __('health.walkthrough.offer_explained') }}</x-design::body>
+        @if ($this->answer()->offer->wouldStop)
+            <x-design::notice tone="attention">
+                <x-design::strong>{{ __($this->answer()->offer->heading) }}</x-design::strong>
+                <x-design::body>{{ __($this->answer()->offer->said) }}</x-design::body>
+            </x-design::notice>
+        @elseif ($this->answer()->offer->said !== '')
+            <x-design::note>{{ __($this->answer()->offer->heading) }}</x-design::note>
+            <x-design::body>{{ __($this->answer()->offer->said) }}</x-design::body>
+        @elseif ($this->answer()->offer->heading !== '')
+            <x-design::note>{{ __($this->answer()->offer->heading) }}</x-design::note>
+        @endif
         <x-design::heading>{{ __('health.walkthrough.road') }}</x-design::heading>
         @forelse ($this->answer()->road as $step)
             <x-design::card>

@@ -301,6 +301,8 @@ it('reads an answer it cannot trust as one it could not read', function (string 
     expect($said)->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
     'a key living somewhere unknown' => ['device-key', ['backing' => 'software'], 'register'],
+    'this phone\'s key living on a security key' => ['device-key', ['backing' => 'security-key'], 'register'],
+    'this phone\'s key living in a browser\'s authenticator' => ['device-key', ['backing' => 'platform'], 'register'],
     'a key with no name' => ['device-key', ['name' => ' '], 'register'],
     'a challenge that is blank' => ['device-challenge', ['challenge' => ''], 'challenge'],
     'a challenge holding a line feed' => ['device-challenge', ['challenge' => "a\nb"], 'challenge'],

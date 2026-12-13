@@ -51,7 +51,8 @@ use function view;
 /**
  * Watching one thing arrive: a walkthrough of fetching it, narrated end to end.
  *
- * Before one is started it shows the road a walk takes, each step in the
+ * Before one is started it shows the walk the stack would give, or what a
+ * walk would stop at first, and the road a walk takes, each step in the
  * glossary's words. Started from here with a title, or with nothing so the
  * stack picks something likely to work. While it runs the job is followed
  * through {@see \Modules\Operator\Internal\FollowsAJob}, hearing none of its lines: the stage it is at is
@@ -283,12 +284,14 @@ final class WatchingOneArrive extends NativeComponent implements AwaitsAnOutcome
     }
 
     /**
-     * Nothing started yet: the road a walk takes, in the glossary's words.
+     * Nothing started yet: the road a walk takes, in the glossary's words, and the walk on offer.
      *
-     * The glossary is what this frame asks the stack for, and it is held, so
-     * the steps drawn are explained without a second asking. A glossary that
-     * could not be had is what stood in the way, drawn as such, because a
-     * screen that asked nothing could not say whether the machine is there.
+     * The glossary and the offer are what this frame asks the stack for. The
+     * glossary is held, so the steps drawn are explained without a second
+     * asking. A glossary that could not be had is what stood in the way, drawn
+     * as such, because a screen that asked nothing could not say whether the
+     * machine is there. An offer that could not be had is said as such, and
+     * starting a walk stays offered.
      */
     private function beforeAnyWalk(): WhatTheWalkthroughTurnedOutToBe
     {
@@ -296,10 +299,10 @@ final class WatchingOneArrive extends NativeComponent implements AwaitsAnOutcome
 
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhatTheWalkthroughTurnedOutToBe => $this->explaining->glossaryOn($stack, $session)->either(
-                found: function (TheGlossary $words): WhatTheWalkthroughTurnedOutToBe {
+                found: function (TheGlossary $words) use ($stack, $session): WhatTheWalkthroughTurnedOutToBe {
                     $this->glossary = $words;
 
-                    return new HowAWalkthroughReads()->notStarted();
+                    return new HowAWalkthroughReads()->notStarted($this->walking->walkOnOffer($stack, $session));
                 },
                 met: $this->lettingGoIfRefused($stack, new HowAWalkthroughReads()->met(...)),
             ),

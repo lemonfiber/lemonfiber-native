@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
+use Lemonfiber\Sdk\Contract\Api;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\CertificateWasRefused;
@@ -22,6 +23,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WalkingThrough;
+use Modules\Kernel\Api\WhatTheStackWouldWalk;
 use Modules\Kernel\Api\WhatToWalk;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
@@ -32,7 +34,7 @@ use Modules\Sdk\Internal\WhatARefusalMeant;
  *
  * {@see Upkeepers} one action over, and built the same way: the action answers
  * a handle, and the handle is asked after until it answers the walkthrough's
- * own report.
+ * own report. Before one starts, the stack's offer says which walk it would give.
  */
 final readonly class Guides implements WalkingThrough
 {
@@ -56,6 +58,19 @@ final readonly class Guides implements WalkingThrough
             return Underway::met(WhatARefusalMeant::obstacle($why));
         } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|HandleIsUnreadable|JobHasNoName $why) {
             return Underway::met($this->clients->whatStoodInTheWay($stack, $why));
+        }
+    }
+
+    public function walkOnOffer(Stack $stack, Session $session): WhatTheStackWouldWalk
+    {
+        $client = GatedClient::of($this->clients, $stack, $session);
+
+        try {
+            return WhatTheStackWouldWalk::told(TheWalkOnOfferRead::in($client->read(Api::WALKTHROUGH_OFFER_ENDPOINT)));
+        } catch (CertificateWasRefused|RequestFailed $why) {
+            return WhatTheStackWouldWalk::refused(WhatARefusalMeant::obstacle($why));
+        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|WalkOnOfferIsUnreadable $why) {
+            return WhatTheStackWouldWalk::refused($this->clients->whatStoodInTheWay($stack, $why));
         }
     }
 
