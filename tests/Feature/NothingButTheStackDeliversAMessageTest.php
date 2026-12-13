@@ -67,7 +67,7 @@ it('names the platform\'s push facade and its enrolment nowhere in what it ships
 });
 
 it('leaves the switch NativePHP\'s build keeps a push entitlement by turned off, and holds no Firebase file for it to copy', function (): void {
-    expect(config('nativephp.permissions.push_notifications'))->toBeFalsy()
+    expect(config('nativephp.permissions.push_notifications'))->toBeFalse()
         ->and(file_exists(Tree::at('google-services.json')))->toBeFalse()
         ->and(file_exists(Tree::at('GoogleService-Info.plist')))->toBeFalse();
 });
