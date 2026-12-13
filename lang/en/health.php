@@ -200,6 +200,7 @@ return [
         'would_give' => 'Started now, the stack gives this walk:',
         'would_stop' => 'Started now, a walk would stop first:',
         'offer_unsaid' => 'The stack did not say which walk it would give. You can still start one.',
+        'reading_offer' => 'Reading which walk the stack would give…',
         'road' => 'The steps',
         'no_road' => 'The walk names no steps.',
         'walk_label' => 'What to fetch',

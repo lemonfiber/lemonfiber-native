@@ -196,6 +196,7 @@ return [
         'would_give' => 'Nu begonnen geeft de stack deze walkthrough:',
         'would_stop' => 'Nu begonnen zou een walkthrough eerst stoppen:',
         'offer_unsaid' => 'De stack zei niet welke walkthrough hij zou geven. Je kunt er toch een beginnen.',
+        'reading_offer' => 'Lezen welke walkthrough de stack zou geven…',
         'road' => 'De stappen',
         'no_road' => 'De walkthrough noemt geen stappen.',
         'walk_label' => 'Wat ophalen',
