@@ -7,5 +7,5 @@
 # request that changes whether a requirement is met changes its row.
 
 requirement = [
-  { id = "C6-R19", state = "partial", evidence = ["tests/Feature/NothingReachesAStackUnpinnedTest.php"] },
+  { id = "C6-R19", state = "done", evidence = ["tests/Feature/NothingReachesAStackUnpinnedTest.php", "app-modules/sdk/src/Api/PairingCodes.php", "tests/Feature/PairingAPhoneTest.php::then that it is replaced at the machine, and offers neither"] },
 ]
