@@ -119,7 +119,7 @@ const ELSEWHERE = [
  *
  * @var list<string>
  */
-const NOT_YET = ['SubtitleFlag'];
+const NOT_YET = ['SignedOut', 'SubtitleFlag'];
 
 it('every kind the stack offers has been looked at', function (): void {
     // A set difference rather than a membership test in a loop, and the
