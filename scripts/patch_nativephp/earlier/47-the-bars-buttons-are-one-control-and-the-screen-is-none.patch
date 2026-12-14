@@ -18,27 +18,6 @@ What a package patched by an earlier build carries where
                      modifier = if (rtl) Modifier.scale(scaleX = -1f, scaleY = 1f) else Modifier
                  )
              }
-@@ -1,18 +1,18 @@
-     val subItems = action.children.filter { it.type == "top_bar_action" }
- 
-     if (subItems.isEmpty()) {
-         val pressed: () -> Unit = {
-             if (action.onPress != 0) {
-                 NativeElementBridge.sendPressEvent(action.onPress, action.id)
-             }
-         }
--        IconButton(onClick = pressed, modifier = Modifier.saidAsAControl(action.props.getString("label", ""), Role.Button, onPress = pressed)) {
-+        IconButton(onClick = pressed, modifier = Modifier.nuiMinTapTarget().saidAsAControl(action.props.getString("label", ""), Role.Button, onPress = pressed)) {
-             MaterialIcon(name = icon, contentDescription = null)
-         }
-     } else {
-         var expanded by remember { mutableStateOf(false) }
--        IconButton(onClick = { expanded = true }, modifier = Modifier.saidAsAControl(action.props.getString("label", ""), Role.Button) { expanded = true }) {
-+        IconButton(onClick = { expanded = true }, modifier = Modifier.nuiMinTapTarget().saidAsAControl(action.props.getString("label", ""), Role.Button) { expanded = true }) {
-             MaterialIcon(name = icon, contentDescription = null)
-         }
-         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-             subItems.forEach { item ->
 --- a/vendor/nativephp/mobile/resources/androidstudio/app/src/main/java/com/nativephp/mobile/ui/nativerender/NativeRootTabsRenderer.kt
 +++ b/vendor/nativephp/mobile/resources/androidstudio/app/src/main/java/com/nativephp/mobile/ui/nativerender/NativeRootTabsRenderer.kt
 @@ -1,15 +1,15 @@
