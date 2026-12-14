@@ -9,25 +9,39 @@ which writes that line.
 
 --- a/vendor/nativephp/mobile/resources/xcode/NativePHP/NativeRender/NativeRootStackRenderer.swift
 +++ b/vendor/nativephp/mobile/resources/xcode/NativePHP/NativeRender/NativeRootStackRenderer.swift
-@@ -298,7 +298,9 @@
+@@ -298,14 +298,16 @@
                  Image(systemName: getIconForName(icon))
                      .font(.system(size: 17, weight: .semibold))
                      .foregroundColor(textColor)
 +                    .nuiMinTapTarget()
+                     // Explicit dim: the hard-set foregroundColor above keeps
+                     // SwiftUI's automatic disabled greying from showing.
+                     .opacity(disabled ? 0.4 : 1)
+                     // same pill-sized hit region for
+                     // the trailing actions (plain Button and Menu labels alike).
+                     .frame(minWidth: 32, minHeight: 44)
+                     .contentShape(Rectangle().inset(by: -6))
              }
 +            .accessibilityLabel(action.props.getString("label", default: ""))
+             .disabled(disabled)
          } else {
              Menu {
-                 ForEach(subItems) { item in
 --- a/vendor/nativephp/mobile/resources/xcode/NativePHP/NativeRender/NativeRootTabsRenderer.swift
 +++ b/vendor/nativephp/mobile/resources/xcode/NativePHP/NativeRender/NativeRootTabsRenderer.swift
-@@ -662,7 +662,9 @@
+@@ -662,14 +662,16 @@
                  Image(systemName: getIconForName(icon))
                      .font(.system(size: 17, weight: .semibold))
                      .foregroundColor(textColor)
 +                    .nuiMinTapTarget()
+                     // Explicit dim: the hard-set foregroundColor above keeps
+                     // SwiftUI's automatic disabled greying from showing.
+                     .opacity(disabled ? 0.4 : 1)
+                     // same pill-sized hit region for
+                     // the trailing actions (plain Button and Menu labels alike).
+                     .frame(minWidth: 32, minHeight: 44)
+                     .contentShape(Rectangle().inset(by: -6))
              }
 +            .accessibilityLabel(action.props.getString("label", default: ""))
+             .disabled(disabled)
          } else {
              Menu {
-                 ForEach(subItems) { item in
