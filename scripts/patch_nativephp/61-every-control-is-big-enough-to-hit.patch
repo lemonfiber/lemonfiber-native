@@ -99,16 +99,16 @@ tab's modifier.
                                  .font(.system(size: 17, weight: .semibold))
                                  .foregroundColor(textColor)
 +                                .nuiMinTapTarget()
-                         }
-                     }
+                                 // the tappable region
+                                 // must cover the 44pt glass pill, not just the
 --- a/vendor/nativephp/mobile/resources/xcode/NativePHP/NativeRender/NativeRootTabsRenderer.swift
 +++ b/vendor/nativephp/mobile/resources/xcode/NativePHP/NativeRender/NativeRootTabsRenderer.swift
 @@ -615,4 +615,5 @@
                                  .font(.system(size: 17, weight: .semibold))
                                  .foregroundColor(textColor)
 +                                .nuiMinTapTarget()
-                         }
-                     }
+                                 // the tappable region
+                                 // must cover the 44pt glass pill, not just the
 --- a/vendor/nativephp/mobile/resources/androidstudio/app/src/main/java/com/nativephp/mobile/ui/nativerender/NodeModifiers.kt
 +++ b/vendor/nativephp/mobile/resources/androidstudio/app/src/main/java/com/nativephp/mobile/ui/nativerender/NodeModifiers.kt
 @@ -25,4 +25,5 @@

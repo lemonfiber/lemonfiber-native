@@ -4285,16 +4285,16 @@
         },
         {
             "name": "nativephp/mobile",
-            "version": "4.5.2",
+            "version": "4.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/NativePHP/mobile-air.git",
-                "reference": "29453f51a4dcf8d753e3806b33dea0186a6f05b1"
+                "reference": "fd8ebf9d93ef59718267434bcb731bb381dc5e31"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/NativePHP/mobile-air/zipball/29453f51a4dcf8d753e3806b33dea0186a6f05b1",
-                "reference": "29453f51a4dcf8d753e3806b33dea0186a6f05b1",
+                "url": "https://api.github.com/repos/NativePHP/mobile-air/zipball/fd8ebf9d93ef59718267434bcb731bb381dc5e31",
+                "reference": "fd8ebf9d93ef59718267434bcb731bb381dc5e31",
                 "shasum": ""
             },
             "require": {
@@ -4376,9 +4376,9 @@
             ],
             "support": {
                 "issues": "https://github.com/NativePHP/mobile-air/issues",
-                "source": "https://github.com/NativePHP/mobile-air/tree/4.5.2"
+                "source": "https://github.com/NativePHP/mobile-air/tree/4.6.1"
             },
-            "time": "2026-09-23T00:59:37+00:00"
+            "time": "2026-10-25T15:51:00+00:00"
         },
         {
             "name": "nativephp/mobile-ui",
