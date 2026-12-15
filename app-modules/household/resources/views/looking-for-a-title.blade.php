@@ -1,4 +1,4 @@
-<x-operator::screen-opens :title="__('household.tabs.search')" :back="$this->hasAWayBack()" />
+<x-operator::screen-opens :title="__('household.tabs.search')" :back="$this->hasAWayBack()" :signed-in="$this->maySignOut()" />
 
 {{-- The field stays where it is while the titles scroll beneath it, so the
      words searched for are always in sight. --}}

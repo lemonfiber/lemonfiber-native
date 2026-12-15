@@ -1,6 +1,6 @@
 @use('Modules\Operator\Internal\AGlossedWord')
 @use('Modules\Kernel\Api\ActingOnTheAnnounces')
-<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :words="$this->wordsOnThisScreen(AGlossedWord::Tracker)" />
+<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :words="$this->wordsOnThisScreen(AGlossedWord::Tracker)" :signed-in="$this->maySignOut()" />
 
 @if ($this->answer()->went->cameBack())
 <x-operator::content>

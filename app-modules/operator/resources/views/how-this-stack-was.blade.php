@@ -1,4 +1,4 @@
-<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" />
+<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :signed-in="$this->maySignOut()" />
 
 <x-operator::content>
     {{-- The first frame, drawn before the stack is asked anything: the one

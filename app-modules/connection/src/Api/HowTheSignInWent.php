@@ -10,6 +10,7 @@ use Modules\Kernel\Api\InTheConnectionCatalogue;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Standing;
+use Modules\Kernel\Api\WhatSigningOutCameTo;
 use Modules\Kernel\Api\WhySessionCannotBeKept;
 
 /**
@@ -160,6 +161,12 @@ enum HowTheSignInWent: string
     /** The stack could not check a claim with its media server; the claim is kept, and trying again later may go through. */
     case TheMediaServerDidNotAnswer = 'media_server_unconfirmed';
 
+    /** The person signed out, and the stack heard it. */
+    case SignedOut = 'signed_out';
+
+    /** The person signed out on this phone, and nothing that could end the session answered. */
+    case SignedOutUnheard = 'signed_out_unheard';
+
     /** The states whose way on is the pairing screen rather than this one. */
     private const array PUT_RIGHT_BY_PAIRING_AGAIN = [
         self::TheMachineIsNotTheOnePaired,
@@ -274,7 +281,7 @@ enum HowTheSignInWent: string
     public function standing(): Standing
     {
         return match ($this) {
-            self::NotYet, self::CredentialWasRefused, self::ThePairWasRefused, self::InvitationWasNotOpen, self::ChosenPasswordWasTooShort => Standing::Actionable,
+            self::NotYet, self::SignedOut, self::SignedOutUnheard, self::CredentialWasRefused, self::ThePairWasRefused, self::InvitationWasNotOpen, self::ChosenPasswordWasTooShort => Standing::Actionable,
             self::SignedIn => Standing::Suppressed,
             self::TooManyAttempts, self::StackDidNotAnswer, self::ConnectionWasTurnedAway, self::AnswerCouldNotBeRead, self::TheMediaServerDidNotAnswer => Standing::Guided,
             self::NoStoreOnThisDevice, self::TheStoreWouldNotOpen => Standing::Actionable,
@@ -337,6 +344,15 @@ enum HowTheSignInWent: string
     public function mayStartOver(): bool
     {
         return $this->standing() === Standing::Guided;
+    }
+
+    /** What signing out came to, as the sign-in it returns to says it. */
+    public static function afterSigningOut(WhatSigningOutCameTo $came): self
+    {
+        return match ($came) {
+            WhatSigningOutCameTo::Heard => self::SignedOut,
+            WhatSigningOutCameTo::Unheard => self::SignedOutUnheard,
+        };
     }
 
     /** What a surface shows for each thing the operator met at the door. */

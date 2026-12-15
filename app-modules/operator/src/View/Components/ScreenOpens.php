@@ -29,9 +29,10 @@ final class ScreenOpens extends Component
 {
     /**
      * @param bool   $back  whether the bar offers the way back, which a screen with a menu draws beside the menu's control instead
-     * @param string $words where the words this screen draws are explained, or nothing where it draws none
+     * @param string $words    where the words this screen draws are explained, or nothing where it draws none
+     * @param bool   $signedIn whether this phone is signed in to the stack the screen is about, which is when the bar offers signing out
      */
-    public function __construct(public readonly string $title, public readonly bool $back, public readonly string $words = '') {}
+    public function __construct(public readonly string $title, public readonly bool $back, public readonly string $words = '', public readonly bool $signedIn = false) {}
 
     public function render(): View
     {

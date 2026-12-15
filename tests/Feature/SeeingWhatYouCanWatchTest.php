@@ -328,12 +328,15 @@ it('draws the hero after their own rows, at the head of the house\'s, where they
 
 it('draws the hero first on Home where they have no titles of their own', function (): void {
     $said = WhatTheDeviceWouldDraw::by(theShelfScreen(AShelfThatWasRead::holding(aShelfOfThree())))->said();
-    // Only the bar's four tabs are said before it: nothing on the screen
-    // comes ahead of the hero.
-    expect(array_slice($said, 0, whereHomeSays($said, theHeroLabel())))->toBe(array_map(
-        static fn(TheHouseholdsTabs $tab): string => WhatMarkupDraws::words($tab->said()),
-        TheHouseholdsTabs::cases(),
-    ));
+    // Only the four tabs and the bar's signing out are said before it:
+    // nothing on the screen comes ahead of the hero.
+    expect(array_slice($said, 0, whereHomeSays($said, theHeroLabel())))->toBe([
+        ...array_map(
+            static fn(TheHouseholdsTabs $tab): string => WhatMarkupDraws::words($tab->said()),
+            TheHouseholdsTabs::cases(),
+        ),
+        WhatMarkupDraws::words('connection.sign_out'),
+    ]);
 });
 
 it('draws nothing of theirs where they asked for nothing', function (): void {

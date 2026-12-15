@@ -2,7 +2,7 @@
 @use('Modules\Kernel\Api\SwitchingTheForms')
 @use('Modules\Kernel\Api\WhatToDoWithTheDownloads')
 @use('Modules\Stacks\Api\AStacksScreen')
-<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :words="$this->wordsOnThisScreen(AGlossedWord::Plugin)" />
+<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :words="$this->wordsOnThisScreen(AGlossedWord::Plugin)" :signed-in="$this->maySignOut()" />
 
 @if ($this->answer()->went->cameBack())
 <x-operator::content>

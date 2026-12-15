@@ -18,6 +18,7 @@ use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\KnowingWhatAStackOffers;
 use Modules\Kernel\Api\Notifier;
 use Modules\Kernel\Api\SecureStorage;
+use Modules\Kernel\Api\SigningOut;
 use Modules\Kernel\Api\Stacks;
 use Modules\Kernel\Api\Standings;
 use Modules\Kernel\Api\WhereTheOperatorWas;
@@ -33,6 +34,7 @@ use Tests\Support\Fakes\ASealInMemory;
 use Tests\Support\Fakes\AStackThatCopies;
 use Tests\Support\Fakes\AStackThatOffers;
 use Tests\Support\Fakes\AStackThatSpeaksUp;
+use Tests\Support\Fakes\AStackToSignOutOf;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\MissingAlertsInMemory;
 use Tests\Support\Fakes\StacksInMemory;
@@ -75,6 +77,7 @@ final readonly class AroundThePhone
         ?WhereTheOperatorWas $was = null,
         ?KnowingWhatAStackOffers $offering = null,
         ?Notifier $notifier = null,
+        ?SigningOut $signing = null,
     ): TheWayAround {
         $standings ??= StandingsInMemory::working();
         $clock ??= FrozenClock::at(Instant::atEpochSeconds(self::NOW));
@@ -89,6 +92,7 @@ final readonly class AroundThePhone
             new HearingEachStack(self::listening($hearing, $clock, $capture, $standings, notifier: $notifier), $storage),
             $was ?? WhereTheOperatorWasInMemory::nowhere(),
             $offering ?? AStackThatOffers::everything(),
+            $signing ?? AStackToSignOutOf::hearing(),
         );
     }
 

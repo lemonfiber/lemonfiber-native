@@ -386,6 +386,8 @@ it('offers the password field only where typing one could help', function (): vo
         [HowTheSignInWent::InvitationWasNotOpen, true, false],
         [HowTheSignInWent::ChosenPasswordWasTooShort, true, false],
         [HowTheSignInWent::TheMediaServerDidNotAnswer, false, true],
+        [HowTheSignInWent::SignedOut, true, false],
+        [HowTheSignInWent::SignedOutUnheard, true, false],
     ];
 
     expect($offered)->toHaveCount(count(HowTheSignInWent::cases()));

@@ -1,6 +1,6 @@
 @use('Modules\Kernel\Api\WhatWasDecided')
 @use('Modules\Stacks\Api\AStacksScreen')
-<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" />
+<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :signed-in="$this->maySignOut()" />
 
 @if ($this->answer()->went->cameBack())
 <x-operator::content>

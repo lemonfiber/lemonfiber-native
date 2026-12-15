@@ -38,6 +38,7 @@ use function view;
 trait FindsItsWayAroundAStack
 {
     use ChoosesAStack;
+    use SignsOut;
     use WaitsAFrameForWhatTheStackServes;
 
     /**

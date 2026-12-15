@@ -134,6 +134,7 @@ const DOORS_THE_APP_OPENS = [
     'letGoOf' => 'ends a guard this app started, when the screen holding it is left',
 
     'pushEndpoints' => 'reaches this phone\'s push endpoint, to register it with the stack and remove it there as waking is turned on and off (`N4-R26`, `N4-R30`)',
+    'signOut' => 'ends the session this phone holds for a stack, once the person signs out from the top bar (`N1-R87`, `ARCH-R907`)',
     'keys' => 'reaches the integration keys, to revoke one by its name once the operator confirmed it stops working at once and cannot be undone (`N29-R6`)',
 
     // The verbs below, and nothing else can reach it: it takes an action the

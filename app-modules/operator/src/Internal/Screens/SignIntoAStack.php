@@ -85,6 +85,7 @@ final class SignIntoAStack extends NativeComponent
     use OffersTheAppsSettings;
     use OffersTheCodeWay;
     use LetsGoOfARefusedSession;
+    use SaysTheySignedOut;
     use FindsItsWayAround;
     use DrawsItsTemplate;
 

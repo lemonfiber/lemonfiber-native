@@ -213,6 +213,21 @@ final readonly class GatedClient
     }
 
     /**
+     * The session this client presents ended, asked of the client directly, for {@see self::keys()}'s reason.
+     *
+     * @return Envelope<mixed>
+     *
+     * @throws ApiVersionMismatch
+     * @throws RequestFailed
+     * @throws Unreachable
+     * @throws UnreadableResponse
+     */
+    public function signOut(): Envelope
+    {
+        return $this->clients->client($this->stack, $this->session)->signOut();
+    }
+
+    /**
      * @throws ApiVersionMismatch
      * @throws NoSuchJob
      * @throws RequestFailed

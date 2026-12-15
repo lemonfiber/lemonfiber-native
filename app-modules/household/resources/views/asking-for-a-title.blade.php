@@ -1,5 +1,5 @@
 @use('Modules\Stacks\Api\AStacksScreen')
-<x-operator::screen-opens :title="$this->title()?->title() ?? __('household.found.heading')" :back="$this->hasAWayBack()" />
+<x-operator::screen-opens :title="$this->title()?->title() ?? __('household.found.heading')" :back="$this->hasAWayBack()" :signed-in="$this->maySignOut()" />
 
 <x-operator::content>
 
