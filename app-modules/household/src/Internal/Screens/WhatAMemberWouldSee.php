@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Household\Internal\Screens;
 
 use Modules\Connection\Api\LetsGoOfARefusedSession;
+use Modules\Connection\Api\SayingTheAppIsInUse;
 use Modules\Design\Api\DrawnAsAMemberSeesIt;
 use Modules\Household\Internal\OffersTheAppsSettings;
 use Modules\Household\Internal\Presenters\HowAShelfReads;
@@ -87,6 +88,7 @@ final class WhatAMemberWouldSee extends NativeComponent implements DrawnAsAMembe
         private readonly SecureStorage $storage,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
+        protected readonly SayingTheAppIsInUse $inUse,
     ) {}
 
     /** The tab showing. */

@@ -30,6 +30,7 @@ use Modules\Kernel\Api\ForgettingWhatIsKept;
 use Modules\Kernel\Api\GivingBackTheRoom;
 use Modules\Kernel\Api\HandingOver;
 use Modules\Kernel\Api\HidingWhatTheyWatched;
+use Modules\Kernel\Api\KeepingTheGrantStanding;
 use Modules\Kernel\Api\MovingInBy;
 use Modules\Kernel\Api\ReplacingACertificate;
 use Modules\Kernel\Api\RevokingAGrant;
@@ -123,7 +124,7 @@ final readonly class EveryRequestThisAppSends implements IteratorAggregate
             ...MovingInBy::cases(), ...SwitchingTheForms::cases(), ...TakingItOff::cases(), ...TakingThemOut::cases(), ...WhatToChange::cases(), ...WhatToDoAboutPairing::cases(),
             ...WhatToDoAboutQuality::cases(), ...WhatToDoAboutWiring::cases(), ...WhatToDoWithACopy::cases(),
             ...WhatToDoWithADownload::cases(), ...WhatToDoWithTheDownloads::cases(), ...WhatToDoWithARun::cases(), ...WhatToDoWithIt::cases(),
-            ...WhatWasDecided::cases(), ...WhatThePlayerAsks::cases(), ...WatchingOnAnotherDevice::cases(),
+            ...WhatWasDecided::cases(), ...WhatThePlayerAsks::cases(), ...WatchingOnAnotherDevice::cases(), ...KeepingTheGrantStanding::cases(),
         ];
 
         return [

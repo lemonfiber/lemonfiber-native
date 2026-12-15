@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Household\Internal\Screens\FindsItsWayAroundTheHouse;
 use Modules\Kernel\Api\HowOftenAScreenLooks;
 use Modules\Operator\Internal\AwaitsAnOutcome;
 use Modules\Operator\Internal\FollowsAJob;
@@ -34,16 +35,17 @@ const IT_KEEPS_THE_CADENCE_AND_AWAITS_NOTHING = [
  * Whether a screen keeps the cadence work runs at.
  *
  * Looking again at what moves on its own is as frequent and follows nothing,
- * so the method that does it is left out by name.
+ * and neither does a member's screen looking whether to say the app is in
+ * use, so the methods that do either are left out by name.
  *
  * @param ReflectionClass<object> $screen
  */
 function keepsTheCadenceWorkRunsAt(ReflectionClass $screen): bool
 {
-    $moving = new ReflectionClass(LooksAgainWhileItMoves::class);
+    $apart = [new ReflectionClass(LooksAgainWhileItMoves::class), new ReflectionClass(FindsItsWayAroundTheHouse::class)];
 
     foreach ($screen->getMethods() as $method) {
-        if ($moving->hasMethod($method->getName())) {
+        if (array_any($apart, static fn(ReflectionClass $trait): bool => $trait->hasMethod($method->getName()))) {
             continue;
         }
 

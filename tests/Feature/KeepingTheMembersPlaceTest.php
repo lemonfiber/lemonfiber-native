@@ -22,6 +22,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\TheChannels;
 use Modules\Kernel\Api\WherePlayingStands;
 use Modules\Kernel\Api\Whose;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\APlaybackHeard;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ATitleThatPlays;
@@ -253,7 +254,7 @@ it('tells the place and has the page say why, when the device says the player mo
     $playing = new WhatIsPlaying();
     $core = AStackThatKeepsThePlace::keeping();
     $titles = TheTitlesOnScreen::over($watching, $keychain, $player, $playing);
-    $page = new WhatThisTitleIs($watching, ThePicturesOnScreen::none(), $keychain, $titles, AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain), new AppsSettingsThatOpen());
+    $page = new WhatThisTitleIs($watching, ThePicturesOnScreen::none(), $keychain, $titles, AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
     $page->setParams(['stack' => $stack->id()->stored(), 'about' => 'a1']);
     $moved = new WhenThePlayerMoves(new KeepsTheMembersPlace($player, $playing, $core, $keychain, $titles), noChannelOn($player, $keychain));
 

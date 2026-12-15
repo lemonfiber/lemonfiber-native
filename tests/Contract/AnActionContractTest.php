@@ -29,6 +29,7 @@ use Modules\Kernel\Api\HidingWhatTheyWatched;
 use Modules\Kernel\Api\HowManyLines;
 use Modules\Kernel\Api\HowServicesTookIt;
 use Modules\Kernel\Api\HowTheNotesStand;
+use Modules\Kernel\Api\KeepingTheGrantStanding;
 use Modules\Kernel\Api\MovingInBy;
 use Modules\Kernel\Api\Releases;
 use Modules\Kernel\Api\ReplacingACertificate;
@@ -81,7 +82,7 @@ function everyActionNamed(): array
         ...AcceptingAChoice::cases(), ...CheckingWhatDisturbs::cases(), ...RevokingAGrant::cases(), ...ReplacingACertificate::cases(), ...GivingBackTheRoom::cases(), ...SearchingTheIndexers::cases(), ...AskingThemIn::cases(), ...ChangingASetting::cases(), ...ChangingTheLine::cases(), ...ChoosingWhatIsAllowed::cases(), ...ConnectingADevice::cases(), ...ExtendingIt::cases(), ...ForgettingWhatIsKept::cases(), ...HandingOver::cases(), ...MovingInBy::cases(), ...RunningItNow::cases(), ...FetchingSubtitles::cases(), ...SearchingForCrossSeeds::cases(), ...CountingWhatIsPlayed::cases(), ...HidingWhatTheyWatched::cases(), ...ActingOnTheAnnounces::cases(),
         ...AskingForIt::cases(), ...ChoosingHowToBeTold::cases(), ...SwitchingTheForms::cases(), ...TakingItOff::cases(), ...TakingThemOut::cases(), ...WhatToChange::cases(), ...WhatToDoAboutPairing::cases(),
         ...WhatToDoAboutQuality::cases(), ...WhatToDoAboutWiring::cases(), ...WhatToDoWithACopy::cases(),
-        ...WhatToDoWithADownload::cases(), ...WhatToDoWithTheDownloads::cases(), ...WhatToDoWithARun::cases(), ...WhatToDoWithIt::cases(), ...WhatWasDecided::cases(), ...WhatThePlayerAsks::cases(), ...WatchingOnAnotherDevice::cases(),
+        ...WhatToDoWithADownload::cases(), ...WhatToDoWithTheDownloads::cases(), ...WhatToDoWithARun::cases(), ...WhatToDoWithIt::cases(), ...WhatWasDecided::cases(), ...WhatThePlayerAsks::cases(), ...WatchingOnAnotherDevice::cases(), ...KeepingTheGrantStanding::cases(),
         ABundleAsked::described(HowManyLines::asMuchAsAPhoneShows(), WhatFilenamesShow::Replaced, SettingsToReveal::none()),
         AGuardAskedFor::of(Forms::these(Form::called('library'))),
         TakingAnUpdate::offeredBy(Upkeep::reported(

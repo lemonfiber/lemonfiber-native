@@ -9,6 +9,7 @@ use Closure;
 use function is_string;
 
 use Modules\Connection\Api\LetsGoOfARefusedSession;
+use Modules\Connection\Api\SayingTheAppIsInUse;
 use Modules\Household\Internal\OffersTheAppsSettings;
 use Modules\Household\Internal\Presenters\HowAFoundTitleReads;
 use Modules\Household\Internal\Presenters\InWordsOrNone;
@@ -88,6 +89,7 @@ final class AskingForATitle extends NativeComponent
         private readonly Entropy $entropy,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
+        protected readonly SayingTheAppIsInUse $inUse,
     ) {}
 
     /** The title, as the search that led here listed it, or none where nothing was carried. */

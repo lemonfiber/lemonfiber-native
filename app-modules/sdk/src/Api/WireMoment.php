@@ -35,4 +35,7 @@ enum WireMoment: string implements NamesAWireField
 
     /** The instant an automation's proof last ran. */
     case Checked = 'checked';
+
+    /** The last day a member's grant to play holds, as `YYYY-MM-DD`: on a grant, and on its renewal. */
+    case LastsUntil = 'lasts_until';
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Household\Internal\Screens;
 
 use Modules\Connection\Api\LetsGoOfARefusedSession;
+use Modules\Connection\Api\SayingTheAppIsInUse;
 use Modules\Household\Internal\Presenters\HowYourAskReads;
 use Modules\Household\Internal\ThePicturesItDraws;
 use Modules\Household\Internal\ViewModels\WhatYourAskTurnedOutToBe;
@@ -53,6 +54,7 @@ final class WhereYourAskStands extends NativeComponent
         private readonly SecureStorage $storage,
         protected readonly TheWayAround $around,
         private readonly ThePicturesItDraws $pictures,
+        protected readonly SayingTheAppIsInUse $inUse,
     ) {}
 
     public function again(): void

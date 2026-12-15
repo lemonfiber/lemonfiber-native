@@ -62,4 +62,12 @@ interface Capture
      * wake, and lets go of the subscription while the answer is no.
      */
     public function isInFront(): bool;
+
+    /**
+     * When the app last came in front of somebody: as it launched, and each time it came back since.
+     *
+     * Read off the same observer. Where nothing can say, it is the moment the
+     * stack counts as undated, long before any look at the app.
+     */
+    public function cameToTheFront(): Instant;
 }

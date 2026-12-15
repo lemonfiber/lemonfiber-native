@@ -53,7 +53,7 @@ use Tests\Support\Fakes\WhereTheOperatorWasInMemory;
 final readonly class AroundThePhone
 {
     /** The moment a phone that was handed no clock reads. */
-    private const int NOW = 1_790_000_000;
+    public const int NOW = 1_790_000_000;
 
     /**
      * The opening, already landed: a list built by a test is somebody coming

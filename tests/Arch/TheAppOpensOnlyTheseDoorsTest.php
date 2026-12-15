@@ -28,6 +28,7 @@ use Modules\Kernel\Api\HidingWhatTheyWatched;
 use Modules\Kernel\Api\HowManyLines;
 use Modules\Kernel\Api\HowServicesTookIt;
 use Modules\Kernel\Api\HowTheNotesStand;
+use Modules\Kernel\Api\KeepingTheGrantStanding;
 use Modules\Kernel\Api\MovingInBy;
 use Modules\Kernel\Api\Releases;
 use Modules\Kernel\Api\ReplacingACertificate;
@@ -221,6 +222,11 @@ const VERBS_THE_APP_ASKS_FOR = [
     // place. It changes nothing on the machine but that member's place.
     'watched' => 'tells the core where the member is in what they are watching',
     'watched-hide' => 'hides the member\'s own viewing history from them, or shows it again',
+
+    // The member's app saying it is in use, as it comes in front and once a
+    // day while it stays there, so the grant it plays on holds. It changes
+    // nothing on the machine but how long that member's grants stand.
+    'spoke' => 'says the member\'s app is in use, so the grant this device plays on stands',
     'tune' => 'opens a channel\'s live stream for the member, renews its passes before they lapse, and closes it when it stops',
 
     // The household's two, which are not verbs about a machine at all. They settle
@@ -416,6 +422,7 @@ const WHAT_EACH_VERB_DISTURBS = [
     'grant' => [A_VERB_DISTURBS_NOTHING, 'a grant for this device to play; nothing on the machine changes', 'tests/Feature/PlayingATitleTest.php::hands the player the location and door the core states, the grant it answered, from the start, under the title\'s name'],
     'watched' => [A_VERB_DISTURBS_NOTHING, 'the member\'s own place in a title; nothing on the machine changes', 'tests/Feature/KeepingTheMembersPlaceTest.php::tells the core where the member is while it plays and when it pauses'],
     'watched-hide' => [A_VERB_DISTURBS_NOTHING, 'the member\'s own history, hidden from them or shown again; nothing on the machine changes', 'tests/Feature/SeeingWhatYouWatchedTest.php::offers hiding it, hides it, and offers showing it again'],
+    'spoke' => [A_VERB_DISTURBS_NOTHING, 'how long the member\'s own grants stand; nothing on the machine changes', 'tests/Feature/SeeingWhatYouCanWatchTest.php::says to the house that the member\'s app is in use as it looks, and only once while it stays in front'],
     'tune' => [A_VERB_DISTURBS_BOUNDED, 'one channel\'s stream, closed when it stops playing', 'tests/Feature/WatchingLiveTvTest.php::tells the core a channel closed on the player stopped, and says nothing'],
     'household-approve' => [A_VERB_DISTURBS_BOUNDED, 'the size of what it fetches, measured or labelled an estimate', 'tests/Feature/SeeingWhatTheHouseholdAskedForTest.php::an estimate is labelled as one, and a measurement is not'],
     'household-decline' => [A_VERB_DISTURBS_NOTHING, 'a sentence to the member; nothing on the machine changes', 'tests/Feature/SeeingWhatTheHouseholdAskedForTest.php::turning one down asks for the sentence before it sends anything'],
@@ -778,6 +785,7 @@ it('every action this app asks for has a reason, and every reason an action', fu
         ...array_map(static fn(HandingOver $over): string => $over->asked(), HandingOver::cases()),
         ...array_map(static fn(ExtendingIt $extending): string => $extending->asked(), ExtendingIt::cases()),
         ...array_map(static fn(WhatThePlayerAsks $player): string => $player->asked(), WhatThePlayerAsks::cases()),
+        ...array_map(static fn(KeepingTheGrantStanding $standing): string => $standing->asked(), KeepingTheGrantStanding::cases()),
         anUpdateSomebodyAgreedTo()->asked(),
         WhatToWalk::called('')->asked(),
         ABundleAsked::described(HowManyLines::asMuchAsAPhoneShows(), WhatFilenamesShow::Replaced, SettingsToReveal::none())->asked(),

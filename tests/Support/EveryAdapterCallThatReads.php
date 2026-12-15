@@ -289,6 +289,7 @@ use Modules\Sdk\Api\Searchers;
 use Modules\Sdk\Api\Servings;
 use Modules\Sdk\Api\Setups;
 use Modules\Sdk\Api\Shelves;
+use Modules\Sdk\Api\Speakers;
 use Modules\Sdk\Api\Stalls;
 use Modules\Sdk\Api\StartLines;
 use Modules\Sdk\Api\Storekeepers;
@@ -520,6 +521,7 @@ final readonly class EveryAdapterCallThatReads
                 => new Menders($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
             'Welcomers::letIn' => static fn(): object
                 => new Welcomers($clients, $entropy)->letIn($stack, $session, ACodeADeviceShows::typed('482913')),
+            'Speakers::spoke' => static fn(): object => new Speakers($clients, $entropy)->spoke($stack, $session),
             'Askers::rehearse' => static fn(): object
                 => new Askers($clients, $entropy)->rehearse($stack, $session, self::aFoundTitleToSpoilTheAnswerTo()),
             'Askers::ask' => static fn(): object

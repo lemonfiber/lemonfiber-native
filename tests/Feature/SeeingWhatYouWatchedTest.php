@@ -25,6 +25,7 @@ use Modules\Kernel\Api\WhetherItIsOffered;
 use Modules\Kernel\Api\Whose;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Catalogue;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -93,6 +94,7 @@ function whatYouWatchedOpened(AStackThatKeepsWhatTheyWatched $keeping, bool $sig
         AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain, offering: $offering),
         new AppsSettingsThatOpen(),
         FrozenClock::at(Instant::atEpochSeconds(WHEN_WHAT_THEY_WATCHED_IS_READ)),
+        AnAppSayingItIsInUse::over(),
     );
     $screen->setParams(['stack' => $stack->id()->stored()]);
 

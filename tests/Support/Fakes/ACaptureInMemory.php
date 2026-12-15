@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support\Fakes;
 
 use Modules\Kernel\Api\Capture;
+use Modules\Kernel\Api\Instant;
 
 /**
  * A window that remembers what it was asked, on a machine that has none.
@@ -25,7 +26,12 @@ final class ACaptureInMemory implements Capture
 {
     private bool $concealed = false;
 
-    private function __construct(private bool $foreground) {}
+    private Instant $arrived;
+
+    private function __construct(private bool $foreground)
+    {
+        $this->arrived = Instant::atEpochSeconds(Instant::UNDATED);
+    }
 
     /** A device somebody is looking at. */
     public static function inFront(): self
@@ -73,5 +79,17 @@ final class ACaptureInMemory implements Capture
     public function cameBack(): void
     {
         $this->foreground = true;
+    }
+
+    public function cameToTheFront(): Instant
+    {
+        return $this->arrived;
+    }
+
+    /** The app is in front of somebody again, from this moment. */
+    public function cameBackAt(Instant $at): void
+    {
+        $this->foreground = true;
+        $this->arrived = $at;
     }
 }

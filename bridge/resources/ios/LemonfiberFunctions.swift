@@ -34,6 +34,9 @@ enum LemonfiberFunctions {
     /// every read and write happens there.
     nonisolated(unsafe) private static var rule: CaptureRule = .launched
 
+    /// When the app last came in front of somebody: as it launched, and each time it became active since.
+    nonisolated(unsafe) private static var arrived: Date = Date()
+
     /// The view put over the window. One instance, reused.
     nonisolated(unsafe) private static var cover: UIView?
 
@@ -60,6 +63,7 @@ enum LemonfiberFunctions {
             queue: .main
         ) { _ in
             rule = rule.foregrounded()
+            arrived = Date()
             apply()
         }
 
@@ -167,10 +171,14 @@ enum LemonfiberFunctions {
     /// `Lemonfiber.IsInFront`: whether the app is in front of somebody right now.
     ///
     /// The rule's own record of the last resign or become-active, which is
-    /// what the observers installed at launch wrote.
+    /// what the observers installed at launch wrote, and when the app last
+    /// came in front, in whole seconds since the epoch.
     class IsInFront: BridgeFunction {
         func execute(parameters: [String: Any]) throws -> [String: Any] {
-            BridgeResponse.success(data: ["inFront": rule.foreground])
+            BridgeResponse.success(data: [
+                "inFront": rule.foreground,
+                "arrived": Int(arrived.timeIntervalSince1970),
+            ])
         }
     }
 }

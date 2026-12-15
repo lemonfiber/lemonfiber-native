@@ -29,6 +29,7 @@ use Modules\Kernel\Api\Whose;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Api\TheHouseholdsTabs;
 use Native\Mobile\Edge\NativeRouter;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AMemberWhoIsOwed;
@@ -68,7 +69,7 @@ function thePageOfAnAsk(AMemberWhoIsOwed $owing, string $reference, ?AKeychainIn
         $keychain->keep($stack->id(), Session::of('a-session-not-a-secret'), Whose::theOperator());
     }
 
-    $screen = new WhereYourAskStands($owing, $keychain, AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain), $pictures ?? ThePicturesOnScreen::none());
+    $screen = new WhereYourAskStands($owing, $keychain, AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain), $pictures ?? ThePicturesOnScreen::none(), AnAppSayingItIsInUse::over());
     $screen->setParams(['stack' => $stack->id()->stored(), 'about' => $reference]);
 
     return $screen;

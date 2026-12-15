@@ -19,8 +19,10 @@ use Lemonfiber\Native\Keeps;
 use LogicException;
 use Modules\Connection\Api\ChoosingWhatReachesThePhone;
 use Modules\Connection\Api\RememberingTheWayIn;
+use Modules\Connection\Api\SayingTheAppIsInUse;
 use Modules\Connection\Api\TheWayIn;
 use Modules\Connection\Api\WakingThisPhone;
+use Modules\Connection\Api\WhetherItWasSaid;
 use Modules\Device\Api\PlatformPhoneKeys;
 use Modules\Health\Api\AlertsThatMayBeMissing;
 use Modules\Health\Api\KeepingTheLastReading;
@@ -28,10 +30,12 @@ use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AGrant;
 use Modules\Kernel\Api\AnEventHeard;
 use Modules\Kernel\Api\APhoneKeysName;
+use Modules\Kernel\Api\Capture;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\ForgetsAStack;
 use Modules\Kernel\Api\HearIn;
 use Modules\Kernel\Api\HowItStands;
+use Modules\Kernel\Api\HowSayingItIsInUseWent;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfNotification;
@@ -41,6 +45,8 @@ use Modules\Kernel\Api\Noted;
 use Modules\Kernel\Api\ReachingADistributor;
 use Modules\Kernel\Api\RegisteringAWake;
 use Modules\Kernel\Api\RequestId;
+use Modules\Kernel\Api\SayingItIsInUse;
+use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
@@ -78,6 +84,8 @@ use Saloon\Http\Faking\MockResponse;
 use function sprintf;
 use function str_repeat;
 
+use Tests\Support\Fakes\ACaptureInMemory;
+use Tests\Support\Fakes\AHouseThatHearsItIsInUse;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\APhoneKeyInMemory;
 use Tests\Support\Fakes\APhoneKeyOnAHandset;
@@ -105,6 +113,8 @@ final readonly class WhatEveryKeeperKeeps
         APhoneKeyOnAHandset::onAnAndroidPhone()->theAdapterOverIt();
         app()->instance(ReachingADistributor::class, DistributorsOnAPhone::with());
         app()->instance(RegisteringAWake::class, AStackThatKeepsWakes::reachable());
+        app()->instance(Capture::class, ACaptureInMemory::inFront());
+        app()->instance(SayingItIsInUse::class, AHouseThatHearsItIsInUse::answering(HowSayingItIsInUseWent::renewed(Instant::atEpochSeconds(1))));
     }
 
     /**
@@ -217,6 +227,21 @@ final readonly class WhatEveryKeeperKeeps
         };
     }
 
+    /**
+     * Have a member's app say it is in use on this stack, over a member's session kept in the keychain it reads.
+     *
+     * Read off the keeper itself, so the session lands where it looks whether
+     * it was made by a test or composed by the app.
+     */
+    private static function inUseOn(SayingTheAppIsInUse $keeper, Stack $stack): WhetherItWasSaid
+    {
+        $storage = new ReflectionProperty(SayingTheAppIsInUse::class, 'storage')->getValue($keeper);
+        assert($storage instanceof SecureStorage);
+        $storage->keep($stack->id(), Session::of('a-member-session'), Whose::member('ada'));
+
+        return $keeper->lookedAt($stack);
+    }
+
     /** Have a keeper of what the phone notes about a stack hold one note for it, answering whether it was one. */
     private static function aMarkerFor(ForgetsAStack $keeper, Stack $stack): bool
     {
@@ -232,6 +257,7 @@ final readonly class WhatEveryKeeperKeeps
             $keeper instanceof PlatformPhoneKeys, $keeper instanceof APhoneKeyInMemory => $keeper->madeFor($kept),
             $keeper instanceof WakingThisPhone => $keeper->turnOn($stack, Session::of('a-session'), DistributorsOnAPhone::ntfy()),
             $keeper instanceof RememberingTheWayIn => $keeper->letIn($kept, TheWayIn::Code),
+            $keeper instanceof SayingTheAppIsInUse => self::inUseOn($keeper, $stack),
             default => null,
         };
 

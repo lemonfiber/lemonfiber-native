@@ -35,6 +35,9 @@ import com.nativephp.mobile.bridge.BridgeFunction
 public object LemonfiberFunctions {
     private const val TAG = "Lemonfiber"
 
+    /** Milliseconds in a second, which the platform's clock counts in. */
+    private const val MILLISECONDS_A_SECOND: Long = 1_000
+
     /**
      * What the app is showing and whether anybody is looking at it.
      *
@@ -44,6 +47,10 @@ public object LemonfiberFunctions {
      */
     @Volatile
     private var rule: CaptureRule = CaptureRule.LAUNCHED
+
+    /** When the app last came in front, in seconds since the epoch: as it launched, and on each resume. */
+    @Volatile
+    private var arrived: Long = System.currentTimeMillis() / MILLISECONDS_A_SECOND
 
     /**
      * Start watching the app move in and out of the foreground.
@@ -64,6 +71,7 @@ public object LemonfiberFunctions {
 
                 override fun onActivityResumed(activity: Activity) {
                     rule = rule.foregrounded()
+                    arrived = System.currentTimeMillis() / MILLISECONDS_A_SECOND
                     apply(activity)
                 }
 
@@ -147,10 +155,11 @@ public object LemonfiberFunctions {
      *
      * The rule's own record of the last pause or resume, for the reason
      * [IsProtected] reads the rule: this call arrives from the bridge thread and
-     * the rule is what the lifecycle callbacks wrote.
+     * the rule is what the lifecycle callbacks wrote. It says too when the app
+     * last came in front, in seconds since the epoch.
      */
     public class IsInFront(private val activity: FragmentActivity) : BridgeFunction {
         override fun execute(parameters: Map<String, Any>): Map<String, Any> =
-            mapOf("inFront" to rule.foreground)
+            mapOf("inFront" to rule.foreground, "arrived" to arrived)
     }
 }

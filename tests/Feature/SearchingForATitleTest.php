@@ -38,6 +38,7 @@ use Modules\Kernel\Api\WhereTheNextPageBegins;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Kernel\Api\Whose;
 use Modules\Stacks\Api\AStacksScreen;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Catalogue;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -76,7 +77,7 @@ function aKeychainSignedInAs(Whose $whose): AKeychainInMemory
 function theSearchTab(AStackThatFindsTitles $finding, ?AKeychainInMemory $keychain = null, ?ThePicturesItDraws $pictures = null): LookingForATitle
 {
     $keychain ??= aKeychainSignedInAs(Whose::member('sanne'));
-    $screen = new LookingForATitle($finding, $pictures ?? ThePicturesOnScreen::none(), $keychain, AroundThePhone::holding(StacksInMemory::holding(theHouseSearchedFrom()), storage: $keychain), new AppsSettingsThatOpen());
+    $screen = new LookingForATitle($finding, $pictures ?? ThePicturesOnScreen::none(), $keychain, AroundThePhone::holding(StacksInMemory::holding(theHouseSearchedFrom()), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
     $screen->setParams(['stack' => theHouseSearchedFrom()->id()->stored()]);
 
     return $screen;
@@ -109,7 +110,7 @@ function aLastPage(): WhatASearchFound
 function theFoundPage(AStackThatTakesAsks $asking, AFoundTitle $title, bool $carried = true, ?ThePicturesItDraws $pictures = null): AskingForATitle
 {
     $keychain = aKeychainSignedInAs(Whose::member('sanne'));
-    $screen = new AskingForATitle($asking, $pictures ?? ThePicturesOnScreen::none(), $keychain, SequencedEntropy::counting(), AroundThePhone::holding(StacksInMemory::holding(theHouseSearchedFrom()), storage: $keychain), new AppsSettingsThatOpen());
+    $screen = new AskingForATitle($asking, $pictures ?? ThePicturesOnScreen::none(), $keychain, SequencedEntropy::counting(), AroundThePhone::holding(StacksInMemory::holding(theHouseSearchedFrom()), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
     $screen->setParams(['stack' => theHouseSearchedFrom()->id()->stored(), 'about' => $title->id()]);
 
     if ($carried) {
@@ -376,7 +377,7 @@ it('draws no poster for a found title where the member\'s session is not held', 
     $held = ArtworkHeldInMemory::working();
     $posters = AStackWithPosters::answering(HowArtworkCame::arrived(Artwork::of('a poster')));
     $keychain = AKeychainInMemory::working();
-    $page = new AskingForATitle(AStackThatTakesAsks::answering(aRehearsalSaid('unused'), aRehearsalSaid('unused')), new ThePicturesItDraws($held, $posters), $keychain, SequencedEntropy::counting(), AroundThePhone::holding(StacksInMemory::holding(theHouseSearchedFrom()), storage: $keychain), new AppsSettingsThatOpen());
+    $page = new AskingForATitle(AStackThatTakesAsks::answering(aRehearsalSaid('unused'), aRehearsalSaid('unused')), new ThePicturesItDraws($held, $posters), $keychain, SequencedEntropy::counting(), AroundThePhone::holding(StacksInMemory::holding(theHouseSearchedFrom()), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
     $page->setParams(['stack' => theHouseSearchedFrom()->id()->stored(), 'about' => dune()->id()]);
     $page->setData([
         WhatAFoundTitleIsOpenedWith::Kind->value => KindOfTitle::Film->value,

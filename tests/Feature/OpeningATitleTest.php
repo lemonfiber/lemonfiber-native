@@ -38,6 +38,7 @@ use Modules\Kernel\Api\Whose;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Api\TheHouseholdsTabs;
 use Native\Mobile\Edge\NativeRouter;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -108,7 +109,7 @@ function theTitleScreen(AShelfThatWasRead $watching, bool $signedIn = true, ?The
         $keychain->keep($stack->id(), Session::of('a-session-not-a-secret'), Whose::member('ada'));
     }
 
-    $screen = new WhatThisTitleIs($watching, $pictures ?? ThePicturesOnScreen::none(), $keychain, TheTitlesOnScreen::over($watching, $keychain), AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain), new AppsSettingsThatOpen());
+    $screen = new WhatThisTitleIs($watching, $pictures ?? ThePicturesOnScreen::none(), $keychain, TheTitlesOnScreen::over($watching, $keychain), AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
     $screen->setParams(['stack' => $stack->id()->stored(), 'about' => 'a1']);
 
     return $screen;

@@ -8,6 +8,7 @@ use function hash;
 use function is_array;
 
 use Modules\Sdk\Api\Fields\GrantField;
+use Modules\Sdk\Api\WireMoment;
 
 /**
  * A grant a stand-in hands out, as a reader takes it and as a door would.
@@ -36,7 +37,7 @@ final readonly class AGrantAsItReads
         $envelope['data'] = [
             ...$grant,
             GrantField::Token->value => hash('xxh128', self::DRAWN_FROM),
-            GrantField::LastsUntil->value => LongAfterAnyRun::DAY,
+            WireMoment::LastsUntil->value => LongAfterAnyRun::DAY,
         ];
 
         return $envelope;

@@ -48,12 +48,15 @@ use Modules\Connection\Api\KeepingReadingsFor;
 use Modules\Connection\Api\NotifyingOnlyWhatEachStackLets;
 use Modules\Connection\Api\NotifyingOnlyWhenTurnedOn;
 use Modules\Connection\Api\RememberingTheWayIn;
+use Modules\Connection\Api\SayingTheAppIsInUse;
 use Modules\Connection\Api\TheLock;
 use Modules\Connection\Api\ThisDeviceKept;
 use Modules\Connection\Api\TurningNotificationsOn;
 use Modules\Connection\Api\WakingThisPhone;
+use Modules\Connection\Internal\InUseKept;
 use Modules\Connection\Internal\NotifyingKept;
 use Modules\Connection\Internal\SettingsKept;
+use Modules\Connection\Internal\Store\InUseInTheDatabase;
 use Modules\Connection\Internal\Store\NotifyingInTheDatabase;
 use Modules\Connection\Internal\Store\SettingsInTheDatabase;
 use Modules\Connection\Internal\Store\WakingInTheDatabase;
@@ -568,6 +571,7 @@ final class CompositionRoot extends ServiceProvider
         // `connection` before it reaches it.
         $this->app->bind(WakingKept::class, WakingInTheDatabase::class);
         $this->app->bind(WaysInKept::class, WaysInInTheDatabase::class);
+        $this->app->bind(InUseKept::class, InUseInTheDatabase::class);
 
         // What `news` keeps of each stack: the kinds marked as new and the
         // newest of each seen, sealed by `news` before they reach it.
@@ -606,7 +610,7 @@ final class CompositionRoot extends ServiceProvider
         // store is added to what is cleared by adding it here, and nothing
         // that clears has to know how many there are.
         $this->app->tag(
-            [HealthReadingsKept::class, MissingAlertsKept::class, UpkeepReadingsKept::class, ListingsKept::class, RequestsKept::class, LanguagesKept::class, SettingsKept::class, NotifyingKept::class, WakingKept::class, WaysInKept::class, Noticing::class, Standings::class, WorkLeftRunning::class, WhereTheOperatorWas::class, WhereHearingLeftOff::class],
+            [HealthReadingsKept::class, MissingAlertsKept::class, UpkeepReadingsKept::class, ListingsKept::class, RequestsKept::class, LanguagesKept::class, SettingsKept::class, NotifyingKept::class, WakingKept::class, WaysInKept::class, InUseKept::class, Noticing::class, Standings::class, WorkLeftRunning::class, WhereTheOperatorWas::class, WhereHearingLeftOff::class],
             self::WHAT_THE_PHONE_KEEPS,
         );
         $this->app->when(EveryStoreThePhoneKeeps::class)
@@ -620,7 +624,7 @@ final class CompositionRoot extends ServiceProvider
         // key for it, and whether it wakes the phone. What was begun is recorded in the same secure store as
         // the pairing it removes.
         $this->app->tag(
-            [Stacks::class, SecureStorage::class, KeepingTheGrant::class, KeepingTheLastReading::class, AlertsThatMayBeMissing::class, KeepingTheLastUpkeep::class, KeepingWhatItRuns::class, KeepingWhatWasAsked::class, KeepingTheirLanguages::class, Noticing::class, ChoosingWhatReachesThePhone::class, Standings::class, WorkLeftRunning::class, WhereTheOperatorWas::class, WhereHearingLeftOff::class, Assessors::class, HoldingAPhoneKey::class, KeepingThePhoneKeysName::class, WakingThisPhone::class, RememberingTheWayIn::class],
+            [Stacks::class, SecureStorage::class, KeepingTheGrant::class, KeepingTheLastReading::class, AlertsThatMayBeMissing::class, KeepingTheLastUpkeep::class, KeepingWhatItRuns::class, KeepingWhatWasAsked::class, KeepingTheirLanguages::class, Noticing::class, ChoosingWhatReachesThePhone::class, Standings::class, WorkLeftRunning::class, WhereTheOperatorWas::class, WhereHearingLeftOff::class, Assessors::class, HoldingAPhoneKey::class, KeepingThePhoneKeysName::class, WakingThisPhone::class, RememberingTheWayIn::class, SayingTheAppIsInUse::class],
             self::WHAT_IS_KEPT_OF_A_STACK,
         );
         $this->app->when(EveryKeeperOfAStack::class)

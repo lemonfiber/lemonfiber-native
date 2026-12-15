@@ -11,15 +11,10 @@ use function is_string;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\GrantEnvelope;
 use Modules\Kernel\Api\AGrant;
-use Modules\Kernel\Api\AMomentAsWritten;
 use Modules\Kernel\Api\GrantIsUnfit;
-use Modules\Kernel\Api\Instant;
-use Modules\Kernel\Api\SecondsIn;
 use Modules\Sdk\Api\Fields\GrantField;
+use Modules\Sdk\Internal\TheLastDayAGrantHolds;
 use Modules\Sdk\Internal\Wire;
-
-use function preg_match;
-use function sprintf;
 
 /**
  * The `grant` envelope, read into the grant a device plays with.
@@ -34,12 +29,6 @@ use function sprintf;
  */
 final readonly class Grants
 {
-    /** A calendar day as the core writes one. */
-    private const string A_DAY = '/\A\d{4}-\d{2}-\d{2}\z/';
-
-    /** A day as the moment it starts, in the form {@see AMomentAsWritten} reads. */
-    private const string AT_ITS_START = '%sT00:00:00Z';
-
     /**
      * @param Envelope<mixed> $envelope the `grant` envelope, as the client returned it
      */
@@ -51,8 +40,12 @@ final readonly class Grants
             throw GrantIsUnreadable::missing(WireField::Data);
         }
 
+        $token = self::text($data, GrantField::Token);
+        $lapsesAt = TheLastDayAGrantHolds::lapsesAt(self::text($data, WireMoment::LastsUntil))
+            ?? throw GrantIsUnreadable::missing(WireMoment::LastsUntil);
+
         try {
-            return AGrant::of(self::text($data, GrantField::Token), self::lapsesAt(self::text($data, GrantField::LastsUntil)));
+            return AGrant::of($token, $lapsesAt);
         } catch (GrantIsUnfit $why) {
             throw GrantIsUnreadable::unfit($why);
         }
@@ -69,29 +62,12 @@ final readonly class Grants
     }
 
     /** @param array<array-key, mixed> $data */
-    private static function text(array $data, GrantField $field): string
+    private static function text(array $data, GrantField|WireMoment $field): string
     {
         if (! array_key_exists($field->value, $data) || ! is_string($data[$field->value])) {
             throw GrantIsUnreadable::missing($field);
         }
 
         return $data[$field->value];
-    }
-
-    /** The moment the day after the last day starts. */
-    private static function lapsesAt(string $lastDay): Instant
-    {
-        if (preg_match(self::A_DAY, $lastDay) !== 1) {
-            throw GrantIsUnreadable::missing(GrantField::LastsUntil);
-        }
-
-        $starts = AMomentAsWritten::of(sprintf(self::AT_ITS_START, $lastDay))->read(
-            read: static fn(Instant $starts): Instant => $starts,
-            unreadable: static fn(): GrantField => GrantField::LastsUntil,
-        );
-
-        return $starts instanceof Instant
-            ? Instant::atEpochSeconds($starts->epochSeconds() + SecondsIn::ADay->value)
-            : throw GrantIsUnreadable::missing($starts);
     }
 }

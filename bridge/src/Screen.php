@@ -74,6 +74,19 @@ final readonly class Screen
     }
 
     /**
+     * When the app last came in front of somebody, in seconds since the epoch.
+     *
+     * As it launched, and each time it came back since. Nothing off a handset,
+     * and nothing where the answer holds no moment.
+     */
+    public function cameToTheFrontAt(): ?int
+    {
+        $at = WhatTheBridgeAnswered::to(Call::IsInFront)->number(WhatAnAnswerHolds::Arrived);
+
+        return $at === null || $at < 0 ? null : (int) $at;
+    }
+
+    /**
      * Whether the device can authenticate anybody at all.
      *
      * False where no screen lock is configured, and false off a handset — which

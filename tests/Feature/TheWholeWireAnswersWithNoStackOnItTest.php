@@ -10,6 +10,7 @@ use Lemonfiber\Sdk\Logs;
 use Lemonfiber\Sdk\LogWindow;
 use Modules\Dx\Api\AStandInStack;
 use Modules\Dx\Api\ClientsThatReachNothing;
+use Modules\Dx\Internal\LongAfterAnyRun;
 use Modules\Dx\Internal\WhatTheContractDeclares;
 use Modules\Dx\Internal\WhichEnvelopeAnEndpointAnswersWith;
 use Modules\Kernel\Api\Address;
@@ -21,17 +22,21 @@ use Modules\Kernel\Api\AWakeToRegister;
 use Modules\Kernel\Api\AWakingKey;
 use Modules\Kernel\Api\AWakingSecret;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\KeyMaterial;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\SecondsIn;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\PushEndpointKeepers;
+use Modules\Sdk\Api\Speakers;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheContractAccepts;
 
@@ -213,6 +218,17 @@ it('answers a phone\'s registration with the fingerprint of the address it sent,
     )->said;
 
     expect($held)->toBe(AWakeFingerprint::ofTheAddress($sent)->shown());
+});
+
+it('answers a member\'s app saying it is in use with a renewal that has not lapsed', function (): void {
+    $renewed = new Speakers(new ClientsThatReachNothing(new PinnedClients()), SequencedEntropy::counting())
+        ->spoke(aStackThatIsNotListening(), aSessionThatOpensNothing())
+        ->either(
+            renewed: static fn(Instant $lapsesAt): TheWordCarriedOut => new TheWordCarriedOut((string) $lapsesAt->epochSeconds()),
+            refused: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
+        )->said;
+
+    expect($renewed)->toBe((string) (LongAfterAnyRun::IN_SECONDS + SecondsIn::ADay->value));
 });
 
 it('answers the scrollback as a document a line', function (): void {
