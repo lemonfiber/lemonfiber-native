@@ -19,6 +19,7 @@ use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireMoment;
 
 /**
  * Moves in place, read into the kernel's shape.
@@ -102,7 +103,7 @@ final readonly class MovesInPlaceSent
                 throw $refused;
             }
 
-            $tried[] = Required::flag($row, WireField::Taken, $refused)
+            $tried[] = Required::flag($row, WireMoment::Taken, $refused)
                 ? WhatBecameOfAMoveInPlace::taken(self::move($row, $refused))
                 : WhatBecameOfAMoveInPlace::notTaken(self::move($row, $refused), Optional::text($row, WireField::Why, $refused));
         }

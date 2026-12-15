@@ -13,6 +13,7 @@ use Modules\Sdk\Api\Fields\PluginsField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginsAreUnreadable;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireMoment;
 
 use function trim;
 
@@ -48,7 +49,7 @@ final readonly class SharingRows
             $found[] = AnAdapterWritingItsUpstream::by(
                 self::text($row, PluginsField::Adapter, $position),
                 self::text($row, WireField::Upstream, $position),
-                self::text($row, WireField::At, $position),
+                self::text($row, WireMoment::At, $position),
             );
             $position++;
         }

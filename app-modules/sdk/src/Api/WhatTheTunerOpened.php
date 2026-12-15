@@ -104,10 +104,10 @@ final readonly class WhatTheTunerOpened
     /** @param array<mixed> $data */
     private static function lapses(array $data): Instant
     {
-        $refused = TunedIsUnreadable::missing(WireField::Lapses);
+        $refused = TunedIsUnreadable::missing(WireMoment::Lapses);
 
         try {
-            return Instant::atEpochSeconds(Required::number($data, WireField::Lapses, $refused));
+            return Instant::atEpochSeconds(Required::number($data, WireMoment::Lapses, $refused));
         } catch (InstantIsBeforeTheEpoch) {
             throw $refused;
         }

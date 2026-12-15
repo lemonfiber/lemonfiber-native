@@ -80,7 +80,7 @@ final readonly class TheGuideRead
         return AnAiring::of(
             Required::text($airing, WireField::Title, $refused),
             Instant::atEpochSeconds(Required::number($airing, WireField::Starts, $refused)),
-            Instant::atEpochSeconds(Required::number($airing, WireField::Ends, $refused)),
+            Instant::atEpochSeconds(Required::number($airing, WireMoment::Ends, $refused)),
             Optional::text($airing, WireField::Certificate, $refused),
         );
     }

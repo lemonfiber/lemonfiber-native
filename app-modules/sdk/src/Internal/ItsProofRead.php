@@ -13,6 +13,7 @@ use function is_array;
 use Modules\Kernel\Api\ItsProof;
 use Modules\Kernel\Api\WhatTheProofSays;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireMoment;
 
 /**
  * An automation's `proof`, in the one shape every automation's read carries it.
@@ -35,7 +36,7 @@ final readonly class ItsProofRead
         return ItsProof::of(
             WhatTheProofSays::tryFrom(Required::text($proof, WireField::State, $refused)) ?? throw $refused,
             Required::text($proof, WireField::Against, $refused),
-            Optional::instant($proof, WireField::Checked, $refused),
+            Optional::instant($proof, WireMoment::Checked, $refused),
             Optional::text($proof, WireField::Why, $refused),
         );
     }

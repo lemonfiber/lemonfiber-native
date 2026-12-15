@@ -22,6 +22,7 @@ use Modules\Sdk\Api\Fields\HouseholdField;
 use Modules\Sdk\Api\HouseholdIsUnreadable;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireMoment;
 
 /**
  * One row of a member's request list, read into what a screen can show.
@@ -193,7 +194,7 @@ final readonly class WhatWasAskedFor
             throw HouseholdIsUnreadable::refusal($by, $position);
         }
 
-        return TurnedDown::at(Optional::moment($refused, WireField::At, HouseholdIsUnreadable::refusedAt($by, $position)), $reason);
+        return TurnedDown::at(Optional::moment($refused, WireMoment::At, HouseholdIsUnreadable::refusedAt($by, $position)), $reason);
     }
 
     /**

@@ -118,7 +118,7 @@ final readonly class WhatTheQueueSaw
     private static function run(mixed $row): AHealingRun
     {
         $table = self::table($row, QueueField::Runs);
-        $at = Instant::atEpochSeconds(Required::number($table, WireField::At, QueueIsUnreadable::missing(WireField::At)));
+        $at = Instant::atEpochSeconds(Required::number($table, WireMoment::At, QueueIsUnreadable::missing(WireMoment::At)));
         $items = [];
 
         foreach (self::rows($table, WireField::Items) as $item) {

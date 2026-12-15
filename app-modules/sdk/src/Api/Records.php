@@ -175,7 +175,7 @@ final readonly class Records
      */
     private static function when(array $row, int $position): WhenItWasMade
     {
-        $seconds = Required::number($row, WireField::At, HistoryIsUnreadable::at($position));
+        $seconds = Required::number($row, WireMoment::At, HistoryIsUnreadable::at($position));
 
         return match (true) {
             $seconds < Instant::UNDATED => throw HistoryIsUnreadable::at($position),

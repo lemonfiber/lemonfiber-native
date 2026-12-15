@@ -13,6 +13,7 @@ use Modules\Sdk\Api\Fields\MigrationField;
 use Modules\Sdk\Api\MigrationIsUnreadable;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireMoment;
 
 /**
  * Where a service the survey found keeps its configuration or its library, read off the one arm the stack tagged it with.
@@ -28,8 +29,8 @@ final readonly class WhereAFoundServiceKeepsThings
 
         $place = $service[$field->value];
 
-        if (array_key_exists(WireField::At->value, $place)) {
-            return WhereAServiceKeepsIt::at(Required::text($place, WireField::At, $refused));
+        if (array_key_exists(WireMoment::At->value, $place)) {
+            return WhereAServiceKeepsIt::at(Required::text($place, WireMoment::At, $refused));
         }
 
         if (array_key_exists(WireField::Unread->value, $place)) {

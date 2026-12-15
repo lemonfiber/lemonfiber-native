@@ -189,7 +189,7 @@ final readonly class HowWhereAlertsGoRead
         $kind = self::text($table, WireField::Kind, $where);
 
         return new ADelivery(
-            Instant::atEpochSeconds(self::number($table, WireField::At, $where)),
+            Instant::atEpochSeconds(self::number($table, WireMoment::At, $where)),
             KindOfNotification::tryFrom($kind) ?? throw WhereAlertsGoIsUnreadable::missing(APath::beneath($where, WireField::Kind->value)),
             self::outcome($table, APath::beneath($where, WireField::Outcome->value)),
         );

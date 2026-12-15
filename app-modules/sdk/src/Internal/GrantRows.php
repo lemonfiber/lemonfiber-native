@@ -19,6 +19,7 @@ use Modules\Sdk\Api\Fields\PluginsField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginsAreUnreadable;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireMoment;
 
 /**
  * One grant of a credential to a third-party plugin, as the plugins record and the credentials read both carry it.
@@ -42,7 +43,7 @@ final readonly class GrantRows
             self::text($row, WireField::Credential, $unreadable),
             ServiceId::called(self::text($row, WireField::Of, $unreadable)),
             self::text($row, WireField::For, $unreadable),
-            Optional::moment($row, WireField::At, $unreadable(WireField::At)),
+            Optional::moment($row, WireMoment::At, $unreadable(WireMoment::At)),
         );
     }
 
