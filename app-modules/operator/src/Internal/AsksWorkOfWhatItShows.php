@@ -74,13 +74,13 @@ trait AsksWorkOfWhatItShows
         $this->forget();
         $stack = $this->stack();
         $this->reported($this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheRunTurnedOutToBe => $this->workShown($asking($stack, $session), $stack),
+            held: fn(Session $session): TheRunTurnedOutToBe => $this->workShown($asking($stack, $session), $stack, $session),
             notHeld: $this->withNoSessionHeld(...),
         ));
     }
 
     /** @param WhatBecameOfTheWork<TReading> $became */
-    private function workShown(WhatBecameOfTheWork $became, Stack $stack): TheRunTurnedOutToBe
+    private function workShown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheRunTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job): TheRunTurnedOutToBe {
@@ -95,8 +95,8 @@ trait AsksWorkOfWhatItShows
             },
             ended: static fn(?WhyTheWorkEnded $why): TheRunTurnedOutToBe => new HowTheRunReads()->ended($why),
             refused: static fn(ARefusalInItsWords $why): TheRunTurnedOutToBe => new HowTheRunReads()->refused($why),
-            met: function (Obstacle $why) use ($stack): TheRunTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): TheRunTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowTheRunReads()->met($why);
             },

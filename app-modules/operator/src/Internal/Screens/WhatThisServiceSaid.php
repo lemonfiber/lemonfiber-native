@@ -318,7 +318,7 @@ final class WhatThisServiceSaid extends NativeComponent
 
                 return new HowAScrollbackReads()->this($scrollback, $looking, $zone, $unfolded, fromTheFirstError: $fromTheFirstError);
             },
-            met: $this->lettingGoIfRefused($stack, new HowAScrollbackReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowAScrollbackReads()->met(...)),
         );
     }
 

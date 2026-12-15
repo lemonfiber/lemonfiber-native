@@ -97,7 +97,7 @@ final class TheOutsideWatcher extends NativeComponent
             $this->answered = $this->storage->resume($stack->id())->either(
                 held: fn(Session $session): TheWatcherAsShown => $this->asking->whatItSees($stack, $session)->either(
                     said: fn(WhatTheWatcherSees $sees): TheWatcherAsShown => $this->shown($this->seen = $sees),
-                    met: $this->lettingGoIfRefused($stack, new HowTheWatcherReads()->met(...)),
+                    met: $this->lettingGoIfRefused($stack, $session, new HowTheWatcherReads()->met(...)),
                 ),
                 notHeld: static fn(): TheWatcherAsShown => new HowTheWatcherReads()->signedOut(),
             );

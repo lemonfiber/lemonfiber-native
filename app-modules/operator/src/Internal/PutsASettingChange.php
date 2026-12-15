@@ -57,7 +57,7 @@ trait PutsASettingChange
     /** What became of the change to the settings store the job is for. */
     protected function whatBecameOfTheChange(Stack $stack, Session $session, Job $job): TheSettingChangeTurnedOutToBe
     {
-        return $this->heardFromTheStore($this->tuning->whatBecameOf($stack, $session, $job), $stack);
+        return $this->heardFromTheStore($this->tuning->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     private function rehearseInTheStore(ASettingChange $change): void
@@ -93,7 +93,7 @@ trait PutsASettingChange
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheSettingChangeTurnedOutToBe => $this->heardFromTheStore($asking($stack, $session), $stack),
+            held: fn(Session $session): TheSettingChangeTurnedOutToBe => $this->heardFromTheStore($asking($stack, $session), $stack, $session),
             notHeld: static fn(): TheSettingChangeTurnedOutToBe => new HowASettingChangeReads()->signedOut(),
         );
     }
@@ -103,7 +103,7 @@ trait PutsASettingChange
      *
      * @param WhatBecameOfTheWork<TheSettingAsChanged> $became
      */
-    private function heardFromTheStore(WhatBecameOfTheWork $became, Stack $stack): TheSettingChangeTurnedOutToBe
+    private function heardFromTheStore(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheSettingChangeTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job): TheSettingChangeTurnedOutToBe {
@@ -123,8 +123,8 @@ trait PutsASettingChange
 
                 return new HowASettingChangeReads()->refused($why);
             },
-            met: function (Obstacle $why) use ($stack): TheSettingChangeTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): TheSettingChangeTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowASettingChangeReads()->met($why);
             },

@@ -70,7 +70,7 @@ trait ForgetsWhatIsKept
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheForgettingTurnedOutToBe
     {
-        return $this->forgettingShown($this->forgetting->whatBecameOf($stack, $session, $job), $stack);
+        return $this->forgettingShown($this->forgetting->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     protected function whileNoJobIsFollowed(): TheForgettingTurnedOutToBe
@@ -89,7 +89,7 @@ trait ForgetsWhatIsKept
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheForgettingTurnedOutToBe => $this->forgettingShown($asking($stack, $session), $stack),
+            held: fn(Session $session): TheForgettingTurnedOutToBe => $this->forgettingShown($asking($stack, $session), $stack, $session),
             notHeld: static fn(): TheForgettingTurnedOutToBe => new HowForgettingReads()->signedOut(),
         );
     }
@@ -97,7 +97,7 @@ trait ForgetsWhatIsKept
     /**
      * @param WhatBecameOfTheWork<TheForgetting> $became
      */
-    private function forgettingShown(WhatBecameOfTheWork $became, Stack $stack): TheForgettingTurnedOutToBe
+    private function forgettingShown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheForgettingTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job): TheForgettingTurnedOutToBe {
@@ -112,8 +112,8 @@ trait ForgetsWhatIsKept
             },
             ended: fn(?WhyTheWorkEnded $why): TheForgettingTurnedOutToBe => new HowForgettingReads()->ended($why),
             refused: fn(ARefusalInItsWords $why): TheForgettingTurnedOutToBe => new HowForgettingReads()->refused($why),
-            met: function (Obstacle $why) use ($stack): TheForgettingTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): TheForgettingTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowForgettingReads()->met($why, $this->forgettingAgreed);
             },

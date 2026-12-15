@@ -115,7 +115,7 @@ final class HowCopiesRun extends NativeComponent implements AwaitsAnOutcome
 
                         return new HowTheCopySettingsRead()->these($settings);
                     },
-                    met: $this->lettingGoIfRefused($stack, new HowTheCopySettingsRead()->met(...)),
+                    met: $this->lettingGoIfRefused($stack, $session, new HowTheCopySettingsRead()->met(...)),
                 );
             },
             notHeld: static fn(): HowCopiesRunShows => new HowTheCopySettingsRead()->signedOut(),

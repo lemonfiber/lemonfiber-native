@@ -63,7 +63,7 @@ trait FetchesSubtitlesNow
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheRunTurnedOutToBe
     {
-        return $this->workShown($this->finding->whatBecameOf($stack, $session, $job), $stack);
+        return $this->workShown($this->finding->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     /** @param TheSubtitleFinder $reading */

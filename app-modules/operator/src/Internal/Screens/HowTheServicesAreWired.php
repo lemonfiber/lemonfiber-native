@@ -181,7 +181,7 @@ final class HowTheServicesAreWired extends NativeComponent implements AwaitsAnOu
             held: fn(Session $session): TheLinksTurnedOutToBe => $this->linking->linkedOn($stack, $session)->either(
                 links: static fn(TheLinks $links): TheLinksTurnedOutToBe => new HowTheLinksRead()->these($links),
                 refused: static fn(ARefusalInItsWords $why): TheLinksTurnedOutToBe => new HowTheLinksRead()->refused($why),
-                met: $this->lettingGoIfRefused($stack, new HowTheLinksRead()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowTheLinksRead()->met(...)),
             ),
             notHeld: static fn(): TheLinksTurnedOutToBe => new HowTheLinksRead()->signedOut(),
         );
@@ -280,7 +280,7 @@ final class HowTheServicesAreWired extends NativeComponent implements AwaitsAnOu
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheWiringTurnedOutToBe
     {
-        return $this->shown($this->wiring->whatBecameOf($stack, $session, $job), $stack);
+        return $this->shown($this->wiring->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     protected function whileNoJobIsFollowed(): TheWiringTurnedOutToBe
@@ -303,13 +303,13 @@ final class HowTheServicesAreWired extends NativeComponent implements AwaitsAnOu
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheWiringTurnedOutToBe => $this->shown($asking($stack, $session), $stack),
+            held: fn(Session $session): TheWiringTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $session),
             notHeld: $this->withNoSessionHeld(...),
         );
     }
 
     /** What the stack said, as the screen draws it, following the run it names. */
-    private function shown(WhatBecameOfTheWiring $became, Stack $stack): TheWiringTurnedOutToBe
+    private function shown(WhatBecameOfTheWiring $became, Stack $stack, Session $session): TheWiringTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job): TheWiringTurnedOutToBe {
@@ -324,7 +324,7 @@ final class HowTheServicesAreWired extends NativeComponent implements AwaitsAnOu
             },
             ended: static fn(?WhyTheWorkEnded $why): TheWiringTurnedOutToBe => new HowTheWiringReads()->ended($why),
             refused: static fn(string $because): TheWiringTurnedOutToBe => new HowTheWiringReads()->refused($because),
-            met: $this->lettingGoIfRefused($stack, new HowTheWiringReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheWiringReads()->met(...)),
         );
     }
 
@@ -382,7 +382,7 @@ final class HowTheServicesAreWired extends NativeComponent implements AwaitsAnOu
             },
             turnedDown: fn(AFillTurnedDown $down): TheChoiceTurnedOutToBe => $shown instanceof AFill ? $this->turnedDown($down, $shown, $stack, $session) : new HowTheChoiceReads()->turnedDown($down),
             refused: static fn(ARefusalInItsWords $why): TheChoiceTurnedOutToBe => new HowTheChoiceReads()->refused($why),
-            met: $this->lettingGoIfRefused($stack, new HowTheChoiceReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheChoiceReads()->met(...)),
         );
     }
 

@@ -131,7 +131,7 @@ final class HowThisPluginIsSet extends NativeComponent implements AwaitsAnOutcom
 
                 return $this->plugin instanceof APlugin ? $this->settingsOf($this->plugin, $stack, $session) : new HowAPluginsSettingsRead()->notInstalled();
             },
-            met: $this->lettingGoIfRefused($stack, new HowAPluginsSettingsRead()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowAPluginsSettingsRead()->met(...)),
         );
     }
 
@@ -149,7 +149,7 @@ final class HowThisPluginIsSet extends NativeComponent implements AwaitsAnOutcom
 
                 return new HowAPluginsSettingsRead()->these($plugin, $settings, $this->clock->now());
             },
-            met: $this->lettingGoIfRefused($stack, new HowAPluginsSettingsRead()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowAPluginsSettingsRead()->met(...)),
         );
     }
 }

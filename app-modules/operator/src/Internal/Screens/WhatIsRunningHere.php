@@ -97,7 +97,7 @@ final class WhatIsRunningHere extends NativeComponent
     {
         return $this->checking->checkedOn($stack, $session)->either(
             found: static fn(ThisCopyOfLemonfiber $copy): ThisCopyTurnedOutToBe => new HowThisCopyReads()->this($copy),
-            met: $this->lettingGoIfRefused($stack, new HowThisCopyReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowThisCopyReads()->met(...)),
         );
     }
 }

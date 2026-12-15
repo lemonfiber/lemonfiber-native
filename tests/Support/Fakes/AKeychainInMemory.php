@@ -95,6 +95,19 @@ final class AKeychainInMemory implements SecureStorage
         return Kept::safely();
     }
 
+    public function forgetIfStill(StackId $stack, Session $session): Forgotten
+    {
+        $held = $this->kept[$stack->stored()] ?? null;
+
+        if (! $held instanceof Session || ! $held->is($session)) {
+            return Forgotten::nothing();
+        }
+
+        $this->forget($stack);
+
+        return Forgotten::rows(1);
+    }
+
     public function resume(StackId $stack): Resumed
     {
         // A refusing store answers `notHeld()` rather than what it is holding,

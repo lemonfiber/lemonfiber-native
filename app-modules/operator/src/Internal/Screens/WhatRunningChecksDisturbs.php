@@ -102,8 +102,8 @@ final class WhatRunningChecksDisturbs extends NativeComponent implements AwaitsA
                 said: static fn(Report $report): TheChecksTurnedOutToBe => $covers instanceof WhatARunCovers
                     ? new HowARunOfChecksReads()->before($report, $covers)
                     : new HowARunOfChecksReads()->unknown(),
-                met: function (Obstacle $why) use ($stack): TheChecksTurnedOutToBe {
-                    $this->letGoOfTheSession($why, $stack);
+                met: function (Obstacle $why) use ($stack, $session): TheChecksTurnedOutToBe {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return new HowARunOfChecksReads()->met($why);
                 },

@@ -216,8 +216,8 @@ final class WhatYouAreOwed extends NativeComponent
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): HowTheyAreToldAsShown => $asked($stack, $session)->either(
                 told: static fn(WaysToBeTold $ways): HowTheyAreToldAsShown => new HowBeingToldReads()->these($ways),
-                refused: function (Obstacle $why) use ($stack, $was): HowTheyAreToldAsShown {
-                    $this->letGoOfTheSession($why, $stack);
+                refused: function (Obstacle $why) use ($stack, $was, $session): HowTheyAreToldAsShown {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return $was->isOffered() ? $was->stoppedBy(WhatStoppedAMember::by($why)) : $was;
                 },
@@ -245,17 +245,17 @@ final class WhatYouAreOwed extends NativeComponent
     {
         $read = $this->owing->theirRequests($stack, $session);
 
-        return new WhatTheirRequestsTurnedOutToBe($this->owedFrom($read->owed(), $stack), $this->askedFrom($read->asked(), $stack));
+        return new WhatTheirRequestsTurnedOutToBe($this->owedFrom($read->owed(), $stack, $session), $this->askedFrom($read->asked(), $stack, $session));
     }
 
     /** What they are owed, or what the member met instead. */
-    private function owedFrom(WhatTheyAreOwed $owed, Stack $stack): WhatAMemberTurnedOutToBeOwed
+    private function owedFrom(WhatTheyAreOwed $owed, Stack $stack, Session $session): WhatAMemberTurnedOutToBeOwed
     {
         return $owed->either(
             told: static fn(Sentences $said): WhatAMemberTurnedOutToBeOwed
                 => new HowWhatAMemberIsOwedReads()->these($said),
-            refused: function (Obstacle $why) use ($stack): WhatAMemberTurnedOutToBeOwed {
-                $this->letGoOfTheSession($why, $stack);
+            refused: function (Obstacle $why) use ($stack, $session): WhatAMemberTurnedOutToBeOwed {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowWhatAMemberIsOwedReads()->met($why);
             },
@@ -263,13 +263,13 @@ final class WhatYouAreOwed extends NativeComponent
     }
 
     /** What they asked for, or what the member met instead. */
-    private function askedFrom(WhatTheyAsked $asked, Stack $stack): WhatAMemberTurnedOutToHaveAsked
+    private function askedFrom(WhatTheyAsked $asked, Stack $stack, Session $session): WhatAMemberTurnedOutToHaveAsked
     {
         return $asked->either(
             told: fn(Requested $wanted): WhatAMemberTurnedOutToHaveAsked
                 => new HowWhatAMemberAskedForReads($this->clock->now())->these($wanted),
-            refused: function (Obstacle $why) use ($stack): WhatAMemberTurnedOutToHaveAsked {
-                $this->letGoOfTheSession($why, $stack);
+            refused: function (Obstacle $why) use ($stack, $session): WhatAMemberTurnedOutToHaveAsked {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowWhatAMemberAskedForReads($this->clock->now())->met($why);
             },

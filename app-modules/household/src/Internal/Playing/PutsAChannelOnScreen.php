@@ -45,7 +45,7 @@ final readonly class PutsAChannelOnScreen
             held: fn(Session $session, Whose $whose): WhatPressingAChannelCameTo => $this->tuning->tune($stack, $session, $whose, $channel)->either(
                 tuned: fn(ALiveStream $stream): WhatPressingAChannelCameTo => $this->open(AChannelOnScreen::of($stack, $whose, $channel, $stream), $session, $named),
                 cannot: static fn(Sentence $why): WhatPressingAChannelCameTo => WhatPressingAChannelCameTo::cannot($why),
-                refused: $this->lettingGoIfRefused($stack, static fn(Obstacle $why): WhatPressingAChannelCameTo => WhatPressingAChannelCameTo::met($why)),
+                refused: $this->lettingGoIfRefused($stack, $session, static fn(Obstacle $why): WhatPressingAChannelCameTo => WhatPressingAChannelCameTo::met($why)),
             ),
             notHeld: static fn(): WhatPressingAChannelCameTo => WhatPressingAChannelCameTo::signedOut(),
         );

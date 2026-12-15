@@ -77,6 +77,7 @@ const THE_EFFECT = ['$this->letGoOfTheSession(', '$this->lettingGoIfRefused('];
  */
 const WHAT_NO_REFUSAL_REACHES = [
     'TheWayAround.php' => 'asks what the stack offers before a button is drawn, which reads a refused session as not knowing; the reading of the screen drawing the button is what meets the refusal and lets go of the session',
+    'PlatformKeychain.php' => 'is the store a refused session is let go of from; it resumes to tell whether the session it holds is the one asked after, and sends nothing a stack could refuse',
 ];
 
 /**

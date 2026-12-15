@@ -73,7 +73,7 @@ it('the port that keeps a session still offers signing out beside the removal, w
     // be. The two ports are separate precisely so one may forget and the
     // other may not, and a rule that could not tell them apart would be
     // describing an accident.
-    expect(everyRemovingMethodOf(SecureStorage::class))->toBe(['forget', 'forgetTheStack']);
+    expect(everyRemovingMethodOf(SecureStorage::class))->toBe(['forget', 'forgetIfStill', 'forgetTheStack']);
 });
 
 it('nothing but removing a stack from the phone asks to forget one', function (): void {

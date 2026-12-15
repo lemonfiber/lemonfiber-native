@@ -265,8 +265,8 @@ final class WhatIsNewOnEveryStack extends NativeComponent implements TakesTheThe
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhatEachStackListed => $this->reading->newsOn($stack, $session)->either(
                 found: static fn(TheNewsOfAStack $news): WhatEachStackListed => $listed->listing($stack->id(), $news),
-                met: function (Obstacle $why) use ($stack, $listed): WhatEachStackListed {
-                    $this->letGoOfTheSession($why, $stack);
+                met: function (Obstacle $why) use ($stack, $listed, $session): WhatEachStackListed {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return $listed->unreached($stack->id(), $this->standings->lastKnownOf($stack->id()));
                 },

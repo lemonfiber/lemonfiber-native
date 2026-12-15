@@ -25,7 +25,7 @@ trait AsksWhatSetupSettled
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhatSetupSettledAsShown => $this->askingSettled->settled($stack, $session)->either(
                 said: static fn(WhatSetupSettled $settled): WhatSetupSettledAsShown => new HowWhatSetupSettledReads()->this($settled),
-                met: $this->lettingGoIfRefused($stack, new HowWhatSetupSettledReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowWhatSetupSettledReads()->met(...)),
             ),
             notHeld: static fn(): WhatSetupSettledAsShown => new HowWhatSetupSettledReads()->signedOut(),
         );

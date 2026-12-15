@@ -91,7 +91,7 @@ final class TheScheduledRuns extends NativeComponent implements AwaitsAnOutcome
 
         return $this->scheduling->scheduled($stack, $session)->either(
             said: static fn(TheScheduledServices $services): TheScheduleAsShown => new HowTheScheduleReads()->these($services, $now),
-            met: $this->lettingGoIfRefused($stack, new HowTheScheduleReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheScheduleReads()->met(...)),
         );
     }
 }

@@ -175,7 +175,7 @@ final class PuttingACopyBack extends NativeComponent implements AwaitsAnOutcome
 
                     return new HowPuttingItBackReads()->running();
                 },
-                met: $this->lettingGoIfRefused($stack, new HowPuttingItBackReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowPuttingItBackReads()->met(...)),
             ),
             notHeld: static fn(): HowPuttingItBackWent => new HowPuttingItBackReads()->signedOut(),
         ));
@@ -232,7 +232,7 @@ final class PuttingACopyBack extends NativeComponent implements AwaitsAnOutcome
             done: static fn(ACopyPutBack $report): HowPuttingItBackWent => new HowPuttingItBackReads()->done($report),
             refused: static fn(ARefusalInItsWords $why): HowPuttingItBackWent => new HowPuttingItBackReads()->refused($why),
             ended: static fn(?WhyTheWorkEnded $why): HowPuttingItBackWent => new HowPuttingItBackReads()->ended($why),
-            met: $this->lettingGoIfRefused($stack, new HowPuttingItBackReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowPuttingItBackReads()->met(...)),
         );
     }
 
@@ -279,7 +279,7 @@ final class PuttingACopyBack extends NativeComponent implements AwaitsAnOutcome
                 return new HowPuttingItBackReads()->listing($listing, $this->clock->now());
             },
             refused: static fn(ARefusalInItsWords $why): WhatPuttingItBackWouldShow => new HowPuttingItBackReads()->refusedToList($why),
-            met: $this->lettingGoIfRefused($stack, new HowPuttingItBackReads()->notListed(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowPuttingItBackReads()->notListed(...)),
         );
     }
 }

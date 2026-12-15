@@ -128,7 +128,7 @@ final class WhatElseIsRunningHere extends NativeComponent
         return $answer->either(
             these: static fn(): WhatElseTurnedOutToBe
                 => new HowSomethingElseReads()->these($answer->whatElseIsRunning()),
-            met: $this->lettingGoIfRefused($stack, new HowSomethingElseReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowSomethingElseReads()->met(...)),
         );
     }
 }

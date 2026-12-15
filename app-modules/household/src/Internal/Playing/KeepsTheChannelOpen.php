@@ -104,7 +104,7 @@ final readonly class KeepsTheChannelOpen
         return $this->theirSession($on)->either(
             held: fn(Session $session): AChannelOnScreen => $this->tuning->renew($on->stack(), $session, $on->whose(), $on->stream())->either(
                 renewed: static fn(Instant $lapses): AChannelOnScreen => $on->renewedUntil($lapses),
-                refused: $this->lettingGoIfRefused($on->stack(), static fn(Obstacle $why): AChannelOnScreen => $why->whatTheHouseholdWasTold()->wasSaid() ? $on->refused($why) : $on->unreached($why)),
+                refused: $this->lettingGoIfRefused($on->stack(), $session, static fn(Obstacle $why): AChannelOnScreen => $why->whatTheHouseholdWasTold()->wasSaid() ? $on->refused($why) : $on->unreached($why)),
             ),
             notHeld: static fn(): AChannelOnScreen => $on->refused(Obstacle::of(KindOfObstacle::CredentialWasRefused)),
         );

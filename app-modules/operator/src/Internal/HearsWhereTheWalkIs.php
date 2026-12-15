@@ -184,6 +184,7 @@ trait HearsWhereTheWalkIs
             held: fn(Session $session): WhatAStreamSaid => $this->lettingGoOfARefusal(
                 $this->followsTheWalkWith()->hearing->whereItIs($stack, $session, $this->walkFollowed()),
                 $stack,
+                $session,
             ),
             notHeld: static fn(): WhatAStreamSaid => WhatAStreamSaid::closed(),
         );
@@ -199,15 +200,15 @@ trait HearsWhereTheWalkIs
      * @param WhatAStreamSaid<T> $said
      * @return WhatAStreamSaid<T>
      */
-    private function lettingGoOfARefusal(WhatAStreamSaid $said, Stack $stack): WhatAStreamSaid
+    private function lettingGoOfARefusal(WhatAStreamSaid $said, Stack $stack, Session $session): WhatAStreamSaid
     {
         return $said->either(
             nothing: static fn(): WhatAStreamSaid => $said,
             alive: static fn(): WhatAStreamSaid => $said,
             said: static fn(): WhatAStreamSaid => $said,
             closed: static fn(): WhatAStreamSaid => $said,
-            met: function (Obstacle $why) use ($said, $stack): WhatAStreamSaid {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($said, $stack, $session): WhatAStreamSaid {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return $said;
             },

@@ -102,7 +102,7 @@ trait RunsOneNow
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheRunTurnedOutToBe
     {
-        return $this->runShown($this->scheduling->whatBecameOf($stack, $session, $job), $stack);
+        return $this->runShown($this->scheduling->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     protected function whileNoJobIsFollowed(): TheRunTurnedOutToBe
@@ -121,13 +121,13 @@ trait RunsOneNow
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheRunTurnedOutToBe => $this->runShown($asking($stack, $session), $stack),
+            held: fn(Session $session): TheRunTurnedOutToBe => $this->runShown($asking($stack, $session), $stack, $session),
             notHeld: $this->withNoSessionHeld(...),
         );
     }
 
     /** @param WhatBecameOfTheWork<WhatRunningItNowCameTo> $became */
-    private function runShown(WhatBecameOfTheWork $became, Stack $stack): TheRunTurnedOutToBe
+    private function runShown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheRunTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job): TheRunTurnedOutToBe {
@@ -143,8 +143,8 @@ trait RunsOneNow
             },
             ended: static fn(?WhyTheWorkEnded $why): TheRunTurnedOutToBe => new HowTheRunReads()->ended($why),
             refused: static fn(ARefusalInItsWords $why): TheRunTurnedOutToBe => new HowTheRunReads()->refused($why),
-            met: function (Obstacle $why) use ($stack): TheRunTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): TheRunTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowTheRunReads()->met($why);
             },

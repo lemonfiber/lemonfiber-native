@@ -440,7 +440,7 @@ final class WhatToDoWithThis extends NativeComponent implements AwaitsAnOutcome
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhatStartingItWouldShow => $this->rehearsing->whatStarting($stack, $session, $form)->either(
                 found: static fn(WhatStartingItWouldComeTo $rehearsal): WhatStartingItWouldShow => new HowARehearsalReads()->of($rehearsal),
-                met: $this->lettingGoIfRefused($stack, new HowARehearsalReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowARehearsalReads()->met(...)),
             ),
             notHeld: static fn(): WhatStartingItWouldShow => new HowARehearsalReads()->signedOut(),
         );

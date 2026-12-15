@@ -41,7 +41,7 @@ final readonly class TheLiveTvGuide
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session, Whose $whose): WhatTheGuideTurnedOutToBe => $this->tuning->theGuideOf($stack, $session, $whose)->either(
                 told: fn(TheGuide $guide): WhatTheGuideTurnedOutToBe => new HowTheGuideReads($this->zone->zone(), $this->clock->now())->these($guide),
-                refused: $this->lettingGoIfRefused($stack, static fn(Obstacle $why): WhatTheGuideTurnedOutToBe => WhatTheGuideTurnedOutToBe::met(WhatStoppedAMember::by($why))),
+                refused: $this->lettingGoIfRefused($stack, $session, static fn(Obstacle $why): WhatTheGuideTurnedOutToBe => WhatTheGuideTurnedOutToBe::met(WhatStoppedAMember::by($why))),
             ),
             notHeld: static fn(): WhatTheGuideTurnedOutToBe => WhatTheGuideTurnedOutToBe::signedOut(),
         );

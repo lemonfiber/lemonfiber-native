@@ -8,6 +8,7 @@ use Modules\Health\Api\WhatWasHeardSoFar;
 use Modules\Kernel\Api\HowOftenAScreenLooks;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Resumed;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheLinks;
@@ -116,7 +117,8 @@ trait HoldsItsStacksStream
         }
 
         $stack = $this->stack();
-        $thisWake = $this->heardFrom($stack, $now);
+        $resumed = $this->storage->resume($stack->id());
+        $thisWake = $this->heardFrom($stack, $resumed, $now);
 
         if ($thisWake->mayBeMissingAlerts()) {
             $this->heardSomeAlertsMayBeMissing();
@@ -133,11 +135,14 @@ trait HoldsItsStacksStream
 
         $this->heard = $held->stoppedBy(
             nothing: static fn(): WhatWasHeardSoFar => $held,
-            met: function (Obstacle $why) use ($held, $stack): WhatWasHeardSoFar {
-                $this->letGoOfTheSession($why, $stack);
+            met: fn(Obstacle $why): WhatWasHeardSoFar => $resumed->either(
+                held: function (Session $session) use ($why, $held, $stack): WhatWasHeardSoFar {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
-                return $held;
-            },
+                    return $held;
+                },
+                notHeld: static fn(): WhatWasHeardSoFar => $held,
+            ),
         );
     }
 
@@ -263,9 +268,9 @@ trait HoldsItsStacksStream
      * Without one there is nothing to listen with, which reads as a subscription
      * that closed: the screen waits out a break and looks for a session again.
      */
-    private function heardFrom(Stack $stack, Instant $now): WhatWasHeard
+    private function heardFrom(Stack $stack, Resumed $resumed, Instant $now): WhatWasHeard
     {
-        return $this->storage->resume($stack->id())->either(
+        return $resumed->either(
             held: fn(Session $session): WhatWasHeard => $this->listening->kept(
                 $this->listening->hearing->howItIs($stack, $session),
                 $stack,

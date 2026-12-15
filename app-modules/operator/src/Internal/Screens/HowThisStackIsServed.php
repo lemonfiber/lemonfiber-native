@@ -74,7 +74,7 @@ final class HowThisStackIsServed extends NativeComponent
         return $this->answered = $this->storage->resume($stack->id())->either(
             held: fn(Session $session): HowItIsServedAsShown => $this->asking->served($stack, $session)->either(
                 said: fn(HowItIsServed $served): HowItIsServedAsShown => new HowServingReads()->this($served, $stack->presents(), $this->listening->clock->now()),
-                met: $this->lettingGoIfRefused($stack, new HowServingReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowServingReads()->met(...)),
             ),
             notHeld: static fn(): HowItIsServedAsShown => new HowServingReads()->signedOut(),
         );

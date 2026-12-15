@@ -146,7 +146,7 @@ final class PausingTheDownloads extends NativeComponent implements AwaitsAnOutco
 
                     return new HowPausingReads()->running();
                 },
-                met: $this->lettingGoIfRefused($stack, new HowPausingReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowPausingReads()->met(...)),
             ),
             notHeld: static fn(): HowPausingWent => new HowPausingReads()->signedOut(),
         ), TheOfferAndItsYes::TheYes);
@@ -231,7 +231,7 @@ final class PausingTheDownloads extends NativeComponent implements AwaitsAnOutco
 
                 return $this->offer($stack, $session, $job);
             },
-            met: $this->lettingGoIfRefused($stack, new HowPausingReads()->notOffered(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowPausingReads()->notOffered(...)),
         );
     }
 
@@ -246,7 +246,7 @@ final class PausingTheDownloads extends NativeComponent implements AwaitsAnOutco
                 return new HowPausingReads()->offering($offer);
             },
             ended: static fn(?WhyTheWorkEnded $why): WhatPausingWouldShow => new HowPausingReads()->offerEnded($why),
-            met: $this->lettingGoIfRefused($stack, new HowPausingReads()->notOffered(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowPausingReads()->notOffered(...)),
         );
     }
 
@@ -257,7 +257,7 @@ final class PausingTheDownloads extends NativeComponent implements AwaitsAnOutco
             stillRunning: static fn(): HowPausingWent => new HowPausingReads()->running(),
             answered: static fn(WhatPausingComesTo $report): HowPausingWent => new HowPausingReads()->done($report),
             ended: static fn(?WhyTheWorkEnded $why): HowPausingWent => new HowPausingReads()->ended($why),
-            met: $this->lettingGoIfRefused($stack, new HowPausingReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowPausingReads()->met(...)),
         );
     }
 }

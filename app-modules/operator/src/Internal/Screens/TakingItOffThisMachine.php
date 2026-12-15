@@ -198,7 +198,7 @@ final class TakingItOffThisMachine extends NativeComponent implements AwaitsAnOu
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TakingItOffTurnedOutToBe
     {
-        return $this->shown($this->takingItOff->whatBecameOf($stack, $session, $job), $stack);
+        return $this->shown($this->takingItOff->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     protected function withNoSessionHeld(): TakingItOffTurnedOutToBe
@@ -224,7 +224,7 @@ final class TakingItOffThisMachine extends NativeComponent implements AwaitsAnOu
 
                     return new HowTakingItOffReads()->answered($uninstall, agreed: false);
                 },
-                met: $this->lettingGoIfRefused($stack, new HowTakingItOffReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowTakingItOffReads()->met(...)),
             ),
             notHeld: $this->withNoSessionHeld(...),
         );
@@ -275,13 +275,13 @@ final class TakingItOffThisMachine extends NativeComponent implements AwaitsAnOu
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TakingItOffTurnedOutToBe => $this->shown($asking($stack, $session), $stack),
+            held: fn(Session $session): TakingItOffTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $session),
             notHeld: $this->withNoSessionHeld(...),
         );
     }
 
     /** What the stack said about the removal, as the screen draws it, following the removal it names. */
-    private function shown(WhatBecameOfTheUninstall $became, Stack $stack): TakingItOffTurnedOutToBe
+    private function shown(WhatBecameOfTheUninstall $became, Stack $stack, Session $session): TakingItOffTurnedOutToBe
     {
         $endsThisSession = WhichRemoval::tryFrom($this->agreedTo)?->takesWhatAdmitsThisApp() === true;
 
@@ -294,8 +294,8 @@ final class TakingItOffThisMachine extends NativeComponent implements AwaitsAnOu
             answered: static fn(AnUninstall $uninstall): TakingItOffTurnedOutToBe => new HowTakingItOffReads()->answered($uninstall, agreed: true),
             ended: static fn(?WhyTheWorkEnded $why): TakingItOffTurnedOutToBe => new HowTakingItOffReads()->ended($why, $endsThisSession),
             refused: static fn(string $because): TakingItOffTurnedOutToBe => new HowTakingItOffReads()->refused($because),
-            met: function (Obstacle $why) use ($stack, $endsThisSession): TakingItOffTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session, $endsThisSession): TakingItOffTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowTakingItOffReads()->unreadAfterTheYes($why, $endsThisSession);
             },

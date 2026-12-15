@@ -235,8 +235,8 @@ final class WhatKeepsRunningHere extends NativeComponent
         return $this->hosting->handOver($stack, $session, $agreed)->either(
             did: static fn(WhatTheHandoverDid $did): WhatTheHandoverShows => new HowAHandoverReads()->did($did),
             refused: static fn(string $said): WhatTheHandoverShows => new HowAHandoverReads()->refused($agreed->named(), $said),
-            met: function (Obstacle $why) use ($stack, $agreed): WhatTheHandoverShows {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $agreed, $session): WhatTheHandoverShows {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowAHandoverReads()->met($agreed->named(), $why);
             },
@@ -249,7 +249,7 @@ final class WhatKeepsRunningHere extends NativeComponent
         return $this->hosting->keptRunningOn($stack, $session)->either(
             keeps: static fn(WhatRunsUnattended $running): WhatKeepsRunningTurnedOutToBe
                 => new HowHostingReads()->this($running),
-            met: $this->lettingGoIfRefused($stack, new HowHostingReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowHostingReads()->met(...)),
         );
     }
 }

@@ -121,7 +121,7 @@ final class WhatLeavesHere extends NativeComponent
         return $this->hostedAnswered = $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhatHostedBackEndsSend => $this->alerts->whereAlertsGoOn($stack, $session)->either(
                 read: HowHostedBackEndsRead::in(...),
-                met: $this->lettingGoIfRefused($stack, HowHostedBackEndsRead::met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, HowHostedBackEndsRead::met(...)),
             ),
             notHeld: HowHostedBackEndsRead::signedOut(...),
         );
@@ -144,7 +144,7 @@ final class WhatLeavesHere extends NativeComponent
         return $this->outgoing->leaving($stack, $session)->either(
             leaving: static fn(WhatLeavesThisMachine $leaving): WhatLeavesTurnedOutToBe
                 => new HowWhatLeavesReads()->this($leaving),
-            met: $this->lettingGoIfRefused($stack, new HowWhatLeavesReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowWhatLeavesReads()->met(...)),
         );
     }
 }

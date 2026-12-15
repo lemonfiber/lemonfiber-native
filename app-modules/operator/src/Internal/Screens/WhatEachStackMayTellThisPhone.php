@@ -225,7 +225,7 @@ final class WhatEachStackMayTellThisPhone extends NativeComponent implements Tak
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhatAStackMayTellAsShown => $this->telling->toldAbout($stack, $session)->either(
                 told: static fn(WhatTheOperatorIsTold $told): WhatAStackMayTellAsShown => new HowWhatAStackMayTellReads()->told($key, $name, $told->kinds(), $chosen),
-                met: $this->lettingGoIfRefused($stack, static fn(Obstacle $why): WhatAStackMayTellAsShown => new HowWhatAStackMayTellReads()->unread($key, $name, HowTheReadingWent::somethingStopped($why), $chosen)),
+                met: $this->lettingGoIfRefused($stack, $session, static fn(Obstacle $why): WhatAStackMayTellAsShown => new HowWhatAStackMayTellReads()->unread($key, $name, HowTheReadingWent::somethingStopped($why), $chosen)),
             ),
             notHeld: static fn(): WhatAStackMayTellAsShown => new HowWhatAStackMayTellReads()->unread($key, $name, HowTheReadingWent::theSessionEnded(), $chosen),
         );

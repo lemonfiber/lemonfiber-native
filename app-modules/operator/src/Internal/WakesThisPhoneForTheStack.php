@@ -142,13 +142,13 @@ trait WakesThisPhoneForTheStack
         return $this->theOperatorsSession(
             fn(Session $session): HowThisPhoneIsWoken => $this->woken->turnOn($this->stack(), $session, $through)->either(
                 on: static fn(): HowThisPhoneIsWoken => HowThisPhoneIsWoken::off(),
-                off: function (WhyWakingStayedOff $why): HowThisPhoneIsWoken {
+                off: function (WhyWakingStayedOff $why) use ($session): HowThisPhoneIsWoken {
                     $this->wakingSaid = new HowWakingReads()->stayedOff($why);
                     $why->either(
                         noKeyName: static fn(): WhyWakingStayedOff => $why,
                         noEndpoint: static fn(): WhyWakingStayedOff => $why,
                         refused: static fn(): WhyWakingStayedOff => $why,
-                        met: $this->lettingGoIfRefused($this->stack(), static fn(): WhyWakingStayedOff => $why),
+                        met: $this->lettingGoIfRefused($this->stack(), $session, static fn(): WhyWakingStayedOff => $why),
                         notKept: static fn(): WhyWakingStayedOff => $why,
                     );
 

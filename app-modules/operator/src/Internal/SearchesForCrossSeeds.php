@@ -63,7 +63,7 @@ trait SearchesForCrossSeeds
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheRunTurnedOutToBe
     {
-        return $this->workShown($this->seeding->whatBecameOf($stack, $session, $job), $stack);
+        return $this->workShown($this->seeding->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     /** @param TheCrossSeeding $reading */

@@ -75,7 +75,7 @@ trait ChoosesWhoWakesThisPhone
                     noKeyName: static fn(): WhyWakingStayedOff => $why,
                     noEndpoint: static fn(): WhyWakingStayedOff => $why,
                     refused: static fn(): WhyWakingStayedOff => $why,
-                    met: $this->lettingGoIfRefused($stack, static fn(): WhyWakingStayedOff => $why),
+                    met: $this->lettingGoIfRefused($stack, $session, static fn(): WhyWakingStayedOff => $why),
                     notKept: static fn(): WhyWakingStayedOff => $why,
                 ),
             );

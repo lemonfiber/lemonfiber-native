@@ -100,8 +100,8 @@ final readonly class HearingEachStack
 
         return $held->stoppedBy(
             nothing: static fn(): WhatWasHeardSoFar => $held,
-            met: function (Obstacle $why) use ($held, $stack): WhatWasHeardSoFar {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($held, $stack, $session): WhatWasHeardSoFar {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return $held;
             },

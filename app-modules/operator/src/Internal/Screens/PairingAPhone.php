@@ -107,14 +107,14 @@ final class PairingAPhone extends NativeComponent implements AwaitsAnOutcome
         $this->forget();
 
         $this->reported($this->storage->resume($stack->id())->either(
-            held: fn(Session $session): HowThePairingCodeWent => $this->answered($this->pairing->make($stack, $session), $stack),
+            held: fn(Session $session): HowThePairingCodeWent => $this->answered($this->pairing->make($stack, $session), $stack, $session),
             notHeld: static fn(): HowThePairingCodeWent => new HowThePairingCodeReads()->signedOut(),
         ));
     }
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): HowThePairingCodeWent
     {
-        return $this->answered($this->pairing->whatBecameOf($stack, $session, $job), $stack);
+        return $this->answered($this->pairing->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     protected function whileNoJobIsFollowed(): HowThePairingCodeWent
@@ -128,7 +128,7 @@ final class PairingAPhone extends NativeComponent implements AwaitsAnOutcome
     }
 
     /** What the stack answered, as the screen draws it, following the job it names or holding the code. */
-    private function answered(WhatBecameOfThePairingCode $became, Stack $stack): HowThePairingCodeWent
+    private function answered(WhatBecameOfThePairingCode $became, Stack $stack, Session $session): HowThePairingCodeWent
     {
         return $became->either(
             underway: function (Job $job): HowThePairingCodeWent {
@@ -147,8 +147,8 @@ final class PairingAPhone extends NativeComponent implements AwaitsAnOutcome
             },
             ended: static fn(): HowThePairingCodeWent => new HowThePairingCodeReads()->notAsked(),
             refused: static fn(string $because): HowThePairingCodeWent => new HowThePairingCodeReads()->refused($because),
-            met: function (Obstacle $why) use ($stack): HowThePairingCodeWent {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): HowThePairingCodeWent {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowThePairingCodeReads()->met($why);
             },

@@ -321,8 +321,8 @@ final class HowCurrentThisStackIs extends NativeComponent implements AwaitsAnOut
 
                 return new HowUpkeepReads()->standing($upkeep);
             },
-            met: function (Obstacle $why) use ($stack): WhatTheUpkeepTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): WhatTheUpkeepTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return $this->besideWhatWasKept(new HowUpkeepReads()->met($why));
             },

@@ -235,7 +235,7 @@ final class GuardingWhileYouWatch extends NativeComponent implements AwaitsAnOut
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): HowTheGuardWent
     {
         return $this->guarding instanceof AGuardAskedFor
-            ? $this->read($this->guards->whatBecameOf($stack, $session, $job), $this->guarding, $stack)
+            ? $this->read($this->guards->whatBecameOf($stack, $session, $job), $this->guarding, $stack, $session)
             : new HowAGuardReads()->notAsked();
     }
 
@@ -268,14 +268,14 @@ final class GuardingWhileYouWatch extends NativeComponent implements AwaitsAnOut
 
                     return new HowAGuardReads()->guarding($asked->forms());
                 },
-                met: $this->lettingGoIfRefused($stack, new HowAGuardReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowAGuardReads()->met(...)),
             ),
             notHeld: $this->withNoSessionHeld(...),
         ));
     }
 
     /** Where the guard stands, as the template draws it. */
-    private function read(HowTheGuardIsGoing $going, AGuardAskedFor $asked, Stack $stack): HowTheGuardWent
+    private function read(HowTheGuardIsGoing $going, AGuardAskedFor $asked, Stack $stack, Session $session): HowTheGuardWent
     {
         return $going->either(
             guarding: static fn(): HowTheGuardWent => new HowAGuardReads()->guarding($asked->forms()),
@@ -283,7 +283,7 @@ final class GuardingWhileYouWatch extends NativeComponent implements AwaitsAnOut
             refused: static fn(string $said): HowTheGuardWent => new HowAGuardReads()->refused($said),
             ended: static fn(?WhyTheWorkEnded $why): HowTheGuardWent => new HowAGuardReads()->ended($why),
             unknown: static fn(): HowTheGuardWent => new HowAGuardReads()->unknown(),
-            met: $this->lettingGoIfRefused($stack, new HowAGuardReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowAGuardReads()->met(...)),
         );
     }
 

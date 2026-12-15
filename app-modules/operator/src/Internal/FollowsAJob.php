@@ -217,7 +217,8 @@ trait FollowsAJob
 
         $stack = $this->stack();
         $jobs = array_values(array_map(static fn(AJobFollowed $followed): Job => $followed->job, $running));
-        $heard = $this->storage->resume($stack->id())->either(
+        $resumed = $this->storage->resume($stack->id());
+        $heard = $resumed->either(
             held: fn(Session $session): WhatTheJobsSaid => $this->hearingTheJobs->whatTheySaid($stack, $session, ...$jobs),
             notHeld: static fn(): WhatTheJobsSaid => WhatTheJobsSaid::nothingNew(),
         );
@@ -230,11 +231,14 @@ trait FollowsAJob
 
                 return $said;
             },
-            met: function (Obstacle $why) use ($stack, $heard): WhatTheJobsSaid {
-                $this->letGoOfTheSession($why, $stack);
+            met: fn(Obstacle $why): WhatTheJobsSaid => $resumed->either(
+                held: function (Session $session) use ($why, $stack, $heard): WhatTheJobsSaid {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
-                return $heard;
-            },
+                    return $heard;
+                },
+                notHeld: static fn(): WhatTheJobsSaid => $heard,
+            ),
         );
     }
 

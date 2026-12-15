@@ -183,7 +183,7 @@ final class HowTheLineIsSharedHere extends NativeComponent implements AwaitsAnOu
         return $this->answered ??= $this->storage->resume($stack->id())->either(
             held: fn(Session $session): HowTheLineTurnedOutToBe => $this->rationing->rationedOn($stack, $session)->either(
                 shared: fn(HowTheLineIsShared $line): HowTheLineTurnedOutToBe => new HowTheLineReads()->this($line, $this->clock->now()),
-                met: $this->lettingGoIfRefused($stack, new HowTheLineReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowTheLineReads()->met(...)),
             ),
             notHeld: static fn(): HowTheLineTurnedOutToBe => new HowTheLineReads()->signedOut(),
         );
@@ -197,7 +197,7 @@ final class HowTheLineIsSharedHere extends NativeComponent implements AwaitsAnOu
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheLineChangeTurnedOutToBe
     {
-        return $this->shown($this->sharing->whatBecameOf($stack, $session, $job), $stack);
+        return $this->shown($this->sharing->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     protected function whileNoJobIsFollowed(): TheLineChangeTurnedOutToBe
@@ -220,7 +220,7 @@ final class HowTheLineIsSharedHere extends NativeComponent implements AwaitsAnOu
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheLineChangeTurnedOutToBe => $this->shown($asking($stack, $session), $stack),
+            held: fn(Session $session): TheLineChangeTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $session),
             notHeld: static fn(): TheLineChangeTurnedOutToBe => new HowTheLineChangeReads()->signedOut(),
         );
     }
@@ -230,7 +230,7 @@ final class HowTheLineIsSharedHere extends NativeComponent implements AwaitsAnOu
      *
      * @param WhatBecameOfTheWork<TheLineAsChanged> $became
      */
-    private function shown(WhatBecameOfTheWork $became, Stack $stack): TheLineChangeTurnedOutToBe
+    private function shown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheLineChangeTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job): TheLineChangeTurnedOutToBe {
@@ -249,8 +249,8 @@ final class HowTheLineIsSharedHere extends NativeComponent implements AwaitsAnOu
             },
             ended: static fn(?WhyTheWorkEnded $why): TheLineChangeTurnedOutToBe => new HowTheLineChangeReads()->ended($why),
             refused: static fn(ARefusalInItsWords $why): TheLineChangeTurnedOutToBe => new HowTheLineChangeReads()->refused($why),
-            met: function (Obstacle $why) use ($stack): TheLineChangeTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): TheLineChangeTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowTheLineChangeReads()->met($why);
             },

@@ -90,7 +90,7 @@ final class TheQueueHealingItself extends NativeComponent
 
         return $this->asking->howItHeals($stack, $session)->either(
             said: static fn(HowTheQueueHeals $queue): TheHealingAsShown => new HowTheHealingReads()->this($queue, $now),
-            met: $this->lettingGoIfRefused($stack, new HowTheHealingReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheHealingReads()->met(...)),
         );
     }
 }

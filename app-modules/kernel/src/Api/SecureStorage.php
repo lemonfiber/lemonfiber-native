@@ -66,6 +66,15 @@ interface SecureStorage extends ForgetsAStack
     public function forget(StackId $stack): Kept;
 
     /**
+     * Forget the session for one stack where the one held is still `$session`,
+     * answering how much was let go of.
+     *
+     * A refusal is of the session that was sent, and a session kept since is
+     * one the stack has not refused.
+     */
+    public function forgetIfStill(StackId $stack, Session $session): Forgotten;
+
+    /**
      * The session this device holds for one stack, if it holds one.
      *
      * Per stack, because they are kept separate and a reader taking no

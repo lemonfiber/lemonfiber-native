@@ -230,7 +230,7 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheMoveTurnedOutToBe
     {
-        return $this->shown($this->movingIn->whatBecameOf($stack, $session, $job), $stack, $this->about ?? '');
+        return $this->shown($this->movingIn->whatBecameOf($stack, $session, $job), $stack, $session, $this->about ?? '');
     }
 
     protected function whileNoJobIsFollowed(): TheMoveTurnedOutToBe
@@ -259,7 +259,7 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
     {
         return $this->movingIn->surveyedOn($stack, $session)->either(
             found: static fn(TheSurvey $survey): TheSurveyTurnedOutToBe => new HowTheSurveyReads()->this($survey),
-            met: $this->lettingGoIfRefused($stack, new HowTheSurveyReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheSurveyReads()->met(...)),
         );
     }
 
@@ -274,13 +274,13 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
         $this->about = $mode;
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheMoveTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $mode),
+            held: fn(Session $session): TheMoveTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $session, $mode),
             notHeld: static fn(): TheMoveTurnedOutToBe => new HowAMoveReads()->signedOut($mode),
         );
     }
 
     /** What the stack said, as the screen draws it, following the work it names and holding what to agree to. */
-    private function shown(WhatBecameOfTheMove $became, Stack $stack, string $mode): TheMoveTurnedOutToBe
+    private function shown(WhatBecameOfTheMove $became, Stack $stack, Session $session, string $mode): TheMoveTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job) use ($mode): TheMoveTurnedOutToBe {
@@ -299,8 +299,8 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
             },
             ended: static fn(?WhyTheWorkEnded $why): TheMoveTurnedOutToBe => new HowAMoveReads()->ended($why, $mode),
             refused: static fn(string $because): TheMoveTurnedOutToBe => new HowAMoveReads()->refused($because, $mode),
-            met: function (Obstacle $why) use ($stack, $mode): TheMoveTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session, $mode): TheMoveTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowAMoveReads()->met($why, $mode);
             },

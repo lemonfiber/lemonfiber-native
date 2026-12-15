@@ -73,7 +73,7 @@ final class WhereAlertsGoHere extends NativeComponent
     {
         return $this->alerts->whereAlertsGoOn($stack, $session)->either(
             read: fn(WhereAlertsGo $read): WhereAlertsGoTurnedOutToBe => new HowWhereAlertsGoReads($this->goes(), $this->clock->now())->all($read),
-            met: $this->lettingGoIfRefused($stack, HowWhereAlertsGoReads::met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, HowWhereAlertsGoReads::met(...)),
         );
     }
 }

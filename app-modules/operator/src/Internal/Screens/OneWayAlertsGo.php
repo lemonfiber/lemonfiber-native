@@ -75,7 +75,7 @@ final class OneWayAlertsGo extends NativeComponent
         return $this->alerts->whereAlertsGoOn($stack, $session)->either(
             read: fn(WhereAlertsGo $read): WhereAlertsGoTurnedOutToBe => new HowWhereAlertsGoReads($this->goes(), $this->clock->now())
                 ->one($read, AlertBackEndId::called($this->around->aboutOn($this))),
-            met: $this->lettingGoIfRefused($stack, HowWhereAlertsGoReads::met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, HowWhereAlertsGoReads::met(...)),
         );
     }
 }

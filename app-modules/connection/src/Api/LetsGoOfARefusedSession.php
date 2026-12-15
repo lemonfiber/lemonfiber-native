@@ -6,6 +6,7 @@ namespace Modules\Connection\Api;
 
 use Closure;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 
 /**
@@ -50,14 +51,17 @@ trait LetsGoOfARefusedSession
      * Whether an obstacle means that is {@see Obstacle::meansWeAreSignedOut()}'s
      * decision, asked here rather than answered again, so a screen cannot come
      * to disagree with the fold it hands the same obstacle to.
+     *
+     * Only the session that was sent is let go of. One kept since, by signing in
+     * again, is a session the stack has not refused.
      */
-    private function letGoOfTheSession(Obstacle $why, Stack $stack): void
+    private function letGoOfTheSession(Obstacle $why, Stack $stack, Session $sent): void
     {
         if (! $why->meansWeAreSignedOut()) {
             return;
         }
 
-        $this->storage->forget($stack->id());
+        $this->storage->forgetIfStill($stack->id(), $sent);
     }
 
     /**
@@ -74,10 +78,10 @@ trait LetsGoOfARefusedSession
      *
      * @return Closure(Obstacle): T
      */
-    private function lettingGoIfRefused(Stack $stack, Closure $then): Closure
+    private function lettingGoIfRefused(Stack $stack, Session $sent, Closure $then): Closure
     {
-        return function (Obstacle $why) use ($stack, $then): object {
-            $this->letGoOfTheSession($why, $stack);
+        return function (Obstacle $why) use ($stack, $sent, $then): object {
+            $this->letGoOfTheSession($why, $stack, $sent);
 
             return $then($why);
         };

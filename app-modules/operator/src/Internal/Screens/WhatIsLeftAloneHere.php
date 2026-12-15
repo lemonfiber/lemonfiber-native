@@ -79,7 +79,7 @@ final class WhatIsLeftAloneHere extends NativeComponent
         return $this->asking->leftAloneOn($stack, $session)->either(
             listed: new HowTheAreasLeftAloneRead()->these(...),
             notCarried: new HowTheAreasLeftAloneRead()->notCarried(...),
-            met: $this->lettingGoIfRefused($stack, new HowTheAreasLeftAloneRead()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheAreasLeftAloneRead()->met(...)),
         );
     }
 }

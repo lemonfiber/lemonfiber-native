@@ -120,7 +120,7 @@ final class WhileNobodyWasLooking extends NativeComponent
         return $this->running = $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhatKeepsRunningTurnedOutToBe => $this->hosting->keptRunningOn($stack, $session)->either(
                 keeps: static fn(WhatRunsUnattended $running): WhatKeepsRunningTurnedOutToBe => new HowHostingReads()->this($running),
-                met: $this->lettingGoIfRefused($stack, new HowHostingReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowHostingReads()->met(...)),
             ),
             notHeld: static fn(): WhatKeepsRunningTurnedOutToBe => new HowHostingReads()->signedOut(),
         );
@@ -132,7 +132,7 @@ final class WhileNobodyWasLooking extends NativeComponent
 
         return $this->asking->afterTheLastStart($stack, $session)->either(
             said: static fn(WhatTheLastStartCameTo $last): TheLastStartAsShown => new HowTheLastStartReads()->this($last, $now),
-            met: $this->lettingGoIfRefused($stack, new HowTheLastStartReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheLastStartReads()->met(...)),
         );
     }
 }

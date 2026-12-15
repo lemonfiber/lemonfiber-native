@@ -144,7 +144,7 @@ final class WhatThisServiceWaitsFor extends NativeComponent implements AwaitsAnO
 
                     return new HowWhatAServiceWaitsForReads()->these($settings, $this->service(), $this->alongside());
                 },
-                met: $this->lettingGoIfRefused($stack, new HowWhatAServiceWaitsForReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowWhatAServiceWaitsForReads()->met(...)),
             ),
             notHeld: static fn(): WhatThisServiceWaitsForShows => new HowWhatAServiceWaitsForReads()->signedOut(),
         );

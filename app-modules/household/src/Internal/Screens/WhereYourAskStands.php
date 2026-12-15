@@ -84,8 +84,8 @@ final class WhereYourAskStands extends NativeComponent
                     $reference,
                     fn(RequestId $ask): ?string => $this->pictures->ofAKeptAsk($stack, $session, $ask),
                 ),
-                refused: function (Obstacle $why) use ($stack): WhatYourAskTurnedOutToBe {
-                    $this->letGoOfTheSession($why, $stack);
+                refused: function (Obstacle $why) use ($stack, $session): WhatYourAskTurnedOutToBe {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return new HowYourAskReads()->met($why);
                 },

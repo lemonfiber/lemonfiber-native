@@ -201,7 +201,7 @@ final class ChoosingHowGood extends NativeComponent
             held: fn(Session $session): TheQualityTurnedOutToBe => $asking($this->choosing, $stack, $session)->either(
                 inForce: fn(TheQualityChosen $chosen): TheQualityTurnedOutToBe => $this->inForce($asked, $chosen),
                 forMusic: fn(AFormatChoiceMade $made): TheQualityTurnedOutToBe => $this->forMusic($made),
-                met: $this->lettingGoIfRefused($stack, new HowTheQualityReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowTheQualityReads()->met(...)),
             ),
             notHeld: static fn(): TheQualityTurnedOutToBe => new HowTheQualityReads()->signedOut(),
         );
@@ -249,7 +249,7 @@ final class ChoosingHowGood extends NativeComponent
 
                     return new HowAnUpgradeReads()->this($upgrade);
                 },
-                met: $this->lettingGoIfRefused($stack, new HowAnUpgradeReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowAnUpgradeReads()->met(...)),
             ),
             notHeld: static fn(): TheUpgradeTurnedOutToBe => new HowAnUpgradeReads()->signedOut(),
         );
@@ -263,7 +263,7 @@ final class ChoosingHowGood extends NativeComponent
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): TheQualityTurnedOutToBe => $this->choosing->inForceOn($stack, $session)->either(
                 found: static fn(TheQualityChosen $chosen): TheQualityTurnedOutToBe => new HowTheQualityReads()->this($chosen),
-                met: $this->lettingGoIfRefused($stack, new HowTheQualityReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowTheQualityReads()->met(...)),
             ),
             notHeld: static fn(): TheQualityTurnedOutToBe => new HowTheQualityReads()->signedOut(),
         );

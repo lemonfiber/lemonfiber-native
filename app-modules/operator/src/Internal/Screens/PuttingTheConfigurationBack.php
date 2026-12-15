@@ -131,7 +131,7 @@ final class PuttingTheConfigurationBack extends NativeComponent implements Await
 
                     return HowAResetReads::afterTheYes()->running();
                 },
-                met: fn(Obstacle $why): AResetAsShown => $this->refusedBy($why, $stack, HowAResetReads::afterTheYes()),
+                met: fn(Obstacle $why): AResetAsShown => $this->refusedBy($why, $stack, $session, HowAResetReads::afterTheYes()),
             ),
             notHeld: static fn(): AResetAsShown => HowAResetReads::afterTheYes()->signedOut(),
         ));
@@ -170,7 +170,7 @@ final class PuttingTheConfigurationBack extends NativeComponent implements Await
     {
         $going = $this->resetting->whatBecameOf($stack, $session, $job);
 
-        return $this->agreed ? $this->carriedOutAs($going, $stack) : $this->previewedAs($going, $stack);
+        return $this->agreed ? $this->carriedOutAs($going, $stack, $session) : $this->previewedAs($going, $stack, $session);
     }
 
     /**
@@ -190,9 +190,9 @@ final class PuttingTheConfigurationBack extends NativeComponent implements Await
                 started: function (Job $job) use ($stack, $session): AResetAsShown {
                     $this->follow($job);
 
-                    return $this->previewedAs($this->resetting->whatBecameOf($stack, $session, $job), $stack);
+                    return $this->previewedAs($this->resetting->whatBecameOf($stack, $session, $job), $stack, $session);
                 },
-                met: fn(Obstacle $why): AResetAsShown => $this->refusedBy($why, $stack, HowAResetReads::beforeTheYes()),
+                met: fn(Obstacle $why): AResetAsShown => $this->refusedBy($why, $stack, $session, HowAResetReads::beforeTheYes()),
             ),
             notHeld: static fn(): AResetAsShown => HowAResetReads::beforeTheYes()->signedOut(),
         );
@@ -204,7 +204,7 @@ final class PuttingTheConfigurationBack extends NativeComponent implements Await
     }
 
     /** What became of the preview, held to agree against where the stack reported one. */
-    private function previewedAs(HowTheResetIsGoing $going, Stack $stack): AResetAsShown
+    private function previewedAs(HowTheResetIsGoing $going, Stack $stack, Session $session): AResetAsShown
     {
         $reads = HowAResetReads::beforeTheYes();
 
@@ -217,12 +217,12 @@ final class PuttingTheConfigurationBack extends NativeComponent implements Await
             },
             refused: $reads->refused(...),
             ended: $reads->ended(...),
-            met: fn(Obstacle $why): AResetAsShown => $this->refusedBy($why, $stack, $reads),
+            met: fn(Obstacle $why): AResetAsShown => $this->refusedBy($why, $stack, $session, $reads),
         );
     }
 
     /** What became of the yes. */
-    private function carriedOutAs(HowTheResetIsGoing $going, Stack $stack): AResetAsShown
+    private function carriedOutAs(HowTheResetIsGoing $going, Stack $stack, Session $session): AResetAsShown
     {
         $reads = HowAResetReads::afterTheYes();
 
@@ -231,14 +231,14 @@ final class PuttingTheConfigurationBack extends NativeComponent implements Await
             done: $reads->reported(...),
             refused: $reads->refused(...),
             ended: $reads->ended(...),
-            met: fn(Obstacle $why): AResetAsShown => $this->refusedBy($why, $stack, $reads),
+            met: fn(Obstacle $why): AResetAsShown => $this->refusedBy($why, $stack, $session, $reads),
         );
     }
 
     /** What the operator met, letting go of a session the stack refused. */
-    private function refusedBy(Obstacle $why, Stack $stack, HowAResetReads $reads): AResetAsShown
+    private function refusedBy(Obstacle $why, Stack $stack, Session $session, HowAResetReads $reads): AResetAsShown
     {
-        $this->letGoOfTheSession($why, $stack);
+        $this->letGoOfTheSession($why, $stack, $session);
 
         return $reads->met($why);
     }

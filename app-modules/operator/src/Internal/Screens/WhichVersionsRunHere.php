@@ -87,7 +87,7 @@ final class WhichVersionsRunHere extends NativeComponent
     {
         return $this->reading->versionsOn($stack, $session)->either(
             found: static fn(WhatRunsHere $runs): TheVersionsTurnedOutToBe => new HowTheVersionsRead()->these($runs),
-            met: $this->lettingGoIfRefused($stack, new HowTheVersionsRead()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheVersionsRead()->met(...)),
         );
     }
 }

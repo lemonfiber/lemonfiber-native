@@ -137,7 +137,7 @@ trait ActsOnTheAnnounces
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheRunTurnedOutToBe
     {
-        return $this->workShown($this->announcing->whatBecameOf($stack, $session, $job), $stack);
+        return $this->workShown($this->announcing->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     /** @param TheAnnounces $reading */

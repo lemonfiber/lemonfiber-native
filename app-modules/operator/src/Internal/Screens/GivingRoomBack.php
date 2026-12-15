@@ -155,7 +155,7 @@ final class GivingRoomBack extends NativeComponent implements AwaitsAnOutcome
         $this->movedOn = null;
         $this->forget();
         $this->reported($this->storage->resume($stack->id())->either(
-            held: fn(Session $session): HowGivingItBackWent => $this->shown($this->givingBack->giveBack($stack, $session, $agreed), $stack),
+            held: fn(Session $session): HowGivingItBackWent => $this->shown($this->givingBack->giveBack($stack, $session, $agreed), $stack, $session),
             notHeld: $this->withNoSessionHeld(...),
         ));
     }
@@ -183,7 +183,7 @@ final class GivingRoomBack extends NativeComponent implements AwaitsAnOutcome
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): HowGivingItBackWent
     {
-        return $this->shown($this->givingBack->whatBecameOf($stack, $session, $job), $stack);
+        return $this->shown($this->givingBack->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     protected function whileNoJobIsFollowed(): HowGivingItBackWent
@@ -210,7 +210,7 @@ final class GivingRoomBack extends NativeComponent implements AwaitsAnOutcome
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhatGivingItBackWouldShow => $this->measuring->measuredOn($stack, $session)->either(
                 measured: fn(WhereTheRoomWent $room): WhatGivingItBackWouldShow => $this->offerOf($room->offer(), $category),
-                met: $this->lettingGoIfRefused($stack, new HowGivingRoomBackReads()->notOffered(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowGivingRoomBackReads()->notOffered(...)),
             ),
             notHeld: static fn(): WhatGivingItBackWouldShow => new HowGivingRoomBackReads()->notAsked(),
         );
@@ -238,7 +238,7 @@ final class GivingRoomBack extends NativeComponent implements AwaitsAnOutcome
      *
      * @param WhatBecameOfTheWork<TheRoomGivenBack> $became
      */
-    private function shown(WhatBecameOfTheWork $became, Stack $stack): HowGivingItBackWent
+    private function shown(WhatBecameOfTheWork $became, Stack $stack, Session $session): HowGivingItBackWent
     {
         return $became->eitherOrMoved(
             underway: function (Job $job): HowGivingItBackWent {
@@ -249,7 +249,7 @@ final class GivingRoomBack extends NativeComponent implements AwaitsAnOutcome
             answered: static fn(TheRoomGivenBack $report): HowGivingItBackWent => new HowGivingRoomBackReads()->done($report),
             ended: static fn(?WhyTheWorkEnded $why): HowGivingItBackWent => new HowGivingRoomBackReads()->ended($why),
             refused: static fn(ARefusalInItsWords $why): HowGivingItBackWent => new HowGivingRoomBackReads()->refused($why),
-            met: $this->lettingGoIfRefused($stack, static fn(Obstacle $why): HowGivingItBackWent => new HowGivingRoomBackReads()->met($why)),
+            met: $this->lettingGoIfRefused($stack, $session, static fn(Obstacle $why): HowGivingItBackWent => new HowGivingRoomBackReads()->met($why)),
             moved: function (ARefusalInItsWords $why): HowGivingItBackWent {
                 $this->movedOn = new HowARefusalReads()->inItsWords($why);
                 $this->agreed = false;

@@ -312,7 +312,7 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
 
         $this->catalogueWaits = true;
 
-        return $this->shown($this->extending->whatBecameOf($stack, $session, $job), $stack);
+        return $this->shown($this->extending->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     /** Before any act: the rehearsal held, the source being typed, or what is installed. */
@@ -413,12 +413,12 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
 
             return new HowExtendingItReads()->answered($plugins, []);
         };
-        $met = $this->lettingGoIfRefused($stack, static fn(Obstacle $why): WhatExtendsItTurnedOutToBe => new HowExtendingItReads()->met($why));
+        $met = static fn(Obstacle $why): WhatExtendsItTurnedOutToBe => new HowExtendingItReads()->met($why);
 
         $this->readsItsStack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): WhatExtendsItTurnedOutToBe => $this->extending->installedOn($stack, $session)->either(found: $listed, met: $met),
+            held: fn(Session $session): WhatExtendsItTurnedOutToBe => $this->extending->installedOn($stack, $session)->either(found: $listed, met: $this->lettingGoIfRefused($stack, $session, $met)),
             notHeld: static fn(): WhatExtendsItTurnedOutToBe => new HowExtendingItReads()->signedOut(),
         );
     }
@@ -434,13 +434,13 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
         $this->readsItsStack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): WhatExtendsItTurnedOutToBe => $this->shown($asking($stack, $session), $stack),
+            held: fn(Session $session): WhatExtendsItTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $session),
             notHeld: static fn(): WhatExtendsItTurnedOutToBe => new HowExtendingItReads()->signedOut(),
         );
     }
 
     /** What the stack said of the work, as the screen draws it, holding what to follow and the rehearsal to agree to. */
-    private function shown(HowExtendingItIsGoing $going, Stack $stack): WhatExtendsItTurnedOutToBe
+    private function shown(HowExtendingItIsGoing $going, Stack $stack, Session $session): WhatExtendsItTurnedOutToBe
     {
         $agreed = $this->agreed;
         $act = $this->act ?? ExtendingIt::Install;
@@ -458,8 +458,8 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
             },
             refused: fn(ARefusalInItsWords $why): WhatExtendsItTurnedOutToBe => new HowExtendingItReads()->refused($why, $act, $agreed, $this->leftUnapproved ?? TheShapesTaken::these()),
             ended: fn(?WhyTheWorkEnded $why): WhatExtendsItTurnedOutToBe => new HowExtendingItReads()->ended($why),
-            met: function (Obstacle $why) use ($stack): WhatExtendsItTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): WhatExtendsItTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowExtendingItReads()->met($why);
             },

@@ -187,8 +187,8 @@ final class WhatAMemberWouldSee extends NativeComponent implements DrawnAsAMembe
                 => new HowAShelfReads()->asAPreview($shelf),
             outOfReach: static fn(): WhatAMemberTurnedOutToBeAbleToWatch
                 => new HowAShelfReads()->outOfReach(),
-            refused: function (Obstacle $why) use ($stack): WhatAMemberTurnedOutToBeAbleToWatch {
-                $this->letGoOfTheSession($why, $stack);
+            refused: function (Obstacle $why) use ($stack, $session): WhatAMemberTurnedOutToBeAbleToWatch {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowAShelfReads()->met($why);
             },
@@ -201,8 +201,8 @@ final class WhatAMemberWouldSee extends NativeComponent implements DrawnAsAMembe
         return $this->owing->whatTheDefaultsAreTold($stack, $session)->either(
             told: static fn(Sentences $said): WhatAMemberTurnedOutToBeOwed
                 => new HowWhatAMemberIsOwedReads()->these($said),
-            refused: function (Obstacle $why) use ($stack): WhatAMemberTurnedOutToBeOwed {
-                $this->letGoOfTheSession($why, $stack);
+            refused: function (Obstacle $why) use ($stack, $session): WhatAMemberTurnedOutToBeOwed {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowWhatAMemberIsOwedReads()->met($why);
             },

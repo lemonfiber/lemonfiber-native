@@ -48,7 +48,7 @@ trait AsksWhatFormsItHas
         return $storage->resume($stack->id())->either(
             held: fn(Session $session): TheFormsAsFound => $supervising->formsOn($stack, $session)->either(
                 these: static fn(Forms $forms): TheFormsAsFound => new HowAListingReads()->forms($forms),
-                met: $this->lettingGoIfRefused($stack, new HowAListingReads()->formsMet(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowAListingReads()->formsMet(...)),
             ),
             notHeld: static fn(): TheFormsAsFound => new HowAListingReads()->formsSignedOut(),
         );

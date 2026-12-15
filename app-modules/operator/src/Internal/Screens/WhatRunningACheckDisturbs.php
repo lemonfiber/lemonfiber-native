@@ -110,8 +110,8 @@ final class WhatRunningACheckDisturbs extends NativeComponent implements AwaitsA
         return $this->answered ??= $this->storage->resume($stack->id())->either(
             held: fn(Session $session): TheCheckTurnedOutToBe => $this->asking->about($stack, $session)->either(
                 said: static fn(Report $report): TheCheckTurnedOutToBe => new HowACheckThatDisturbsReads()->in($report, $named),
-                met: function (Obstacle $why) use ($stack): TheCheckTurnedOutToBe {
-                    $this->letGoOfTheSession($why, $stack);
+                met: function (Obstacle $why) use ($stack, $session): TheCheckTurnedOutToBe {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return new HowACheckThatDisturbsReads()->met($why);
                 },

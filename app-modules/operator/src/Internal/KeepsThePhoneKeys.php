@@ -102,7 +102,7 @@ trait KeepsThePhoneKeys
             held: fn(Session $session): ThePhoneKeysTurnedOutToBe => $asking($stack, $session)->either(
                 found: fn(ThePhoneKeys $keys): ThePhoneKeysTurnedOutToBe => $reads->these($keys, $this->clock->now(), $this->mintsFromThisPhone->thisPhonesKey($stack->id())),
                 refused: fn(ARefusalInItsWords $why): ThePhoneKeysTurnedOutToBe => $reads->refused($why, $shown ?? $reads->these(ThePhoneKeys::of(), $this->clock->now(), null)),
-                met: $this->lettingGoIfRefused($stack, $reads->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, $reads->met(...)),
             ),
             notHeld: static fn(): ThePhoneKeysTurnedOutToBe => $reads->signedOut(),
         );

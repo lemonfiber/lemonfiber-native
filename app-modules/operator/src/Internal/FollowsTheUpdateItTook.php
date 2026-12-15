@@ -100,7 +100,7 @@ trait FollowsTheUpdateItTook
             stillRunning: static fn(): HowTheLastUpdateWent => new HowTheLastUpdateReads()->running(),
             done: static fn(Upkeep $report): HowTheLastUpdateWent => new HowTheLastUpdateReads()->done($report),
             ended: static fn(?WhyTheWorkEnded $why): HowTheLastUpdateWent => new HowTheLastUpdateReads()->ended($why),
-            met: $this->lettingGoIfRefused($stack, new HowTheLastUpdateReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheLastUpdateReads()->met(...)),
             moved: function (ARefusalInItsWords $why): HowTheLastUpdateWent {
                 $this->forget();
                 $this->taken = null;
@@ -133,7 +133,7 @@ trait FollowsTheUpdateItTook
 
                     return new HowTheLastUpdateReads()->running();
                 },
-                met: $this->lettingGoIfRefused($stack, new HowTheLastUpdateReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowTheLastUpdateReads()->met(...)),
             ),
             notHeld: static fn(): HowTheLastUpdateWent => new HowTheLastUpdateReads()->signedOut(),
         ));
