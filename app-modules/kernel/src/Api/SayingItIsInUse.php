@@ -8,7 +8,7 @@ namespace Modules\Kernel\Api;
  * A member's app saying it is in use, so the grant it plays on holds.
  *
  * The core renews a member's grant to play only when the member's own client
- * says so with `spoke`, never on a read or another action (`D11-R23`). Sent with
+ * says so with `spoke`, never on a read or another action. Sent with
  * the member's own session; the operator's is refused by the core.
  */
 interface SayingItIsInUse

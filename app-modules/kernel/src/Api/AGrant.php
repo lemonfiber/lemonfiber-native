@@ -81,6 +81,12 @@ final readonly class AGrant implements JsonSerializable
     }
 
     /** The grant as the door is handed it, and as the secure store keeps it. */
+    /** The same grant, standing until this moment instead. */
+    public function standingUntil(Instant $lapsesAt): self
+    {
+        return new self($this->token, $lapsesAt);
+    }
+
     public function forTheDoor(): string
     {
         return $this->token;

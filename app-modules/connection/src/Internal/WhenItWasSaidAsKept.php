@@ -16,7 +16,7 @@ use function sprintf;
 /**
  * When the app last said on a stack that it is in use, and whose session said it, as it is written before it is sealed.
  */
-final readonly class ItWasLastSaid
+final readonly class WhenItWasSaidAsKept
 {
     /** The moment and whose it was, as they are written down. */
     private const string WRITTEN = '%d %s';

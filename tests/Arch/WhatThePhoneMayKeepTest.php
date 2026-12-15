@@ -6,6 +6,7 @@ use Modules\Connection\Internal\TheChoicesAsKept;
 use Modules\Connection\Internal\TheSettingsAsKept;
 use Modules\Connection\Internal\TheWakingAsKept;
 use Modules\Connection\Internal\TheWayInAsKept;
+use Modules\Connection\Internal\WhenItWasSaidAsKept;
 use Modules\Health\Internal\TheSummaryAsKept;
 use Modules\Kernel\Api\ACertificateReplacementAgreed;
 use Modules\Kernel\Api\ACredentialRevokeAgreed;
@@ -90,6 +91,7 @@ const THE_WRITERS_OF_WHAT_IS_KEPT = [
     TheListingAsKept::class,
     TheRequestsAsKept::class,
     TheirLanguagesAsKept::class,
+    WhenItWasSaidAsKept::class,
 ];
 
 /** The one other class that makes a value to seal: the seal, handing back what it opened. */

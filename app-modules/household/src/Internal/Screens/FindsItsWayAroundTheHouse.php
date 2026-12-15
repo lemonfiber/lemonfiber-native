@@ -53,7 +53,7 @@ trait FindsItsWayAroundTheHouse
      * Say to this house that the member's app is in use, where it is due.
      *
      * Every member screen about a house looks, so the house hears it whichever
-     * screen the app comes back to (`N3-R47`).
+     * screen the app comes back to.
      */
     #[Poll(HowOftenAScreenLooks::WHILE_IN_USE_MS)]
     public function sayItIsInUse(): void

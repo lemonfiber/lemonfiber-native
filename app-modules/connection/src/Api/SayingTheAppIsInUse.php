@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Connection\Api;
 
 use Modules\Connection\Internal\InUseKept;
-use Modules\Connection\Internal\ItWasLastSaid;
+use Modules\Connection\Internal\WhenItWasSaidAsKept;
 use Modules\Kernel\Api\Capture;
 use Modules\Kernel\Api\Clock;
 use Modules\Kernel\Api\ForgetsAStack;
@@ -28,17 +28,20 @@ use Modules\Kernel\Api\Whose;
  * Saying to a stack that a member's app is in use, so the grant they play on holds while the phone is used.
  *
  * Asked by a member's screen each time it looks, and said only where it is
- * due (`N3-R47`): on the first look after the app comes in front, whether it
+ * due: on the first look after the app comes in front, whether it
  * launched or came back, and a day after it was last said while it stays in
  * front. Never for the operator, and never while nobody is looking, so a wake
  * in the background says nothing.
  *
  * When it was last said, and whose session said it, is kept per stack, sealed.
  * It is noted whatever the core answered, so a stack that refuses is asked
- * again at the next arrival or a day later, never on every look.
+ * again at the next arrival or a day later, never on every look. A session
+ * the stack refused is let go of, as every screen lets go of one.
  */
 final readonly class SayingTheAppIsInUse implements ForgetsAStack
 {
+    use LetsGoOfARefusedSession;
+
     public function __construct(
         private Capture $capture,
         private SecureStorage $storage,
@@ -85,11 +88,11 @@ final readonly class SayingTheAppIsInUse implements ForgetsAStack
     private function isDue(StackId $stack, Whose $whose): bool
     {
         return $this->kept->found($this->seal->stack($stack))->either(
-            found: fn(SealedPayload $payload, Shape $shape): ItWasLastSaid => $this->seal->open($payload)->either(
-                opened: static fn(Unsealed $value): ItWasLastSaid => ItWasLastSaid::read($shape, $value),
-                unreadable: static fn(): ItWasLastSaid => ItWasLastSaid::never(),
+            found: fn(SealedPayload $payload, Shape $shape): WhenItWasSaidAsKept => $this->seal->open($payload)->either(
+                opened: static fn(Unsealed $value): WhenItWasSaidAsKept => WhenItWasSaidAsKept::read($shape, $value),
+                unreadable: static fn(): WhenItWasSaidAsKept => WhenItWasSaidAsKept::never(),
             ),
-            none: static fn(): ItWasLastSaid => ItWasLastSaid::never(),
+            none: static fn(): WhenItWasSaidAsKept => WhenItWasSaidAsKept::never(),
         )->isDueFor($whose, $this->capture->cameToTheFront(), $this->clock->now());
     }
 
@@ -99,7 +102,7 @@ final readonly class SayingTheAppIsInUse implements ForgetsAStack
         $now = $this->clock->now();
         $went = $this->core->spoke($stack, $session);
 
-        $this->seal->seal(ItWasLastSaid::written($now, $whose))->either(
+        $this->seal->seal(WhenItWasSaidAsKept::written($now, $whose))->either(
             sealed: fn(SealedPayload $payload): Noted => $this->kept->keep($this->seal->stack($stack->id()), $payload, Shape::current(), $now),
             refused: static fn(): Noted => Noted::notKept(),
         );
@@ -110,7 +113,7 @@ final readonly class SayingTheAppIsInUse implements ForgetsAStack
 
                 return WhetherItWasSaid::Said;
             },
-            refused: static fn(): WhetherItWasSaid => WhetherItWasSaid::Refused,
+            refused: $this->lettingGoIfRefused($stack, $session, static fn(): WhetherItWasSaid => WhetherItWasSaid::Refused),
         );
     }
 }

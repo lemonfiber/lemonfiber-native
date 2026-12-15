@@ -83,7 +83,7 @@ final readonly class TheGrantForThisDevice
 
         return $this->kept->theGrantOn($stack, $for)->either(
             held: function (AGrant $held) use ($stack, $for, $lapsesAt): TheGrantHeld {
-                $renewed = AGrant::of($held->forTheDoor(), $lapsesAt);
+                $renewed = $held->standingUntil($lapsesAt);
                 $this->kept->keepTheGrant($stack, $for, $renewed);
 
                 return TheGrantHeld::held($renewed);

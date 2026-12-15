@@ -42,6 +42,15 @@ it('refuses a grant the door would not accept', function (string $token): void {
     'a line break after it' => [sprintf("%s\n", str_repeat('a', 32))],
 ]);
 
+it('stands longer as the same grant once renewed, and leaves the one it was renewed from as it was', function (): void {
+    $answered = aGrantTheCoreAnswered();
+    $renewed = $answered->standingUntil(Instant::atEpochSeconds(2_000));
+
+    expect($renewed->forTheDoor())->toBe('0123456789abcdef0123456789abcdef')
+        ->and($renewed->lapsesAt()->epochSeconds())->toBe(2_000)
+        ->and($answered->lapsesAt()->epochSeconds())->toBe(1_000);
+});
+
 it('stands until the moment it lapses, and not from then', function (): void {
     expect(aGrantTheCoreAnswered()->hasLapsedBy(Instant::atEpochSeconds(999)))->toBeFalse()
         ->and(aGrantTheCoreAnswered()->hasLapsedBy(Instant::atEpochSeconds(1_000)))->toBeTrue()

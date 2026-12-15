@@ -167,6 +167,16 @@ it('notes it was said where the house renewed nothing, so it asks again at the n
         ->and($house->heardFrom())->toHaveCount(1);
 });
 
+it('lets go of a session the house refused, and keeps one the house only failed to hear', function (KindOfObstacle $kind, bool $kept): void {
+    $keychain = aKeychainFor(Whose::member('ada'));
+    AnAppSayingItIsInUse::over(storage: $keychain, house: AHouseThatHearsItIsInUse::answering(HowSayingItIsInUseWent::refused(Obstacle::of($kind))))->lookedAt(theHouseInUse());
+
+    expect($keychain->isHolding(theHouseInUse()->id()))->toBe($kept);
+})->with([
+    'refused' => [KindOfObstacle::CredentialWasRefused, false],
+    'not heard' => [KindOfObstacle::StackDidNotAnswer, true],
+]);
+
 it('says it again where the seal would not keep that it was said, or what was kept will not open or read', function (): void {
     $house = aHouseRenewingUntil(IN_USE_FROM + 100);
     $unsealed = AnAppSayingItIsInUse::over(storage: aKeychainFor(Whose::member('ada')), house: $house, seal: ASealInMemory::withNoSecureStorage());

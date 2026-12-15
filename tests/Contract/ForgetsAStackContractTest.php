@@ -7,6 +7,7 @@ use Bootstrap\Composition\EveryKeeperOfAStack;
 use Bootstrap\Composition\NothingToAsk;
 use Modules\Connection\Api\ChoosingWhatReachesThePhone;
 use Modules\Connection\Api\RememberingTheWayIn;
+use Modules\Connection\Api\SayingTheAppIsInUse;
 use Modules\Connection\Api\WakingThisPhone;
 use Modules\Device\Api\PlatformPhoneKeys;
 use Modules\Health\Api\AlertsThatMayBeMissing;
@@ -99,7 +100,7 @@ function everyKeeperHoldingTwoStacks(): array
         'what the household asked for' => WhatThePhoneKeeps::noRequestsYet(),
         'the languages members chose' => WhatThePhoneKeeps::noLanguagesYet(),
         'the way that last let a member in' => new RememberingTheWayIn(ASealInMemory::working(), WaysInKeptInMemory::empty(), FrozenClock::at(Instant::atEpochSeconds(1_790_000_060))),
-        'whether the app said it is in use' => AnAppSayingItIsInUse::over(),
+        'whether the app said it is in use' => anAppThatSaidNothingYet(),
         'what is new' => whatNoticesNewsOver(ASealInMemory::working()),
         'whether it wakes the phone' => wakingThePhoneForEveryKeptStack(),
         'what reaches the phone' => new ChoosingWhatReachesThePhone(ASealInMemory::working(), NotifyingKeptInMemory::empty(), FrozenClock::at(Instant::atEpochSeconds(0))),
@@ -265,3 +266,9 @@ it('says it may still keep something where its store cannot be read', function (
 it('stands in for a stack with a declaration the contract would accept', function (): void {
     expect(WhatTheContractAccepts::complaintsAbout('CapabilitiesEnvelope', WhatEveryKeeperKeeps::aDeclarationOfNothing()))->toBe([]);
 });
+
+/** A member's app that has not yet said on any house that it is in use. */
+function anAppThatSaidNothingYet(): SayingTheAppIsInUse
+{
+    return AnAppSayingItIsInUse::over();
+}

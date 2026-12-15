@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support\Fakes;
 
+use Modules\Connection\Api\SayingTheAppIsInUse;
 use Modules\Household\Internal\Screens\FindsItsWayAroundTheHouse;
 use Modules\Wayfinding\Api\TheWayAround;
 use Native\Mobile\Edge\NativeComponent;
@@ -13,5 +14,8 @@ final class AMemberScreenOpenedOverATab extends NativeComponent
 {
     use FindsItsWayAroundTheHouse;
 
-    public function __construct(protected readonly TheWayAround $around) {}
+    public function __construct(
+        protected readonly TheWayAround $around,
+        protected readonly SayingTheAppIsInUse $inUse,
+    ) {}
 }
