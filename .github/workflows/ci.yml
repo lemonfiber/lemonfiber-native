@@ -58,6 +58,7 @@ jobs:
       code: ${{ steps.diff.outputs.code }}
       typecheck: ${{ steps.diff.outputs.typecheck }}
       kotlin: ${{ steps.diff.outputs.kotlin }}
+      android: ${{ steps.diff.outputs.android }}
       swift: ${{ steps.diff.outputs.swift }}
       agreement: ${{ steps.diff.outputs.agreement }}
     steps:
@@ -94,7 +95,7 @@ jobs:
           set -euo pipefail
           # Every gate this job decides, and the only list of them. Each stays
           # false until a changed path names it.
-          declare -A run=([code]=false [typecheck]=false [kotlin]=false [swift]=false [agreement]=false)
+          declare -A run=([code]=false [typecheck]=false [kotlin]=false [android]=false [swift]=false [agreement]=false)
           every() {
             for gate in "${!run[@]}"; do run[${gate}]=$1; done
           }
@@ -116,7 +117,7 @@ jobs:
           changed="$(git diff --name-only "${BASE}" HEAD)"
           nativephp() {
             git show "$1:composer.lock" 2>/dev/null \
-              | jq -c '.packages[]? | select(.name == "nativephp/mobile")' || true
+              | jq -c '.packages[]? | select(.name | startswith("nativephp/"))' || true
           }
           while IFS= read -r path; do
             # What each bridge gate reads, one row per gate. `;;&` tests the
@@ -127,16 +128,20 @@ jobs:
             # patches it with `scripts/patch_nativephp/`. `swift` lints, builds
             # and tests the Swift package, and `kotlin` the Gradle project,
             # whose ktlint reads the root `.editorconfig` as well as the
-            # bridge's own. `agreement` reads the two test trees and the rules
+            # bridge's own. `android` builds the Android app from the same
+            # patched sources, with the bridge's manifest and Android resources
+            # compiled in. `agreement` reads the two test trees and the rules
             # declared to one platform alone.
             case "${path}" in
             bridge/resources/ios/* | scripts/typecheck_native.sh | scripts/patch_nativephp.php | scripts/patch_nativephp/*) run[typecheck]=true ;;&
             bridge/resources/ios/* | bridge/ios/* | bridge/Package.swift | bridge/.swift-format) run[swift]=true ;;&
             bridge/resources/android/* | bridge/android/* | bridge/.editorconfig | .editorconfig) run[kotlin]=true ;;&
+            bridge/resources/android/* | bridge/nativephp.json | scripts/prepare_android_build.php | scripts/patch_nativephp.php | scripts/patch_nativephp/*) run[android]=true ;;&
             bridge/android/src/test/kotlin/* | bridge/ios/Tests/* | bridge/platform-only.txt | scripts/both_halves_agree.py) run[agreement]=true ;;&
             composer.lock)
               if [ "$(nativephp "${BASE}")" != "$(nativephp HEAD)" ]; then
                 run[typecheck]=true
+                run[android]=true
               fi
               ;;
             esac
@@ -313,11 +318,10 @@ jobs:
   # forever. Each condition asks the result as well as the output, for the
   # reason `guards` gives.
   #
-  # There is no build of the plugin, because there is nothing to build: what
-  # ships is a directory of sources the NativePHP builder copies into a host
-  # app. What can be checked without a device is the decision those sources
-  # make — each rule, in both languages — and that every Swift file compiles
-  # for iOS, and that is what these run.
+  # What ships is a directory of sources the NativePHP builder copies into a
+  # host app. Without a device, these check the decision those sources make —
+  # each rule, in both languages — that every Swift file compiles for iOS, and
+  # that the Android app builds with them in it.
 
   kotlin:
     name: kotlin
@@ -351,13 +355,84 @@ jobs:
         working-directory: bridge/android
         run: gradle ktlintCheck detekt test koverVerify --console=plain
 
+  android:
+    name: android
+    needs: scope
+    if: ${{ !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.android == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          coverage: none
+
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        env:
+          COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }}
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: bridge/android/.java-version
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: install NativePHP for Android
+        run: |
+          set -euo pipefail
+          php -r 'require "vendor/autoload.php"; printf("%s=%s\n", Modules\Kernel\Api\WhoThisAppIs::CONFIGURED_AS, Modules\Kernel\Api\WhoThisAppIs::IDENTITY);' > .env
+          php artisan native:install android --no-interaction
+
+      - id: ndk
+        name: the NDK the app names
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^[[:space:]]*ndkVersion = "\([^"]*\)".*/\1/p' nativephp/android/app/build.gradle.kts)"
+          if [ -z "${version}" ]; then
+            echo "::error::nativephp/android/app/build.gradle.kts names no ndkVersion."
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "path=${ANDROID_HOME}/ndk/${version}" >> "$GITHUB_OUTPUT"
+
+      - id: ndk-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.ndk.outputs.path }}
+          key: ndk-${{ runner.os }}-${{ steps.ndk.outputs.version }}
+
+      - name: install the NDK
+        if: steps.ndk-cache.outputs.cache-hit != 'true'
+        env:
+          NDK: ${{ steps.ndk.outputs.version }}
+          NDK_PATH: ${{ steps.ndk.outputs.path }}
+        run: |
+          set -euo pipefail
+          if [ ! -d "${NDK_PATH}" ]; then
+            "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${NDK}" > /dev/null
+          fi
+
+      - name: prepare the build
+        env:
+          COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }}
+        run: php scripts/prepare_android_build.php
+
+      - name: assembleDebug
+        working-directory: nativephp/android
+        run: ./gradlew assembleDebug --console=plain
+
   # Both Swift gates, on one macOS runner. The Swift package's lint, build and
   # tests run where `scope` starts `swift`. Where it starts `typecheck`, every
   # Swift file the bridge ships is compiled for iOS against the NativePHP sources
   # installed beside it: the package builds only the files that need no iOS
   # runtime, and the rest meet a compiler here, or else first in the app build.
   # The bridge's Kotlin is not compiled by this job: see
-  # `scripts/typecheck_native.sh`.
+  # `scripts/typecheck_native.sh`. `android` compiles it.
   swift:
     name: swift
     needs: scope
@@ -730,12 +805,13 @@ jobs:
   # proved nothing. A bridge gate `scope` did not start had nothing to check.
   proved-tree:
     name: record the proven tree
-    needs: [scope, guards, checks, kotlin, swift, agreement, tests, sonar, mutation]
+    needs: [scope, guards, checks, kotlin, android, swift, agreement, tests, sonar, mutation]
     if: >-
       ${{ !cancelled() && needs.scope.outputs.code == 'true'
       && needs.guards.result == 'success' && needs.checks.result == 'success' && needs.tests.result == 'success'
       && (needs.scope.outputs.typecheck != 'true' || needs.swift.result == 'success')
       && (needs.scope.outputs.kotlin != 'true' || needs.kotlin.result == 'success')
+      && (needs.scope.outputs.android != 'true' || needs.android.result == 'success')
       && (needs.scope.outputs.swift != 'true' || needs.swift.result == 'success')
       && (needs.scope.outputs.agreement != 'true' || needs.agreement.result == 'success')
       && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}

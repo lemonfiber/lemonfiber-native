@@ -195,6 +195,7 @@ parameters:
                 # The composition root is a Laravel service provider by
                 # definition; there is no way to bind a port without being one.
                 - Illuminate\Support\ServiceProvider
+                - Native\Mobile\Commands\RunCommand
                 # The navigation stack, whose one overridden method builds a
                 # screen through the container instead of with `new`. Extending
                 # is the only way in: `createComponent()` is protected, and the

@@ -11,7 +11,7 @@
 #   pin-only pin-only / pin-only
 #   ci         what changed,
 #              checks, rules, the rules refuse violations,
-#              kotlin, swift,
+#              kotlin, android, swift,
 #              both halves answer the same questions,
 #              tests and coverage, gate / gate, sonarcloud,
 #              mutation / verdict
