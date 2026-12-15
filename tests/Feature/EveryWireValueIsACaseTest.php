@@ -30,7 +30,6 @@ use Modules\Kernel\Api\HowSureTheTraceIs;
 use Modules\Kernel\Api\HowTheCheckAfterAStartEnded;
 use Modules\Kernel\Api\HowTheDoorWasChosen;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
-use Modules\Kernel\Api\HowTheImportLinked;
 use Modules\Kernel\Api\HowTheLineWasMeasured;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\HowWellADeviceIsServed;
@@ -45,7 +44,6 @@ use Modules\Kernel\Api\Standing;
 use Modules\Kernel\Api\Stream;
 use Modules\Kernel\Api\UnitOfTitle;
 use Modules\Kernel\Api\Waiting;
-use Modules\Kernel\Api\WalkthroughStep;
 use Modules\Kernel\Api\WhatACapDoes;
 use Modules\Kernel\Api\WhatAChangePuts;
 use Modules\Kernel\Api\WhatADownloadClientSaid;
@@ -67,7 +65,6 @@ use Modules\Kernel\Api\WhatKeepsItRunning;
 use Modules\Kernel\Api\WhatLemonfiberAsksFor;
 use Modules\Kernel\Api\WhatSortItIs;
 use Modules\Kernel\Api\WhatTheHandoffNeedsNext;
-use Modules\Kernel\Api\WhatToDoNext;
 use Modules\Kernel\Api\WhatToDoWithTheDownloads;
 use Modules\Kernel\Api\WhenARecipeRuns;
 use Modules\Kernel\Api\WhereAConnectionStands;
@@ -88,15 +85,12 @@ use Modules\Kernel\Api\WhereTheLineStands;
 use Modules\Kernel\Api\WhereTheMonthStands;
 use Modules\Kernel\Api\WhereTheRoomStands;
 use Modules\Kernel\Api\WhereTheUninstallStands;
-use Modules\Kernel\Api\WhereTheWalkthroughIs;
 use Modules\Kernel\Api\WhereThisCopyStands;
 use Modules\Kernel\Api\WhetherTheyCanAsk;
 use Modules\Kernel\Api\WhichRemoval;
-use Modules\Kernel\Api\WhichWalk;
 use Modules\Kernel\Api\WhichWayItWent;
 use Modules\Kernel\Api\WhoMadeACredential;
 use Modules\Kernel\Api\WhoSettledIt;
-use Modules\Kernel\Api\WhyTheWalkthroughStopped;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\HowThePluginCatalogueStands;
 use Modules\Sdk\Internal\WhatAReplayHolds;
@@ -631,53 +625,6 @@ it('everything a traced item\'s history can record has a case', function (): voi
 
     expect($words)->not->toBe([], 'no outcome union was found in the generated envelope');
     expect(TheWireUnions::valuesOf(WhatHappenedToIt::cases()))->toBe($words);
-});
-
-it('every step a walkthrough can narrate or stop at has a case', function (): void {
-    $words = TheWireUnions::unionIn(TheGeneratedEnvelopes::theGeneratedEnvelope('WalkthroughEnvelope'), 'step');
-
-    expect($words)->not->toBe([], 'no step union was found in the generated envelope');
-    expect(TheWireUnions::valuesOf(WalkthroughStep::cases()))->toBe($words);
-});
-
-it('everywhere a walkthrough can end up has a case', function (): void {
-    $words = TheWireUnions::unionIn(TheGeneratedEnvelopes::theGeneratedEnvelope('WalkthroughEnvelope'), 'state');
-
-    expect($words)->not->toBe([], 'no state union was found in the generated envelope');
-    expect(TheWireUnions::valuesOf(WhereTheWalkthroughIs::cases()))->toBe($words);
-});
-
-it('every walk a stack can be offered has a case', function (): void {
-    $words = TheWireUnions::unionIn(TheGeneratedEnvelopes::theGeneratedEnvelope('WalkthroughEnvelope'), 'shape');
-
-    expect($words)->not->toBe([], 'no shape union was found in the generated envelope');
-    expect(TheWireUnions::valuesOf(WhichWalk::cases()))->toBe($words);
-});
-
-it('everything an import can have done with the file has a case', function (): void {
-    $words = TheWireUnions::unionIn(TheGeneratedEnvelopes::theGeneratedEnvelope('WalkthroughEnvelope'), 'link');
-
-    expect($words)->not->toBe([], 'no link union was found in the generated envelope');
-    expect(TheWireUnions::valuesOf(HowTheImportLinked::cases()))->toBe($words);
-});
-
-it('every reason a walkthrough can stop for has a case', function (): void {
-    $words = TheWireUnions::unionIn(TheGeneratedEnvelopes::theGeneratedEnvelope('WalkthroughEnvelope'), 'reason');
-
-    expect($words)->not->toBe([], 'no reason union was found in the generated envelope');
-    expect(TheWireUnions::valuesOf(WhyTheWalkthroughStopped::cases()))->toBe($words);
-});
-
-it('everything a walkthrough can hand over to has a case', function (): void {
-    // A list of the union rather than the union itself, which `unionIn` does
-    // not read, so the list is matched here.
-    preg_match_all("/\\bnext: list<((?:'[a-z_-]+'\\|)+'[a-z_-]+')>/", TheGeneratedEnvelopes::theGeneratedEnvelope('WalkthroughEnvelope'), $found);
-    preg_match_all("/'([a-z_-]+)'/", $found[1] === [] ? '' : $found[1][0], $literals);
-    $words = $literals[1];
-    sort($words);
-
-    expect($words)->not->toBe([], 'no next union was found in the generated envelope');
-    expect(TheWireUnions::valuesOf(WhatToDoNext::cases()))->toBe($words);
 });
 
 it('every way lemonfiber can have been installed has a case', function (): void {
