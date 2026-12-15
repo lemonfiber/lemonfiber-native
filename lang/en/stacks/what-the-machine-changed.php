@@ -103,6 +103,7 @@ return [
             'unreplaced' => 'The media server\'s internal certificate is left as it is; only replacing it again puts it back',
             'unmoved' => 'lemonfiber\'s own guard stays with the plugin that took its place; the release that moved it moved it for good',
             'run' => 'A service is started again, or stopped again',
+            'unrouted' => 'A service\'s way out of the machine is left as it was handed; the next apply hands it its route again',
             'leave' => 'Your own overlay is left as it stands',
             'push-endpoint' => 'A phone\'s push endpoint is left as it stands; only the phone can register it again',
             'regrab' => 'The release is grabbed again and taken off the blocklist',
