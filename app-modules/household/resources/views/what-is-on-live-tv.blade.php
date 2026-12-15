@@ -1,5 +1,5 @@
 @use('Modules\Operator\Api\HowTheColumnScrolls')
-<x-operator::screen-opens :title="__('household.guide.title')" :back="$this->hasAWayBack()" />
+<x-operator::screen-opens :title="__('household.guide.title')" :back="$this->hasAWayBack()" :signed-in="$this->maySignOut()" />
 
 <x-operator::content :scrolls="HowTheColumnScrolls::PulledDownToReadAgain">
 

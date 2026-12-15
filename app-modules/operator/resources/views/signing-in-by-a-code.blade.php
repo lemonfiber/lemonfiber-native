@@ -1,5 +1,5 @@
 @use('Modules\Connection\Api\HowTheSignInWent')
-<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="__('connection.code_title')" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" />
+<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="__('connection.code_title')" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :signed-in="$this->maySignOut()" />
 
 <x-operator::content>
     @if ($this->theCode() !== null)

@@ -391,6 +391,9 @@ enum AStacksScreen: string
     /** What it holds the one thing a screen is about under. */
     public const string ABOUT = '{about}';
 
+    /** What signing out hands the sign-in: whether the stack heard it, as a {@see \Modules\Kernel\Api\WhatSigningOutCameTo} value. */
+    public const string SIGNING_OUT_CAME_TO = 'signing_out_came_to';
+
     /** This screen's path, for one machine; a case that also names what it is about is refused. */
     public function forTheStack(StackId $stack): string
     {

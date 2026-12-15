@@ -1,4 +1,4 @@
-<x-operator::screen-opens :title="__('household.tabs.profile')" :back="$this->hasAWayBack()" />
+<x-operator::screen-opens :title="__('household.tabs.profile')" :back="$this->hasAWayBack()" :signed-in="$this->maySignOut()" />
 
 <x-operator::content>
     <x-design::section>

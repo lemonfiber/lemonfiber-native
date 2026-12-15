@@ -49,7 +49,7 @@ enum WhatStoodInTheWayOfJoining: string
     public static function of(HowTheSignInWent $went): ?self
     {
         return match ($went) {
-            HowTheSignInWent::NotYet, HowTheSignInWent::SignedIn => null,
+            HowTheSignInWent::NotYet, HowTheSignInWent::SignedIn, HowTheSignInWent::SignedOut, HowTheSignInWent::SignedOutUnheard => null,
             HowTheSignInWent::ThePairWasRefused, HowTheSignInWent::CredentialWasRefused => self::Refused,
             HowTheSignInWent::TooManyAttempts => self::TooManyAttempts,
             HowTheSignInWent::NoStoreOnThisDevice, HowTheSignInWent::TheStoreWouldNotOpen => self::NotKept,

@@ -19,7 +19,8 @@ use function view;
  * {@see StacksToChoose}.
  *
  * Where the screen draws words the glossary explains, the bar carries
- * the way to them.
+ * the way to them, and while this phone is signed in to the stack it
+ * carries signing out.
  *
  * It draws the platform's back control where the screen was opened over
  * another, and only there: the screen says which, from the same reading its
@@ -33,6 +34,7 @@ final class StackOpens extends Component
      * @param bool                       $choosing whether the list is open
      * @param bool                       $back     whether the screen was opened over another
      * @param string                     $words    where the words this screen draws are explained, or nothing where it draws none
+     * @param bool                       $signedIn whether this phone is signed in to the stack, which is when the bar offers signing out
      */
     public function __construct(
         public readonly string $title,
@@ -40,6 +42,7 @@ final class StackOpens extends Component
         public readonly bool $choosing,
         public readonly bool $back,
         public readonly string $words = '',
+        public readonly bool $signedIn = false,
     ) {}
 
     public function render(): View

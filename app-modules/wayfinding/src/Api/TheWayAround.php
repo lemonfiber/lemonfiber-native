@@ -19,10 +19,12 @@ use Modules\Kernel\Api\KnowingWhatAStackOffers;
 use Modules\Kernel\Api\Reading;
 use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
+use Modules\Kernel\Api\SigningOut;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\Stacks;
 use Modules\Kernel\Api\Standings;
+use Modules\Kernel\Api\WhatSigningOutCameTo;
 use Modules\Kernel\Api\WhereTheOperatorWas;
 use Modules\Kernel\Api\WhetherItIsOffered;
 use Modules\Stacks\Api\AStacksScreen;
@@ -34,7 +36,7 @@ use function trim;
  * What a screen about one stack reads about the stacks this phone holds, what
  * its menu is called and whose it is, where choosing another stack leads, how
  * each stack stands while the list of them is open, and what the stack it is
- * about offers before a button is drawn.
+ * about offers before a button is drawn, and signing out of it.
  *
  * Every screen about a stack is handed one, built by the container, and asks
  * it rather than the stacks themselves. The container builds each with a
@@ -54,6 +56,7 @@ final readonly class TheWayAround
         private HearingEachStack $hearing,
         private WhereTheOperatorWas $was,
         private KnowingWhatAStackOffers $offering,
+        private SigningOut $signing,
     ) {}
 
     /**
@@ -126,6 +129,28 @@ final readonly class TheWayAround
     public function whoTheMenuIsFor(Stack $stack): WhoTheMenuIsFor
     {
         return WhoTheMenuIsFor::for($this->storage, $stack->id());
+    }
+
+    /** Whether this phone holds a session for this stack, which is when signing out of it is offered. */
+    public function isSignedInTo(Stack $stack): bool
+    {
+        return WhereTappingLeads::for($this->storage, $stack->id()) !== WhereTappingLeads::TheSignIn;
+    }
+
+    /**
+     * Sign out of this stack: the stack asked to end the session this phone
+     * holds for it, the session forgotten whatever the stack answered, and
+     * the pairing kept.
+     */
+    public function signOutOf(Stack $stack): WhatSigningOutCameTo
+    {
+        $came = $this->storage->resume($stack->id())->either(
+            held: fn(Session $session): WhatSigningOutCameTo => $this->signing->signOut($stack, $session),
+            notHeld: static fn(): WhatSigningOutCameTo => WhatSigningOutCameTo::Heard,
+        );
+        $this->storage->forget($stack->id());
+
+        return $came;
     }
 
     /**

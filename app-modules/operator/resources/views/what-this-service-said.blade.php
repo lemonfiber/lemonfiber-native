@@ -3,7 +3,7 @@
 @use('Modules\Stacks\Api\AStacksScreen')
 @use('Modules\Operator\Api\HowTheColumnScrolls')
 @use('Modules\Operator\Internal\ViewModels\WhereTheLinesStart')
-<x-operator::screen-opens :title="__('health.logs_for', ['service' => $this->called()])" :back="$this->hasAWayBack()" :words="$this->wordsOnThisScreen(AGlossedWord::Certificate)" />
+<x-operator::screen-opens :title="__('health.logs_for', ['service' => $this->called()])" :back="$this->hasAWayBack()" :words="$this->wordsOnThisScreen(AGlossedWord::Certificate)" :signed-in="$this->maySignOut()" />
 <x-wayfinding::stacks-to-choose :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" />
 
 @if ($this->answer()->went->cameBack())

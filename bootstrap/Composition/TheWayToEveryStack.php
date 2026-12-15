@@ -96,6 +96,7 @@ use Modules\Kernel\Api\Saying;
 use Modules\Kernel\Api\SelfChecking;
 use Modules\Kernel\Api\SettingWhatServicesRead;
 use Modules\Kernel\Api\SharingTheLine;
+use Modules\Kernel\Api\SigningOut;
 use Modules\Kernel\Api\Stalling;
 use Modules\Kernel\Api\StoppingSeeding;
 use Modules\Kernel\Api\Storing;
@@ -139,6 +140,7 @@ use Modules\Sdk\Api\Copiers;
 use Modules\Sdk\Api\Copyists;
 use Modules\Sdk\Api\CopyWatchers;
 use Modules\Sdk\Api\CrossSeeders;
+use Modules\Sdk\Api\Departures;
 use Modules\Sdk\Api\Dismantlers;
 use Modules\Sdk\Api\Doorkeepers;
 use Modules\Sdk\Api\Doors;
@@ -290,6 +292,7 @@ final class TheWayToEveryStack extends ServiceProvider
         $this->app->bind(Doors::class, PinnedDoors::class);
         $this->app->bind(Admitting::class, Admissions::class);
         $this->app->bind(AdmittingByACode::class, Admissions::class);
+        $this->app->bind(SigningOut::class, Departures::class);
 
         // Asking a stack how it is, which is what a session is opened for.
         //

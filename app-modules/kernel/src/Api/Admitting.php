@@ -21,10 +21,9 @@ namespace Modules\Kernel\Api;
  * never reach an unverified peer — it is the one carrying the operator's
  * password.
  *
- * **There is no `resume()` and no `endSession()` beside it.** A session that has
- * ended is a screen and a session that is discarded is `N4`'s storage,
- * and neither is this. A port method nothing calls is a promise no adapter has
- * been held to; they arrive with the screens that need them.
+ * **There is no `resume()` beside it.** A session that has ended is a screen, a
+ * session that is discarded is `N4`'s storage, and a session signed out of is
+ * {@see SigningOut}'s; none of them is this.
  */
 interface Admitting
 {
