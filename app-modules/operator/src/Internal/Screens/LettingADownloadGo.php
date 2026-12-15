@@ -153,7 +153,7 @@ final class LettingADownloadGo extends NativeComponent implements AwaitsAnOutcom
 
                     return new HowLettingItGoReads()->running();
                 },
-                met: $this->lettingGoIfRefused($stack, new HowLettingItGoReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowLettingItGoReads()->met(...)),
             ),
             notHeld: static fn(): HowLettingItGoWent => new HowLettingItGoReads()->signedOut(),
         ), TheOfferAndItsYes::TheYes);
@@ -238,7 +238,7 @@ final class LettingADownloadGo extends NativeComponent implements AwaitsAnOutcom
 
                 return $this->offer($stack, $session, $job);
             },
-            met: $this->lettingGoIfRefused($stack, new HowLettingItGoReads()->notOffered(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowLettingItGoReads()->notOffered(...)),
         );
     }
 
@@ -253,7 +253,7 @@ final class LettingADownloadGo extends NativeComponent implements AwaitsAnOutcom
                 return new HowLettingItGoReads()->offering($offer);
             },
             ended: static fn(?WhyTheWorkEnded $why): WhatLettingItGoWouldShow => new HowLettingItGoReads()->offerEnded($why),
-            met: $this->lettingGoIfRefused($stack, new HowLettingItGoReads()->notOffered(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowLettingItGoReads()->notOffered(...)),
         );
     }
 
@@ -264,7 +264,7 @@ final class LettingADownloadGo extends NativeComponent implements AwaitsAnOutcom
             stillRunning: static fn(): HowLettingItGoWent => new HowLettingItGoReads()->running(),
             done: static fn(ADownloadLetGo $report): HowLettingItGoWent => new HowLettingItGoReads()->done($report),
             ended: static fn(?WhyTheWorkEnded $why): HowLettingItGoWent => new HowLettingItGoReads()->ended($why),
-            met: $this->lettingGoIfRefused($stack, new HowLettingItGoReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowLettingItGoReads()->met(...)),
         );
     }
 }

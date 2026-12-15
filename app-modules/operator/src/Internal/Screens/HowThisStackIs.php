@@ -429,7 +429,7 @@ final class HowThisStackIs extends NativeComponent
     {
         return $this->asking->about($stack, $session)->either(
             said: static fn(Report $report): WhatTheStackTurnedOutToBe => new HowAStackReads()->said($report),
-            met: $this->lettingGoIfRefused($stack, new HowAStackReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowAStackReads()->met(...)),
         );
     }
 }

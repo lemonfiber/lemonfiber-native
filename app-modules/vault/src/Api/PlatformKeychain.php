@@ -82,6 +82,22 @@ final readonly class PlatformKeychain implements SecureStorage
         return Kept::safely();
     }
 
+    public function forgetIfStill(StackId $stack, Session $session): Forgotten
+    {
+        return $this->resume($stack)->either(
+            held: function (Session $held) use ($stack, $session): Forgotten {
+                if (! $held->is($session)) {
+                    return Forgotten::nothing();
+                }
+
+                $this->forget($stack);
+
+                return Forgotten::rows(1);
+            },
+            notHeld: static fn(): Forgotten => Forgotten::nothing(),
+        );
+    }
+
     public function forgetTheStack(StackId $stack): Forgotten
     {
         return $this->store->read($this->keyFor($stack))->either(

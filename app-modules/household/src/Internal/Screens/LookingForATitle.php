@@ -231,8 +231,8 @@ final class LookingForATitle extends NativeComponent
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhatTheSearchShows => $asking($stack, $session)->either(
                 found: fn(WhatASearchFound $page): WhatTheSearchShows => $this->pictured(new HowAFoundTitleReads()->found($words, $page), $stack, $session),
-                refused: function (Obstacle $why) use ($stack): WhatTheSearchShows {
-                    $this->letGoOfTheSession($why, $stack);
+                refused: function (Obstacle $why) use ($stack, $session): WhatTheSearchShows {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return new HowAFoundTitleReads()->searchMet($why);
                 },

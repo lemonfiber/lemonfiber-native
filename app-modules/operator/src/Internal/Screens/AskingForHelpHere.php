@@ -163,8 +163,8 @@ final class AskingForHelpHere extends NativeComponent implements AwaitsAnOutcome
         $came = $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhatHandingOverCameTo => $this->helping->fetch($stack, $session, $written)->either(
                 fetched: fn(ABundleFile $file): WhatHandingOverCameTo => $this->handed($file),
-                met: function (Obstacle $why) use ($stack): WhatHandingOverCameTo {
-                    $this->letGoOfTheSession($why, $stack);
+                met: function (Obstacle $why) use ($stack, $session): WhatHandingOverCameTo {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return WhatHandingOverCameTo::stoppedBy($why->said());
                 },
@@ -209,7 +209,7 @@ final class AskingForHelpHere extends NativeComponent implements AwaitsAnOutcome
             done: fn(ABundle $bundle): HowTheBundleWent => new HowABundleReads()->done($bundle, $this->clock->now()),
             refused: static fn(ARefusalInItsWords $why): HowTheBundleWent => new HowABundleReads()->refused($why),
             ended: static fn(?WhyTheWorkEnded $why): HowTheBundleWent => new HowABundleReads()->ended($why),
-            met: $this->lettingGoIfRefused($stack, new HowABundleReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowABundleReads()->met(...)),
         );
     }
 
@@ -270,7 +270,7 @@ final class AskingForHelpHere extends NativeComponent implements AwaitsAnOutcome
 
                     return new HowABundleReads()->running();
                 },
-                met: $this->lettingGoIfRefused($stack, new HowABundleReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowABundleReads()->met(...)),
             ),
             notHeld: $this->withNoSessionHeld(...),
         );

@@ -177,8 +177,8 @@ final readonly class HearingWhileAway
             alive: static fn(): HowFarItGot => HowFarItGot::StillSpeaking,
             said: static fn(): HowFarItGot => HowFarItGot::HeardOut,
             closed: static fn(): HowFarItGot => HowFarItGot::HeardOut,
-            met: function (Obstacle $why) use ($stack): HowFarItGot {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): HowFarItGot {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return HowFarItGot::HeardOut;
             },

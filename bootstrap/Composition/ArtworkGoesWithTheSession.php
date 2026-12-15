@@ -43,6 +43,17 @@ final readonly class ArtworkGoesWithTheSession implements SecureStorage
         return $this->store->forget($stack);
     }
 
+    public function forgetIfStill(StackId $stack, Session $session): Forgotten
+    {
+        $forgotten = $this->store->forgetIfStill($stack, $session);
+
+        if ($forgotten->howMany() > 0) {
+            $this->artwork->letGoOf($stack);
+        }
+
+        return $forgotten;
+    }
+
     public function resume(StackId $stack): Resumed
     {
         return $this->store->resume($stack);

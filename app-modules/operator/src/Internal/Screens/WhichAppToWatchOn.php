@@ -87,7 +87,7 @@ final class WhichAppToWatchOn extends NativeComponent
     {
         return $this->advising->advisedBy($stack, $session)->either(
             found: static fn(WhatToWatchOn $advice): TheAdviceTurnedOutToBe => new HowTheAdviceReads()->this($advice),
-            met: $this->lettingGoIfRefused($stack, new HowTheAdviceReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheAdviceReads()->met(...)),
         );
     }
 }

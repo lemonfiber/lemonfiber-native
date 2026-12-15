@@ -74,7 +74,7 @@ final class WhereTheSubtitlesStand extends NativeComponent implements AwaitsAnOu
             $this->answered = $this->storage->resume($stack->id())->either(
                 held: fn(Session $session): TheSubtitlesAsShown => $this->finding->subtitles($stack, $session)->either(
                     said: fn(TheSubtitleFinder $finder): TheSubtitlesAsShown => new HowTheSubtitlesRead()->these($finder, $this->clock->now()),
-                    met: $this->lettingGoIfRefused($stack, new HowTheSubtitlesRead()->met(...)),
+                    met: $this->lettingGoIfRefused($stack, $session, new HowTheSubtitlesRead()->met(...)),
                 ),
                 notHeld: static fn(): TheSubtitlesAsShown => new HowTheSubtitlesRead()->signedOut(),
             );

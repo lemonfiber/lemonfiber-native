@@ -176,8 +176,8 @@ final class WhatThisTitleIs extends NativeComponent implements HearsThePlayer
         return $this->watching->theTitle($stack, $session, $whose, $page)->either(
             told: fn(ATitle $title): WhatThisTitleTurnedOutToBe => new HowATitleReads()->told($title)->pictured($this->pictures->ofAHolding($stack, $session, $whose, $page)),
             absent: static fn(): WhatThisTitleTurnedOutToBe => new HowATitleReads()->absent(),
-            refused: function (Obstacle $why) use ($stack): WhatThisTitleTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            refused: function (Obstacle $why) use ($stack, $session): WhatThisTitleTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowATitleReads()->met($why);
             },

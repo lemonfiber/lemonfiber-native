@@ -38,7 +38,7 @@ final readonly class TheLanguagesOnOffer
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): TheirLanguagesAsShown => $this->house->subtitleLanguagesOf($stack, $session)->either(
                 told: static fn(TheHousesSubtitleLanguages $offered): TheirLanguagesAsShown => $shown->chosen($chosen, $offered),
-                refused: $this->lettingGoIfRefused($stack, static fn(): TheirLanguagesAsShown => $shown->unread($chosen)),
+                refused: $this->lettingGoIfRefused($stack, $session, static fn(): TheirLanguagesAsShown => $shown->unread($chosen)),
             ),
             notHeld: static fn(): TheirLanguagesAsShown => $shown->unread($chosen),
         );

@@ -95,7 +95,7 @@ final class WhatEachServiceIsFor extends NativeComponent
                 => new HowTheCatalogueReads()->this($catalogue),
             refused: static fn(ARefusalInItsWords $why): TheCatalogueTurnedOutToBe
                 => new HowTheCatalogueReads()->refused($why),
-            met: $this->lettingGoIfRefused($stack, new HowTheCatalogueReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheCatalogueReads()->met(...)),
         );
     }
 }

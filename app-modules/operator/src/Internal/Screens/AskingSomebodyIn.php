@@ -305,7 +305,7 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
         return $this->answered ??= $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhoIsInTurnedOutToBe => $this->inviting->whoIsIn($stack, $session)->either(
                 found: static fn(TheMembers $members): WhoIsInTurnedOutToBe => new HowWhoIsInReads()->these($members),
-                met: $this->lettingGoIfRefused($stack, new HowWhoIsInReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowWhoIsInReads()->met(...)),
             ),
             notHeld: static fn(): WhoIsInTurnedOutToBe => new HowWhoIsInReads()->signedOut(),
         );
@@ -319,7 +319,7 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheInvitationTurnedOutToBe
     {
-        return $this->shown($this->inviting->whatBecameOf($stack, $session, $job), $stack, $this->about);
+        return $this->shown($this->inviting->whatBecameOf($stack, $session, $job), $stack, $session, $this->about);
     }
 
     protected function whileNoJobIsFollowed(): TheInvitationTurnedOutToBe
@@ -342,13 +342,13 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheInvitationTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $name),
+            held: fn(Session $session): TheInvitationTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $session, $name),
             notHeld: static fn(): TheInvitationTurnedOutToBe => new HowTheInvitationReads()->signedOut($name),
         );
     }
 
     /** What the stack said, as the screen draws it, holding what to follow or to agree to. */
-    private function shown(WhatBecameOfTheInvitation $became, Stack $stack, string $name): TheInvitationTurnedOutToBe
+    private function shown(WhatBecameOfTheInvitation $became, Stack $stack, Session $session, string $name): TheInvitationTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job) use ($name): TheInvitationTurnedOutToBe {
@@ -368,8 +368,8 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
             },
             ended: static fn(?WhyTheWorkEnded $why): TheInvitationTurnedOutToBe => new HowTheInvitationReads()->ended($why, $name),
             refused: static fn(string $because): TheInvitationTurnedOutToBe => new HowTheInvitationReads()->refused($because, $name),
-            met: function (Obstacle $why) use ($stack, $name): TheInvitationTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session, $name): TheInvitationTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowTheInvitationReads()->met($why, $name);
             },

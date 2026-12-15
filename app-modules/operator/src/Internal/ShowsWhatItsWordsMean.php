@@ -64,8 +64,8 @@ trait ShowsWhatItsWordsMean
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): TheGlossary => $this->explaining()->glossaryOn($stack, $session)->either(
                 found: static fn(TheGlossary $words): TheGlossary => $words,
-                met: function (Obstacle $why) use ($stack): TheGlossary {
-                    $this->letGoOfTheSession($why, $stack);
+                met: function (Obstacle $why) use ($stack, $session): TheGlossary {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return TheGlossary::of();
                 },

@@ -252,6 +252,33 @@ it('has nothing once the session has been forgotten', function (): void {
     }
 });
 
+it('forgets the session it holds when that is the one asked after', function (): void {
+    foreach (everyStoreHolding() as $which => $store) {
+        $forgotten = $store->forgetIfStill(aStackThatIsPaired(), Session::of(THE_TOKEN));
+
+        expect($forgotten->howMany())->toBe(1, $which)
+            ->and(whatWasResumed($store->resume(aStackThatIsPaired())))->toBe('nothing', $which);
+    }
+});
+
+it('keeps a session kept since, when an earlier one is asked after', function (): void {
+    foreach (everyStoreHolding() as $which => $store) {
+        $forgotten = $store->forgetIfStill(aStackThatIsPaired(), Session::of('an-earlier-session-not-a-secret'));
+
+        expect($forgotten->howMany())->toBe(0, $which)
+            ->and(whatWasResumed($store->resume(aStackThatIsPaired())))->toBe(THE_TOKEN, $which);
+    }
+});
+
+it('forgets nothing where no session is held', function (): void {
+    $never = StackId::of(Nonce::of('b2c3d4e5f6071829'));
+
+    foreach (everyStoreHolding() as $which => $store) {
+        expect($store->forgetIfStill($never, Session::of(THE_TOKEN))->howMany())->toBe(0, $which)
+            ->and(whatWasResumed($store->resume(aStackThatIsPaired())))->toBe(THE_TOKEN, $which);
+    }
+});
+
 it('a store that will not open has no session rather than a fault', function (): void {
     // Both refusals answer the same way here, which is the one place this port
     // does *not* tell them apart. A keychain that cannot be read is a keychain

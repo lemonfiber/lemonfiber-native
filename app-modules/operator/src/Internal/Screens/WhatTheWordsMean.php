@@ -219,7 +219,7 @@ final class WhatTheWordsMean extends NativeComponent
 
                 return $this->read($words);
             },
-            met: $this->lettingGoIfRefused($stack, new HowTheWordsRead()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheWordsRead()->met(...)),
         );
     }
 
@@ -240,8 +240,8 @@ final class WhatTheWordsMean extends NativeComponent
 
                 return $held;
             },
-            met: function (Obstacle $why) use ($stack, $word, $held): TheGlossary {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $word, $held, $session): TheGlossary {
+                $this->letGoOfTheSession($why, $stack, $session);
                 $this->asked = new AWordAskedAbout($word->said(), unexplained: false, met: $why->said());
 
                 return $held;

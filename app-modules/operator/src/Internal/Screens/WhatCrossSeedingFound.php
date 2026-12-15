@@ -76,7 +76,7 @@ final class WhatCrossSeedingFound extends NativeComponent implements AwaitsAnOut
             $this->answered = $this->storage->resume($stack->id())->either(
                 held: fn(Session $session): CrossSeedingAsShown => $this->seeding->crossSeeding($stack, $session)->either(
                     said: fn(TheCrossSeeding $seeding): CrossSeedingAsShown => new HowCrossSeedingReads()->these($seeding, $this->clock->now()),
-                    met: $this->lettingGoIfRefused($stack, new HowCrossSeedingReads()->met(...)),
+                    met: $this->lettingGoIfRefused($stack, $session, new HowCrossSeedingReads()->met(...)),
                 ),
                 notHeld: static fn(): CrossSeedingAsShown => new HowCrossSeedingReads()->signedOut(),
             );

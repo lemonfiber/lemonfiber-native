@@ -187,7 +187,7 @@ final class WhereThisGotTo extends NativeComponent implements AwaitsAnOutcome
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheRunTurnedOutToBe
     {
-        return $this->shown($this->indexers->whatBecameOf($stack, $session, $job), $stack);
+        return $this->shown($this->indexers->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     protected function whileNoJobIsFollowed(): TheRunTurnedOutToBe
@@ -243,7 +243,7 @@ final class WhereThisGotTo extends NativeComponent implements AwaitsAnOutcome
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheRunTurnedOutToBe => $this->shown($asking($stack, $session), $stack),
+            held: fn(Session $session): TheRunTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $session),
             notHeld: $this->withNoSessionHeld(...),
         );
     }
@@ -253,7 +253,7 @@ final class WhereThisGotTo extends NativeComponent implements AwaitsAnOutcome
      *
      * @param WhatBecameOfTheWork<WhereItGotTo> $became
      */
-    private function shown(WhatBecameOfTheWork $became, Stack $stack): TheRunTurnedOutToBe
+    private function shown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheRunTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job): TheRunTurnedOutToBe {
@@ -268,8 +268,8 @@ final class WhereThisGotTo extends NativeComponent implements AwaitsAnOutcome
             },
             ended: static fn(?WhyTheWorkEnded $why): TheRunTurnedOutToBe => new HowTheRunReads()->ended($why),
             refused: static fn(ARefusalInItsWords $why): TheRunTurnedOutToBe => new HowTheRunReads()->refused($why),
-            met: function (Obstacle $why) use ($stack): TheRunTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): TheRunTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowTheRunReads()->met($why);
             },
@@ -281,8 +281,8 @@ final class WhereThisGotTo extends NativeComponent implements AwaitsAnOutcome
     {
         return $this->tracing->tracedOn($stack, $session, $following)->either(
             found: fn(WhereItGotTo $trace): TheTraceTurnedOutToBe => new HowATraceReads()->this($trace, $this->clock->now()),
-            met: function (Obstacle $why) use ($stack, $following): TheTraceTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $following, $session): TheTraceTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowATraceReads()->met($why, $following->term());
             },

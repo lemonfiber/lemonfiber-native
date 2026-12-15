@@ -220,7 +220,7 @@ trait ProposesAChange
     {
         return match (ASettingChangeFollowed::asked($for)) {
             ASettingChangeFollowed::InTheStore => $this->whatBecameOfTheChange($stack, $session, $job),
-            ASettingChangeFollowed::OnceLanded => $this->whatTheLandingCameTo($this->adjusting->whatBecameOf($stack, $session, $job), $stack),
+            ASettingChangeFollowed::OnceLanded => $this->whatTheLandingCameTo($this->adjusting->whatBecameOf($stack, $session, $job), $stack, $session),
         };
     }
 
@@ -272,8 +272,8 @@ trait ProposesAChange
 
                     return $this->proposed ?? new HowAChangeReads()->nothingOpen();
                 },
-                met: function (Obstacle $why) use ($stack): WhatAChangeTurnedOutToBe {
-                    $this->letGoOfTheSession($why, $stack);
+                met: function (Obstacle $why) use ($stack, $session): WhatAChangeTurnedOutToBe {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return $this->proposed = new HowAChangeReads()->met($why);
                 },
@@ -283,7 +283,7 @@ trait ProposesAChange
     }
 
     /** What the waiting came to, on the row it changes; once it is over, what the screen read is read again. */
-    private function whatTheLandingCameTo(HowAgreedWorkIsGoing $landed, Stack $stack): HowTheLandingWent
+    private function whatTheLandingCameTo(HowAgreedWorkIsGoing $landed, Stack $stack, Session $session): HowTheLandingWent
     {
         $key = $this->landingOn;
         $reads = new HowALandingReads();
@@ -291,8 +291,8 @@ trait ProposesAChange
             stillRunning: static fn(): HowTheLandingWent => $reads->waiting($key),
             done: static fn(WhereTheChangeStands $stands): HowTheLandingWent => $reads->made($key, $stands),
             ended: static fn(?WhyTheWorkEnded $why): HowTheLandingWent => $reads->ended($key, $why),
-            met: function (Obstacle $why) use ($stack, $key, $reads): HowTheLandingWent {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session, $key, $reads): HowTheLandingWent {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return $reads->met($key, $why);
             },
@@ -357,8 +357,8 @@ trait ProposesAChange
             )->either(
                 said: static fn(WhereTheChangeStands $stands): WhatAChangeTurnedOutToBe
                     => new HowAChangeReads()->stands($stands),
-                refused: function (Obstacle $why) use ($stack): WhatAChangeTurnedOutToBe {
-                    $this->letGoOfTheSession($why, $stack);
+                refused: function (Obstacle $why) use ($stack, $session): WhatAChangeTurnedOutToBe {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return new HowAChangeReads()->met($why);
                 },

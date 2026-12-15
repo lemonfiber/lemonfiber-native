@@ -49,7 +49,7 @@ final readonly class TheLiveTvShelf
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session, Whose $whose): WhatTheChannelsTurnedOutToBe => $this->tuning->theChannelsOf($stack, $session, $whose)->either(
                 told: fn(TheChannels $channels): WhatTheChannelsTurnedOutToBe => new HowTheChannelsRead($this->zone->zone())->these($channels),
-                refused: $this->lettingGoIfRefused($stack, static fn(): WhatTheChannelsTurnedOutToBe => WhatTheChannelsTurnedOutToBe::none()),
+                refused: $this->lettingGoIfRefused($stack, $session, static fn(): WhatTheChannelsTurnedOutToBe => WhatTheChannelsTurnedOutToBe::none()),
             ),
             notHeld: static fn(): WhatTheChannelsTurnedOutToBe => WhatTheChannelsTurnedOutToBe::none(),
         );

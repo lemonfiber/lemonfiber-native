@@ -92,7 +92,7 @@ final class WhatYouAreToldAbout extends NativeComponent
         return $this->telling->toldAbout($stack, $session)->either(
             told: static fn(WhatTheOperatorIsTold $told): WhatIsToldTurnedOutToBe
                 => new HowWhatIsToldReads()->this($told),
-            met: $this->lettingGoIfRefused($stack, new HowWhatIsToldReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowWhatIsToldReads()->met(...)),
         );
     }
 }

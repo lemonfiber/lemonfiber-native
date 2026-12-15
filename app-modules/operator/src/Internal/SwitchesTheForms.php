@@ -153,7 +153,7 @@ trait SwitchesTheForms
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheSwitchTurnedOutToBe
     {
-        return $this->switchShown($this->switching->whatBecameOf($stack, $session, $job), $stack);
+        return $this->switchShown($this->switching->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     protected function whileNoJobIsFollowed(): TheSwitchTurnedOutToBe
@@ -179,7 +179,7 @@ trait SwitchesTheForms
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheSwitchTurnedOutToBe => $this->switchShown($asking($stack, $session), $stack),
+            held: fn(Session $session): TheSwitchTurnedOutToBe => $this->switchShown($asking($stack, $session), $stack, $session),
             notHeld: static fn(): TheSwitchTurnedOutToBe => new HowTheSwitchReads()->signedOut(),
         );
     }
@@ -187,7 +187,7 @@ trait SwitchesTheForms
     /**
      * @param WhatBecameOfTheWork<TheSwitch> $became
      */
-    private function switchShown(WhatBecameOfTheWork $became, Stack $stack): TheSwitchTurnedOutToBe
+    private function switchShown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheSwitchTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job): TheSwitchTurnedOutToBe {
@@ -207,8 +207,8 @@ trait SwitchesTheForms
             },
             ended: fn(?WhyTheWorkEnded $why): TheSwitchTurnedOutToBe => new HowTheSwitchReads()->ended($why),
             refused: fn(ARefusalInItsWords $why): TheSwitchTurnedOutToBe => new HowTheSwitchReads()->refused($why),
-            met: function (Obstacle $why) use ($stack): TheSwitchTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): TheSwitchTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowTheSwitchReads()->met($why);
             },

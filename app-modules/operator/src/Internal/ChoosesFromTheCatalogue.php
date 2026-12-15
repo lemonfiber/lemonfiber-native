@@ -82,8 +82,8 @@ trait ChoosesFromTheCatalogue
         return $this->catalogued = $this->storage->resume($stack->id())->either(
             held: fn(Session $session): ThePluginCatalogueAsShown => $this->extending->catalogueOf($stack, $session)->either(
                 found: fn(ThePluginCatalogue $catalogue): ThePluginCatalogueAsShown => $this->held($catalogue, $this->listening->clock->now()),
-                met: function (Obstacle $why) use ($stack): ThePluginCatalogueAsShown {
-                    $this->letGoOfTheSession($why, $stack);
+                met: function (Obstacle $why) use ($stack, $session): ThePluginCatalogueAsShown {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return new HowThePluginCatalogueReads()->met($why);
                 },

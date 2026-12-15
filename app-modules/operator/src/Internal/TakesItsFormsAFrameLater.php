@@ -111,13 +111,13 @@ trait TakesItsFormsAFrameLater
     private function askAndKeep(Stack $stack, SecureStorage $storage, Supervising $supervising, KeepingWhatItRuns $kept): WhatThisStackRunsTurnedOutToBe
     {
         return $storage->resume($stack->id())->either(
-            held: fn(Session $session): WhatThisStackRunsTurnedOutToBe => $this->listedFrom($supervising->running($stack, $session), $stack, $kept),
+            held: fn(Session $session): WhatThisStackRunsTurnedOutToBe => $this->listedFrom($supervising->running($stack, $session), $stack, $session, $kept),
             notHeld: fn(): WhatThisStackRunsTurnedOutToBe => $this->besideWhatWasKept($stack, $kept, HowTheReadingWent::theSessionEnded(), new HowAListingReads()->signedOut()),
         );
     }
 
     /** What the stack answered it is running and holds back, the running kept for the next opening, or what it met instead beside what was kept. */
-    private function listedFrom(WhatIsRunning $running, Stack $stack, KeepingWhatItRuns $kept): WhatThisStackRunsTurnedOutToBe
+    private function listedFrom(WhatIsRunning $running, Stack $stack, Session $session, KeepingWhatItRuns $kept): WhatThisStackRunsTurnedOutToBe
     {
         return $running->either(
             these: static function (Daemons $daemons) use ($stack, $kept, $running): WhatThisStackRunsTurnedOutToBe {
@@ -125,8 +125,8 @@ trait TakesItsFormsAFrameLater
 
                 return new HowAListingReads()->these($daemons, $running->waiting());
             },
-            met: function (Obstacle $why) use ($stack, $kept): WhatThisStackRunsTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session, $kept): WhatThisStackRunsTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return $this->besideWhatWasKept($stack, $kept, HowTheReadingWent::somethingStopped($why), new HowAListingReads()->met($why));
             },

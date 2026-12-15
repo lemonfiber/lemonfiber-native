@@ -195,7 +195,7 @@ final class TakingACopyHere extends NativeComponent implements AwaitsAnOutcome
             stillRunning: static fn(): HowTheCopyWent => new HowACopyReads()->running($asked->scope()),
             done: static fn(ACopyTaken $report): HowTheCopyWent => new HowACopyReads()->done($report),
             ended: static fn(?WhyTheWorkEnded $why): HowTheCopyWent => new HowACopyReads()->ended($why, $asked->scope()),
-            met: $this->lettingGoIfRefused($stack, new HowACopyReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowACopyReads()->met(...)),
         );
     }
 
@@ -234,7 +234,7 @@ final class TakingACopyHere extends NativeComponent implements AwaitsAnOutcome
 
                     return new HowACopyReads()->running($asked->scope());
                 },
-                met: $this->lettingGoIfRefused($stack, new HowACopyReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowACopyReads()->met(...)),
             ),
             notHeld: static fn(): HowTheCopyWent => new HowACopyReads()->signedOut(),
         ));

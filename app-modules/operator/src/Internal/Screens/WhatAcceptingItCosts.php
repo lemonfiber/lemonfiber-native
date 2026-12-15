@@ -102,8 +102,8 @@ final class WhatAcceptingItCosts extends NativeComponent implements AwaitsAnOutc
         return $this->answered ??= $this->storage->resume($stack->id())->either(
             held: fn(Session $session): TheWarningTurnedOutToBe => $this->asking->about($stack, $session)->either(
                 said: static fn(Report $report): TheWarningTurnedOutToBe => new HowAWarningReads()->in($report, $named),
-                met: function (Obstacle $why) use ($stack): TheWarningTurnedOutToBe {
-                    $this->letGoOfTheSession($why, $stack);
+                met: function (Obstacle $why) use ($stack, $session): TheWarningTurnedOutToBe {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return new HowAWarningReads()->met($why);
                 },
@@ -119,7 +119,7 @@ final class WhatAcceptingItCosts extends NativeComponent implements AwaitsAnOutc
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheAcceptanceTurnedOutToBe
     {
-        return $this->shown($this->answering->whatBecameOf($stack, $session, $job), $stack);
+        return $this->shown($this->answering->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     protected function whileNoJobIsFollowed(): TheAcceptanceTurnedOutToBe
@@ -138,7 +138,7 @@ final class WhatAcceptingItCosts extends NativeComponent implements AwaitsAnOutc
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheAcceptanceTurnedOutToBe => $this->shown($asking($stack, $session), $stack),
+            held: fn(Session $session): TheAcceptanceTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $session),
             notHeld: static fn(): TheAcceptanceTurnedOutToBe => new HowTheAcceptanceReads()->signedOut(),
         );
     }
@@ -146,7 +146,7 @@ final class WhatAcceptingItCosts extends NativeComponent implements AwaitsAnOutc
     /**
      * @param WhatBecameOfTheWork<Report> $became
      */
-    private function shown(WhatBecameOfTheWork $became, Stack $stack): TheAcceptanceTurnedOutToBe
+    private function shown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheAcceptanceTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job): TheAcceptanceTurnedOutToBe {
@@ -162,8 +162,8 @@ final class WhatAcceptingItCosts extends NativeComponent implements AwaitsAnOutc
             },
             ended: static fn(?WhyTheWorkEnded $why): TheAcceptanceTurnedOutToBe => new HowTheAcceptanceReads()->ended($why),
             refused: static fn(ARefusalInItsWords $why): TheAcceptanceTurnedOutToBe => new HowTheAcceptanceReads()->refused($why),
-            met: function (Obstacle $why) use ($stack): TheAcceptanceTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): TheAcceptanceTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowTheAcceptanceReads()->met($why);
             },

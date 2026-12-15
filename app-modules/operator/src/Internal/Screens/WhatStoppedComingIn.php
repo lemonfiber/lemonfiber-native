@@ -170,7 +170,7 @@ final class WhatStoppedComingIn extends NativeComponent
         return $this->stalling->stoppedOn($stack, $session)->either(
             these: static fn(Stalled $stalled): WhatStoppedTurnedOutToBe
                 => new HowAStallReads()->these($stalled),
-            met: $this->lettingGoIfRefused($stack, new HowAStallReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowAStallReads()->met(...)),
         );
     }
 }

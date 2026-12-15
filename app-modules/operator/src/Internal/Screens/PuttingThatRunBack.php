@@ -154,7 +154,7 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
 
                     return new HowARunBackReads()->running();
                 },
-                met: $this->lettingGoIfRefused($stack, new HowARunBackReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowARunBackReads()->met(...)),
             ),
             notHeld: static fn(): HowPuttingARunBackWent => new HowARunBackReads()->signedOut(),
         ));
@@ -194,7 +194,7 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
             done: static fn(ARunPutBack $report): HowPuttingARunBackWent => new HowARunBackReads()->done($report),
             refused: static fn(ARefusalInItsWords $why): HowPuttingARunBackWent => new HowARunBackReads()->refused($why),
             ended: static fn(?WhyTheWorkEnded $why): HowPuttingARunBackWent => new HowARunBackReads()->ended($why),
-            met: $this->lettingGoIfRefused($stack, new HowARunBackReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowARunBackReads()->met(...)),
         );
     }
 
@@ -234,7 +234,7 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
 
                 return new HowARunBackReads()->shown($this->shown, $this->clock->now());
             },
-            met: $this->lettingGoIfRefused($stack, new HowARunBackReads()->notShown(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowARunBackReads()->notShown(...)),
         );
     }
 }

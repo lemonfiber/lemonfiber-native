@@ -150,8 +150,8 @@ final class WhatTheHouseholdIsAllowed extends NativeComponent implements AwaitsA
         return $this->answered ??= $this->storage->resume($stack->id())->either(
             held: fn(Session $session): TheAllowanceTurnedOutToBe => $this->owing->toHandOver($stack, $session)->either(
                 told: static fn(Sentences $said): TheAllowanceTurnedOutToBe => new HowTheAllowanceReads()->these($said),
-                refused: function (Obstacle $why) use ($stack): TheAllowanceTurnedOutToBe {
-                    $this->letGoOfTheSession($why, $stack);
+                refused: function (Obstacle $why) use ($stack, $session): TheAllowanceTurnedOutToBe {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return new HowTheAllowanceReads()->met($why);
                 },
@@ -181,7 +181,7 @@ final class WhatTheHouseholdIsAllowed extends NativeComponent implements AwaitsA
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheAllowanceChangeTurnedOutToBe
     {
-        return $this->shown($this->choosing->whatBecameOf($stack, $session, $job), $stack);
+        return $this->shown($this->choosing->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     protected function whileNoJobIsFollowed(): TheAllowanceChangeTurnedOutToBe
@@ -200,7 +200,7 @@ final class WhatTheHouseholdIsAllowed extends NativeComponent implements AwaitsA
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheAllowanceChangeTurnedOutToBe => $this->shown($asking($stack, $session), $stack),
+            held: fn(Session $session): TheAllowanceChangeTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $session),
             notHeld: static fn(): TheAllowanceChangeTurnedOutToBe => new HowTheAllowanceChangeReads()->signedOut(),
         );
     }
@@ -208,7 +208,7 @@ final class WhatTheHouseholdIsAllowed extends NativeComponent implements AwaitsA
     /**
      * @param WhatBecameOfTheWork<TheAllowanceAsChanged> $became
      */
-    private function shown(WhatBecameOfTheWork $became, Stack $stack): TheAllowanceChangeTurnedOutToBe
+    private function shown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheAllowanceChangeTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job): TheAllowanceChangeTurnedOutToBe {
@@ -227,8 +227,8 @@ final class WhatTheHouseholdIsAllowed extends NativeComponent implements AwaitsA
             },
             ended: static fn(?WhyTheWorkEnded $why): TheAllowanceChangeTurnedOutToBe => new HowTheAllowanceChangeReads()->ended($why),
             refused: static fn(ARefusalInItsWords $why): TheAllowanceChangeTurnedOutToBe => new HowTheAllowanceChangeReads()->refused($why),
-            met: function (Obstacle $why) use ($stack): TheAllowanceChangeTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): TheAllowanceChangeTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowTheAllowanceChangeReads()->met($why);
             },

@@ -125,3 +125,17 @@ it('lets go of a stack\'s pictures whenever its session is kept, forgotten or th
         ->and($held->holds(aPostersKey()))->toBeFalse()
         ->and($store->resume(theStackArtworkIsHeldFor())->either(held: static fn(): Code => Code::of('held'), notHeld: static fn(): Code => Code::of('nothing'))->shown())->toBe('nothing');
 });
+
+it('lets go of a stack\'s pictures only where the session asked after is the one it holds', function (): void {
+    $held = ArtworkHeldInMemory::working();
+    $store = new ArtworkGoesWithTheSession(AKeychainInMemory::working(), $held);
+    $store->keep(theStackArtworkIsHeldFor(), Session::of('a-session-not-a-secret'), Whose::member('robin'));
+    $held->hold(aPostersKey(), theStackArtworkIsHeldFor(), Artwork::of('a picture'));
+
+    $store->forgetIfStill(theStackArtworkIsHeldFor(), Session::of('an-earlier-session-not-a-secret'));
+    $keptSince = $held->holds(aPostersKey());
+    $store->forgetIfStill(theStackArtworkIsHeldFor(), Session::of('a-session-not-a-secret'));
+
+    expect($keptSince)->toBeTrue()
+        ->and($held->holds(aPostersKey()))->toBeFalse();
+});

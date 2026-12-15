@@ -105,7 +105,7 @@ final class WhereThisComesFrom extends NativeComponent
         return $this->provenance->declaredOn($stack, $session)->either(
             origins: static fn(WhereTheServicesComeFrom $origins): TheOriginsTurnedOutToBe
                 => new HowTheOriginsRead()->this($origins),
-            met: $this->lettingGoIfRefused($stack, new HowTheOriginsRead()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheOriginsRead()->met(...)),
         );
     }
 }

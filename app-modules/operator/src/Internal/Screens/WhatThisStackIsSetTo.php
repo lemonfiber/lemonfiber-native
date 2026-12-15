@@ -214,8 +214,8 @@ final class WhatThisStackIsSetTo extends NativeComponent implements AwaitsAnOutc
         return $this->arranging->asItStands($stack, $session)->either(
             told: static fn(Settings $set, WhatWasFoundOfTheAreasLeftAlone $leftAlone): WhatThisStackIsSetToTurnedOutToBe
                 => new HowTheSettingsRead()->these($set, $leftAlone),
-            refused: function (Obstacle $why) use ($stack): WhatThisStackIsSetToTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            refused: function (Obstacle $why) use ($stack, $session): WhatThisStackIsSetToTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowTheSettingsRead()->met($why);
             },

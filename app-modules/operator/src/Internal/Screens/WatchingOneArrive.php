@@ -222,7 +222,7 @@ final class WatchingOneArrive extends NativeComponent implements AwaitsAnOutcome
         return $this->onOffer = $this->storage->resume($stack->id())->either(
             held: fn(Session $session): TheWalkOnOfferAsShown => $this->walking->walkOnOffer($stack, $session)->either(
                 told: static fn(TheWalkOnOffer $offer): TheWalkOnOfferAsShown => new HowAWalkthroughReads()->onOffer($offer),
-                refused: $this->lettingGoIfRefused($stack, static fn(): TheWalkOnOfferAsShown => new HowAWalkthroughReads()->offerUnsaid()),
+                refused: $this->lettingGoIfRefused($stack, $session, static fn(): TheWalkOnOfferAsShown => new HowAWalkthroughReads()->offerUnsaid()),
             ),
             notHeld: static fn(): TheWalkOnOfferAsShown => new HowAWalkthroughReads()->offerUnsaid(),
         );
@@ -245,7 +245,7 @@ final class WatchingOneArrive extends NativeComponent implements AwaitsAnOutcome
             stillRunning: static fn(): WhatTheWalkthroughTurnedOutToBe => new HowAWalkthroughReads()->running(),
             done: static fn(AWalkthrough $report): WhatTheWalkthroughTurnedOutToBe => new HowAWalkthroughReads()->done($report),
             ended: fn(?WhyTheWorkEnded $why): WhatTheWalkthroughTurnedOutToBe => $this->endedWithNoOutcome($stack, $why),
-            met: $this->lettingGoIfRefused($stack, new HowAWalkthroughReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowAWalkthroughReads()->met(...)),
         );
     }
 
@@ -291,7 +291,7 @@ final class WatchingOneArrive extends NativeComponent implements AwaitsAnOutcome
 
                     return new HowAWalkthroughReads()->running();
                 },
-                met: $this->lettingGoIfRefused($stack, new HowAWalkthroughReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowAWalkthroughReads()->met(...)),
             ),
             notHeld: static fn(): WhatTheWalkthroughTurnedOutToBe => new HowAWalkthroughReads()->signedOut(),
         ));
@@ -333,7 +333,7 @@ final class WatchingOneArrive extends NativeComponent implements AwaitsAnOutcome
 
                     return new HowAWalkthroughReads()->notStarted();
                 },
-                met: $this->lettingGoIfRefused($stack, new HowAWalkthroughReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowAWalkthroughReads()->met(...)),
             ),
             notHeld: static fn(): WhatTheWalkthroughTurnedOutToBe => new HowAWalkthroughReads()->signedOut(),
         );

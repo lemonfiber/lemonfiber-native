@@ -76,7 +76,7 @@ final class WhatTheAnnouncesCaught extends NativeComponent implements AwaitsAnOu
             $this->answered = $this->storage->resume($stack->id())->either(
                 held: fn(Session $session): TheAnnouncesAsShown => $this->announcing->announces($stack, $session)->either(
                     said: fn(TheAnnounces $announces): TheAnnouncesAsShown => new HowTheAnnouncesRead()->these($announces, $this->clock->now()),
-                    met: $this->lettingGoIfRefused($stack, new HowTheAnnouncesRead()->met(...)),
+                    met: $this->lettingGoIfRefused($stack, $session, new HowTheAnnouncesRead()->met(...)),
                 ),
                 notHeld: static fn(): TheAnnouncesAsShown => new HowTheAnnouncesRead()->signedOut(),
             );

@@ -177,6 +177,7 @@ trait MintsAKeyAsAClaim
         $this->minted = $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhatMintingShows => $this->mintsFromThisPhone->mint($stack, $session, $key, $password, $this->clock->now(), $this->lettingGoIfRefused(
                 $stack,
+                $session,
                 static fn(Obstacle $why): WhatMintingShows => new WhatMintingShows(claim: null, refused: null, met: HowTheReadingWent::somethingStopped($why), said: null),
             )),
             notHeld: static fn(): WhatMintingShows => new WhatMintingShows(claim: null, refused: null, met: null, said: 'connection.session_has_ended'),
@@ -241,7 +242,7 @@ trait MintsAKeyAsAClaim
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): MembersNamed => $this->mintsFromThisPhone->membersOn($stack, $session, $this->lettingGoIfRefused($stack, static fn(): MembersNamed => MembersNamed::none())),
+            held: fn(Session $session): MembersNamed => $this->mintsFromThisPhone->membersOn($stack, $session, $this->lettingGoIfRefused($stack, $session, static fn(): MembersNamed => MembersNamed::none())),
             notHeld: static fn(): MembersNamed => MembersNamed::none(),
         )->names;
     }

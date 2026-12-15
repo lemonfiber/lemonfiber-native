@@ -150,8 +150,8 @@ final class WhatIsPlayingNow extends NativeComponent
 
         $answer = $this->asTheOperator($stack, fn(Session $session): WhatAStreamSaid => $this->following->now($stack, $session)->either(
             said: static fn(WhatTheHouseholdIsPlaying $playing): WhatAStreamSaid => WhatAStreamSaid::said($playing),
-            refused: function (Obstacle $why) use ($stack): WhatAStreamSaid {
-                $this->letGoOfARefusal($why, $stack);
+            refused: function (Obstacle $why) use ($stack, $session): WhatAStreamSaid {
+                $this->letGoOfARefusal($why, $stack, $session);
                 $this->stopped = $why;
 
                 return WhatAStreamSaid::met($why);
@@ -180,8 +180,8 @@ final class WhatIsPlayingNow extends NativeComponent
                     return $said;
                 },
                 closed: static fn(): WhatAStreamSaid => $said,
-                met: function (Obstacle $why) use ($said, $stack): WhatAStreamSaid {
-                    $this->letGoOfARefusal($why, $stack);
+                met: function (Obstacle $why) use ($said, $stack, $session): WhatAStreamSaid {
+                    $this->letGoOfARefusal($why, $stack, $session);
 
                     return $said;
                 },
@@ -213,9 +213,9 @@ final class WhatIsPlayingNow extends NativeComponent
     }
 
     /** Let go of a session the stack refused, which signs this device out of it. */
-    private function letGoOfARefusal(Obstacle $why, Stack $stack): void
+    private function letGoOfARefusal(Obstacle $why, Stack $stack, Session $session): void
     {
-        $this->letGoOfTheSession($why, $stack);
+        $this->letGoOfTheSession($why, $stack, $session);
 
         if ($why->meansWeAreSignedOut()) {
             $this->notFollowed = WhyPlayingIsNotFollowed::SignedOut;

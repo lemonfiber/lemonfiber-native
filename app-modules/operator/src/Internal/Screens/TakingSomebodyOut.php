@@ -160,7 +160,7 @@ final class TakingSomebodyOut extends NativeComponent implements AwaitsAnOutcome
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheRemovalTurnedOutToBe
     {
-        return $this->shown($this->removing->whatBecameOf($stack, $session, $job), $stack);
+        return $this->shown($this->removing->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     /** What taking them out would cost, asked where no work is followed; it takes nobody out. */
@@ -195,13 +195,13 @@ final class TakingSomebodyOut extends NativeComponent implements AwaitsAnOutcome
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheRemovalTurnedOutToBe => $this->shown($asking($stack, $session), $stack),
+            held: fn(Session $session): TheRemovalTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $session),
             notHeld: fn(): TheRemovalTurnedOutToBe => new HowTheRemovalReads()->signedOut($this->named()),
         );
     }
 
     /** What the stack said, as the screen draws it, holding what to follow or to agree to. */
-    private function shown(WhatBecameOfTheRemoval $became, Stack $stack): TheRemovalTurnedOutToBe
+    private function shown(WhatBecameOfTheRemoval $became, Stack $stack, Session $session): TheRemovalTurnedOutToBe
     {
         $name = $this->named();
         $agreed = $this->agreed;
@@ -219,8 +219,8 @@ final class TakingSomebodyOut extends NativeComponent implements AwaitsAnOutcome
             },
             ended: static fn(?WhyTheWorkEnded $why): TheRemovalTurnedOutToBe => new HowTheRemovalReads()->ended($why, $name, $agreed),
             refused: static fn(string $because): TheRemovalTurnedOutToBe => new HowTheRemovalReads()->refused($because, $name, $agreed),
-            met: function (Obstacle $why) use ($stack, $name, $agreed): TheRemovalTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session, $name, $agreed): TheRemovalTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowTheRemovalReads()->met($why, $name, $agreed);
             },

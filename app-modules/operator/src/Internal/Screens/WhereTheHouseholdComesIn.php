@@ -92,7 +92,7 @@ final class WhereTheHouseholdComesIn extends NativeComponent
     {
         return $this->welcoming->frontDoorOf($stack, $session)->either(
             found: fn(TheFrontDoor $door): TheFrontDoorTurnedOutToBe => new HowTheFrontDoorReads()->this($door, $this->codesOf($door)),
-            met: $this->lettingGoIfRefused($stack, new HowTheFrontDoorReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheFrontDoorReads()->met(...)),
         );
     }
 

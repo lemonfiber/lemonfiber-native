@@ -241,8 +241,8 @@ final class WhatSetupDecided extends NativeComponent implements AwaitsAnOutcome
 
                 return $this->beside($found, $stack, $session);
             },
-            met: function (Obstacle $why) use ($stack): WhatSetupDecidedAsShown {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): WhatSetupDecidedAsShown {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return HowWhatSetupDecidedReads::met($why);
             },

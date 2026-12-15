@@ -126,7 +126,7 @@ final class HowFullThisMachineIs extends NativeComponent
         return $this->measuring->measuredOn($stack, $session)->either(
             measured: fn(WhereTheRoomWent $room): TheRoomTurnedOutToBe
                 => new HowTheRoomReads()->this($room, $this->clock->now()),
-            met: $this->lettingGoIfRefused($stack, new HowTheRoomReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheRoomReads()->met(...)),
         );
     }
 }

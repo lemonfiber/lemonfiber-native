@@ -87,7 +87,7 @@ final readonly class PutsATitleOnScreen
     {
         return $this->signedIn($stack, fn(Session $session, Whose $whose): WhatPressingPlayCameTo => $this->watching->partWayThrough($stack, $session, $whose)->either(
             told: fn(PartWays $all): WhatPressingPlayCameTo => $this->resumed($stack, $session, $whose, $all, $partWay),
-            refused: $this->lettingGoIfRefused($stack, WhatPressingPlayCameTo::met(...)),
+            refused: $this->lettingGoIfRefused($stack, $session, WhatPressingPlayCameTo::met(...)),
         ));
     }
 
@@ -102,7 +102,7 @@ final readonly class PutsATitleOnScreen
     {
         return $this->grants->afresh($playback->stack(), $session, $playback->whose())->either(
             granted: fn(AGrant $grant): WhatPressingPlayCameTo => $this->open($playback->grantedAgain(), $grant, $from),
-            refused: $this->lettingGoIfRefused($playback->stack(), WhatPressingPlayCameTo::met(...)),
+            refused: $this->lettingGoIfRefused($playback->stack(), $session, WhatPressingPlayCameTo::met(...)),
         );
     }
 
@@ -158,7 +158,7 @@ final readonly class PutsATitleOnScreen
                 nothing: static fn(): WhatPressingPlayCameTo => WhatPressingPlayCameTo::nothingToPlay(),
             ),
             absent: static fn(): WhatPressingPlayCameTo => WhatPressingPlayCameTo::nothingToPlay(),
-            refused: $this->lettingGoIfRefused($stack, WhatPressingPlayCameTo::met(...)),
+            refused: $this->lettingGoIfRefused($stack, $session, WhatPressingPlayCameTo::met(...)),
         );
     }
 
@@ -166,7 +166,7 @@ final readonly class PutsATitleOnScreen
     {
         return $this->grants->on($playback->stack(), $session, $playback->whose())->either(
             granted: fn(AGrant $grant): WhatPressingPlayCameTo => $this->open($playback, $grant, $from),
-            refused: $this->lettingGoIfRefused($playback->stack(), WhatPressingPlayCameTo::met(...)),
+            refused: $this->lettingGoIfRefused($playback->stack(), $session, WhatPressingPlayCameTo::met(...)),
         );
     }
 

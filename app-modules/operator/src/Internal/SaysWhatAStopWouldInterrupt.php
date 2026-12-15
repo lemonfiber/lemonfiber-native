@@ -34,7 +34,7 @@ trait SaysWhatAStopWouldInterrupt
         $this->comingDown = $storage->resume($stack->id())->either(
             held: fn(Session $session): WhatIsComingDownAsShown => $asking->inside($stack, $session, $reach)->either(
                 said: static fn(TheDownloadsComingDown $coming): WhatIsComingDownAsShown => new HowWhatIsComingDownReads()->this($coming),
-                met: $this->lettingGoIfRefused($stack, static fn(): WhatIsComingDownAsShown => new HowWhatIsComingDownReads()->unknown()),
+                met: $this->lettingGoIfRefused($stack, $session, static fn(): WhatIsComingDownAsShown => new HowWhatIsComingDownReads()->unknown()),
             ),
             notHeld: static fn(): WhatIsComingDownAsShown => new HowWhatIsComingDownReads()->unknown(),
         );

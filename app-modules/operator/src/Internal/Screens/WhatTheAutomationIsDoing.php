@@ -93,7 +93,7 @@ final class WhatTheAutomationIsDoing extends NativeComponent
             $this->answered = $this->storage->resume($stack->id())->either(
                 held: fn(Session $session): TheAutomationsAsShown => $this->automations->automations($stack, $session)->either(
                     said: fn(TheAutomations $automations): TheAutomationsAsShown => new HowTheAutomationsRead()->these($automations, $this->clock->now()),
-                    met: $this->lettingGoIfRefused($stack, new HowTheAutomationsRead()->met(...)),
+                    met: $this->lettingGoIfRefused($stack, $session, new HowTheAutomationsRead()->met(...)),
                 ),
                 notHeld: static fn(): TheAutomationsAsShown => new HowTheAutomationsRead()->signedOut(),
             );
@@ -163,7 +163,7 @@ final class WhatTheAutomationIsDoing extends NativeComponent
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): TheSyncAsShown => $asking($this->automations, $this->quality, $stack, $session)->either(
                 found: fn(TheQualityChosen $quality): TheSyncAsShown => $this->shown($quality),
-                met: $this->lettingGoIfRefused($stack, new HowTheSyncReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowTheSyncReads()->met(...)),
             ),
             notHeld: static fn(): TheSyncAsShown => new HowTheSyncReads()->signedOut(),
         );

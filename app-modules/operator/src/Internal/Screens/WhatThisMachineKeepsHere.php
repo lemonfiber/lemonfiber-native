@@ -170,7 +170,7 @@ final class WhatThisMachineKeepsHere extends NativeComponent implements AwaitsAn
         return $this->storing->storedOn($stack, $session)->either(
             kept: static fn(WhatThisMachineKeeps $keeps): WhatIsKeptTurnedOutToBe
                 => new HowWhatIsKeptReads()->this($keeps),
-            met: $this->lettingGoIfRefused($stack, new HowWhatIsKeptReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowWhatIsKeptReads()->met(...)),
         );
     }
 
@@ -179,7 +179,7 @@ final class WhatThisMachineKeepsHere extends NativeComponent implements AwaitsAn
     {
         return $this->copying->copiesOn($stack, $session)->either(
             copies: static fn(TheCopies $copies): TheCopiesAsFound => new HowWhatIsKeptReads()->copies($copies),
-            met: $this->lettingGoIfRefused($stack, new HowWhatIsKeptReads()->copiesMet(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowWhatIsKeptReads()->copiesMet(...)),
         );
     }
 }

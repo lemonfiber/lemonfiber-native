@@ -35,7 +35,7 @@ trait ReadsHowItRunsWithout
         return $this->without = $this->storage->resume($stack->id())->either(
             held: fn(Session $session): RunningWithoutAsShown => $this->askingWithout->withoutLemonfiber($stack, $session)->either(
                 said: fn(HowItRunsWithoutLemonfiber $how): RunningWithoutAsShown => new HowRunningWithoutReads()->this($this->heardWithout = $how),
-                met: $this->lettingGoIfRefused($stack, new HowRunningWithoutReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowRunningWithoutReads()->met(...)),
             ),
             notHeld: static fn(): RunningWithoutAsShown => new HowRunningWithoutReads()->signedOut(),
         );

@@ -107,7 +107,7 @@ final class WhatWasChangedHere extends NativeComponent
         return $this->history->recordedOn($stack, $session)->either(
             record: fn(TheRecord $record): TheRecordTurnedOutToBe
                 => new HowTheRecordReads()->this($record, $this->clock->now()),
-            met: $this->lettingGoIfRefused($stack, new HowTheRecordReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheRecordReads()->met(...)),
         );
     }
 }

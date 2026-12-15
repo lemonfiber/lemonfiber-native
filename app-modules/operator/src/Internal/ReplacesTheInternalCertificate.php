@@ -118,7 +118,7 @@ trait ReplacesTheInternalCertificate
     /** What the replacement followed came to, as the screen draws it. */
     private function whatTheReplacementCameTo(Stack $stack, Session $session, Job $job): TheReplacementTurnedOutToBe
     {
-        return $this->replacementShown($this->replacingIt->whatBecameOf($stack, $session, $job), $stack);
+        return $this->replacementShown($this->replacingIt->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     /** Who is watching on the media server now, asked with the operator's session alone. */
@@ -146,7 +146,7 @@ trait ReplacesTheInternalCertificate
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheReplacementTurnedOutToBe => $this->replacementShown($asking($stack, $session), $stack),
+            held: fn(Session $session): TheReplacementTurnedOutToBe => $this->replacementShown($asking($stack, $session), $stack, $session),
             notHeld: static fn(): TheReplacementTurnedOutToBe => new HowAReplacementReads()->signedOut(),
         );
     }
@@ -160,7 +160,7 @@ trait ReplacesTheInternalCertificate
      *
      * @param WhatBecameOfTheWork<WhatAReplacementCameTo> $became
      */
-    private function replacementShown(WhatBecameOfTheWork $became, Stack $stack): TheReplacementTurnedOutToBe
+    private function replacementShown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheReplacementTurnedOutToBe
     {
         return $became->eitherOrMoved(
             underway: function (Job $job): TheReplacementTurnedOutToBe {
@@ -180,8 +180,8 @@ trait ReplacesTheInternalCertificate
 
                 return new HowAReplacementReads()->refused($why);
             },
-            met: function (Obstacle $why) use ($stack): TheReplacementTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): TheReplacementTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowAReplacementReads()->met($why);
             },

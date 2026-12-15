@@ -139,7 +139,7 @@ final readonly class KeepsTheMembersPlace
         $this->theirSession($playback)->either(
             held: fn(Session $session): object => $this->places->keep($playback->stack(), $session, $place)->either(
                 kept: static fn(ThePlace $kept): ThePlace => $kept,
-                refused: $this->lettingGoIfRefused($playback->stack(), static fn(): ThePlace => $place),
+                refused: $this->lettingGoIfRefused($playback->stack(), $session, static fn(): ThePlace => $place),
             ),
             notHeld: static fn(): ThePlace => $place,
         );

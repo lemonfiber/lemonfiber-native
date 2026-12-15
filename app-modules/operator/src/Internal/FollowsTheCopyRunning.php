@@ -113,8 +113,8 @@ trait FollowsTheCopyRunning
         $this->copyIsShown = true;
         $read = $this->asTheOperatorAboutTheCopy(fn(Stack $stack, Session $session): WhatAStreamSaid => $this->listening->copying->now($stack, $session)->either(
             said: static fn(WhatIsBeingCopied $copying): WhatAStreamSaid => WhatAStreamSaid::said($copying),
-            refused: function (Obstacle $why) use ($stack): WhatAStreamSaid {
-                $this->letGoOfTheSession($why, $stack);
+            refused: function (Obstacle $why) use ($stack, $session): WhatAStreamSaid {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return WhatAStreamSaid::met($why);
             },
@@ -128,8 +128,8 @@ trait FollowsTheCopyRunning
     {
         return $this->asTheOperatorAboutTheCopy(function (Stack $stack, Session $session): WhatAStreamSaid {
             $said = $this->listening->copying->heard($stack, $session);
-            $letGoIfRefused = function (Obstacle $why) use ($said, $stack): WhatAStreamSaid {
-                $this->letGoOfTheSession($why, $stack);
+            $letGoIfRefused = function (Obstacle $why) use ($said, $stack, $session): WhatAStreamSaid {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return $said;
             };

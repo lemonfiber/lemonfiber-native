@@ -174,7 +174,7 @@ final class WhatItHoldsToLetThemIn extends NativeComponent implements AwaitsAnOu
     protected function whatBecameOfIt(Stack $stack, Session $session, Job $job, UnitEnum $for): TheCredentialRevokeTurnedOutToBe|TheReplacementTurnedOutToBe
     {
         return match (CredentialsFollowed::asked($for)) {
-            CredentialsFollowed::TheRevoke => $this->shown($this->ending->whatBecameOf($stack, $session, $job), $stack),
+            CredentialsFollowed::TheRevoke => $this->shown($this->ending->whatBecameOf($stack, $session, $job), $stack, $session),
             CredentialsFollowed::TheReplacement => $this->whatTheReplacementCameTo($stack, $session, $job),
         };
     }
@@ -233,7 +233,7 @@ final class WhatItHoldsToLetThemIn extends NativeComponent implements AwaitsAnOu
 
                 return new HowTheCredentialsRead()->these($held, $this->clock->now());
             },
-            met: $this->lettingGoIfRefused($stack, new HowTheCredentialsRead()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheCredentialsRead()->met(...)),
         );
     }
 
@@ -247,7 +247,7 @@ final class WhatItHoldsToLetThemIn extends NativeComponent implements AwaitsAnOu
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheCredentialRevokeTurnedOutToBe => $this->shown($asking($stack, $session), $stack),
+            held: fn(Session $session): TheCredentialRevokeTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $session),
             notHeld: static fn(): TheCredentialRevokeTurnedOutToBe => new HowACredentialRevokeReads()->signedOut(),
         );
     }
@@ -261,7 +261,7 @@ final class WhatItHoldsToLetThemIn extends NativeComponent implements AwaitsAnOu
      *
      * @param WhatBecameOfTheWork<WhatARevokeCameTo> $became
      */
-    private function shown(WhatBecameOfTheWork $became, Stack $stack): TheCredentialRevokeTurnedOutToBe
+    private function shown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheCredentialRevokeTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job): TheCredentialRevokeTurnedOutToBe {
@@ -281,8 +281,8 @@ final class WhatItHoldsToLetThemIn extends NativeComponent implements AwaitsAnOu
 
                 return new HowACredentialRevokeReads()->refused($why);
             },
-            met: function (Obstacle $why) use ($stack): TheCredentialRevokeTurnedOutToBe {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): TheCredentialRevokeTurnedOutToBe {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowACredentialRevokeReads()->met($why);
             },

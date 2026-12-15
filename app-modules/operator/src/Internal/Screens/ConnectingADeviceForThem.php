@@ -101,14 +101,14 @@ final class ConnectingADeviceForThem extends NativeComponent implements AwaitsAn
         $who = SomebodyInTheHousehold::called($this->named());
 
         $this->reported($this->storage->resume($stack->id())->either(
-            held: fn(Session $session): HowTheHandoffWent => $this->answered($this->handing->handOver($stack, $session, $who), $stack),
+            held: fn(Session $session): HowTheHandoffWent => $this->answered($this->handing->handOver($stack, $session, $who), $stack, $session),
             notHeld: static fn(): HowTheHandoffWent => new HowTheHandoffReads()->signedOut(),
         ));
     }
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): HowTheHandoffWent
     {
-        return $this->answered($this->handing->whatBecameOf($stack, $session, $job), $stack);
+        return $this->answered($this->handing->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
     protected function whileNoJobIsFollowed(): HowTheHandoffWent
@@ -122,7 +122,7 @@ final class ConnectingADeviceForThem extends NativeComponent implements AwaitsAn
     }
 
     /** What the stack answered, as the screen draws it, following the job it names. */
-    private function answered(WhatBecameOfTheHandoff $became, Stack $stack): HowTheHandoffWent
+    private function answered(WhatBecameOfTheHandoff $became, Stack $stack, Session $session): HowTheHandoffWent
     {
         return $became->either(
             underway: function (Job $job): HowTheHandoffWent {
@@ -137,8 +137,8 @@ final class ConnectingADeviceForThem extends NativeComponent implements AwaitsAn
             ),
             ended: static fn(): HowTheHandoffWent => new HowTheHandoffReads()->notAsked(),
             refused: static fn(string $because): HowTheHandoffWent => new HowTheHandoffReads()->refused($because),
-            met: function (Obstacle $why) use ($stack): HowTheHandoffWent {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): HowTheHandoffWent {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowTheHandoffReads()->met($why);
             },

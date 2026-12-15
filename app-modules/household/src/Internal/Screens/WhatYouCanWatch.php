@@ -259,8 +259,8 @@ final class WhatYouCanWatch extends NativeComponent implements HearsThePlayer
             held: fn(Session $session): WhatTheirOwnTitlesTurnedOutToBe => $this->owing->theirRequests($stack, $session)->asked()->either(
                 told: fn(Requested $wanted): WhatTheirOwnTitlesTurnedOutToBe
                     => new HowTheirOwnTitlesRead()->these($wanted, $this->goes(), fn(RequestId $ask): ?string => $this->pictures->ofAKeptAsk($stack, $session, $ask)),
-                refused: function (Obstacle $why) use ($stack): WhatTheirOwnTitlesTurnedOutToBe {
-                    $this->letGoOfTheSession($why, $stack);
+                refused: function (Obstacle $why) use ($stack, $session): WhatTheirOwnTitlesTurnedOutToBe {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return new HowTheirOwnTitlesRead()->met($why);
                 },
@@ -278,7 +278,7 @@ final class WhatYouCanWatch extends NativeComponent implements HearsThePlayer
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session, Whose $whose): WhatTheirOwnTitlesTurnedOutToBe => $this->watching->partWayThrough($stack, $session, $whose)->either(
                 told: static fn(PartWays $partWay): WhatTheirOwnTitlesTurnedOutToBe => $reads->these($partWay),
-                refused: $this->lettingGoIfRefused($stack, $reads->met(...)),
+                refused: $this->lettingGoIfRefused($stack, $session, $reads->met(...)),
             ),
             notHeld: static fn(): WhatTheirOwnTitlesTurnedOutToBe => $reads->signedOut(),
         );
@@ -301,8 +301,8 @@ final class WhatYouCanWatch extends NativeComponent implements HearsThePlayer
                 => $this->pictured(new HowAShelfReads()->these($shelf, $stack->id()), $stack, $session, $whose),
             outOfReach: static fn(): WhatAMemberTurnedOutToBeAbleToWatch
                 => new HowAShelfReads()->outOfReach(),
-            refused: function (Obstacle $why) use ($stack): WhatAMemberTurnedOutToBeAbleToWatch {
-                $this->letGoOfTheSession($why, $stack);
+            refused: function (Obstacle $why) use ($stack, $session): WhatAMemberTurnedOutToBeAbleToWatch {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return new HowAShelfReads()->met($why);
             },

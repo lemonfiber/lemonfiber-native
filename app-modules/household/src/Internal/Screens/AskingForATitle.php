@@ -217,8 +217,8 @@ final class AskingForATitle extends NativeComponent
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhatAskingShows => $sending($stack, $session, $title)->either(
                 answered: static fn(WhatAnAskCameTo $answer): WhatAskingShows => new HowAFoundTitleReads()->asked($answer),
-                refused: function (Obstacle $why) use ($stack): WhatAskingShows {
-                    $this->letGoOfTheSession($why, $stack);
+                refused: function (Obstacle $why) use ($stack, $session): WhatAskingShows {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return new HowAFoundTitleReads()->askMet($why);
                 },

@@ -138,8 +138,8 @@ trait FollowsWhatTheVerbCameTo
             held: fn(Session $session): AStartLineAsShown => $this->hearingTheStart->whatItWaitsOn($stack, $session, $job)->either(
                 saying: static fn(string $line): AStartLineAsShown => new AStartLineAsShown($line),
                 nothingNew: static fn(): AStartLineAsShown => $kept,
-                met: function (Obstacle $why) use ($kept, $stack): AStartLineAsShown {
-                    $this->letGoOfTheSession($why, $stack);
+                met: function (Obstacle $why) use ($kept, $stack, $session): AStartLineAsShown {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
                     return $kept;
                 },
@@ -172,7 +172,7 @@ trait FollowsWhatTheVerbCameTo
                 return new HowAVerbEndedReads()->done($report, $sent->doing());
             },
             ended: static fn(?WhyTheWorkEnded $why): HowTheVerbWent => new HowAVerbEndedReads()->ended($why),
-            met: $this->lettingGoIfRefused($stack, new HowAVerbEndedReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowAVerbEndedReads()->met(...)),
             moved: function (ARefusalInItsWords $why) use ($sent): HowTheVerbWent {
                 $this->forget();
                 $this->movedOn = new HowARefusalReads()->inItsWords($why);
@@ -216,7 +216,7 @@ trait FollowsWhatTheVerbCameTo
 
                     return new HowAVerbEndedReads()->running();
                 },
-                met: $this->lettingGoIfRefused($stack, new HowAVerbEndedReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowAVerbEndedReads()->met(...)),
             ),
             notHeld: static fn(): HowTheVerbWent => new HowAVerbEndedReads()->signedOut(),
         ));

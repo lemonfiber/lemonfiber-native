@@ -160,7 +160,7 @@ final class TheKeysAppsHold extends NativeComponent
             held: fn(Session $session): TheKeysTurnedOutToBe => $asking($stack, $session)->either(
                 found: fn(TheKeysForApps $keys): TheKeysTurnedOutToBe => $reads->these($keys, $this->clock->now()),
                 refused: fn(ARefusalInItsWords $why): TheKeysTurnedOutToBe => $reads->refused($why, $shown),
-                met: $this->lettingGoIfRefused($stack, $reads->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, $reads->met(...)),
             ),
             notHeld: static fn(): TheKeysTurnedOutToBe => new HowTheKeysRead()->signedOut(),
         );

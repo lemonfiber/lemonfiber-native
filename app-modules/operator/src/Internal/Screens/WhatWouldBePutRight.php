@@ -301,7 +301,7 @@ final class WhatWouldBePutRight extends NativeComponent implements AwaitsAnOutco
 
                     return $this->whatTheAskingCameTo($stack, $session, $job);
                 },
-                met: $this->lettingGoIfRefused($stack, new HowAnOfferOfRepairsReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowAnOfferOfRepairsReads()->met(...)),
             ),
             notHeld: static fn(): WhatTheStackWouldPutRight => new HowAnOfferOfRepairsReads()->signedOut(),
         );
@@ -358,7 +358,7 @@ final class WhatWouldBePutRight extends NativeComponent implements AwaitsAnOutco
             done: static fn(WhatWasMended $mended): WhatThisStackPutRight
                 => new HowAMendingReads()->these($mended),
             ended: static fn(?WhyTheWorkEnded $why): WhatThisStackPutRight => new HowAMendingReads()->ended($why),
-            met: $this->lettingGoIfRefused($stack, new HowAMendingReads()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowAMendingReads()->met(...)),
             moved: function (ARefusalInItsWords $why): WhatThisStackPutRight {
                 $this->lookAgain();
                 $this->movedOn = new HowARefusalReads()->inItsWords($why);

@@ -330,8 +330,8 @@ final class WhatTheHouseholdAsked extends NativeComponent
     {
         return $this->wanting->decided($stack, $session, $decided)->either(
             started: static fn(Job $job): AsText => AsText::of($job->shown()),
-            met: function (Obstacle $why) use ($stack): AsText {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): AsText {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return AsText::of($why->said());
             },
@@ -364,8 +364,8 @@ final class WhatTheHouseholdAsked extends NativeComponent
 
                 return new HowTheHouseholdsAskingReads()->these($wanted, $this->clock->now());
             },
-            met: function (Obstacle $why) use ($stack): WhatTheHouseholdTurnedOutToWant {
-                $this->letGoOfTheSession($why, $stack);
+            met: function (Obstacle $why) use ($stack, $session): WhatTheHouseholdTurnedOutToWant {
+                $this->letGoOfTheSession($why, $stack, $session);
 
                 return $this->besideWhatWasKept(new HowTheHouseholdsAskingReads()->met($why));
             },

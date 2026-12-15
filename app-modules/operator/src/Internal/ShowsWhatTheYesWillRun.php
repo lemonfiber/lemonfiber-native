@@ -56,8 +56,8 @@ trait ShowsWhatTheYesWillRun
         $rehearsing = $this->storage->resume($stack->id())->either(
             held: fn(Session $session): AsText|Job => $this->supervising->rehearsed($stack, $session, $agreed)->either(
                 started: static fn(Job $job): Job => $job,
-                met: function (Obstacle $why) use ($stack): AsText {
-                    $this->letGoOfTheSession($why, $stack);
+                met: function (Obstacle $why) use ($stack, $session): AsText {
+                    $this->letGoOfTheSession($why, $stack, $session);
                     $this->willRun = TheLineTheYesRuns::unread();
 
                     return AsText::nothing();
@@ -80,7 +80,8 @@ trait ShowsWhatTheYesWillRun
         }
 
         $stack = $this->stack();
-        $became = $this->storage->resume($stack->id())->either(
+        $resumed = $this->storage->resume($stack->id());
+        $became = $resumed->either(
             held: fn(Session $session): HowAgreedWorkIsGoing => $this->supervising->whatBecameOf($stack, $session, $asked),
             notHeld: static fn(): HowAgreedWorkIsGoing => HowAgreedWorkIsGoing::noOutcome(),
         );
@@ -99,11 +100,14 @@ trait ShowsWhatTheYesWillRun
                 )
                 : TheLineTheYesRuns::unread(),
             ended: static fn(): TheLineTheYesRuns => TheLineTheYesRuns::unread(),
-            met: function (Obstacle $why) use ($stack): TheLineTheYesRuns {
-                $this->letGoOfTheSession($why, $stack);
+            met: fn(Obstacle $why): TheLineTheYesRuns => $resumed->either(
+                held: function (Session $session) use ($why, $stack): TheLineTheYesRuns {
+                    $this->letGoOfTheSession($why, $stack, $session);
 
-                return TheLineTheYesRuns::unread();
-            },
+                    return TheLineTheYesRuns::unread();
+                },
+                notHeld: static fn(): TheLineTheYesRuns => TheLineTheYesRuns::unread(),
+            ),
             moved: static fn(): TheLineTheYesRuns => TheLineTheYesRuns::unread(),
         );
         $this->willRun = $said instanceof TheLineTheYesRuns ? $said : null;

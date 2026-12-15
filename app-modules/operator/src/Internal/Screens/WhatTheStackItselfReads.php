@@ -140,7 +140,7 @@ final class WhatTheStackItselfReads extends NativeComponent implements AwaitsAnO
 
                 return $this->settingsBeside($this->thePluginsServices, $stack, $session);
             },
-            met: $this->lettingGoIfRefused($stack, new HowTheStacksOwnSettingsRead()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheStacksOwnSettingsRead()->met(...)),
         );
     }
 
@@ -162,7 +162,7 @@ final class WhatTheStackItselfReads extends NativeComponent implements AwaitsAnO
 
                 return new HowTheStacksOwnSettingsRead()->these($settings, $thePluginsServices);
             },
-            met: $this->lettingGoIfRefused($stack, new HowTheStacksOwnSettingsRead()->met(...)),
+            met: $this->lettingGoIfRefused($stack, $session, new HowTheStacksOwnSettingsRead()->met(...)),
         );
     }
 }

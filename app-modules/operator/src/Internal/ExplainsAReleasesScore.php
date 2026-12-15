@@ -69,7 +69,7 @@ trait ExplainsAReleasesScore
         $this->explained = $this->storage->resume($stack->id())->either(
             held: fn(Session $session): TheScoreAsShown => $this->automations->explain($stack, $session, $release)->either(
                 said: static fn(TheScoreExplained $explained): TheScoreAsShown => new HowTheScoreReads()->this($explained),
-                met: $this->lettingGoIfRefused($stack, new HowTheScoreReads()->met(...)),
+                met: $this->lettingGoIfRefused($stack, $session, new HowTheScoreReads()->met(...)),
             ),
             notHeld: static fn(): TheScoreAsShown => new HowTheScoreReads()->signedOut(),
         );

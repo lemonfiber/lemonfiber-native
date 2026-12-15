@@ -235,7 +235,7 @@ final class YourCornerOfTheHouse extends NativeComponent
         $this->letIn = $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhatLettingADeviceInShows => $this->welcoming->letIn($stack, $session, $code)->either(
                 answered: WhatLettingADeviceInShows::answered(...),
-                refused: $this->lettingGoIfRefused($stack, static fn(Obstacle $why): WhatLettingADeviceInShows => WhatLettingADeviceInShows::stoppedBy(WhatStoppedAMember::by($why))),
+                refused: $this->lettingGoIfRefused($stack, $session, static fn(Obstacle $why): WhatLettingADeviceInShows => WhatLettingADeviceInShows::stoppedBy(WhatStoppedAMember::by($why))),
             ),
             notHeld: static fn(): WhatLettingADeviceInShows => WhatLettingADeviceInShows::stoppedBy(WhatStoppedAMember::by(Obstacle::of(KindOfObstacle::CredentialWasRefused))),
         );
