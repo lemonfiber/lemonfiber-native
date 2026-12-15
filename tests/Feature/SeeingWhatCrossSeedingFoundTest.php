@@ -146,7 +146,7 @@ it('is served at its own path', function (): void {
     expect(data_get(NativeRouter::resolve(str_replace('{stack}', theCrossSeedingStack()->id()->stored(), AStacksScreen::CrossSeed->value)), 'class'))->toBe(WhatCrossSeedingFound::class);
 });
 
-it('shows the tool, its state and proof, each indexer\'s credential and the last pass, never an unproven tool as working', function (): void {
+it('shows the tool, its state and proof, how each indexer credential stands and the last pass, never an unproven tool as working', function (): void {
     $said = WhatTheDeviceWouldDraw::by(theCrossSeedingScreen(AStackThatCrossSeeds::with(crossSeedingThatFound())))->said();
 
     expect($said)->toContain(aCrossSeedingLine('cross_seeding.state.unproven'))
@@ -207,7 +207,7 @@ it('offers looking, searching and adding, and the proof, while the client takes 
         ->and($offers)->toContain(aCrossSeedingLine('cross_seeding.now.prove'));
 });
 
-it('says additions are halted with the client\'s why, offers no search that adds, and still offers looking', function (): void {
+it('says additions are halted and why the client refused, offers no search that adds, and still offers looking', function (): void {
     $seeding = AStackThatCrossSeeds::with(crossSeedingThatFound(HowACredentialStands::refused('the client refused the key')));
     $screen = theCrossSeedingScreen($seeding);
     $drawn = WhatTheDeviceWouldDraw::by($screen);
@@ -261,6 +261,16 @@ it('searches and adds, and says a pass was already running where the tool was bu
 
     expect($seeding->asked())->toBe(['cross-seeding', 'search and add'])
         ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(aCrossSeedingLine('cross_seeding.searched.busy'));
+});
+
+it('says the tool did not start a pass, and why', function (): void {
+    $unanswered = crossSeedingThatFound()->asked(ASearchAsked::unanswered('the tool is restarting'), rehearsed: false);
+    $seeding = AStackThatCrossSeeds::with(crossSeedingThatFound())->working(WhatBecameOfTheWork::answered($unanswered), WhatBecameOfTheWork::noOutcome());
+    $screen = theCrossSeedingScreen($seeding);
+    $screen->searchAndSeed();
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(aCrossSeedingLine('cross_seeding.searched.unanswered'))
+        ->toContain('the tool is restarting');
 });
 
 it('runs the proof, sends nothing more while it runs, and shows cross-seeding as the proof left it', function (): void {

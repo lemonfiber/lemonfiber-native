@@ -300,6 +300,13 @@ it('comes away with the tool, both credentials, the last pass, each match and wh
         ]));
 });
 
+it('reads a search the tool did not start, with the reason it gave', function (): void {
+    $answered = whatAStackSaysOfItsCrossSeeding(['searched' => ['state' => 'unanswered', 'why' => 'the tool is restarting']]);
+
+    expect(everythingCrossSeedingSays(crossSeedersAnswering(MockResponse::make((string) json_encode($answered)))->crossSeeding(aStackCrossSeeding(), Session::of('a-session-not-a-secret'))))
+        ->toContain('searched unanswered why the tool is restarting');
+});
+
 it('reads a tool with no pass, no match and nothing searched, its client taking the credential', function (): void {
     $answered = whatAStackSaysOfItsCrossSeeding(['state' => 'ready', 'client' => ['state' => 'accepted'], 'indexers' => [], 'items' => [], 'pass' => null], leftOut: ['searched']);
 
