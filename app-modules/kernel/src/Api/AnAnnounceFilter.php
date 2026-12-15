@@ -13,17 +13,15 @@ final readonly class AnAnnounceFilter
         private string $name,
         private bool $enabled,
         private string $destination,
-        private int $grabs,
-        private AGrabCap $cap,
-        private bool $capped,
+        private AGrabTally $tally,
         private bool $silent,
         private WhenItSays $lastMatched,
     ) {}
 
-    /** The filter as the stack said it; `$cap` says none where it has none, and `$lastMatched` unsaid where it never matched. */
-    public static function of(string $name, bool $enabled, string $destination, int $grabs, AGrabCap $cap, bool $capped, bool $silent, WhenItSays $lastMatched): self
+    /** The filter as the stack said it; `$lastMatched` unsaid where it never matched. */
+    public static function of(string $name, bool $enabled, string $destination, AGrabTally $tally, bool $silent, WhenItSays $lastMatched): self
     {
-        return new self($name, $enabled, $destination, $grabs, $cap, $capped, $silent, $lastMatched);
+        return new self($name, $enabled, $destination, $tally, $silent, $lastMatched);
     }
 
     public function name(): string
@@ -45,18 +43,18 @@ final readonly class AnAnnounceFilter
     /** The grabs inside the window now. */
     public function grabs(): int
     {
-        return $this->grabs;
+        return $this->tally->grabs();
     }
 
     public function cap(): AGrabCap
     {
-        return $this->cap;
+        return $this->tally->cap();
     }
 
     /** Whether it holds at its cap, which is holding and not failing. */
     public function holdsAtItsCap(): bool
     {
-        return $this->capped;
+        return $this->tally->holdsAtItsCap();
     }
 
     /** Whether it is enabled and matched nothing over the silence window. */

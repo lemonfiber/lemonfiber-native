@@ -11,6 +11,7 @@ use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\AnnounceEnvelope;
 use Modules\Kernel\Api\AFilterPassedOver;
 use Modules\Kernel\Api\AGrabCap;
+use Modules\Kernel\Api\AGrabTally;
 use Modules\Kernel\Api\AHeldMatch;
 use Modules\Kernel\Api\AnAnnounceChannel;
 use Modules\Kernel\Api\AnAnnounceFilter;
@@ -23,6 +24,7 @@ use Modules\Kernel\Api\TheHeldMatches;
 use Modules\Kernel\Api\TheNamedCredentials;
 use Modules\Kernel\Api\WhatTheReloadCameTo;
 use Modules\Kernel\Api\WhatTheReplayCameTo;
+use Modules\Kernel\Api\WhatWasNotGrabbed;
 use Modules\Kernel\Api\WhereTheAnnouncesStand;
 use Modules\Sdk\Api\Fields\AnnounceField;
 use Modules\Sdk\Internal\ACredentialRead;
@@ -59,8 +61,10 @@ final readonly class TheAnnouncesRead
             ItsProofRead::on($data, AnnouncesAreUnreadable::missing(WireField::Proof)),
             TheAnnounceChannels::these(...self::channels($data)),
             TheAnnounceFilters::these(...self::filters($data)),
-            TheHeldMatches::these(...self::held($data)),
-            Required::count($data, AnnounceField::Unparsed, AnnouncesAreUnreadable::missing(AnnounceField::Unparsed)),
+            WhatWasNotGrabbed::of(
+                TheHeldMatches::these(...self::held($data)),
+                Required::count($data, AnnounceField::Unparsed, AnnouncesAreUnreadable::missing(AnnounceField::Unparsed)),
+            ),
             TheNamedCredentials::these(...ACredentialRead::each(
                 $data,
                 AnnounceField::Destinations,
@@ -114,9 +118,11 @@ final readonly class TheAnnouncesRead
                 Required::text($row, WireField::Name, $refused),
                 Required::flag($row, AnnounceField::Enabled, $refused),
                 Required::text($row, WireField::Destination, $refused),
-                Required::count($row, AnnounceField::Grabs, $refused),
-                self::cap($row, $refused),
-                Required::flag($row, AnnounceField::Capped, $refused),
+                AGrabTally::of(
+                    Required::count($row, AnnounceField::Grabs, $refused),
+                    self::cap($row, $refused),
+                    Required::flag($row, AnnounceField::Capped, $refused),
+                ),
                 Required::flag($row, AnnounceField::Silent, $refused),
                 Optional::instant($row, AnnounceField::LastMatched, $refused),
             );

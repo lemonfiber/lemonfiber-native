@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AFilterPassedOver;
 use Modules\Kernel\Api\AGrabCap;
+use Modules\Kernel\Api\AGrabTally;
 use Modules\Kernel\Api\AHeldMatch;
 use Modules\Kernel\Api\ALineToReplay;
 use Modules\Kernel\Api\ANamedCredential;
@@ -35,6 +36,7 @@ use Modules\Kernel\Api\WhatTheAnnouncesSay;
 use Modules\Kernel\Api\WhatTheProofSays;
 use Modules\Kernel\Api\WhatTheReloadCameTo;
 use Modules\Kernel\Api\WhatTheReplayCameTo;
+use Modules\Kernel\Api\WhatWasNotGrabbed;
 use Modules\Kernel\Api\WhenItSays;
 use Modules\Kernel\Api\WhereTheAnnouncesStand;
 use Modules\Sdk\Api\AnnounceWatchers;
@@ -78,14 +80,13 @@ function theSameAnnounces(): TheAnnounces
             AnAnnounceChannel::of('irc.example.net', '#tl-announce', 'tl', HowAChannelStands::Disconnected, WhenItSays::unsaid()),
         ),
         TheAnnounceFilters::these(
-            AnAnnounceFilter::of('films-1080p', enabled: true, destination: 'qbittorrent', grabs: 3, cap: AGrabCap::of(3, 86_400), capped: true, silent: false, lastMatched: WhenItSays::at(Instant::atEpochSeconds(WHEN_THE_FILTER_LAST_MATCHED))),
-            AnAnnounceFilter::of('series', enabled: false, destination: 'qbittorrent', grabs: 0, cap: AGrabCap::none(), capped: false, silent: true, lastMatched: WhenItSays::unsaid()),
+            AnAnnounceFilter::of('films-1080p', enabled: true, destination: 'qbittorrent', tally: AGrabTally::of(3, AGrabCap::of(3, 86_400), capped: true), silent: false, lastMatched: WhenItSays::at(Instant::atEpochSeconds(WHEN_THE_FILTER_LAST_MATCHED))),
+            AnAnnounceFilter::of('series', enabled: false, destination: 'qbittorrent', tally: AGrabTally::of(0, AGrabCap::none(), capped: false), silent: true, lastMatched: WhenItSays::unsaid()),
         ),
-        TheHeldMatches::these(
+        WhatWasNotGrabbed::of(TheHeldMatches::these(
             AHeldMatch::capped('films-1080p', 'Sintel.2010.1080p.BluRay'),
             AHeldMatch::unanswered('series', 'Tears.of.Steel.S01E01', 'qbittorrent', 'it timed out'),
-        ),
-        2,
+        ), 2),
         TheNamedCredentials::these(ANamedCredential::of('qbittorrent', HowACredentialStands::taken()), ANamedCredential::of('deluge', HowACredentialStands::refused('the key expired'))),
     )->answering(
         WhatTheReloadCameTo::loaded(2),

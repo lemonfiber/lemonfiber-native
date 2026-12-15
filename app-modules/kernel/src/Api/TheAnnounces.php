@@ -15,8 +15,7 @@ final readonly class TheAnnounces
         private ItsProof $proof,
         private TheAnnounceChannels $channels,
         private TheAnnounceFilters $filters,
-        private TheHeldMatches $held,
-        private int $unparsed,
+        private WhatWasNotGrabbed $notGrabbed,
         private TheNamedCredentials $destinations,
         private WhatTheReloadCameTo $reloaded,
         private WhatTheReplayCameTo $replayed,
@@ -30,17 +29,16 @@ final readonly class TheAnnounces
         ItsProof $proof,
         TheAnnounceChannels $channels,
         TheAnnounceFilters $filters,
-        TheHeldMatches $held,
-        int $unparsed,
+        WhatWasNotGrabbed $notGrabbed,
         TheNamedCredentials $destinations,
     ): self {
-        return new self($stands, $watcher, $proof, $channels, $filters, $held, $unparsed, $destinations, WhatTheReloadCameTo::notAsked(), WhatTheReplayCameTo::notAsked(), rehearsed: false);
+        return new self($stands, $watcher, $proof, $channels, $filters, $notGrabbed, $destinations, WhatTheReloadCameTo::notAsked(), WhatTheReplayCameTo::notAsked(), rehearsed: false);
     }
 
     /** The same answer, with what a reload or a replay came to and whether it was a rehearsal. */
     public function answering(WhatTheReloadCameTo $reloaded, WhatTheReplayCameTo $replayed, bool $rehearsed): self
     {
-        return new self($this->stands, $this->watcher, $this->proof, $this->channels, $this->filters, $this->held, $this->unparsed, $this->destinations, $reloaded, $replayed, $rehearsed);
+        return new self($this->stands, $this->watcher, $this->proof, $this->channels, $this->filters, $this->notGrabbed, $this->destinations, $reloaded, $replayed, $rehearsed);
     }
 
     public function stands(): WhereTheAnnouncesStand
@@ -71,13 +69,13 @@ final readonly class TheAnnounces
 
     public function held(): TheHeldMatches
     {
-        return $this->held;
+        return $this->notGrabbed->held();
     }
 
     /** How many lines were recorded unparsed and skipped. */
     public function unparsed(): int
     {
-        return $this->unparsed;
+        return $this->notGrabbed->unparsed();
     }
 
     public function destinations(): TheNamedCredentials
