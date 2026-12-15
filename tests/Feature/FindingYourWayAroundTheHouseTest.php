@@ -9,6 +9,7 @@ use Modules\Household\Internal\WhereTheTabsAreDrawn;
 use Modules\Wayfinding\Api\TheHouseholdsTabs;
 use Native\Mobile\Edge\Layouts\Builders\TabBarOptions;
 use Native\Mobile\Edge\NativeComponent;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AMemberScreenOpenedOverATab;
 use Tests\Support\Fakes\StacksInMemory;
@@ -120,7 +121,7 @@ it('shows the bar and offers no way back on a tab, whatever the router holds ben
 });
 
 it('hides the bar and marks no tab on a member\'s screen no tab draws, and offers the way back only over another', function (): void {
-    $screen = new AMemberScreenOpenedOverATab(AroundThePhone::holding(StacksInMemory::holding(AStandInStack::Answering->asAStack())));
+    $screen = new AMemberScreenOpenedOverATab(AroundThePhone::holding(StacksInMemory::holding(AStandInStack::Answering->asAStack())), AnAppSayingItIsInUse::over());
     $screen->setParams(['stack' => AStandInStack::Answering->asAStack()->id()->stored()]);
 
     expect($screen->tabBarOptions())->toBeInstanceOf(TabBarOptions::class)

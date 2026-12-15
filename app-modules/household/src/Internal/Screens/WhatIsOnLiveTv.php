@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Household\Internal\Screens;
 
+use Modules\Connection\Api\SayingTheAppIsInUse;
 use Modules\Household\Internal\OffersTheAppsSettings;
 use Modules\Household\Internal\TheLiveTvGuide;
 use Modules\Household\Internal\TheLiveTvShelf;
@@ -59,6 +60,7 @@ final class WhatIsOnLiveTv extends NativeComponent implements HearsThePlayer
         private readonly TheLiveTvShelf $channels,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
+        protected readonly SayingTheAppIsInUse $inUse,
     ) {}
 
     /** The guide, asked once per frame. */

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Household\Internal\Screens;
 
 use Modules\Connection\Api\LetsGoOfARefusedSession;
+use Modules\Connection\Api\SayingTheAppIsInUse;
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Household\Internal\OffersTheAppsSettings;
 use Modules\Household\Internal\Playing\PutsATitleOnScreen;
@@ -111,6 +112,7 @@ final class WhatYouCanWatch extends NativeComponent implements HearsThePlayer
         private readonly TheLiveTvShelf $channelsShelf,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
+        protected readonly SayingTheAppIsInUse $inUse,
     ) {}
 
     /** What came back, asked once per frame. */

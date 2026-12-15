@@ -6,6 +6,7 @@ namespace Modules\Device\Api;
 
 use Lemonfiber\Native\Screen;
 use Modules\Kernel\Api\Capture;
+use Modules\Kernel\Api\Instant;
 
 /**
  * The window, reached through lemonfiber's own native expansion.
@@ -44,5 +45,10 @@ final readonly class PlatformScreen implements Capture
     public function isInFront(): bool
     {
         return $this->window->isInFront();
+    }
+
+    public function cameToTheFront(): Instant
+    {
+        return Instant::atEpochSeconds($this->window->cameToTheFrontAt() ?? Instant::UNDATED);
     }
 }

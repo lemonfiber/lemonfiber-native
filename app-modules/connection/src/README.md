@@ -18,7 +18,8 @@ in to it.
 | `RememberingTheWayIn`, `TheWayIn` | The way that last let a member in on each house, a password or a code, kept sealed one row a stack so its sign-in leads with it |
 | `ChoosingWhoWakesThisPhone` | Which distributor wakes the phone, chosen once among several and kept with the phone's settings |
 | `ThisDeviceKept` | The id this install plays under, drawn once and kept with the phone's settings |
-| `TheGrantForThisDevice` | The grant this device plays with on a stack: the one kept while it stands, a new one where it lapsed or the door refused it |
+| `TheGrantForThisDevice` | The grant this device plays with on a stack: the one kept while it stands, a new one where it lapsed or the door refused it, and one the core renewed standing as long as it was renewed to |
+| `SayingTheAppIsInUse`, `WhetherItWasSaid` | A member's app saying it is in use on a house as it comes in front and once a day while it stays there, through the `SayingItIsInUse` port, with when it was last said and whose session said it kept sealed one row a stack |
 
 It depends on `kernel` alone. The sign-in request is made by `Admissions` in
 `sdk`, through the `Admitting` port; what the phone kept is cleared through

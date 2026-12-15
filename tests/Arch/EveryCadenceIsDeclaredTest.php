@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Household\Internal\Screens\FindsItsWayAroundTheHouse;
 use Modules\Kernel\Api\HowOftenAScreenLooks;
 use Modules\Kernel\Api\ItsContent;
 use Modules\Kernel\Api\WhatItShowsDoes;
@@ -237,14 +238,16 @@ it('the cadences this app declares are each a whole number of seconds', function
  * and only to the stacks it lists. The stack's stream every operator's screen
  * about a stack holds marks the bar and counts what is new. Neither says
  * anything about the screen beneath it, except on the screen that draws what
- * the stream holds, the health summary, whose content is that stream.
+ * the stream holds, the health summary, whose content is that stream. A
+ * member's screen about a house looks only to say the app is in use, which
+ * draws nothing.
  *
  * @param ReflectionClass<NativeComponent> $screen
  */
 function looksAgainAtWhatItShows(ReflectionClass $screen): bool
 {
     $traits = array_map(static fn(ReflectionClass $trait): string => $trait->getName(), Screens::traitsOf($screen));
-    $chrome = [FindsItsWayAroundAStack::class];
+    $chrome = [FindsItsWayAroundAStack::class, FindsItsWayAroundTheHouse::class];
 
     if (! in_array(HearsHowTheStackIs::class, $traits, strict: true)) {
         $chrome[] = HoldsItsStacksStream::class;

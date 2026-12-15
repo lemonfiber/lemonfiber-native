@@ -21,6 +21,7 @@ use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\SignIntoAStack;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeComponent;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
 use Tests\Support\AWayInRemembered;
 use Tests\Support\Fakes\ADoorThatWasKnockedOn;
@@ -87,6 +88,7 @@ function aMembersScreenSigningOut(AKeychainInMemory $keychain, AStackToSignOutOf
         TheChannelsOnScreen::none($keychain),
         AroundThePhone::holding(StacksInMemory::holding(theStackSignedOutOf()), storage: $keychain, signing: $signing),
         new AppsSettingsThatOpen(),
+        AnAppSayingItIsInUse::over(),
     );
     $screen->setParams(['stack' => theStackSignedOutOf()->id()->stored()]);
 

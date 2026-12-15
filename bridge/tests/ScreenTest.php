@@ -200,6 +200,29 @@ it('reads an app that went away out of the answer', function (): void {
     expect(new Screen()->isInFront())->toBeFalse();
 });
 
+it('reads when the app last came in front out of the answer, in whole seconds', function (): void {
+    $bridge = FakeBridge::enable()->respondTo('Lemonfiber.IsInFront', ['inFront' => true, 'arrived' => 1_765_800_000]);
+
+    expect(new Screen()->cameToTheFrontAt())->toBe(1_765_800_000);
+
+    $bridge->assertCalled('Lemonfiber.IsInFront');
+
+    FakeBridge::enable()->respondTo('Lemonfiber.IsInFront', ['inFront' => true, 'arrived' => 0]);
+
+    expect(new Screen()->cameToTheFrontAt())->toBe(0);
+});
+
+it('reads no arrival where the answer holds no moment', function (array $answer): void {
+    FakeBridge::enable()->respondTo('Lemonfiber.IsInFront', $answer);
+
+    expect(new Screen()->cameToTheFrontAt())->toBeNull();
+})->with([
+    'none said' => [['inFront' => true]],
+    'before the epoch' => [['inFront' => true, 'arrived' => -1]],
+    'a word' => [['inFront' => true, 'arrived' => 'now']],
+    'no device' => [['status' => 'error', 'code' => 'NO_DEVICE', 'message' => 'No device connected.']],
+]);
+
 it('reads an app nobody can see where the bridge answers without saying', function (): void {
     // A development machine with no device answers an error with no `inFront`
     // in it. Nobody is looking at a screen that is not there, and that answer

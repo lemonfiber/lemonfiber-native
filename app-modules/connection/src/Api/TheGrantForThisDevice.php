@@ -7,11 +7,14 @@ namespace Modules\Connection\Api;
 use Modules\Kernel\Api\AGrant;
 use Modules\Kernel\Api\Clock;
 use Modules\Kernel\Api\Granting;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\KeepingTheGrant;
 use Modules\Kernel\Api\KnowingThisDevice;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
+use Modules\Kernel\Api\StackId;
+use Modules\Kernel\Api\TheGrantHeld;
 use Modules\Kernel\Api\TheGrantIsFor;
 use Modules\Kernel\Api\WhatTheGrantCameTo;
 use Modules\Kernel\Api\Whose;
@@ -64,6 +67,28 @@ final readonly class TheGrantForThisDevice
                 return WhatTheGrantCameTo::granted($grant);
             },
             refused: static fn(Obstacle $why): WhatTheGrantCameTo => WhatTheGrantCameTo::refused($why),
+        );
+    }
+
+    /**
+     * The grant kept for this member on this stack, standing until the moment the core renewed it to.
+     *
+     * Nothing is asked of the core: it renewed the grant this device already
+     * holds, so only how long it stands changes. Where none is kept for this
+     * member, there is none to renew.
+     */
+    public function renewedUntil(StackId $stack, Whose $whose, Instant $lapsesAt): TheGrantHeld
+    {
+        $for = $this->for($whose);
+
+        return $this->kept->theGrantOn($stack, $for)->either(
+            held: function (AGrant $held) use ($stack, $for, $lapsesAt): TheGrantHeld {
+                $renewed = $held->standingUntil($lapsesAt);
+                $this->kept->keepTheGrant($stack, $for, $renewed);
+
+                return TheGrantHeld::held($renewed);
+            },
+            none: static fn(): TheGrantHeld => TheGrantHeld::none(),
         );
     }
 

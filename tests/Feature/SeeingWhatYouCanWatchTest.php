@@ -14,6 +14,8 @@ use Modules\Kernel\Api\Holding;
 use Modules\Kernel\Api\HoldingId;
 use Modules\Kernel\Api\HowARequestStands;
 use Modules\Kernel\Api\HowArtworkCame;
+use Modules\Kernel\Api\HowSayingItIsInUseWent;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\KindOfRequest;
 use Modules\Kernel\Api\Medium;
@@ -39,7 +41,9 @@ use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Api\TheHouseholdsTabs;
 use Native\Mobile\Edge\CallbackRegistry;
 use Native\Mobile\Edge\NativeRouter;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
+use Tests\Support\Fakes\AHouseThatHearsItIsInUse;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AMemberWhoIsOwed;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -97,6 +101,7 @@ function theShelfScreen(
     ?AppsSettingsThatOpen $settings = null,
     ?AMemberWhoIsOwed $owing = null,
     ?ThePicturesItDraws $pictures = null,
+    ?AHouseThatHearsItIsInUse $house = null,
 ): WhatYouCanWatch {
     $stack = theStackAShelfIsReadFrom();
     $keychain ??= AKeychainInMemory::working();
@@ -109,7 +114,7 @@ function theShelfScreen(
         );
     }
 
-    $screen = new WhatYouCanWatch($watching, $pictures ?? ThePicturesOnScreen::none(), $owing ?? AMemberWhoIsOwed::owedNothing(), $keychain, TheTitlesOnScreen::over($watching, $keychain), TheChannelsOnScreen::none($keychain), AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain), $settings ?? new AppsSettingsThatOpen());
+    $screen = new WhatYouCanWatch($watching, $pictures ?? ThePicturesOnScreen::none(), $owing ?? AMemberWhoIsOwed::owedNothing(), $keychain, TheTitlesOnScreen::over($watching, $keychain), TheChannelsOnScreen::none($keychain), AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain), $settings ?? new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over(storage: $keychain, house: $house));
     $screen->setParams(['stack' => $named ?? $stack->id()->stored()]);
 
     return $screen;
@@ -587,6 +592,7 @@ it('reads a route parameter that is not a word as naming no machine', function (
         TheChannelsOnScreen::none(AKeychainInMemory::working()),
         AroundThePhone::holding(StacksInMemory::holding(theStackAShelfIsReadFrom())),
         new AppsSettingsThatOpen(),
+        AnAppSayingItIsInUse::over(),
     );
     $screen->setParams(['stack' => 7]);
 
@@ -733,4 +739,22 @@ it('leaves a Home that was never drawn, or whose session has ended, as it was wh
 
     expect($unread->answered)->toBeNull()
         ->and($posters->asked())->toBe($asked);
+});
+
+it('says to the house that the member\'s app is in use as it looks, and only once while it stays in front', function (): void {
+    $house = AHouseThatHearsItIsInUse::answering(HowSayingItIsInUseWent::renewed(Instant::atEpochSeconds(AnAppSayingItIsInUse::RENEWED_UNTIL)));
+    $screen = theShelfScreen(AShelfThatWasRead::holding(aShelfOfThree()), house: $house);
+
+    $screen->sayItIsInUse();
+    $screen->sayItIsInUse();
+
+    expect($house->heardFrom())->toBe(['a-session-not-a-secret']);
+});
+
+it('says nothing to the house from the operator\'s look at what a member would watch', function (): void {
+    $house = AHouseThatHearsItIsInUse::answering(HowSayingItIsInUseWent::renewed(Instant::atEpochSeconds(AnAppSayingItIsInUse::RENEWED_UNTIL)));
+
+    theShelfScreen(AShelfThatWasRead::holding(aShelfOfThree()), whose: Whose::theOperator(), house: $house)->sayItIsInUse();
+
+    expect($house->heardFrom())->toBe([]);
 });

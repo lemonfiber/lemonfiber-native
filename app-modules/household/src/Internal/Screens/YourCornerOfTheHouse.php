@@ -6,6 +6,7 @@ namespace Modules\Household\Internal\Screens;
 
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Connection\Api\RemovingAStack;
+use Modules\Connection\Api\SayingTheAppIsInUse;
 use Modules\Connection\Api\WhatBecameOfRemoving;
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Household\Internal\TheLanguagesOnOffer;
@@ -98,6 +99,7 @@ final class YourCornerOfTheHouse extends NativeComponent
         private readonly TheLanguagesOnOffer $offered,
         private readonly LettingADeviceIn $welcoming,
         private readonly SecureStorage $storage,
+        protected readonly SayingTheAppIsInUse $inUse,
     ) {}
 
     /** The house this screen is about, read once from the route and held. */

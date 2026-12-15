@@ -46,6 +46,9 @@ enum WhatAnAnswerHolds: string
     /** Whether this application's window is the one in front. */
     case InFront = 'inFront';
 
+    /** When this application's window last came in front, in seconds since the epoch. */
+    case Arrived = 'arrived';
+
     /** Whether the device can ask who is holding it. */
     case CanAuthenticate = 'canAuthenticate';
 

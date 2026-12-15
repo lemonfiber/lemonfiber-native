@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Lemonfiber\Native\Screen;
 use Modules\Device\Api\PlatformScreen;
 use Modules\Kernel\Api\Capture;
+use Modules\Kernel\Api\Instant;
 use Native\Mobile\Testing\FakeBridge;
 use Tests\Support\Fakes\ACaptureInMemory;
 use Tests\Support\Fakes\AHandsetsWindow;
@@ -36,7 +37,7 @@ use Tests\Support\Fakes\AHandsetsWindow;
  * event and neither exposes the other's internals, so the contract asks for the
  * behaviour rather than for a shared setter.
  *
- * @return array<string, Closure(): array{Capture, Closure(): void}>
+ * @return array<string, Closure(): array{Capture, Closure(): void, Closure(Instant): void}>
  */
 function everyWindow(): array
 {
@@ -44,7 +45,7 @@ function everyWindow(): array
         'the fake' => function (): array {
             $window = ACaptureInMemory::inFront();
 
-            return [$window, $window->backgrounded(...)];
+            return [$window, $window->backgrounded(...), $window->cameBackAt(...)];
         },
         'the adapter' => function (): array {
             // Driven through `nativephp/mobile`'s own `FakeBridge`, which
@@ -59,7 +60,11 @@ function everyWindow(): array
                 ->respondTo('Lemonfiber.IsProtected', fn(): array => $handset->answer())
                 ->respondTo('Lemonfiber.IsInFront', fn(): array => $handset->whereItIs());
 
-            return [new PlatformScreen(new Screen()), $handset->backgrounded(...)];
+            return [
+                new PlatformScreen(new Screen()),
+                $handset->backgrounded(...),
+                static fn(Instant $at) => $handset->cameBackAt($at->epochSeconds()),
+            ];
         },
     ];
 }
@@ -163,5 +168,19 @@ it('answers where the app is whatever the window is showing', function (): void 
         $window->conceal();
 
         expect($window->isInFront())->toBeTrue($which);
+    }
+});
+
+it('says when it last came in front, and moves that on when it comes back after going away', function (): void {
+    foreach (everyWindow() as $which => $make) {
+        [$window, $away, $back] = $make();
+
+        expect($window->cameToTheFront()->epochSeconds())->toBe(Instant::UNDATED, $which);
+
+        $away();
+        $back(Instant::atEpochSeconds(1_765_800_000));
+
+        expect($window->cameToTheFront()->epochSeconds())->toBe(1_765_800_000, $which)
+            ->and($window->isInFront())->toBeTrue($which);
     }
 });

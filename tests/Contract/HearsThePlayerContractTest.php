@@ -26,6 +26,7 @@ use Modules\Kernel\Api\TheGuide;
 use Modules\Kernel\Api\WhatTuningCameTo;
 use Modules\Kernel\Api\WhenItSays;
 use Modules\Kernel\Api\WherePlayingStands;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ATitleThatPlays;
 use Tests\Support\Fakes\AMemberWhoIsOwed;
@@ -62,10 +63,10 @@ function everyScreenThatHearsThePlayer(APlayerOnAHandset $player, WhatIsPlaying 
     $titles = TheTitlesOnScreen::over($watching, $keychain, $player, $playing);
     $around = AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain);
 
-    $page = new WhatThisTitleIs($watching, ThePicturesOnScreen::none(), $keychain, $titles, $around, new AppsSettingsThatOpen());
+    $page = new WhatThisTitleIs($watching, ThePicturesOnScreen::none(), $keychain, $titles, $around, new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
     $page->setParams(['stack' => $stack->id()->stored(), 'about' => 'a1']);
 
-    $home = new WhatYouCanWatch($watching, ThePicturesOnScreen::none(), AMemberWhoIsOwed::owedNothing(), $keychain, $titles, TheChannelsOnScreen::none($keychain), $around, new AppsSettingsThatOpen());
+    $home = new WhatYouCanWatch($watching, ThePicturesOnScreen::none(), AMemberWhoIsOwed::owedNothing(), $keychain, $titles, TheChannelsOnScreen::none($keychain), $around, new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
     $home->setParams(['stack' => $stack->id()->stored()]);
 
     return [
@@ -109,10 +110,10 @@ function everyScreenThatHearsAChannel(ATunerThatAnswered $tuner, APlayerOnAHands
     $around = AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain);
     $channels = TheChannelsOnScreen::over($tuner, $keychain, $player, $channel);
 
-    $home = new WhatYouCanWatch($watching, ThePicturesOnScreen::none(), AMemberWhoIsOwed::owedNothing(), $keychain, TheTitlesOnScreen::over($watching, $keychain, $player), $channels, $around, new AppsSettingsThatOpen());
+    $home = new WhatYouCanWatch($watching, ThePicturesOnScreen::none(), AMemberWhoIsOwed::owedNothing(), $keychain, TheTitlesOnScreen::over($watching, $keychain, $player), $channels, $around, new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
     $home->setParams(['stack' => $stack->id()->stored()]);
 
-    $guide = new WhatIsOnLiveTv(new TheLiveTvGuide($keychain, $tuner, AZoneThatIsSet::to('UTC'), FrozenClock::at(Instant::atEpochSeconds(A_CHANNELS_LAPSE - 600))), $channels, $around, new AppsSettingsThatOpen());
+    $guide = new WhatIsOnLiveTv(new TheLiveTvGuide($keychain, $tuner, AZoneThatIsSet::to('UTC'), FrozenClock::at(Instant::atEpochSeconds(A_CHANNELS_LAPSE - 600))), $channels, $around, new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
     $guide->setParams(['stack' => $stack->id()->stored()]);
 
     return [

@@ -37,6 +37,7 @@ use Modules\Operator\Internal\Screens\SignIntoAStack;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Api\TheHouseholdsTabs;
 use Native\Mobile\Edge\NativeRouter;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AHouseThatTellsWhenItsReady;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -130,7 +131,7 @@ function theOwedScreen(
         $keychain->keep($stack->id(), Session::of('a-session-not-a-secret'), $whose ?? Whose::theOperator());
     }
 
-    $screen = new WhatYouAreOwed($owing, $telling ?? AHouseThatTellsWhenItsReady::offeringNothing(), $keychain, AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain), new AppsSettingsThatOpen(), FrozenClock::at(Instant::atEpochSeconds(WHEN_THE_OWED_SCREEN_IS_READ)));
+    $screen = new WhatYouAreOwed($owing, $telling ?? AHouseThatTellsWhenItsReady::offeringNothing(), $keychain, AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain), new AppsSettingsThatOpen(), FrozenClock::at(Instant::atEpochSeconds(WHEN_THE_OWED_SCREEN_IS_READ)), AnAppSayingItIsInUse::over());
     $screen->setParams(['stack' => $named ?? $stack->id()->stored()]);
 
     return $screen;

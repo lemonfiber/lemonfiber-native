@@ -84,6 +84,15 @@ enum HowOftenAScreenLooks: string
      */
     case WhileACodeWaits = 'while_a_code_waits';
 
+    /**
+     * While a member's screen is open, looking whether to say the app is in use.
+     *
+     * Five seconds, so a stack hears within seconds that the app came in front.
+     * A look asks the stack nothing until saying it is due, which is once each
+     * time the app comes in front and once a day while it stays there.
+     */
+    case WhileInUse = 'while_in_use';
+
     /** The interval, in the milliseconds `#[Poll]` counts. */
     public const int WHILE_WORK_RUNS_MS = 5_000;
 
@@ -102,6 +111,9 @@ enum HowOftenAScreenLooks: string
     /** The interval a screen showing a sign-in code asks whether it was approved, in milliseconds. */
     public const int WHILE_A_CODE_WAITS_MS = 3_000;
 
+    /** The interval a member's screen looks whether to say the app is in use, in milliseconds. */
+    public const int WHILE_IN_USE_MS = 5_000;
+
     /** How long this cadence is, in the milliseconds the platform counts. */
     public function milliseconds(): int
     {
@@ -112,6 +124,7 @@ enum HowOftenAScreenLooks: string
             self::WhileItMoves => self::WHILE_IT_MOVES_MS,
             self::WhileOpen => self::WHILE_OPEN_MS,
             self::WhileACodeWaits => self::WHILE_A_CODE_WAITS_MS,
+            self::WhileInUse => self::WHILE_IN_USE_MS,
         };
     }
 

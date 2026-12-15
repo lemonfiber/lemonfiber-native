@@ -7,6 +7,7 @@ namespace Modules\Household\Internal\Screens;
 use Closure;
 use Illuminate\View\View;
 use Modules\Connection\Api\LetsGoOfARefusedSession;
+use Modules\Connection\Api\SayingTheAppIsInUse;
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Household\Internal\OffersTheAppsSettings;
 use Modules\Household\Internal\Presenters\HowBeingToldReads;
@@ -114,6 +115,7 @@ final class WhatYouAreOwed extends NativeComponent
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
         private readonly Clock $clock,
+        protected readonly SayingTheAppIsInUse $inUse,
     ) {}
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Bootstrap\Composition\EveryStoreThePhoneKeeps;
 use Bootstrap\Composition\NothingToAsk;
+use Modules\Connection\Internal\Store\InUseInTheDatabase;
 use Modules\Connection\Internal\Store\NotifyingInTheDatabase;
 use Modules\Connection\Internal\Store\SettingsInTheDatabase;
 use Modules\Connection\Internal\Store\WakingInTheDatabase;
@@ -51,6 +52,7 @@ use Tests\Support\Fakes\APlatformStore;
 use Tests\Support\Fakes\ASealInMemory;
 use Tests\Support\Fakes\ConnectionSettingsInMemory;
 use Tests\Support\Fakes\FrozenClock;
+use Tests\Support\Fakes\InUseKeptInMemory;
 use Tests\Support\Fakes\MissingAlertsInMemory;
 use Tests\Support\Fakes\NewsKeptInMemory;
 use Tests\Support\Fakes\NotifyingKeptInMemory;
@@ -174,6 +176,8 @@ it('forgets nothing where nothing is kept, and says so', function (): void {
         'the waking fake' => WakingKeptInMemory::empty(),
         'the way-in adapter' => new WaysInInTheDatabase(AKeptDatabase::migrated()),
         'the way-in fake' => WaysInKeptInMemory::empty(),
+        'the in-use adapter' => new InUseInTheDatabase(AKeptDatabase::migrated()),
+        'the in-use fake' => InUseKeptInMemory::empty(),
         'the updates adapter' => new UpkeepReadingsInTheDatabase(AKeptDatabase::migrated()),
         'the services adapter' => new ListingsInTheDatabase(AKeptDatabase::migrated()),
         'the requests adapter' => new RequestsInTheDatabase(AKeptDatabase::migrated()),
