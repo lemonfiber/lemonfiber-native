@@ -2,15 +2,21 @@
 
 declare(strict_types=1);
 
+use Illuminate\Console\Application as Artisan;
+use Illuminate\Console\BufferedConsoleOutput;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Foundation\Application;
 use Native\Mobile\Commands\RunCommand;
-use Symfony\Component\Console\Input\ArrayInput;
-use Symfony\Component\Console\Output\ConsoleOutput;
 
 require sprintf('%s/../vendor/autoload.php', __DIR__);
 
 $app = require sprintf('%s/../bootstrap/app.php', __DIR__);
-$app->make(Kernel::class)->bootstrap();
+
+if (! $app instanceof Application) {
+    fwrite(STDERR, "prepare_android_build: bootstrap/app.php returned no application.\n");
+
+    exit(1);
+}
 
 $prepare = new class extends RunCommand {
     protected $signature = 'android:prepare';
@@ -30,6 +36,8 @@ $prepare = new class extends RunCommand {
     }
 };
 
-$prepare->setLaravel($app);
+Artisan::starting(static function (Artisan $artisan) use ($prepare): void {
+    $artisan->add($prepare);
+});
 
-exit($prepare->run(new ArrayInput([]), new ConsoleOutput()));
+exit($app->make(Kernel::class)->call('android:prepare', outputBuffer: new BufferedConsoleOutput()));

@@ -23,6 +23,7 @@ const WHAT_SCOPE_SAYS_BESIDE_ITS_GATES = ['tree', 'proved', 'code'];
 const THE_JOB_EACH_BRIDGE_GATE_RUNS_IN = [
     'typecheck' => 'swift',
     'kotlin' => 'kotlin',
+    'android' => 'android',
     'swift' => 'swift',
     'agreement' => 'agreement',
 ];
