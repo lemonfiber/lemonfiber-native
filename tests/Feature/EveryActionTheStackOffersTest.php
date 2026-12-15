@@ -44,7 +44,7 @@ const OFFERED = [
     'Adoption', 'Alert', 'Alerts', 'Announce', 'Approval', 'Archives', 'Askable', 'AskableKinds', 'Asked', 'Automations', 'Backup', 'Boot', 'Bandwidth', 'Beside', 'Bundle', 'Capabilities', 'Catalogue', 'Channels', 'Clients', 'Config', 'Copying', 'CrossSeed',
     'Credentials', 'Dashboard', 'Doctor', 'Error', 'Forms', 'FrontDoor', 'Glossary', 'Grant', 'Guide', 'Held', 'History', 'Hosting',
     'Handoff', 'Household', 'Import', 'InFlight', 'Invitation', 'Job', 'Keys', 'DeviceKeys', 'DeviceKey', 'DeviceChallenge', 'KeyClaim', 'Lifecycle', 'Log', 'Migration', 'Music', 'News', 'NewsItems', 'Notify', 'NotifyMine', 'Outbound', 'Pairing', 'PartWay', 'Pausing', 'Playing', 'PluginCatalogue', 'Plugins', 'Preview',
-    'Provenance', 'Pull', 'PushEndpoint', 'PushEndpoints', 'Quality', 'Queue', 'Ran', 'Removal', 'Repair', 'Replacement', 'Replay', 'Reset', 'Restore', 'Seed', 'SelfUpdate', 'Served', 'Settings', 'Settled', 'Space', 'Stack',
+    'Provenance', 'Pull', 'PushEndpoint', 'PushEndpoints', 'Quality', 'Queue', 'Ran', 'Removal', 'Renewed', 'Repair', 'Replacement', 'Replay', 'Reset', 'Restore', 'Seed', 'SelfUpdate', 'Served', 'Settings', 'Settled', 'Space', 'Stack',
     'Start', 'Status', 'Step', 'StopSeeding', 'Stored', 'Stuck', 'Substitution', 'SubtitleLanguages', 'Subtitles', 'Title', 'Trace', 'Tuned', 'Undo', 'Uninstall', 'Update', 'Upgrade',
     'Version', 'Walkthrough', 'WalkthroughOffer', 'Watch', 'Watched', 'Watcher', 'Wiring', 'Word',
 ];
@@ -96,10 +96,10 @@ const ELSEWHERE = [
     'Caller' => 'N1-R80 — who a request proves to be is read by the surface itself to admit it',
     'Standing' => 'N1-R80 — what the surface composes its routes from is read by the surface itself',
     'NotifyHeard' => 'N1-R80 — an event a service posted is handed on by the surface itself',
-    'Renewed' => 'N1-R80 — the surface itself renews the grant of a member whose client spoke',
     'Untuned' => 'N1-R80 — the surface itself closes the live streams whose passes lapsed',
     'Password' => 'N1-R80 — the surface\'s password is typed at the machine',
     'Logs' => 'N1-R80 — the command line\'s account of a read, whose lines the app takes from `GET /api/logs`',
+    'Upkeep' => 'N1-R80 — the command line\'s hourly wake that learns what the line carries and looks for a newer lemonfiber',
     'LogsExported' => 'N1-R84 — an export of the logs is a file written beneath the stack\'s directory on the machine, and the app reads the same lines through `GET /api/logs`',
     'DeviceKeyMetadata' => 'N1-R85 — authenticator metadata verifies a browser\'s key alone, a phone\'s verifying against the platform roots the core ships, and the web console imports it',
     'PushKey' => 'N1-R86 — the stack\'s WebPush key is for a browser to subscribe with; the phone registers its distributor\'s endpoint with the key pair it made',
@@ -331,7 +331,7 @@ it('no kind a served read answers waits unread', function (): void {
 
 it('excuses exactly the eleven kinds the core serves no remote caller', function (): void {
     expect(everyKindNoRemoteCallerIsServed())->toBe([
-        'Caller', 'Standing', 'NotifyHeard', 'Renewed', 'Untuned', 'Password', 'Logs', 'PluginClaims', 'PluginConformance', 'PluginProvenance', 'PluginRecording',
+        'Caller', 'Standing', 'NotifyHeard', 'Untuned', 'Password', 'Logs', 'Upkeep', 'PluginClaims', 'PluginConformance', 'PluginProvenance', 'PluginRecording',
     ]);
 });
 

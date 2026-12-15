@@ -32,6 +32,7 @@ use Modules\Kernel\Api\WhenItSays;
 use Modules\Kernel\Api\WherePlayingStands;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhyPlayingDidNotStart;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ATitleThatPlays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -108,6 +109,7 @@ function homeWithLiveTv(ATunerThatAnswered $tuner, AKeychainInMemory $keychain, 
         TheChannelsOnScreen::over($tuner, $keychain, $player, $channel),
         AroundThePhone::holding(StacksInMemory::holding(theStackWithLiveTv()), storage: $keychain),
         new AppsSettingsThatOpen(),
+        AnAppSayingItIsInUse::over(),
     );
     $home->setParams(['stack' => theStackWithLiveTv()->id()->stored()]);
 

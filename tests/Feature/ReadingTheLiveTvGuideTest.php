@@ -35,6 +35,7 @@ use Modules\Kernel\Api\WhyPlayingDidNotStart;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Api\TheHouseholdsTabs;
 use Native\Mobile\Edge\NativeRouter;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\APlayerOnAHandset;
@@ -97,6 +98,7 @@ function theGuideScreen(ATunerThatAnswered $tuner, AKeychainInMemory $keychain, 
         TheChannelsOnScreen::over($tuner, $keychain, $player ?? APlayerOnAHandset::working(), $channel ?? new TheChannelOnScreen()),
         AroundThePhone::holding(StacksInMemory::holding(theStackWithAGuide()), storage: $keychain),
         new AppsSettingsThatOpen(),
+        AnAppSayingItIsInUse::over(),
     );
     $screen->setParams(['stack' => theStackWithAGuide()->id()->stored()]);
 

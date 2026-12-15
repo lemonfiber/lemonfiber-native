@@ -6,6 +6,7 @@ namespace Modules\Household\Internal\Screens;
 
 use Closure;
 use Modules\Connection\Api\LetsGoOfARefusedSession;
+use Modules\Connection\Api\SayingTheAppIsInUse;
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Household\Internal\OffersTheAppsSettings;
 use Modules\Household\Internal\Presenters\HowAFoundTitleReads;
@@ -82,6 +83,7 @@ final class LookingForATitle extends NativeComponent
         private readonly SecureStorage $storage,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
+        protected readonly SayingTheAppIsInUse $inUse,
     ) {}
 
     /** What the search has shown so far, or that nothing was searched for yet. */

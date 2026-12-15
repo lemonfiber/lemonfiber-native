@@ -38,6 +38,7 @@ use Modules\Vault\Api\PlatformWhereTheOperatorWas;
 use Modules\Vault\Api\PlatformWorkLeftRunning;
 use Modules\Watching\Api\KeepingTheirLanguages;
 use Saloon\Http\Faking\MockClient;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AWakingPhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\APhoneKeyInMemory;
@@ -98,6 +99,7 @@ function everyKeeperHoldingTwoStacks(): array
         'what the household asked for' => WhatThePhoneKeeps::noRequestsYet(),
         'the languages members chose' => WhatThePhoneKeeps::noLanguagesYet(),
         'the way that last let a member in' => new RememberingTheWayIn(ASealInMemory::working(), WaysInKeptInMemory::empty(), FrozenClock::at(Instant::atEpochSeconds(1_790_000_060))),
+        'whether the app said it is in use' => AnAppSayingItIsInUse::over(),
         'what is new' => whatNoticesNewsOver(ASealInMemory::working()),
         'whether it wakes the phone' => wakingThePhoneForEveryKeptStack(),
         'what reaches the phone' => new ChoosingWhatReachesThePhone(ASealInMemory::working(), NotifyingKeptInMemory::empty(), FrozenClock::at(Instant::atEpochSeconds(0))),

@@ -6,10 +6,12 @@ namespace Modules\Household\Internal\Screens;
 
 use Modules\Household\Internal\WhereTheHouseIs;
 use Modules\Household\Internal\WhereTheTabsAreDrawn;
+use Modules\Kernel\Api\HowOftenAScreenLooks;
 use Modules\Kernel\Api\Stack;
 use Modules\Wayfinding\Api\Screens\SignsOut;
 use Modules\Wayfinding\Api\Screens\WaitsAFrameForWhatTheStackServes;
 use Modules\Wayfinding\Api\TheHouseholdsTabs;
+use Native\Mobile\Attributes\Poll;
 use Native\Mobile\Edge\Layouts\Builders\TabBarOptions;
 use Native\Mobile\Edge\NativeComponent;
 
@@ -23,8 +25,9 @@ use Native\Mobile\Edge\NativeComponent;
  * houses in the top bar: changing house is on Profile.
  *
  * **It reads the screen's own `$around`**, which answers the stack the route
- * names. That is the coupling, stated here because a trait cannot declare it.
- * The screen takes `$around` as protected where only this trait reads it,
+ * names, and its own `$inUse`, which says to the house that the app is in use.
+ * That is the coupling, stated here because a trait cannot declare it.
+ * The screen takes each as protected where only this trait reads it,
  * because an analyser that does not follow a trait reads a private one as
  * never used.
  *
@@ -44,6 +47,18 @@ trait FindsItsWayAroundTheHouse
     public function stack(): Stack
     {
         return $this->around->stackOn($this);
+    }
+
+    /**
+     * Say to this house that the member's app is in use, where it is due.
+     *
+     * Every member screen about a house looks, so the house hears it whichever
+     * screen the app comes back to (`N3-R47`).
+     */
+    #[Poll(HowOftenAScreenLooks::WHILE_IN_USE_MS)]
+    public function sayItIsInUse(): void
+    {
+        $this->inUse->lookedAt($this->stack());
     }
 
     /** Where this house's screens are, which the bar's tabs lead to. */

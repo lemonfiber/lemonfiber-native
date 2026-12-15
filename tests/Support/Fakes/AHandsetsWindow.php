@@ -27,6 +27,8 @@ final class AHandsetsWindow
 
     private bool $inFront = true;
 
+    private int $arrived = 0;
+
     /** A handset somebody is looking at, showing nothing guarded. */
     public static function inFront(): self
     {
@@ -37,6 +39,13 @@ final class AHandsetsWindow
     public function backgrounded(): void
     {
         $this->inFront = false;
+    }
+
+    /** The app is in front again, from this many seconds since the epoch, which the observer notes. */
+    public function cameBackAt(int $seconds): void
+    {
+        $this->inFront = true;
+        $this->arrived = $seconds;
     }
 
     /**
@@ -76,10 +85,10 @@ final class AHandsetsWindow
     /**
      * What `Lemonfiber.IsInFront` answers on this handset.
      *
-     * @return array{inFront: bool}
+     * @return array{inFront: bool, arrived: int}
      */
     public function whereItIs(): array
     {
-        return ['inFront' => $this->inFront];
+        return ['inFront' => $this->inFront, 'arrived' => $this->arrived];
     }
 }

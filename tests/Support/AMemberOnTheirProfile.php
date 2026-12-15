@@ -69,6 +69,7 @@ final readonly class AMemberOnTheirProfile
             new TheLanguagesOnOffer($this->keychain, $house ?? AHouseThatNamesItsLanguages::naming('Dutch', 'English'), $this->languages),
             $welcoming ?? AHouseThatLetsDevicesIn::answering(HowLettingADeviceInWent::answered(WhetherTheDeviceMayPlay::MayPlay)),
             $this->keychain,
+            AnAppSayingItIsInUse::over(),
         );
         $screen->setParams(['stack' => $stack->id()->stored()]);
 

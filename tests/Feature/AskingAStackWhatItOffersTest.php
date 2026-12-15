@@ -20,6 +20,7 @@ use Modules\Kernel\Api\WhetherItIsOffered;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\PairingAPhone;
 use Modules\Operator\Internal\Screens\WhatIsRunningHere;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\ACodeOfWhatItWasGiven;
 use Tests\Support\Fakes\AJobThatSays;
@@ -203,6 +204,7 @@ it('tells a member the house needs an update, never which software or version', 
         TheChannelsOnScreen::none($keychain),
         AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain),
         new AppsSettingsThatOpen(),
+        AnAppSayingItIsInUse::over(),
     );
     $screen->setParams(['stack' => $stack->id()->stored()]);
     $said = implode("\n", WhatTheDeviceWouldDraw::by($screen)->said());

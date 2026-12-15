@@ -22,6 +22,7 @@ use Modules\Kernel\Api\WhenItCameOut;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhyPlayingDidNotStart;
 use Modules\Watching\Api\KeepingTheirLanguages;
+use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ATitleThatPlays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -56,6 +57,7 @@ function aPageToPressPlayOn(AShelfThatWasRead $watching, APlayerOnAHandset $play
         TheTitlesOnScreen::over($watching, $keychain, $player, new WhatIsPlaying(), $core, $languages),
         AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain),
         new AppsSettingsThatOpen(),
+        AnAppSayingItIsInUse::over(),
     );
     $page->setParams(['stack' => $stack->id()->stored(), 'about' => 'a1']);
 
@@ -186,6 +188,7 @@ function aHomeToPressPlayOn(AShelfThatWasRead $watching, APlayerOnAHandset $play
         TheChannelsOnScreen::none($keychain),
         AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain),
         new AppsSettingsThatOpen(),
+        AnAppSayingItIsInUse::over(),
     );
     $home->setParams(['stack' => $stack->id()->stored()]);
 

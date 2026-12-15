@@ -93,6 +93,7 @@ use Modules\Kernel\Api\RunningACheck;
 use Modules\Kernel\Api\RunningOnASchedule;
 use Modules\Kernel\Api\Safekeeping;
 use Modules\Kernel\Api\Saying;
+use Modules\Kernel\Api\SayingItIsInUse;
 use Modules\Kernel\Api\SelfChecking;
 use Modules\Kernel\Api\SettingWhatServicesRead;
 use Modules\Kernel\Api\SharingTheLine;
@@ -200,6 +201,7 @@ use Modules\Sdk\Api\Searchers;
 use Modules\Sdk\Api\Servings;
 use Modules\Sdk\Api\Setups;
 use Modules\Sdk\Api\Shelves;
+use Modules\Sdk\Api\Speakers;
 use Modules\Sdk\Api\Stalls;
 use Modules\Sdk\Api\StartLines;
 use Modules\Sdk\Api\Storekeepers;
@@ -486,6 +488,7 @@ final class TheWayToEveryStack extends ServiceProvider
         $this->app->bind(FindingTitles::class, Finders::class);
         $this->app->bind(AskingForTitles::class, Askers::class);
         $this->app->bind(LettingADeviceIn::class, Welcomers::class);
+        $this->app->bind(SayingItIsInUse::class, Speakers::class);
 
         // The running copy of lemonfiber, read beside the rest and bound for
         // the same reason.

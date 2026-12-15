@@ -19,7 +19,4 @@ enum GrantField: string implements NamesAWireField
 
     /** The token the device presents at the door. */
     case Token = 'token';
-
-    /** The last day the grant holds, as `YYYY-MM-DD`. */
-    case LastsUntil = 'lasts_until';
 }
