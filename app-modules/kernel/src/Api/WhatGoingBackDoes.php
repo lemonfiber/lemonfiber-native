@@ -79,6 +79,9 @@ enum WhatGoingBackDoes: string
     /** A service is started again, or stopped again. */
     case Run = 'run';
 
+    /** A service's way out of the machine is left as an apply handed it; the next apply hands it the route the stack comes to. */
+    case Unrouted = 'unrouted';
+
     /** The operator's own overlay is left as it stands, beyond what lemonfiber puts back. */
     case Leave = 'leave';
 
