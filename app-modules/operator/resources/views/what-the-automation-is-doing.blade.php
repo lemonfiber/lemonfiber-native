@@ -112,6 +112,9 @@
             @if ($automation->opensTheSync)
                 <x-design::action :label="__('automations.sync.open')" :answers-to="__('automations.sync.open_for', ['name' => $automation->name])" tap="openTheSync()" tone="tonal" />
             @endif
+            @if ($automation->detail !== null)
+                <x-design::link :label="__('automations.detail.open')" :answers-to="__('automations.detail.open_for', ['name' => $automation->name])" :goes="$this->goes()->to($automation->detail)" />
+            @endif
         </x-design::section>
     @empty
         <x-design::row :headline="__('automations.nothing')" />

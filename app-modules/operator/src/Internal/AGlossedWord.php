@@ -37,6 +37,8 @@ enum AGlossedWord: string
     case Quality = 'quality';
     case Seed = 'seed';
     case Seeding = 'seeding';
+    case Torrent = 'torrent';
+    case Tracker = 'tracker';
     case Transcode = 'transcode';
     case Transcoding = 'transcoding';
     case Upstream = 'upstream';

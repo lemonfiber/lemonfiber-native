@@ -15,11 +15,15 @@ use Modules\Kernel\Api\Category;
 use Modules\Kernel\Api\Conclusion;
 use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\HandingOver;
+use Modules\Kernel\Api\HowAChannelStands;
 use Modules\Kernel\Api\HowADownloadComes;
 use Modules\Kernel\Api\HowAFetchWent;
+use Modules\Kernel\Api\HowALinkFormed;
 use Modules\Kernel\Api\HowAMonitorStands;
 use Modules\Kernel\Api\HowAProviderStands;
+use Modules\Kernel\Api\HowAReplayWent;
 use Modules\Kernel\Api\HowAScoreStands;
+use Modules\Kernel\Api\HowASearchWasTaken;
 use Modules\Kernel\Api\HowAServiceRuns;
 use Modules\Kernel\Api\HowDeliveryStands;
 use Modules\Kernel\Api\HowFarAHolderWasReached;
@@ -67,6 +71,7 @@ use Modules\Kernel\Api\WhatAChangePuts;
 use Modules\Kernel\Api\WhatAKeyIsFor;
 use Modules\Kernel\Api\WhatALimitCameTo;
 use Modules\Kernel\Api\WhatALineIsAbout;
+use Modules\Kernel\Api\WhatAMatchCameTo;
 use Modules\Kernel\Api\WhatAnAutomationRuns;
 use Modules\Kernel\Api\WhatAProofSays;
 use Modules\Kernel\Api\WhatAStepCameTo;
@@ -98,7 +103,9 @@ use Modules\Kernel\Api\WhereAMemberStands;
 use Modules\Kernel\Api\WhereAPhoneKeyLives;
 use Modules\Kernel\Api\WhereAReplacementSettled;
 use Modules\Kernel\Api\WhereASyncStands;
+use Modules\Kernel\Api\WhereCrossSeedingStands;
 use Modules\Kernel\Api\WhereItsSourceStands;
+use Modules\Kernel\Api\WhereTheAnnouncesStand;
 use Modules\Kernel\Api\WhereTheAskingStands;
 use Modules\Kernel\Api\WhereTheFinderStands;
 use Modules\Kernel\Api\WhereTheFrontDoorStands;
@@ -740,6 +747,34 @@ function everyDerivedKey(): array
         WhoSetIt::class => aPairPerCase(
             WhoSetIt::cases(),
             static fn(WhoSetIt $who): array => [$who->ofASetting(), $who->ofACheck(), $who->ofAService()],
+        ),
+        HowAChannelStands::class => aPairPerCase(
+            HowAChannelStands::cases(),
+            static fn(HowAChannelStands $case): array => [$case->saidOnTheScreen()],
+        ),
+        HowALinkFormed::class => aPairPerCase(
+            HowALinkFormed::cases(),
+            static fn(HowALinkFormed $case): array => [$case->saidOnTheScreen()],
+        ),
+        HowAReplayWent::class => aPairPerCase(
+            HowAReplayWent::cases(),
+            static fn(HowAReplayWent $case): array => [$case->saidOnTheScreen()],
+        ),
+        HowASearchWasTaken::class => aPairPerCase(
+            HowASearchWasTaken::cases(),
+            static fn(HowASearchWasTaken $case): array => [$case->saidOnTheScreen()],
+        ),
+        WhatAMatchCameTo::class => aPairPerCase(
+            WhatAMatchCameTo::cases(),
+            static fn(WhatAMatchCameTo $case): array => [$case->saidOnTheScreen()],
+        ),
+        WhereCrossSeedingStands::class => aPairPerCase(
+            WhereCrossSeedingStands::cases(),
+            static fn(WhereCrossSeedingStands $case): array => [$case->saidOnTheScreen()],
+        ),
+        WhereTheAnnouncesStand::class => aPairPerCase(
+            WhereTheAnnouncesStand::cases(),
+            static fn(WhereTheAnnouncesStand $case): array => [$case->saidOnTheScreen()],
         ),
     ];
 }

@@ -46,9 +46,6 @@ enum BandwidthField: string implements NamesAWireField
     /** Whether the path the line was measured over goes through the tunnel. */
     case ThroughTunnel = 'through_tunnel';
 
-    /** The monthly cap, where one was declared. */
-    case Cap = 'cap';
-
     /** A cap's allowance, in bytes. */
     case Monthly = 'monthly';
 
@@ -63,9 +60,6 @@ enum BandwidthField: string implements NamesAWireField
 
     /** How one download client answered about the limits on it. */
     case Answer = 'answer';
-
-    /** Which of its two shapes a client's answer is. */
-    case Answered = 'answered';
 
     /** Whether a client is fetching at all, where a cap made that a question. */
     case Pulling = 'pulling';

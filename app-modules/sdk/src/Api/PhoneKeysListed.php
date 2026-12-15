@@ -87,8 +87,8 @@ final readonly class PhoneKeysListed
         $name = APhoneKeysName::of(Required::text($row, WireField::Name, PhoneKeysAreUnreadable::entry(WireField::Name, $position)));
         $backing = Required::text($row, WireField::Backing, PhoneKeysAreUnreadable::entry(WireField::Backing, $position));
         $lives = WhereAPhoneKeyLives::tryFrom($backing) ?? throw PhoneKeysAreUnreadable::backing($backing, $position);
-        $registered = AMomentAsWritten::byTheStack(Required::number($row, WireField::Registered, PhoneKeysAreUnreadable::entry(WireField::Registered, $position)));
-        $used = Optional::moment($row, WireField::Used, PhoneKeysAreUnreadable::entry(WireField::Used, $position));
+        $registered = AMomentAsWritten::byTheStack(Required::number($row, WireMoment::Registered, PhoneKeysAreUnreadable::entry(WireMoment::Registered, $position)));
+        $used = Optional::moment($row, WireMoment::Used, PhoneKeysAreUnreadable::entry(WireMoment::Used, $position));
         $revoked = Optional::number($row, WireField::Revoked, PhoneKeysAreUnreadable::entry(WireField::Revoked, $position));
 
         return $revoked === null

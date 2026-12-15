@@ -32,6 +32,7 @@ use Modules\Kernel\Api\AKeysName;
 use Modules\Kernel\Api\AKeyToMint;
 use Modules\Kernel\Api\ALift;
 use Modules\Kernel\Api\ALineChange;
+use Modules\Kernel\Api\ALineToReplay;
 use Modules\Kernel\Api\ALiveStream;
 use Modules\Kernel\Api\AMomentAsWritten;
 use Modules\Kernel\Api\AMove;
@@ -213,6 +214,7 @@ use Modules\Sdk\Api\Adjustments;
 use Modules\Sdk\Api\Advisers;
 use Modules\Sdk\Api\AlertDeliveries;
 use Modules\Sdk\Api\Allowers;
+use Modules\Sdk\Api\AnnounceWatchers;
 use Modules\Sdk\Api\Archivists;
 use Modules\Sdk\Api\Arrangements;
 use Modules\Sdk\Api\Askers;
@@ -227,6 +229,7 @@ use Modules\Sdk\Api\Connectors;
 use Modules\Sdk\Api\Copiers;
 use Modules\Sdk\Api\Copyists;
 use Modules\Sdk\Api\CopyWatchers;
+use Modules\Sdk\Api\CrossSeeders;
 use Modules\Sdk\Api\Dismantlers;
 use Modules\Sdk\Api\Doorkeepers;
 use Modules\Sdk\Api\Explainers;
@@ -451,6 +454,16 @@ final readonly class EveryAdapterCallThatReads
             'SubtitleFinders::fetchFor' => static fn(): object => new SubtitleFinders($clients, $entropy)->fetchFor($stack, $session, ASubtitledItem::whole(KindOfTitle::Series, 42)),
             'SubtitleFinders::whatBecameOf' => static fn(): object => new SubtitleFinders($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
             'SubtitleFinders::prove' => static fn(): object => new SubtitleFinders($clients, $entropy)->prove($stack, $session),
+            'CrossSeeders::crossSeeding' => static fn(): object => new CrossSeeders($clients, $entropy)->crossSeeding($stack, $session),
+            'CrossSeeders::look' => static fn(): object => new CrossSeeders($clients, $entropy)->look($stack, $session),
+            'CrossSeeders::searchAndAdd' => static fn(): object => new CrossSeeders($clients, $entropy)->searchAndAdd($stack, $session),
+            'CrossSeeders::prove' => static fn(): object => new CrossSeeders($clients, $entropy)->prove($stack, $session),
+            'CrossSeeders::whatBecameOf' => static fn(): object => new CrossSeeders($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
+            'AnnounceWatchers::announces' => static fn(): object => new AnnounceWatchers($clients, $entropy)->announces($stack, $session),
+            'AnnounceWatchers::reload' => static fn(): object => new AnnounceWatchers($clients, $entropy)->reload($stack, $session),
+            'AnnounceWatchers::replay' => static fn(): object => new AnnounceWatchers($clients, $entropy)->replay($stack, $session, ALineToReplay::throughEvery('New Torrent: Sintel.2010.1080p.BluRay', 'IPTorrents')),
+            'AnnounceWatchers::prove' => static fn(): object => new AnnounceWatchers($clients, $entropy)->prove($stack, $session),
+            'AnnounceWatchers::whatBecameOf' => static fn(): object => new AnnounceWatchers($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
             'HouseholdSubtitleLanguages::subtitleLanguagesOf' => static fn(): object => new HouseholdSubtitleLanguages($clients)->subtitleLanguagesOf($stack, $session),
             'Automators::sync' => static fn(): object => new Automators($clients, $entropy)->sync($stack, $session, self::aSyncPreviewed()),
             'Schedulers::scheduled' => static fn(): object => new Schedulers($clients, $entropy)->scheduled($stack, $session),

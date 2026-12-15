@@ -37,7 +37,7 @@ final readonly class PhoneKeyRegistered
         return APhoneKey::standing(
             APhoneKeysName::of(Required::text($data, WireField::Name, MintingIsUnreadable::missing(Kind::DeviceKey, WireField::Name))),
             self::onThisPhone($backing),
-            AMomentAsWritten::byTheStack(Required::number($data, WireField::Registered, MintingIsUnreadable::missing(Kind::DeviceKey, WireField::Registered))),
+            AMomentAsWritten::byTheStack(Required::number($data, WireMoment::Registered, MintingIsUnreadable::missing(Kind::DeviceKey, WireMoment::Registered))),
             AMomentAsWritten::unwritten(),
         );
     }

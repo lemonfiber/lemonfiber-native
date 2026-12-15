@@ -129,7 +129,7 @@ final readonly class WhatLeaves
 
             $found[] = ARequestOnAPluginsBehalf::declaredBy(
                 APluginId::called(self::text($row, OutboundField::OnBehalf, WireField::Plugin, $position)),
-                self::text($row, OutboundField::OnBehalf, OutboundField::Destination, $position),
+                self::text($row, OutboundField::OnBehalf, WireField::Destination, $position),
                 self::text($row, OutboundField::OnBehalf, WireField::Purpose, $position),
                 WhetherItIsAllowed::said(allowed: self::flag($row, OutboundField::OnBehalf, OutboundField::Allowed, $position)),
                 self::text($row, OutboundField::OnBehalf, OutboundField::Switch, $position),
@@ -242,15 +242,15 @@ final readonly class WhatLeaves
      */
     private static function destinations(array $row, int $position): WhereItGoes
     {
-        if (! array_key_exists(OutboundField::Destination->value, $row) || ! is_array($row[OutboundField::Destination->value])) {
-            throw OutboundIsUnreadable::said(WireField::Ours, OutboundField::Destination, $position);
+        if (! array_key_exists(WireField::Destination->value, $row) || ! is_array($row[WireField::Destination->value])) {
+            throw OutboundIsUnreadable::said(WireField::Ours, WireField::Destination, $position);
         }
 
         $found = [];
 
-        foreach ($row[OutboundField::Destination->value] as $one) {
+        foreach ($row[WireField::Destination->value] as $one) {
             if (! Required::isText($one)) {
-                throw OutboundIsUnreadable::said(WireField::Ours, OutboundField::Destination, $position);
+                throw OutboundIsUnreadable::said(WireField::Ours, WireField::Destination, $position);
             }
 
             $found[] = $one;
@@ -266,11 +266,11 @@ final readonly class WhatLeaves
      */
     private static function destination(array $row, int $position): string
     {
-        if (! array_key_exists(OutboundField::Destination->value, $row) || ! is_string($row[OutboundField::Destination->value])) {
-            throw OutboundIsUnreadable::said(OutboundField::Theirs, OutboundField::Destination, $position);
+        if (! array_key_exists(WireField::Destination->value, $row) || ! is_string($row[WireField::Destination->value])) {
+            throw OutboundIsUnreadable::said(OutboundField::Theirs, WireField::Destination, $position);
         }
 
-        return $row[OutboundField::Destination->value];
+        return $row[WireField::Destination->value];
     }
 
     /**

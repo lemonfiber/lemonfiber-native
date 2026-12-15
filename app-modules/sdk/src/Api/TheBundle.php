@@ -60,7 +60,7 @@ final readonly class TheBundle
             self::terms(self::part($contents, BundleField::Terms)),
             ThePiecesOfABundle::of(...self::pieces($contents)),
             Remarks::of(...self::names($contents, WireField::Missing)),
-            self::taken(self::part($contents, WireField::Taken)),
+            self::taken(self::part($contents, WireMoment::Taken)),
         );
     }
 
@@ -168,7 +168,7 @@ final readonly class TheBundle
         }
 
         return TheTermsOfABundle::stated(
-            self::text($terms, BundleField::Window),
+            self::text($terms, WireField::Window),
             $terms[BundleField::Filenames->value] ? WhatFilenamesShow::Shown : WhatFilenamesShow::Replaced,
             self::revealed($terms),
         );
@@ -264,7 +264,7 @@ final readonly class TheBundle
     private static function taken(array $taken): WhenABundleWasTaken
     {
         return WhenABundleWasTaken::at(
-            AMomentAsWritten::byTheStack(Required::number($taken, WireField::At, BundleIsUnreadable::missing(WireField::At))),
+            AMomentAsWritten::byTheStack(Required::number($taken, WireMoment::At, BundleIsUnreadable::missing(WireMoment::At))),
             self::text($taken, BundleField::Lemonfiber),
             self::text($taken, WireField::Stack),
         );

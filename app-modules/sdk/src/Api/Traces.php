@@ -265,7 +265,7 @@ final readonly class Traces
      */
     private static function when(array $row): AMomentAsWritten
     {
-        return Optional::moment($row, WireField::At, TraceIsUnreadable::missing(WireField::At));
+        return Optional::moment($row, WireMoment::At, TraceIsUnreadable::missing(WireMoment::At));
     }
 
     /** @param array<array-key, mixed> $row */

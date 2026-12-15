@@ -13,6 +13,7 @@ use Modules\Kernel\Api\Instant;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\NewsIsUnreadable;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireMoment;
 
 /**
  * How both news envelopes are read, field by field: what a stack lists as new,
@@ -98,10 +99,10 @@ final readonly class WhatANewsListHolds
      */
     public static function onset(array $item, int $position): Instant
     {
-        $seconds = Required::number($item, WireField::Onset, NewsIsUnreadable::item(WireField::Problems, WireField::Onset, $position));
+        $seconds = Required::number($item, WireMoment::Onset, NewsIsUnreadable::item(WireField::Problems, WireMoment::Onset, $position));
 
         return $seconds < Instant::UNDATED
-            ? throw NewsIsUnreadable::item(WireField::Problems, WireField::Onset, $position)
+            ? throw NewsIsUnreadable::item(WireField::Problems, WireMoment::Onset, $position)
             : Instant::atEpochSeconds($seconds);
     }
 }

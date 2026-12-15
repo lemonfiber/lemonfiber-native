@@ -179,7 +179,7 @@ final readonly class WhereTheRoomIs
 
         return match (HowAVolumeWasRead::tryFrom($as)) {
             HowAVolumeWasRead::Live => HowFreshAReadingIs::live(),
-            HowAVolumeWasRead::AsOf => HowFreshAReadingIs::asOf(Instant::atEpochSeconds(self::count($reading, self::path($path, WireField::At), WireField::At))),
+            HowAVolumeWasRead::AsOf => HowFreshAReadingIs::asOf(Instant::atEpochSeconds(self::count($reading, self::path($path, WireMoment::At), WireMoment::At))),
             null => throw SpaceIsUnreadable::word(self::path($path, SpaceField::As), $as, ...array_map(static fn(HowAVolumeWasRead $case): string => $case->value, HowAVolumeWasRead::cases())),
         };
     }

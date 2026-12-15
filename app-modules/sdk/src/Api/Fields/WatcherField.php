@@ -17,9 +17,6 @@ enum WatcherField: string implements NamesAWireField
 {
     use SaysWhereItSits;
 
-    /** The plugin filling the watcher capability. */
-    case Watcher = 'watcher';
-
     /** Whether the watcher answered. */
     case Reachable = 'reachable';
 

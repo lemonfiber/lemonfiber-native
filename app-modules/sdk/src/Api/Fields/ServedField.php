@@ -17,9 +17,6 @@ enum ServedField: string implements NamesAWireField
     /** Whether the surface is encrypted. */
     case Encrypted = 'encrypted';
 
-    /** Whether the surface is offered to the network. */
-    case Network = 'network';
-
     /** Why where it is served could not be written down. */
     case Unrecorded = 'unrecorded';
 

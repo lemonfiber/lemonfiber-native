@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-/** What the wire calls each field that more than one envelope this module reads carries. */
+/** What the wire calls each field that more than one envelope this module reads carries, where it holds anything but a moment. */
 enum WireField: string implements NamesAWireField
 {
     use SaysWhereItSits;
@@ -131,15 +131,6 @@ enum WireField: string implements NamesAWireField
 
     /** What something is called in the core's words: a check, or a stalled item. */
     case Title = 'title';
-
-    /** When something happened, where the thing that wrote it said so. */
-    case At = 'at';
-
-    /**
-     * When something was taken: the line's measurement, in seconds since the
-     * epoch, and a support bundle, with the versions it came from.
-     */
-    case Taken = 'taken';
 
     /**
      * What is not there: the program a hosted command's definition names where
@@ -726,9 +717,6 @@ enum WireField: string implements NamesAWireField
      */
     case Problems = 'problems';
 
-    /** When a check went wrong, in whole seconds since the epoch. */
-    case Onset = 'onset';
-
     /**
      * Who asked: the member behind a request, the service a link runs from,
      * and the service a choice of filler would leave without a capability.
@@ -810,9 +798,6 @@ enum WireField: string implements NamesAWireField
     /** The certificate a title or a programme on a channel carries where the operator lives. */
     case Certificate = 'certificate';
 
-    /** When something lapses, in seconds since the Unix epoch: a key's claim link, and a live stream's passes. */
-    case Lapses = 'lapses';
-
     /** A service log line's mouth, and the live stream a channel opened for a member is renewed and stopped by. */
     case Stream = 'stream';
 
@@ -846,17 +831,11 @@ enum WireField: string implements NamesAWireField
     /** The keys a listing holds: integration keys in the order they were minted, phone keys in the order they were registered. */
     case Keys = 'keys';
 
-    /** When a key was last used: an integration key last admitted, a phone key last proving a mint, where either has been. */
-    case Used = 'used';
-
     /** How far taking somebody out got; and when a phone key was revoked, where it has been. */
     case Revoked = 'revoked';
 
     /** Where a phone key lives, as its attestation said: on the listing, and on a key just registered. */
     case Backing = 'backing';
-
-    /** When a phone key was registered: on the listing, and on a key just registered. */
-    case Registered = 'registered';
 
     /** What an import did with the file, on a walkthrough; and the link that collects a key minted as a claim, once. */
     case Link = 'link';
@@ -948,9 +927,6 @@ enum WireField: string implements NamesAWireField
     /** The live TV channels a member may watch, listed with what is on now or in the guide. */
     case Channels = 'channels';
 
-    /** When a programme ends, on a channel now and in the guide. */
-    case Ends = 'ends';
-
     /** Every service held back a change starts; and when a programme in the guide starts. */
     case Starts = 'starts';
 
@@ -965,9 +941,6 @@ enum WireField: string implements NamesAWireField
 
     /** What a check ran against: what a credential store protects against, or what an automation's proof was run against. */
     case Against = 'against';
-
-    /** The instant an automation's proof last ran. */
-    case Checked = 'checked';
 
     /** The kind of media something is for: an upgrade asked for one kind, or one curator's quality sync. */
     case MediaType = 'media_type';
@@ -989,4 +962,25 @@ enum WireField: string implements NamesAWireField
 
     /** The digest an image is pinned to. */
     case Digest = 'digest';
+
+    /** Which shape an answer is: a client's on a bandwidth reading, an indexer's on a cross-seed pass. */
+    case Answered = 'answered';
+
+    /** A cap: the line's monthly one, or an announce filter's grabs within a window. */
+    case Cap = 'cap';
+
+    /** The watcher: the plugin filling the outside watcher, or the service watching announce channels. */
+    case Watcher = 'watcher';
+
+    /** Where something goes: an outbound connection's destination, or where an announce filter delivers. */
+    case Destination = 'destination';
+
+    /** A network: whether a surface is offered to it, or the one an announce channel is on. */
+    case Network = 'network';
+
+    /** A window: how much of each service's logs a bundle takes, or the seconds an announce filter's cap spans. */
+    case Window = 'window';
+
+    /** A tracker: the one a cross-seed match is on, or the one an announce channel announces. */
+    case Tracker = 'tracker';
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Sdk\Api\Fields\AdoptionField;
 use Modules\Sdk\Api\Fields\AlertField;
+use Modules\Sdk\Api\Fields\AnnounceField;
 use Modules\Sdk\Api\Fields\ApprovalField;
 use Modules\Sdk\Api\Fields\ArchivesField;
 use Modules\Sdk\Api\Fields\AskableField;
@@ -19,6 +20,7 @@ use Modules\Sdk\Api\Fields\ClientsField;
 use Modules\Sdk\Api\Fields\ConfigField;
 use Modules\Sdk\Api\Fields\CopyingField;
 use Modules\Sdk\Api\Fields\CredentialsField;
+use Modules\Sdk\Api\Fields\CrossSeedField;
 use Modules\Sdk\Api\Fields\DashboardField;
 use Modules\Sdk\Api\Fields\DeviceChallengeField;
 use Modules\Sdk\Api\Fields\DoctorField;
@@ -84,6 +86,7 @@ use Modules\Sdk\Api\Fields\WatcherField;
 use Modules\Sdk\Api\Fields\WiringField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireMoment;
 
 // The NamesAWireField contract, run against every enum that names wire fields.
 //
@@ -101,6 +104,7 @@ function everyFieldNamedOnTheWire(): array
 {
     return [
         ...WireField::cases(),
+        ...WireMoment::cases(),
         ...AdoptionField::cases(),
         ...ApprovalField::cases(),
         ...AlertField::cases(),
@@ -142,6 +146,8 @@ function everyFieldNamedOnTheWire(): array
         ...PluginCatalogueField::cases(),
         ...AutomationsField::cases(),
         ...SubtitlesField::cases(),
+        ...CrossSeedField::cases(),
+        ...AnnounceField::cases(),
         ...PluginsField::cases(),
         ...PreviewField::cases(),
         ...ProvenanceField::cases(),

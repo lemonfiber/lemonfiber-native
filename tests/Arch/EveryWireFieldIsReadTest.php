@@ -7,7 +7,7 @@ use Modules\Sdk\Api\WireField;
 use Tests\Support\Tree;
 use Tests\Support\WhatTheReadersRead;
 
-// Every name in `WireField`, and in each envelope's own enum under `Fields`, is a
+// Every name in `WireField` and `WireMoment`, and in each envelope's own enum under `Fields`, is a
 // name a reader reads, and sits in the enum it belongs in.
 //
 // The enum exists because two readers spell the same eight field names, and
@@ -45,6 +45,16 @@ function readersOfTheWire(): array
 }
 
 /**
+ * The enums holding the words more than one envelope carries, by short name.
+ *
+ * @return list<string>
+ */
+function theSharedWireVocabularies(): array
+{
+    return ['WireField', 'WireMoment'];
+}
+
+/**
  * Every enum that names wire fields, by short name.
  *
  * Read off the directory rather than listed, so an enum added for a new
@@ -55,13 +65,19 @@ function readersOfTheWire(): array
 function everyWireFieldEnum(): array
 {
     $enums = [];
-    $files = [Tree::at('app-modules/sdk/src/Api/WireField.php'), ...Tree::filesUnder(Tree::at('app-modules/sdk/src/Api/Fields'), '.php')];
+    $files = [
+        ...array_map(static fn(string $shared): string => Tree::at(sprintf('app-modules/sdk/src/Api/%s.php', $shared)), theSharedWireVocabularies()),
+        ...Tree::filesUnder(Tree::at('app-modules/sdk/src/Api/Fields'), '.php'),
+    ];
 
     foreach ($files as $file) {
-        preg_match('/^enum (\w+): string implements NamesAWireField/m', (string) file_get_contents($file), $named);
-        $name = $named === [] || $named[1] === 'WireField' ? WireField::class : sprintf('Modules\Sdk\Api\Fields\%s', $named[1]);
+        if (preg_match('/^enum (\w+): string implements NamesAWireField/m', (string) file_get_contents($file), $named) !== 1) {
+            continue;
+        }
 
-        if ($named !== [] && enum_exists($name)) {
+        $name = sprintf(in_array($named[1], theSharedWireVocabularies(), strict: true) ? 'Modules\Sdk\Api\%s' : 'Modules\Sdk\Api\Fields\%s', $named[1]);
+
+        if (enum_exists($name)) {
             $enums[$named[1]] = new ReflectionEnum($name);
         }
     }
@@ -130,7 +146,7 @@ function whereEachWordIsRead(): array
 it('finds the vocabularies it holds to these rules', function (): void {
     // A rule that has stopped finding the enums reports no violations, and no
     // violations is what compliance looks like.
-    expect(everyWireVocabulary())->toHaveKey('WireField')
+    expect(everyWireVocabulary())->toHaveKeys(theSharedWireVocabularies())
         ->and(count(everyWireVocabulary()))->toBeGreaterThan(1);
 });
 
@@ -173,7 +189,7 @@ it('names each field once, so two cases cannot describe the same wire word', fun
 
 it('names each envelope enum for an envelope the contract has', function (): void {
     foreach (array_keys(everyWireVocabulary()) as $enum) {
-        if ($enum === 'WireField') {
+        if (in_array($enum, theSharedWireVocabularies(), strict: true)) {
             continue;
         }
 
@@ -190,9 +206,11 @@ it('keeps a word in the shared enum only where more than one envelope is read fo
     $read = whereEachWordIsRead();
     $misplaced = [];
 
-    foreach (everyWireVocabulary()['WireField'] as $case => $word) {
-        if ($word !== WireField::Data->value && count($read[$word] ?? []) < 2) {
-            $misplaced[] = sprintf('WireField::%s (`%s`) is read out of %s', $case, $word, implode(', ', $read[$word] ?? ['nothing']));
+    foreach (theSharedWireVocabularies() as $shared) {
+        foreach (everyWireVocabulary()[$shared] as $case => $word) {
+            if ($word !== WireField::Data->value && count($read[$word] ?? []) < 2) {
+                $misplaced[] = sprintf('%s::%s (`%s`) is read out of %s', $shared, $case, $word, implode(', ', $read[$word] ?? ['nothing']));
+            }
         }
     }
 
@@ -211,7 +229,7 @@ it('keeps a word in an envelope\'s enum only where that envelope is the one it i
     $misplaced = [];
 
     foreach (everyWireVocabulary() as $enum => $cases) {
-        if ($enum === 'WireField') {
+        if (in_array($enum, theSharedWireVocabularies(), strict: true)) {
             continue;
         }
 
@@ -228,7 +246,7 @@ it('keeps a word in an envelope\'s enum only where that envelope is the one it i
 
     expect($misplaced)->toBe([], sprintf(
         "These are in one envelope's enum and read out of another as well:\n  %s\n\n"
-        . "Move each to `WireField`, the words more than one envelope carries.\n",
+        . "Move each to `WireField` or `WireMoment`, the words more than one envelope carries.\n",
         implode("\n  ", $misplaced),
     ));
 });

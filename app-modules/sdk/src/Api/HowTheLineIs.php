@@ -96,11 +96,11 @@ final readonly class HowTheLineIs
             $line = $line->measuredAt(self::capacity(self::object($data, BandwidthField::Capacity)));
         }
 
-        if (! self::carries($data, BandwidthField::Cap) && self::carries($data, BandwidthField::Reached)) {
-            throw BandwidthIsUnreadable::missing(BandwidthField::Cap->value);
+        if (! self::carries($data, WireField::Cap) && self::carries($data, BandwidthField::Reached)) {
+            throw BandwidthIsUnreadable::missing(WireField::Cap->value);
         }
 
-        if (self::carries($data, BandwidthField::Cap)) {
+        if (self::carries($data, WireField::Cap)) {
             $line = $line->cappedAt(self::cap($data));
         }
 
@@ -180,7 +180,7 @@ final readonly class HowTheLineIs
             self::count($capacity, BandwidthField::Up, BandwidthField::Capacity),
             HowTheLineWasMeasured::tryFrom($source)
                 ?? throw BandwidthIsUnreadable::word(WireField::Source->under(BandwidthField::Capacity), $source, ...array_map(static fn(HowTheLineWasMeasured $case): string => $case->value, HowTheLineWasMeasured::cases())),
-            Instant::atEpochSeconds(self::count($capacity, WireField::Taken, BandwidthField::Capacity)),
+            Instant::atEpochSeconds(self::count($capacity, WireMoment::Taken, BandwidthField::Capacity)),
             WhetherItGoesThroughTheTunnel::said(throughTunnel: self::flag($capacity, BandwidthField::ThroughTunnel, BandwidthField::Capacity)),
         );
     }
@@ -192,12 +192,12 @@ final readonly class HowTheLineIs
      */
     private static function cap(array $data): AMonthlyCap
     {
-        $cap = self::object($data, BandwidthField::Cap);
-        $exceeded = self::text($cap, BandwidthField::Exceeded->under(BandwidthField::Cap), BandwidthField::Exceeded);
+        $cap = self::object($data, WireField::Cap);
+        $exceeded = self::text($cap, BandwidthField::Exceeded->under(WireField::Cap), BandwidthField::Exceeded);
         $monthly = AMonthlyCap::of(
-            self::count($cap, BandwidthField::Monthly, BandwidthField::Cap),
+            self::count($cap, BandwidthField::Monthly, WireField::Cap),
             WhatACapDoes::tryFrom($exceeded)
-                ?? throw BandwidthIsUnreadable::word(BandwidthField::Exceeded->under(BandwidthField::Cap), $exceeded, ...array_map(static fn(WhatACapDoes $case): string => $case->value, WhatACapDoes::cases())),
+                ?? throw BandwidthIsUnreadable::word(BandwidthField::Exceeded->under(WireField::Cap), $exceeded, ...array_map(static fn(WhatACapDoes $case): string => $case->value, WhatACapDoes::cases())),
         );
 
         if (! self::carries($data, BandwidthField::Reached)) {

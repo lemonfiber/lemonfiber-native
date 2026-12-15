@@ -33,15 +33,6 @@ enum OutboundField: string implements NamesAWireField
      */
     case OnBehalf = 'on_behalf';
 
-    /**
-     * Where a request goes.
-     *
-     * A list on lemonfiber's own requests and one string on a service's or a
-     * plugin's — one case for all, because it is one word on the wire naming
-     * one idea.
-     */
-    case Destination = 'destination';
-
     /** Exactly what travels in one of lemonfiber's requests. */
     case Sends = 'sends';
 

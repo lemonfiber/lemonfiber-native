@@ -34,7 +34,7 @@ final readonly class KeyClaimed
         return AKeyClaim::of(
             AKeysName::of(Required::text($data, WireField::Name, MintingIsUnreadable::missing(Kind::KeyClaim, WireField::Name))),
             Required::text($data, WireField::Link, MintingIsUnreadable::missing(Kind::KeyClaim, WireField::Link)),
-            AMomentAsWritten::byTheStack(Required::number($data, WireField::Lapses, MintingIsUnreadable::missing(Kind::KeyClaim, WireField::Lapses))),
+            AMomentAsWritten::byTheStack(Required::number($data, WireMoment::Lapses, MintingIsUnreadable::missing(Kind::KeyClaim, WireMoment::Lapses))),
         );
     }
 

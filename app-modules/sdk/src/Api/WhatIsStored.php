@@ -89,7 +89,7 @@ final readonly class WhatIsStored
             }
 
             $found[] = WhereThingsAreKept::at(
-                self::text($row, StoredField::Roots, WireField::At, $position),
+                self::text($row, StoredField::Roots, WireMoment::At, $position),
                 self::text($row, StoredField::Roots, WireField::What, $position),
             );
         }
@@ -115,7 +115,7 @@ final readonly class WhatIsStored
 
             $found[] = SomethingKept::kept(
                 self::text($row, WireField::Kept, WireField::What, $position),
-                self::text($row, WireField::Kept, WireField::At, $position),
+                self::text($row, WireField::Kept, WireMoment::At, $position),
                 self::text($row, WireField::Kept, WireField::Why, $position),
                 WhetherItHoldsASecret::said(secret: self::flag($row, WireField::Kept, WireField::Secret, $position)),
             );

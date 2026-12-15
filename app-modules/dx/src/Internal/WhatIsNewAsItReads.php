@@ -14,6 +14,7 @@ use function is_string;
 
 use Modules\Sdk\Api\Fields\NewsItemsField;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireMoment;
 
 /**
  * What is new on a stand-in stack, as a reader can take it: every kind read,
@@ -46,7 +47,7 @@ final readonly class WhatIsNewAsItReads
         $referenced = [];
 
         foreach (is_array($problems) ? $problems : [] as $problem) {
-            $dated[] = [...self::namedKeysOf($problem), WireField::Onset->value => $onset];
+            $dated[] = [...self::namedKeysOf($problem), WireMoment::Onset->value => $onset];
         }
 
         foreach (is_array($requests) ? $requests : [] as $request) {

@@ -184,7 +184,7 @@ final readonly class Uninstalls
         foreach (self::rows($manifest, UninstallField::Foreign) as $entry) {
             $foreign = self::row($entry, UninstallField::Foreign);
             $found[] = SomethingNotLemonfibers::at(
-                self::text($foreign, WireField::At),
+                self::text($foreign, WireMoment::At),
                 self::number($foreign, WireField::Files),
                 self::number($foreign, WireField::Bytes),
             );

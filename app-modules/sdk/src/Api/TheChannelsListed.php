@@ -68,7 +68,7 @@ final readonly class TheChannelsListed
 
         return AChannel::showing($id, $name, $number, AProgramme::of(
             Required::text($now, WireField::Title, $refused),
-            Optional::instant($now, WireField::Ends, $refused),
+            Optional::instant($now, WireMoment::Ends, $refused),
             Optional::text($now, WireField::Certificate, $refused),
         ));
     }
