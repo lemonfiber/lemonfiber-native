@@ -82,14 +82,14 @@ final readonly class Records
      */
     private static function horizon(array $data): string
     {
-        if (! array_key_exists(HistoryField::Horizon->value, $data)) {
-            throw HistoryIsUnreadable::missing(HistoryField::Horizon);
+        if (! array_key_exists(WireField::Horizon->value, $data)) {
+            throw HistoryIsUnreadable::missing(WireField::Horizon);
         }
 
-        $said = $data[HistoryField::Horizon->value];
+        $said = $data[WireField::Horizon->value];
 
         if (! Required::isText($said)) {
-            throw HistoryIsUnreadable::missing(HistoryField::Horizon);
+            throw HistoryIsUnreadable::missing(WireField::Horizon);
         }
 
         return $said;

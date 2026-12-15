@@ -11,6 +11,7 @@ use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\HowPlaybackIsCounted;
 use Modules\Operator\Internal\Screens\Locked;
 use Modules\Operator\Internal\Screens\SignIntoAStack;
 use Modules\Operator\Internal\Screens\WhatCrossSeedingFound;
@@ -19,6 +20,7 @@ use Modules\Operator\Internal\Screens\WhatIsLeftAloneHere;
 use Modules\Operator\Internal\Screens\WhatTheAnnouncesCaught;
 use Modules\Operator\Internal\Screens\WhatTheAutomationIsDoing;
 use Modules\Operator\Internal\Screens\WhereTheSubtitlesStand;
+use Modules\Operator\Internal\Screens\WhoseViewingIsKept;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Api\TheHouseholdsTabs;
 use Native\Mobile\Edge\NativeRouter;
@@ -259,4 +261,13 @@ it('keeps a member from the announces, their filters and their replays', functio
         ->and(everyOperatorsScreenAMemberIsKeptFrom()[AStacksScreen::Announce->value])->toBe(WhatTheAnnouncesCaught::class)
         ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), WhatTheAnnouncesCaught::class, aHouseSignedInto(A_MEMBERS_HOUSE)))->toBe(whereAMemberLands())
         ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), WhatTheAnnouncesCaught::class, aHouseSignedInto(THE_OPERATORS_HOUSE)))->toBe(WhatTheAnnouncesCaught::class);
+});
+
+it('keeps a member from the playback statistics and the settings deciding whose viewing is kept', function (): void {
+    foreach ([AStacksScreen::PlaybackStats->value => HowPlaybackIsCounted::class, AStacksScreen::PlaybackSettings->value => WhoseViewingIsKept::class] as $path => $screen) {
+        expect(everyOperatorsScreenAMemberIsKeptFrom())->toHaveKey($path)
+            ->and(everyOperatorsScreenAMemberIsKeptFrom()[$path])->toBe($screen)
+            ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), $screen, aHouseSignedInto(A_MEMBERS_HOUSE)))->toBe(whereAMemberLands())
+            ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), $screen, aHouseSignedInto(THE_OPERATORS_HOUSE)))->toBe($screen);
+    }
 });

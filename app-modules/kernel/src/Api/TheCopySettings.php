@@ -9,23 +9,11 @@ namespace Modules\Kernel\Api;
  */
 enum TheCopySettings: string
 {
+    use PicksItsFewSettings;
+
     /** How fast a backup writes at most. */
     case BackupLimit = 'LEMONFIBER_BACKUP_LIMIT';
 
     /** How many minutes a copy may write nothing before it reads stalled. */
     case StalledAfter = 'LEMONFIBER_COPY_STALLED_MINUTES';
-
-    /** Those of the two a listing holds, in the order it lists them. */
-    public static function in(TheSettingsRead $read): TheSettingsRead
-    {
-        $found = [];
-
-        foreach ($read as $setting) {
-            if (self::tryFrom($setting->name()) instanceof self) {
-                $found[] = $setting;
-            }
-        }
-
-        return TheSettingsRead::these(...$found);
-    }
 }

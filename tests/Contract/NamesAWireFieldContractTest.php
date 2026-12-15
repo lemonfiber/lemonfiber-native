@@ -48,6 +48,7 @@ use Modules\Sdk\Api\Fields\OutboundField;
 use Modules\Sdk\Api\Fields\PairingField;
 use Modules\Sdk\Api\Fields\PartWayField;
 use Modules\Sdk\Api\Fields\PausingField;
+use Modules\Sdk\Api\Fields\PlaybackStatsField;
 use Modules\Sdk\Api\Fields\PlayingField;
 use Modules\Sdk\Api\Fields\PluginCatalogueField;
 use Modules\Sdk\Api\Fields\PluginsField;
@@ -80,6 +81,7 @@ use Modules\Sdk\Api\Fields\UninstallField;
 use Modules\Sdk\Api\Fields\UpdateField;
 use Modules\Sdk\Api\Fields\UpgradeField;
 use Modules\Sdk\Api\Fields\VersionField;
+use Modules\Sdk\Api\Fields\ViewingHistoryField;
 use Modules\Sdk\Api\Fields\WalkthroughField;
 use Modules\Sdk\Api\Fields\WalkthroughOfferField;
 use Modules\Sdk\Api\Fields\WatcherField;
@@ -148,6 +150,8 @@ function everyFieldNamedOnTheWire(): array
         ...SubtitlesField::cases(),
         ...CrossSeedField::cases(),
         ...AnnounceField::cases(),
+        ...PlaybackStatsField::cases(),
+        ...ViewingHistoryField::cases(),
         ...PluginsField::cases(),
         ...PreviewField::cases(),
         ...ProvenanceField::cases(),

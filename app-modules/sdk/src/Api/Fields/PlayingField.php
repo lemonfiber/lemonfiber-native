@@ -17,10 +17,6 @@ enum PlayingField: string implements NamesAWireField
 {
     use SaysWhereItSits;
 
-
     /** Whether a session is paused. */
     case Paused = 'paused';
-
-    /** The series an episode belongs to. */
-    case Series = 'series';
 }

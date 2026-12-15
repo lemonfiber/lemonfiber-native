@@ -46,6 +46,7 @@ use Modules\Kernel\Api\WhichLimit;
 use Modules\Kernel\Api\WhoScoresIt;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WordsToChooseFrom;
+use Modules\Operator\Internal\Screens\HowPlaybackIsCounted;
 use Modules\Operator\Internal\Screens\WhatCrossSeedingFound;
 use Modules\Operator\Internal\Screens\WhatTheAnnouncesCaught;
 use Modules\Operator\Internal\Screens\WhatTheAutomationIsDoing;
@@ -169,19 +170,22 @@ it('shows each automation the stack runs with its proof, never an unproven or un
         ->and(array_count_values($said)[anAutomationsLine('automations.sync.open')])->toBe(1);
 });
 
-it('opens cross-seeding and the announces from their rows, and no other row', function (): void {
+it('opens cross-seeding, the announces and the playback statistics from their rows, and no other row', function (): void {
     $screen = theAutomationsScreen(AStackThatRunsAutomations::with(TheAutomations::these(
         AnAutomation::runs(WhatAnAutomationRuns::CrossSeed, 'cross-seed', ItsProof::of(WhatTheProofSays::Unproven, 'a held item', WhenItSays::unsaid(), '')),
         AnAutomation::runs(WhatAnAutomationRuns::Announce, 'autobrr', ItsProof::of(WhatTheProofSays::Unproven, 'a test filter', WhenItSays::unsaid(), '')),
+        AnAutomation::runs(WhatAnAutomationRuns::PlaybackStats, 'jellyfin', ItsProof::of(WhatTheProofSays::Working, 'the play recorded last', WhenItSays::unsaid(), '')),
         AnAutomation::runs(WhatAnAutomationRuns::Metrics, 'prometheus', ItsProof::of(WhatTheProofSays::Working, 'every target', WhenItSays::unsaid(), '')),
     )));
     $offers = WhatTheDeviceWouldDraw::by($screen)->offers();
 
     expect($offers)->toContain(anAutomationsLine('automations.detail.open_for', ['name' => 'cross-seed']))
         ->and($offers)->toContain(anAutomationsLine('automations.detail.open_for', ['name' => 'autobrr']))
+        ->and($offers)->toContain(anAutomationsLine('automations.detail.open_for', ['name' => 'jellyfin']))
         ->and($offers)->not->toContain(anAutomationsLine('automations.detail.open_for', ['name' => 'prometheus']))
         ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::CrossSeed)))->toBe(WhatCrossSeedingFound::class)
-        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Announce)))->toBe(WhatTheAnnouncesCaught::class);
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Announce)))->toBe(WhatTheAnnouncesCaught::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::PlaybackStats)))->toBe(HowPlaybackIsCounted::class);
 });
 
 it('says so where the stack runs no automation, and shows none it does not run', function (): void {

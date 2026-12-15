@@ -4,8 +4,10 @@
 
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
-    <x-operator::heading>{{ __('navigation.menu.copies_run') }}</x-operator::heading>
-    <x-design::body>{{ __('stacks.copy.settings.of') }}</x-design::body>
+    <x-operator::heading>{{ __($this->theFew()->heading()) }}</x-operator::heading>
+    @foreach ($this->theFew()->introduced() as $said)
+        <x-design::body>{{ __($said) }}</x-design::body>
+    @endforeach
 
     @forelse ($this->answer()->settings as $setting)
         <x-operator::a-stack-setting
@@ -21,7 +23,7 @@
             :to-move-alongside="$this->toMoveAlongside()"
         />
     @empty
-        <x-design::note>{{ __('stacks.copy.settings.none') }}</x-design::note>
+        <x-design::note>{{ __($this->theFew()->none()) }}</x-design::note>
     @endforelse
 
     <x-operator::quiet-action :label="__('health.ask_again')" tap="askAgain()" />

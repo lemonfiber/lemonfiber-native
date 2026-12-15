@@ -213,6 +213,27 @@ return [
     'remove_house_refused' => 'The phone could not remove :house. Nothing was removed.',
 
     // Another device of the member's, let in by the code its own app shows.
+    'watched' => [
+        'title' => 'What you watched',
+        'begins' => 'Your history starts :when',
+        'started' => 'Watched :when',
+        'season_and_episode' => 'Season :season, episode :episode · :title',
+        'episode' => 'Episode :episode · :title',
+        'unnumbered' => ':title',
+        'got' => [
+            'finished' => 'Watched to the end',
+            'partly' => ':percent% watched',
+            'unknown' => 'We can\'t tell how far you got',
+        ],
+        'nothing_yet' => 'You haven\'t watched anything yet.',
+        'hiding_says' => 'Hiding your history means nobody can see it, not even you, until you show it again.',
+        'hide' => 'Hide my history',
+        'hidden' => 'Your history is hidden',
+        'hidden_says' => 'Nobody can see what you watched until you show it again.',
+        'show_again' => 'Show it again',
+        'off' => 'This house doesn\'t keep viewing history',
+        'off_says' => 'What you watch here isn\'t remembered for you.',
+    ],
     'another_device' => [
         'open' => 'Watch on another device',
         'how' => 'Type the code your other device shows, and it can play on your account.',

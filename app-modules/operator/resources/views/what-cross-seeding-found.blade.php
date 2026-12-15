@@ -41,6 +41,7 @@
         <x-operator::what-stood-in-the-way
             :settings-would-not-open="$this->theSettingsWouldNotOpen"
             :went="$this->howTheWorkGoes()->stands->went"
+            ask-again=""
             :goes="$this->goes()"
         />
     @endif

@@ -17,12 +17,14 @@ use Modules\Kernel\Api\CheckingWhatDisturbs;
 use Modules\Kernel\Api\ChoosingHowToBeTold;
 use Modules\Kernel\Api\ChoosingWhatIsAllowed;
 use Modules\Kernel\Api\ConnectingADevice;
+use Modules\Kernel\Api\CountingWhatIsPlayed;
 use Modules\Kernel\Api\ExtendingIt;
 use Modules\Kernel\Api\FetchingSubtitles;
 use Modules\Kernel\Api\ForgettingWhatIsKept;
 use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\GivingBackTheRoom;
 use Modules\Kernel\Api\HandingOver;
+use Modules\Kernel\Api\HidingWhatTheyWatched;
 use Modules\Kernel\Api\HowManyLines;
 use Modules\Kernel\Api\HowServicesTookIt;
 use Modules\Kernel\Api\HowTheNotesStand;
@@ -218,6 +220,7 @@ const VERBS_THE_APP_ASKS_FOR = [
     // The player telling the core where the member is, so the core keeps their
     // place. It changes nothing on the machine but that member's place.
     'watched' => 'tells the core where the member is in what they are watching',
+    'watched-hide' => 'hides the member\'s own viewing history from them, or shows it again',
     'tune' => 'opens a channel\'s live stream for the member, renews its passes before they lapse, and closes it when it stops',
 
     // The household's two, which are not verbs about a machine at all. They settle
@@ -271,6 +274,8 @@ const VERBS_THE_APP_ASKS_FOR = [
     'announce-reload' => 'has the announce watcher read its filters again',
     'announce-replay' => 'decides one announce line the operator typed against the watcher\'s filters, grabbing nothing',
     'announce-prove' => 'runs the announce wiring proof: each destination\'s credential checked and one known line replayed through a test filter',
+    'playback-stats-backfill' => 'fills playback statistics in from what the media server reports was played before the recorder listened',
+    'playback-stats-prove' => 'runs the playback statistics wiring proof: the play recorded last read back from the media server',
     'quality-sync' => 'holds each curator\'s quality profiles to the preset, having first shown every create, removal and score change it would write',
 
     // A copy of the stack's configuration, of the whole stack or one service.
@@ -410,6 +415,7 @@ const WHAT_EACH_VERB_DISTURBS = [
     'restart' => [A_VERB_DISTURBS_BOUNDED, 'the length the stack reports for a restart, its own figure', 'tests/Feature/DecidingWhatToDoWithOneThingTest.php::a stop and a restart are not held to the same clock'],
     'grant' => [A_VERB_DISTURBS_NOTHING, 'a grant for this device to play; nothing on the machine changes', 'tests/Feature/PlayingATitleTest.php::hands the player the location and door the core states, the grant it answered, from the start, under the title\'s name'],
     'watched' => [A_VERB_DISTURBS_NOTHING, 'the member\'s own place in a title; nothing on the machine changes', 'tests/Feature/KeepingTheMembersPlaceTest.php::tells the core where the member is while it plays and when it pauses'],
+    'watched-hide' => [A_VERB_DISTURBS_NOTHING, 'the member\'s own history, hidden from them or shown again; nothing on the machine changes', 'tests/Feature/SeeingWhatYouWatchedTest.php::offers hiding it, hides it, and offers showing it again'],
     'tune' => [A_VERB_DISTURBS_BOUNDED, 'one channel\'s stream, closed when it stops playing', 'tests/Feature/WatchingLiveTvTest.php::tells the core a channel closed on the player stopped, and says nothing'],
     'household-approve' => [A_VERB_DISTURBS_BOUNDED, 'the size of what it fetches, measured or labelled an estimate', 'tests/Feature/SeeingWhatTheHouseholdAskedForTest.php::an estimate is labelled as one, and a measurement is not'],
     'household-decline' => [A_VERB_DISTURBS_NOTHING, 'a sentence to the member; nothing on the machine changes', 'tests/Feature/SeeingWhatTheHouseholdAskedForTest.php::turning one down asks for the sentence before it sends anything'],
@@ -428,6 +434,8 @@ const WHAT_EACH_VERB_DISTURBS = [
     'announce-reload' => [A_VERB_DISTURBS_BOUNDED, 'the watcher reads its own filters once', 'tests/Feature/SeeingWhatTheAnnouncesCaughtTest.php::says before each act what it touches: a replay grabs nothing, a reload reads the filters, the proof replays one line'],
     'announce-replay' => [A_VERB_DISTURBS_NOTHING, 'the line is decided against the filters and nothing is grabbed', 'tests/Feature/SeeingWhatTheAnnouncesCaughtTest.php::says before each act what it touches: a replay grabs nothing, a reload reads the filters, the proof replays one line'],
     'announce-prove' => [A_VERB_DISTURBS_BOUNDED, 'each destination\'s credential checked and one known line replayed through a test filter', 'tests/Feature/SeeingWhatTheAnnouncesCaughtTest.php::says before each act what it touches: a replay grabs nothing, a reload reads the filters, the proof replays one line'],
+    'playback-stats-backfill' => [A_VERB_DISTURBS_BOUNDED, 'the media server\'s record of earlier plays read, and nothing on it changed', 'tests/Feature/SeeingHowPlaybackIsCountedTest.php::offers the backfill and the proof, each saying first what it reads, and no backfill once it is complete'],
+    'playback-stats-prove' => [A_VERB_DISTURBS_BOUNDED, 'the play recorded last read back from the media server', 'tests/Feature/SeeingHowPlaybackIsCountedTest.php::offers the backfill and the proof, each saying first what it reads, and no backfill once it is complete'],
     'quality-sync' => [A_VERB_DISTURBS_BOUNDED, 'every create, removal and score change previewed', 'tests/Feature/SeeingWhatTheAutomationIsDoingTest.php::previews every create, removal and score change, and applies only after that preview'],
     'backup' => [A_VERB_DISTURBS_BOUNDED, 'the copy named, and that older copies may be removed', 'tests/Feature/TakingACopyTest.php::names the whole stack before anything is taken, and takes nothing until the yes'],
     'restore' => [A_VERB_DISTURBS_BOUNDED, 'what the rehearsal lists it puts back, overwrites and moves', 'tests/Feature/PuttingACopyBackTest.php::rehearses first, labelled as one, with the scope, what wrote it, what it holds and where the data would go'],
@@ -760,6 +768,8 @@ it('every action this app asks for has a reason, and every reason an action', fu
         ...array_map(static fn(RunningItNow $now): string => $now->asked(), RunningItNow::cases()),
         ...array_map(static fn(FetchingSubtitles $fetching): string => $fetching->asked(), FetchingSubtitles::cases()),
         ...array_map(static fn(SearchingForCrossSeeds $searching): string => $searching->asked(), SearchingForCrossSeeds::cases()),
+        ...array_map(static fn(CountingWhatIsPlayed $counting): string => $counting->asked(), CountingWhatIsPlayed::cases()),
+        ...array_map(static fn(HidingWhatTheyWatched $hiding): string => $hiding->asked(), HidingWhatTheyWatched::cases()),
         ...array_map(static fn(ActingOnTheAnnounces $acting): string => $acting->asked(), ActingOnTheAnnounces::cases()),
         ...array_map(static fn(TakingItOff $off): string => $off->asked(), TakingItOff::cases()),
         ...array_map(static fn(AskingForIt $ask): string => $ask->asked(), AskingForIt::cases()),

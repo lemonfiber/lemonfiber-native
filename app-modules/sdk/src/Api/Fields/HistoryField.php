@@ -17,15 +17,6 @@ enum HistoryField: string implements NamesAWireField
 {
     use SaysWhereItSits;
 
-    /**
-     * How far back a record goes, in the operator's terms.
-     *
-     * Required, and read before any change is: a trimmed record and one that
-     * was always short look the same from their entries, and this is the only
-     * field that says which.
-     */
-    case Horizon = 'horizon';
-
     /** What one change did, in the operator's terms. */
     case Did = 'did';
 

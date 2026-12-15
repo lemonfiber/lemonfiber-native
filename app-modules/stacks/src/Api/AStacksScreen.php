@@ -79,6 +79,20 @@ enum AStacksScreen: string
      */
     case Announce = '/stacks/{stack}/automations/announce';
 
+    /**
+     * Counting what is played: its proof, the backfill, how long it is kept and each day's totals, with the backfill and the proof offered.
+     *
+     * Under {@see self::Automations} because it is the detail of that screen's playback statistics row, and is reached from there.
+     */
+    case PlaybackStats = '/stacks/{stack}/automations/playback-stats';
+
+    /**
+     * Whether members' viewing history is kept, and how many days playback is kept.
+     *
+     * Under {@see self::PlaybackStats} because it is reached from there.
+     */
+    case PlaybackSettings = '/stacks/{stack}/automations/playback-stats/settings';
+
     /** The subtitle finder, each item missing a language, and fetching now and its proof. */
     case Subtitles = '/stacks/{stack}/subtitles';
 
@@ -180,6 +194,9 @@ enum AStacksScreen: string
 
     /** The member's own corner of the app: changing house, the phone's settings and taking the house off the phone. */
     case Profile = '/stacks/{stack}/profile';
+
+    /** What the member watched, opened from their Profile: what, when and how far through, with hiding it and showing it again. */
+    case Watched = '/stacks/{stack}/watched';
 
     /**
      * The member's side as somebody invited with the household's defaults sees

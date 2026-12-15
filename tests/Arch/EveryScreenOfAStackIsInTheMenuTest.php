@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Household\Internal\Screens\WhatIsOnLiveTv;
 use Modules\Household\Internal\WhereTheTabsAreDrawn;
 use Modules\Operator\Internal\Screens\YourStacks;
+use Modules\Operator\Internal\WhereAnAutomationsRowLeads;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Api\TheHouseholdsTabs;
 use Modules\Wayfinding\Api\TheTabs;
@@ -26,7 +27,9 @@ use Tests\Support\Tree;
 // copy, one word — is opened from the screen that shows that thing, and is not
 // asked about. A step is a screen reached only from the screen that begins it,
 // and a detail a screen reached from the screen whose one thing it details;
-// each is named below with where that is. The list may shrink, and grows only
+// each is named below with where that is. A screen an automation's row of What
+// the automation is doing opens is that row's detail, read from the code that
+// opens it rather than named here. The list may shrink, and grows only
 // where the spec's menu page names another.
 
 /** The steps and details reached from another screen rather than the menu, and from where. */
@@ -37,8 +40,7 @@ const REACHED_FROM_THEIR_SCREEN = [
     'SignIn' => 'signing in is offered by the screen that found the session ended',
     'SignInByCode' => 'signing in by a code is offered by the sign-in screens, beside the password',
     'Versions' => 'Versions details what About says is running, and is reached from About',
-    'CrossSeed' => 'cross-seeding details the cross-seeding row of What the automation is doing, and is reached from there',
-    'Announce' => 'announce-driven grabbing details the announce row of What the automation is doing, and is reached from there',
+    'PlaybackSettings' => 'the viewing history and keeping settings are reached from playback statistics',
 ];
 
 /**
@@ -82,6 +84,7 @@ function theScreensStrandedWhenServing(array $served): array
         ...array_map(static fn(TheTabs $tab): string => $tab->screen()->name, TheTabs::cases()),
         ...array_map(static fn(TheHouseholdsTabs $tab): string => $tab->screen()->name, TheHouseholdsTabs::cases()),
         ...array_keys(REACHED_FROM_THEIR_SCREEN),
+        ...array_map(static fn(AStacksScreen $screen): string => $screen->name, WhereAnAutomationsRowLeads::everyScreen()),
         new TheStacksSettingsInTheMenu()->screen()->name,
     ];
     $stranded = [];

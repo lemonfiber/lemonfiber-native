@@ -17,9 +17,6 @@ enum RestoreField: string implements NamesAWireField
 {
     use SaysWhereItSits;
 
-    /** What putting it back did, absent where nothing was put back. */
-    case Done = 'done';
-
     /** When the copy was taken. */
     case CreatedAt = 'created_at';
 

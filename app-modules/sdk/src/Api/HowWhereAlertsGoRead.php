@@ -109,7 +109,7 @@ final readonly class HowWhereAlertsGoRead
             KindOfAlertBackEnd::tryFrom($kind) ?? throw WhereAlertsGoIsUnreadable::missing(APath::beneath($where, WireField::Kind->value)),
             self::text($table, NotifyField::Where, $where),
             self::chosenBy($table, APath::beneath($where, NotifyField::ChosenBy->value)),
-            self::hosted($table, APath::beneath($where, NotifyField::Hosted->value)),
+            self::hosted($table, APath::beneath($where, WireField::Hosted->value)),
             self::proof($table, APath::beneath($where, WireField::Proof->value)),
             self::deliveries($table, $where),
         );
@@ -130,7 +130,7 @@ final readonly class HowWhereAlertsGoRead
     /** @param array<mixed> $table */
     private static function hosted(array $table, string $where): WhereItIsHosted
     {
-        $said = self::optional($table, NotifyField::Hosted);
+        $said = self::optional($table, WireField::Hosted);
 
         if ($said === null) {
             return WhereItIsHosted::notHosted();

@@ -983,4 +983,22 @@ enum WireField: string implements NamesAWireField
 
     /** A tracker: the one a cross-seed match is on, or the one an announce channel announces. */
     case Tracker = 'tracker';
+
+    /** Hosted: where a hosted back-end is hosted, or whether this machine runs the playback recorder. */
+    case Hosted = 'hosted';
+
+    /** A horizon: where a stack's record of changes begins, or the oldest play a media server reports. */
+    case Horizon = 'horizon';
+
+    /** Reached: where the month stands against a declared cap, or the newest play a backfill has filled in. */
+    case Reached = 'reached';
+
+    /** Done: what putting a copy back did, or whether a playback backfill is finished. */
+    case Done = 'done';
+
+    /** The series an episode belongs to, as playing now or as a member watched it. */
+    case Series = 'series';
+
+    /** How many plays: on one day kept, or each thing a member watched. */
+    case Plays = 'plays';
 }
