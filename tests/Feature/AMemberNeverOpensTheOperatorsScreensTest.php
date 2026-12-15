@@ -13,8 +13,10 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\Locked;
 use Modules\Operator\Internal\Screens\SignIntoAStack;
+use Modules\Operator\Internal\Screens\WhatCrossSeedingFound;
 use Modules\Operator\Internal\Screens\WhatExtendsThisStack;
 use Modules\Operator\Internal\Screens\WhatIsLeftAloneHere;
+use Modules\Operator\Internal\Screens\WhatTheAnnouncesCaught;
 use Modules\Operator\Internal\Screens\WhatTheAutomationIsDoing;
 use Modules\Operator\Internal\Screens\WhereTheSubtitlesStand;
 use Modules\Stacks\Api\AStacksScreen;
@@ -243,4 +245,18 @@ it('keeps a member from the subtitle finder, its providers and its fetches', fun
         ->and(everyOperatorsScreenAMemberIsKeptFrom()[AStacksScreen::Subtitles->value])->toBe(WhereTheSubtitlesStand::class)
         ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), WhereTheSubtitlesStand::class, aHouseSignedInto(A_MEMBERS_HOUSE)))->toBe(whereAMemberLands())
         ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), WhereTheSubtitlesStand::class, aHouseSignedInto(THE_OPERATORS_HOUSE)))->toBe(WhereTheSubtitlesStand::class);
+});
+
+it('keeps a member from cross-seeding, its matches and its passes', function (): void {
+    expect(everyOperatorsScreenAMemberIsKeptFrom())->toHaveKey(AStacksScreen::CrossSeed->value)
+        ->and(everyOperatorsScreenAMemberIsKeptFrom()[AStacksScreen::CrossSeed->value])->toBe(WhatCrossSeedingFound::class)
+        ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), WhatCrossSeedingFound::class, aHouseSignedInto(A_MEMBERS_HOUSE)))->toBe(whereAMemberLands())
+        ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), WhatCrossSeedingFound::class, aHouseSignedInto(THE_OPERATORS_HOUSE)))->toBe(WhatCrossSeedingFound::class);
+});
+
+it('keeps a member from the announces, their filters and their replays', function (): void {
+    expect(everyOperatorsScreenAMemberIsKeptFrom())->toHaveKey(AStacksScreen::Announce->value)
+        ->and(everyOperatorsScreenAMemberIsKeptFrom()[AStacksScreen::Announce->value])->toBe(WhatTheAnnouncesCaught::class)
+        ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), WhatTheAnnouncesCaught::class, aHouseSignedInto(A_MEMBERS_HOUSE)))->toBe(whereAMemberLands())
+        ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), WhatTheAnnouncesCaught::class, aHouseSignedInto(THE_OPERATORS_HOUSE)))->toBe(WhatTheAnnouncesCaught::class);
 });

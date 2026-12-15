@@ -373,6 +373,11 @@ final readonly class WhatARefusalMeant
         RefusalCode::CertificateMoved,
         RefusalCode::NoWakeToRead,
         RefusalCode::WakeUnasked,
+        RefusalCode::Halted,
+        RefusalCode::CrossDevice,
+        RefusalCode::NoLine,
+        RefusalCode::NoSuchFilter,
+        RefusalCode::NotRun,
     ];
     /**
      * The status a stack turns away a session it will not accept with.

@@ -37,6 +37,8 @@ const REACHED_FROM_THEIR_SCREEN = [
     'SignIn' => 'signing in is offered by the screen that found the session ended',
     'SignInByCode' => 'signing in by a code is offered by the sign-in screens, beside the password',
     'Versions' => 'Versions details what About says is running, and is reached from About',
+    'CrossSeed' => 'cross-seeding details the cross-seeding row of What the automation is doing, and is reached from there',
+    'Announce' => 'announce-driven grabbing details the announce row of What the automation is doing, and is reached from there',
 ];
 
 /**
@@ -123,5 +125,5 @@ it('names only screens a stack has as steps, and does not let the steps grow', f
     $names = array_map(static fn(AStacksScreen $screen): string => $screen->name, AStacksScreen::cases());
 
     expect(array_diff(array_keys(REACHED_FROM_THEIR_SCREEN), $names))->toBe([])
-        ->and(count(REACHED_FROM_THEIR_SCREEN))->toBeLessThanOrEqual(6);
+        ->and(count(REACHED_FROM_THEIR_SCREEN))->toBeLessThanOrEqual(8);
 });

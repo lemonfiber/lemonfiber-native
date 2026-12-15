@@ -94,7 +94,7 @@ final readonly class WhatTheLineCameTo
         $pulling = self::pulling($row, APath::beneath($where, BandwidthField::Pulling->value));
         $answerAt = APath::beneath($where, BandwidthField::Answer->value);
         $answer = Required::rows($row, BandwidthField::Answer, BandwidthIsUnreadable::missing($answerAt));
-        $shape = Required::text($answer, BandwidthField::Answered, BandwidthIsUnreadable::missing(APath::beneath($answerAt, BandwidthField::Answered->value)));
+        $shape = Required::text($answer, WireField::Answered, BandwidthIsUnreadable::missing(APath::beneath($answerAt, WireField::Answered->value)));
 
         return match (HowAClientAnswered::tryFrom($shape)) {
             HowAClientAnswered::Held => AClientsHolding::answered(
@@ -104,7 +104,7 @@ final readonly class WhatTheLineCameTo
                 self::direction($answer, BandwidthField::Up, $answerAt),
             ),
             HowAClientAnswered::Silent => AClientsHolding::silent($client, $pulling, Required::text($answer, WireField::Said, BandwidthIsUnreadable::missing(APath::beneath($answerAt, WireField::Said->value)))),
-            null => throw BandwidthIsUnreadable::word(APath::beneath($answerAt, BandwidthField::Answered->value), $shape, ...array_map(static fn(HowAClientAnswered $case): string => $case->value, HowAClientAnswered::cases())),
+            null => throw BandwidthIsUnreadable::word(APath::beneath($answerAt, WireField::Answered->value), $shape, ...array_map(static fn(HowAClientAnswered $case): string => $case->value, HowAClientAnswered::cases())),
         };
     }
 

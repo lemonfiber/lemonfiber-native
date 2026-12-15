@@ -6,6 +6,7 @@ use Lemonfiber\Sdk\ActionRequest;
 use Lemonfiber\Sdk\Client;
 use Modules\Kernel\Api\ABundleAsked;
 use Modules\Kernel\Api\AcceptingAChoice;
+use Modules\Kernel\Api\ActingOnTheAnnounces;
 use Modules\Kernel\Api\AgainstThePins;
 use Modules\Kernel\Api\AGuardAskedFor;
 use Modules\Kernel\Api\AskingForIt;
@@ -30,6 +31,7 @@ use Modules\Kernel\Api\Releases;
 use Modules\Kernel\Api\ReplacingACertificate;
 use Modules\Kernel\Api\RevokingAGrant;
 use Modules\Kernel\Api\RunningItNow;
+use Modules\Kernel\Api\SearchingForCrossSeeds;
 use Modules\Kernel\Api\SearchingTheIndexers;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
@@ -263,6 +265,11 @@ const VERBS_THE_APP_ASKS_FOR = [
     'quality-upgrade' => 'upgrades what is already in the library, having first said what that comes to kind by kind',
     'subtitles-fetch' => 'fetches subtitles now, for every item the finder lists as missing a wanted language or for one of them',
     'subtitles-prove' => 'runs the subtitle finder\'s wiring proof, a test fetch the stack picks, so the operator sees whether it holds',
+    'cross-seed-search' => 'starts a cross-seed pass over every indexer, as a dry run that adds nothing or as a pass that links each match to the files already on disk',
+    'cross-seed-prove' => 'runs the cross-seeding wiring proof: each credential checked and one test search for an item already held',
+    'announce-reload' => 'has the announce watcher read its filters again',
+    'announce-replay' => 'decides one announce line the operator typed against the watcher\'s filters, grabbing nothing',
+    'announce-prove' => 'runs the announce wiring proof: each destination\'s credential checked and one known line replayed through a test filter',
     'quality-sync' => 'holds each curator\'s quality profiles to the preset, having first shown every create, removal and score change it would write',
 
     // A copy of the stack's configuration, of the whole stack or one service.
@@ -415,6 +422,11 @@ const WHAT_EACH_VERB_DISTURBS = [
     'quality-upgrade' => [A_VERB_DISTURBS_BOUNDED, 'what it fetches again, kind by kind', 'tests/Feature/ChoosingHowGoodItShouldBeTest.php::describes upgrading kind by kind before anything is fetched, and upgrades only on a second tap'],
     'subtitles-fetch' => [A_VERB_DISTURBS_OPEN_ENDED, 'the providers are asked, and the stack says nothing beforehand of what that disturbs or for how long', 'tests/Feature/SeeingWhereTheSubtitlesStandTest.php::says before any fetch that the stack gives no bound for it, and that the proof is one fetch the stack picks'],
     'subtitles-prove' => [A_VERB_DISTURBS_BOUNDED, 'one test fetch the stack picks', 'tests/Feature/SeeingWhereTheSubtitlesStandTest.php::says before any fetch that the stack gives no bound for it, and that the proof is one fetch the stack picks'],
+    'cross-seed-search' => [A_VERB_DISTURBS_OPEN_ENDED, 'every indexer is asked, and the stack says nothing beforehand of what that disturbs or for how long', 'tests/Feature/SeeingWhatCrossSeedingFoundTest.php::says before any pass that the stack gives no bound for it, that adding reuses the files on disk, and that the proof is one search'],
+    'cross-seed-prove' => [A_VERB_DISTURBS_BOUNDED, 'each credential checked and one test search', 'tests/Feature/SeeingWhatCrossSeedingFoundTest.php::says before any pass that the stack gives no bound for it, that adding reuses the files on disk, and that the proof is one search'],
+    'announce-reload' => [A_VERB_DISTURBS_BOUNDED, 'the watcher reads its own filters once', 'tests/Feature/SeeingWhatTheAnnouncesCaughtTest.php::says before each act what it touches: a replay grabs nothing, a reload reads the filters, the proof replays one line'],
+    'announce-replay' => [A_VERB_DISTURBS_NOTHING, 'the line is decided against the filters and nothing is grabbed', 'tests/Feature/SeeingWhatTheAnnouncesCaughtTest.php::says before each act what it touches: a replay grabs nothing, a reload reads the filters, the proof replays one line'],
+    'announce-prove' => [A_VERB_DISTURBS_BOUNDED, 'each destination\'s credential checked and one known line replayed through a test filter', 'tests/Feature/SeeingWhatTheAnnouncesCaughtTest.php::says before each act what it touches: a replay grabs nothing, a reload reads the filters, the proof replays one line'],
     'quality-sync' => [A_VERB_DISTURBS_BOUNDED, 'every create, removal and score change previewed', 'tests/Feature/SeeingWhatTheAutomationIsDoingTest.php::previews every create, removal and score change, and applies only after that preview'],
     'backup' => [A_VERB_DISTURBS_BOUNDED, 'the copy named, and that older copies may be removed', 'tests/Feature/TakingACopyTest.php::names the whole stack before anything is taken, and takes nothing until the yes'],
     'restore' => [A_VERB_DISTURBS_BOUNDED, 'what the rehearsal lists it puts back, overwrites and moves', 'tests/Feature/PuttingACopyBackTest.php::rehearses first, labelled as one, with the scope, what wrote it, what it holds and where the data would go'],
@@ -746,6 +758,8 @@ it('every action this app asks for has a reason, and every reason an action', fu
         ...array_map(static fn(WhatToDoWithARun $run): string => $run->asked(), WhatToDoWithARun::cases()),
         ...array_map(static fn(RunningItNow $now): string => $now->asked(), RunningItNow::cases()),
         ...array_map(static fn(FetchingSubtitles $fetching): string => $fetching->asked(), FetchingSubtitles::cases()),
+        ...array_map(static fn(SearchingForCrossSeeds $searching): string => $searching->asked(), SearchingForCrossSeeds::cases()),
+        ...array_map(static fn(ActingOnTheAnnounces $acting): string => $acting->asked(), ActingOnTheAnnounces::cases()),
         ...array_map(static fn(TakingItOff $off): string => $off->asked(), TakingItOff::cases()),
         ...array_map(static fn(AskingForIt $ask): string => $ask->asked(), AskingForIt::cases()),
         ...array_map(static fn(WatchingOnAnotherDevice $device): string => $device->asked(), WatchingOnAnotherDevice::cases()),

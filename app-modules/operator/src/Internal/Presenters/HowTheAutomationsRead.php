@@ -15,6 +15,7 @@ use Modules\Operator\Internal\ViewModels\AnAutomationAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\ItsProofAsShown;
 use Modules\Operator\Internal\ViewModels\TheAutomationsAsShown;
+use Modules\Stacks\Api\AStacksScreen;
 
 /**
  * Turns the automations the stack runs into what the automations screen draws.
@@ -44,6 +45,11 @@ final readonly class HowTheAutomationsRead
                 $automation->name(),
                 self::proof($automation->proof(), $now),
                 $automation->kind() === WhatAnAutomationRuns::QualitySync,
+                match ($automation->kind()) {
+                    WhatAnAutomationRuns::CrossSeed => AStacksScreen::CrossSeed,
+                    WhatAnAutomationRuns::Announce => AStacksScreen::Announce,
+                    WhatAnAutomationRuns::QualitySync, WhatAnAutomationRuns::Cleanup, WhatAnAutomationRuns::PlaybackStats, WhatAnAutomationRuns::Metrics => null,
+                },
             );
         }
 

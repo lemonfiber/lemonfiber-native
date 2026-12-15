@@ -36,7 +36,7 @@ final readonly class TheServedRead
         }
 
         $port = Required::count($data, WireField::Port, ServedIsUnreadable::missing(WireField::Port));
-        $network = Required::flag($data, ServedField::Network, ServedIsUnreadable::missing(ServedField::Network));
+        $network = Required::flag($data, WireField::Network, ServedIsUnreadable::missing(WireField::Network));
         $named = Optional::text($data, WireField::Named, ServedIsUnreadable::missing(WireField::Named));
         $unrecorded = Optional::text($data, ServedField::Unrecorded, ServedIsUnreadable::missing(ServedField::Unrecorded));
 

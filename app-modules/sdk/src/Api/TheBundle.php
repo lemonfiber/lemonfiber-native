@@ -168,7 +168,7 @@ final readonly class TheBundle
         }
 
         return TheTermsOfABundle::stated(
-            self::text($terms, BundleField::Window),
+            self::text($terms, WireField::Window),
             $terms[BundleField::Filenames->value] ? WhatFilenamesShow::Shown : WhatFilenamesShow::Replaced,
             self::revealed($terms),
         );

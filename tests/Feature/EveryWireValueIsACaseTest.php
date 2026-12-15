@@ -8,6 +8,8 @@ use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\Availability;
 use Modules\Kernel\Api\Category;
 use Modules\Kernel\Api\Conclusion;
+use Modules\Kernel\Api\HowAChannelStands;
+use Modules\Kernel\Api\HowALinkFormed;
 use Modules\Kernel\Api\HowAnImageIsVouchedFor;
 use Modules\Kernel\Api\HowAServiceRuns;
 use Modules\Kernel\Api\HowAVolumeWasRead;
@@ -76,6 +78,8 @@ use Modules\Kernel\Api\WhereAKeyStands;
 use Modules\Kernel\Api\WhereAMemberStands;
 use Modules\Kernel\Api\WhereAPhoneKeyLives;
 use Modules\Kernel\Api\WhereASecretCameFrom;
+use Modules\Kernel\Api\WhereCrossSeedingStands;
+use Modules\Kernel\Api\WhereTheAnnouncesStand;
 use Modules\Kernel\Api\WhereTheForgettingStands;
 use Modules\Kernel\Api\WhereTheFrontDoorStands;
 use Modules\Kernel\Api\WhereTheHandoffStands;
@@ -924,6 +928,29 @@ it('every standing the contract describes has a case', function (): void {
     // names are written down together here.
     expect(TheWireUnions::wireUnion('state'))->not->toBe([], 'no state union was found in the generated envelope');
     expect(TheWireUnions::valuesOf(Standing::cases()))->toBe(TheWireUnions::wireUnion('state'));
+});
+
+it('everywhere cross-seeding can stand, and every way a match can be linked, has a case', function (): void {
+    $envelope = TheGeneratedEnvelopes::theGeneratedEnvelope('CrossSeedEnvelope');
+    $states = TheWireUnions::unionIn(sprintf('state: %s', WhatTheContractDeclares::fieldsOf($envelope)['state'][1]), 'state');
+    $links = TheWireUnions::unionIn($envelope, 'kind');
+
+    expect($states)->not->toBe([], 'no state union was found in the generated envelope')
+        ->and($links)->not->toBe([], 'no kind union was found in the generated envelope');
+    expect(TheWireUnions::valuesOf(WhereCrossSeedingStands::cases()))->toBe($states)
+        ->and(TheWireUnions::valuesOf(HowALinkFormed::cases()))->toBe($links);
+});
+
+it('everywhere announce-driven grabbing can stand, and every way a channel can, has a case', function (): void {
+    $fields = WhatTheContractDeclares::fieldsOf(TheGeneratedEnvelopes::theGeneratedEnvelope('AnnounceEnvelope'));
+    $channel = WhatTheContractDeclares::fieldsOf(WhatTheContractDeclares::inside($fields['channels'][1], 'list<'));
+    $states = TheWireUnions::unionIn(sprintf('state: %s', $fields['state'][1]), 'state');
+    $channels = TheWireUnions::unionIn(sprintf('state: %s', $channel['state'][1]), 'state');
+
+    expect($states)->not->toBe([], 'no state union was found in the generated envelope')
+        ->and($channels)->not->toBe([], 'no channel state union was found in the generated envelope');
+    expect(TheWireUnions::valuesOf(WhereTheAnnouncesStand::cases()))->toBe($states)
+        ->and(TheWireUnions::valuesOf(HowAChannelStands::cases()))->toBe($channels);
 });
 
 it('an enum that is a wire union is checked against it', function (): void {

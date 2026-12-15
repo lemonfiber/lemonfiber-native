@@ -47,7 +47,7 @@ final readonly class WhatTheWatcherSaw
             throw WatcherIsUnreadable::missing(WireField::Data);
         }
 
-        $watcher = Optional::text($data, WatcherField::Watcher, WatcherIsUnreadable::missing(WatcherField::Watcher));
+        $watcher = Optional::text($data, WireField::Watcher, WatcherIsUnreadable::missing(WireField::Watcher));
         $readAt = Instant::atEpochSeconds(Required::number($data, WatcherField::ReadAt, WatcherIsUnreadable::missing(WatcherField::ReadAt)));
         $things = [];
 

@@ -989,4 +989,25 @@ enum WireField: string implements NamesAWireField
 
     /** The digest an image is pinned to. */
     case Digest = 'digest';
+
+    /** Which shape an answer is: a client's on a bandwidth reading, an indexer's on a cross-seed pass. */
+    case Answered = 'answered';
+
+    /** A cap: the line's monthly one, or an announce filter's grabs within a window. */
+    case Cap = 'cap';
+
+    /** The watcher: the plugin filling the outside watcher, or the service watching announce channels. */
+    case Watcher = 'watcher';
+
+    /** Where something goes: an outbound connection's destination, or where an announce filter delivers. */
+    case Destination = 'destination';
+
+    /** A network: whether a surface is offered to it, or the one an announce channel is on. */
+    case Network = 'network';
+
+    /** A window: how much of each service's logs a bundle takes, or the seconds an announce filter's cap spans. */
+    case Window = 'window';
+
+    /** A tracker: the one a cross-seed match is on, or the one an announce channel announces. */
+    case Tracker = 'tracker';
 }

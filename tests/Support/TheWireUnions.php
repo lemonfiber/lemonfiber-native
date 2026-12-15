@@ -22,7 +22,9 @@ use Modules\Kernel\Api\Awaiting;
 use Modules\Kernel\Api\Category;
 use Modules\Kernel\Api\Conclusion;
 use Modules\Kernel\Api\Cost;
+use Modules\Kernel\Api\HowAChannelStands;
 use Modules\Kernel\Api\HowAFetchWent;
+use Modules\Kernel\Api\HowALinkFormed;
 use Modules\Kernel\Api\HowAMonitorStands;
 use Modules\Kernel\Api\HowAnImageIsVouchedFor;
 use Modules\Kernel\Api\HowAProviderStands;
@@ -103,6 +105,8 @@ use Modules\Kernel\Api\WhereAKeyStands;
 use Modules\Kernel\Api\WhereAMemberStands;
 use Modules\Kernel\Api\WhereAPhoneKeyLives;
 use Modules\Kernel\Api\WhereASyncStands;
+use Modules\Kernel\Api\WhereCrossSeedingStands;
+use Modules\Kernel\Api\WhereTheAnnouncesStand;
 use Modules\Kernel\Api\WhereTheAskingStands;
 use Modules\Kernel\Api\WhereTheFinderStands;
 use Modules\Kernel\Api\WhereTheFrontDoorStands;
@@ -266,6 +270,10 @@ final readonly class TheWireUnions
         Waiting::class => 'state',
         WhatBecameOfIt::class => 'outcome',
         WhatIsCopied::class => 'what',
+        WhereCrossSeedingStands::class => 'state',
+        WhereTheAnnouncesStand::class => 'state',
+        HowAChannelStands::class => 'state',
+        HowALinkFormed::class => 'kind',
     ];
 
     /**

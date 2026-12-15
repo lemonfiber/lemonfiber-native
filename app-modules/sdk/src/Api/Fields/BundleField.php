@@ -29,9 +29,6 @@ enum BundleField: string implements NamesAWireField
     /** How it was made, and what its operator chose. */
     case Terms = 'terms';
 
-    /** How much of each service's logs it takes, in the stack's words. */
-    case Window = 'window';
-
     /** Whether media filenames are shown, as the terms state it. */
     case Filenames = 'filenames';
 

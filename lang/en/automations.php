@@ -22,6 +22,10 @@ return [
         'unproven' => 'Not yet proven',
         'unknown' => 'Can\'t tell',
     ],
+    'detail' => [
+        'open' => 'Details',
+        'open_for' => 'Open the details of :name',
+    ],
     'sync' => [
         'open' => 'Quality sync',
         'open_for' => 'Open the quality sync of :name',

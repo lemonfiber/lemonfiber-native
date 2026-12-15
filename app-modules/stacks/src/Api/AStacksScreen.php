@@ -65,6 +65,20 @@ enum AStacksScreen: string
     /** Every automation the stack runs, each with its proof, and its quality sync. */
     case Automations = '/stacks/{stack}/automations';
 
+    /**
+     * Cross-seeding: its proof, the torrent client's credential, each indexer's, the last pass and what it matched, with a search and the proof offered.
+     *
+     * Under {@see self::Automations} because it is the detail of that screen's cross-seeding row, and is reached from there.
+     */
+    case CrossSeed = '/stacks/{stack}/automations/cross-seed';
+
+    /**
+     * Announce-driven grabbing: its proof, each channel, each filter, each match held, with reloading, replaying a line and the proof offered.
+     *
+     * Under {@see self::Automations} because it is the detail of that screen's announce row, and is reached from there.
+     */
+    case Announce = '/stacks/{stack}/automations/announce';
+
     /** The subtitle finder, each item missing a language, and fetching now and its proof. */
     case Subtitles = '/stacks/{stack}/subtitles';
 

@@ -77,11 +77,12 @@ final readonly class WhereAScreenCanSendYou
      * A poster's road is in its data, not in any template, so no reading of
      * the markup finds it. Named here with the call the presenter makes, and
      * resolved like any other: Home's posters and its hero's More open the
-     * title they show. The preview draws the same rows and opens nothing, so
-     * it is not here.
+     * title they show, and an automation's row opens the screen that details
+     * it. The preview draws the same rows and opens nothing, so it is not here.
      */
     private const array ROADS_A_PRESENTER_BUILDS = [
         'household::what-you-can-watch' => ['$this->goes()->title($holding->id())', '$this->goes()->asked($wanted->id())'],
+        'operator::what-the-automation-is-doing' => ['$this->goes()->to(AStacksScreen::CrossSeed)', '$this->goes()->to(AStacksScreen::Announce)'],
         'operator::where-alerts-go-here' => ['$this->goes()->about(AStacksScreen::AlertBackEnd, $backEnd->id())'],
     ];
 

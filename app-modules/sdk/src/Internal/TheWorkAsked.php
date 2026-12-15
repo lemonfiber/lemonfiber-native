@@ -61,6 +61,29 @@ final readonly class TheWorkAsked
     }
 
     /**
+     * Send an action the stack answers at once, reading its answer through `$read`: that answer, its refusal in its own words, or what stood in the way.
+     *
+     * @template TAnswer of object
+     *
+     * @param Closure(Envelope<mixed>): TAnswer $read
+     *
+     * @return WhatBecameOfTheWork<TAnswer>
+     */
+    public function answeredAtOnce(Stack $stack, Session $session, ActionRequest $action, Closure $read): WhatBecameOfTheWork
+    {
+        try {
+            return WhatBecameOfTheWork::answered($read(GatedClient::of($this->clients, $stack, $session)->act(
+                $action,
+                IdempotencyKey::from($this->entropy->nonce())->sent(),
+            )));
+        } catch (CertificateWasRefused|RequestFailed $why) {
+            return $this->refusal($why);
+        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind $why) {
+            return WhatBecameOfTheWork::met($this->clients->whatStoodInTheWay($stack, $why));
+        }
+    }
+
+    /**
      * Follow the work by its handle, reading what it finished with through `$read`.
      *
      * @template TAnswer of object

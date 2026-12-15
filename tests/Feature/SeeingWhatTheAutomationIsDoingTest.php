@@ -46,6 +46,8 @@ use Modules\Kernel\Api\WhichLimit;
 use Modules\Kernel\Api\WhoScoresIt;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WordsToChooseFrom;
+use Modules\Operator\Internal\Screens\WhatCrossSeedingFound;
+use Modules\Operator\Internal\Screens\WhatTheAnnouncesCaught;
 use Modules\Operator\Internal\Screens\WhatTheAutomationIsDoing;
 use Modules\Operator\Internal\ViewModels\AKindToExplainAsShown;
 use Modules\Stacks\Api\AStacksScreen;
@@ -59,6 +61,7 @@ use Tests\Support\Fakes\AStackThatRunsAutomations;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhereAScreenCanSendYou;
 
 /** When the screen is drawn, in these tests. */
 const WHEN_THE_AUTOMATIONS_ARE_READ = 1_795_563_600;
@@ -164,6 +167,21 @@ it('shows each automation the stack runs with its proof, never an unproven or un
         ->and($said)->toContain('the client could not be read')
         ->and(array_count_values($said)[anAutomationsLine('automations.proof.working')])->toBe(1)
         ->and(array_count_values($said)[anAutomationsLine('automations.sync.open')])->toBe(1);
+});
+
+it('opens cross-seeding and the announces from their rows, and no other row', function (): void {
+    $screen = theAutomationsScreen(AStackThatRunsAutomations::with(TheAutomations::these(
+        AnAutomation::runs(WhatAnAutomationRuns::CrossSeed, 'cross-seed', ItsProof::of(WhatTheProofSays::Unproven, 'a held item', WhenItSays::unsaid(), '')),
+        AnAutomation::runs(WhatAnAutomationRuns::Announce, 'autobrr', ItsProof::of(WhatTheProofSays::Unproven, 'a test filter', WhenItSays::unsaid(), '')),
+        AnAutomation::runs(WhatAnAutomationRuns::Metrics, 'prometheus', ItsProof::of(WhatTheProofSays::Working, 'every target', WhenItSays::unsaid(), '')),
+    )));
+    $offers = WhatTheDeviceWouldDraw::by($screen)->offers();
+
+    expect($offers)->toContain(anAutomationsLine('automations.detail.open_for', ['name' => 'cross-seed']))
+        ->and($offers)->toContain(anAutomationsLine('automations.detail.open_for', ['name' => 'autobrr']))
+        ->and($offers)->not->toContain(anAutomationsLine('automations.detail.open_for', ['name' => 'prometheus']))
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::CrossSeed)))->toBe(WhatCrossSeedingFound::class)
+        ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Announce)))->toBe(WhatTheAnnouncesCaught::class);
 });
 
 it('says so where the stack runs no automation, and shows none it does not run', function (): void {

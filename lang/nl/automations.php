@@ -22,6 +22,10 @@ return [
         'unproven' => 'Nog niet bewezen',
         'unknown' => 'Niet te zeggen',
     ],
+    'detail' => [
+        'open' => 'Details',
+        'open_for' => 'Open de details van :name',
+    ],
     'sync' => [
         'open' => 'Kwaliteitssynchronisatie',
         'open_for' => 'Kwaliteitssync van :name openen',

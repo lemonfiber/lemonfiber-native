@@ -27,12 +27,14 @@ use Modules\Operator\Internal\Screens\TakingSomebodyOut;
 use Modules\Operator\Internal\Screens\TheScheduledRuns;
 use Modules\Operator\Internal\Screens\WatchingOneArrive;
 use Modules\Operator\Internal\Screens\WhatAcceptingItCosts;
+use Modules\Operator\Internal\Screens\WhatCrossSeedingFound;
 use Modules\Operator\Internal\Screens\WhatExtendsThisStack;
 use Modules\Operator\Internal\Screens\WhatIsAlreadyOnThisMachine;
 use Modules\Operator\Internal\Screens\WhatItHoldsToLetThemIn;
 use Modules\Operator\Internal\Screens\WhatRunningACheckDisturbs;
 use Modules\Operator\Internal\Screens\WhatRunningChecksDisturbs;
 use Modules\Operator\Internal\Screens\WhatSetupDecided;
+use Modules\Operator\Internal\Screens\WhatTheAnnouncesCaught;
 use Modules\Operator\Internal\Screens\WhatTheHouseholdIsAllowed;
 use Modules\Operator\Internal\Screens\WhatTheStackItselfReads;
 use Modules\Operator\Internal\Screens\WhatThisMachineKeepsHere;
@@ -77,6 +79,8 @@ const EVERY_SCREEN_FOLLOWING_WORK = [
     TakingSomebodyOut::class,
     TheScheduledRuns::class,
     WhereTheSubtitlesStand::class,
+    WhatCrossSeedingFound::class,
+    WhatTheAnnouncesCaught::class,
     WatchingOneArrive::class,
     WhatIsAlreadyOnThisMachine::class,
     WhatThisMachineKeepsHere::class,

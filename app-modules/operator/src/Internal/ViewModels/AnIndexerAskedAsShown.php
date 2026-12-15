@@ -1,0 +1,13 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Operator\Internal\ViewModels;
+
+/**
+ * One indexer a cross-seed pass asked, as drawn: whether it failed the pass, and why.
+ */
+final readonly class AnIndexerAskedAsShown
+{
+    public function __construct(public string $name, public bool $failed, public string $why) {}
+}
