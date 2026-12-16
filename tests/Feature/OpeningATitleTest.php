@@ -47,6 +47,7 @@ use Tests\Support\Fakes\AShelfThatWasRead;
 use Tests\Support\Fakes\AStackWithPosters;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\ThePicturesOnScreen;
+use Tests\Support\TheSubtitlesToFlagOnScreen;
 use Tests\Support\TheTitlesOnScreen;
 use Tests\Support\WhatMarkupDraws;
 use Tests\Support\WhatTheDeviceWouldDraw;
@@ -109,7 +110,7 @@ function theTitleScreen(AShelfThatWasRead $watching, bool $signedIn = true, ?The
         $keychain->keep($stack->id(), Session::of('a-session-not-a-secret'), Whose::member('ada'));
     }
 
-    $screen = new WhatThisTitleIs($watching, $pictures ?? ThePicturesOnScreen::none(), $keychain, TheTitlesOnScreen::over($watching, $keychain), AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
+    $screen = new WhatThisTitleIs($watching, $pictures ?? ThePicturesOnScreen::none(), $keychain, TheTitlesOnScreen::over($watching, $keychain), AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over(), TheSubtitlesToFlagOnScreen::over($keychain));
     $screen->setParams(['stack' => $stack->id()->stored(), 'about' => 'a1']);
 
     return $screen;

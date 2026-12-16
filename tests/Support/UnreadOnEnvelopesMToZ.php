@@ -882,6 +882,18 @@ final readonly class UnreadOnEnvelopesMToZ
             'because' => 'Each part a choice of filler was to stop or start and could not, with why. Whether the choice was written is `applied`, which is read, and what runs afterwards is what the services listing shows; no requirement asks a choice to name each part (`N1-R17`).',
         ],
         [
+            'path' => 'SubtitleFlagEnvelope.rehearsed',
+            'because' => WhatThisAppDoesNotRead::NEVER_ASKED_FOR_A_REHEARSAL,
+        ],
+        [
+            'path' => 'SubtitleFlagEnvelope.id',
+            'because' => 'The film or episode flagged, by the id the shelf lists it under, echoed back: the app named it in the request.',
+        ],
+        [
+            'path' => 'SubtitleFlagEnvelope.language',
+            'because' => 'The language flagged in, echoed back: the app named it in the request, and says the answer in the language it sent.',
+        ],
+        [
             'path' => 'SeedEnvelope.wirings[].state.path',
             'because' => 'The file a wiring\'s state names on the machine. The wiring is drawn by what it is and where it stands; the path is on a machine the operator has no filesystem in front of.',
         ],

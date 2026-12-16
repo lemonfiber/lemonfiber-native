@@ -55,6 +55,7 @@ use Modules\Kernel\Api\WhatAStepCameTo;
 use Modules\Kernel\Api\WhatAVolumeHolds;
 use Modules\Kernel\Api\WhatBecameOfIt;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
+use Modules\Kernel\Api\WhatCameOfTheFlag;
 use Modules\Kernel\Api\WhatGettingItBackCosts;
 use Modules\Kernel\Api\WhatGoingBackDoes;
 use Modules\Kernel\Api\WhatHappenedToIt;
@@ -825,6 +826,13 @@ it('everything that can become of unrated material has a case', function (): voi
 
     expect($words)->not->toBe([], 'no unrated union was found in the generated envelope');
     expect(TheWireUnions::valuesOf(WhatBecomesOfUnrated::cases()))->toBe($words);
+});
+
+it('everything a flag of a subtitle can come to has a case', function (): void {
+    $words = TheWireUnions::unionIn(TheGeneratedEnvelopes::theGeneratedEnvelope('SubtitleFlagEnvelope'), 'flagged');
+
+    expect($words)->not->toBe([], 'no flagged union was found in the generated envelope');
+    expect(TheWireUnions::valuesOf(WhatCameOfTheFlag::cases()))->toBe($words);
 });
 
 it('everywhere taking somebody out can have reached has a case', function (): void {

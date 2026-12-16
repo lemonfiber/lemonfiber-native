@@ -46,6 +46,7 @@ use Modules\Kernel\Api\ExtendingTheStack;
 use Modules\Kernel\Api\FetchingArtwork;
 use Modules\Kernel\Api\FindingSubtitles;
 use Modules\Kernel\Api\FindingTitles;
+use Modules\Kernel\Api\FlaggingASubtitle;
 use Modules\Kernel\Api\FollowingTheCopyRunning;
 use Modules\Kernel\Api\FollowingWhatIsPlaying;
 use Modules\Kernel\Api\Forgetting;
@@ -151,6 +152,7 @@ use Modules\Sdk\Api\Explainers;
 use Modules\Sdk\Api\Extenders;
 use Modules\Sdk\Api\Fillers;
 use Modules\Sdk\Api\Finders;
+use Modules\Sdk\Api\Flaggers;
 use Modules\Sdk\Api\Followers;
 use Modules\Sdk\Api\Forewarners;
 use Modules\Sdk\Api\Forgetters;
@@ -494,6 +496,7 @@ final class TheWayToEveryStack extends ServiceProvider
         $this->app->bind(FindingTitles::class, Finders::class);
         $this->app->bind(AskingForTitles::class, Askers::class);
         $this->app->bind(LettingADeviceIn::class, Welcomers::class);
+        $this->app->bind(FlaggingASubtitle::class, Flaggers::class);
         $this->app->bind(SayingItIsInUse::class, Speakers::class);
 
         // The running copy of lemonfiber, read beside the rest and bound for

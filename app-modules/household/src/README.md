@@ -67,6 +67,14 @@ reason beside it is the core's own words. A series' Play is its first
 episode's. A title outside the member's limits is answered as absent, as one
 the house does not hold is.
 
+**A wrong subtitle is flagged from the title's screen.** Where the house
+offers `subtitle-flag` to the member and names a subtitle language, a film and
+each episode offer saying its subtitle is wrong. `TheSubtitlesToFlag` reads
+the house's subtitle languages, which the member picks from by name, and sends
+the flag with the shelf's id; the answer is said in household words, that
+another is being looked for or that there was none to replace. A series as a
+whole offers no flag.
+
 **A music or book ask opens its own page.** On Home, an ask of an album, an
 artist, a book, an author or a book series carries its kind and opens
 `WhereYourAskStands` at its reference. The page reads what the Requests tab

@@ -109,6 +109,7 @@ use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KeyMaterial;
 use Modules\Kernel\Api\KindOfTitle;
+use Modules\Kernel\Api\Language;
 use Modules\Kernel\Api\MovingInBy;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Offer;
@@ -236,6 +237,7 @@ use Modules\Sdk\Api\Explainers;
 use Modules\Sdk\Api\Extenders;
 use Modules\Sdk\Api\Fillers;
 use Modules\Sdk\Api\Finders;
+use Modules\Sdk\Api\Flaggers;
 use Modules\Sdk\Api\Followers;
 use Modules\Sdk\Api\Forewarners;
 use Modules\Sdk\Api\Forgetters;
@@ -521,6 +523,8 @@ final readonly class EveryAdapterCallThatReads
                 => new Menders($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
             'Welcomers::letIn' => static fn(): object
                 => new Welcomers($clients, $entropy)->letIn($stack, $session, ACodeADeviceShows::typed('482913')),
+            'Flaggers::flag' => static fn(): object
+                => new Flaggers($clients, $entropy)->flag($stack, $session, HoldingId::called('a1'), Language::English),
             'Speakers::spoke' => static fn(): object => new Speakers($clients, $entropy)->spoke($stack, $session),
             'Askers::rehearse' => static fn(): object
                 => new Askers($clients, $entropy)->rehearse($stack, $session, self::aFoundTitleToSpoilTheAnswerTo()),

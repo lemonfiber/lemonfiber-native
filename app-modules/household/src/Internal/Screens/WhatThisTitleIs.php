@@ -11,6 +11,7 @@ use Modules\Household\Internal\OffersTheAppsSettings;
 use Modules\Household\Internal\Playing\PutsATitleOnScreen;
 use Modules\Household\Internal\Presenters\HowATitleReads;
 use Modules\Household\Internal\ThePicturesItDraws;
+use Modules\Household\Internal\TheSubtitlesToFlag;
 use Modules\Household\Internal\ViewModels\WhatThisTitleTurnedOutToBe;
 use Modules\Kernel\Api\ATitle;
 use Modules\Kernel\Api\Concealed;
@@ -47,6 +48,9 @@ use function trim;
  * the player on screen with what the core states at that moment; where it did
  * not play, or stopped and cannot go on, the line beside it says why.
  *
+ * Where the house offers it, a film and each episode offer saying its
+ * subtitle is wrong, in one of the household's subtitle languages.
+ *
  * `Concealed` because what a household holds is the household's business.
  */
 #[Lazy]
@@ -56,6 +60,7 @@ final class WhatThisTitleIs extends NativeComponent implements HearsThePlayer
 {
     use WritesItsTaps;
     use PlaysTitles;
+    use FlagsWrongSubtitles;
     use AsksTheStackAgain;
     use OffersTheAppsSettings;
     use FindsItsWayAroundTheHouse;
@@ -75,6 +80,7 @@ final class WhatThisTitleIs extends NativeComponent implements HearsThePlayer
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
         protected readonly SayingTheAppIsInUse $inUse,
+        protected readonly TheSubtitlesToFlag $subtitles,
     ) {}
 
     /** The title, asked once per frame. */
@@ -87,6 +93,7 @@ final class WhatThisTitleIs extends NativeComponent implements HearsThePlayer
     public function again(): void
     {
         $this->answered = null;
+        $this->flaggableIn = null;
     }
 
     /** Play the title: itself, or the episode its own Play plays. */
