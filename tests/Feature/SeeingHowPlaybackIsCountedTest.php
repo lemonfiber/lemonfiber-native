@@ -7,6 +7,7 @@ use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowFarTheBackfillCame;
+use Modules\Kernel\Api\HowTheRecorderIsHeard;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\ItsProof;
 use Modules\Kernel\Api\Job;
@@ -65,8 +66,8 @@ function playbackCountedAs(WherePlaybackCountingStands $stands = WherePlaybackCo
 {
     return ThePlaybackCounted::reported(
         $stands,
-        hosted: true,
         proof: ItsProof::of(WhatTheProofSays::Unproven, 'the play recorded last', WhenItSays::unsaid(), 'no play has been read back yet'),
+        heard: HowTheRecorderIsHeard::of(hosted: true, lastHeard: WhenItSays::at(Instant::atEpochSeconds(WHEN_PLAYBACK_COUNTING_IS_READ - 3_600)), stale: $stale),
         backfill: HowFarTheBackfillCame::of(
             asked: true,
             done: $done,
@@ -75,8 +76,6 @@ function playbackCountedAs(WherePlaybackCountingStands $stands = WherePlaybackCo
             reached: WhenItSays::at(Instant::atEpochSeconds(WHEN_PLAYBACK_COUNTING_IS_READ - 3_600)),
         ),
         keepDays: 365,
-        lastHeard: WhenItSays::at(Instant::atEpochSeconds(WHEN_PLAYBACK_COUNTING_IS_READ - 3_600)),
-        stale: $stale,
         days: TheDaysOfPlayback::these(ADayOfPlayback::of('2026-12-14', 3, 7_200), ADayOfPlayback::of('2026-12-15', 1, 30)),
         rehearsed: false,
     );
@@ -87,12 +86,10 @@ function playbackNeverHeard(): ThePlaybackCounted
 {
     return ThePlaybackCounted::reported(
         WherePlaybackCountingStands::Unconfigured,
-        hosted: false,
         proof: ItsProof::of(WhatTheProofSays::Unproven, 'the play recorded last', WhenItSays::unsaid(), ''),
+        heard: HowTheRecorderIsHeard::of(hosted: false, lastHeard: WhenItSays::unsaid(), stale: false),
         backfill: HowFarTheBackfillCame::of(asked: false, done: false, reporting: WhetherTheServerKeepsPlays::Unasked, horizon: WhenItSays::unsaid(), reached: WhenItSays::unsaid()),
         keepDays: 30,
-        lastHeard: WhenItSays::unsaid(),
-        stale: false,
         days: TheDaysOfPlayback::these(),
         rehearsed: false,
     );

@@ -8,6 +8,7 @@ use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\CountingPlayback;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowFarTheBackfillCame;
+use Modules\Kernel\Api\HowTheRecorderIsHeard;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\ItsProof;
 use Modules\Kernel\Api\Job;
@@ -63,12 +64,10 @@ function theSamePlaybackCounted(): ThePlaybackCounted
 {
     return ThePlaybackCounted::reported(
         WherePlaybackCountingStands::Ingesting,
-        hosted: true,
         proof: ItsProof::of(WhatTheProofSays::Working, 'the play recorded last', WhenItSays::unsaid(), ''),
+        heard: HowTheRecorderIsHeard::of(hosted: true, lastHeard: WhenItSays::at(Instant::atEpochSeconds(WHEN_PLAYBACK_WAS_LAST_HEARD)), stale: false),
         backfill: HowFarTheBackfillCame::of(asked: true, done: false, reporting: WhetherTheServerKeepsPlays::Kept, horizon: WhenItSays::at(Instant::atEpochSeconds(WHERE_THE_SERVER_RECORD_BEGINS)), reached: WhenItSays::at(Instant::atEpochSeconds(WHERE_THE_BACKFILL_REACHED))),
         keepDays: 365,
-        lastHeard: WhenItSays::at(Instant::atEpochSeconds(WHEN_PLAYBACK_WAS_LAST_HEARD)),
-        stale: false,
         days: TheDaysOfPlayback::these(ADayOfPlayback::of('2026-12-14', 3, 7_200), ADayOfPlayback::of('2026-12-15', 1, 1_500)),
         rehearsed: false,
     );
@@ -142,7 +141,7 @@ function aPlaybackCountedSaid(ThePlaybackCounted $counted): string
 {
     $backfill = $counted->backfill();
     $said = [
-        sprintf('%s %s', $counted->stands()->value, $counted->isHosted() ? 'hosted' : 'not hosted'),
+        sprintf('%s %s', $counted->stands()->value, $counted->heard()->isHosted() ? 'hosted' : 'not hosted'),
         sprintf('proof %s against %s why %s', $counted->proof()->says()->value, $counted->proof()->against(), $counted->proof()->why()),
         sprintf(
             'backfill %s %s %s from %s to %s',
@@ -152,7 +151,7 @@ function aPlaybackCountedSaid(ThePlaybackCounted $counted): string
             aPlaybackMomentSaid($backfill->horizon()),
             aPlaybackMomentSaid($backfill->reached()),
         ),
-        sprintf('kept %d days, last heard %s%s', $counted->keepDays(), aPlaybackMomentSaid($counted->lastHeard()), $counted->isStale() ? ', stale' : ''),
+        sprintf('kept %d days, last heard %s%s', $counted->keepDays(), aPlaybackMomentSaid($counted->heard()->lastHeard()), $counted->heard()->isStale() ? ', stale' : ''),
     ];
 
     foreach ($counted->days() as $day) {

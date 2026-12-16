@@ -10,6 +10,7 @@ use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\PlaybackStatsEnvelope;
 use Modules\Kernel\Api\ADayOfPlayback;
 use Modules\Kernel\Api\HowFarTheBackfillCame;
+use Modules\Kernel\Api\HowTheRecorderIsHeard;
 use Modules\Kernel\Api\TheDaysOfPlayback;
 use Modules\Kernel\Api\ThePlaybackCounted;
 use Modules\Kernel\Api\WherePlaybackCountingStands;
@@ -42,12 +43,14 @@ final readonly class ThePlaybackCountedRead
         return ThePlaybackCounted::reported(
             WherePlaybackCountingStands::tryFrom(Required::text($data, WireField::State, PlaybackCountingIsUnreadable::missing(WireField::State)))
                 ?? throw PlaybackCountingIsUnreadable::missing(WireField::State),
-            Required::flag($data, WireField::Hosted, PlaybackCountingIsUnreadable::missing(WireField::Hosted)),
             ItsProofRead::on($data, PlaybackCountingIsUnreadable::missing(WireField::Proof)),
+            HowTheRecorderIsHeard::of(
+                Required::flag($data, WireField::Hosted, PlaybackCountingIsUnreadable::missing(WireField::Hosted)),
+                Optional::instant($data, PlaybackStatsField::LastHeard, PlaybackCountingIsUnreadable::missing(PlaybackStatsField::LastHeard)),
+                Required::flag($data, PlaybackStatsField::Stale, PlaybackCountingIsUnreadable::missing(PlaybackStatsField::Stale)),
+            ),
             self::backfill($data),
             Required::number($data, PlaybackStatsField::KeepDays, PlaybackCountingIsUnreadable::missing(PlaybackStatsField::KeepDays)),
-            Optional::instant($data, PlaybackStatsField::LastHeard, PlaybackCountingIsUnreadable::missing(PlaybackStatsField::LastHeard)),
-            Required::flag($data, PlaybackStatsField::Stale, PlaybackCountingIsUnreadable::missing(PlaybackStatsField::Stale)),
             self::days($data),
             Required::flag($data, WireField::Rehearsed, PlaybackCountingIsUnreadable::missing(WireField::Rehearsed)),
         );
