@@ -27,6 +27,7 @@ final readonly class AFoundTitle implements WhatAScreenIsAbout
         private WhichTitles $among,
         private string $by,
         private WhatTheSearchVouched $vouched,
+        private HowAFoundTitleIsKnown $known,
     ) {}
 
     /** A title the core listed, refused where its id or name is blank. */
@@ -40,7 +41,7 @@ final readonly class AFoundTitle implements WhatAScreenIsAbout
             throw FoundTitleSaysNothing::about('title');
         }
 
-        return new self($id, $kind, $title, $year, $stands, WhichTitles::filmsAndSeries(), '', WhatTheSearchVouched::nothing());
+        return new self($id, $kind, $title, $year, $stands, WhichTitles::filmsAndSeries(), '', WhatTheSearchVouched::nothing(), HowAFoundTitleIsKnown::Itself);
     }
 
     /** A title of music or books the core listed, with its unit and who made it where the core named somebody. */
@@ -48,7 +49,7 @@ final readonly class AFoundTitle implements WhatAScreenIsAbout
     {
         $listed = self::listed($id, $kind, $title, $year, $stands);
 
-        return new self($listed->id, $kind, $listed->title, $year, $stands, WhichTitles::of($kind, $unit), trim($by), WhatTheSearchVouched::nothing());
+        return new self($listed->id, $kind, $listed->title, $year, $stands, WhichTitles::of($kind, $unit), trim($by), WhatTheSearchVouched::nothing(), HowAFoundTitleIsKnown::Itself);
     }
 
     /** The id the search listed it under. */
@@ -105,13 +106,25 @@ final readonly class AFoundTitle implements WhatAScreenIsAbout
     /** The same title, with the token the search vouched for it with. */
     public function vouchedFor(WhatTheSearchVouched $vouched): self
     {
-        return new self($this->id, $this->kind, $this->title, $this->year, $this->stands, $this->among, $this->by, $vouched);
+        return new self($this->id, $this->kind, $this->title, $this->year, $this->stands, $this->among, $this->by, $vouched, $this->known);
     }
 
     /** The token the search vouched for it with, or none. */
     public function vouched(): WhatTheSearchVouched
     {
         return $this->vouched;
+    }
+
+    /** The same title, known as the core said it holds it. */
+    public function knownAs(HowAFoundTitleIsKnown $known): self
+    {
+        return new self($this->id, $this->kind, $this->title, $this->year, $this->stands, $this->among, $this->by, $this->vouched, $known);
+    }
+
+    /** Whether the core holds it as itself or put it together from what the search found. */
+    public function known(): HowAFoundTitleIsKnown
+    {
+        return $this->known;
     }
 
     /** The id, kind and unit it is named to the core by, together, which no other title shares. */

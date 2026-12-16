@@ -32,4 +32,7 @@ enum WhatAFoundTitleIsOpenedWith: string
 
     /** The token the search vouched for it with, empty where it carried none. */
     case Vouched = 'found-vouched';
+
+    /** Whether the core holds it as itself or put it together from what the search found. */
+    case Known = 'found-known';
 }

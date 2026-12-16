@@ -156,6 +156,10 @@ return [
         'line_undated' => ':kind · :stands',
         'line_by' => ':by · :kind · :year · :stands',
         'line_by_undated' => ':by · :kind · :stands',
+        'known' => [
+            'itself' => ':kind',
+            'approximate' => ':kind, approximately',
+        ],
         'among' => [
             'films-and-series' => 'Films & series',
             'music' => 'Music',

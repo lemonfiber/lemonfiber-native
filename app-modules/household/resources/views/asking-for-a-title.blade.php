@@ -13,7 +13,7 @@
          there is one. --}}
     <x-household::poster :poster="$this->poster()" />
     <x-design::title>{{ $this->shown()->titled }}</x-design::title>
-    <x-design::note>{{ __($this->shown()->line, ['by' => $this->shown()->by, 'year' => $this->shown()->year, 'kind' => __($this->shown()->kind), 'stands' => __($this->shown()->stands)]) }}</x-design::note>
+    <x-design::note>{{ __($this->shown()->line, ['by' => $this->shown()->by, 'year' => $this->shown()->year, 'kind' => __($this->shown()->known, ['kind' => __($this->shown()->kind)]), 'stands' => __($this->shown()->stands)]) }}</x-design::note>
 
     @if ($this->asked !== null && $this->asked->cameBack())
         {{-- The core's own sentence for what the ask became. --}}

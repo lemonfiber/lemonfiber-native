@@ -6,6 +6,7 @@ use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AFoundTitle;
 use Modules\Kernel\Api\FindingTitles;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\HowAFoundTitleIsKnown;
 use Modules\Kernel\Api\HowTheKindsWent;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\KindOfTitle;
@@ -67,7 +68,7 @@ function whatTheCoreFound(array $changed = [], ?array $titles = null): array
         'titles' => $titles ?? [
             ['id' => '438631', 'kind' => 'movies', 'title' => 'Dune', 'year' => 2021, 'stands' => 'askable', 'found' => 'a-signed-dune'],
             ['id' => '693134', 'kind' => 'movies', 'title' => 'Dune: Part Two', 'year' => null, 'stands' => 'on-its-way', 'found' => null],
-            ['id' => '90228', 'kind' => 'tv', 'title' => 'Dune: Prophecy', 'stands' => 'partly-here'],
+            ['id' => '90228', 'kind' => 'tv', 'title' => 'Dune: Prophecy', 'stands' => 'partly-here', 'approximate' => true],
         ],
         ...$changed,
     ]];
@@ -81,7 +82,7 @@ function theSamePageFound(): WhatASearchFound
         'What you ask for arrives without waiting for a yes.',
         AFoundTitle::listed('438631', KindOfTitle::Film, 'Dune', WhenItCameOut::in(2021), WhereAFoundTitleStands::Askable)->vouchedFor(WhatTheSearchVouched::given('a-signed-dune')),
         AFoundTitle::listed('693134', KindOfTitle::Film, 'Dune: Part Two', WhenItCameOut::unstated(), WhereAFoundTitleStands::OnItsWay),
-        AFoundTitle::listed('90228', KindOfTitle::Series, 'Dune: Prophecy', WhenItCameOut::unstated(), WhereAFoundTitleStands::PartlyHere),
+        AFoundTitle::listed('90228', KindOfTitle::Series, 'Dune: Prophecy', WhenItCameOut::unstated(), WhereAFoundTitleStands::PartlyHere)->knownAs(HowAFoundTitleIsKnown::Approximately),
     );
 }
 
@@ -114,13 +115,14 @@ function whatTheSearchSaid(WhatASearchFound $page): string
 
     foreach ($page as $title) {
         $titles[] = sprintf(
-            '%s:%s:%s:%s:%s:%s',
+            '%s:%s:%s:%s:%s:%s:%s',
             $title->id(),
             $title->kind()->value,
             $title->title(),
             $title->year()->either(dated: static fn(int $year): TheWordCarriedOut => new TheWordCarriedOut((string) $year), unstated: static fn(): TheWordCarriedOut => new TheWordCarriedOut('-'))->said,
             $title->stands()->value,
             ($title->vouched()->vouches() ? $title->vouched()->token() : '-'),
+            $title->known()->value,
         );
     }
 
@@ -146,7 +148,7 @@ function howTheSearchWent(FindingTitles $finding, ?WhereTheNextPageBegins $after
 it('reads every part of a page either way: each title, the core\'s sentence on approval, and where the next page begins', function (): void {
     foreach (everyWayOfSearching(MockResponse::make((string) json_encode(whatTheCoreFound())), theSamePageFound()) as $which => $build) {
         expect(howTheSearchWent($build()))
-            ->toBe('What you ask for arrives without waiting for a yes.|page-2|438631:movies:Dune:2021:askable:a-signed-dune,693134:movies:Dune: Part Two:-:on-its-way:-,90228:tv:Dune: Prophecy:-:partly-here:-', $which);
+            ->toBe('What you ask for arrives without waiting for a yes.|page-2|438631:movies:Dune:2021:askable:a-signed-dune:itself,693134:movies:Dune: Part Two:-:on-its-way:-:itself,90228:tv:Dune: Prophecy:-:partly-here:-:approximate', $which);
     }
 });
 
@@ -198,6 +200,7 @@ it('a page this app cannot read is an answer it could not read, never a shorter 
     'a standing this app has no word for' => [[], [['id' => '1', 'kind' => 'movies', 'title' => 'Dune', 'stands' => 'gone']]],
     'a year that is not a number' => [[], [['id' => '1', 'kind' => 'movies', 'title' => 'Dune', 'year' => '2021', 'stands' => 'askable']]],
     'a token that is not text' => [[], [['id' => '1', 'kind' => 'movies', 'title' => 'Dune', 'stands' => 'askable', 'found' => 7]]],
+    'an approximate that is not yes or no' => [[], [['id' => '1', 'kind' => 'movies', 'title' => 'Dune', 'stands' => 'askable', 'approximate' => 'yes']]],
 ]);
 
 it('an answer that is not a page at all is an answer it could not read', function (): void {

@@ -18,6 +18,7 @@ use Modules\Kernel\Api\HandingOver;
 use Modules\Kernel\Api\HowAChannelStands;
 use Modules\Kernel\Api\HowADownloadComes;
 use Modules\Kernel\Api\HowAFetchWent;
+use Modules\Kernel\Api\HowAFoundTitleIsKnown;
 use Modules\Kernel\Api\HowALinkFormed;
 use Modules\Kernel\Api\HowAMonitorStands;
 use Modules\Kernel\Api\HowAProviderStands;
@@ -542,6 +543,10 @@ function everyDerivedKey(): array
         HowSureTheTraceIs::class => aPairPerCase(
             HowSureTheTraceIs::cases(),
             static fn(HowSureTheTraceIs $case): array => [$case->saidOnTheScreen()],
+        ),
+        HowAFoundTitleIsKnown::class => aPairPerCase(
+            HowAFoundTitleIsKnown::cases(),
+            static fn(HowAFoundTitleIsKnown $case): array => [$case->saidToTheMember()],
         ),
         WhatHappenedToIt::class => aPairPerCase(
             WhatHappenedToIt::cases(),

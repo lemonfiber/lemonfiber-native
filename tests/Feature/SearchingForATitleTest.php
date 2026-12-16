@@ -13,6 +13,7 @@ use Modules\Kernel\Api\AFoundTitle;
 use Modules\Kernel\Api\Artwork;
 use Modules\Kernel\Api\ArtworkKey;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\HowAFoundTitleIsKnown;
 use Modules\Kernel\Api\HowAnAskWent;
 use Modules\Kernel\Api\HowArtworkCame;
 use Modules\Kernel\Api\HowASearchWent;
@@ -96,7 +97,7 @@ function aFirstPage(): WhatASearchFound
         WhereTheNextPageBegins::at('page-2'),
         'What you ask for arrives without waiting for a yes.',
         dune(),
-        AFoundTitle::listed('90228', KindOfTitle::Series, 'Dune: Prophecy', WhenItCameOut::unstated(), WhereAFoundTitleStands::OnItsWay),
+        AFoundTitle::listed('90228', KindOfTitle::Series, 'Dune: Prophecy', WhenItCameOut::unstated(), WhereAFoundTitleStands::OnItsWay)->knownAs(HowAFoundTitleIsKnown::Approximately),
     );
 }
 
@@ -107,7 +108,7 @@ function aLastPage(): WhatASearchFound
 }
 
 /** A found title's page, opened from its search row, asking the house given. */
-function theFoundPage(AStackThatTakesAsks $asking, AFoundTitle $title, bool $carried = true, ?ThePicturesItDraws $pictures = null): AskingForATitle
+function theFoundPage(AStackThatTakesAsks $asking, AFoundTitle $title, bool $carried = true, ?ThePicturesItDraws $pictures = null, ?string $known = null): AskingForATitle
 {
     $keychain = aKeychainSignedInAs(Whose::member('sanne'));
     $screen = new AskingForATitle($asking, $pictures ?? ThePicturesOnScreen::none(), $keychain, SequencedEntropy::counting(), AroundThePhone::holding(StacksInMemory::holding(theHouseSearchedFrom()), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
@@ -122,6 +123,7 @@ function theFoundPage(AStackThatTakesAsks $asking, AFoundTitle $title, bool $car
             WhatAFoundTitleIsOpenedWith::Year->value => $title->year()->either(dated: static fn(int $year): TheWordCarriedOut => new TheWordCarriedOut((string) $year), unstated: static fn(): TheWordCarriedOut => new TheWordCarriedOut(''))->said,
             WhatAFoundTitleIsOpenedWith::Stands->value => $title->stands()->value,
             WhatAFoundTitleIsOpenedWith::Vouched->value => $title->vouched()->token(),
+            WhatAFoundTitleIsOpenedWith::Known->value => $known ?? $title->known()->value,
         ]);
     }
 
@@ -181,8 +183,9 @@ it('shows every title on the page with its year, kind and standing, under the co
         'Dune',
         aSearchLine('household.search.line', ['year' => '2021', 'kind' => aSearchLine('household.medium.film'), 'stands' => aSearchLine('household.search.askable')]),
         'Dune: Prophecy',
-        aSearchLine('household.search.line_undated', ['kind' => aSearchLine('household.medium.series'), 'stands' => aSearchLine('household.asked.getting')]),
+        aSearchLine('household.search.line_undated', ['kind' => aSearchLine('household.search.known.approximate', ['kind' => aSearchLine('household.medium.series')]), 'stands' => aSearchLine('household.asked.getting')]),
     )
+        ->and($drawn)->not->toContain(aSearchLine('household.search.known.approximate', ['kind' => aSearchLine('household.medium.film')]))
         ->and($screen->goes()->found(theRowsFound($screen)[0]->found))->toBe(AStacksScreen::Found->forTheStacks(theHouseSearchedFrom()->id(), dune()))
         ->and(theRowsFound($screen)[0]->carries)->toBe([
             WhatAFoundTitleIsOpenedWith::Kind->value => 'movies',
@@ -192,7 +195,27 @@ it('shows every title on the page with its year, kind and standing, under the co
             WhatAFoundTitleIsOpenedWith::Year->value => '2021',
             WhatAFoundTitleIsOpenedWith::Stands->value => 'askable',
             WhatAFoundTitleIsOpenedWith::Vouched->value => 'a-signed-dune',
-        ]);
+            WhatAFoundTitleIsOpenedWith::Known->value => 'itself',
+        ])
+        ->and(theRowsFound($screen)[1]->carries[WhatAFoundTitleIsOpenedWith::Known->value])->toBe('approximate');
+});
+
+it('opens a found title known as its search row said, and as itself where nothing it can read was carried', function (string $carried, HowAFoundTitleIsKnown $known): void {
+    $page = theFoundPage(AStackThatTakesAsks::answering(aRehearsalSaid('Asking for Dune waits for a yes.'), aRehearsalSaid('Dune is asked for.')), dune(), known: $carried);
+
+    expect($page->title()?->known())->toBe($known);
+})->with([
+    'approximate' => ['approximate', HowAFoundTitleIsKnown::Approximately],
+    'itself' => ['itself', HowAFoundTitleIsKnown::Itself],
+    'nothing' => ['', HowAFoundTitleIsKnown::Itself],
+    'a word this app has none for' => ['roughly', HowAFoundTitleIsKnown::Itself],
+]);
+
+it('says on a found title\'s page that it is approximate, beside what it is', function (): void {
+    $page = theFoundPage(AStackThatTakesAsks::answering(aRehearsalSaid('Asking for Dune waits for a yes.'), aRehearsalSaid('Dune is asked for.')), dune()->knownAs(HowAFoundTitleIsKnown::Approximately));
+
+    expect(WhatTheDeviceWouldDraw::by($page)->said())
+        ->toContain(aSearchLine('household.search.line', ['year' => '2021', 'kind' => aSearchLine('household.search.known.approximate', ['kind' => aSearchLine('household.medium.film')]), 'stands' => aSearchLine('household.search.askable')]));
 });
 
 it('opens a found title with the token its search vouched for it with, and with none where it carried none', function (): void {

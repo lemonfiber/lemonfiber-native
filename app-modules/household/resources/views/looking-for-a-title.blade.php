@@ -76,7 +76,7 @@
         @forelse ($this->answer()->found->rows ?? [] as $row)
             <x-design::row
                 :headline="$row->titled"
-                :supporting="__($row->line, ['by' => $row->by, 'year' => $row->year, 'kind' => __($row->kind), 'stands' => __($row->stands)])"
+                :supporting="__($row->line, ['by' => $row->by, 'year' => $row->year, 'kind' => __($row->known, ['kind' => __($row->kind)]), 'stands' => __($row->stands)])"
                 :goes="$this->goes()->found($row->found)"
                 :answers-to="__('household.search.open_named', ['title' => $row->titled])"
                 :carries="$row->carries"

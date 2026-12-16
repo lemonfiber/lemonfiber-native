@@ -141,6 +141,7 @@ final readonly class HowAFoundTitleReads
                 filmsAndSeries: fn(): InWords => new InWords($this->kind($title->kind())),
                 of: static fn(KindOfTitle $kind, UnitOfTitle $unit): InWords => new InWords($unit->saidToTheMember()),
             )->said,
+            known: $title->known()->saidToTheMember(),
             stands: $this->stands($title->stands()),
             carries: [
                 WhatAFoundTitleIsOpenedWith::Kind->value => $title->kind()->value,
@@ -150,6 +151,7 @@ final readonly class HowAFoundTitleReads
                 WhatAFoundTitleIsOpenedWith::Year->value => $year,
                 WhatAFoundTitleIsOpenedWith::Stands->value => $title->stands()->value,
                 WhatAFoundTitleIsOpenedWith::Vouched->value => $title->vouched()->token(),
+                WhatAFoundTitleIsOpenedWith::Known->value => $title->known()->value,
             ],
         );
     }

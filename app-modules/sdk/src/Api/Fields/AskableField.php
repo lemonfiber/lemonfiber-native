@@ -25,4 +25,6 @@ enum AskableField: string implements NamesAWireField
 
     /** What a title of music or books is within its kind. */
     case Unit = 'unit';
+
+    case Approximate = 'approximate';
 }
