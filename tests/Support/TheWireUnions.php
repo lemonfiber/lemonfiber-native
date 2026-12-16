@@ -84,6 +84,7 @@ use Modules\Kernel\Api\WhatBecameOfAnAct;
 use Modules\Kernel\Api\WhatBecameOfIt;
 use Modules\Kernel\Api\WhatBecameOfTheChoice;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
+use Modules\Kernel\Api\WhatCameOfTheFlag;
 use Modules\Kernel\Api\WhatGettingItBackCosts;
 use Modules\Kernel\Api\WhatGoingBackDoes;
 use Modules\Kernel\Api\WhatHappenedToIt;
@@ -230,6 +231,7 @@ final readonly class TheWireUnions
         WhatBecomesOfUnrated::class => 'unrated',
         HowFarTheRemovalReached::class => 'revoked',
         WhatBecameOfTheChoice::class => 'disposition',
+        WhatCameOfTheFlag::class => 'flagged',
         WhichRemoval::class => 'tier',
         WhatSortItIs::class => 'sort',
         WhereTheAskingStands::class => 'state',

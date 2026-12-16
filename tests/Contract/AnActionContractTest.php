@@ -35,6 +35,7 @@ use Modules\Kernel\Api\Releases;
 use Modules\Kernel\Api\ReplacingACertificate;
 use Modules\Kernel\Api\RevokingAGrant;
 use Modules\Kernel\Api\RunningItNow;
+use Modules\Kernel\Api\SayingASubtitleIsWrong;
 use Modules\Kernel\Api\SearchingForCrossSeeds;
 use Modules\Kernel\Api\SearchingTheIndexers;
 use Modules\Kernel\Api\ServiceId;
@@ -82,7 +83,7 @@ function everyActionNamed(): array
         ...AcceptingAChoice::cases(), ...CheckingWhatDisturbs::cases(), ...RevokingAGrant::cases(), ...ReplacingACertificate::cases(), ...GivingBackTheRoom::cases(), ...SearchingTheIndexers::cases(), ...AskingThemIn::cases(), ...ChangingASetting::cases(), ...ChangingTheLine::cases(), ...ChoosingWhatIsAllowed::cases(), ...ConnectingADevice::cases(), ...ExtendingIt::cases(), ...ForgettingWhatIsKept::cases(), ...HandingOver::cases(), ...MovingInBy::cases(), ...RunningItNow::cases(), ...FetchingSubtitles::cases(), ...SearchingForCrossSeeds::cases(), ...CountingWhatIsPlayed::cases(), ...HidingWhatTheyWatched::cases(), ...ActingOnTheAnnounces::cases(),
         ...AskingForIt::cases(), ...ChoosingHowToBeTold::cases(), ...SwitchingTheForms::cases(), ...TakingItOff::cases(), ...TakingThemOut::cases(), ...WhatToChange::cases(), ...WhatToDoAboutPairing::cases(),
         ...WhatToDoAboutQuality::cases(), ...WhatToDoAboutWiring::cases(), ...WhatToDoWithACopy::cases(),
-        ...WhatToDoWithADownload::cases(), ...WhatToDoWithTheDownloads::cases(), ...WhatToDoWithARun::cases(), ...WhatToDoWithIt::cases(), ...WhatWasDecided::cases(), ...WhatThePlayerAsks::cases(), ...WatchingOnAnotherDevice::cases(), ...KeepingTheGrantStanding::cases(),
+        ...WhatToDoWithADownload::cases(), ...WhatToDoWithTheDownloads::cases(), ...WhatToDoWithARun::cases(), ...WhatToDoWithIt::cases(), ...WhatWasDecided::cases(), ...WhatThePlayerAsks::cases(), ...WatchingOnAnotherDevice::cases(), ...KeepingTheGrantStanding::cases(), ...SayingASubtitleIsWrong::cases(),
         ABundleAsked::described(HowManyLines::asMuchAsAPhoneShows(), WhatFilenamesShow::Replaced, SettingsToReveal::none()),
         AGuardAskedFor::of(Forms::these(Form::called('library'))),
         TakingAnUpdate::offeredBy(Upkeep::reported(

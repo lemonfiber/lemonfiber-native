@@ -73,6 +73,7 @@ use Modules\Sdk\Api\Fields\StatusField;
 use Modules\Sdk\Api\Fields\StopSeedingField;
 use Modules\Sdk\Api\Fields\StoredField;
 use Modules\Sdk\Api\Fields\SubstitutionField;
+use Modules\Sdk\Api\Fields\SubtitleFlagField;
 use Modules\Sdk\Api\Fields\SubtitlesField;
 use Modules\Sdk\Api\Fields\TitleField;
 use Modules\Sdk\Api\Fields\TraceField;
@@ -111,6 +112,7 @@ function everyFieldNamedOnTheWire(): array
         ...WireNumber::cases(),
         ...AdoptionField::cases(),
         ...ApprovalField::cases(),
+        ...SubtitleFlagField::cases(),
         ...AlertField::cases(),
         ...ArchivesField::cases(),
         ...BackupField::cases(),

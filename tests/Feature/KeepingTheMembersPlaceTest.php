@@ -36,6 +36,7 @@ use Tests\Support\Fakes\ATunerThatAnswered;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\ThePicturesOnScreen;
+use Tests\Support\TheSubtitlesToFlagOnScreen;
 use Tests\Support\TheTitlesOnScreen;
 
 pest()->group('holds:bootstrap/Composition');
@@ -254,7 +255,7 @@ it('tells the place and has the page say why, when the device says the player mo
     $playing = new WhatIsPlaying();
     $core = AStackThatKeepsThePlace::keeping();
     $titles = TheTitlesOnScreen::over($watching, $keychain, $player, $playing);
-    $page = new WhatThisTitleIs($watching, ThePicturesOnScreen::none(), $keychain, $titles, AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
+    $page = new WhatThisTitleIs($watching, ThePicturesOnScreen::none(), $keychain, $titles, AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over(), TheSubtitlesToFlagOnScreen::over($keychain));
     $page->setParams(['stack' => $stack->id()->stored(), 'about' => 'a1']);
     $moved = new WhenThePlayerMoves(new KeepsTheMembersPlace($player, $playing, $core, $keychain, $titles), noChannelOn($player, $keychain));
 

@@ -39,6 +39,7 @@ use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheChannelsOnScreen;
 use Tests\Support\ThePicturesOnScreen;
+use Tests\Support\TheSubtitlesToFlagOnScreen;
 use Tests\Support\TheTitlesOnScreen;
 
 // The HearsThePlayer contract, run against every screen that shows Play or tunes a channel.
@@ -63,7 +64,7 @@ function everyScreenThatHearsThePlayer(APlayerOnAHandset $player, WhatIsPlaying 
     $titles = TheTitlesOnScreen::over($watching, $keychain, $player, $playing);
     $around = AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain);
 
-    $page = new WhatThisTitleIs($watching, ThePicturesOnScreen::none(), $keychain, $titles, $around, new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
+    $page = new WhatThisTitleIs($watching, ThePicturesOnScreen::none(), $keychain, $titles, $around, new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over(), TheSubtitlesToFlagOnScreen::over($keychain));
     $page->setParams(['stack' => $stack->id()->stored(), 'about' => 'a1']);
 
     $home = new WhatYouCanWatch($watching, ThePicturesOnScreen::none(), AMemberWhoIsOwed::owedNothing(), $keychain, $titles, TheChannelsOnScreen::none($keychain), $around, new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());

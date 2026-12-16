@@ -35,6 +35,7 @@ use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\ReadingIn;
 use Tests\Support\TheChannelsOnScreen;
 use Tests\Support\ThePicturesOnScreen;
+use Tests\Support\TheSubtitlesToFlagOnScreen;
 use Tests\Support\TheTitlesOnScreen;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhatThePhoneKeeps;
@@ -58,6 +59,7 @@ function aPageToPressPlayOn(AShelfThatWasRead $watching, APlayerOnAHandset $play
         AroundThePhone::holding(StacksInMemory::holding($stack), storage: $keychain),
         new AppsSettingsThatOpen(),
         AnAppSayingItIsInUse::over(),
+        TheSubtitlesToFlagOnScreen::over($keychain),
     );
     $page->setParams(['stack' => $stack->id()->stored(), 'about' => 'a1']);
 

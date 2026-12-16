@@ -272,6 +272,8 @@ final readonly class WhatARefusalMeant
         RefusalCode::CodeNotApproved,
         RefusalCode::CannotApprove,
         RefusalCode::TooManyApprovals,
+        RefusalCode::NotALanguage,
+        RefusalCode::Unflagged,
     ];
 
     /**
@@ -351,8 +353,6 @@ final readonly class WhatARefusalMeant
         RefusalCode::NothingToPlayFrom,
         RefusalCode::NotInTheHousehold,
         RefusalCode::SignsNoDeviceIn,
-        RefusalCode::NotALanguage,
-        RefusalCode::Unflagged,
         RefusalCode::NoReleaseToExplain,
         RefusalCode::NoBrowserAttestation,
         RefusalCode::BrowserAttestationUnverified,

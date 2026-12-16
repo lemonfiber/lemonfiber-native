@@ -230,6 +230,15 @@ return [
         'off' => 'Dit huis houdt geen kijkgeschiedenis bij',
         'off_says' => 'Wat je hier kijkt, wordt niet voor je onthouden.',
     ],
+    'subtitle_flag' => [
+        'open' => 'Ondertiteling klopt niet?',
+        'open_named' => 'Klopt de ondertiteling van :title niet?',
+        'title' => 'Verkeerde ondertiteling bij :title',
+        'how' => 'Kies de taal van de ondertiteling die niet klopt. Het huis haalt die weg en zoekt een betere.',
+        'in' => ':language',
+        'looking' => 'Bedankt. Er wordt nieuwe ondertiteling gezocht: :language.',
+        'none_placed' => 'Er was geen ondertiteling om te vervangen: :language.',
+    ],
     'another_device' => [
         'open' => 'Kijken op een ander apparaat',
         'how' => 'Typ de code die je andere apparaat toont, dan kan het afspelen op jouw account.',

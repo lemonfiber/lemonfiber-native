@@ -44,6 +44,7 @@ use Lemonfiber\Sdk\Generated\SettingsSetAction;
 use Lemonfiber\Sdk\Generated\SignInCodeEnvelope;
 use Lemonfiber\Sdk\Generated\StartEnvelope;
 use Lemonfiber\Sdk\Generated\StoredEnvelope;
+use Lemonfiber\Sdk\Generated\SubtitleFlagEnvelope;
 use Lemonfiber\Sdk\Generated\SwitchAction;
 use Lemonfiber\Sdk\Generated\TunedEnvelope;
 use Lemonfiber\Sdk\Generated\WatchedEnvelope;
@@ -51,6 +52,7 @@ use Modules\Dx\Api\AStandInStack;
 use Modules\Kernel\Api\AskingForIt;
 use Modules\Kernel\Api\ChoosingHowToBeTold;
 use Modules\Kernel\Api\KeepingTheGrantStanding;
+use Modules\Kernel\Api\SayingASubtitleIsWrong;
 use Modules\Kernel\Api\WatchingOnAnotherDevice;
 use Modules\Kernel\Api\WhatThePlayerAsks;
 use Modules\Kernel\Api\WhatToChange;
@@ -423,6 +425,7 @@ final readonly class WhatTheWireWouldAnswer
             $endpoint === Api::action(AskingForIt::AskForIt->asked()) => self::oneEnvelope(WhatTheContractDeclares::envelopeOfKind(AskedEnvelope::KIND->value)),
             $endpoint === Api::action(KeepingTheGrantStanding::SayItIsInUse->asked()) => ARenewalAsItReads::from(self::oneEnvelope(WhatTheContractDeclares::envelopeOfKind(RenewedEnvelope::KIND->value))),
             $endpoint === Api::action(WatchingOnAnotherDevice::LetADeviceIn->asked()) => self::oneEnvelope(WhatTheContractDeclares::envelopeOfKind(ApprovalEnvelope::KIND->value)),
+            $endpoint === Api::action(SayingASubtitleIsWrong::FlagIt->asked()) => self::oneEnvelope(WhatTheContractDeclares::envelopeOfKind(SubtitleFlagEnvelope::KIND->value)),
             $endpoint === Api::action(ChoosingHowToBeTold::Choose->asked()) => self::oneEnvelope(WhatTheContractDeclares::envelopeOfKind(NotifyMineEnvelope::KIND->value)),
             str_starts_with($endpoint, Api::JOBS_ENDPOINT) => self::oneEnvelope(self::WHAT_WORK_BECOMES),
             default => self::oneEnvelope(self::whateverTheContractSaysAbout($endpoint, ...$asked)),

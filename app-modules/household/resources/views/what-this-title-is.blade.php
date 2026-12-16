@@ -19,6 +19,11 @@
     @if ($this->playingSaid !== '')
         <x-design::note>{{ __($this->playingSaid) }}</x-design::note>
     @endif
+    @if ($this->title()->title->flags !== null && $this->subtitlesToFlag()->each !== [])
+        {{-- A film's own subtitle may be flagged as wrong, where the house
+             offers it and names a language to flag in. --}}
+        <x-design::action :label="__('household.subtitle_flag.open')" :answers-to="__('household.subtitle_flag.open_named', ['title' => $this->title()->title->poster->titled])" :tap="$this->tapping('flagTheSubtitlesOf', $this->title()->title->flags)" tone="tonal" />
+    @endif
     @if ($this->title()->title->about !== '')
         <x-design::body>{{ $this->title()->title->about }}</x-design::body>
     @endif
@@ -46,6 +51,9 @@
             @endif
             <x-design::action :label="__('household.title.play')" :answers-to="__('household.title.play_named', ['title' => $episode->titled])" :tap="$this->tapping('playTheEpisode', $episode->id)" :disabled="! $episode->playing->canPlay()" tone="tonal" />
             <x-household::why-play-waits :playing="$episode->playing" />
+            @if ($this->subtitlesToFlag()->each !== [])
+                <x-design::action :label="__('household.subtitle_flag.open')" :answers-to="__('household.subtitle_flag.open_named', ['title' => $episode->titled])" :tap="$this->tapping('flagTheSubtitlesOf', $episode->id)" tone="tonal" />
+            @endif
         @empty
             {{-- A season the core lists with no episodes in it says so. --}}
             <x-design::note>{{ __('household.title.no_episodes') }}</x-design::note>
@@ -72,5 +80,33 @@
     <x-design::action :label="__('household.title.to_home')" :goes="$this->goes()->to(AStacksScreen::Shelf)" tone="tonal" />
 @endif
 </x-operator::content>
+
+{{-- A wrong subtitle on the film or episode, flagged in one of the
+     household's subtitle languages by the name the house gives it. The
+     answer is the core's, in household words. --}}
+<native:bottom-sheet :visible="$this->flagging !== ''" detents="medium" @dismiss="keepTheSubtitles()">
+    <native:column class="w-full gap-4 p-4">
+        @if ($this->flagging !== '')
+            <x-design::title>{{ __('household.subtitle_flag.title', ['title' => $this->flaggingTitled]) }}</x-design::title>
+            <x-design::body>{{ __('household.subtitle_flag.how') }}</x-design::body>
+
+            @forelse ($this->subtitlesToFlag()->each as $language)
+                <x-design::action :label="__($language->said, ['language' => $language->named])" :tap="$this->tapping('flagIn', $language->word)" tone="tonal" />
+            @empty
+                {{-- Nothing: the sheet opens only where there is a language. --}}
+            @endforelse
+
+            @if ($this->flagged?->said !== null)
+                <x-design::body>{{ __($this->flagged->said, ['language' => $this->flagged->language]) }}</x-design::body>
+            @endif
+
+            @if ($this->flagged?->stopped !== null)
+                <x-design::notice tone="trouble">
+                    <x-household::what-stood-in-the-way :stopped="$this->flagged->stopped" />
+                </x-design::notice>
+            @endif
+        @endif
+    </native:column>
+</native:bottom-sheet>
 
 <x-household::screen-closes :goes="$this->goes()" :here="$this->itsTab()" />

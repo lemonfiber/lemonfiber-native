@@ -35,6 +35,7 @@ use Modules\Kernel\Api\MovingInBy;
 use Modules\Kernel\Api\ReplacingACertificate;
 use Modules\Kernel\Api\RevokingAGrant;
 use Modules\Kernel\Api\RunningItNow;
+use Modules\Kernel\Api\SayingASubtitleIsWrong;
 use Modules\Kernel\Api\SearchingForCrossSeeds;
 use Modules\Kernel\Api\SearchingTheIndexers;
 use Modules\Kernel\Api\SwitchingTheForms;
@@ -124,7 +125,7 @@ final readonly class EveryRequestThisAppSends implements IteratorAggregate
             ...MovingInBy::cases(), ...SwitchingTheForms::cases(), ...TakingItOff::cases(), ...TakingThemOut::cases(), ...WhatToChange::cases(), ...WhatToDoAboutPairing::cases(),
             ...WhatToDoAboutQuality::cases(), ...WhatToDoAboutWiring::cases(), ...WhatToDoWithACopy::cases(),
             ...WhatToDoWithADownload::cases(), ...WhatToDoWithTheDownloads::cases(), ...WhatToDoWithARun::cases(), ...WhatToDoWithIt::cases(),
-            ...WhatWasDecided::cases(), ...WhatThePlayerAsks::cases(), ...WatchingOnAnotherDevice::cases(), ...KeepingTheGrantStanding::cases(),
+            ...WhatWasDecided::cases(), ...WhatThePlayerAsks::cases(), ...WatchingOnAnotherDevice::cases(), ...KeepingTheGrantStanding::cases(), ...SayingASubtitleIsWrong::cases(),
         ];
 
         return [

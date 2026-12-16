@@ -20,6 +20,7 @@ use Modules\Kernel\Api\ATitle;
 use Modules\Kernel\Api\Genres;
 use Modules\Kernel\Api\HoldingId;
 use Modules\Kernel\Api\HowLongItRuns;
+use Modules\Kernel\Api\Medium;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Seasons;
 use Modules\Kernel\Api\SecondsIn;
@@ -72,6 +73,7 @@ final readonly class HowATitleReads
             released: $this->released($title->released()),
             playing: $this->playing($title->whatPlayPlays()),
             seasons: $this->seasons($title->seasons()),
+            flags: $holding->medium() === Medium::Film ? $holding->id()->named() : null,
         ));
     }
 

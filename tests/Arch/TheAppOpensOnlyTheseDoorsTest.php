@@ -34,6 +34,7 @@ use Modules\Kernel\Api\Releases;
 use Modules\Kernel\Api\ReplacingACertificate;
 use Modules\Kernel\Api\RevokingAGrant;
 use Modules\Kernel\Api\RunningItNow;
+use Modules\Kernel\Api\SayingASubtitleIsWrong;
 use Modules\Kernel\Api\SearchingForCrossSeeds;
 use Modules\Kernel\Api\SearchingTheIndexers;
 use Modules\Kernel\Api\ServiceId;
@@ -308,6 +309,9 @@ const VERBS_THE_APP_ASKS_FOR = [
     // A member's own ask for a title their search found, rehearsed first and
     // sent under a key so a retry is one ask.
     'ask' => 'rehearses asking for a title a member found, and asks for it as that member once under one key',
+    // A member's flag of a subtitle on a film or episode of theirs, in a
+    // language the house named; the core takes that subtitle away for another.
+    'subtitle-flag' => 'flags the subtitle on a film or episode of the member\'s as wrong, in one of the household\'s subtitle languages, so the house looks for another',
     'device-approve' => 'lets a device of the member\'s play on their own account, by the code that device\'s own app shows',
     'downloads-resume' => 'rehearses letting every download client fetch again, and resumes them only against that rehearsal',
     // Every part of a change to the line is sent as the operator wrote it, for
@@ -450,6 +454,7 @@ const WHAT_EACH_VERB_DISTURBS = [
     'space' => [A_VERB_DISTURBS_BOUNDED, 'one category, its size and its files', 'tests/Feature/GivingRoomBackTest.php::confirms once, naming the category, its size, how many files it holds and that it cannot be undone'],
     'downloads-pause' => [A_VERB_DISTURBS_BOUNDED, 'every download client, each listed', 'tests/Feature/PausingTheDownloadsTest.php::rehearses first, and draws what every client is doing and the one it could not reach, before the yes'],
     'ask' => [A_VERB_DISTURBS_NOTHING, 'a request the core weighs; nothing on the machine changes before it does', 'tests/Feature/SearchingForATitleTest.php::rehearses on its first frame and shows the core\'s sentence on approval and allowance before the member asks'],
+    'subtitle-flag' => [A_VERB_DISTURBS_BOUNDED, 'one subtitle on one film or episode of the member\'s, in the language they chose, taken away for another', 'tests/Feature/FlaggingAWrongSubtitleTest.php::opens the house\'s languages over the page, and closes them without sending anything'],
     'device-approve' => [A_VERB_DISTURBS_NOTHING, 'one device of the member\'s may play; nothing on the machine changes', 'tests/Feature/WatchingOnAnotherDeviceTest.php::opens one field for the code over the tab, and closes it without sending anything'],
     'downloads-resume' => [A_VERB_DISTURBS_BOUNDED, 'every download client, each listed', 'tests/Feature/PausingTheDownloadsTest.php::rehearses a resume as a resume, with the caution a spent cap carries'],
     'bandwidth' => [A_VERB_DISTURBS_BOUNDED, 'each client\'s limit, and a lift lasting at most four hours', 'tests/Feature/ChangingHowTheLineIsSharedTest.php::rehearses every part as typed, follows the work, and draws it labelled as a rehearsal with each client'],
@@ -781,6 +786,7 @@ it('every action this app asks for has a reason, and every reason an action', fu
         ...array_map(static fn(TakingItOff $off): string => $off->asked(), TakingItOff::cases()),
         ...array_map(static fn(AskingForIt $ask): string => $ask->asked(), AskingForIt::cases()),
         ...array_map(static fn(WatchingOnAnotherDevice $device): string => $device->asked(), WatchingOnAnotherDevice::cases()),
+        ...array_map(static fn(SayingASubtitleIsWrong $wrong): string => $wrong->asked(), SayingASubtitleIsWrong::cases()),
         ...array_map(static fn(ChoosingHowToBeTold $told): string => $told->asked(), ChoosingHowToBeTold::cases()),
         ...array_map(static fn(HandingOver $over): string => $over->asked(), HandingOver::cases()),
         ...array_map(static fn(ExtendingIt $extending): string => $extending->asked(), ExtendingIt::cases()),

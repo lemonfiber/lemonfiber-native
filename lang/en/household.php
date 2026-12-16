@@ -238,6 +238,15 @@ return [
         'off' => 'This house doesn\'t keep viewing history',
         'off_says' => 'What you watch here isn\'t remembered for you.',
     ],
+    'subtitle_flag' => [
+        'open' => 'Subtitles wrong?',
+        'open_named' => 'Subtitles wrong on :title?',
+        'title' => 'Wrong subtitles on :title',
+        'how' => 'Choose the language of the subtitles that are wrong. The house takes them away and looks for better ones.',
+        'in' => ':language',
+        'looking' => 'Thanks. New :language subtitles are being looked for.',
+        'none_placed' => 'There were no :language subtitles on this to replace.',
+    ],
     'another_device' => [
         'open' => 'Watch on another device',
         'how' => 'Type the code your other device shows, and it can play on your account.',
