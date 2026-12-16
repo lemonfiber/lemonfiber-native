@@ -3,6 +3,7 @@
 <x-operator::content>
     <x-design::section>
         <x-design::row :headline="__('household.switch_house')" tap="switchHouse()" />
+        <x-design::row :headline="__('household.watched.title')" :goes="$this->whatTheyWatched()" />
         <x-design::row :headline="__('household.app_settings')" :goes="$this->appSettings()" :carries="$this->appSettingsSpeakTo()" />
         @if ($this->letsADeviceIn())
             <x-design::row :headline="__('household.another_device.open')" tap="watchOnAnotherDevice()" />

@@ -82,7 +82,7 @@ final readonly class WhereAScreenCanSendYou
      */
     private const array ROADS_A_PRESENTER_BUILDS = [
         'household::what-you-can-watch' => ['$this->goes()->title($holding->id())', '$this->goes()->asked($wanted->id())'],
-        'operator::what-the-automation-is-doing' => ['$this->goes()->to(AStacksScreen::CrossSeed)', '$this->goes()->to(AStacksScreen::Announce)'],
+        'operator::what-the-automation-is-doing' => ['$this->goes()->to(AStacksScreen::CrossSeed)', '$this->goes()->to(AStacksScreen::Announce)', '$this->goes()->to(AStacksScreen::PlaybackStats)'],
         'operator::where-alerts-go-here' => ['$this->goes()->about(AStacksScreen::AlertBackEnd, $backEnd->id())'],
     ];
 
@@ -133,7 +133,7 @@ final readonly class WhereAScreenCanSendYou
         $steps = [];
         $unreadable = [];
 
-        foreach (Screens::byTheViewTheyRender() as $view => $screen) {
+        foreach (Screens::withTheViewTheyRender() as [$view, $screen]) {
             foreach ($this->waysOffThe($view) as $expression) {
                 $reached = $this->casesReachedBy($screen, $expression, []);
 

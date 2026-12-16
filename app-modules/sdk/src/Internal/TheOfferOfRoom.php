@@ -23,6 +23,7 @@ use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\SpaceIsUnreadable;
 use Modules\Sdk\Api\WhereTheRoomIs;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireNumber;
 
 use function sprintf;
 
@@ -87,7 +88,7 @@ final readonly class TheOfferOfRoom
         }
 
         return TheRoomGivenBack::reported(
-            self::figure($reclaimed, WireField::Bytes->under(SpaceField::Reclaimed), WireField::Bytes),
+            self::figure($reclaimed, WireNumber::Bytes->under(SpaceField::Reclaimed), WireNumber::Bytes),
             count(self::table($reclaimed, WireField::Gone->under(SpaceField::Reclaimed), WireField::Gone)),
             WhyItemsStayed::because(...$left),
         );

@@ -168,6 +168,6 @@ final readonly class WhatTheLineCameTo
     /** @param array<mixed> $respite */
     private static function seconds(array $respite): int
     {
-        return Required::number($respite, WireField::Seconds, BandwidthIsUnreadable::missing(WireField::Seconds->under(BandwidthField::Respite)));
+        return Required::number($respite, WireNumber::Seconds, BandwidthIsUnreadable::missing(WireNumber::Seconds->under(BandwidthField::Respite)));
     }
 }

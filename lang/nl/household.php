@@ -150,6 +150,10 @@ return [
         'line_undated' => ':kind · :stands',
         'line_by' => ':by · :kind · :year · :stands',
         'line_by_undated' => ':by · :kind · :stands',
+        'known' => [
+            'itself' => ':kind',
+            'approximate' => ':kind, bij benadering',
+        ],
         'among' => [
             'films-and-series' => 'Films & series',
             'music' => 'Muziek',
@@ -205,6 +209,27 @@ return [
     'remove_house_refused' => 'De telefoon kon :house niet weghalen. Er is niets weggehaald.',
 
     // Een ander apparaat van het lid, binnengelaten met de code die zijn eigen app toont.
+    'watched' => [
+        'title' => 'Wat je hebt gekeken',
+        'begins' => 'Je geschiedenis begint :when',
+        'started' => 'Gekeken :when',
+        'season_and_episode' => 'Seizoen :season, aflevering :episode · :title',
+        'episode' => 'Aflevering :episode · :title',
+        'unnumbered' => ':title',
+        'got' => [
+            'finished' => 'Tot het einde gekeken',
+            'partly' => ':percent% gekeken',
+            'unknown' => 'We weten niet hoe ver je kwam',
+        ],
+        'nothing_yet' => 'Je hebt nog niets gekeken.',
+        'hiding_says' => 'Als je je geschiedenis verbergt, kan niemand hem zien, ook jij niet, tot je hem weer laat zien.',
+        'hide' => 'Mijn geschiedenis verbergen',
+        'hidden' => 'Je geschiedenis is verborgen',
+        'hidden_says' => 'Niemand kan zien wat je hebt gekeken tot je hem weer laat zien.',
+        'show_again' => 'Weer laten zien',
+        'off' => 'Dit huis houdt geen kijkgeschiedenis bij',
+        'off_says' => 'Wat je hier kijkt, wordt niet voor je onthouden.',
+    ],
     'another_device' => [
         'open' => 'Kijken op een ander apparaat',
         'how' => 'Typ de code die je andere apparaat toont, dan kan het afspelen op jouw account.',

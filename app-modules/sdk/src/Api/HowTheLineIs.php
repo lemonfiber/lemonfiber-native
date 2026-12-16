@@ -96,7 +96,7 @@ final readonly class HowTheLineIs
             $line = $line->measuredAt(self::capacity(self::object($data, BandwidthField::Capacity)));
         }
 
-        if (! self::carries($data, WireField::Cap) && self::carries($data, BandwidthField::Reached)) {
+        if (! self::carries($data, WireField::Cap) && self::carries($data, WireField::Reached)) {
             throw BandwidthIsUnreadable::missing(WireField::Cap->value);
         }
 
@@ -200,15 +200,15 @@ final readonly class HowTheLineIs
                 ?? throw BandwidthIsUnreadable::word(BandwidthField::Exceeded->under(WireField::Cap), $exceeded, ...array_map(static fn(WhatACapDoes $case): string => $case->value, WhatACapDoes::cases())),
         );
 
-        if (! self::carries($data, BandwidthField::Reached)) {
+        if (! self::carries($data, WireField::Reached)) {
             return $monthly;
         }
 
-        $reached = self::text($data, BandwidthField::Reached->value, BandwidthField::Reached);
+        $reached = self::text($data, WireField::Reached->value, WireField::Reached);
 
         return $monthly->standing(
             WhereTheMonthStands::tryFrom($reached)
-                ?? throw BandwidthIsUnreadable::word(BandwidthField::Reached->value, $reached, ...array_map(static fn(WhereTheMonthStands $case): string => $case->value, WhereTheMonthStands::cases())),
+                ?? throw BandwidthIsUnreadable::word(WireField::Reached->value, $reached, ...array_map(static fn(WhereTheMonthStands $case): string => $case->value, WhereTheMonthStands::cases())),
         );
     }
 

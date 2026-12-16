@@ -30,6 +30,7 @@ use Modules\Kernel\Api\Stacks;
 use Modules\Kernel\Api\WatchingOnAnotherDevice;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhetherItIsOffered;
+use Modules\Stacks\Api\AStacksScreen;
 use Modules\Watching\Api\KeepingTheirLanguages;
 use Modules\Wayfinding\Api\AScreenWithoutAStack;
 use Modules\Wayfinding\Api\Screens\DrawsItsTemplate;
@@ -149,6 +150,12 @@ final class YourCornerOfTheHouse extends NativeComponent
     {
         $this->choosingAHouse = false;
         $this->navigate($this->around->choosingLeadsTo($this->around->stack(StackId::rememberedAs($id))));
+    }
+
+    /** Where what the member watched is read. */
+    public function whatTheyWatched(): string
+    {
+        return AStacksScreen::Watched->forTheStack($this->stack()->id());
     }
 
     /** Where adding a house begins: pairing, which goes on to signing in. */

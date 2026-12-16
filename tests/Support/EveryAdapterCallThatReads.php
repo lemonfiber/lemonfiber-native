@@ -267,6 +267,7 @@ use Modules\Sdk\Api\PhoneKeyKeepers;
 use Modules\Sdk\Api\Pictures;
 use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\PlaceKeepers;
+use Modules\Sdk\Api\PlaybackCounters;
 use Modules\Sdk\Api\Players;
 use Modules\Sdk\Api\PushEndpointKeepers;
 use Modules\Sdk\Api\Quartermasters;
@@ -301,6 +302,7 @@ use Modules\Sdk\Api\Tuners;
 use Modules\Sdk\Api\Upgraders;
 use Modules\Sdk\Api\Upkeepers;
 use Modules\Sdk\Api\Ushers;
+use Modules\Sdk\Api\ViewingHistories;
 use Modules\Sdk\Api\Watchers;
 use Modules\Sdk\Api\WaysOfBeingTold;
 use Modules\Sdk\Api\Welcomers;
@@ -460,6 +462,13 @@ final readonly class EveryAdapterCallThatReads
             'CrossSeeders::searchAndAdd' => static fn(): object => new CrossSeeders($clients, $entropy)->searchAndAdd($stack, $session),
             'CrossSeeders::prove' => static fn(): object => new CrossSeeders($clients, $entropy)->prove($stack, $session),
             'CrossSeeders::whatBecameOf' => static fn(): object => new CrossSeeders($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
+            'PlaybackCounters::counted' => static fn(): object => new PlaybackCounters($clients, $entropy)->counted($stack, $session),
+            'PlaybackCounters::backfill' => static fn(): object => new PlaybackCounters($clients, $entropy)->backfill($stack, $session),
+            'PlaybackCounters::prove' => static fn(): object => new PlaybackCounters($clients, $entropy)->prove($stack, $session),
+            'PlaybackCounters::whatBecameOf' => static fn(): object => new PlaybackCounters($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
+            'ViewingHistories::watched' => static fn(): object => new ViewingHistories($clients, $entropy)->watched($stack, $session, Whose::member('ana')),
+            'ViewingHistories::hide' => static fn(): object => new ViewingHistories($clients, $entropy)->hide($stack, $session),
+            'ViewingHistories::showAgain' => static fn(): object => new ViewingHistories($clients, $entropy)->showAgain($stack, $session),
             'AnnounceWatchers::announces' => static fn(): object => new AnnounceWatchers($clients, $entropy)->announces($stack, $session),
             'AnnounceWatchers::reload' => static fn(): object => new AnnounceWatchers($clients, $entropy)->reload($stack, $session),
             'AnnounceWatchers::replay' => static fn(): object => new AnnounceWatchers($clients, $entropy)->replay($stack, $session, ALineToReplay::throughEvery('New Torrent: Sintel.2010.1080p.BluRay', 'IPTorrents')),

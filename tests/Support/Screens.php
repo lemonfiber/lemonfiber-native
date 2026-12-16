@@ -69,11 +69,11 @@ final readonly class Screens
     }
 
     /**
-     * Every screen, by the view it renders.
+     * Every screen that renders a view, each beside the view it renders; two screens drawing one template are both here.
      *
-     * @return array<string, ReflectionClass<object>>
+     * @return list<array{string, ReflectionClass<object>}>
      */
-    public static function byTheViewTheyRender(): array
+    public static function withTheViewTheyRender(): array
     {
         $found = [];
 
@@ -81,7 +81,7 @@ final readonly class Screens
             $view = self::theViewRenderedBy($screen);
 
             if ($view !== '') {
-                $found[$view] = $screen;
+                $found[] = [$view, $screen];
             }
         }
 

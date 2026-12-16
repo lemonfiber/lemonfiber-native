@@ -7,12 +7,14 @@ namespace Modules\Sdk\Api;
 use function array_key_exists;
 use function array_map;
 use function is_array;
+use function is_bool;
 use function is_int;
 use function is_string;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\AskableEnvelope;
 use Modules\Kernel\Api\AFoundTitle;
+use Modules\Kernel\Api\HowAFoundTitleIsKnown;
 use Modules\Kernel\Api\KindOfTitle;
 use Modules\Kernel\Api\UnitOfTitle;
 use Modules\Kernel\Api\WhatASearchFound;
@@ -100,7 +102,25 @@ final readonly class WhatASearchCameTo
             ? AFoundTitle::curated($id, $kind, $unit, $title, Optional::text($row, WireField::By, SearchIsUnreadable::missing(APath::beneath($where, WireField::By->value))), self::year($row, $where), self::stands($row, $where))
             : AFoundTitle::listed($id, $kind, $title, self::year($row, $where), self::stands($row, $where));
 
-        return $found->vouchedFor(WhatTheSearchVouched::given(Optional::text($row, WireField::Found, SearchIsUnreadable::missing(APath::beneath($where, WireField::Found->value)))));
+        return $found
+            ->vouchedFor(WhatTheSearchVouched::given(Optional::text($row, WireField::Found, SearchIsUnreadable::missing(APath::beneath($where, WireField::Found->value)))))
+            ->knownAs(self::known($row, $where));
+    }
+
+    /** @param array<mixed> $row */
+    private static function known(array $row, string $where): HowAFoundTitleIsKnown
+    {
+        if (! array_key_exists(AskableField::Approximate->value, $row)) {
+            return HowAFoundTitleIsKnown::Itself;
+        }
+
+        $said = $row[AskableField::Approximate->value];
+
+        if (! is_bool($said)) {
+            throw SearchIsUnreadable::missing(APath::beneath($where, AskableField::Approximate->value));
+        }
+
+        return $said ? HowAFoundTitleIsKnown::Approximately : HowAFoundTitleIsKnown::Itself;
     }
 
     /**
@@ -141,13 +161,13 @@ final readonly class WhatASearchCameTo
     /** @param array<mixed> $row */
     private static function year(array $row, string $where): WhenItCameOut
     {
-        if (! array_key_exists(WireField::Year->value, $row) || $row[WireField::Year->value] === null) {
+        if (! array_key_exists(WireNumber::Year->value, $row) || $row[WireNumber::Year->value] === null) {
             return WhenItCameOut::unstated();
         }
 
-        $year = $row[WireField::Year->value];
+        $year = $row[WireNumber::Year->value];
 
-        return is_int($year) ? WhenItCameOut::in($year) : throw SearchIsUnreadable::missing(APath::beneath($where, WireField::Year->value));
+        return is_int($year) ? WhenItCameOut::in($year) : throw SearchIsUnreadable::missing(APath::beneath($where, WireNumber::Year->value));
     }
 
     /** @param array<mixed> $from */

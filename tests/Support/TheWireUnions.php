@@ -50,6 +50,7 @@ use Modules\Kernel\Api\HowTheCheckAfterAStartEnded;
 use Modules\Kernel\Api\HowTheDoorWasChosen;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
 use Modules\Kernel\Api\HowTheImportLinked;
+use Modules\Kernel\Api\HowTheirHistoryIsKept;
 use Modules\Kernel\Api\HowTheLineWasMeasured;
 use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\HowTheStackIsRunning;
@@ -106,6 +107,7 @@ use Modules\Kernel\Api\WhereAMemberStands;
 use Modules\Kernel\Api\WhereAPhoneKeyLives;
 use Modules\Kernel\Api\WhereASyncStands;
 use Modules\Kernel\Api\WhereCrossSeedingStands;
+use Modules\Kernel\Api\WherePlaybackCountingStands;
 use Modules\Kernel\Api\WhereTheAnnouncesStand;
 use Modules\Kernel\Api\WhereTheAskingStands;
 use Modules\Kernel\Api\WhereTheFinderStands;
@@ -119,6 +121,7 @@ use Modules\Kernel\Api\WhereTheServiceUserComesFrom;
 use Modules\Kernel\Api\WhereTheWalkthroughIs;
 use Modules\Kernel\Api\WhereThisCopyStands;
 use Modules\Kernel\Api\WhetherHealingActs;
+use Modules\Kernel\Api\WhetherTheServerKeepsPlays;
 use Modules\Kernel\Api\WhetherTheyCanAsk;
 use Modules\Kernel\Api\WhichLimit;
 use Modules\Kernel\Api\WhichRemoval;
@@ -271,6 +274,9 @@ final readonly class TheWireUnions
         WhatBecameOfIt::class => 'outcome',
         WhatIsCopied::class => 'what',
         WhereCrossSeedingStands::class => 'state',
+        WherePlaybackCountingStands::class => 'state',
+        WhetherTheServerKeepsPlays::class => 'reporting',
+        HowTheirHistoryIsKept::class => 'state',
         WhereTheAnnouncesStand::class => 'state',
         HowAChannelStands::class => 'state',
         HowALinkFormed::class => 'kind',

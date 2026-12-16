@@ -66,7 +66,7 @@ final readonly class TheRestore
      */
     public static function doneIn(Envelope $envelope): ACopyPutBack
     {
-        $done = self::table(self::data($envelope), RestoreField::Done);
+        $done = self::table(self::data($envelope), WireField::Done);
 
         return ACopyPutBack::reported(
             Scopes::in($done),

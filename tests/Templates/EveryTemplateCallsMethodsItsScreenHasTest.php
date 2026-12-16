@@ -43,7 +43,7 @@ function everyMethodATemplateAsksFor(Template $template): array
 
 // F10 — every method a template calls is one its screen has, and every screen that renders is paired
 it('every method a template calls is one its screen has', function (): void {
-    $screens = Screens::byTheViewTheyRender();
+    $screens = Screens::withTheViewTheyRender();
 
     // Assert the reading before what it says. A mapping that found no screens
     // would make this pass about nothing, which is the state it exists to
@@ -52,7 +52,7 @@ it('every method a template calls is one its screen has', function (): void {
 
     $missing = [];
 
-    foreach ($screens as $named => $screen) {
+    foreach ($screens as [$named, $screen]) {
         $path = Tree::at(Screens::theFileBehindTheView($named));
 
         if (! is_file($path)) {
@@ -133,14 +133,14 @@ it('every property a template binds is one its screen keeps where a binding can 
     // Public and not static, because that is what the package reaches from
     // both ends: it fills the view from public properties and, since 4.5.1,
     // writes back only to public, non-static ones.
-    $screens = Screens::byTheViewTheyRender();
+    $screens = Screens::withTheViewTheyRender();
 
     expect($screens)->not->toBe([], 'no screen was paired with a view, so this rule read nothing');
 
     $missing = [];
     $read = 0;
 
-    foreach ($screens as $named => $screen) {
+    foreach ($screens as [$named, $screen]) {
         $path = Tree::at(Screens::theFileBehindTheView($named));
 
         if (! is_file($path)) {
@@ -178,9 +178,9 @@ it('every property a template binds is one its screen keeps where a binding can 
 // F10 — every method a template calls is one its screen has, and every screen that renders is paired
 it('every screen that renders is one this rule pairs', function (): void {
     // The other direction, and it is about the mapping rather than the markup:
-    // a screen whose `render()` this could not read would be silently left out,
-    // and a rule that quietly judges eight of ten files is the shape every
-    // other rule here exists to refuse.
+    // a screen whose `render()` this could not read, or whose view is not on
+    // disk, would be silently left out, and a rule that quietly judges eight
+    // of ten files is the shape every other rule here exists to refuse.
     $rendering = [];
 
     foreach (Screens::all() as $screen) {
@@ -189,14 +189,21 @@ it('every screen that renders is one this rule pairs', function (): void {
         }
     }
 
-    sort($rendering);
+    $paired = [];
 
-    expect(count(Screens::byTheViewTheyRender()))->toBe(count($rendering), sprintf(
-        "this rule paired %d screens and %d render: %s.\n"
-        . 'The ones it could not pair are judged by nothing, which is worse than not having '
-        . "the rule — the suite reports green for markup nobody read.\n",
-        count(Screens::byTheViewTheyRender()),
-        count($rendering),
-        implode(', ', $rendering),
-    ));
+    foreach (Screens::withTheViewTheyRender() as [$view, $screen]) {
+        if (is_file(Tree::at(Screens::theFileBehindTheView($view)))) {
+            $paired[] = $screen->getShortName();
+        }
+    }
+
+    expect($rendering)->not->toBe([], 'no screen was found rendering a view, so this rule read nothing')
+        ->and(array_values(array_diff($rendering, $paired)))->toBe([], sprintf(
+            "this rule paired %d screens with a template on disk, and these %d render without one it read: %s.\n"
+            . 'The ones it could not pair are judged by nothing, which is worse than not having '
+            . "the rule — the suite reports green for markup nobody read.\n",
+            count($paired),
+            count(array_diff($rendering, $paired)),
+            implode(', ', array_diff($rendering, $paired)),
+        ));
 });

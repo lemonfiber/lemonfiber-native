@@ -52,9 +52,6 @@ enum BandwidthField: string implements NamesAWireField
     /** What reaching a cap does. */
     case Exceeded = 'exceeded';
 
-    /** Where the month stands against a declared cap. */
-    case Reached = 'reached';
-
     /** What a spent cap is doing to the figures. */
     case Acting = 'acting';
 

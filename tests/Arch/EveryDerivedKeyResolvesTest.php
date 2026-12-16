@@ -18,6 +18,7 @@ use Modules\Kernel\Api\HandingOver;
 use Modules\Kernel\Api\HowAChannelStands;
 use Modules\Kernel\Api\HowADownloadComes;
 use Modules\Kernel\Api\HowAFetchWent;
+use Modules\Kernel\Api\HowAFoundTitleIsKnown;
 use Modules\Kernel\Api\HowALinkFormed;
 use Modules\Kernel\Api\HowAMonitorStands;
 use Modules\Kernel\Api\HowAProviderStands;
@@ -105,6 +106,7 @@ use Modules\Kernel\Api\WhereAReplacementSettled;
 use Modules\Kernel\Api\WhereASyncStands;
 use Modules\Kernel\Api\WhereCrossSeedingStands;
 use Modules\Kernel\Api\WhereItsSourceStands;
+use Modules\Kernel\Api\WherePlaybackCountingStands;
 use Modules\Kernel\Api\WhereTheAnnouncesStand;
 use Modules\Kernel\Api\WhereTheAskingStands;
 use Modules\Kernel\Api\WhereTheFinderStands;
@@ -121,6 +123,7 @@ use Modules\Kernel\Api\WhetherItGoesThroughTheTunnel;
 use Modules\Kernel\Api\WhetherItHoldsASecret;
 use Modules\Kernel\Api\WhetherItIsAllowed;
 use Modules\Kernel\Api\WhetherItIsHeard;
+use Modules\Kernel\Api\WhetherTheServerKeepsPlays;
 use Modules\Kernel\Api\WhetherTheyCanAsk;
 use Modules\Kernel\Api\WhichLimit;
 use Modules\Kernel\Api\WhichRate;
@@ -135,6 +138,7 @@ use Modules\Kernel\Api\WhyNothingWasScanned;
 use Modules\Kernel\Api\WhyNothingWasShared;
 use Modules\Kernel\Api\WhyTheStacksAreHeldBack;
 use Modules\Kernel\Api\WhyTheWalkthroughStopped;
+use Modules\Operator\Internal\AFewOfTheCoresSettings;
 use Modules\Operator\Internal\HowAnInvitedPhoneFindsTheHouse;
 use Modules\Operator\Internal\HowLongALiftLasts;
 use Modules\Operator\Internal\NotACountOfDays;
@@ -540,6 +544,10 @@ function everyDerivedKey(): array
             HowSureTheTraceIs::cases(),
             static fn(HowSureTheTraceIs $case): array => [$case->saidOnTheScreen()],
         ),
+        HowAFoundTitleIsKnown::class => aPairPerCase(
+            HowAFoundTitleIsKnown::cases(),
+            static fn(HowAFoundTitleIsKnown $case): array => [$case->saidToTheMember()],
+        ),
         WhatHappenedToIt::class => aPairPerCase(
             WhatHappenedToIt::cases(),
             static fn(WhatHappenedToIt $case): array => [$case->saidOnTheScreen()],
@@ -771,6 +779,18 @@ function everyDerivedKey(): array
         WhereCrossSeedingStands::class => aPairPerCase(
             WhereCrossSeedingStands::cases(),
             static fn(WhereCrossSeedingStands $case): array => [$case->saidOnTheScreen()],
+        ),
+        AFewOfTheCoresSettings::class => aPairPerCase(
+            AFewOfTheCoresSettings::cases(),
+            static fn(AFewOfTheCoresSettings $few): array => [$few->heading(), ...$few->introduced(), $few->none()],
+        ),
+        WherePlaybackCountingStands::class => aPairPerCase(
+            WherePlaybackCountingStands::cases(),
+            static fn(WherePlaybackCountingStands $case): array => [$case->saidOnTheScreen()],
+        ),
+        WhetherTheServerKeepsPlays::class => aPairPerCase(
+            WhetherTheServerKeepsPlays::cases(),
+            static fn(WhetherTheServerKeepsPlays $case): array => [$case->saidOnTheScreen()],
         ),
         WhereTheAnnouncesStand::class => aPairPerCase(
             WhereTheAnnouncesStand::cases(),

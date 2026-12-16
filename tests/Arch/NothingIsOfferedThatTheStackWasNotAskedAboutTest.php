@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Lemonfiber\Sdk\Contract\Api;
 use Modules\Household\Internal\Screens\AskingForATitle;
 use Modules\Household\Internal\Screens\WhatYouAreOwed;
+use Modules\Household\Internal\Screens\WhatYouWatched;
 use Modules\Household\Internal\Screens\YourCornerOfTheHouse;
 use Modules\Operator\Internal\Screens\TheOutsideWatcher;
 use Modules\Operator\Internal\Screens\WhatEachStackMayTellThisPhone;
@@ -71,6 +72,7 @@ const WHAT_OFFERS_NOTHING_ON_ITS_OWN_SCREEN = [
     WhileNobodyWasLooking::class => 'reads what keeps the stack running through the port that also hands a command over, and leads to the screen that offers handing one over',
     WhatYouAreOwed::class => 'draws the choice of how a member is told only from the core\'s own answer of the ways offered, read through the same gate, so a stack that does not offer it draws no choice, and a member is never shown the operator\'s road to Updates',
     YourCornerOfTheHouse::class => 'draws watching on another device only where the stack offers it to the member, asked through the same declaration the gate reads, and nothing where it does not, so a member is never shown why the house cannot or the operator\'s road to Updates',
+    WhatYouWatched::class => 'draws hiding and showing a member\'s history only where the stack offers it to the member, asked through the same declaration the gate reads, and nothing where it does not, so a member is never shown why the house cannot or the operator\'s road to Updates',
     AskingForATitle::class => 'its reading is the ask\'s own rehearsal through the same gate, so a stack that does not offer asking is told to the member in household words before Ask can be pressed, and a member is never shown the operator\'s road to Updates',
 ];
 
@@ -213,7 +215,7 @@ it('draws every button a screen sends an action from through the component that 
     $acting = [];
     $silent = [];
 
-    foreach (Screens::byTheViewTheyRender() as $view => $screen) {
+    foreach (Screens::withTheViewTheyRender() as [$view, $screen]) {
         $constructor = $screen->getConstructor();
         $holds = array_map(
             static fn(ReflectionParameter $parameter): string => (string) $parameter->getType(),
@@ -279,7 +281,7 @@ it('draws the frame that waits for what the stack serves on every screen that as
     $asking = [];
     $unwaited = [];
 
-    foreach (Screens::byTheViewTheyRender() as $screen) {
+    foreach (Screens::withTheViewTheyRender() as [, $screen]) {
         $holds = array_map(
             static fn(ReflectionParameter $parameter): string => substr((string) strrchr(sprintf('\\%s', (string) $parameter->getType()), '\\'), 1),
             $screen->getConstructor()?->getParameters() ?? [],

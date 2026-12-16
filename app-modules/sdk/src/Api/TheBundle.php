@@ -98,14 +98,14 @@ final readonly class TheBundle
      */
     private static function bytes(array $data): int
     {
-        if (! array_key_exists(WireField::Bytes->value, $data)) {
-            throw BundleIsUnreadable::missing(WireField::Bytes);
+        if (! array_key_exists(WireNumber::Bytes->value, $data)) {
+            throw BundleIsUnreadable::missing(WireNumber::Bytes);
         }
 
-        $bytes = $data[WireField::Bytes->value];
+        $bytes = $data[WireNumber::Bytes->value];
 
         if (! is_int($bytes) || $bytes < 0) {
-            throw BundleIsUnreadable::missing(WireField::Bytes);
+            throw BundleIsUnreadable::missing(WireNumber::Bytes);
         }
 
         return $bytes;

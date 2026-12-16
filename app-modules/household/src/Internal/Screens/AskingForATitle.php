@@ -24,6 +24,7 @@ use Modules\Kernel\Api\AskingForTitles;
 use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\FoundTitleSaysNothing;
+use Modules\Kernel\Api\HowAFoundTitleIsKnown;
 use Modules\Kernel\Api\HowAnAskWent;
 use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\ItsContent;
@@ -113,7 +114,9 @@ final class AskingForATitle extends NativeComponent
                 ? AFoundTitle::curated($id, $kind, $unit, $title, $this->carried(WhatAFoundTitleIsOpenedWith::By), $year, $stands)
                 : AFoundTitle::listed($id, $kind, $title, $year, $stands);
 
-            return $found->vouchedFor(WhatTheSearchVouched::given($this->carried(WhatAFoundTitleIsOpenedWith::Vouched)));
+            return $found
+                ->vouchedFor(WhatTheSearchVouched::given($this->carried(WhatAFoundTitleIsOpenedWith::Vouched)))
+                ->knownAs(HowAFoundTitleIsKnown::tryFrom($this->carried(WhatAFoundTitleIsOpenedWith::Known)) ?? HowAFoundTitleIsKnown::Itself);
         } catch (FoundTitleSaysNothing) {
             return null;
         }

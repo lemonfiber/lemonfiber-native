@@ -12,6 +12,7 @@ use Modules\Kernel\Api\KindOfTitle;
 use Modules\Sdk\Api\Fields\SubtitlesField;
 use Modules\Sdk\Api\SubtitlesAreUnreadable;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireNumber;
 
 /**
  * The `item` a subtitles entry names: filed as a film or a series, the curator's id for it, and the one episode where it names one.
@@ -40,7 +41,7 @@ final readonly class ASubtitledItemRead
         $episode = $item[WireField::Episode->value];
 
         return is_array($episode)
-            ? ASubtitledItem::episode($filedAs, $id, Required::number($episode, WireField::Season, $refused), Required::number($episode, WireField::Number, $refused))
+            ? ASubtitledItem::episode($filedAs, $id, Required::number($episode, WireNumber::Season, $refused), Required::number($episode, WireField::Number, $refused))
             : throw $refused;
     }
 }

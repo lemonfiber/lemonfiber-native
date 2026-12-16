@@ -306,6 +306,15 @@ it('draws a refused replay in the stack\'s own words', function (): void {
         ->and($said)->toContain('no filter is called that');
 });
 
+it('says what stood in the way of a reload the stack could not be asked for, offering to ask again once', function (): void {
+    $screen = theAnnouncesScreen(AStackThatWatchesAnnounces::with(announcesHeard())->working(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), WhatBecameOfTheWork::noOutcome()));
+    $screen->reload();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($drawn->said())->toContain(anAnnouncesLine(KindOfObstacle::StackDidNotAnswer->said()))
+        ->and(array_count_values($drawn->offers())[anAnnouncesLine('health.ask_again')])->toBe(1);
+});
+
 it('asks for a session rather than the announces where this device holds none', function (): void {
     $announcing = AStackThatWatchesAnnounces::with(announcesHeard());
     $screen = theAnnouncesScreen($announcing, signedIn: false);

@@ -119,11 +119,11 @@ final readonly class WhatAnUpgradeComesTo
 
         $total = $row[WireField::Total->value];
 
-        if (! array_key_exists(WireField::Bytes->value, $total)) {
+        if (! array_key_exists(WireNumber::Bytes->value, $total)) {
             return WhatUpgradingItTakes::unknown(Required::text($total, UpgradeField::Unknown, $refused));
         }
 
-        $bytes = Required::number($total, WireField::Bytes, $refused);
+        $bytes = Required::number($total, WireNumber::Bytes, $refused);
 
         return $bytes < 0 ? throw $refused : WhatUpgradingItTakes::bytes($bytes);
     }

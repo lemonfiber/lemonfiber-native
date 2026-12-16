@@ -305,6 +305,15 @@ it('draws a refused search in the stack\'s own words, and says where the stack n
     expect(WhatTheDeviceWouldDraw::by($ended)->said())->toContain(aCrossSeedingLine('cross_seeding.now.no_outcome'));
 });
 
+it('says what stood in the way of a search the stack could not be asked for, offering to ask again once', function (): void {
+    $screen = theCrossSeedingScreen(AStackThatCrossSeeds::with(crossSeedingThatFound())->working(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), WhatBecameOfTheWork::noOutcome()));
+    $screen->look();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($drawn->said())->toContain(aCrossSeedingLine(KindOfObstacle::StackDidNotAnswer->said()))
+        ->and(array_count_values($drawn->offers())[aCrossSeedingLine('health.ask_again')])->toBe(1);
+});
+
 it('asks for a session rather than cross-seeding where this device holds none', function (): void {
     $seeding = AStackThatCrossSeeds::with(crossSeedingThatFound());
     $screen = theCrossSeedingScreen($seeding, signedIn: false);

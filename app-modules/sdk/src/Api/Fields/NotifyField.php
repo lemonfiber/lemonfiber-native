@@ -24,9 +24,6 @@ enum NotifyField: string implements NamesAWireField
     /** Who chose a back-end. */
     case ChosenBy = 'chosen_by';
 
-    /** Where a hosted back-end is hosted. */
-    case Hosted = 'hosted';
-
     /** The host a hosted back-end runs at. */
     case Host = 'host';
 

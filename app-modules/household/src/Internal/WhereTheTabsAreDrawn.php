@@ -11,6 +11,7 @@ use Modules\Household\Internal\Screens\WhatIsOnLiveTv;
 use Modules\Household\Internal\Screens\WhatThisTitleIs;
 use Modules\Household\Internal\Screens\WhatYouAreOwed;
 use Modules\Household\Internal\Screens\WhatYouCanWatch;
+use Modules\Household\Internal\Screens\WhatYouWatched;
 use Modules\Household\Internal\Screens\WhereYourAskStands;
 use Modules\Household\Internal\Screens\YourCornerOfTheHouse;
 use Modules\Wayfinding\Api\TheHouseholdsTabs;
@@ -36,7 +37,7 @@ final readonly class WhereTheTabsAreDrawn
             WhatYouCanWatch::class, WhatThisTitleIs::class, WhatIsOnLiveTv::class, WhereYourAskStands::class => TheHouseholdsTabs::Home,
             LookingForATitle::class => TheHouseholdsTabs::Search,
             WhatYouAreOwed::class => TheHouseholdsTabs::Requests,
-            YourCornerOfTheHouse::class => TheHouseholdsTabs::Profile,
+            YourCornerOfTheHouse::class, WhatYouWatched::class => TheHouseholdsTabs::Profile,
             default => null,
         };
     }

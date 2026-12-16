@@ -14,6 +14,7 @@ use Modules\Kernel\Api\ItsLastRun;
 use Modules\Kernel\Api\TheLastLines;
 use Modules\Sdk\Api\ScheduleIsUnreadable;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireNumber;
 
 /**
  * One run of a run-and-exit service as the wire carries it, refused naming the envelope it came on.
@@ -29,7 +30,7 @@ final readonly class ARunRead
             throw ScheduleIsUnreadable::aRun($kind, WireField::Ended);
         }
 
-        $exit = Optional::number($table, WireField::Exit, ScheduleIsUnreadable::aRun($kind, WireField::Exit));
+        $exit = Optional::number($table, WireNumber::Exit, ScheduleIsUnreadable::aRun($kind, WireNumber::Exit));
         $log = self::log($table, ScheduleIsUnreadable::aRun($kind, WireField::Log));
 
         return $exit === null ? ItsLastRun::endedWithoutACode($started, $ended, $log) : ItsLastRun::exited($started, $ended, $exit, $log);

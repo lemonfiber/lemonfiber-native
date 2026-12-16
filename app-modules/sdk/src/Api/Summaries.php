@@ -206,14 +206,14 @@ final readonly class Summaries
      */
     private static function exitedOn(array $row, int $position): ?int
     {
-        if (! array_key_exists(WireField::Exit->value, $row) || $row[WireField::Exit->value] === null) {
+        if (! array_key_exists(WireNumber::Exit->value, $row) || $row[WireNumber::Exit->value] === null) {
             return null;
         }
 
-        $code = $row[WireField::Exit->value];
+        $code = $row[WireNumber::Exit->value];
 
         if (! is_int($code)) {
-            throw SummaryIsUnreadable::inItem($position, WireField::Exit);
+            throw SummaryIsUnreadable::inItem($position, WireNumber::Exit);
         }
 
         return $code;

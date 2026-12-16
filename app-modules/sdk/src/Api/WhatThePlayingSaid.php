@@ -87,12 +87,12 @@ final readonly class WhatThePlayingSaid
         $device = self::text($row, $where, WireField::Device);
         $paused = self::paused($row, $where);
 
-        if (! array_key_exists(PlayingField::Series->value, $row) || $row[PlayingField::Series->value] === null) {
+        if (! array_key_exists(WireField::Series->value, $row) || $row[WireField::Series->value] === null) {
             return ASessionPlaying::of($member, $title, $device, $paused);
         }
 
-        $series = self::text($row, $where, PlayingField::Series);
-        $season = self::number($row, $where, WireField::Season);
+        $series = self::text($row, $where, WireField::Series);
+        $season = self::number($row, $where, WireNumber::Season);
         $episode = self::number($row, $where, WireField::Episode);
 
         return $season === null || $episode === null

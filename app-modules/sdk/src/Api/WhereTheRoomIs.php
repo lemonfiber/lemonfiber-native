@@ -260,7 +260,7 @@ final readonly class WhereTheRoomIs
             $row,
             $where,
             self::text($row, self::path($where, WireField::Name), WireField::Name),
-            self::count($row, self::path($where, WireField::Bytes), WireField::Bytes),
+            self::count($row, self::path($where, WireNumber::Bytes), WireNumber::Bytes),
             self::consequence($row, $where),
         );
     }

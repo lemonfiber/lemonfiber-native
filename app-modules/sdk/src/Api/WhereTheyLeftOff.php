@@ -63,14 +63,14 @@ final readonly class WhereTheyLeftOff
     /** @param array<mixed> $item */
     private static function item(array $item, PartWayIsUnreadable $refused): APartWay
     {
-        $year = Optional::number($item, WireField::Year, $refused);
+        $year = Optional::number($item, WireNumber::Year, $refused);
         $holding = Holding::of(
             HoldingId::called(Required::text($item, WireField::Id, $refused)),
             Required::text($item, WireField::Title, $refused),
             Medium::tryFrom(Required::text($item, WireField::Medium, $refused)) ?? throw $refused,
             $year === null ? WhenItCameOut::unstated() : WhenItCameOut::in($year),
         );
-        $reached = HowFarIn::at(Required::number($item, WireField::Position, $refused));
+        $reached = HowFarIn::at(Required::number($item, WireNumber::Position, $refused));
         $length = Optional::number($item, PartWayField::Length, $refused);
         $plays = Located::in($item, $refused);
 

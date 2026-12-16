@@ -21,6 +21,7 @@ use Modules\Sdk\Api\Fields\ConfigField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\SettingIsUnreadable;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireNumber;
 
 /**
  * Reads a configuration review's `findings`, and the `consequence` beside it, into what the change comes to.
@@ -140,7 +141,7 @@ final readonly class WhatTheReviewFound
             $comesTo = $comesTo->interrupting(ADownloadItWouldInterrupt::of(
                 Required::text($row, WireField::Name, $refused),
                 HowADownloadComes::named(Required::text($row, WireField::Protocol, $refused)),
-                HowFarADownloadIs::at(Required::number($row, WireField::Progress, $refused), $refused)->share,
+                HowFarADownloadIs::at(Required::number($row, WireNumber::Progress, $refused), $refused)->share,
             ));
         }
 

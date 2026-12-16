@@ -65,7 +65,7 @@ final readonly class WhatLettingItGoComesTo
 
         return ADownloadLetGo::reported(
             self::text($gone, self::path($where, WireField::Name), WireField::Name),
-            self::count($gone, self::path($where, WireField::Bytes), WireField::Bytes),
+            self::count($gone, self::path($where, WireNumber::Bytes), WireNumber::Bytes),
             WhetherItWasRehearsed::said(self::flag($gone, self::path($where, WireField::Rehearsed), WireField::Rehearsed)),
         );
     }
@@ -108,7 +108,7 @@ final readonly class WhatLettingItGoComesTo
     {
         $where = StopSeedingField::Download->value;
         $name = self::text($row, self::path($where, WireField::Name), WireField::Name);
-        $bytes = self::count($row, self::path($where, WireField::Bytes), WireField::Bytes);
+        $bytes = self::count($row, self::path($where, WireNumber::Bytes), WireNumber::Bytes);
         $consequence = self::consequence($row, $where);
         $path = self::path($where, WireField::Standing);
         $standing = self::table($row, $path, WireField::Standing);

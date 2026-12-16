@@ -48,6 +48,7 @@ use Modules\Sdk\Api\Fields\OutboundField;
 use Modules\Sdk\Api\Fields\PairingField;
 use Modules\Sdk\Api\Fields\PartWayField;
 use Modules\Sdk\Api\Fields\PausingField;
+use Modules\Sdk\Api\Fields\PlaybackStatsField;
 use Modules\Sdk\Api\Fields\PlayingField;
 use Modules\Sdk\Api\Fields\PluginCatalogueField;
 use Modules\Sdk\Api\Fields\PluginsField;
@@ -80,6 +81,7 @@ use Modules\Sdk\Api\Fields\UninstallField;
 use Modules\Sdk\Api\Fields\UpdateField;
 use Modules\Sdk\Api\Fields\UpgradeField;
 use Modules\Sdk\Api\Fields\VersionField;
+use Modules\Sdk\Api\Fields\ViewingHistoryField;
 use Modules\Sdk\Api\Fields\WalkthroughField;
 use Modules\Sdk\Api\Fields\WalkthroughOfferField;
 use Modules\Sdk\Api\Fields\WatcherField;
@@ -87,6 +89,7 @@ use Modules\Sdk\Api\Fields\WiringField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\WireField;
 use Modules\Sdk\Api\WireMoment;
+use Modules\Sdk\Api\WireNumber;
 
 // The NamesAWireField contract, run against every enum that names wire fields.
 //
@@ -105,6 +108,7 @@ function everyFieldNamedOnTheWire(): array
     return [
         ...WireField::cases(),
         ...WireMoment::cases(),
+        ...WireNumber::cases(),
         ...AdoptionField::cases(),
         ...ApprovalField::cases(),
         ...AlertField::cases(),
@@ -148,6 +152,8 @@ function everyFieldNamedOnTheWire(): array
         ...SubtitlesField::cases(),
         ...CrossSeedField::cases(),
         ...AnnounceField::cases(),
+        ...PlaybackStatsField::cases(),
+        ...ViewingHistoryField::cases(),
         ...PluginsField::cases(),
         ...PreviewField::cases(),
         ...ProvenanceField::cases(),

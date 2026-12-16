@@ -10,6 +10,7 @@ use function it;
 
 use Modules\Kernel\Api\AFoundTitle;
 use Modules\Kernel\Api\FoundTitleSaysNothing;
+use Modules\Kernel\Api\HowAFoundTitleIsKnown;
 use Modules\Kernel\Api\HowAnAskWent;
 use Modules\Kernel\Api\HowASearchWent;
 use Modules\Kernel\Api\KindOfObstacle;
@@ -121,4 +122,21 @@ it('carries the token the search vouched for it with, none where it vouched for 
         ->and([$vouched->id(), $vouched->kind(), $vouched->title(), $vouched->year(), $vouched->stands(), $vouched->among(), $vouched->named()])
         ->toEqual([$title->id(), $title->kind(), $title->title(), $title->year(), $title->stands(), $title->among(), $title->named()])
         ->and($vouched->by(named: static fn(string $by): TheWordCarriedOut => new TheWordCarriedOut($by), unnamed: static fn(): TheWordCarriedOut => new TheWordCarriedOut('-'))->said)->toBe('Fleetwood Mac');
+});
+
+it('holds a found title as itself until the core says it is approximate, and keeps the rest either way', function (): void {
+    $title = AFoundTitle::curated('mb-1', KindOfTitle::Music, UnitOfTitle::Album, 'Rumours', 'Fleetwood Mac', WhenItCameOut::in(1977), WhereAFoundTitleStands::Askable)
+        ->vouchedFor(WhatTheSearchVouched::given('a-signed-album'));
+    $approximate = $title->knownAs(HowAFoundTitleIsKnown::Approximately);
+
+    expect(AFoundTitle::listed('1', KindOfTitle::Film, 'Dune', WhenItCameOut::unstated(), WhereAFoundTitleStands::Askable)->known())->toBe(HowAFoundTitleIsKnown::Itself)
+        ->and($title->known())->toBe(HowAFoundTitleIsKnown::Itself)
+        ->and($approximate->known())->toBe(HowAFoundTitleIsKnown::Approximately)
+        ->and($approximate->vouchedFor(WhatTheSearchVouched::given('another'))->known())->toBe(HowAFoundTitleIsKnown::Approximately)
+        ->and($approximate->knownAs(HowAFoundTitleIsKnown::Itself)->known())->toBe(HowAFoundTitleIsKnown::Itself)
+        ->and([$approximate->id(), $approximate->kind(), $approximate->title(), $approximate->year(), $approximate->stands(), $approximate->among(), $approximate->vouched(), $approximate->named()])
+        ->toEqual([$title->id(), $title->kind(), $title->title(), $title->year(), $title->stands(), $title->among(), $title->vouched(), $title->named()])
+        ->and($approximate->by(named: static fn(string $by): TheWordCarriedOut => new TheWordCarriedOut($by), unnamed: static fn(): TheWordCarriedOut => new TheWordCarriedOut('-'))->said)->toBe('Fleetwood Mac')
+        ->and(array_map(static fn(HowAFoundTitleIsKnown $known): string => $known->saidToTheMember(), HowAFoundTitleIsKnown::cases()))
+        ->toBe(['household.search.known.itself', 'household.search.known.approximate']);
 });

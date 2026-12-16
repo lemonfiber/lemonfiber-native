@@ -12,6 +12,7 @@ use Modules\Operator\Internal\Screens\GivingRoomBack;
 use Modules\Operator\Internal\Screens\GuardingWhileYouWatch;
 use Modules\Operator\Internal\Screens\HowCopiesRun;
 use Modules\Operator\Internal\Screens\HowCurrentThisStackIs;
+use Modules\Operator\Internal\Screens\HowPlaybackIsCounted;
 use Modules\Operator\Internal\Screens\HowTheLineIsSharedHere;
 use Modules\Operator\Internal\Screens\HowTheServicesAreWired;
 use Modules\Operator\Internal\Screens\HowThisPluginIsSet;
@@ -45,6 +46,7 @@ use Modules\Operator\Internal\Screens\WhatToDoWithThis;
 use Modules\Operator\Internal\Screens\WhatWouldBePutRight;
 use Modules\Operator\Internal\Screens\WhereTheSubtitlesStand;
 use Modules\Operator\Internal\Screens\WhereThisGotTo;
+use Modules\Operator\Internal\Screens\WhoseViewingIsKept;
 use Native\Mobile\Edge\NativeComponent;
 use Tests\Support\Fakes\AScreenUnderTheLock;
 
@@ -64,6 +66,7 @@ const EVERY_SCREEN_FOLLOWING_WORK = [
     GivingRoomBack::class,
     GuardingWhileYouWatch::class,
     HowCopiesRun::class,
+    HowPlaybackIsCounted::class,
     HowCurrentThisStackIs::class,
     HowTheLineIsSharedHere::class,
     HowTheServicesAreWired::class,
@@ -81,6 +84,7 @@ const EVERY_SCREEN_FOLLOWING_WORK = [
     WhereTheSubtitlesStand::class,
     WhatCrossSeedingFound::class,
     WhatTheAnnouncesCaught::class,
+    WhoseViewingIsKept::class,
     WatchingOneArrive::class,
     WhatIsAlreadyOnThisMachine::class,
     WhatThisMachineKeepsHere::class,

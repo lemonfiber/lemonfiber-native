@@ -158,7 +158,7 @@ final readonly class WhatTheWatcherSaw
     {
         return AHeartbeat::due(
             HowLong::ofSeconds(Required::number($heartbeat, WatcherField::EveryS, WatcherIsUnreadable::missing(WatcherField::EveryS))),
-            HowLong::ofSeconds(Required::number($heartbeat, WireField::GraceS, WatcherIsUnreadable::missing(WireField::GraceS))),
+            HowLong::ofSeconds(Required::number($heartbeat, WireNumber::GraceS, WatcherIsUnreadable::missing(WireNumber::GraceS))),
             Optional::instant($heartbeat, WatcherField::LastCheckIn, WatcherIsUnreadable::missing(WatcherField::LastCheckIn)),
         );
     }

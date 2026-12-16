@@ -34,7 +34,7 @@ final readonly class PlacesKept
         }
 
         $in = HoldingId::called(Required::text($data, WireField::Id, PlaceIsUnreadable::missing(WireField::Id)));
-        $howFarIn = HowFarIn::at(Required::number($data, WireField::Position, PlaceIsUnreadable::missing(WireField::Position)));
+        $howFarIn = HowFarIn::at(Required::number($data, WireNumber::Position, PlaceIsUnreadable::missing(WireNumber::Position)));
 
         return Required::flag($data, WireField::Ended, PlaceIsUnreadable::missing(WireField::Ended))
             ? ThePlace::atTheEndOf($in, $howFarIn)

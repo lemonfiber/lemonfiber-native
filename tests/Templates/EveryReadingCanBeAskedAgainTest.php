@@ -38,7 +38,7 @@ function whatEachScreenThatCanBeAskedAgainSays(): array
 {
     $asking = [];
 
-    foreach (Screens::byTheViewTheyRender() as $view => $screen) {
+    foreach (Screens::withTheViewTheyRender() as [$view, $screen]) {
         if (! $screen->hasMethod('again')) {
             continue;
         }
@@ -94,7 +94,7 @@ function theRetryTheObstacleArmOffers(): string
 it('finds screens that can be asked again', function (): void {
     // The floor every rule of this shape owes: a reading that found none passes
     // the rule below with no iterations, which is what it would do on the day
-    // `byTheViewTheyRender()` went quiet.
+    // `withTheViewTheyRender()` went quiet.
     expect(count(whatEachScreenThatCanBeAskedAgainSays()))->toBeGreaterThan(3);
 });
 

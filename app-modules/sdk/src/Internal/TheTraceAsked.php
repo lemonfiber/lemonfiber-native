@@ -6,7 +6,7 @@ namespace Modules\Sdk\Internal;
 
 use Modules\Kernel\Api\WhatToFollow;
 use Modules\Sdk\Api\Fields\TraceField;
-use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireNumber;
 
 /**
  * What a trace or a search after it is asked about: the term, and the season where it is narrowed to one.
@@ -37,6 +37,6 @@ final readonly class TheTraceAsked
     {
         return $this->season === null
             ? [TraceField::Term->value => $this->term]
-            : [TraceField::Term->value => $this->term, WireField::Season->value => $this->season];
+            : [TraceField::Term->value => $this->term, WireNumber::Season->value => $this->season];
     }
 }

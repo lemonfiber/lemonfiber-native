@@ -52,7 +52,7 @@ final readonly class WhatTheQueueSaw
         $queue = HowTheQueueHeals::switched(
             WhetherHealingActs::tryFrom($healing) ?? throw QueueIsUnreadable::word(QueueField::Healing, $healing, ...array_map(static fn(WhetherHealingActs $one): string => $one->value, WhetherHealingActs::cases())),
             Required::count($data, QueueField::StrikesNeeded, QueueIsUnreadable::missing(QueueField::StrikesNeeded)),
-            HowLong::ofSeconds(Required::number($data, WireField::GraceS, QueueIsUnreadable::missing(WireField::GraceS))),
+            HowLong::ofSeconds(Required::number($data, WireNumber::GraceS, QueueIsUnreadable::missing(WireNumber::GraceS))),
             Optional::instant($data, QueueField::ClassifiedAt, QueueIsUnreadable::missing(QueueField::ClassifiedAt)),
             Optional::text($data, QueueField::Mismatch, QueueIsUnreadable::missing(QueueField::Mismatch)),
         );
