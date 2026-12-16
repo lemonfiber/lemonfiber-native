@@ -16,6 +16,7 @@ use Modules\Sdk\Api\Fields\StatusField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\RosterIsUnreadable;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireNumber;
 
 /**
  * What each verb takes away, read off a listing of what is running.
@@ -93,11 +94,11 @@ final readonly class Costs
      */
     private static function forHowLong(array $one, NamesAWireField $verb): int
     {
-        if (! array_key_exists(WireField::Seconds->value, $one)) {
+        if (! array_key_exists(WireNumber::Seconds->value, $one)) {
             throw RosterIsUnreadable::missing($verb);
         }
 
-        $seconds = $one[WireField::Seconds->value];
+        $seconds = $one[WireNumber::Seconds->value];
 
         return is_int($seconds) ? $seconds : throw RosterIsUnreadable::missing($verb);
     }

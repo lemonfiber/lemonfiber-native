@@ -7,7 +7,7 @@ use Modules\Sdk\Api\WireField;
 use Tests\Support\Tree;
 use Tests\Support\WhatTheReadersRead;
 
-// Every name in `WireField` and `WireMoment`, and in each envelope's own enum under `Fields`, is a
+// Every name in `WireField`, `WireMoment` and `WireNumber`, and in each envelope's own enum under `Fields`, is a
 // name a reader reads, and sits in the enum it belongs in.
 //
 // The enum exists because two readers spell the same eight field names, and
@@ -51,7 +51,7 @@ function readersOfTheWire(): array
  */
 function theSharedWireVocabularies(): array
 {
-    return ['WireField', 'WireMoment'];
+    return ['WireField', 'WireMoment', 'WireNumber'];
 }
 
 /**
@@ -246,7 +246,7 @@ it('keeps a word in an envelope\'s enum only where that envelope is the one it i
 
     expect($misplaced)->toBe([], sprintf(
         "These are in one envelope's enum and read out of another as well:\n  %s\n\n"
-        . "Move each to `WireField` or `WireMoment`, the words more than one envelope carries.\n",
+        . "Move each to `WireField`, `WireMoment` or `WireNumber`, the words more than one envelope carries.\n",
         implode("\n  ", $misplaced),
     ));
 });

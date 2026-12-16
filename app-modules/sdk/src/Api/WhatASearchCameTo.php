@@ -161,13 +161,13 @@ final readonly class WhatASearchCameTo
     /** @param array<mixed> $row */
     private static function year(array $row, string $where): WhenItCameOut
     {
-        if (! array_key_exists(WireField::Year->value, $row) || $row[WireField::Year->value] === null) {
+        if (! array_key_exists(WireNumber::Year->value, $row) || $row[WireNumber::Year->value] === null) {
             return WhenItCameOut::unstated();
         }
 
-        $year = $row[WireField::Year->value];
+        $year = $row[WireNumber::Year->value];
 
-        return is_int($year) ? WhenItCameOut::in($year) : throw SearchIsUnreadable::missing(APath::beneath($where, WireField::Year->value));
+        return is_int($year) ? WhenItCameOut::in($year) : throw SearchIsUnreadable::missing(APath::beneath($where, WireNumber::Year->value));
     }
 
     /** @param array<mixed> $from */

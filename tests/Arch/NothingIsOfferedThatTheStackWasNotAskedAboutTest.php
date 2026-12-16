@@ -215,7 +215,7 @@ it('draws every button a screen sends an action from through the component that 
     $acting = [];
     $silent = [];
 
-    foreach (Screens::byTheViewTheyRender() as $view => $screen) {
+    foreach (Screens::withTheViewTheyRender() as [$view, $screen]) {
         $constructor = $screen->getConstructor();
         $holds = array_map(
             static fn(ReflectionParameter $parameter): string => (string) $parameter->getType(),
@@ -281,7 +281,7 @@ it('draws the frame that waits for what the stack serves on every screen that as
     $asking = [];
     $unwaited = [];
 
-    foreach (Screens::byTheViewTheyRender() as $screen) {
+    foreach (Screens::withTheViewTheyRender() as [, $screen]) {
         $holds = array_map(
             static fn(ReflectionParameter $parameter): string => substr((string) strrchr(sprintf('\\%s', (string) $parameter->getType()), '\\'), 1),
             $screen->getConstructor()?->getParameters() ?? [],

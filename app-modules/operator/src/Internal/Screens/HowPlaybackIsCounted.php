@@ -17,6 +17,7 @@ use Modules\Kernel\Api\ThePlaybackCounted;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Operator\Internal\AwaitsAnOutcome;
 use Modules\Operator\Internal\CountsWhatIsPlayed;
+use Modules\Operator\Internal\NamesTheWordsItDraws;
 use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\HowPlaybackCountingReads;
 use Modules\Operator\Internal\ViewModels\PlaybackCountingAsShown;
@@ -41,6 +42,7 @@ final class HowPlaybackIsCounted extends NativeComponent implements AwaitsAnOutc
     use OffersTheAppsSettings;
     use LetsGoOfARefusedSession;
     use DrawsItsTemplate;
+    use NamesTheWordsItDraws;
     use CountsWhatIsPlayed, FindsItsWayAround {
         CountsWhatIsPlayed::letGoOfWhatElseItHears insteadof FindsItsWayAround;
     }

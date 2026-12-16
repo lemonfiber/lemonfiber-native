@@ -92,7 +92,7 @@ final readonly class WhatThePlayingSaid
         }
 
         $series = self::text($row, $where, WireField::Series);
-        $season = self::number($row, $where, WireField::Season);
+        $season = self::number($row, $where, WireNumber::Season);
         $episode = self::number($row, $where, WireField::Episode);
 
         return $season === null || $episode === null

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-/** What the wire calls each field that more than one envelope this module reads carries, where it holds anything but a moment. */
+/** What the wire calls each field that more than one envelope this module reads carries, where it holds anything but a moment or a number. */
 enum WireField: string implements NamesAWireField
 {
     use SaysWhereItSits;
@@ -44,9 +44,6 @@ enum WireField: string implements NamesAWireField
 
     /** Every capability a removal would leave with nothing filling it, or what is sent to use a hosted back-end. */
     case Leaves = 'leaves';
-
-    /** The figure inside an estimate, and the room an answered cleanup gave back. */
-    case Bytes = 'bytes';
 
     /** How many files were found under something that is not lemonfiber's, and how many a category of the disk holds. */
     case Files = 'files';
@@ -662,13 +659,6 @@ enum WireField: string implements NamesAWireField
     case Moved = 'moved';
 
     /**
-     * What a service that has ended exited with, absent while it runs: on a
-     * service in the listing, and on an item of the health summary that is a
-     * service which stopped.
-     */
-    case Exit = 'exit';
-
-    /**
      * How far along a scale something stands: where a machine, or one of its
      * volumes, stands for room, and the severity a log line declared.
      */
@@ -786,9 +776,6 @@ enum WireField: string implements NamesAWireField
     /** A fingerprint: a certificate's, in pairing material and on the door a title's location is pinned to, and a push endpoint's address's as a stack keeps it. */
     case Fingerprint = 'fingerprint';
 
-    /** How far into a title a member is, in whole seconds: told by the player, and answered of what they were part-way through. */
-    case Position = 'position';
-
     /** Where a title, an episode or something part-way through streams from at the household's door. */
     case StreamFrom = 'stream_from';
 
@@ -807,26 +794,17 @@ enum WireField: string implements NamesAWireField
     /** What kind of thing a holding is: on the shelf, and on a title read in full. */
     case Medium = 'medium';
 
-    /** When a holding came out, where the core could date it: on the shelf, and on a title read in full. */
-    case Year = 'year';
-
     /** A series' seasons in order: on a trace, and on a title read in full. */
     case Seasons = 'seasons';
 
     /** The sessions a media server holds: the devices signed in to an account, and what the household is playing. */
     case Sessions = 'sessions';
 
-    /** A season's number: on a trace, and on an episode the household is playing. */
-    case Season = 'season';
-
     /** The kinds of media an upgrade covers, and the kind of thing a request is for. */
     case Media = 'media';
 
     /** Which of pausing and resuming was asked for, and what a download client was asked to hold a direction to. */
     case Asked = 'asked';
-
-    /** How long a disturbance's clock runs for, and how long a lift of the line's limits has left or ran out ago. */
-    case Seconds = 'seconds';
 
     /** The keys a listing holds: integration keys in the order they were minted, phone keys in the order they were registered. */
     case Keys = 'keys';
@@ -882,9 +860,6 @@ enum WireField: string implements NamesAWireField
     /** What a removal leaves alone; and what a configuration change leaves exactly as it is. */
     case Keeps = 'keeps';
 
-    /** How far along one download is, from none to a hundred. */
-    case Progress = 'progress';
-
     /** Which way one download is coming down. */
     case Protocol = 'protocol';
 
@@ -902,9 +877,6 @@ enum WireField: string implements NamesAWireField
 
     /** A job the stack runs, by its handle or its name. */
     case Job = 'job';
-
-    /** A grace allowed before acting, in seconds: after a heartbeat was due, or before a new download is touched. */
-    case GraceS = 'grace_s';
 
     /** Whether a listing is short of what the stack actually holds. */
     case Incomplete = 'incomplete';

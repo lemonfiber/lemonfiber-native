@@ -115,7 +115,7 @@ final readonly class Uninstalls
                 self::text($manifest, WireField::Keeps),
             ),
             WhatItReaches::of(...self::items($manifest)),
-            self::number($manifest, WireField::Bytes),
+            self::number($manifest, WireNumber::Bytes),
             WhatToKnowFirst::said(
                 WhatIsNotLemonfibers::of(...self::foreign($manifest)),
                 WhatIsStillComing::of(...self::coming($manifest)),
@@ -164,11 +164,11 @@ final readonly class Uninstalls
      */
     private static function size(array $item): AnAmountOfRoom
     {
-        if (! array_key_exists(WireField::Bytes->value, $item) || $item[WireField::Bytes->value] === null) {
+        if (! array_key_exists(WireNumber::Bytes->value, $item) || $item[WireNumber::Bytes->value] === null) {
             return AnAmountOfRoom::unread();
         }
 
-        return AnAmountOfRoom::of(self::number($item, WireField::Bytes), WireField::Bytes->value);
+        return AnAmountOfRoom::of(self::number($item, WireNumber::Bytes), WireNumber::Bytes->value);
     }
 
     /**
@@ -186,7 +186,7 @@ final readonly class Uninstalls
             $found[] = SomethingNotLemonfibers::at(
                 self::text($foreign, WireMoment::At),
                 self::number($foreign, WireField::Files),
-                self::number($foreign, WireField::Bytes),
+                self::number($foreign, WireNumber::Bytes),
             );
         }
 
@@ -207,7 +207,7 @@ final readonly class Uninstalls
             $download = self::row($entry, UninstallField::Coming);
             $coming[] = SomethingStillComing::named(
                 self::text($download, WireField::Name),
-                self::number($download, WireField::Progress),
+                self::number($download, WireNumber::Progress),
             );
         }
 

@@ -202,11 +202,11 @@ final readonly class Holdings
      */
     private static function year(array $said, int $position): WhenItCameOut
     {
-        if (! array_key_exists(WireField::Year->value, $said)) {
+        if (! array_key_exists(WireNumber::Year->value, $said)) {
             return WhenItCameOut::unstated();
         }
 
-        $year = $said[WireField::Year->value];
+        $year = $said[WireNumber::Year->value];
 
         if ($year === null) {
             return WhenItCameOut::unstated();

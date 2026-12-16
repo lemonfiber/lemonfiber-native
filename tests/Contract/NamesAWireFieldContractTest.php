@@ -89,6 +89,7 @@ use Modules\Sdk\Api\Fields\WiringField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\WireField;
 use Modules\Sdk\Api\WireMoment;
+use Modules\Sdk\Api\WireNumber;
 
 // The NamesAWireField contract, run against every enum that names wire fields.
 //
@@ -107,6 +108,7 @@ function everyFieldNamedOnTheWire(): array
     return [
         ...WireField::cases(),
         ...WireMoment::cases(),
+        ...WireNumber::cases(),
         ...AdoptionField::cases(),
         ...ApprovalField::cases(),
         ...AlertField::cases(),

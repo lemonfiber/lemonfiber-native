@@ -104,7 +104,7 @@ final readonly class Titles
     private static function holding(array $title): Holding
     {
         $medium = Required::text($title, WireField::Medium, TitleIsUnreadable::missing(WireField::Medium));
-        $year = Optional::number($title, WireField::Year, TitleIsUnreadable::missing(WireField::Year));
+        $year = Optional::number($title, WireNumber::Year, TitleIsUnreadable::missing(WireNumber::Year));
 
         return Holding::of(
             HoldingId::called(Required::text($title, WireField::Id, TitleIsUnreadable::missing(WireField::Id))),

@@ -177,6 +177,7 @@ final readonly class TheWireNameAtASubscript
         $files = [
             sprintf('%s/Api/WireField.php', $where),
             sprintf('%s/Api/WireMoment.php', $where),
+            sprintf('%s/Api/WireNumber.php', $where),
             ...Tree::filesUnder(sprintf('%s/Api/Fields', $where), '.php'),
         ];
         $vocabulary = [];

@@ -188,7 +188,7 @@ function theScreensThisWalkKnows(): array
 {
     $found = [];
 
-    foreach (Screens::byTheViewTheyRender() as $view => $screen) {
+    foreach (Screens::withTheViewTheyRender() as [$view, $screen]) {
         $found[$screen->getName()] = $view;
     }
 

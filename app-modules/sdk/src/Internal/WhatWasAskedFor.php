@@ -23,6 +23,7 @@ use Modules\Sdk\Api\HouseholdIsUnreadable;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\WireField;
 use Modules\Sdk\Api\WireMoment;
+use Modules\Sdk\Api\WireNumber;
 
 /**
  * One row of a member's request list, read into what a screen can show.
@@ -255,7 +256,7 @@ final readonly class WhatWasAskedFor
             return Size::unknown();
         }
 
-        $bytes = self::under($estimate, WireField::Bytes);
+        $bytes = self::under($estimate, WireNumber::Bytes);
         $measured = self::under($estimate, HouseholdField::Measured);
 
         if (! is_int($bytes) || ! is_bool($measured)) {

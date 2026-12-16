@@ -133,7 +133,7 @@ final readonly class WhereAScreenCanSendYou
         $steps = [];
         $unreadable = [];
 
-        foreach (Screens::byTheViewTheyRender() as $view => $screen) {
+        foreach (Screens::withTheViewTheyRender() as [$view, $screen]) {
             foreach ($this->waysOffThe($view) as $expression) {
                 $reached = $this->casesReachedBy($screen, $expression, []);
 

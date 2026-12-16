@@ -79,7 +79,7 @@ final readonly class ThePlaybackCountedRead
             $days[] = ADayOfPlayback::of(
                 Required::text($row, PlaybackStatsField::Day, $entry),
                 Required::number($row, WireField::Plays, $entry),
-                Required::number($row, WireField::Seconds, $entry),
+                Required::number($row, WireNumber::Seconds, $entry),
             );
         }
 

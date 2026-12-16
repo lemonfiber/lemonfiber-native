@@ -39,7 +39,7 @@ final readonly class TheInFlightRead
             $coming[] = ADownloadItWouldInterrupt::inFlight(
                 Required::text($download, WireField::Name, InFlightIsUnreadable::missing(WireField::Name)),
                 HowADownloadComes::named(Required::text($download, WireField::Protocol, InFlightIsUnreadable::missing(WireField::Protocol))),
-                Required::number($download, WireField::Progress, InFlightIsUnreadable::missing(WireField::Progress)),
+                Required::number($download, WireNumber::Progress, InFlightIsUnreadable::missing(WireNumber::Progress)),
             );
         }
 

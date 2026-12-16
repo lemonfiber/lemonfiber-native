@@ -419,11 +419,11 @@ final readonly class Rosters
      */
     private static function howItEnded(array $row, int $position): ?int
     {
-        if (! array_key_exists(WireField::Exit->value, $row)) {
+        if (! array_key_exists(WireNumber::Exit->value, $row)) {
             return null;
         }
 
-        $code = $row[WireField::Exit->value];
+        $code = $row[WireNumber::Exit->value];
 
         if ($code === null) {
             return null;

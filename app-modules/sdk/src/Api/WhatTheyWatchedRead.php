@@ -78,7 +78,7 @@ final readonly class WhatTheyWatchedRead
 
         $episode = self::episode($play, $refused);
 
-        $season = Optional::number($episode, WireField::Season, $refused);
+        $season = Optional::number($episode, WireNumber::Season, $refused);
         $number = Optional::number($episode, WireField::Number, $refused);
 
         return match (true) {

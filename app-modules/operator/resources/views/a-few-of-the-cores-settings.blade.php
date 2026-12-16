@@ -5,9 +5,11 @@
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
     <x-operator::heading>{{ __($this->theFew()->heading()) }}</x-operator::heading>
-    @foreach ($this->theFew()->introduced() as $said)
+    @forelse ($this->theFew()->introduced() as $said)
         <x-design::body>{{ __($said) }}</x-design::body>
-    @endforeach
+    @empty
+        {{-- Nothing to introduce: the heading says what these settings are. --}}
+    @endforelse
 
     @forelse ($this->answer()->settings as $setting)
         <x-operator::a-stack-setting

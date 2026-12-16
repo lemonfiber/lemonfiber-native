@@ -212,14 +212,14 @@ function whereThisChainStopsBeingTrue(?ReflectionClass $holding, array $chain, s
 
 // F14 — every step a template takes after its screen answered, and every step a component takes off what it was handed
 it('every step a template takes after its screen answered is one that value has', function (): void {
-    $screens = Screens::byTheViewTheyRender();
+    $screens = Screens::withTheViewTheyRender();
 
     expect($screens)->not->toBe([], 'no screen was paired with a view, so this rule read nothing');
 
     $missing = [];
     $followed = 0;
 
-    foreach ($screens as $named => $screen) {
+    foreach ($screens as [$named, $screen]) {
         $path = Tree::at(Screens::theFileBehindTheView($named));
 
         if (! is_file($path)) {

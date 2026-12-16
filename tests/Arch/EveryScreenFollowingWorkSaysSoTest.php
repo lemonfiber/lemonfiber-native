@@ -72,7 +72,7 @@ function whoFollowsWork(): array
     $following = [];
     $silent = [];
 
-    foreach (Screens::byTheViewTheyRender() as $screen) {
+    foreach (Screens::withTheViewTheyRender() as [, $screen]) {
         if (! keepsTheCadenceWorkRunsAt($screen)) {
             continue;
         }
@@ -133,7 +133,7 @@ function whoFollowsTheirJobApart(): array
     $awaiting = [];
     $apart = [];
 
-    foreach (Screens::byTheViewTheyRender() as $screen) {
+    foreach (Screens::withTheViewTheyRender() as [, $screen]) {
         if (! $screen->implementsInterface(AwaitsAnOutcome::class)) {
             continue;
         }
