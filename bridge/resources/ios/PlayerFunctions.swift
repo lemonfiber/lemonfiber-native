@@ -76,7 +76,7 @@ enum PlayerFunctions {
             }
 
             opening.modalPresentationStyle = .fullScreen
-            top.present(opening, animated: true)
+            top.present(opening, animated: !UIAccessibility.isReduceMotionEnabled)
             screen = opening
 
             return true
@@ -117,7 +117,7 @@ enum PlayerFunctions {
         func execute(parameters: [String: Any]) throws -> [String: Any] {
             onMain {
                 screen?.close()
-                screen?.dismiss(animated: true)
+                screen?.dismiss(animated: !UIAccessibility.isReduceMotionEnabled)
             }
 
             return Envelope.of("closed").asAnswer()

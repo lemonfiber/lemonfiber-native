@@ -106,7 +106,7 @@ final class ScanningViewController: UIViewController, AVCaptureMetadataOutputObj
         done = true
         session.stopRunning()
         answer(code)
-        presentingViewController?.dismiss(animated: true)
+        presentingViewController?.dismiss(animated: !UIAccessibility.isReduceMotionEnabled)
     }
 
     /// The operator's way out, for the frame where no code is coming.

@@ -18,6 +18,7 @@ return [
     'services' => 'Services',
     'updates' => 'Updates',
     'repairs' => 'Repairs',
+    'waiting' => 'Loading',
     'groups' => [
         'household' => 'Household',
         'access' => 'Access',

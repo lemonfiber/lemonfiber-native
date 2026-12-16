@@ -1,0 +1,213 @@
+Under iOS's Reduce Motion setting, what NativePHP animates for the app's screens
+stops or becomes a fade. Android needs nothing here: Compose reads the system's
+animator duration scale, which removing animations sets to 0, so every finite
+animation ends on its first frame and an infinite one, the spinner's, holds
+still.
+
+A push or pop in a stack sets its path in one step, and so does a bottom sheet
+being shown or hidden. A press only fades, with no scale or nudge. A field
+being focused does not scroll into view with an animation. The activity
+indicator is drawn as its label, the words the app gives it, instead of a
+turning spinner.
+
+--- a/vendor/nativephp/mobile-ui/resources/ios/NativeUIActivityIndicatorRenderer.swift
++++ b/vendor/nativephp/mobile-ui/resources/ios/NativeUIActivityIndicatorRenderer.swift
+@@ -7,6 +7,7 @@
+ 
+     @ObservedObject private var themeStore = NativeUITheme.shared
+     @Environment(\.colorScheme) private var colorScheme
++    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+ 
+     var body: some View {
+         let theme = themeStore.resolve(for: colorScheme)
+@@ -26,10 +27,15 @@
+         default:   1.0
+         }
+ 
+-        ProgressView()
+-            .scaleEffect(scale)
+-            .tint(tint)
+-            .modifier(A11yLabelModifier(label: a11yLabel))
++        if reduceMotion {
++            Text(a11yLabel)
++                .foregroundColor(theme.onSurfaceVariant)
++        } else {
++            ProgressView()
++                .scaleEffect(scale)
++                .tint(tint)
++                .modifier(A11yLabelModifier(label: a11yLabel))
++        }
+     }
+ }
+ 
+--- a/vendor/nativephp/mobile-ui/resources/ios/NativeUIBottomSheetRenderer.swift
++++ b/vendor/nativephp/mobile-ui/resources/ios/NativeUIBottomSheetRenderer.swift
+@@ -12,6 +12,7 @@
+     @Environment(\.colorScheme) private var colorScheme
+ 
+     @State private var isPresented: Bool = false
++    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+ 
+     var body: some View {
+         let theme = themeStore.resolve(for: colorScheme)
+@@ -44,10 +45,17 @@
+                 .presentationBackgroundInteraction(bgInteraction ? .enabled : .automatic)
+                 .modifier(A11yLabelModifier(label: a11yLabel))
+             }
+-            .onAppear { isPresented = visible }
+-            .onChange(of: visible) { _, v in isPresented = v }
++            .onAppear { present(visible) }
++            .onChange(of: visible) { _, v in present(v) }
+     }
+ 
++    /// Shows or hides the sheet, in one step where the reader asked for reduced motion.
++    private func present(_ shown: Bool) {
++        var presenting = Transaction()
++        presenting.disablesAnimations = reduceMotion
++        withTransaction(presenting) { isPresented = shown }
++    }
++
+     private func resolveDetents(_ str: String) -> Set<PresentationDetent> {
+         let parts = str.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+         var detents = Set<PresentationDetent>()
+--- a/vendor/nativephp/mobile-ui/resources/ios/NativeUITextInputCore.swift
++++ b/vendor/nativephp/mobile-ui/resources/ios/NativeUITextInputCore.swift
+@@ -381,7 +381,7 @@
+ 
+         let id = node.id
+         DispatchQueue.main.asyncAfter(deadline: .now() + Self.focusScrollDelay) {
+-            withAnimation(.easeOut(duration: 0.2)) {
++            withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : .easeOut(duration: 0.2)) {
+                 scrollProxy.scrollTo(id, anchor: .center)
+             }
+         }
+--- a/vendor/nativephp/mobile/resources/xcode/NativePHP/NativeRender/PerTabNavigationCoordinator.swift
++++ b/vendor/nativephp/mobile/resources/xcode/NativePHP/NativeRender/PerTabNavigationCoordinator.swift
+@@ -1,4 +1,5 @@
+ import SwiftUI
++import UIKit
+ 
+ /// Per-tab navigation coordinator for `NativeRootTabsRenderer`.
+ ///
+@@ -64,7 +65,7 @@
+         // Re-render of tab root — pop all pushed levels.
+         if uri == rootUri {
+             if !path.isEmpty {
+-                path = []
++                move(to: [])
+             }
+             phpSnapshot = path
+             scheduleEviction()
+@@ -81,7 +82,7 @@
+         if let idx = path.firstIndex(of: uri) {
+             let nextPath = Array(path.prefix(idx + 1))
+             phpSnapshot = nextPath
+-            path = nextPath
++            move(to: nextPath)
+             scheduleEviction()
+             return
+         }
+@@ -89,7 +90,7 @@
+         // Push a new pushed level onto this tab's stack.
+         let nextPath = path + [uri]
+         phpSnapshot = nextPath
+-        path = nextPath
++        move(to: nextPath)
+         scheduleEviction()
+     }
+ 
+@@ -117,6 +118,14 @@
+     /// blanks the popping screen to `Color.clear` mid-animation and
+     /// flashes the level below. Liveness is recomputed at fire time, so
+     /// overlapping schedules are harmless.
++    /// Sets the path in one step where the reader asked for reduced motion,
++    /// and as SwiftUI's push or pop otherwise.
++    private func move(to next: [String]) {
++        var moving = Transaction()
++        moving.disablesAnimations = UIAccessibility.isReduceMotionEnabled
++        withTransaction(moving) { path = next }
++    }
++
+     private func scheduleEviction() {
+         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+             self?.evictStaleCacheEntries()
+--- a/vendor/nativephp/mobile/resources/xcode/NativePHP/NativeRender/NodePressFeedbackModifier.swift
++++ b/vendor/nativephp/mobile/resources/xcode/NativePHP/NativeRender/NodePressFeedbackModifier.swift
+@@ -21,6 +21,7 @@
+     let props: GenericProps
+ 
+     @State private var isPressed = false
++    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+ 
+     func body(content: Content) -> some View {
+         // press-* defaults to "no feedback" sentinels (0 / 0 / 0).
+@@ -37,16 +38,16 @@
+         }
+ 
+         // Identity values when not pressed; configured values when pressed.
+-        let scale = isPressed && pressScale > 0 ? CGFloat(pressScale) : 1.0
++        let scale = isPressed && pressScale > 0 && !reduceMotion ? CGFloat(pressScale) : 1.0
+         let opacity = isPressed && pressOpacity > 0 ? Double(pressOpacity) : 1.0
+-        let ty = isPressed ? pressTy : 0
++        let ty = isPressed && !reduceMotion ? pressTy : 0
+ 
+         return AnyView(
+             content
+                 .scaleEffect(scale)
+                 .opacity(opacity)
+                 .offset(y: ty)
+-                .animation(.spring(response: 0.22, dampingFraction: 0.7), value: isPressed)
++                .animation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.22, dampingFraction: 0.7), value: isPressed)
+                 .simultaneousGesture(
+                     DragGesture(minimumDistance: 0)
+                         .onChanged { _ in
+--- a/vendor/nativephp/mobile/resources/xcode/NativePHP/NativeRender/NavigationCoordinator.swift
++++ b/vendor/nativephp/mobile/resources/xcode/NativePHP/NativeRender/NavigationCoordinator.swift
+@@ -1,4 +1,5 @@
+ import SwiftUI
++import UIKit
+ 
+ /// Bridges PHP's authoritative router stack with SwiftUI's
+ /// `NavigationStack` `path` binding, so:
+@@ -101,7 +102,7 @@
+         // change at root). Clear any pushed levels.
+         if uri == rootUri {
+             if !path.isEmpty {
+-                path = []
++                move(to: [])
+             }
+             phpSnapshot = path
+             scheduleEviction()
+@@ -118,7 +119,7 @@
+         if let idx = path.firstIndex(of: uri) {
+             let nextPath = Array(path.prefix(idx + 1))
+             phpSnapshot = nextPath
+-            path = nextPath
++            move(to: nextPath)
+             scheduleEviction()
+             return
+         }
+@@ -126,7 +127,7 @@
+         // New URI — push.
+         let nextPath = path + [uri]
+         phpSnapshot = nextPath
+-        path = nextPath
++        move(to: nextPath)
+         scheduleEviction()
+     }
+ 
+@@ -164,6 +165,14 @@
+     /// possible animation costs nothing. `evictStaleCacheEntries()`
+     /// recomputes liveness from the path at fire time, so overlapping
+     /// schedules are harmless.
++    /// Sets the path in one step where the reader asked for reduced motion,
++    /// and as SwiftUI's push or pop otherwise.
++    private func move(to next: [String]) {
++        var moving = Transaction()
++        moving.disablesAnimations = UIAccessibility.isReduceMotionEnabled
++        withTransaction(moving) { path = next }
++    }
++
+     private func scheduleEviction() {
+         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+             self?.evictStaleCacheEntries()
