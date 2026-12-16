@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use function __;
 use function array_filter;
 use function array_keys;
 use function array_values;
@@ -18,9 +19,9 @@ use Native\Mobile\Edge\NativeComponent;
  * What a screen draws once it has settled, the way a person sees it after one round trip.
  *
  * A frame that asked the stack what it serves draws only the platform's
- * indicator, says nothing, and asks for the next frame at once; the frame after
- * it is what is drawn here. A screen that never waits is drawn as its first
- * frame, by {@see WhatTheDeviceWouldDraw::by()}.
+ * indicator, says only the indicator's word, and asks for the next frame at
+ * once; the frame after it is what is drawn here. A screen that never waits is
+ * drawn as its first frame, by {@see WhatTheDeviceWouldDraw::by()}.
  */
 final class WhatASettledScreenDraws
 {
@@ -30,7 +31,7 @@ final class WhatASettledScreenDraws
 
         // Sixteen milliseconds is the one frame `the-next-frame` asks for.
         foreach ([2, 3] as $frame) {
-            if ($drawn->said() === [] && self::howSoonItAskedForTheNextFrame($screen) === [16]) {
+            if ($drawn->said() === [__('navigation.waiting')] && self::howSoonItAskedForTheNextFrame($screen) === [16]) {
                 $drawn = WhatTheDeviceWouldDraw::by($screen);
             }
         }
