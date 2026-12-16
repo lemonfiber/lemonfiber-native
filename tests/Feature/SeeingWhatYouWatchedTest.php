@@ -181,6 +181,16 @@ it('says what stood in the way, in the household\'s words, where the stack could
         ->and($offline->offers())->not->toContain(aWatchedLine('connection.open_settings'));
 });
 
+it('offers signing in again where the stack refused the session', function (): void {
+    $screen = whatYouWatchedOpened(AStackThatKeepsWhatTheyWatched::met(Obstacle::of(KindOfObstacle::CredentialWasRefused)));
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($screen->answer()->isSignedIn)->toBeFalse()
+        ->and($screen->answer()->cameBack())->toBeFalse()
+        ->and($drawn->said())->toContain(aWatchedLine('household.signed_out'))
+        ->and($drawn->offers())->toContain(aWatchedLine('connection.sign_in'));
+});
+
 it('asks nothing and offers signing in where this device holds no session', function (): void {
     $keeping = AStackThatKeepsWhatTheyWatched::with(whatRobinWatched());
     $drawn = WhatTheDeviceWouldDraw::by(whatYouWatchedOpened($keeping, signedIn: false));
