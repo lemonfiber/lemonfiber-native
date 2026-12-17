@@ -96,6 +96,7 @@ const ELSEWHERE = [
     'Caller' => 'N1-R80 — who a request proves to be is read by the surface itself to admit it',
     'Standing' => 'N1-R80 — what the surface composes its routes from is read by the surface itself',
     'NotifyHeard' => 'N1-R80 — an event a service posted is handed on by the surface itself',
+    'SignedOut' => 'N1-R87 — signing out forgets the session whatever the stack answers, so what `signed-out` says it ended changes nothing the app does',
     'Untuned' => 'N1-R80 — the surface itself closes the live streams whose passes lapsed',
     'Password' => 'N1-R80 — the surface\'s password is typed at the machine',
     'Logs' => 'N1-R80 — the command line\'s account of a read, whose lines the app takes from `GET /api/logs`',
@@ -119,7 +120,7 @@ const ELSEWHERE = [
  *
  * @var list<string>
  */
-const NOT_YET = ['SignedOut'];
+const NOT_YET = [];
 
 it('every kind the stack offers has been looked at', function (): void {
     // A set difference rather than a membership test in a loop, and the

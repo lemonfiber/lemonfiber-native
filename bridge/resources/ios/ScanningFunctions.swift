@@ -116,7 +116,7 @@ enum ScanningFunctions {
             }
 
             screen.modalPresentationStyle = .fullScreen
-            top.present(screen, animated: true)
+            top.present(screen, animated: !UIAccessibility.isReduceMotionEnabled)
         }
 
         _ = waiting.wait(timeout: .now() + patienceWithAScan)

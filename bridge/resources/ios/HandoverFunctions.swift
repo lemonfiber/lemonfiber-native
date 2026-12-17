@@ -76,7 +76,7 @@ enum HandoverFunctions {
             sheet.popoverPresentationController?.sourceRect = CGRect(
                 x: root.view.bounds.midX, y: root.view.bounds.midY, width: 0, height: 0)
 
-            root.present(sheet, animated: true)
+            root.present(sheet, animated: !UIAccessibility.isReduceMotionEnabled)
             presented = true
         }
 
