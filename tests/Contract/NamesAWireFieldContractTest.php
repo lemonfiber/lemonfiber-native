@@ -39,6 +39,7 @@ use Modules\Sdk\Api\Fields\InvitationField;
 use Modules\Sdk\Api\Fields\KeysField;
 use Modules\Sdk\Api\Fields\LifecycleField;
 use Modules\Sdk\Api\Fields\LogField;
+use Modules\Sdk\Api\Fields\MetricsField;
 use Modules\Sdk\Api\Fields\MigrationField;
 use Modules\Sdk\Api\Fields\MusicField;
 use Modules\Sdk\Api\Fields\NewsItemsField;
@@ -155,6 +156,7 @@ function everyFieldNamedOnTheWire(): array
         ...CrossSeedField::cases(),
         ...AnnounceField::cases(),
         ...PlaybackStatsField::cases(),
+        ...MetricsField::cases(),
         ...ViewingHistoryField::cases(),
         ...PluginsField::cases(),
         ...PreviewField::cases(),

@@ -16,7 +16,8 @@ final readonly class WhereAnAutomationsRowLeads
             WhatAnAutomationRuns::CrossSeed => AStacksScreen::CrossSeed,
             WhatAnAutomationRuns::Announce => AStacksScreen::Announce,
             WhatAnAutomationRuns::PlaybackStats => AStacksScreen::PlaybackStats,
-            WhatAnAutomationRuns::QualitySync, WhatAnAutomationRuns::Cleanup, WhatAnAutomationRuns::Metrics => null,
+            WhatAnAutomationRuns::Metrics => AStacksScreen::Metrics,
+            WhatAnAutomationRuns::QualitySync, WhatAnAutomationRuns::Cleanup => null,
         };
     }
 

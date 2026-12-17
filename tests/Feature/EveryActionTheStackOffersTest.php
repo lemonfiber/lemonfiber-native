@@ -3,8 +3,7 @@
 declare(strict_types=1);
 
 use Lemonfiber\Sdk\Admission;
-use Lemonfiber\Sdk\Contract\HouseholdReads;
-use Lemonfiber\Sdk\Contract\MachineReads;
+use Lemonfiber\Sdk\Contract\Api;
 use Lemonfiber\Sdk\Generated\Kind;
 use Lemonfiber\Sdk\Http\AdmissionRequest;
 use Lemonfiber\Sdk\Http\CodeAskRequest;
@@ -43,7 +42,7 @@ use Tests\Support\WhatTheReadersRead;
 const OFFERED = [
     'Adoption', 'Alert', 'Alerts', 'Announce', 'Approval', 'Archives', 'Askable', 'AskableKinds', 'Asked', 'Automations', 'Backup', 'Boot', 'Bandwidth', 'Beside', 'Bundle', 'Capabilities', 'Catalogue', 'Channels', 'Clients', 'Config', 'Copying', 'CrossSeed',
     'Credentials', 'Dashboard', 'Doctor', 'Error', 'Forms', 'FrontDoor', 'Glossary', 'Grant', 'Guide', 'Held', 'History', 'Hosting',
-    'Handoff', 'Household', 'Import', 'InFlight', 'Invitation', 'Job', 'Keys', 'DeviceKeys', 'DeviceKey', 'DeviceChallenge', 'KeyClaim', 'Lifecycle', 'Log', 'Migration', 'Music', 'News', 'NewsItems', 'Notify', 'NotifyMine', 'Outbound', 'Pairing', 'PartWay', 'Pausing', 'Playing', 'PlaybackStats', 'PluginCatalogue', 'Plugins', 'Preview',
+    'Handoff', 'Household', 'Import', 'InFlight', 'Invitation', 'Job', 'Keys', 'DeviceKeys', 'DeviceKey', 'DeviceChallenge', 'KeyClaim', 'Lifecycle', 'Log', 'Migration', 'Music', 'News', 'NewsItems', 'Notify', 'NotifyMine', 'Outbound', 'Pairing', 'PartWay', 'Pausing', 'Playing', 'PlaybackStats', 'Metrics', 'PluginCatalogue', 'Plugins', 'Preview',
     'Provenance', 'Pull', 'PushEndpoint', 'PushEndpoints', 'Quality', 'Queue', 'Ran', 'Removal', 'Renewed', 'Repair', 'Replacement', 'Replay', 'Reset', 'Restore', 'Seed', 'SelfUpdate', 'Served', 'Settings', 'Settled', 'Space', 'Stack',
     'Start', 'Status', 'Step', 'StopSeeding', 'Stored', 'Stuck', 'Substitution', 'SubtitleFlag', 'SubtitleLanguages', 'Subtitles', 'Title', 'Trace', 'Tuned', 'Undo', 'Uninstall', 'Update', 'Upgrade',
     'Version', 'ViewingHistory', 'Walkthrough', 'WalkthroughOffer', 'Watch', 'Watched', 'Watcher', 'Wiring', 'Word',
@@ -120,7 +119,7 @@ const ELSEWHERE = [
  *
  * @var list<string>
  */
-const NOT_YET = ['Metrics'];
+const NOT_YET = [];
 
 it('every kind the stack offers has been looked at', function (): void {
     // A set difference rather than a membership test in a loop, and the
@@ -285,7 +284,7 @@ function everyKindAServedReadAnswers(): array
 {
     $kinds = [];
 
-    foreach ([MachineReads::class, HouseholdReads::class] as $reads) {
+    foreach ([Api::class, ...new ReflectionClass(Api::class)->getInterfaceNames()] as $reads) {
         preg_match_all('/Generated\\\\([A-Z][A-Za-z]+)Envelope\b/', (string) file_get_contents((string) new ReflectionClass($reads)->getFileName()), $named);
 
         foreach ($named[1] as $kind) {
@@ -316,6 +315,10 @@ function everyKindNoRemoteCallerIsServed(): array
 
     return $kinds;
 }
+
+it('reads the kinds of every read the SDK holds a path for, on whichever interface holds it', function (): void {
+    expect(everyKindAServedReadAnswers())->toContain('Status', 'ViewingHistory', 'PlaybackStats', 'Metrics');
+});
 
 it('no kind a served read answers waits unread', function (): void {
     $unread = array_values(array_intersect([...NOT_YET, ...everyKindNoRemoteCallerIsServed()], everyKindAServedReadAnswers()));

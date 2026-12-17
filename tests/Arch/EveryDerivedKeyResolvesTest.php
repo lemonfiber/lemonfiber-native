@@ -113,11 +113,13 @@ use Modules\Kernel\Api\WhereTheFinderStands;
 use Modules\Kernel\Api\WhereTheFrontDoorStands;
 use Modules\Kernel\Api\WhereTheInvitationStands;
 use Modules\Kernel\Api\WhereTheLineStands;
+use Modules\Kernel\Api\WhereTheMetricsStand;
 use Modules\Kernel\Api\WhereTheMonthStands;
 use Modules\Kernel\Api\WhereTheRoomStands;
 use Modules\Kernel\Api\WhereTheServiceUserComesFrom;
 use Modules\Kernel\Api\WhereTheWalkthroughIs;
 use Modules\Kernel\Api\WhereThisCopyStands;
+use Modules\Kernel\Api\WhetherATargetAnswers;
 use Modules\Kernel\Api\WhetherHealingActs;
 use Modules\Kernel\Api\WhetherItGoesThroughTheTunnel;
 use Modules\Kernel\Api\WhetherItHoldsASecret;
@@ -787,6 +789,14 @@ function everyDerivedKey(): array
         WherePlaybackCountingStands::class => aPairPerCase(
             WherePlaybackCountingStands::cases(),
             static fn(WherePlaybackCountingStands $case): array => [$case->saidOnTheScreen()],
+        ),
+        WhereTheMetricsStand::class => aPairPerCase(
+            WhereTheMetricsStand::cases(),
+            static fn(WhereTheMetricsStand $case): array => [$case->saidOnTheScreen(), $case->remedyOnTheScreen()],
+        ),
+        WhetherATargetAnswers::class => aPairPerCase(
+            WhetherATargetAnswers::cases(),
+            static fn(WhetherATargetAnswers $case): array => [$case->saidOnTheScreen()],
         ),
         WhetherTheServerKeepsPlays::class => aPairPerCase(
             WhetherTheServerKeepsPlays::cases(),

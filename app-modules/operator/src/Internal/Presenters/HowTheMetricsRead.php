@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Operator\Internal\Presenters;
+
+use Modules\Design\View\Tone;
+use Modules\Kernel\Api\HowBig;
+use Modules\Kernel\Api\Instant;
+use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheMetricsPipeline;
+use Modules\Kernel\Api\WhereTheMetricsStand;
+use Modules\Kernel\Api\WhetherATargetAnswers;
+use Modules\Operator\Internal\ViewModels\AMetricsTargetAsShown;
+use Modules\Operator\Internal\ViewModels\ASizeAsShown;
+use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
+use Modules\Operator\Internal\ViewModels\TheMetricsAsShown;
+
+/**
+ * The metrics pipeline, as the metrics screen draws it.
+ */
+final readonly class HowTheMetricsRead
+{
+    /** This device no longer holds a session for that stack. */
+    public function signedOut(): TheMetricsAsShown
+    {
+        return $this->without(HowTheReadingWent::theSessionEnded());
+    }
+
+    /** It did not answer, and this is what the operator met. */
+    public function met(Obstacle $why): TheMetricsAsShown
+    {
+        return $this->without(HowTheReadingWent::somethingStopped($why));
+    }
+
+    /** The stack answered where its metrics pipeline stands. */
+    public function these(TheMetricsPipeline $metrics, Instant $now): TheMetricsAsShown
+    {
+        $targets = [];
+
+        foreach ($metrics->targets() as $target) {
+            $targets[] = new AMetricsTargetAsShown(
+                $target->service(),
+                $target->answers()->saidOnTheScreen(),
+                $this->toneOfATarget($target->answers())->value,
+                $target->answers() === WhetherATargetAnswers::Down,
+                $target->lastScrape()->either(
+                    at: static fn(Instant $then): AgoAsShown => AgoAsShown::since($then, $now),
+                    unsaid: static fn(): AgoAsShown => AgoAsShown::saysNothing(),
+                ),
+                [...$target->missing()],
+                $target->dropped(),
+                $target->why(),
+            );
+        }
+
+        $held = $metrics->held();
+
+        return new TheMetricsAsShown(
+            HowTheReadingWent::itCameBack(),
+            $metrics->stands()->saidOnTheScreen(),
+            $this->toneOf($metrics->stands())->value,
+            $metrics->stands()->remedyOnTheScreen(),
+            $metrics->isHosted(),
+            $targets,
+            $held->keepDays(),
+            $this->size($held->bytes()),
+            $this->size($held->projectedBytes()),
+        );
+    }
+
+    private function size(int $bytes): ASizeAsShown
+    {
+        $big = HowBig::of($bytes);
+
+        return new ASizeAsShown(figure: $big->figure, unit: $big->said);
+    }
+
+    private function without(HowTheReadingWent $went): TheMetricsAsShown
+    {
+        return new TheMetricsAsShown($went, '', Tone::Unknown->value, '', hosted: false, targets: [], keepDays: 0, held: null, projected: null);
+    }
+
+    private function toneOf(WhereTheMetricsStand $stands): Tone
+    {
+        return match ($stands) {
+            WhereTheMetricsStand::Healthy => Tone::Fine,
+            WhereTheMetricsStand::Partial => Tone::Attention,
+            WhereTheMetricsStand::Stale, WhereTheMetricsStand::UnconfiguredStore => Tone::Trouble,
+            WhereTheMetricsStand::Unconfigured => Tone::Unknown,
+        };
+    }
+
+    private function toneOfATarget(WhetherATargetAnswers $answers): Tone
+    {
+        return match ($answers) {
+            WhetherATargetAnswers::Up => Tone::Fine,
+            WhetherATargetAnswers::Down => Tone::Trouble,
+            WhetherATargetAnswers::Unmonitored => Tone::Quiet,
+        };
+    }
+}

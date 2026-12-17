@@ -17,6 +17,7 @@ use Modules\Operator\Internal\Screens\HowCurrentThisStackIs;
 use Modules\Operator\Internal\Screens\HowFullThisMachineIs;
 use Modules\Operator\Internal\Screens\HowPlaybackIsCounted;
 use Modules\Operator\Internal\Screens\HowTheLineIsSharedHere;
+use Modules\Operator\Internal\Screens\HowTheMetricsAreGathered;
 use Modules\Operator\Internal\Screens\HowTheServicesAreWired;
 use Modules\Operator\Internal\Screens\HowThisPhoneIsSet;
 use Modules\Operator\Internal\Screens\HowThisPluginIsSet;
@@ -206,6 +207,7 @@ final class OperatorServiceProvider extends ServiceProvider
             Router::native(AStacksScreen::Announce->value, WhatTheAnnouncesCaught::class);
             Router::native(AStacksScreen::PlaybackStats->value, HowPlaybackIsCounted::class);
             Router::native(AStacksScreen::PlaybackSettings->value, WhoseViewingIsKept::class);
+            Router::native(AStacksScreen::Metrics->value, HowTheMetricsAreGathered::class);
             Router::native(AStacksScreen::Settled->value, WhatThisStackWasSetUpWith::class);
             Router::native(AStacksScreen::Decided->value, WhatSetupDecided::class);
             Router::native(AStacksScreen::Served->value, HowThisStackIsServed::class);
