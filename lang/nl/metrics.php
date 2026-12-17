@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'title' => 'Metrieken',
+    'hosted' => 'Deze machine draait de verzamelaar',
+    'not_hosted' => 'Deze machine draait de verzamelaar nog niet, dus er wordt niets nieuws verzameld',
+    'state' => [
+        'unconfigured' => 'Niet ingesteld: geen dienst in deze stack biedt metrieken',
+        'healthy' => 'Gezond: elke dienst antwoordde met elke reeks die hij biedt',
+        'partial' => 'Deels werkend: een dienst ligt plat of mist een reeks',
+        'stale' => 'Verouderd: er is al meer dan twee rondes niets verzameld',
+        'unconfigured-store' => 'Niet bewaard: de opslag kan niet worden beschreven, dus niets wat verzameld wordt blijft bewaard',
+    ],
+    'remedy' => [
+        'unconfigured' => 'Een dienst wordt gevolgd zodra zijn definitie zegt waar hij metrieken biedt.',
+        'healthy' => 'Er hoeft niets te gebeuren.',
+        'partial' => 'De diensten hieronder zeggen welke plat ligt of wat hij mist.',
+        'stale' => 'Kijk of de machine die de verzamelaar draait aan staat en of de verzamelaar daar draait.',
+        'unconfigured-store' => 'Maak ruimte vrij waar de stack zijn gegevens bewaart, of laat hem daar schrijven, zodat wat verzameld wordt bewaard blijft.',
+    ],
+    'target' => [
+        'up' => 'Antwoordt',
+        'down' => 'Plat',
+        'unmonitored' => 'Niet gevolgd: hij biedt geen metrieken',
+    ],
+    'targets' => [
+        'title' => 'Diensten',
+        'none' => 'Deze stack draait nog geen dienst',
+        'last_scrape' => 'Laatst verzameld :ago',
+        'never' => 'Nooit verzameld',
+        'down_remedy' => 'Kijk of :service draait en antwoordt waar zijn definitie zegt dat hij metrieken biedt.',
+        'why' => 'Hij zei: :why',
+        'missing' => 'Mist: :series',
+        'dropped' => '{1} Eén reeks boven het maximum werd vandaag weggelaten|[2,*] :count reeksen boven het maximum werden vandaag weggelaten',
+    ],
+    'store' => [
+        'title' => 'Opslag',
+        'kept_for' => 'Tot :days dagen worden bewaard.',
+        'holds' => 'Hij bevat :figure :unit.',
+        'projected' => 'In het tempo van de afgelopen week zal hij :figure :unit bevatten.',
+    ],
+];

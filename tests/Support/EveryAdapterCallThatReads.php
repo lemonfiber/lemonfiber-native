@@ -261,6 +261,7 @@ use Modules\Sdk\Api\Linkers;
 use Modules\Sdk\Api\Listeners;
 use Modules\Sdk\Api\Lookouts;
 use Modules\Sdk\Api\Menders;
+use Modules\Sdk\Api\MetricsPipelines;
 use Modules\Sdk\Api\Narrators;
 use Modules\Sdk\Api\Newsreaders;
 use Modules\Sdk\Api\Pairers;
@@ -468,6 +469,7 @@ final readonly class EveryAdapterCallThatReads
             'PlaybackCounters::backfill' => static fn(): object => new PlaybackCounters($clients, $entropy)->backfill($stack, $session),
             'PlaybackCounters::prove' => static fn(): object => new PlaybackCounters($clients, $entropy)->prove($stack, $session),
             'PlaybackCounters::whatBecameOf' => static fn(): object => new PlaybackCounters($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
+            'MetricsPipelines::metrics' => static fn(): object => new MetricsPipelines($clients)->metrics($stack, $session),
             'ViewingHistories::watched' => static fn(): object => new ViewingHistories($clients, $entropy)->watched($stack, $session, Whose::member('ana')),
             'ViewingHistories::hide' => static fn(): object => new ViewingHistories($clients, $entropy)->hide($stack, $session),
             'ViewingHistories::showAgain' => static fn(): object => new ViewingHistories($clients, $entropy)->showAgain($stack, $session),

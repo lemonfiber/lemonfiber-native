@@ -23,9 +23,6 @@ enum PlaybackStatsField: string implements NamesAWireField
     /** One day kept, as the stack writes it. */
     case Day = 'day';
 
-    /** How many days are kept. */
-    case KeepDays = 'keep_days';
-
     /** When a session was last heard. */
     case LastHeard = 'last_heard';
 

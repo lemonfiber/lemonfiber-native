@@ -268,7 +268,7 @@ final readonly class WhatASurfaceIsNeverShown
                         }
                     }
                     PHP,
-                'every enum that builds a catalogue key is asked above',
+                'every enum that builds a catalogue key is in the table',
                 'Modules\Health\Api\Fixtures\Unlisted',
             ),
 

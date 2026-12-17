@@ -9,8 +9,11 @@ enum WireNumber: string implements NamesAWireField
 {
     use SaysWhereItSits;
 
-    /** The figure inside an estimate, and the room an answered cleanup gave back. */
+    /** The figure inside an estimate, the room an answered cleanup gave back, and what the metrics store holds. */
     case Bytes = 'bytes';
+
+    /** How many days a store keeps: playback statistics' and the metrics store's. */
+    case KeepDays = 'keep_days';
 
     /**
      * What a service that has ended exited with, absent while it runs: on a

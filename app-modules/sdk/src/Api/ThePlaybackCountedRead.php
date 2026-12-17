@@ -50,7 +50,7 @@ final readonly class ThePlaybackCountedRead
                 Required::flag($data, PlaybackStatsField::Stale, PlaybackCountingIsUnreadable::missing(PlaybackStatsField::Stale)),
             ),
             self::backfill($data),
-            Required::number($data, PlaybackStatsField::KeepDays, PlaybackCountingIsUnreadable::missing(PlaybackStatsField::KeepDays)),
+            Required::number($data, WireNumber::KeepDays, PlaybackCountingIsUnreadable::missing(WireNumber::KeepDays)),
             self::days($data),
             Required::flag($data, WireField::Rehearsed, PlaybackCountingIsUnreadable::missing(WireField::Rehearsed)),
         );

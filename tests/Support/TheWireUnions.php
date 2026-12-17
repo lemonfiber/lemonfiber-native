@@ -116,11 +116,13 @@ use Modules\Kernel\Api\WhereTheFrontDoorStands;
 use Modules\Kernel\Api\WhereTheHandoffStands;
 use Modules\Kernel\Api\WhereTheInvitationStands;
 use Modules\Kernel\Api\WhereTheLineStands;
+use Modules\Kernel\Api\WhereTheMetricsStand;
 use Modules\Kernel\Api\WhereTheMonthStands;
 use Modules\Kernel\Api\WhereTheRoomStands;
 use Modules\Kernel\Api\WhereTheServiceUserComesFrom;
 use Modules\Kernel\Api\WhereTheWalkthroughIs;
 use Modules\Kernel\Api\WhereThisCopyStands;
+use Modules\Kernel\Api\WhetherATargetAnswers;
 use Modules\Kernel\Api\WhetherHealingActs;
 use Modules\Kernel\Api\WhetherTheServerKeepsPlays;
 use Modules\Kernel\Api\WhetherTheyCanAsk;
@@ -277,6 +279,8 @@ final readonly class TheWireUnions
         WhatIsCopied::class => 'what',
         WhereCrossSeedingStands::class => 'state',
         WherePlaybackCountingStands::class => 'state',
+        WhereTheMetricsStand::class => 'state',
+        WhetherATargetAnswers::class => 'state',
         WhetherTheServerKeepsPlays::class => 'reporting',
         HowTheirHistoryIsKept::class => 'state',
         WhereTheAnnouncesStand::class => 'state',

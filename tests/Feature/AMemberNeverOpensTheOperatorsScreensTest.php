@@ -12,6 +12,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\HowPlaybackIsCounted;
+use Modules\Operator\Internal\Screens\HowTheMetricsAreGathered;
 use Modules\Operator\Internal\Screens\Locked;
 use Modules\Operator\Internal\Screens\SignIntoAStack;
 use Modules\Operator\Internal\Screens\WhatCrossSeedingFound;
@@ -261,6 +262,13 @@ it('keeps a member from the announces, their filters and their replays', functio
         ->and(everyOperatorsScreenAMemberIsKeptFrom()[AStacksScreen::Announce->value])->toBe(WhatTheAnnouncesCaught::class)
         ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), WhatTheAnnouncesCaught::class, aHouseSignedInto(A_MEMBERS_HOUSE)))->toBe(whereAMemberLands())
         ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), WhatTheAnnouncesCaught::class, aHouseSignedInto(THE_OPERATORS_HOUSE)))->toBe(WhatTheAnnouncesCaught::class);
+});
+
+it('keeps a member from the metrics', function (): void {
+    expect(everyOperatorsScreenAMemberIsKeptFrom())->toHaveKey(AStacksScreen::Metrics->value)
+        ->and(everyOperatorsScreenAMemberIsKeptFrom()[AStacksScreen::Metrics->value])->toBe(HowTheMetricsAreGathered::class)
+        ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), HowTheMetricsAreGathered::class, aHouseSignedInto(A_MEMBERS_HOUSE)))->toBe(whereAMemberLands())
+        ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), HowTheMetricsAreGathered::class, aHouseSignedInto(THE_OPERATORS_HOUSE)))->toBe(HowTheMetricsAreGathered::class);
 });
 
 it('keeps a member from the playback statistics and the settings deciding whose viewing is kept', function (): void {

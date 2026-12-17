@@ -93,6 +93,13 @@ enum AStacksScreen: string
      */
     case PlaybackSettings = '/stacks/{stack}/automations/playback-stats/settings';
 
+    /**
+     * The metrics pipeline: where it stands, each service answering, down or not watched, and the store's size against the days it keeps.
+     *
+     * Under {@see self::Automations} because it is the detail of that screen's metrics row, and is reached from there.
+     */
+    case Metrics = '/stacks/{stack}/automations/metrics';
+
     /** The subtitle finder, each item missing a language, and fetching now and its proof. */
     case Subtitles = '/stacks/{stack}/subtitles';
 
