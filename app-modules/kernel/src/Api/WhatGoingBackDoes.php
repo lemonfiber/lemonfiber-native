@@ -85,6 +85,9 @@ enum WhatGoingBackDoes: string
     /** The operator's own overlay is left as it stands, beyond what lemonfiber puts back. */
     case Leave = 'leave';
 
+    /** A file library cleanup removed is left as it stands; asking for the title again fetches it. */
+    case LeaveCleaned = 'leave-cleaned';
+
     /** A phone's push endpoint is left as it stands, because only the phone holds what a registration is made from. */
     case PushEndpoint = 'push-endpoint';
 

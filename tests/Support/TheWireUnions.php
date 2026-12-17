@@ -94,6 +94,7 @@ use Modules\Kernel\Api\WhatItFaces;
 use Modules\Kernel\Api\WhatItWouldNeed;
 use Modules\Kernel\Api\WhatKeepsItRunning;
 use Modules\Kernel\Api\WhatLemonfiberAsksFor;
+use Modules\Kernel\Api\WhatRemovingAFileCameTo;
 use Modules\Kernel\Api\WhatSortItIs;
 use Modules\Kernel\Api\WhatTheHandoffNeedsNext;
 use Modules\Kernel\Api\WhatTheProofSays;
@@ -107,6 +108,7 @@ use Modules\Kernel\Api\WhereAKeyStands;
 use Modules\Kernel\Api\WhereAMemberStands;
 use Modules\Kernel\Api\WhereAPhoneKeyLives;
 use Modules\Kernel\Api\WhereASyncStands;
+use Modules\Kernel\Api\WhereCleanupStands;
 use Modules\Kernel\Api\WhereCrossSeedingStands;
 use Modules\Kernel\Api\WherePlaybackCountingStands;
 use Modules\Kernel\Api\WhereTheAnnouncesStand;
@@ -281,6 +283,8 @@ final readonly class TheWireUnions
         WherePlaybackCountingStands::class => 'state',
         WhereTheMetricsStand::class => 'state',
         WhetherATargetAnswers::class => 'state',
+        WhereCleanupStands::class => 'state',
+        WhatRemovingAFileCameTo::class => 'came_to',
         WhetherTheServerKeepsPlays::class => 'reporting',
         HowTheirHistoryIsKept::class => 'state',
         WhereTheAnnouncesStand::class => 'state',

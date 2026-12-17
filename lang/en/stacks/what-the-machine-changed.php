@@ -105,6 +105,7 @@ return [
             'run' => 'A service is started again, or stopped again',
             'unrouted' => 'A service\'s way out of the machine is left as it was handed; the next apply hands it its route again',
             'leave' => 'Your own overlay is left as it stands',
+            'leave-cleaned' => 'A file cleanup removed stays removed; asking for the title again fetches it',
             'push-endpoint' => 'A phone\'s push endpoint is left as it stands; only the phone can register it again',
             'regrab' => 'The release is grabbed again and taken off the blocklist',
             'unask' => 'The curator is asked to remove what was asked for, and the ask comes off the household list; nothing is removed that the curator held before',
