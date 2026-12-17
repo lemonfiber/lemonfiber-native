@@ -17,8 +17,6 @@ enum LifecycleField: string implements NamesAWireField
 {
     use SaysWhereItSits;
 
-    /** What the forms named came to: what would run, and what the configuration left out. */
-    case Plan = 'plan';
 
     /** Host ports the verb wanted that another project on the machine already answers on. */
     case PortConflicts = 'port_conflicts';

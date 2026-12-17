@@ -7,7 +7,7 @@ use Modules\Sdk\Api\WireField;
 use Tests\Support\Tree;
 use Tests\Support\WhatTheReadersRead;
 
-// Every name in `WireField`, `WireMoment` and `WireNumber`, and in each envelope's own enum under `Fields`, is a
+// Every name in the shared vocabularies (`WireField` and its siblings), and in each envelope's own enum under `Fields`, is a
 // name a reader reads, and sits in the enum it belongs in.
 //
 // The enum exists because two readers spell the same eight field names, and
@@ -47,11 +47,27 @@ function readersOfTheWire(): array
 /**
  * The enums holding the words more than one envelope carries, by short name.
  *
+ * Read off the module's `Api` directory rather than listed: every enum there
+ * that names wire fields is one, so a vocabulary added beside the others is
+ * held to these rules without an edit.
+ *
  * @return list<string>
  */
 function theSharedWireVocabularies(): array
 {
-    return ['WireField', 'WireMoment', 'WireNumber'];
+    $shared = [];
+
+    $api = Tree::at('app-modules/sdk/src/Api');
+
+    foreach (Tree::filesUnder($api, '.php') as $file) {
+        if (dirname($file) === $api && preg_match('/^enum (\w+): string implements NamesAWireField/m', (string) file_get_contents($file), $named) === 1) {
+            $shared[] = $named[1];
+        }
+    }
+
+    sort($shared);
+
+    return $shared;
 }
 
 /**
@@ -246,7 +262,7 @@ it('keeps a word in an envelope\'s enum only where that envelope is the one it i
 
     expect($misplaced)->toBe([], sprintf(
         "These are in one envelope's enum and read out of another as well:\n  %s\n\n"
-        . "Move each to `WireField`, `WireMoment` or `WireNumber`, the words more than one envelope carries.\n",
+        . "Move each to a shared vocabulary beside `WireField`, the words more than one envelope carries.\n",
         implode("\n  ", $misplaced),
     ));
 });

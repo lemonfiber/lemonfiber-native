@@ -41,11 +41,11 @@ final readonly class WhatEachSyncSays
 
         foreach (InTheOrderSent::rows(Optional::rows($data, QualityField::Sync, self::refused(QualityField::Sync, 0))) as $position => $row) {
             if (! is_array($row)) {
-                throw self::refused(QualityField::Curator, $position);
+                throw self::refused(WireField::Curator, $position);
             }
 
             $found[] = ACuratorsSync::of(
-                Required::text($row, QualityField::Curator, self::refused(QualityField::Curator, $position)),
+                Required::text($row, WireField::Curator, self::refused(WireField::Curator, $position)),
                 Required::text($row, WireField::MediaType, self::refused(WireField::MediaType, $position)),
                 WhereASyncStands::tryFrom(Required::text($row, WireField::State, self::refused(WireField::State, $position)))
                     ?? throw self::refused(WireField::State, $position),

@@ -57,7 +57,7 @@ final readonly class WhatEachFetchCameTo
 
         foreach (InTheOrderSent::rows(Required::rows($outcome, WireField::Placed, $refused)) as $placed) {
             $found[] = is_array($placed)
-                ? ALanguageFetched::placed(Required::text($placed, SubtitlesField::File, $refused), Required::text($placed, SubtitlesField::Language, $refused), Required::text($placed, SubtitlesField::Provider, $refused))
+                ? ALanguageFetched::placed(Required::text($placed, WireField::File, $refused), Required::text($placed, SubtitlesField::Language, $refused), Required::text($placed, SubtitlesField::Provider, $refused))
                 : throw $refused;
         }
 

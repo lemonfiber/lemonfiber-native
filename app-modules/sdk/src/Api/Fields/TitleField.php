@@ -30,6 +30,4 @@ enum TitleField: string implements NamesAWireField
     /** When it came out, as `YYYY-MM-DD`. */
     case Released = 'released';
 
-    /** One season's episodes. */
-    case Episodes = 'episodes';
 }

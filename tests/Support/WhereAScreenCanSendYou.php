@@ -82,7 +82,7 @@ final readonly class WhereAScreenCanSendYou
      */
     private const array ROADS_A_PRESENTER_BUILDS = [
         'household::what-you-can-watch' => ['$this->goes()->title($holding->id())', '$this->goes()->asked($wanted->id())'],
-        'operator::what-the-automation-is-doing' => ['$this->goes()->to(AStacksScreen::CrossSeed)', '$this->goes()->to(AStacksScreen::Announce)', '$this->goes()->to(AStacksScreen::PlaybackStats)', '$this->goes()->to(AStacksScreen::Metrics)'],
+        'operator::what-the-automation-is-doing' => ['$this->goes()->to(AStacksScreen::CrossSeed)', '$this->goes()->to(AStacksScreen::Announce)', '$this->goes()->to(AStacksScreen::PlaybackStats)', '$this->goes()->to(AStacksScreen::Metrics)', '$this->goes()->to(AStacksScreen::Cleanup)'],
         'operator::where-alerts-go-here' => ['$this->goes()->about(AStacksScreen::AlertBackEnd, $backEnd->id())'],
     ];
 

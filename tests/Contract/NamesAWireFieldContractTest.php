@@ -16,6 +16,7 @@ use Modules\Sdk\Api\Fields\BootField;
 use Modules\Sdk\Api\Fields\BundleField;
 use Modules\Sdk\Api\Fields\CapabilitiesField;
 use Modules\Sdk\Api\Fields\CatalogueField;
+use Modules\Sdk\Api\Fields\CleanupField;
 use Modules\Sdk\Api\Fields\ClientsField;
 use Modules\Sdk\Api\Fields\ConfigField;
 use Modules\Sdk\Api\Fields\CopyingField;
@@ -90,6 +91,7 @@ use Modules\Sdk\Api\Fields\WatcherField;
 use Modules\Sdk\Api\Fields\WiringField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireList;
 use Modules\Sdk\Api\WireMoment;
 use Modules\Sdk\Api\WireNumber;
 
@@ -157,6 +159,8 @@ function everyFieldNamedOnTheWire(): array
         ...AnnounceField::cases(),
         ...PlaybackStatsField::cases(),
         ...MetricsField::cases(),
+        ...CleanupField::cases(),
+        ...WireList::cases(),
         ...ViewingHistoryField::cases(),
         ...PluginsField::cases(),
         ...PreviewField::cases(),

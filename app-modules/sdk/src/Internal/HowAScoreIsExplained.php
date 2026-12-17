@@ -60,11 +60,11 @@ final readonly class HowAScoreIsExplained
     /** @param array<mixed> $explained */
     private static function scorer(array $explained): WhoScoresIt
     {
-        $curator = Optional::text($explained, QualityField::Curator, self::refused(QualityField::Curator));
+        $curator = Optional::text($explained, WireField::Curator, self::refused(WireField::Curator));
         $profile = Optional::text($explained, QualityField::Profile, self::refused(QualityField::Profile));
 
         if ($curator === '') {
-            return $profile === '' ? WhoScoresIt::noCurator() : throw self::refused(QualityField::Curator);
+            return $profile === '' ? WhoScoresIt::noCurator() : throw self::refused(WireField::Curator);
         }
 
         if ($profile === '') {

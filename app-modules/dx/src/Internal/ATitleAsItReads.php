@@ -9,6 +9,7 @@ use function is_array;
 
 use Modules\Sdk\Api\Fields\TitleField;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireList;
 
 /**
  * One title on a stand-in stack, as a reader can take it: undated, and with no front door.
@@ -41,11 +42,11 @@ final readonly class ATitleAsItReads
             $fields = self::fieldsOf($season);
             $episodes = [];
 
-            foreach (self::fieldsOf(self::at($fields, TitleField::Episodes->value)) as $episode) {
+            foreach (self::fieldsOf(self::at($fields, WireList::Episodes->value)) as $episode) {
                 $episodes[] = self::unlocated(self::fieldsOf($episode));
             }
 
-            $seasons[] = [...$fields, TitleField::Episodes->value => $episodes];
+            $seasons[] = [...$fields, WireList::Episodes->value => $episodes];
         }
 
         $report[WireField::Title->value] = [...self::unlocated($title), TitleField::Released->value => null, WireField::Seasons->value => $seasons];

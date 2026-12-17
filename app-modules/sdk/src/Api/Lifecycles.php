@@ -66,7 +66,7 @@ final readonly class Lifecycles
 
         $was = WhetherItWasRehearsed::said(Required::flag($data, WireField::Rehearsed, LifecycleIsUnreadable::missing(WireField::Rehearsed)));
         $services = WhereTheServicesEndedUp::of(...self::services($data));
-        $leftOut = self::leftOut(Required::rows($data, LifecycleField::Plan, LifecycleIsUnreadable::missing(LifecycleField::Plan)));
+        $leftOut = self::leftOut(Required::rows($data, WireField::Plan, LifecycleIsUnreadable::missing(WireField::Plan)));
         $portsHeld = ThePortsHeld::of(...self::portsHeld($data));
         $edits = StackEditsSent::in($data, WireField::StackEdits);
 

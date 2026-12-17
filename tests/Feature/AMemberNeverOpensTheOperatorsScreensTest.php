@@ -15,6 +15,7 @@ use Modules\Operator\Internal\Screens\HowPlaybackIsCounted;
 use Modules\Operator\Internal\Screens\HowTheMetricsAreGathered;
 use Modules\Operator\Internal\Screens\Locked;
 use Modules\Operator\Internal\Screens\SignIntoAStack;
+use Modules\Operator\Internal\Screens\WhatCleanupWouldRemove;
 use Modules\Operator\Internal\Screens\WhatCrossSeedingFound;
 use Modules\Operator\Internal\Screens\WhatExtendsThisStack;
 use Modules\Operator\Internal\Screens\WhatIsLeftAloneHere;
@@ -269,6 +270,13 @@ it('keeps a member from the metrics', function (): void {
         ->and(everyOperatorsScreenAMemberIsKeptFrom()[AStacksScreen::Metrics->value])->toBe(HowTheMetricsAreGathered::class)
         ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), HowTheMetricsAreGathered::class, aHouseSignedInto(A_MEMBERS_HOUSE)))->toBe(whereAMemberLands())
         ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), HowTheMetricsAreGathered::class, aHouseSignedInto(THE_OPERATORS_HOUSE)))->toBe(HowTheMetricsAreGathered::class);
+});
+
+it('keeps a member from library cleanup', function (): void {
+    expect(everyOperatorsScreenAMemberIsKeptFrom())->toHaveKey(AStacksScreen::Cleanup->value)
+        ->and(everyOperatorsScreenAMemberIsKeptFrom()[AStacksScreen::Cleanup->value])->toBe(WhatCleanupWouldRemove::class)
+        ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), WhatCleanupWouldRemove::class, aHouseSignedInto(A_MEMBERS_HOUSE)))->toBe(whereAMemberLands())
+        ->and(whatIsBuiltFor(aKeychainHoldingBothSessions(), WhatCleanupWouldRemove::class, aHouseSignedInto(THE_OPERATORS_HOUSE)))->toBe(WhatCleanupWouldRemove::class);
 });
 
 it('keeps a member from the playback statistics and the settings deciding whose viewing is kept', function (): void {

@@ -59,8 +59,6 @@ enum PluginsField: string implements NamesAWireField
     /** Whether proving a plugin again cleared every answer kept against it. */
     case Cleared = 'cleared';
 
-    /** What asking a proof came to; absent where it was not asked. */
-    case CameTo = 'came_to';
 
     /** What a proof establishes, in one line. */
     case Establishes = 'establishes';
