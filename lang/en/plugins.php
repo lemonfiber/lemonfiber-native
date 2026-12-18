@@ -35,6 +35,8 @@ return [
         'a_key' => ':key',
         'an_identity' => ':subject, issued by :issuer, built in :repository',
         'forget' => 'Forget this key',
+        'forget_the_key' => 'Forget the key :glance',
+        'forget_the_identity' => 'Forget :subject, issued by :issuer',
         'pasted' => 'Public key',
         'pasted_is' => 'A P-256 public key, pasted whole',
         'issuer' => 'Issuer',

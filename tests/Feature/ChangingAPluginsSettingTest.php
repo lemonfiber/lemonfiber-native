@@ -675,7 +675,7 @@ it('lists each password of another service the plugin waits for a grant of, and 
         __('stacks.credentials.grants.waiting', ['plugin' => 'gluetun', 'fills' => 'library-scan']),
         __('stacks.credentials.grants.asks', ['asks' => 'gluetun']),
     )->and($drawn->said())->not->toContain(__('stacks.credentials.grants.waiting', ['plugin' => 'tdarr', 'fills' => 'library-scan']))
-        ->and(array_keys($drawn->offers(), __('stacks.credentials.grants.give'), strict: true))->toHaveCount(1)
+        ->and(array_keys($drawn->offers(), __('stacks.credentials.grants.give_it', ['credential' => 'plex.token', 'plugin' => 'gluetun']), strict: true))->toHaveCount(1)
         ->and($screen->goes()->givingAGrant('plex.token@gluetun'))->toEndWith('/credentials/plex.token%40gluetun')
         ->and($none->said())->not->toContain(__('plugins.settings.waiting'));
 });

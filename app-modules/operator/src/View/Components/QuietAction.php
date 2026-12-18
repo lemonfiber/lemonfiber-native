@@ -38,9 +38,15 @@ use function view;
  * `$tap` and `$goes` behave as {@see Action}'s do: exactly one is set, because
  * a control that does two things on one press is two controls sharing a name.
  * A road may carry what the screen it opens needs, as a link's does.
+ *
+ * `$answersTo` is the name a reader hears where the drawn label is not enough,
+ * as {@see Action}'s is: a line drawn once per row names the row it acts on.
  */
 final class QuietAction extends Component
 {
+    /** The name this control answers to, which keys it and is the one a reader hears. */
+    public readonly string $named;
+
     /**
      * @param array<string, string> $carries what the road hands the screen it opens, besides the route
      */
@@ -49,7 +55,10 @@ final class QuietAction extends Component
         public readonly ?string $tap = null,
         public readonly ?string $goes = null,
         public readonly array $carries = [],
-    ) {}
+        ?string $answersTo = null,
+    ) {
+        $this->named = $answersTo ?? $label;
+    }
 
     public function render(): View
     {

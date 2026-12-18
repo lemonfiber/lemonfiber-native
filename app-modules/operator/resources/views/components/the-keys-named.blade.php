@@ -2,7 +2,7 @@
 <x-operator::note>{{ __('plugins.keys.why') }}</x-operator::note>
 @forelse ($keys as $key)
     <x-design::body>{{ __($key->said, $key->filling) }}</x-design::body>
-    <x-operator::quiet-action :label="__('plugins.keys.forget')" :tap="$key->forget" />
+    <x-operator::quiet-action :label="__('plugins.keys.forget')" :answers-to="__($key->forgetSaid, $key->forgetFilling)" :tap="$key->forget" />
 @empty
     <x-operator::note>{{ __('plugins.keys.none') }}</x-operator::note>
 @endforelse
