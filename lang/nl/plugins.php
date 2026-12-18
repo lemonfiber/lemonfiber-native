@@ -35,6 +35,8 @@ return [
         'a_key' => ':key',
         'an_identity' => ':subject, uitgegeven door :issuer, gebouwd in :repository',
         'forget' => 'Sleutel vergeten',
+        'forget_the_key' => 'De sleutel :glance vergeten',
+        'forget_the_identity' => ':subject, uitgegeven door :issuer, vergeten',
         'pasted' => 'Publieke sleutel',
         'pasted_is' => 'Een P-256 publieke sleutel, in zijn geheel geplakt',
         'issuer' => 'Uitgever',

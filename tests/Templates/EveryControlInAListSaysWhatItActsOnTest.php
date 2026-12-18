@@ -39,7 +39,7 @@ use Tests\Support\Template;
 const WHAT_A_LOOP_IS_MADE_OF = [
     'opens' => '/@(?:forelse|foreach)\s*\(/',
     'closes' => '/@(?:endforelse|endforeach)\b/',
-    'control' => '/<x-(?:operator::action|design::(?:action|link|row|chip))\b.*?\/>/s',
+    'control' => '/<x-(?:operator::(?:action|quiet-action|offered-action|port-row)|design::(?:action|link|row|chip|toggle))\b.*?\/>/s',
 ];
 
 /**
@@ -70,13 +70,14 @@ function everyControlDrawnPerRow(string $source): array
 /**
  * Whether a person operates this tag.
  *
- * Every action, link and chip is operated. A row is operated only where it
- * goes somewhere or does something: a row with neither is a line on a card, and
- * a reader hears its headline, which already names the row it is.
+ * Every action, link, chip and toggle is operated. A row, a port's row among
+ * them, is operated only where it goes somewhere or does something: a row with
+ * neither is a line on a card, and a reader hears its headline, which already
+ * names the row it is.
  */
 function itIsOperated(string $tag): bool
 {
-    return ! str_starts_with($tag, '<x-design::row')
+    return ! str_starts_with($tag, '<x-design::row') && ! str_starts_with($tag, '<x-operator::port-row')
         || preg_match('/\s:?(?:goes|tap)\s*=/', $tag) === 1;
 }
 
@@ -117,7 +118,7 @@ function everyLoopAndControlIn(string $source): array
  */
 function aRowsControlNamesItsRow(string $tag): bool
 {
-    preg_match_all('/\b(?:label|answers-to)\s*=\s*"(.*?)"/s', $tag, $named);
+    preg_match_all('/\s:?(?:label|answers-to|name)\s*=\s*"(.*?)"/s', $tag, $named);
 
     // The screen itself is on every pass of the loop, so it cannot be what
     // makes a name vary; anything else in scope inside a loop came from the
@@ -132,14 +133,16 @@ it('a control drawn once per row says which row it is on', function (): void {
     $looked = 0;
 
     foreach (Template::all() as $template) {
-        foreach (everyControlDrawnPerRow($template->composedSource()) as $control) {
+        $composed = $template->composedSource();
+
+        foreach (everyControlDrawnPerRow($composed) as $control) {
             $looked++;
 
             if (! aRowsControlNamesItsRow($control['tag'])) {
                 $unnamed[] = sprintf(
-                    '%s:%d — %s',
+                    '%s, line %d as composed — %s',
                     $template->path,
-                    $template->lineAt($control['at']),
+                    substr_count($composed, "\n", 0, $control['at']) + 1,
                     trim(preg_replace('/\s+/', ' ', $control['tag']) ?? ''),
                 );
             }

@@ -72,7 +72,7 @@ return [
             'in_force' => 'In gebruik: :glance',
             'not_the_pairing' => 'De mediaserver toont dit certificaat aan de diensten binnen de stack. Het is niet het certificaat dat deze telefoon vertrouwt, dus vervangen laat de koppeling van deze telefoon zoals die is.',
             'replace' => 'Het certificaat vervangen',
-            'replace_it' => 'Het interne certificaat van de mediaserver vervangen',
+            'replace_it' => ':credential, het interne certificaat van de mediaserver, vervangen',
         ],
         'replace' => [
             'working' => 'De machine wordt gevraagd',

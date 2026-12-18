@@ -94,7 +94,7 @@
                 <x-design::note>{{ __('stacks.credentials.certificate.not_the_pairing') }}</x-design::note>
                 <x-operator::offered-action
                     :label="__('stacks.credentials.certificate.replace')"
-                    :answers-to="__('stacks.credentials.certificate.replace_it')"
+                    :answers-to="__('stacks.credentials.certificate.replace_it', ['credential' => $credential->name])"
                     tap="replaceTheCertificate()"
                     :offer="$this->offered(ReplacingACertificate::Replace)"
                     tone="tonal"

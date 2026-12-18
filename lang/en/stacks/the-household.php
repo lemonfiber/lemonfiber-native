@@ -76,7 +76,7 @@ return [
             'in_force' => 'In force: :glance',
             'not_the_pairing' => 'The media server shows this certificate to the services inside the stack. It is not the one this phone trusts, so replacing it leaves this phone\'s pairing as it is.',
             'replace' => 'Replace the certificate',
-            'replace_it' => 'Replace the media server\'s internal certificate',
+            'replace_it' => 'Replace :credential, the media server\'s internal certificate',
         ],
         'replace' => [
             'working' => 'Asking the machine',

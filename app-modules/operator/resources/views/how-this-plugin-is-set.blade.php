@@ -62,7 +62,7 @@
             <x-design::card>
                 <x-design::strong>{{ __('stacks.credentials.grants.of', ['credential' => $grant->credential, 'whose' => $grant->whose]) }}</x-design::strong>
                 <x-operator::the-grant :grant="$grant" />
-                <x-operator::quiet-action :label="__('stacks.credentials.grants.give')" :goes="$this->goes()->givingAGrant($grant->named)" />
+                <x-operator::quiet-action :label="__('stacks.credentials.grants.give')" :answers-to="__('stacks.credentials.grants.give_it', ['credential' => $grant->credential, 'plugin' => $grant->plugin])" :goes="$this->goes()->givingAGrant($grant->named)" />
             </x-design::card>
         @empty
             {{-- Drawn only where it waits for one. --}}
