@@ -31,6 +31,7 @@ use Modules\Kernel\Api\AskingWhatIsLeftAlone;
 use Modules\Kernel\Api\AskingWhatSetupDecided;
 use Modules\Kernel\Api\AskingWhatSetupSettled;
 use Modules\Kernel\Api\Cataloguing;
+use Modules\Kernel\Api\ChangingACredentialGrant;
 use Modules\Kernel\Api\ChoosingAFiller;
 use Modules\Kernel\Api\ChoosingHowTheyAreTold;
 use Modules\Kernel\Api\ChoosingQuality;
@@ -41,7 +42,6 @@ use Modules\Kernel\Api\Copying;
 use Modules\Kernel\Api\CountingPlayback;
 use Modules\Kernel\Api\CrossSeeding;
 use Modules\Kernel\Api\Encoding;
-use Modules\Kernel\Api\EndingACredentialGrant;
 use Modules\Kernel\Api\Explaining;
 use Modules\Kernel\Api\ExtendingTheStack;
 use Modules\Kernel\Api\FetchingArtwork;
@@ -160,7 +160,7 @@ use Modules\Sdk\Api\Forewarners;
 use Modules\Sdk\Api\Forgetters;
 use Modules\Sdk\Api\Foundations;
 use Modules\Sdk\Api\Graders;
-use Modules\Sdk\Api\GrantEnders;
+use Modules\Sdk\Api\GrantChangers;
 use Modules\Sdk\Api\Grantors;
 use Modules\Sdk\Api\Guards;
 use Modules\Sdk\Api\Guides;
@@ -513,7 +513,7 @@ final class TheWayToEveryStack extends ServiceProvider
         // Who gets in: the credentials, which app to watch on, and the front
         // door, each read beside the rest and bound for the same reason.
         $this->app->bind(Safekeeping::class, Keyholders::class);
-        $this->app->bind(EndingACredentialGrant::class, GrantEnders::class);
+        $this->app->bind(ChangingACredentialGrant::class, GrantChangers::class);
         $this->app->bind(ReplacingTheInternalCertificate::class, CertificateReplacers::class);
         $this->app->bind(KeepingKeysForApps::class, KeyKeepers::class);
         $this->app->bind(KeepingPhoneKeys::class, PhoneKeyKeepers::class);

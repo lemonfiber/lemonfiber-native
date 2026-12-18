@@ -41,6 +41,20 @@ final readonly class PluginLines implements Countable, IteratorAggregate
         return new self(array_values($lines));
     }
 
+    /** Those of these that are not among the others, each once, in this order. */
+    public function apartFrom(self $others): self
+    {
+        $kept = [];
+
+        foreach ($this->lines as $line) {
+            if (! in_array($line, $others->lines, strict: true) && ! in_array($line, $kept, strict: true)) {
+                $kept[] = $line;
+            }
+        }
+
+        return new self($kept);
+    }
+
     /** No lines at all. */
     public static function none(): self
     {

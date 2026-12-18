@@ -10,7 +10,7 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\ScopeOfACopy;
 use Modules\Operator\Internal\Presenters\HowABundleReads;
 use Modules\Operator\Internal\Presenters\HowACopyReads;
-use Modules\Operator\Internal\Presenters\HowACredentialRevokeReads;
+use Modules\Operator\Internal\Presenters\HowAGrantChangeReads;
 use Modules\Operator\Internal\Presenters\HowAGuardReads;
 use Modules\Operator\Internal\Presenters\HowALandingReads;
 use Modules\Operator\Internal\Presenters\HowAMendingReads;
@@ -58,8 +58,8 @@ use Modules\Operator\Internal\ViewModels\SaysWhereTheWorkStands;
 use Modules\Operator\Internal\ViewModels\TakingItOffTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheAcceptanceTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheAllowanceChangeTurnedOutToBe;
-use Modules\Operator\Internal\ViewModels\TheCredentialRevokeTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheForgettingTurnedOutToBe;
+use Modules\Operator\Internal\ViewModels\TheGrantChangeTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheInvitationTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheLineChangeTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheMoveTurnedOutToBe;
@@ -184,10 +184,10 @@ function everyReportOnWork(): array
             'ended' => new HowTheAllowanceChangeReads()->ended(null),
             'met' => new HowTheAllowanceChangeReads()->met($stood),
         ],
-        TheCredentialRevokeTurnedOutToBe::class => [
-            'running' => new HowACredentialRevokeReads()->running(),
-            'ended' => new HowACredentialRevokeReads()->ended(null),
-            'met' => new HowACredentialRevokeReads()->met($stood),
+        TheGrantChangeTurnedOutToBe::class => [
+            'running' => new HowAGrantChangeReads()->running(),
+            'ended' => new HowAGrantChangeReads()->ended(null),
+            'met' => new HowAGrantChangeReads()->met($stood),
         ],
         TheReplacementTurnedOutToBe::class => [
             'running' => new HowAReplacementReads()->running(),

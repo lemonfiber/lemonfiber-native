@@ -23,9 +23,6 @@ enum BootField: string implements NamesAWireField
     /** The newest check kept against any start. */
     case LastVerified = 'last_verified';
 
-    /** Why a run after the latest start started nothing. */
-    case Declined = 'declined';
-
     /** How many starts the stack has failed to come back after. */
     case FailedBoots = 'failed_boots';
 

@@ -20,12 +20,25 @@ final readonly class WhatAnInstallChanges
         private TheGrantsAsked $granting,
         private TheUpstreamsWritten $sharing,
         private TheServicesWaiting $waiting,
+        private TheGrantsEnded $ended,
     ) {}
 
     /** These, as the stack listed them. */
     public static function these(ThePluginChanges $changes, TheContestsLeft $contests, TheSettingsItOverrides $overrides, TheShapesTaken $taking, TheGrantsAsked $granting, TheUpstreamsWritten $sharing, TheServicesWaiting $waiting): self
     {
-        return new self($changes, $contests, $overrides, $taking, $granting, $sharing, $waiting);
+        return new self($changes, $contests, $overrides, $taking, $granting, $sharing, $waiting, TheGrantsEnded::these());
+    }
+
+    /** The same, ending these grants. */
+    public function ending(TheGrantsEnded $ended): self
+    {
+        return new self($this->changes, $this->contests, $this->overrides, $this->taking, $this->granting, $this->sharing, $this->waiting, $ended);
+    }
+
+    /** Every grant it ended or would end. */
+    public function ended(): TheGrantsEnded
+    {
+        return $this->ended;
     }
 
     /** Every change, in order. */

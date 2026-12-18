@@ -11,11 +11,12 @@ namespace Modules\Kernel\Api;
  * name; each value a recipe would carry elsewhere is approved as itself, and
  * only an approval the reading listed is carried. One the operator left off is
  * left off: what an install missing an approval comes to is the stack's
- * answer, not this app's.
+ * answer, not this app's. A credential of another service the operator left
+ * unapproved is declined, so the install goes on without it.
  */
 final readonly class APluginInstallAgreed
 {
-    private function __construct(private APluginSource $source, private string $agreement, private PluginLines $approved) {}
+    private function __construct(private APluginSource $source, private string $agreement, private PluginLines $approved, private PluginLines $declined) {}
 
     /** Agreed against that reading, with these values approved as it spells each; an answer that was not a reading is refused. */
     public static function after(ThePlugins $reading, APluginSource $source, PluginLines $approved): self
@@ -24,7 +25,7 @@ final readonly class APluginInstallAgreed
             throw APluginActWasNotRehearsed::before(ExtendingIt::Install);
         }
 
-        return new self($source, $reading->agreement(), $approved->alsoIn($reading->approvals()));
+        return new self($source, $reading->agreement(), $approved->alsoIn($reading->approvals()), $reading->grantApprovals()->apartFrom($approved));
     }
 
     /** Where the plugin comes from, as the reading was asked about it. */
@@ -43,5 +44,11 @@ final readonly class APluginInstallAgreed
     public function approved(): PluginLines
     {
         return $this->approved;
+    }
+
+    /** Every credential the reading would hand over that the operator left unapproved, declined as the reading spells each. */
+    public function declined(): PluginLines
+    {
+        return $this->declined;
     }
 }

@@ -187,6 +187,10 @@
     @empty
         <x-operator::note>{{ __('plugins.unfilled_nothing') }}</x-operator::note>
     @endforelse
+    @unless ($this->answer()->removal->ended === [])
+        <x-operator::heading>{{ __('plugins.granting.ended') }}</x-operator::heading>
+        <x-operator::the-grants-ended :ended="$this->answer()->removal->ended" />
+    @endunless
 
     {{-- What taking its changes off the machine would come to, or came to. --}}
     <x-operator::heading>{{ __('plugins.what_goes_back') }}</x-operator::heading>

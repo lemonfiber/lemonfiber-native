@@ -12,11 +12,13 @@ final readonly class ThePluginsSettingsAsRead
      * @param list<AStackSettingAsShown> $settings every setting its services read
      * @param list<ASecretAsShown>         $secrets  every secret its services read
      * @param list<AGrantAsShown>          $grants   every credential of another service granted to it
+     * @param list<AGrantAsShown>          $waiting  every credential of another service it waits for a grant of
      */
     public function __construct(
         public string $plugin,
         public array $settings,
         public array $secrets,
         public array $grants,
+        public array $waiting,
     ) {}
 }

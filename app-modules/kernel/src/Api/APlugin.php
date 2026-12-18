@@ -76,7 +76,7 @@ final readonly class APlugin
         return $this->services;
     }
 
-    /** The same plugin, holding these grants of credentials of other services. */
+    /** The same plugin, holding these grants of credentials of other services, granted or waiting. */
     public function holding(TheCredentialGrants $grants): self
     {
         return new self($this->id, $this->version, $this->name, $this->vouched, $this->recipes, $this->services, $grants, $this->captured, $this->images);
@@ -109,7 +109,13 @@ final readonly class APlugin
     /** Every credential of another service the operator granted it, as a third-party plugin. */
     public function grants(): TheCredentialGrants
     {
-        return $this->grants;
+        return $this->grants->standing(WhetherAGrantCrosses::Granted);
+    }
+
+    /** Every credential of another service the operator declined to grant it, waiting until it is granted. */
+    public function declined(): TheCredentialGrants
+    {
+        return $this->grants->standing(WhetherAGrantCrosses::Waiting);
     }
 
     /** Every recipe, in the manifest's order. */

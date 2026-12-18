@@ -13,6 +13,7 @@ use Modules\Kernel\Api\AChangePutBack;
 use Modules\Kernel\Api\ACredentialGrant;
 use Modules\Kernel\Api\AFileReshipped;
 use Modules\Kernel\Api\AGrantAsked;
+use Modules\Kernel\Api\AGrantEnded;
 use Modules\Kernel\Api\AMomentAsWritten;
 use Modules\Kernel\Api\AnAdapterWritingItsUpstream;
 use Modules\Kernel\Api\AnAnswerOutOfContract;
@@ -42,8 +43,10 @@ use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheAnswersOutOfContract;
 use Modules\Kernel\Api\TheCapabilitiesLeftUnfilled;
 use Modules\Kernel\Api\TheContestsLeft;
+use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\TheFilesReshipped;
 use Modules\Kernel\Api\TheGrantsAsked;
+use Modules\Kernel\Api\TheGrantsEnded;
 use Modules\Kernel\Api\TheInputsARecipeAsks;
 use Modules\Kernel\Api\TheInstalledPlugins;
 use Modules\Kernel\Api\ThePlaceholders;
@@ -60,6 +63,7 @@ use Modules\Kernel\Api\TheUpstreamsWritten;
 use Modules\Kernel\Api\TheValuesItCarries;
 use Modules\Kernel\Api\TheVersionsItMovesBetween;
 use Modules\Kernel\Api\WhatAChangePuts;
+use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Kernel\Api\WhatAnInstallChanges;
 use Modules\Kernel\Api\WhatAProofCameTo;
 use Modules\Kernel\Api\WhatAServiceWaitsFor;
@@ -69,6 +73,7 @@ use Modules\Kernel\Api\WhatTheChecksMade;
 use Modules\Kernel\Api\WhatVouchesForAPlugin;
 use Modules\Kernel\Api\WhatWentBack;
 use Modules\Kernel\Api\WhenARecipeRuns;
+use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 
 /**
@@ -93,6 +98,9 @@ final readonly class APluginAsItArrives
 
     /** The line the reading asks the grant of Plex's token to Tdarr by. */
     public const string GRANT_APPROVAL = 'plex.token@tdarr';
+
+    /** The command the stack names for replacing the token a grant ended on. */
+    public const string ROTATE = 'lemonfiber credentials --rotate jellyfin.key';
 
     /**
      * Tdarr, as a record on the wire holds it.
@@ -221,8 +229,19 @@ final readonly class APluginAsItArrives
     {
         return [
             ...self::aReadingOnTheWire(),
-            'granting' => [['credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'approval' => self::GRANT_APPROVAL]],
+            'granting' => [['credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'asks' => 'tdarr-node', 'approval' => self::GRANT_APPROVAL]],
+            'ended' => self::theGrantsEndedOnTheWire(),
         ];
+    }
+
+    /**
+     * The grant of Jellyfin's key to Tdarr, ended, as an act's answer carries it.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function theGrantsEndedOnTheWire(): array
+    {
+        return [['grant' => ['plugin' => 'tdarr', 'credential' => 'jellyfin.key', 'of' => 'jellyfin', 'for' => 'library-scan', 'state' => 'granted'], 'held' => true, 'rotate' => self::ROTATE]];
     }
 
     /**
@@ -482,8 +501,8 @@ final readonly class APluginAsItArrives
                 self::held(),
                 recorded: false,
                 changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(
-                    AGrantAsked::of(ACredentialGrant::of(APluginId::called('tdarr'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds('')), self::GRANT_APPROVAL),
-                ), TheUpstreamsWritten::these(), TheServicesWaiting::none()),
+                    AGrantAsked::of(ACredentialGrant::of(APluginId::called('tdarr'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds(''))->askedBy(ServiceId::called('tdarr-node')), self::GRANT_APPROVAL),
+                ), TheUpstreamsWritten::these(), TheServicesWaiting::none())->ending(self::theGrantsEnded()),
                 proofs: TheProofs::these(self::proof(WhatAProofCameTo::notAsked())),
                 checks: WhatTheChecksMade::notAsked(),
             ),
@@ -683,6 +702,35 @@ final readonly class APluginAsItArrives
         );
     }
 
+    /** The removal read, ending the grant Tdarr held, as this app holds it. */
+    public static function theRemovalReadingThatEndsAGrant(): ThePlugins
+    {
+        return self::aRemoval(self::wentBack(WhetherItWasRehearsed::Rehearsed), removed: false, ended: self::theGrantsEnded());
+    }
+
+    /** Tdarr installed, with Plex's token declined at its install and waiting for a grant. */
+    public static function theListingWithAGrantDeclined(): ThePlugins
+    {
+        return ThePlugins::listed(
+            TheInstalledPlugins::these(self::held()->holding(TheCredentialGrants::of(
+                ACredentialGrant::of(APluginId::called('tdarr'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds(''))
+                    ->askedBy(ServiceId::called('tdarr-node'))
+                    ->standing(WhetherAGrantCrosses::Waiting),
+            ))),
+            ThePluginSources::these(),
+            TheAnswersOutOfContract::these(),
+        );
+    }
+
+    /** The grant of Jellyfin's key to Tdarr, ended, which Tdarr may still hold. */
+    public static function theGrantsEnded(): TheGrantsEnded
+    {
+        return TheGrantsEnded::these(AGrantEnded::of(
+            ACredentialGrant::of(APluginId::called('tdarr'), 'jellyfin.key', ServiceId::called('jellyfin'), 'library-scan', AMomentAsWritten::inSeconds('')),
+            WhatAnEndLeaves::said(held: true, rotate: self::ROTATE),
+        ));
+    }
+
     /** The install with Tdarr's adapter writing Tdarr's own files, as a reading. */
     private static function theSharingInstall(): APluginInstall
     {
@@ -705,7 +753,7 @@ final readonly class APluginAsItArrives
         );
     }
 
-    private static function aRemoval(ARunPutBack $wentBack, bool $removed, string $agreement = self::AGREEMENT): ThePlugins
+    private static function aRemoval(ARunPutBack $wentBack, bool $removed, string $agreement = self::AGREEMENT, ?TheGrantsEnded $ended = null): ThePlugins
     {
         return ThePlugins::about(
             TheInstalledPlugins::these(self::held()),
@@ -717,6 +765,7 @@ final readonly class APluginAsItArrives
                 TheCapabilitiesLeftUnfilled::these(ACapabilityLeftUnfilled::of('transcode', 'tdarr')),
                 removed: $removed,
                 wentBack: $wentBack,
+                ended: $ended ?? TheGrantsEnded::these(),
             ),
         );
     }

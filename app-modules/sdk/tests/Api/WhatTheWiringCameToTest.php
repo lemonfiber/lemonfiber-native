@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Tests\Api;
 
+use function array_filter;
 use function array_slice;
+use function array_values;
 use function count;
 use function expect;
 use function explode;
@@ -15,6 +17,7 @@ use function it;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\EnvelopeIsNotRead;
 use Modules\Kernel\Api\TheWiring;
+use Modules\Kernel\Api\WhereAConnectionStands;
 use Modules\Sdk\Api\SeedIsUnreadable;
 use Modules\Sdk\Api\WhatTheWiringCameTo;
 
@@ -62,6 +65,7 @@ function aRunOfEveryState(): array
             ['connection' => 'Gluetun into qBittorrent', 'severity' => $informational, 'state' => ['state' => 'restarted', 'service' => 'qbittorrent']],
             ['connection' => 'Transmission into Sonarr', 'severity' => $informational, 'state' => ['state' => 'taken-back']],
             ['connection' => 'Transmission into Radarr', 'severity' => $informational, 'state' => ['state' => 'would-take-back']],
+            ['connection' => 'Plex into Tdarr', 'severity' => $informational, 'state' => ['state' => 'not-granted', 'credential' => 'plex.token', 'cure' => 'lemonfiber credentials --grant plex.token@tdarr']],
         ],
     ];
 }
@@ -136,7 +140,21 @@ it('reads every connection in its own state, with the stack\'s words and what a 
         'Gluetun into qBittorrent|restarted|||||',
         'Transmission into Sonarr|taken-back|||||',
         'Transmission into Radarr|would-take-back|||||',
+        'Plex into Tdarr|not-granted|||||',
     ]));
+});
+
+it('reads a connection waiting for a grant with the credential it waits for and the grant that cures it, and refuses one naming neither', function (): void {
+    $read = [];
+
+    foreach (WhatTheWiringCameTo::in(aRunSaying(aRunOfEveryState())) as $connection) {
+        $ended = $connection->ended();
+        $read[] = $ended->state() === WhereAConnectionStands::NotGranted ? sprintf('%s|%s', $ended->credential(), $ended->cure()) : null;
+    }
+
+    expect(array_values(array_filter($read)))->toBe(['plex.token|lemonfiber credentials --grant plex.token@tdarr'])
+        ->and(static fn(): TheWiring => WhatTheWiringCameTo::in(aRunSaying(aRunWith(aRunOfEveryState(), ['wirings', 17, 'state', 'credential'], ' '))))->toThrow(SeedIsUnreadable::class)
+        ->and(static fn(): TheWiring => WhatTheWiringCameTo::in(aRunSaying(aRunWith(aRunOfEveryState(), ['wirings', 17, 'state', 'cure'], 'absent'))))->toThrow(SeedIsUnreadable::class);
 });
 
 it('reads a rehearsed run as one, and a run that could not judge drift as that', function (): void {

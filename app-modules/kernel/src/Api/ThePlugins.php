@@ -100,6 +100,16 @@ final readonly class ThePlugins
         };
     }
 
+    /** Every line a credential the reading would hand over is approved or declined by, as the stack spells each. */
+    public function grantApprovals(): PluginLines
+    {
+        return match (true) {
+            $this->about instanceof APluginInstall => $this->about->granting()->approvals(),
+            $this->about instanceof AnUpdate => $this->about->install()->granting()->approvals(),
+            default => PluginLines::none(),
+        };
+    }
+
     /** Whether this is a reading of an install, which a yes to installing may quote. */
     public function readsAnInstall(): bool
     {

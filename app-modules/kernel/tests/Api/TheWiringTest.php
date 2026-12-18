@@ -117,6 +117,15 @@ it('carries lemonfiber\'s value beside the operator\'s, and refuses a conflict w
         ->and(static fn(): HowAConnectionEnded => HowAConnectionEnded::conflicted(' ', '/mnt/downloads'))->toThrow(TheWiringSaysNothing::class, '`ours`');
 });
 
+it('carries the credential a connection waits for a grant of and the command that grants it, and refuses either blank', function (): void {
+    $waiting = HowAConnectionEnded::notGranted('plex.token', 'lemonfiber credentials --grant plex.token@tdarr');
+
+    expect([$waiting->state(), $waiting->credential(), $waiting->cure()])->toBe([WhereAConnectionStands::NotGranted, 'plex.token', 'lemonfiber credentials --grant plex.token@tdarr'])
+        ->and(HowAConnectionEnded::plainly(WhereAConnectionStands::Wired)->credential())->toBe('')
+        ->and(static fn(): HowAConnectionEnded => HowAConnectionEnded::notGranted(' ', 'lemonfiber credentials --grant plex.token@tdarr'))->toThrow(TheWiringSaysNothing::class, '`credential`')
+        ->and(static fn(): HowAConnectionEnded => HowAConnectionEnded::notGranted('plex.token', ''))->toThrow(TheWiringSaysNothing::class, '`cure`');
+});
+
 it('asks for a wiring run and a choice of filler by lemonfiber\'s names for them', function (): void {
     expect(WhatToDoAboutWiring::Wire->asked())->toBe('seed')
         ->and(WhatToDoAboutWiring::Fill->asked())->toBe('wiring-fill')

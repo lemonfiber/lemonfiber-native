@@ -94,6 +94,7 @@ final readonly class HowAPluginAccountReads
             updatable: $plugin->canBeUpdated(),
             outOfContract: $this->outOfContract($outOfContract),
             images: $this->images($plugin->images()),
+            declined: new HowGrantsEndedRead()->notGranted($plugin->declined()),
         );
     }
 
@@ -155,6 +156,7 @@ final readonly class HowAPluginAccountReads
             putBack: $putBack instanceof HowPuttingARunBackWent ? $putBack : null,
             waiting: new HowAServiceWaitingReads()->these($install->waiting()),
             secured: $install->secured(),
+            ended: new HowGrantsEndedRead()->ended($install->ended()),
         );
     }
 
@@ -212,6 +214,7 @@ final readonly class HowAPluginAccountReads
             interrupts: $this->lines($removal->interrupts()),
             leaves: $leaves,
             wentBack: new HowARunBackReads()->done($removal->wentBack()),
+            ended: new HowGrantsEndedRead()->ended($removal->ended()),
         );
     }
 
@@ -349,6 +352,7 @@ final readonly class HowAPluginAccountReads
                 credential: $grant->credential(),
                 whose: $grant->whose()->named(),
                 fills: $grant->fills(),
+                asks: HowAGrantReads::whoAsks($grant),
                 switch: $this->switchFor($asked->approval(), $approvals, $approved),
             );
         }

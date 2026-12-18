@@ -541,8 +541,8 @@ it('asks an update with the plugin and the source it came from, and a removal wi
     $extending->remove(aStackToExtend(), theSessionPluginsAreAskedOn(), APluginRemovalAgreed::after(APluginAsItArrives::theRemovalReading(), aTdarrThatCanBeUpdated()));
 
     expect($sent)->toBe([
-        ['/api/actions/plugin-update', ['offer' => null, 'plugin' => 'tdarr', 'source' => 'tdarr', 'signers' => [], 'approved' => [], 'inputs' => []], true],
-        ['/api/actions/plugin-update', ['offer' => APluginAsItArrives::AGREEMENT, 'plugin' => 'tdarr', 'source' => 'tdarr', 'signers' => [], 'approved' => [APluginAsItArrives::APPROVAL], 'inputs' => []], true],
+        ['/api/actions/plugin-update', ['offer' => null, 'plugin' => 'tdarr', 'source' => 'tdarr', 'signers' => [], 'approved' => [], 'declined' => [], 'inputs' => []], true],
+        ['/api/actions/plugin-update', ['offer' => APluginAsItArrives::AGREEMENT, 'plugin' => 'tdarr', 'source' => 'tdarr', 'signers' => [], 'approved' => [APluginAsItArrives::APPROVAL], 'declined' => [], 'inputs' => []], true],
         ['/api/actions/plugin-remove', ['offer' => null, 'plugin' => 'tdarr'], true],
         ['/api/actions/plugin-remove', ['offer' => APluginAsItArrives::AGREEMENT, 'plugin' => 'tdarr'], true],
     ]);
@@ -572,8 +572,30 @@ it('asks the listing at its endpoint, the rehearsal with the source alone, and t
     // recipe inputs, so `inputs` is always empty.
     expect($sent)->toBe([
         ['/api/plugins', null, false],
-        ['/api/actions/plugin-install', ['offer' => null, 'source' => 'https://example.com/tdarr.git@v2', 'signers' => [], 'approved' => [], 'inputs' => []], true],
-        ['/api/actions/plugin-install', ['offer' => APluginAsItArrives::AGREEMENT, 'source' => 'tdarr', 'signers' => [], 'approved' => [APluginAsItArrives::APPROVAL], 'inputs' => []], true],
+        ['/api/actions/plugin-install', ['offer' => null, 'source' => 'https://example.com/tdarr.git@v2', 'signers' => [], 'approved' => [], 'declined' => [], 'inputs' => []], true],
+        ['/api/actions/plugin-install', ['offer' => APluginAsItArrives::AGREEMENT, 'source' => 'tdarr', 'signers' => [], 'approved' => [APluginAsItArrives::APPROVAL], 'declined' => [], 'inputs' => []], true],
+    ]);
+});
+
+it('declines each credential of another service left off, by the name the reading gives it, and approves each switched on', function (): void {
+    $sent = [];
+    MockClient::destroyGlobal();
+    MockClient::global([
+        '*' => static function (PendingRequest $asked) use (&$sent): MockResponse {
+            $body = $asked->body()?->all();
+            $sent[] = is_array($body) ? [$body['approved'] ?? null, $body['declined'] ?? null] : null;
+
+            return aPluginJob();
+        },
+    ]);
+
+    $extending = new Extenders(new PinnedClients(), SequencedEntropy::counting());
+    $extending->install(aStackToExtend(), theSessionPluginsAreAskedOn(), APluginInstallAgreed::after(APluginAsItArrives::theGrantingReading(), APluginSource::typed('tdarr'), PluginLines::none()));
+    $extending->install(aStackToExtend(), theSessionPluginsAreAskedOn(), APluginInstallAgreed::after(APluginAsItArrives::theGrantingReading(), APluginSource::typed('tdarr'), PluginLines::under('approved', APluginAsItArrives::GRANT_APPROVAL)));
+
+    expect($sent)->toBe([
+        [[], [APluginAsItArrives::GRANT_APPROVAL]],
+        [[APluginAsItArrives::GRANT_APPROVAL], []],
     ]);
 });
 

@@ -1,6 +1,6 @@
 @use('Modules\Operator\Internal\AGlossedWord')
 @use('Modules\Stacks\Api\AStacksScreen')
-@use('Modules\Kernel\Api\RevokingAGrant')
+@use('Modules\Kernel\Api\ChangingAGrant')
 @use('Modules\Kernel\Api\ReplacingACertificate')
 @use('Modules\Operator\Internal\CredentialsFollowed')
 <x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :words="$this->wordsOnThisScreen(AGlossedWord::Certificate, AGlossedWord::MediaServer, AGlossedWord::Plugin)" :signed-in="$this->maySignOut()" />
@@ -9,8 +9,8 @@
 <x-operator::content>
     <x-design::title>{{ __('stacks.credentials.heading') }}</x-design::title>
 
-    @if ($this->revoking !== null)
-        {{-- Ending one grant: read first, agreed to as that reading, followed to its end. --}}
+    @if ($this->changingIt !== null)
+        {{-- Ending or giving one grant: read first, agreed to as that reading, followed to its end. --}}
         @if (! $this->howItIsGoing()->stands->went->cameBack())
             <x-operator::what-stood-in-the-way
                 :settings-would-not-open="$this->theSettingsWouldNotOpen"
@@ -18,22 +18,22 @@
                 :goes="$this->goes()"
             />
         @elseif ($this->howItIsGoing()->stands->isWorking())
-            <x-design::standing :said="__('stacks.credentials.revoke.working')" tone="working" />
-            <x-operator::following-a-job :said="$this->whatItSays(CredentialsFollowed::TheRevoke)" />
+            <x-design::standing :said="__('stacks.credentials.change.working')" tone="working" />
+            <x-operator::following-a-job :said="$this->whatItSays(CredentialsFollowed::TheGrantChange)" />
         @elseif ($this->howItIsGoing()->stands->hasEnded())
             <x-operator::why-it-ended :stands="$this->howItIsGoing()->stands" />
             <x-design::notice tone="unknown">
-                <x-design::strong>{{ __('stacks.credentials.revoke.no_outcome') }}</x-design::strong>
+                <x-design::strong>{{ __('stacks.credentials.change.no_outcome') }}</x-design::strong>
             </x-design::notice>
         @elseif ($this->howItIsGoing()->refused !== null)
             <x-design::notice>
-                <x-design::strong>{{ __('stacks.credentials.revoke.refused') }}</x-design::strong>
+                <x-design::strong>{{ __('stacks.credentials.change.refused') }}</x-design::strong>
                 <x-operator::refused-in-its-words :refused="$this->howItIsGoing()->refused" />
             </x-design::notice>
-        @elseif ($this->howItIsGoing()->revoke !== null)
-            <x-operator::the-revoke :revoke="$this->howItIsGoing()->revoke" :offer="$this->offered(RevokingAGrant::Revoke)" />
+        @elseif ($this->howItIsGoing()->change !== null)
+            <x-operator::the-grant-change :change="$this->howItIsGoing()->change" :offer="$this->offered(ChangingAGrant::from($this->howItIsGoing()->change->how))" />
         @endif
-        <x-operator::quiet-action :label="__('stacks.credentials.revoke.back')" tap="backToTheCredentials()" />
+        <x-operator::quiet-action :label="__('stacks.credentials.change.back')" tap="backToTheCredentials()" />
     @elseif ($this->replacing)
         {{-- Replacing the internal certificate: read first, agreed to as that reading, followed to its end. --}}
         @if (! $this->howTheReplacementGoes()->stands->went->cameBack())
@@ -102,7 +102,7 @@
             @endif
 
             @forelse ($credential->grants as $grant)
-                <x-operator::the-grant :grant="$grant" :offer="$this->offered(RevokingAGrant::Revoke)" />
+                <x-operator::the-grant :grant="$grant" :offer="$this->offered($grant->waiting ? ChangingAGrant::Give : ChangingAGrant::Revoke)" />
             @empty
                 {{-- Granted to no plugin: what uses it is said above, and a grant adds nothing to say. --}}
             @endforelse
@@ -117,7 +117,7 @@
         @forelse ($this->answer()->elsewhere as $grant)
             <x-design::card>
                 <x-design::strong>{{ __('stacks.credentials.grants.of', ['credential' => $grant->credential, 'whose' => $grant->whose]) }}</x-design::strong>
-                <x-operator::the-grant :grant="$grant" :offer="$this->offered(RevokingAGrant::Revoke)" />
+                <x-operator::the-grant :grant="$grant" :offer="$this->offered($grant->waiting ? ChangingAGrant::Give : ChangingAGrant::Revoke)" />
             </x-design::card>
         @empty
             {{-- Unreachable: this list is drawn only where it holds a grant. --}}

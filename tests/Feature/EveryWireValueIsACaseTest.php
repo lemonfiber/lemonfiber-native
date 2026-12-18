@@ -87,6 +87,7 @@ use Modules\Kernel\Api\WhereTheMonthStands;
 use Modules\Kernel\Api\WhereTheRoomStands;
 use Modules\Kernel\Api\WhereTheUninstallStands;
 use Modules\Kernel\Api\WhereThisCopyStands;
+use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Modules\Kernel\Api\WhetherTheyCanAsk;
 use Modules\Kernel\Api\WhichRemoval;
 use Modules\Kernel\Api\WhichWayItWent;
@@ -650,10 +651,22 @@ it('everything a running copy can be has a case', function (): void {
 });
 
 it('every state a credential can be in has a case', function (): void {
-    $words = TheWireUnions::unionIn(TheGeneratedEnvelopes::theGeneratedEnvelope('CredentialsEnvelope'), 'state');
+    $words = TheWireUnions::namedUnion('CredentialState');
 
-    expect($words)->not->toBe([], 'no state union was found in the generated envelope');
+    expect($words)->not->toBe([], 'no CredentialState union was found in the generated package');
     expect(TheWireUnions::valuesOf(WhereACredentialStands::cases()))->toBe($words);
+});
+
+it('every way a grant to a plugin can stand has a case', function (): void {
+    $words = TheWireUnions::namedUnion('CredentialGrantState');
+
+    expect($words)->not->toBe([], 'no CredentialGrantState union was found in the generated package');
+    expect(TheWireUnions::valuesOf(WhetherAGrantCrosses::cases()))->toBe($words);
+});
+
+it('a named union is read where it is declared, and a name declared nowhere answers nothing', function (): void {
+    expect(TheWireUnions::namedUnion('CredentialGrantState'))->toBe(['granted', 'waiting'])
+        ->and(TheWireUnions::namedUnion('NoSuchUnion'))->toBe([]);
 });
 
 it('everybody who can have produced a credential has a case', function (): void {
@@ -782,12 +795,12 @@ it('every way a wiring run can have judged drift has a case', function (): void 
 });
 
 it('every state a wired connection can end in has a case', function (): void {
-    // Eighteen arms, several with hyphens, and each drawn in a sentence of its
+    // Nineteen arms, several with hyphens, and each drawn in a sentence of its
     // own: a state this app did not know is refused rather than read as the
     // nearest, so a new one on the wire has to be met here first.
     $words = TheWireUnions::theArmsIn(TheGeneratedEnvelopes::theGeneratedEnvelope('SeedEnvelope'), 'state');
 
-    expect($words)->toHaveCount(18);
+    expect($words)->toHaveCount(19);
     expect(TheWireUnions::valuesOf(WhereAConnectionStands::cases()))->toBe($words);
 });
 

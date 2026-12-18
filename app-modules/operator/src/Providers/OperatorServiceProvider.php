@@ -265,6 +265,7 @@ final class OperatorServiceProvider extends ServiceProvider
             Router::native(AStacksScreen::Versions->value, WhichVersionsRunHere::class);
 
             Router::native(AStacksScreen::Credentials->value, WhatItHoldsToLetThemIn::class);
+            Router::native(AStacksScreen::Granting->value, WhatItHoldsToLetThemIn::class);
             Router::native(AStacksScreen::Keys->value, TheKeysAppsHold::class);
             Router::native(AStacksScreen::Clients->value, WhichAppToWatchOn::class);
             Router::native(AStacksScreen::Pair->value, PairingAPhone::class);

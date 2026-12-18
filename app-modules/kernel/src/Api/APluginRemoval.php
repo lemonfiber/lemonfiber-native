@@ -23,16 +23,17 @@ final readonly class APluginRemoval
         private TheCapabilitiesLeftUnfilled $leaves,
         private bool $removed,
         private ARunPutBack $wentBack,
+        private TheGrantsEnded $ended,
     ) {}
 
     /** The account, as the stack gave it; a blank plugin is refused. */
-    public static function reported(string $plugin, PluginLines $interrupts, TheCapabilitiesLeftUnfilled $leaves, bool $removed, ARunPutBack $wentBack): self
+    public static function reported(string $plugin, PluginLines $interrupts, TheCapabilitiesLeftUnfilled $leaves, bool $removed, ARunPutBack $wentBack, TheGrantsEnded $ended): self
     {
         if (trim($plugin) === '') {
             throw PluginSaysNothing::about('plugin');
         }
 
-        return new self($plugin, $interrupts, $leaves, $removed, $wentBack);
+        return new self($plugin, $interrupts, $leaves, $removed, $wentBack, $ended);
     }
 
     /** The plugin it is about, by its id. */
@@ -75,5 +76,11 @@ final readonly class APluginRemoval
     public function isPartial(): bool
     {
         return ! $this->removed && $this->wentBack->rehearsed() === WhetherItWasRehearsed::CarriedOut;
+    }
+
+    /** Every grant it ended or would end, each with what ending it leaves with its plugin. */
+    public function ended(): TheGrantsEnded
+    {
+        return $this->ended;
     }
 }

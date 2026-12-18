@@ -16,8 +16,6 @@ use Modules\Kernel\Api\ACodeADeviceShows;
 use Modules\Kernel\Api\ACopy;
 use Modules\Kernel\Api\ACopyAsked;
 use Modules\Kernel\Api\ACredentialGrant;
-use Modules\Kernel\Api\ACredentialRevoke;
-use Modules\Kernel\Api\ACredentialRevokeAgreed;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\ADownloadClientAsked;
 use Modules\Kernel\Api\ADownloadHeld;
@@ -26,6 +24,8 @@ use Modules\Kernel\Api\AFill;
 use Modules\Kernel\Api\AFillAgreed;
 use Modules\Kernel\Api\AFoundTitle;
 use Modules\Kernel\Api\AgainstThePins;
+use Modules\Kernel\Api\AGrantChange;
+use Modules\Kernel\Api\AGrantChangeAgreed;
 use Modules\Kernel\Api\AgreedTo;
 use Modules\Kernel\Api\AGuardAskedFor;
 use Modules\Kernel\Api\AHeldChoice;
@@ -83,6 +83,7 @@ use Modules\Kernel\Api\AWordInUse;
 use Modules\Kernel\Api\AWrittenBundle;
 use Modules\Kernel\Api\Capability;
 use Modules\Kernel\Api\Change;
+use Modules\Kernel\Api\ChangingAGrant;
 use Modules\Kernel\Api\ChannelId;
 use Modules\Kernel\Api\Check;
 use Modules\Kernel\Api\Confirmed;
@@ -161,6 +162,7 @@ use Modules\Kernel\Api\WhatADownloadClientSaid;
 use Modules\Kernel\Api\WhatAKeyAdmits;
 use Modules\Kernel\Api\WhatAKeyIsFor;
 use Modules\Kernel\Api\WhatALineIsAbout;
+use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Kernel\Api\WhatARunCovers;
 use Modules\Kernel\Api\WhatAStopReaches;
 use Modules\Kernel\Api\WhatBecameOfTheChoice;
@@ -244,7 +246,7 @@ use Modules\Sdk\Api\Forewarners;
 use Modules\Sdk\Api\Forgetters;
 use Modules\Sdk\Api\Foundations;
 use Modules\Sdk\Api\Graders;
-use Modules\Sdk\Api\GrantEnders;
+use Modules\Sdk\Api\GrantChangers;
 use Modules\Sdk\Api\Grantors;
 use Modules\Sdk\Api\Guards;
 use Modules\Sdk\Api\Guides;
@@ -570,15 +572,16 @@ final readonly class EveryAdapterCallThatReads
                 )),
             'Tuners::whatBecameOf' => static fn(): object
                 => new Tuners($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
-            'GrantEnders::read' => static fn(): object
-                => new GrantEnders($clients, $entropy)->read($stack, $session, self::aGrantToSpoilTheAnswerTo()),
-            'GrantEnders::end' => static fn(): object
-                => new GrantEnders($clients, $entropy)->end($stack, $session, ACredentialRevokeAgreed::after(
-                    ACredentialRevoke::read('an-offer', self::aGrantToSpoilTheAnswerTo(), Services::none()),
+            'GrantChangers::read' => static fn(): object
+                => new GrantChangers($clients, $entropy)->read($stack, $session, ChangingAGrant::Revoke, self::aGrantToSpoilTheAnswerTo()),
+            'GrantChangers::change' => static fn(): object
+                => new GrantChangers($clients, $entropy)->change($stack, $session, AGrantChangeAgreed::after(
+                    AGrantChange::read(ChangingAGrant::Revoke, 'an-offer', self::aGrantToSpoilTheAnswerTo(), Services::none(), WhatAnEndLeaves::nothing()),
+                    ChangingAGrant::Revoke,
                     self::aGrantToSpoilTheAnswerTo(),
                 )),
-            'GrantEnders::whatBecameOf' => static fn(): object
-                => new GrantEnders($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
+            'GrantChangers::whatBecameOf' => static fn(): object
+                => new GrantChangers($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job'), ChangingAGrant::Revoke),
             'CertificateReplacers::read' => static fn(): object
                 => new CertificateReplacers($clients, $entropy)->read($stack, $session),
             'CertificateReplacers::replace' => static fn(): object

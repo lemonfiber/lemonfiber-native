@@ -31,7 +31,12 @@ final readonly class HowTheChoiceReads
     /** The stack worked the choice out, and nothing is written until the operator agrees. */
     public function read(AFill $fill): TheChoiceTurnedOutToBe
     {
-        return new TheChoiceTurnedOutToBe(HowTheReadingWent::itCameBack(), reading: $this->reading($fill), guards: new HowAMoveInPlaceReads()->guards($fill->guards()));
+        return new TheChoiceTurnedOutToBe(
+            HowTheReadingWent::itCameBack(),
+            reading: $this->reading($fill),
+            guards: new HowAMoveInPlaceReads()->guards($fill->guards()),
+            ended: new HowGrantsEndedRead()->ended($fill->ended()),
+        );
     }
 
     /** The stack made the choice. */
@@ -41,6 +46,7 @@ final readonly class HowTheChoiceReads
             HowTheReadingWent::itCameBack(),
             said: new ALineToSay('stacks.wiring.fills.made', ['service' => $fill->now()->named(), 'capability' => $fill->capability()->named()]),
             guards: new HowAMoveInPlaceReads()->guards($fill->guards()),
+            ended: new HowGrantsEndedRead()->ended($fill->ended()),
         );
     }
 

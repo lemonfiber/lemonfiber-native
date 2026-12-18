@@ -71,6 +71,7 @@ final readonly class PluginUpdatesAndRemovals
             TheCapabilitiesLeftUnfilled::these(...self::leaves($removal)),
             $removal[WireField::Removed->value],
             TheReversal::from(self::table($removal, PluginsField::WentBack)),
+            GrantRows::ended($removal, static fn(NamesAWireField $field, int $position): PluginsAreUnreadable => PluginsAreUnreadable::entry(WireField::Ended, $field, $position)),
         );
     }
 

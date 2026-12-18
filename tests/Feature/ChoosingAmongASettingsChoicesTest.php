@@ -16,6 +16,7 @@ use Modules\Kernel\Api\ASettingValue;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Nonce;
+use Modules\Kernel\Api\Remarks;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
@@ -24,6 +25,8 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheAnswersOutOfContract;
 use Modules\Kernel\Api\TheChoices;
+use Modules\Kernel\Api\TheCredentialGrants;
+use Modules\Kernel\Api\TheCredentialsHeld;
 use Modules\Kernel\Api\TheInstalledPlugins;
 use Modules\Kernel\Api\ThePlugins;
 use Modules\Kernel\Api\ThePluginSources;
@@ -42,6 +45,7 @@ use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatTheChangeReaches;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatTheSettingRunDid;
+use Modules\Kernel\Api\WhatTheStoreProtects;
 use Modules\Kernel\Api\WhatVouchesForAPlugin;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhoseASettingIs;
@@ -52,6 +56,7 @@ use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatExtendsItself;
+use Tests\Support\Fakes\AStackThatHoldsCredentials;
 use Tests\Support\Fakes\AStackThatTunesItsSettings;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
@@ -160,6 +165,7 @@ function theGuardsChoicesScreen(AStackThatTunesItsSettings $tuning): HowThisPlug
     $screen = new HowThisPluginIsSet(
         $tuning,
         AStackThatExtendsItself::listing(ThePlugins::listed(TheInstalledPlugins::these(APlugin::named('gluetun', '3.40.0', 'Gluetun', WhatVouchesForAPlugin::recorded('gluetun', '', '', reviewed: false, upstream: '', licence: ''), TheRecipes::these(), ServiceId::called('gluetun'))), ThePluginSources::these(), TheAnswersOutOfContract::these())),
+        AStackThatHoldsCredentials::holding(TheCredentialsHeld::of(WhatTheStoreProtects::said('Plain files readable only by you', Remarks::of(), Remarks::of()), TheCredentialGrants::of())),
         FrozenClock::at(Instant::atEpochSeconds(1_761_321_600)),
         $keychain,
         AroundThePhone::holding(StacksInMemory::holding($stack)),

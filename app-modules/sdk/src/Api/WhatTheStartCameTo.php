@@ -52,7 +52,7 @@ final readonly class WhatTheStartCameTo
             Optional::instant($data, BootField::BootedAt, StartIsUnreadable::missing(BootField::BootedAt)),
             self::check($data, WireField::Verified),
             self::check($data, BootField::LastVerified),
-            Optional::text($data, BootField::Declined, StartIsUnreadable::missing(BootField::Declined)),
+            Optional::text($data, WireField::Declined, StartIsUnreadable::missing(WireField::Declined)),
             self::failing($data),
         );
     }

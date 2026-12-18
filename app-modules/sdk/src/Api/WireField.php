@@ -833,7 +833,7 @@ enum WireField: string implements NamesAWireField
     /** One bundled setting a plugin changes; and the setting a settings change is about. */
     case Setting = 'setting';
 
-    /** Every running service a change restarts, a settings change's or ending a grant's. */
+    /** Every running service a change restarts, a settings change's or a grant change's. */
     case Restarts = 'restarts';
 
     /** Why the services a change restarts were not restarted, where they were not. */
@@ -847,6 +847,15 @@ enum WireField: string implements NamesAWireField
 
     /** The setting a credential granted to a plugin is held under. */
     case Credential = 'credential';
+
+    /** What a proof asks, as the method and the path; and the plugin's service whose ask a connection carries a credential for. */
+    case Asks = 'asks';
+
+    /** Each credential of another service the operator granted a third-party plugin; and what granting one waiting for a grant came to. */
+    case Granted = 'granted';
+
+    /** Why a run after the latest start started nothing; and each credential the operator declined to grant a plugin. */
+    case Declined = 'declined';
 
     /** The capability of the plugin's own a credential was granted to fill. */
     case For = 'for';

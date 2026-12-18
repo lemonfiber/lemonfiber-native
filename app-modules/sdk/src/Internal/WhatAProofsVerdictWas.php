@@ -49,7 +49,7 @@ final readonly class WhatAProofsVerdictWas
             $found[] = AProof::of(
                 self::text($row, WireField::Proof, $position),
                 self::text($row, PluginsField::Establishes, $position),
-                self::text($row, PluginsField::Asks, $position),
+                self::text($row, WireField::Asks, $position),
                 self::text($row, WireField::Why, $position),
                 self::cameTo($row, $position),
             );

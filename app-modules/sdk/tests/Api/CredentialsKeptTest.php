@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Sdk\Tests\Api;
 
 use function array_diff_key;
+use function array_map;
 use function expect;
 use function implode;
 use function it;
@@ -12,9 +13,11 @@ use function iterator_to_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\AnInternalCertificate;
+use Modules\Kernel\Api\ChangingAGrant;
 use Modules\Kernel\Api\Instant;
+use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheCredentialsHeld;
-use Modules\Kernel\Api\WhatARevokeCameTo;
+use Modules\Kernel\Api\WhatAGrantChangeCameTo;
 use Modules\Sdk\Api\CredentialsIsUnreadable;
 use Modules\Sdk\Api\CredentialsKept;
 
@@ -188,7 +191,7 @@ it('refuses a word it has no case for, naming the field, the entry and every wor
  */
 function aGrantOnTheCredentialsRead(): array
 {
-    return ['plugin' => 'tdarr', 'credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'at' => 1_761_321_600];
+    return ['plugin' => 'tdarr', 'credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'at' => 1_761_321_600, 'state' => 'granted'];
 }
 
 /** Every grant a payload lists, as lines. */
@@ -197,53 +200,86 @@ function theGrantsRead(mixed $data): string
     $lines = [];
 
     foreach (CredentialsKept::in(credentialsSaying($data))->grants() as $grant) {
-        $lines[] = sprintf('%s|%s|%s|%s|%s', $grant->plugin()->named(), $grant->credential(), $grant->whose()->named(), $grant->fills(), $grant->approved()->read(
+        $lines[] = sprintf('%s|%s|%s|%s|%s|%s|%s', $grant->plugin()->named(), $grant->credential(), $grant->whose()->named(), $grant->fills(), $grant->approved()->read(
             read: static fn(Instant $at): TheWordCarriedOut => new TheWordCarriedOut((string) $at->epochSeconds()),
             unreadable: static fn(): TheWordCarriedOut => new TheWordCarriedOut('unsaid'),
-        )->said);
+        )->said, $grant->state()->value, implode(',', array_map(static fn(ServiceId $service): string => $service->named(), iterator_to_array($grant->asks(), preserve_keys: false))));
     }
 
     return implode("\n", $lines);
 }
 
-/** What a payload answering a revoke says of it, as a line. */
-function theRevokeRead(mixed $data): string
+/** What a payload answering a change of a grant says of it, as a line. */
+function theChangeRead(mixed $data, ChangingAGrant $how = ChangingAGrant::Revoke): string
 {
-    $revoke = CredentialsKept::afterARevoke(credentialsSaying($data))->revoke();
+    $change = CredentialsKept::afterAChange(credentialsSaying($data), $how)->change();
     $restarts = [];
 
-    foreach ($revoke->restarts() as $service) {
+    foreach ($change->restarts() as $service) {
         $restarts[] = $service->named();
     }
 
-    return sprintf('revoke %s %s %s:%s [%s] %s', $revoke->agreement(), $revoke->wasEnded() ? 'ended' : 'read', $revoke->grant()->plugin()->named(), $revoke->grant()->credential(), implode(',', $restarts), $revoke->unrestarted());
+    return sprintf(
+        '%s %s %s %s:%s [%s] %s%s',
+        $change->how()->value,
+        $change->agreement(),
+        $change->wasDone() ? 'done' : 'read',
+        $change->grant()->plugin()->named(),
+        $change->grant()->credential(),
+        implode(',', $restarts),
+        $change->unrestarted(),
+        $change->leaves()->mayStillHold() ? sprintf(' held, rotate: %s', $change->leaves()->rotate()) : '',
+    );
+}
+
+/**
+ * A revoke as the credentials read answers one, read and not yet done.
+ *
+ * @return array<string, mixed>
+ */
+function aRevokeOnTheCredentialsRead(): array
+{
+    return ['agreement' => 'revoke-1', 'ended' => false, 'grant' => aGrantOnTheCredentialsRead(), 'held' => true, 'restarts' => ['tdarr', 'tdarr-node'], 'rotate' => 'lemonfiber credentials --rotate plex.token'];
 }
 
 it('stands in for a stack with grants and a revoke the contract would accept', function (): void {
-    $data = [...aPayloadHolding([aPlainCredential()]), 'grants' => [aGrantOnTheCredentialsRead()], 'revoked' => ['agreement' => 'revoke-1', 'ended' => true, 'grant' => aGrantOnTheCredentialsRead(), 'restarts' => ['tdarr'], 'unrestarted' => 'It was stopped']];
+    $data = [...aPayloadHolding([aPlainCredential()]), 'grants' => [aGrantOnTheCredentialsRead()], 'revoked' => [...aRevokeOnTheCredentialsRead(), 'ended' => true, 'unrestarted' => 'It was stopped']];
+    $giving = [...aPayloadHolding([]), 'grants' => [[...aGrantOnTheCredentialsRead(), 'state' => 'waiting', 'asks' => 'tdarr-node']], 'granted' => ['agreement' => 'grant-1', 'given' => false, 'grant' => [...aGrantOnTheCredentialsRead(), 'state' => 'waiting'], 'restarts' => ['tdarr']]];
 
-    expect(WhatTheContractAccepts::complaintsAbout('CredentialsEnvelope', ['api_version' => 1, 'kind' => 'credentials', 'data' => $data]))->toBe([]);
+    expect(WhatTheContractAccepts::complaintsAbout('CredentialsEnvelope', ['api_version' => 1, 'kind' => 'credentials', 'data' => $data]))->toBe([])
+        ->and(WhatTheContractAccepts::complaintsAbout('CredentialsEnvelope', ['api_version' => 1, 'kind' => 'credentials', 'data' => $giving]))->toBe([]);
 });
 
-it('reads every grant with the plugin, the credential, whose it is, what it fills and when it was approved', function (): void {
-    $absent = array_diff_key([...aGrantOnTheCredentialsRead(), 'plugin' => 'unpackerr'], ['at' => true]);
+it('reads every grant with the plugin, the credential, whose it is, what it fills, when it was approved, how it stands and who asks it', function (): void {
+    $absent = array_diff_key([...aGrantOnTheCredentialsRead(), 'plugin' => 'unpackerr', 'state' => 'waiting', 'asks' => 'unpackerr-worker'], ['at' => true]);
 
-    expect(theGrantsRead([...aPayloadHolding([]), 'grants' => [aGrantOnTheCredentialsRead(), $absent]]))->toBe(
-        "tdarr|plex.token|plex|library-scan|1761321600\nunpackerr|plex.token|plex|library-scan|unsaid",
+    expect(theGrantsRead([...aPayloadHolding([]), 'grants' => [aGrantOnTheCredentialsRead(), $absent, [...aGrantOnTheCredentialsRead(), 'asks' => null]]]))->toBe(
+        "tdarr|plex.token|plex|library-scan|1761321600|granted|\nunpackerr|plex.token|plex|library-scan|unsaid|waiting|unpackerr-worker\ntdarr|plex.token|plex|library-scan|1761321600|granted|",
     )->and(theGrantsRead(aPayloadHolding([])))->toBe('');
 });
 
-it('reads what ending a grant would do, and what it came to with why its services did not restart', function (): void {
-    $read = ['agreement' => 'revoke-1', 'ended' => false, 'grant' => aGrantOnTheCredentialsRead(), 'restarts' => ['tdarr', 'tdarr-node']];
+it('reads what ending a grant would do, and what it came to with why its services did not restart and what it leaves', function (): void {
+    $read = aRevokeOnTheCredentialsRead();
 
-    expect(theRevokeRead([...aPayloadHolding([]), 'revoked' => $read]))->toBe('revoke revoke-1 read tdarr:plex.token [tdarr,tdarr-node] ')
-        ->and(theRevokeRead([...aPayloadHolding([]), 'revoked' => [...$read, 'ended' => true, 'unrestarted' => 'It was stopped']]))->toBe('revoke revoke-1 ended tdarr:plex.token [tdarr,tdarr-node] It was stopped')
-        ->and(theRevokeRead([...aPayloadHolding([]), 'revoked' => [...$read, 'ended' => true, 'unrestarted' => null]]))->toBe('revoke revoke-1 ended tdarr:plex.token [tdarr,tdarr-node] ')
+    expect(theChangeRead([...aPayloadHolding([]), 'revoked' => $read]))->toBe('credentials-revoke revoke-1 read tdarr:plex.token [tdarr,tdarr-node]  held, rotate: lemonfiber credentials --rotate plex.token')
+        ->and(theChangeRead([...aPayloadHolding([]), 'revoked' => [...$read, 'ended' => true, 'unrestarted' => 'It was stopped', 'held' => false]]))->toBe('credentials-revoke revoke-1 done tdarr:plex.token [tdarr,tdarr-node] It was stopped')
+        ->and(theChangeRead([...aPayloadHolding([]), 'revoked' => [...$read, 'ended' => true, 'unrestarted' => null]]))->toBe('credentials-revoke revoke-1 done tdarr:plex.token [tdarr,tdarr-node]  held, rotate: lemonfiber credentials --rotate plex.token')
         ->and(theGrantsRead([...aPayloadHolding([]), 'revoked' => $read]))->toBe('');
 });
 
+it('reads what giving a waiting grant would do, and what it came to, leaving nothing behind', function (): void {
+    $read = ['agreement' => 'grant-1', 'given' => false, 'grant' => [...aGrantOnTheCredentialsRead(), 'state' => 'waiting'], 'restarts' => ['tdarr']];
+
+    expect(theChangeRead([...aPayloadHolding([]), 'granted' => $read], ChangingAGrant::Give))->toBe('credentials-grant grant-1 read tdarr:plex.token [tdarr] ')
+        ->and(theChangeRead([...aPayloadHolding([]), 'granted' => [...$read, 'given' => true, 'unrestarted' => 'It was stopped']], ChangingAGrant::Give))->toBe('credentials-grant grant-1 done tdarr:plex.token [tdarr] It was stopped')
+        ->and(fn(): WhatAGrantChangeCameTo => CredentialsKept::afterAChange(credentialsSaying([...aPayloadHolding([]), 'granted' => [...$read, 'given' => 'yes']]), ChangingAGrant::Give))
+        ->toThrow(CredentialsIsUnreadable::class, 'no readable `given`')
+        ->and(fn(): WhatAGrantChangeCameTo => CredentialsKept::afterAChange(credentialsSaying([...aPayloadHolding([]), 'revoked' => aRevokeOnTheCredentialsRead()]), ChangingAGrant::Give))
+        ->toThrow(CredentialsIsUnreadable::class, 'no readable `granted`');
+});
+
 it('refuses grants or a revoke that are missing or not what the contract says', function (array $data, string $said): void {
-    expect(fn(): WhatARevokeCameTo => CredentialsKept::afterARevoke(credentialsSaying([...aPayloadHolding([]), 'revoked' => ['agreement' => 'r', 'ended' => false, 'grant' => aGrantOnTheCredentialsRead(), 'restarts' => []], ...$data])))->toThrow(CredentialsIsUnreadable::class, $said);
+    expect(fn(): WhatAGrantChangeCameTo => CredentialsKept::afterAChange(credentialsSaying([...aPayloadHolding([]), 'revoked' => [...aRevokeOnTheCredentialsRead(), 'agreement' => 'r', 'restarts' => []], ...$data]), ChangingAGrant::Revoke))->toThrow(CredentialsIsUnreadable::class, $said);
 })->with([
     'no grants' => [['grants' => null], 'no readable `grants`'],
     'grants not a list' => [['grants' => 'none'], 'no readable `grants`'],
@@ -253,15 +289,21 @@ it('refuses grants or a revoke that are missing or not what the contract says', 
     'a grant of nothing' => [['grants' => [aGrantOnTheCredentialsRead(), [...aGrantOnTheCredentialsRead(), 'credential' => '']]], 'Entry 1 of `grants` in the credentials envelope has no readable `credential`'],
     'a grant of nobody\'s' => [['grants' => [array_diff_key(aGrantOnTheCredentialsRead(), ['of' => true])]], 'no readable `of`'],
     'a grant for nothing' => [['grants' => [[...aGrantOnTheCredentialsRead(), 'for' => 7]]], 'no readable `for`'],
+    'a grant standing nowhere said' => [['grants' => [array_diff_key(aGrantOnTheCredentialsRead(), ['state' => true])]], 'no readable `state`'],
+    'a grant standing in a word with no case' => [['grants' => [[...aGrantOnTheCredentialsRead(), 'state' => 'pending']]], 'no readable `state`'],
+    'a grant asked by a blank' => [['grants' => [[...aGrantOnTheCredentialsRead(), 'asks' => ' ']]], 'no readable `asks`'],
     'no revoke' => [['revoked' => null], 'no readable `revoked`'],
     'a revoke not a revoke' => [['revoked' => 'yes'], 'no readable `revoked`'],
-    'a revoke with no name' => [['revoked' => ['ended' => false, 'grant' => aGrantOnTheCredentialsRead(), 'restarts' => []]], 'no readable `agreement`'],
-    'a revoke not saying whether it ended' => [['revoked' => ['agreement' => 'r', 'ended' => 'no', 'grant' => aGrantOnTheCredentialsRead(), 'restarts' => []]], 'no readable `ended`'],
-    'a revoke of no grant' => [['revoked' => ['agreement' => 'r', 'ended' => false, 'restarts' => []]], 'The credentials envelope has no readable `grant`.'],
-    'a revoke of a grant that is not one' => [['revoked' => ['agreement' => 'r', 'ended' => false, 'grant' => 'plex.token', 'restarts' => []]], '`grant` in the credentials envelope has no readable `plugin`.'],
-    'a revoke restarting nothing said' => [['revoked' => ['agreement' => 'r', 'ended' => false, 'grant' => aGrantOnTheCredentialsRead()]], 'no readable `restarts`'],
-    'a revoke restarting a blank' => [['revoked' => ['agreement' => 'r', 'ended' => false, 'grant' => aGrantOnTheCredentialsRead(), 'restarts' => [' ']]], 'no readable `restarts`'],
-    'a revoke with an unreadable why' => [['revoked' => ['agreement' => 'r', 'ended' => true, 'grant' => aGrantOnTheCredentialsRead(), 'restarts' => [], 'unrestarted' => 7]], 'no readable `unrestarted`'],
+    'a revoke with no name' => [['revoked' => array_diff_key(aRevokeOnTheCredentialsRead(), ['agreement' => true])], 'no readable `agreement`'],
+    'a revoke not saying whether it ended' => [['revoked' => [...aRevokeOnTheCredentialsRead(), 'ended' => 'no']], 'no readable `ended`'],
+    'a revoke of no grant' => [['revoked' => array_diff_key(aRevokeOnTheCredentialsRead(), ['grant' => true])], 'The credentials envelope has no readable `grant`.'],
+    'a revoke of a grant that is not one' => [['revoked' => [...aRevokeOnTheCredentialsRead(), 'grant' => 'plex.token']], 'The credentials envelope has no readable `grant`.'],
+    'a revoke of a grant to nobody' => [['revoked' => [...aRevokeOnTheCredentialsRead(), 'grant' => [...aGrantOnTheCredentialsRead(), 'plugin' => ' ']]], '`grant` in the credentials envelope has no readable `plugin`.'],
+    'a revoke restarting nothing said' => [['revoked' => array_diff_key(aRevokeOnTheCredentialsRead(), ['restarts' => true])], 'no readable `restarts`'],
+    'a revoke restarting a blank' => [['revoked' => [...aRevokeOnTheCredentialsRead(), 'restarts' => [' ']]], 'no readable `restarts`'],
+    'a revoke with an unreadable why' => [['revoked' => [...aRevokeOnTheCredentialsRead(), 'ended' => true, 'unrestarted' => 7]], 'no readable `unrestarted`'],
+    'a revoke not saying whether a copy is held' => [['revoked' => array_diff_key(aRevokeOnTheCredentialsRead(), ['held' => true])], 'no readable `held`'],
+    'a revoke naming no rotate' => [['revoked' => [...aRevokeOnTheCredentialsRead(), 'rotate' => 7]], 'no readable `rotate`'],
 ]);
 
 /**

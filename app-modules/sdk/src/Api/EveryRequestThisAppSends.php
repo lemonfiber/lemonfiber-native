@@ -17,6 +17,7 @@ use Modules\Kernel\Api\AGuardAskedFor;
 use Modules\Kernel\Api\AnAction;
 use Modules\Kernel\Api\AskingForIt;
 use Modules\Kernel\Api\AskingThemIn;
+use Modules\Kernel\Api\ChangingAGrant;
 use Modules\Kernel\Api\ChangingASetting;
 use Modules\Kernel\Api\ChangingTheLine;
 use Modules\Kernel\Api\CheckingWhatDisturbs;
@@ -34,7 +35,6 @@ use Modules\Kernel\Api\HidingWhatTheyWatched;
 use Modules\Kernel\Api\KeepingTheGrantStanding;
 use Modules\Kernel\Api\MovingInBy;
 use Modules\Kernel\Api\ReplacingACertificate;
-use Modules\Kernel\Api\RevokingAGrant;
 use Modules\Kernel\Api\RunningItNow;
 use Modules\Kernel\Api\SayingASubtitleIsWrong;
 use Modules\Kernel\Api\SearchingForCrossSeeds;
@@ -122,7 +122,7 @@ final readonly class EveryRequestThisAppSends implements IteratorAggregate
     private static function actions(): array
     {
         $cases = [
-            ...AcceptingAChoice::cases(), ...ChoosingHowToBeTold::cases(), ...CheckingWhatDisturbs::cases(), ...RevokingAGrant::cases(), ...ReplacingACertificate::cases(), ...GivingBackTheRoom::cases(), ...SearchingTheIndexers::cases(), ...AskingForIt::cases(), ...AskingThemIn::cases(), ...ChangingASetting::cases(), ...ChangingTheLine::cases(), ...ChoosingWhatIsAllowed::cases(), ...ConnectingADevice::cases(), ...ExtendingIt::cases(), ...ForgettingWhatIsKept::cases(), ...HandingOver::cases(), ...RunningItNow::cases(), ...FetchingSubtitles::cases(), ...SearchingForCrossSeeds::cases(), ...CountingWhatIsPlayed::cases(), ...CleaningUpWhatIsIdle::cases(), ...HidingWhatTheyWatched::cases(), ...ActingOnTheAnnounces::cases(),
+            ...AcceptingAChoice::cases(), ...ChoosingHowToBeTold::cases(), ...CheckingWhatDisturbs::cases(), ...ChangingAGrant::cases(), ...ReplacingACertificate::cases(), ...GivingBackTheRoom::cases(), ...SearchingTheIndexers::cases(), ...AskingForIt::cases(), ...AskingThemIn::cases(), ...ChangingASetting::cases(), ...ChangingTheLine::cases(), ...ChoosingWhatIsAllowed::cases(), ...ConnectingADevice::cases(), ...ExtendingIt::cases(), ...ForgettingWhatIsKept::cases(), ...HandingOver::cases(), ...RunningItNow::cases(), ...FetchingSubtitles::cases(), ...SearchingForCrossSeeds::cases(), ...CountingWhatIsPlayed::cases(), ...CleaningUpWhatIsIdle::cases(), ...HidingWhatTheyWatched::cases(), ...ActingOnTheAnnounces::cases(),
             ...MovingInBy::cases(), ...SwitchingTheForms::cases(), ...TakingItOff::cases(), ...TakingThemOut::cases(), ...WhatToChange::cases(), ...WhatToDoAboutPairing::cases(),
             ...WhatToDoAboutQuality::cases(), ...WhatToDoAboutWiring::cases(), ...WhatToDoWithACopy::cases(),
             ...WhatToDoWithADownload::cases(), ...WhatToDoWithTheDownloads::cases(), ...WhatToDoWithARun::cases(), ...WhatToDoWithIt::cases(),

@@ -88,6 +88,12 @@ final readonly class APluginInstall
         return $this->changing->granting();
     }
 
+    /** Every grant it ended or would end, each with what ending it leaves with its plugin. */
+    public function ended(): TheGrantsEnded
+    {
+        return $this->changing->ended();
+    }
+
     /** Every adapter that would write the files of the service it fronts. */
     public function sharing(): TheUpstreamsWritten
     {

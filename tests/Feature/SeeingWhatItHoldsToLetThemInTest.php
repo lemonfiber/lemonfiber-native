@@ -32,7 +32,7 @@ use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
-use Tests\Support\Fakes\AStackThatEndsGrants;
+use Tests\Support\Fakes\AStackThatChangesGrants;
 use Tests\Support\Fakes\AStackThatHoldsCredentials;
 use Tests\Support\Fakes\AStackThatPlays;
 use Tests\Support\Fakes\AStackThatReplacesItsCertificate;
@@ -84,7 +84,7 @@ function theCredentialsScreen(
     AStackThatHoldsCredentials $safekeeping,
     ?AKeychainInMemory $keychain = null,
     bool $signedIn = true,
-    ?AStackThatEndsGrants $ending = null,
+    ?AStackThatChangesGrants $ending = null,
 ): WhatItHoldsToLetThemIn {
     $stack = theStackWhoseCredentialsAreRead();
     $keychain ??= AKeychainInMemory::working();
@@ -93,7 +93,7 @@ function theCredentialsScreen(
         $keychain->keep($stack->id(), Session::of('a-session-not-a-secret'), Whose::theOperator());
     }
 
-    $screen = new WhatItHoldsToLetThemIn($safekeeping, $ending ?? AStackThatEndsGrants::untouched(), AStackThatReplacesItsCertificate::untouched(), AStackThatPlays::holdingOpen(HowPlayingWasRead::said(WhatTheHouseholdIsPlaying::these())), FrozenClock::at(Instant::atEpochSeconds(WHEN_THE_CREDENTIALS_ARE_READ)), $keychain, AroundThePhone::holding(StacksInMemory::holding($stack)), new AppsSettingsThatOpen(), AroundThePhone::listening(), AJobThatSays::nothing());
+    $screen = new WhatItHoldsToLetThemIn($safekeeping, $ending ?? AStackThatChangesGrants::untouched(), AStackThatReplacesItsCertificate::untouched(), AStackThatPlays::holdingOpen(HowPlayingWasRead::said(WhatTheHouseholdIsPlaying::these())), FrozenClock::at(Instant::atEpochSeconds(WHEN_THE_CREDENTIALS_ARE_READ)), $keychain, AroundThePhone::holding(StacksInMemory::holding($stack)), new AppsSettingsThatOpen(), AroundThePhone::listening(), AJobThatSays::nothing());
     $screen->setParams(['stack' => $stack->id()->stored()]);
 
     return $screen;

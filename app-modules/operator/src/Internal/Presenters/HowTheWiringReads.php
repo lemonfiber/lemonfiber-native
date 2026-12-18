@@ -98,6 +98,8 @@ final readonly class HowTheWiringReads
             said: $ended->said(),
             ours: $ended->ours(),
             yours: $ended->yours(),
+            credential: $ended->credential(),
+            cure: $ended->cure(),
             breakage: $connection->breaks()->breakage(),
             remediation: $connection->breaks()->remediation(),
             leftAloneByDeclaration: $ended->state() === WhereAConnectionStands::Observed,
@@ -126,6 +128,7 @@ final readonly class HowTheWiringReads
             WhereAConnectionStands::Kept => 'stacks.wiring.state.kept',
             WhereAConnectionStands::TakenBack => 'stacks.wiring.state.taken_back',
             WhereAConnectionStands::WouldTakeBack => 'stacks.wiring.state.would_take_back',
+            WhereAConnectionStands::NotGranted => 'stacks.wiring.state.not_granted',
         };
     }
 }

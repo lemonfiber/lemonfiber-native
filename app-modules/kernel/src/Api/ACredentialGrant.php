@@ -21,6 +21,8 @@ final readonly class ACredentialGrant
         private ServiceId $of,
         private string $fills,
         private AMomentAsWritten $approved,
+        private Services $asks,
+        private WhetherAGrantCrosses $state,
     ) {}
 
     /** A grant to that plugin of the credential held under that setting, for that capability; a blank setting or capability is refused. */
@@ -32,7 +34,31 @@ final readonly class ACredentialGrant
             }
         }
 
-        return new self($plugin, $credential, $of, $fills, $approved);
+        return new self($plugin, $credential, $of, $fills, $approved, Services::none(), WhetherAGrantCrosses::Granted);
+    }
+
+    /** The same grant, carried for an ask of that service of the plugin's. */
+    public function askedBy(ServiceId $asks): self
+    {
+        return new self($this->plugin, $this->credential, $this->of, $this->fills, $this->approved, Services::these($asks), $this->state);
+    }
+
+    /** The same grant, standing as that says: granted, or waiting for the operator to grant it. */
+    public function standing(WhetherAGrantCrosses $state): self
+    {
+        return new self($this->plugin, $this->credential, $this->of, $this->fills, $this->approved, $this->asks, $state);
+    }
+
+    /** The plugin's service whose ask a connection carries it for; none on a grant a secret asks. */
+    public function asks(): Services
+    {
+        return $this->asks;
+    }
+
+    /** Whether it is granted, or waits for the operator to grant it. */
+    public function state(): WhetherAGrantCrosses
+    {
+        return $this->state;
     }
 
     /** The plugin it is granted to. */

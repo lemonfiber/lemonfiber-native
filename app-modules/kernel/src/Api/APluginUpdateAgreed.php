@@ -15,7 +15,7 @@ namespace Modules\Kernel\Api;
  */
 final readonly class APluginUpdateAgreed
 {
-    private function __construct(private string $plugin, private APluginSource $source, private string $agreement, private PluginLines $approved) {}
+    private function __construct(private string $plugin, private APluginSource $source, private string $agreement, private PluginLines $approved, private PluginLines $declined) {}
 
     /** Agreed against that reading of updating this plugin, with the keys it was read with; anything else is refused, and so are keys for a plugin the catalogue signed. */
     public static function after(ThePlugins $reading, APlugin $plugin, PluginLines $approved, TheSigners $signers): self
@@ -24,7 +24,7 @@ final readonly class APluginUpdateAgreed
             throw APluginActWasNotRehearsed::before(ExtendingIt::Update);
         }
 
-        return new self($plugin->id(), APluginSource::toUpdate($plugin)->signedBy($signers), $reading->agreement(), $approved->alsoIn($reading->approvals()));
+        return new self($plugin->id(), APluginSource::toUpdate($plugin)->signedBy($signers), $reading->agreement(), $approved->alsoIn($reading->approvals()), $reading->grantApprovals()->apartFrom($approved));
     }
 
     /** The plugin, by its id. */
@@ -49,5 +49,11 @@ final readonly class APluginUpdateAgreed
     public function approved(): PluginLines
     {
         return $this->approved;
+    }
+
+    /** Every credential the reading would hand over that the operator left unapproved, declined as the reading spells each. */
+    public function declined(): PluginLines
+    {
+        return $this->declined;
     }
 }

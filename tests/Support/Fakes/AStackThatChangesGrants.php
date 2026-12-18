@@ -6,23 +6,24 @@ namespace Tests\Support\Fakes;
 
 use Closure;
 use Modules\Kernel\Api\ACredentialGrant;
-use Modules\Kernel\Api\ACredentialRevokeAgreed;
-use Modules\Kernel\Api\EndingACredentialGrant;
+use Modules\Kernel\Api\AGrantChangeAgreed;
+use Modules\Kernel\Api\ChangingACredentialGrant;
+use Modules\Kernel\Api\ChangingAGrant;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
-use Modules\Kernel\Api\WhatARevokeCameTo;
+use Modules\Kernel\Api\WhatAGrantChangeCameTo;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 
 use function sprintf;
 
 /**
- * A stack that reads ending a grant, takes a yes on, and says what became of each, as a test arranges.
+ * A stack that reads ending or giving a grant, takes a yes on, and says what became of each, as a test arranges.
  *
  * It remembers what it was asked, so a test can say the yes carried the
  * reading it was given against, and that nothing was ended without one.
  */
-final class AStackThatEndsGrants implements EndingACredentialGrant
+final class AStackThatChangesGrants implements ChangingACredentialGrant
 {
     /** The handle the reading is answered with. */
     public const string THE_READING = 'a-reading-of-ending-a-grant';
@@ -34,9 +35,9 @@ final class AStackThatEndsGrants implements EndingACredentialGrant
     private array $asked = [];
 
     /**
-     * @param Closure(): WhatBecameOfTheWork<WhatARevokeCameTo>    $reading
-     * @param Closure(): WhatBecameOfTheWork<WhatARevokeCameTo>    $ending
-     * @param Closure(Job): WhatBecameOfTheWork<WhatARevokeCameTo> $becoming
+     * @param Closure(): WhatBecameOfTheWork<WhatAGrantChangeCameTo>    $reading
+     * @param Closure(): WhatBecameOfTheWork<WhatAGrantChangeCameTo>    $ending
+     * @param Closure(Job): WhatBecameOfTheWork<WhatAGrantChangeCameTo> $becoming
      */
     private function __construct(
         private readonly Closure $reading,
@@ -47,8 +48,8 @@ final class AStackThatEndsGrants implements EndingACredentialGrant
     /**
      * A stack taking both acts on, and saying `$read` of the reading and `$ended` of the yes.
      *
-     * @param WhatBecameOfTheWork<WhatARevokeCameTo> $read
-     * @param WhatBecameOfTheWork<WhatARevokeCameTo> $ended
+     * @param WhatBecameOfTheWork<WhatAGrantChangeCameTo> $read
+     * @param WhatBecameOfTheWork<WhatAGrantChangeCameTo> $ended
      */
     public static function answering(WhatBecameOfTheWork $read, WhatBecameOfTheWork $ended): self
     {
@@ -62,7 +63,7 @@ final class AStackThatEndsGrants implements EndingACredentialGrant
     /**
      * A stack that answers asking either act with `$said` at once, taking nothing on.
      *
-     * @param WhatBecameOfTheWork<WhatARevokeCameTo> $said
+     * @param WhatBecameOfTheWork<WhatAGrantChangeCameTo> $said
      */
     public static function sayingAtOnce(WhatBecameOfTheWork $said): self
     {
@@ -85,23 +86,23 @@ final class AStackThatEndsGrants implements EndingACredentialGrant
         return $this->asked;
     }
 
-    public function read(Stack $stack, Session $session, ACredentialGrant $grant): WhatBecameOfTheWork
+    public function read(Stack $stack, Session $session, ChangingAGrant $how, ACredentialGrant $grant): WhatBecameOfTheWork
     {
-        $this->asked[] = sprintf('read:%s:%s', $grant->plugin()->named(), $grant->credential());
+        $this->asked[] = sprintf('read:%s:%s:%s', $how->value, $grant->plugin()->named(), $grant->credential());
 
         return ($this->reading)();
     }
 
-    public function end(Stack $stack, Session $session, ACredentialRevokeAgreed $agreed): WhatBecameOfTheWork
+    public function change(Stack $stack, Session $session, AGrantChangeAgreed $agreed): WhatBecameOfTheWork
     {
-        $this->asked[] = sprintf('end:%s:%s:%s', $agreed->grant()->plugin()->named(), $agreed->grant()->credential(), $agreed->agreement());
+        $this->asked[] = sprintf('%s:%s:%s:%s', $agreed->how()->value, $agreed->grant()->plugin()->named(), $agreed->grant()->credential(), $agreed->agreement());
 
         return ($this->ending)();
     }
 
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork
+    public function whatBecameOf(Stack $stack, Session $session, Job $job, ChangingAGrant $how): WhatBecameOfTheWork
     {
-        $this->asked[] = sprintf('after:%s', $job->shown());
+        $this->asked[] = sprintf('after:%s:%s', $how->value, $job->shown());
 
         return ($this->becoming)($job);
     }

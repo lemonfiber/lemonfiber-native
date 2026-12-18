@@ -17,6 +17,7 @@ final readonly class APluginRemovalAsShown
      * @param list<string>               $interrupts every service that stops when it goes
      * @param list<AChangeAndWhyAsShown> $leaves     every capability left unfilled, with what fills it now
      * @param HowPuttingARunBackWent     $wentBack   what putting its changes back came to, or would
+     * @param list<AGrantEndedAsShown>   $ended      every grant to it the removal ended or would end, with what ending each leaves with it
      */
     public function __construct(
         public string $plugin,
@@ -26,5 +27,6 @@ final readonly class APluginRemovalAsShown
         public array $interrupts,
         public array $leaves,
         public HowPuttingARunBackWent $wentBack,
+        public array $ended,
     ) {}
 }
