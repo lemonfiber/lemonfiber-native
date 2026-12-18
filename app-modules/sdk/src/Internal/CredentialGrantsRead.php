@@ -16,6 +16,7 @@ use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Sdk\Api\CredentialsIsUnreadable;
 use Modules\Sdk\Api\Fields\CredentialsField;
+use Modules\Sdk\Api\GrantWireField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\WireField;
 
@@ -105,8 +106,8 @@ final readonly class CredentialGrantsRead
     private static function change(ChangingAGrant $how, array $change, bool $done, WhatAnEndLeaves $leaves): AGrantChange
     {
         $agreement = self::agreement($change);
-        $within = static fn(NamesAWireField $inner): CredentialsIsUnreadable => CredentialsIsUnreadable::within(WireField::Grant, $inner);
-        $grant = GrantRows::standing(Required::rows($change, WireField::Grant, CredentialsIsUnreadable::missing(WireField::Grant)), $within);
+        $within = static fn(NamesAWireField $inner): CredentialsIsUnreadable => CredentialsIsUnreadable::within(GrantWireField::Grant, $inner);
+        $grant = GrantRows::standing(Required::rows($change, GrantWireField::Grant, CredentialsIsUnreadable::missing(GrantWireField::Grant)), $within);
         $restarts = Services::these(...self::restarts($change));
 
         return $done

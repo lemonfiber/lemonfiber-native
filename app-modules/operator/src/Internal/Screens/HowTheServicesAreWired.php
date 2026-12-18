@@ -41,6 +41,7 @@ use Modules\Operator\Internal\AdoptsTheEdits;
 use Modules\Operator\Internal\AsksWhatTheStackIsRunning;
 use Modules\Operator\Internal\AwaitsAnOutcome;
 use Modules\Operator\Internal\FollowsOneJobAtATime;
+use Modules\Operator\Internal\NamesTheWordsItDraws;
 use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\HowTheChoiceReads;
 use Modules\Operator\Internal\Presenters\HowTheLinksRead;
@@ -108,6 +109,7 @@ final class HowTheServicesAreWired extends NativeComponent implements AwaitsAnOu
     }
     use ReadsAStackOnceAFrame;
     use AdoptsTheEdits;
+    use NamesTheWordsItDraws;
 
     /** What answers what, once this frame has asked. Public for {@see WhatIsRunningHere::$answered}'s reason. */
     public ?TheLinksTurnedOutToBe $linked = null;

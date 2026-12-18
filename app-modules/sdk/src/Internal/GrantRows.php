@@ -20,6 +20,7 @@ use Modules\Kernel\Api\TheGrantsEnded;
 use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Modules\Sdk\Api\Fields\PluginsField;
+use Modules\Sdk\Api\GrantWireField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginsAreUnreadable;
 use Modules\Sdk\Api\WireField;
@@ -85,8 +86,8 @@ final readonly class GrantRows
 
         foreach (InTheOrderSent::rows(Required::rows($data, WireField::Ended, $unreadable(WireField::Ended, 0))) as $at => $ended) {
             $entry = static fn(NamesAWireField $field): InvalidArgumentException => $unreadable($field, $at);
-            $ended = is_array($ended) ? $ended : throw $entry(WireField::Grant);
-            $found[] = AGrantEnded::of(self::standing(Required::rows($ended, WireField::Grant, $entry(WireField::Grant)), $entry), self::leaves($ended, $entry));
+            $ended = is_array($ended) ? $ended : throw $entry(GrantWireField::Grant);
+            $found[] = AGrantEnded::of(self::standing(Required::rows($ended, GrantWireField::Grant, $entry(GrantWireField::Grant)), $entry), self::leaves($ended, $entry));
         }
 
         return TheGrantsEnded::these(...$found);
@@ -100,7 +101,7 @@ final readonly class GrantRows
      */
     public static function leaves(array $ended, Closure $unreadable): WhatAnEndLeaves
     {
-        return WhatAnEndLeaves::said(Required::flag($ended, WireField::Held, $unreadable(WireField::Held)), self::text($ended, WireField::Rotate, $unreadable));
+        return WhatAnEndLeaves::said(Required::flag($ended, WireField::Held, $unreadable(WireField::Held)), self::text($ended, GrantWireField::Rotate, $unreadable));
     }
 
     /**

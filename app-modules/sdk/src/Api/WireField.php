@@ -857,12 +857,6 @@ enum WireField: string implements NamesAWireField
     /** Why a run after the latest start started nothing; and each credential the operator declined to grant a plugin. */
     case Declined = 'declined';
 
-    /** The command that replaces a credential, taking back any copy a plugin kept. */
-    case Rotate = 'rotate';
-
-    /** The grant a change to one ends or gives, or one an act ended. */
-    case Grant = 'grant';
-
     /** The capability of the plugin's own a credential was granted to fill. */
     case For = 'for';
 
