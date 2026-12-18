@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Kernel\Api\ACopy;
 use Modules\Kernel\Api\ADownloadHeld;
 use Modules\Kernel\Api\AFoundTitle;
+use Modules\Kernel\Api\AGrantNamed;
 use Modules\Kernel\Api\AlertBackEndId;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ARun;
@@ -57,6 +58,7 @@ function everythingAScreenCanBeAbout(): array
         'a category of the room on offer' => [WhatALineIsAbout::Orphaned],
         'a member' => [SomebodyInTheHousehold::called('Anna Maria/2')],
         'a back-end alerts go to' => [AlertBackEndId::called('ntfy home/2')],
+        'a grant' => [AGrantNamed::called('plex token/2@tdarr')],
     ];
 }
 

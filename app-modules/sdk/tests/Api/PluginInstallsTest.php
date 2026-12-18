@@ -21,6 +21,7 @@ use Modules\Kernel\Api\AnUpdate;
 use Modules\Kernel\Api\APluginInstall;
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\Instant;
+use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\ThePlugins;
 use Modules\Kernel\Api\WhatAProofSays;
 use Modules\Kernel\Api\WhereItsSourceStands;
@@ -488,6 +489,40 @@ it('reads each password of another service an install would hand the plugin, wit
         ->and(iterator_to_array($granting->approvals(), preserve_keys: false))->toBe([APluginAsItArrives::APPROVAL, APluginAsItArrives::GRANT_APPROVAL])
         ->and(iterator_to_array($silent->approvals(), preserve_keys: false))->toBe([APluginAsItArrives::APPROVAL]);
 });
+
+it('reads each grant a removal ended, with what the plugin may still hold, and none where it says nothing of it', function (): void {
+    $ending = PluginInstalls::in(aRemovalAnswerWith(static fn(array $removal): array => [...$removal, 'ended' => APluginAsItArrives::theGrantsEndedOnTheWire()]));
+    $silent = PluginInstalls::in(aRemovalAnswerWith(static fn(array $removal): array => [...$removal, 'ended' => null]));
+
+    expect($ending)->toEqual(APluginAsItArrives::theRemovalReadingThatEndsAGrant())
+        ->and($silent)->toEqual(APluginAsItArrives::theRemovalReading());
+});
+
+it('reads each password declined at an installed plugin\'s install as waiting, beside those granted', function (): void {
+    $declined = ['credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'asks' => 'tdarr-node'];
+    $plugins = PluginInstalls::in(anInstallAnswerWith(static fn(array $data): array => [...$data, 'installed' => [[...APluginAsItArrives::onTheWire(), 'declined' => [$declined]]]]));
+    $lines = [];
+
+    foreach ($plugins->installed() as $plugin) {
+        foreach ($plugin->declined() as $one) {
+            $lines[] = sprintf('%s:%s of %s for %s asked by %s, %s', $one->plugin()->named(), $one->credential(), $one->whose()->named(), $one->fills(), implode(',', array_map(static fn(ServiceId $service): string => $service->named(), iterator_to_array($one->asks(), preserve_keys: false))), $one->state()->value);
+        }
+
+        expect($plugin->grants())->toHaveCount(0);
+    }
+
+    expect($lines)->toBe(['tdarr:plex.token of plex for library-scan asked by tdarr-node, waiting']);
+});
+
+it('refuses an ended grant or a declined one it cannot read, naming where it stood', function (Envelope $answer, string $said): void {
+    expect(static fn(): ThePlugins => PluginInstalls::in($answer))->toThrow(PluginsAreUnreadable::class, $said);
+})->with([
+    'ended not a list' => [aRemovalAnswerWith(static fn(array $removal): array => [...$removal, 'ended' => 'jellyfin.key']), '`ended`'],
+    'an ended grant not a table' => [aRemovalAnswerWith(static fn(array $removal): array => [...$removal, 'ended' => ['jellyfin.key']]), '`grant`'],
+    'an ended grant standing nowhere' => [aRemovalAnswerWith(static fn(array $removal): array => [...$removal, 'ended' => [['grant' => ['plugin' => 'tdarr', 'credential' => 'jellyfin.key', 'of' => 'jellyfin', 'for' => 'library-scan'], 'held' => true, 'rotate' => 'r']]]), '`state`'],
+    'an ended grant not saying a copy is held' => [aRemovalAnswerWith(static fn(array $removal): array => [...$removal, 'ended' => [['grant' => ['plugin' => 'tdarr', 'credential' => 'jellyfin.key', 'of' => 'jellyfin', 'for' => 'library-scan', 'state' => 'granted'], 'rotate' => 'r']]]), '`held`'],
+    'a declined one of nothing' => [anInstallAnswerWith(static fn(array $data): array => [...$data, 'installed' => [[...APluginAsItArrives::onTheWire(), 'declined' => [['credential' => ' ', 'of' => 'plex', 'for' => 'library-scan']]]]]), '`declined`'],
+]);
 
 it('refuses a row it cannot read by its position, first or later, in every list', function (): void {
     $reachable = ['plugin' => 'tdarr', 'standing' => ['standing' => 'reachable']];

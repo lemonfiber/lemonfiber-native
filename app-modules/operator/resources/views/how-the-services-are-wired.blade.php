@@ -36,6 +36,7 @@
                     <x-design::note>{{ $this->choice->meaning }}</x-design::note>
                 @endif
                 <x-operator::guards-moved :guards="$this->choice->guards" />
+                <x-operator::the-grants-ended :ended="$this->choice->ended" />
                 @if ($this->choice->reading !== null)
                     {{-- Everything the choice comes to, before the yes: what
                          answers now and what would after, what asks for it,
@@ -171,6 +172,10 @@
                     @endif
                     @if ($connection->ours !== '')
                         <x-design::note>{{ __('stacks.wiring.ours', ['value' => $connection->ours]) }}</x-design::note>
+                    @endif
+                    @if ($connection->credential !== '')
+                        <x-design::note>{{ __('stacks.wiring.waits_for', ['credential' => $connection->credential]) }}</x-design::note>
+                        <x-design::note>{{ __('stacks.wiring.cure', ['cure' => $connection->cure]) }}</x-design::note>
                     @endif
                     @if ($connection->breakage !== '')
                         {{-- A warning says what breaks and what puts it right. --}}

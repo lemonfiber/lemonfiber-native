@@ -13,11 +13,13 @@ use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\ExtendingTheStack;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\ItsContent;
+use Modules\Kernel\Api\Safekeeping;
 use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SettingWhatServicesRead;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheAppsSettings;
+use Modules\Kernel\Api\TheCredentialsHeld;
 use Modules\Kernel\Api\ThePlugins;
 use Modules\Kernel\Api\TheServicesSettings;
 use Modules\Kernel\Api\WhatItShowsDoes;
@@ -36,6 +38,10 @@ use Native\Mobile\Edge\NativeComponent;
 
 /**
  * One plugin's settings, secrets and grants, and changing a setting: rehearsed, agreed to, and followed.
+ *
+ * Each credential of another service it waits for a grant of is read off the
+ * credentials list, and opens giving it on the credentials screen, where it is
+ * read first like every grant.
  *
  * Every setting and secret one of the plugin's services reads is listed. A
  * setting is changed or put back to its default by a rehearsal first, and the
@@ -65,12 +71,16 @@ final class HowThisPluginIsSet extends NativeComponent implements AwaitsAnOutcom
     /** Every setting and secret, as last read or heard. */
     public ?TheServicesSettings $read = null;
 
+    /** The credentials and every grant of them, as last read, which the grants it waits for are found among. */
+    public ?TheCredentialsHeld $held = null;
+
     /** The plugin's settings, once this frame has asked. Public for {@see WhatIsRunningHere::$answered}'s reason. */
     public ?WhatAPluginsSettingsShow $answered = null;
 
     public function __construct(
         protected readonly SettingWhatServicesRead $tuning,
         private readonly ExtendingTheStack $extending,
+        private readonly Safekeeping $safekeeping,
         private readonly Clock $clock,
         protected readonly SecureStorage $storage,
         protected readonly TheWayAround $around,
@@ -85,6 +95,7 @@ final class HowThisPluginIsSet extends NativeComponent implements AwaitsAnOutcom
         $this->answered = null;
         $this->plugin = null;
         $this->read = null;
+        $this->held = null;
     }
 
     /** The plugin's settings, asked once per frame, after where a change has got to and what the stream said. */
@@ -140,14 +151,33 @@ final class HowThisPluginIsSet extends NativeComponent implements AwaitsAnOutcom
         $read = $this->read;
 
         if ($read instanceof TheServicesSettings) {
-            return new HowAPluginsSettingsRead()->these($plugin, $read, $this->clock->now());
+            return $this->withItsGrants($plugin, $read, $stack, $session);
         }
 
         return $this->tuning->readOn($stack, $session)->either(
-            found: function (TheServicesSettings $settings) use ($plugin): WhatAPluginsSettingsShow {
+            found: function (TheServicesSettings $settings) use ($plugin, $stack, $session): WhatAPluginsSettingsShow {
                 $this->read = $settings;
 
-                return new HowAPluginsSettingsRead()->these($plugin, $settings, $this->clock->now());
+                return $this->withItsGrants($plugin, $settings, $stack, $session);
+            },
+            met: $this->lettingGoIfRefused($stack, $session, new HowAPluginsSettingsRead()->met(...)),
+        );
+    }
+
+    /** The settings beside the grants it waits for, read off the credentials list once. */
+    private function withItsGrants(APlugin $plugin, TheServicesSettings $settings, Stack $stack, Session $session): WhatAPluginsSettingsShow
+    {
+        $held = $this->held;
+
+        if ($held instanceof TheCredentialsHeld) {
+            return new HowAPluginsSettingsRead()->these($plugin, $settings, $held, $this->clock->now());
+        }
+
+        return $this->safekeeping->heldOn($stack, $session)->either(
+            found: function (TheCredentialsHeld $held) use ($plugin, $settings): WhatAPluginsSettingsShow {
+                $this->held = $held;
+
+                return new HowAPluginsSettingsRead()->these($plugin, $settings, $held, $this->clock->now());
             },
             met: $this->lettingGoIfRefused($stack, $session, new HowAPluginsSettingsRead()->met(...)),
         );

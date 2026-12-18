@@ -15,6 +15,8 @@ use Modules\Sdk\Api\Substitutions;
 
 use function sprintf;
 
+use Tests\Support\APluginAsItArrives;
+
 /**
  * A `substitution` envelope whose choice has these fields changed.
  *
@@ -76,4 +78,21 @@ it('reads each guard a choice moved, beside the choice', function (): void {
 
     expect(Substitutions::fillIn($moved)->guards())->toHaveCount(1)
         ->and(Substitutions::fillIn($envelope)->guards())->toHaveCount(0);
+});
+
+it('reads each grant to a plugin a choice ended, with what the plugin may still hold, and none where it says nothing of it', function (): void {
+    $envelope = aChoiceSaying([]);
+    $data = $envelope->data;
+    $data = is_array($data) ? $data : [];
+    $ending = Substitutions::fillIn(new Envelope(1, 'substitution', [...$data, 'ended' => APluginAsItArrives::theGrantsEndedOnTheWire()]));
+    $read = [];
+
+    foreach ($ending->ended() as $end) {
+        $read[] = sprintf('%s:%s %s %s', $end->grant()->plugin()->named(), $end->grant()->credential(), $end->leaves()->mayStillHold() ? 'held' : 'not held', $end->leaves()->rotate());
+    }
+
+    expect($read)->toBe([sprintf('tdarr:jellyfin.key held %s', APluginAsItArrives::ROTATE)])
+        ->and(Substitutions::fillIn($envelope)->ended())->toHaveCount(0)
+        ->and(static fn(): AFill => Substitutions::fillIn(new Envelope(1, 'substitution', [...$data, 'ended' => [['grant' => 'jellyfin.key']]])))
+        ->toThrow(SubstitutionIsUnreadable::class, '`ended`');
 });

@@ -74,6 +74,9 @@
         <x-operator::entry>
             <x-operator::emphasis>{{ __('stacks.credentials.grants.of', ['credential' => $asked->credential, 'whose' => $asked->whose]) }}</x-operator::emphasis>
             <x-design::body>{{ __('plugins.granting.for', ['fills' => $asked->fills]) }}</x-design::body>
+            @if ($asked->asks !== '')
+                <x-operator::note>{{ __('stacks.credentials.grants.asks', ['asks' => $asked->asks]) }}</x-operator::note>
+            @endif
             @if ($asked->switch !== null && $install->agreeable)
                 <x-design::toggle :label="__('plugins.granting.approve', ['credential' => $asked->credential, 'plugin' => $install->plugin->name])" :on="$asked->switch->on" :tap="$tapping('approve', $asked->switch->place)" />
             @endif
@@ -83,6 +86,10 @@
     @endforelse
     @unless ($install->granting === [])
         <x-operator::note>{{ __('plugins.granting.each') }}</x-operator::note>
+    @endunless
+    @unless ($install->ended === [])
+        <x-operator::heading>{{ __('plugins.granting.ended') }}</x-operator::heading>
+        <x-operator::the-grants-ended :ended="$install->ended" />
     @endunless
 
     <x-operator::heading>{{ __('plugins.waiting.once_installed') }}</x-operator::heading>

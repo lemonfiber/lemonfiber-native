@@ -118,6 +118,7 @@ final readonly class Extenders implements ExtendingTheStack
             source: $agreed->source()->said(),
             signers: Signers::named($agreed->source()->signers()),
             approved: Quoted::approvals($agreed->approved()),
+            declined: Quoted::approvals($agreed->declined()),
         ));
     }
 
@@ -136,6 +137,7 @@ final readonly class Extenders implements ExtendingTheStack
             source: $agreed->source()->said(),
             signers: Signers::named($agreed->source()->signers()),
             approved: Quoted::approvals($agreed->approved()),
+            declined: Quoted::approvals($agreed->declined()),
         ));
     }
 

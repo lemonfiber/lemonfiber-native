@@ -12,12 +12,13 @@ use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\CredentialsEnvelope;
 use Modules\Kernel\Api\ACredentialHeld;
 use Modules\Kernel\Api\AnInternalCertificate;
+use Modules\Kernel\Api\ChangingAGrant;
 use Modules\Kernel\Api\FingerprintIsNotAFingerprint;
 use Modules\Kernel\Api\Remarks;
 use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\TheCredentialsHeld;
+use Modules\Kernel\Api\WhatAGrantChangeCameTo;
 use Modules\Kernel\Api\WhatAReplacementCameTo;
-use Modules\Kernel\Api\WhatARevokeCameTo;
 use Modules\Kernel\Api\WhatTheStoreProtects;
 use Modules\Kernel\Api\WhatUsesIt;
 use Modules\Kernel\Api\WhereACredentialStands;
@@ -56,15 +57,15 @@ final readonly class CredentialsKept
     }
 
     /**
-     * What ending a grant came to, with every credential and grant after it; an answer with no word of the grant is refused.
+     * What ending or giving a grant came to, with every credential and grant after it; an answer with no word of that change is refused.
      *
      * @param Envelope<mixed> $envelope the `credentials` envelope, as the work finished with it
      */
-    public static function afterARevoke(Envelope $envelope): WhatARevokeCameTo
+    public static function afterAChange(Envelope $envelope, ChangingAGrant $how): WhatAGrantChangeCameTo
     {
         $data = self::data($envelope);
 
-        return WhatARevokeCameTo::of(CredentialGrantsRead::revoked($data), self::heldIn($data));
+        return WhatAGrantChangeCameTo::of(CredentialGrantsRead::changed($data, $how), self::heldIn($data));
     }
 
     /**

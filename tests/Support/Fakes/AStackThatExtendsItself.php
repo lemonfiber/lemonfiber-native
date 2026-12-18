@@ -113,7 +113,7 @@ final class AStackThatExtendsItself implements ExtendingTheStack
 
     public function install(Stack $stack, Session $session, APluginInstallAgreed $agreed): HowExtendingItIsGoing
     {
-        $this->asked[] = sprintf('install:%s:%s:%s%s', $agreed->source()->said(), $agreed->agreement(), $this->joined($agreed->approved()), $this->keys($agreed->source()->signers()));
+        $this->asked[] = sprintf('install:%s:%s:%s%s%s', $agreed->source()->said(), $agreed->agreement(), $this->joined($agreed->approved()), $this->keys($agreed->source()->signers()), $this->declining($agreed->declined()));
 
         return $this->next();
     }
@@ -127,7 +127,7 @@ final class AStackThatExtendsItself implements ExtendingTheStack
 
     public function update(Stack $stack, Session $session, APluginUpdateAgreed $agreed): HowExtendingItIsGoing
     {
-        $this->asked[] = sprintf('update:%s:%s:%s:%s%s', $agreed->plugin(), $agreed->source()->said(), $agreed->agreement(), $this->joined($agreed->approved()), $this->keys($agreed->source()->signers()));
+        $this->asked[] = sprintf('update:%s:%s:%s:%s%s%s', $agreed->plugin(), $agreed->source()->said(), $agreed->agreement(), $this->joined($agreed->approved()), $this->keys($agreed->source()->signers()), $this->declining($agreed->declined()));
 
         return $this->next();
     }
@@ -182,6 +182,14 @@ final class AStackThatExtendsItself implements ExtendingTheStack
     }
 
     /** Every value approved, joined. */
+    /** The grants a yes declined, after the record of it, or nothing where it declined none. */
+    private function declining(PluginLines $declined): string
+    {
+        $joined = $this->joined($declined);
+
+        return $joined === '' ? '' : sprintf(' declined:%s', $joined);
+    }
+
     private function joined(PluginLines $approved): string
     {
         $listed = [];

@@ -66,4 +66,7 @@ enum WhereAConnectionStands: string
     case TakenBack = 'taken-back';
     /** A download client a run that wrote would have taken back, where this one only said so. */
     case WouldTakeBack = 'would-take-back';
+
+    /** A third-party plugin's service asks for what another fills, and the connection would carry a credential the operator has not granted the plugin. */
+    case NotGranted = 'not-granted';
 }

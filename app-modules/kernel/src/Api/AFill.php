@@ -35,6 +35,7 @@ final readonly class AFill
         private string $agreement,
         private bool $made,
         private WhatBecameOfTheMovesInPlace $guards,
+        private TheGrantsEnded $ended,
     ) {}
 
     /**
@@ -45,19 +46,31 @@ final readonly class AFill
      */
     public static function read(Capability $capability, ServiceId $now, Services $was, Services $askedBy, WhatTheChoiceLeaves $leaves, string $why, string $agreement): self
     {
-        return new self($capability, $now, $was, $askedBy, $leaves, $why, self::named($agreement), made: false, guards: WhatBecameOfTheMovesInPlace::none());
+        return new self($capability, $now, $was, $askedBy, $leaves, $why, self::named($agreement), made: false, guards: WhatBecameOfTheMovesInPlace::none(), ended: TheGrantsEnded::these());
     }
 
     /** A choice the stack worked out and made, with the reason it recorded. */
     public static function made(Capability $capability, ServiceId $now, Services $was, Services $askedBy, WhatTheChoiceLeaves $leaves, string $why, string $agreement): self
     {
-        return new self($capability, $now, $was, $askedBy, $leaves, $why, self::named($agreement), made: true, guards: WhatBecameOfTheMovesInPlace::none());
+        return new self($capability, $now, $was, $askedBy, $leaves, $why, self::named($agreement), made: true, guards: WhatBecameOfTheMovesInPlace::none(), ended: TheGrantsEnded::these());
     }
 
-    /** The capability being filled. */
+    /** The same choice, with what became of each of lemonfiber's own guards it moved. */
     public function guarding(WhatBecameOfTheMovesInPlace $guards): self
     {
-        return new self($this->capability, $this->now, $this->was, $this->askedBy, $this->leaves, $this->why, $this->agreement, $this->made, $guards);
+        return new self($this->capability, $this->now, $this->was, $this->askedBy, $this->leaves, $this->why, $this->agreement, $this->made, $guards, $this->ended);
+    }
+
+    /** The same choice, ending these grants of the credential of a service it passes over. */
+    public function ending(TheGrantsEnded $ended): self
+    {
+        return new self($this->capability, $this->now, $this->was, $this->askedBy, $this->leaves, $this->why, $this->agreement, $this->made, $this->guards, $ended);
+    }
+
+    /** Every grant to a third-party plugin of the credential of a service it passes over, ended or that it would end. */
+    public function ended(): TheGrantsEnded
+    {
+        return $this->ended;
     }
 
     /** Each of lemonfiber's own guards it moved, or would move, or could not. */

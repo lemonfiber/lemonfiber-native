@@ -32,6 +32,7 @@ final readonly class APluginInstallAsShown
      * @param HowPuttingARunBackWent|null $putBack    what putting it back came to, where it was
      * @param list<AServiceWaitingAsShown> $waiting   every service it would leave held back, with what each waits for
      * @param string                      $secured    what asking its egress guard to take up its control credential came to, or empty where it held it at once or has none
+     * @param list<AGrantEndedAsShown> $ended   every grant it ended or would end, with what ending each leaves with its plugin
      */
     public function __construct(
         public APluginAsShown $plugin,
@@ -51,5 +52,6 @@ final readonly class APluginInstallAsShown
         public ?HowPuttingARunBackWent $putBack,
         public array $waiting,
         public string $secured,
+        public array $ended,
     ) {}
 }

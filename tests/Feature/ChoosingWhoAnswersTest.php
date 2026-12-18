@@ -3,11 +3,15 @@
 declare(strict_types=1);
 
 use Modules\Kernel\Api\AClaimant;
+use Modules\Kernel\Api\ACredentialGrant;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AFill;
 use Modules\Kernel\Api\AFillTurnedDown;
+use Modules\Kernel\Api\AGrantEnded;
 use Modules\Kernel\Api\ALeftBehind;
 use Modules\Kernel\Api\ALink;
+use Modules\Kernel\Api\AMomentAsWritten;
+use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Capability;
 use Modules\Kernel\Api\Fingerprint;
@@ -22,8 +26,10 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheClaimants;
+use Modules\Kernel\Api\TheGrantsEnded;
 use Modules\Kernel\Api\TheLinks;
 use Modules\Kernel\Api\Unfilled;
+use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Kernel\Api\WhatBecameOfTheFill;
 use Modules\Kernel\Api\WhatNothingFills;
 use Modules\Kernel\Api\WhatSettledIt;
@@ -354,4 +360,26 @@ it('puts the choice away unmade, with the reason typed', function (): void {
     expect([$screen->shown, $screen->choice, $screen->because])->toBe([null, null, null])
         ->and($fillers->asked())->toBe(['would plex answer media-server'])
         ->and($drawn->offers())->not->toContain(__('stacks.wiring.fills.agree'));
+});
+
+it('says which grants to a plugin the choice would end, and did, and that the plugin may still hold each until it is rotated', function (): void {
+    $ended = TheGrantsEnded::these(AGrantEnded::of(
+        ACredentialGrant::of(APluginId::called('tdarr'), 'jellyfin.key', ServiceId::called('jellyfin'), 'library-scan', AMomentAsWritten::inSeconds('')),
+        WhatAnEndLeaves::said(held: true, rotate: 'lemonfiber credentials --rotate jellyfin.key'),
+    ));
+    $fillers = AStackThatChoosesFillers::answering(WhatBecameOfTheFill::fill(plexForTheMediaServer()->ending($ended)), WhatBecameOfTheFill::fill(plexForTheMediaServer(made: true)->ending($ended)));
+    $screen = theScreenChoosingAFiller($fillers);
+    $screen->choose('media-server', 'plex');
+    $reading = WhatTheDeviceWouldDraw::by($screen)->said();
+    $screen->agree();
+    $made = WhatTheDeviceWouldDraw::onTheSecondFrame($screen)->said();
+    $lines = [
+        __('stacks.credentials.grants.of', ['credential' => 'jellyfin.key', 'whose' => 'jellyfin']),
+        __('stacks.credentials.ended.was', ['plugin' => 'tdarr', 'fills' => 'library-scan']),
+        __('stacks.credentials.ended.held'),
+        __('stacks.credentials.ended.rotate', ['command' => 'lemonfiber credentials --rotate jellyfin.key']),
+    ];
+
+    expect($reading)->toContain(...$lines)
+        ->and($made)->toContain(...$lines);
 });

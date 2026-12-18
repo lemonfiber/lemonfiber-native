@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\APlugin;
+use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheCredentialsHeld;
 use Modules\Kernel\Api\TheServicesSettings;
+use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Modules\Kernel\Api\WhoseASettingIs;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\ThePluginsSettingsAsRead;
@@ -18,8 +21,8 @@ use Modules\Operator\Internal\ViewModels\WhatAPluginsSettingsShow;
  */
 final readonly class HowAPluginsSettingsRead
 {
-    /** Every setting and secret one of the plugin's services reads, and every grant it holds, dated against the frame's moment. */
-    public function these(APlugin $plugin, TheServicesSettings $settings, Instant $now): WhatAPluginsSettingsShow
+    /** Every setting and secret one of the plugin's services reads, every grant it holds and every one it waits for among `$held`'s, dated against the frame's moment. */
+    public function these(APlugin $plugin, TheServicesSettings $settings, TheCredentialsHeld $held, Instant $now): WhatAPluginsSettingsShow
     {
         $its = $settings->readByAnyOf($plugin->services());
         $rows = new HowASettingIsShown(WhoseASettingIs::theNamespaces($plugin->id()));
@@ -29,9 +32,15 @@ final readonly class HowAPluginsSettingsRead
             $grants[] = new HowAGrantReads()->one($grant, $which, $now);
         }
 
+        $waiting = [];
+
+        foreach ($held->grants()->toPlugin(APluginId::called($plugin->id()))->standing(WhetherAGrantCrosses::Waiting) as $grant) {
+            $waiting[] = new HowAGrantReads()->one($grant, null, $now);
+        }
+
         return new WhatAPluginsSettingsShow(
             HowTheReadingWent::itCameBack(),
-            new ThePluginsSettingsAsRead($plugin->shown(), $rows->settings($its->settings()), $rows->secrets($its->secrets(), $plugin->captures()), $grants),
+            new ThePluginsSettingsAsRead($plugin->shown(), $rows->settings($its->settings()), $rows->secrets($its->secrets(), $plugin->captures()), $grants, $waiting),
         );
     }
 

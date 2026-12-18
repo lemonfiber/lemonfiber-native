@@ -30,8 +30,6 @@ enum CredentialsField: string implements NamesAWireField
     /** What the store does not protect against. */
     case NotAgainst = 'not_against';
 
-    /** The grant ending one would end. */
-    case Grant = 'grant';
 
     /** What became of replacing a credential, where one was asked for. */
     case Rotated = 'rotated';
@@ -41,4 +39,7 @@ enum CredentialsField: string implements NamesAWireField
 
     /** The one service a replacement reached, or did not. */
     case Consumer = 'consumer';
+
+    /** Whether a grant was given, rather than read. */
+    case Given = 'given';
 }

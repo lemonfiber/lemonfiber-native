@@ -9,8 +9,8 @@ use Modules\Connection\Internal\TheWayInAsKept;
 use Modules\Connection\Internal\WhenItWasSaidAsKept;
 use Modules\Health\Internal\TheSummaryAsKept;
 use Modules\Kernel\Api\ACertificateReplacementAgreed;
-use Modules\Kernel\Api\ACredentialRevokeAgreed;
 use Modules\Kernel\Api\AFillAgreed;
+use Modules\Kernel\Api\AGrantChangeAgreed;
 use Modules\Kernel\Api\AgreedTo;
 use Modules\Kernel\Api\AMoveAgreed;
 use Modules\Kernel\Api\AnAffectedItem;
@@ -119,7 +119,7 @@ const WHAT_THE_PHONE_MAY_NOT_KEEP = [
     APluginRemovalAgreed::class,
     APluginProofAgreed::class,
     ARecipeRunAgreed::class,
-    ACredentialRevokeAgreed::class,
+    AGrantChangeAgreed::class,
     ACertificateReplacementAgreed::class,
     ARoomGivenBackAgreed::class,
     ASettingChangeAgreed::class,

@@ -34,4 +34,7 @@ enum SeedField: string implements NamesAWireField
 
     /** What the service holds, beside what lemonfiber would write. */
     case Yours = 'yours';
+
+    /** The command that grants a credential a connection waits for. */
+    case Cure = 'cure';
 }

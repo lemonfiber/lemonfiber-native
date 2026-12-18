@@ -16,12 +16,14 @@ final readonly class AGrantAskedAsShown
      * @param string   $credential the setting the credential is held under
      * @param string   $whose      the service whose credential it is
      * @param string   $fills      the capability of the plugin's own it would fill
+     * @param string   $asks       the plugin's service whose ask a connection would carry it for, or empty for one a secret asks
      * @param ASwitchAsShown|null $switch its switch, or null where the screen offers none for it
      */
     public function __construct(
         public string $credential,
         public string $whose,
         public string $fills,
+        public string $asks,
         public ?ASwitchAsShown $switch,
     ) {}
 }

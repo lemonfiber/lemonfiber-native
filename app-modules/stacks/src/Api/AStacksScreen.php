@@ -333,6 +333,9 @@ enum AStacksScreen: string
     /** The credentials this machine holds to let services in, and what uses each. */
     case Credentials = '/stacks/{stack}/credentials';
 
+    /** The credentials, opened at what giving one waiting grant would do, by the grant's name. */
+    case Granting = '/stacks/{stack}/credentials/{about}';
+
     /** The keys a stack has minted for apps, and beside them the phone keys that may prove a mint, each revocable by name. */
     case Keys = '/stacks/{stack}/keys';
 

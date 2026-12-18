@@ -66,7 +66,7 @@ final readonly class PluginInstallReports
             TheGrantsAsked::these(...GrantRows::askedBy($install, APluginId::called($would->id()))),
             TheUpstreamsWritten::these(...SharingRows::in($install)),
             TheWaitingRead::in($install, PluginsAreUnreadable::missing(WireField::Waiting)),
-        );
+        )->ending(GrantRows::ended($install, static fn(NamesAWireField $field, int $position): PluginsAreUnreadable => PluginsAreUnreadable::entry(WireField::Ended, $field, $position)));
         $proofs = WhatAProofsVerdictWas::proofs($install);
         $checks = self::checks($install);
 

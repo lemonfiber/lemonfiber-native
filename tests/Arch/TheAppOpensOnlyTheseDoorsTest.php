@@ -11,6 +11,7 @@ use Modules\Kernel\Api\AgainstThePins;
 use Modules\Kernel\Api\AGuardAskedFor;
 use Modules\Kernel\Api\AskingForIt;
 use Modules\Kernel\Api\AskingThemIn;
+use Modules\Kernel\Api\ChangingAGrant;
 use Modules\Kernel\Api\ChangingASetting;
 use Modules\Kernel\Api\ChangingTheLine;
 use Modules\Kernel\Api\CheckingWhatDisturbs;
@@ -33,7 +34,6 @@ use Modules\Kernel\Api\KeepingTheGrantStanding;
 use Modules\Kernel\Api\MovingInBy;
 use Modules\Kernel\Api\Releases;
 use Modules\Kernel\Api\ReplacingACertificate;
-use Modules\Kernel\Api\RevokingAGrant;
 use Modules\Kernel\Api\RunningItNow;
 use Modules\Kernel\Api\SayingASubtitleIsWrong;
 use Modules\Kernel\Api\SearchingForCrossSeeds;
@@ -335,6 +335,7 @@ const VERBS_THE_APP_ASKS_FOR = [
     'forget' => 'asks what removing everything lemonfiber keeps would take, and removes it only with that list shown',
     'accept' => 'accepts one warning the stack\'s own report raises, named from that report, after what it costs is shown',
     'search' => 'asks the indexers about the item a trace followed, with the term and season the trace was read with, only where the stack\'s own trace says a search would settle it and after what it spends is shown; never rehearsed',
+    'credentials-grant' => 'grants one credential waiting for the operator to a third-party plugin, by name, from the credentials screen, after the stack read what granting it would restart; read first with no offer, and the yes carries the offer back',
     'credentials-revoke' => 'ends one grant of a credential to a third-party plugin, from the credentials screen, after the stack read what ending it would restart and said that the plugin stays installed and only rotating takes back what was handed; read first with no offer, and the yes carries the offer back',
     'internal-certificate-replace' => 'replaces the certificate the media server presents inside the stack, from its card on the credentials screen, after the stack read who is handed the new SHA-256 and whether the media server restarts; read first with no offer, and the yes carries the offer back; the core makes the certificate and its key on the machine, and the certificate this app pins is never touched',
     'diagnose' => 'runs the checks that disturb something: one the stack\'s own report leaves unverified, narrowed as that report names it, every check of a family, or every check, each after what it disturbs and its bound are shown; never rehearsed',
@@ -478,6 +479,7 @@ const WHAT_EACH_VERB_DISTURBS = [
     'forget' => [A_VERB_DISTURBS_NOTHING, 'what this app keeps; the library, the downloads and the running containers are not touched', 'tests/Feature/RemovingEverythingKeptTest.php::says what is not touched and that this app\'s session ends, before anything is asked'],
     'accept' => [A_VERB_DISTURBS_NOTHING, 'an acceptance recorded, with what the choice costs in the stack\'s words', 'tests/Feature/AcceptingAChoiceTest.php::says what the choice costs in the stack\'s words before anything is sent, and offers accepting it'],
     'search' => [A_VERB_DISTURBS_BOUNDED, 'what the search spends and covers, in the stack\'s words', 'tests/Feature/SeeingWhereThisGotToTest.php::offers asking the indexers only where the stack says a search would settle the trace, with what it spends and covers first'],
+    'credentials-grant' => [A_VERB_DISTURBS_BOUNDED, 'the services named restart', 'tests/Feature/EndingAGrantTest.php::reads what giving a waiting grant would do first, labelled as nothing granted yet, with what restarts'],
     'credentials-revoke' => [A_VERB_DISTURBS_BOUNDED, 'the services named restart', 'tests/Feature/EndingAGrantTest.php::reads what ending a grant would do first, labelled as nothing ended yet, with what restarts and what stays'],
     'internal-certificate-replace' => [A_VERB_DISTURBS_BOUNDED, 'the media server, and who is watching on it now', 'tests/Feature/ReplacingTheInternalCertificateTest.php::reads what replacing it would do first, labelled as nothing replaced yet, in the stack\'s words, with who is watching now'],
     'diagnose' => [A_VERB_DISTURBS_BOUNDED, 'the bound the stack gives each check, or that it gives none and none is guessed', 'tests/Feature/RunningACheckThatDisturbsTest.php::says what running it disturbs and the bound the stack gives before anything is sent, never as a rehearsal'],
@@ -780,7 +782,7 @@ it('every action this app asks for has a reason, and every reason an action', fu
         ...array_map(static fn(ChoosingWhatIsAllowed $allowed): string => $allowed->asked(), ChoosingWhatIsAllowed::cases()),
         ...array_map(static fn(AcceptingAChoice $accepting): string => $accepting->asked(), AcceptingAChoice::cases()),
         ...array_map(static fn(CheckingWhatDisturbs $checking): string => $checking->asked(), CheckingWhatDisturbs::cases()),
-        ...array_map(static fn(RevokingAGrant $revoking): string => $revoking->asked(), RevokingAGrant::cases()),
+        ...array_map(static fn(ChangingAGrant $changing): string => $changing->asked(), ChangingAGrant::cases()),
         ...array_map(static fn(ReplacingACertificate $replacing): string => $replacing->asked(), ReplacingACertificate::cases()),
         ...array_map(static fn(GivingBackTheRoom $giving): string => $giving->asked(), GivingBackTheRoom::cases()),
         ...array_map(static fn(SearchingTheIndexers $searching): string => $searching->asked(), SearchingTheIndexers::cases()),

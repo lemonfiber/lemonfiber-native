@@ -48,7 +48,7 @@ final class CredentialsIsUnreadable extends InvalidArgumentException
         ));
     }
 
-    /** One grant of the list, or the grant a revoke ends, has no readable field. */
+    /** One grant of the list, or the grant a change names, has no readable field. */
     public static function grant(NamesAWireField $list, NamesAWireField $field, int $position): self
     {
         return new self(sprintf(
@@ -59,7 +59,7 @@ final class CredentialsIsUnreadable extends InvalidArgumentException
         ));
     }
 
-    /** The one grant a revoke names was not readable, named by the field. */
+    /** The one grant a change names was not readable, named by the field. */
     public static function within(NamesAWireField $record, NamesAWireField $field): self
     {
         return new self(sprintf(

@@ -5,17 +5,15 @@ declare(strict_types=1);
 namespace Modules\Sdk\Internal;
 
 use function array_key_exists;
-
-use Closure;
-
 use function is_array;
-use function is_bool;
 use function is_string;
 
 use Modules\Kernel\Api\ACredentialGrant;
-use Modules\Kernel\Api\ACredentialRevoke;
+use Modules\Kernel\Api\AGrantChange;
+use Modules\Kernel\Api\ChangingAGrant;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
+use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Sdk\Api\CredentialsIsUnreadable;
 use Modules\Sdk\Api\Fields\CredentialsField;
 use Modules\Sdk\Api\NamesAWireField;
@@ -24,7 +22,7 @@ use Modules\Sdk\Api\WireField;
 use function trim;
 
 /**
- * The grants the `credentials` envelope lists, and what ending one would come to or came to.
+ * The grants the `credentials` envelope lists, and what ending or giving one would come to or came to.
  *
  * Apart from {@see \Modules\Sdk\Api\CredentialsKept} for its size: a grant is
  * read through {@see GrantRows}, as the plugins record's are, and refused with
@@ -33,7 +31,7 @@ use function trim;
 final readonly class CredentialGrantsRead
 {
     /**
-     * Every grant of a credential to a third-party plugin; none at all is an answer.
+     * Every grant of a credential to a third-party plugin, then every one waiting for a grant; none at all is an answer.
      *
      * @param  array<mixed>           $data
      * @return list<ACredentialGrant>
@@ -47,116 +45,125 @@ final readonly class CredentialGrantsRead
         $found = [];
 
         foreach (InTheOrderSent::rows($data[WireField::Grants->value]) as $position => $row) {
-            $found[] = self::grant($row, static fn(NamesAWireField $field): CredentialsIsUnreadable => CredentialsIsUnreadable::grant(WireField::Grants, $field, $position));
+            $unreadable = static fn(NamesAWireField $field): CredentialsIsUnreadable => CredentialsIsUnreadable::grant(WireField::Grants, $field, $position);
+            $found[] = is_array($row) ? GrantRows::standing($row, $unreadable) : throw $unreadable(WireField::Plugin);
         }
 
         return $found;
     }
 
     /**
-     * What ending one grant would come to or came to, which an answer to ending one must carry.
+     * What ending or giving one grant would come to or came to, which an answer to that change must carry.
      *
      * @param array<mixed> $data
      */
-    public static function revoked(array $data): ACredentialRevoke
+    public static function changed(array $data, ChangingAGrant $how): AGrantChange
+    {
+        return $how === ChangingAGrant::Give ? self::given($data) : self::revoked($data);
+    }
+
+    /**
+     * What giving a waiting grant would come to or came to, which leaves nothing behind.
+     *
+     * @param array<mixed> $data
+     */
+    private static function given(array $data): AGrantChange
+    {
+        if (! array_key_exists(WireField::Granted->value, $data) || ! is_array($data[WireField::Granted->value])) {
+            throw CredentialsIsUnreadable::missing(WireField::Granted);
+        }
+
+        $granted = $data[WireField::Granted->value];
+        $done = Required::flag($granted, CredentialsField::Given, CredentialsIsUnreadable::missing(CredentialsField::Given));
+
+        return self::change(ChangingAGrant::Give, $granted, $done, WhatAnEndLeaves::nothing());
+    }
+
+    /**
+     * What ending a grant would come to or came to, with what ending it leaves with the plugin.
+     *
+     * @param array<mixed> $data
+     */
+    private static function revoked(array $data): AGrantChange
     {
         if (! array_key_exists(WireField::Revoked->value, $data) || ! is_array($data[WireField::Revoked->value])) {
             throw CredentialsIsUnreadable::missing(WireField::Revoked);
         }
 
         $revoked = $data[WireField::Revoked->value];
+        $done = Required::flag($revoked, WireField::Ended, CredentialsIsUnreadable::missing(WireField::Ended));
+        $leaves = GrantRows::leaves($revoked, static fn(NamesAWireField $inner): CredentialsIsUnreadable => CredentialsIsUnreadable::missing($inner));
 
-        $agreement = self::agreement($revoked);
-        if (! array_key_exists(CredentialsField::Grant->value, $revoked)) {
-            throw CredentialsIsUnreadable::missing(CredentialsField::Grant);
-        }
+        return self::change(ChangingAGrant::Revoke, $revoked, $done, $leaves);
+    }
 
-        $grant = self::grant($revoked[CredentialsField::Grant->value], static fn(NamesAWireField $field): CredentialsIsUnreadable => CredentialsIsUnreadable::within(CredentialsField::Grant, $field));
-        $restarts = Services::these(...self::restarts($revoked));
+    /**
+     * The change one answer carries: its name, the grant, what restarts and, once made, why they did not.
+     *
+     * @param array<mixed> $change
+     */
+    private static function change(ChangingAGrant $how, array $change, bool $done, WhatAnEndLeaves $leaves): AGrantChange
+    {
+        $agreement = self::agreement($change);
+        $within = static fn(NamesAWireField $inner): CredentialsIsUnreadable => CredentialsIsUnreadable::within(WireField::Grant, $inner);
+        $grant = GrantRows::standing(Required::rows($change, WireField::Grant, CredentialsIsUnreadable::missing(WireField::Grant)), $within);
+        $restarts = Services::these(...self::restarts($change));
 
-        return self::ended($revoked)
-            ? ACredentialRevoke::ended($agreement, $grant, $restarts, self::unrestarted($revoked))
-            : ACredentialRevoke::read($agreement, $grant, $restarts);
+        return $done
+            ? AGrantChange::done($how, $agreement, $grant, $restarts, self::unrestarted($change), $leaves)
+            : AGrantChange::read($how, $agreement, $grant, $restarts, $leaves);
     }
 
     /**
      * The name the reading goes by.
      *
-     * @param array<mixed> $revoked
+     * @param array<mixed> $change
      */
-    private static function agreement(array $revoked): string
+    private static function agreement(array $change): string
     {
-        if (! array_key_exists(WireField::Agreement->value, $revoked) || ! is_string($revoked[WireField::Agreement->value])) {
+        if (! array_key_exists(WireField::Agreement->value, $change) || ! is_string($change[WireField::Agreement->value])) {
             throw CredentialsIsUnreadable::missing(WireField::Agreement);
         }
 
-        return $revoked[WireField::Agreement->value];
-    }
-
-    /**
-     * Whether the grant was ended, rather than read.
-     *
-     * @param array<mixed> $revoked
-     */
-    private static function ended(array $revoked): bool
-    {
-        if (! array_key_exists(WireField::Ended->value, $revoked) || ! is_bool($revoked[WireField::Ended->value])) {
-            throw CredentialsIsUnreadable::missing(WireField::Ended);
-        }
-
-        return $revoked[WireField::Ended->value];
+        return $change[WireField::Agreement->value];
     }
 
     /**
      * Why the services did not restart, blank where the stack said nothing.
      *
-     * @param array<mixed> $revoked
+     * @param array<mixed> $change
      */
-    private static function unrestarted(array $revoked): string
+    private static function unrestarted(array $change): string
     {
-        if (! array_key_exists(WireField::Unrestarted->value, $revoked) || $revoked[WireField::Unrestarted->value] === null) {
+        if (! array_key_exists(WireField::Unrestarted->value, $change) || $change[WireField::Unrestarted->value] === null) {
             return '';
         }
 
-        if (! is_string($revoked[WireField::Unrestarted->value])) {
+        if (! is_string($change[WireField::Unrestarted->value])) {
             throw CredentialsIsUnreadable::missing(WireField::Unrestarted);
         }
 
-        return $revoked[WireField::Unrestarted->value];
+        return $change[WireField::Unrestarted->value];
     }
 
     /**
-     * The plugin's services ending the grant restarts.
+     * The plugin's services the change restarts.
      *
-     * @param  array<mixed>    $revoked
+     * @param  array<mixed>    $change
      * @return list<ServiceId>
      */
-    private static function restarts(array $revoked): array
+    private static function restarts(array $change): array
     {
-        if (! array_key_exists(WireField::Restarts->value, $revoked) || ! is_array($revoked[WireField::Restarts->value])) {
+        if (! array_key_exists(WireField::Restarts->value, $change) || ! is_array($change[WireField::Restarts->value])) {
             throw CredentialsIsUnreadable::missing(WireField::Restarts);
         }
 
         $found = [];
 
-        foreach ($revoked[WireField::Restarts->value] as $service) {
+        foreach ($change[WireField::Restarts->value] as $service) {
             $found[] = is_string($service) && trim($service) !== '' ? ServiceId::called($service) : throw CredentialsIsUnreadable::missing(WireField::Restarts);
         }
 
         return $found;
-    }
-
-    /**
-     * One grant, on the list or the one a revoke ends, refused in the words of where it sits.
-     *
-     * @param Closure(NamesAWireField): CredentialsIsUnreadable $unreadable
-     */
-    private static function grant(mixed $row, Closure $unreadable): ACredentialGrant
-    {
-        if (! is_array($row)) {
-            throw $unreadable(WireField::Plugin);
-        }
-
-        return GrantRows::one($row, GrantRows::plugin($row, $unreadable), $unreadable);
     }
 }

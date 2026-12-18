@@ -24,6 +24,7 @@ use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Remarks;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
@@ -34,6 +35,7 @@ use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\Stacks;
 use Modules\Kernel\Api\TheAnswersOutOfContract;
 use Modules\Kernel\Api\TheCredentialGrants;
+use Modules\Kernel\Api\TheCredentialsHeld;
 use Modules\Kernel\Api\TheInstalledPlugins;
 use Modules\Kernel\Api\ThePlugins;
 use Modules\Kernel\Api\ThePluginSources;
@@ -50,10 +52,12 @@ use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatTheChangeReaches;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatTheSettingRunDid;
+use Modules\Kernel\Api\WhatTheStoreProtects;
 use Modules\Kernel\Api\WhatVouchesForAPlugin;
 use Modules\Kernel\Api\WhatWasFoundOfTheSettings;
 use Modules\Kernel\Api\WhatWasHeard;
 use Modules\Kernel\Api\WhereASecretCameFrom;
+use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhoseASettingIs;
 use Modules\Operator\Internal\ASettingChangeFollowed;
@@ -68,6 +72,7 @@ use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatExtendsItself;
+use Tests\Support\Fakes\AStackThatHoldsCredentials;
 use Tests\Support\Fakes\AStackThatSpeaksUp;
 use Tests\Support\Fakes\AStackThatTunesItsSettings;
 use Tests\Support\Fakes\FrozenClock;
@@ -185,6 +190,7 @@ function theGuardsSettingsScreen(
     string $plugin = 'gluetun',
     ?AStackThatSpeaksUp $hearing = null,
     ?AKeychainInMemory $keychain = null,
+    ?AStackThatHoldsCredentials $safekeeping = null,
 ): HowThisPluginIsSet {
     $stack = theStackWhosePluginIsSet();
     $keychain ??= AKeychainInMemory::working();
@@ -196,6 +202,7 @@ function theGuardsSettingsScreen(
     $screen = new HowThisPluginIsSet(
         $tuning,
         $extending ?? AStackThatExtendsItself::listing(theGuardInstalled()),
+        $safekeeping ?? AStackThatHoldsCredentials::holding(theCredentialsWithTheseGrants()),
         FrozenClock::at(Instant::atEpochSeconds(WHEN_THE_GUARD_WAS_GRANTED + 3_600)),
         $keychain,
         AroundThePhone::holding(StacksInMemory::holding($stack)),
@@ -206,6 +213,12 @@ function theGuardsSettingsScreen(
     $screen->setParams(['stack' => $stack->id()->stored(), 'about' => $plugin]);
 
     return $screen;
+}
+
+/** The credentials list, with these grants and no credential. */
+function theCredentialsWithTheseGrants(ACredentialGrant ...$grants): TheCredentialsHeld
+{
+    return TheCredentialsHeld::of(WhatTheStoreProtects::said('Plain files readable only by you', Remarks::of(), Remarks::of()), TheCredentialGrants::of(...$grants));
 }
 
 /** The screen once a rehearsal of Germany has come back. */
@@ -512,14 +525,27 @@ it('reads the plugin and its settings again when asked', function (): void {
         ->and($extending->asked())->toBe(['list', 'list']);
 });
 
+it('reads the credentials again with the plugin when asked', function (): void {
+    $safekeeping = AStackThatHoldsCredentials::holding(theCredentialsWithTheseGrants());
+    $screen = theGuardsSettingsScreen(aStackThatSetsTheGuard(), safekeeping: $safekeeping);
+    $screen->answer();
+    $screen->answer();
+    $screen->again();
+    $screen->answer();
+
+    expect($safekeeping->askings())->toBe(2);
+});
+
 it('draws what stood in the way of reading the plugins or the settings, and a session that ended', function (): void {
     $plugins = theGuardsSettingsScreen(aStackThatSetsTheGuard(), AStackThatExtendsItself::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)));
     $settings = theGuardsSettingsScreen(AStackThatTunesItsSettings::sayingAtOnce(WhatWasFoundOfTheSettings::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), WhatBecameOfTheWork::noOutcome()));
     $signedOut = theGuardsSettingsScreen(aStackThatSetsTheGuard(), signedIn: false);
+    $credentials = theGuardsSettingsScreen(aStackThatSetsTheGuard(), safekeeping: AStackThatHoldsCredentials::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)));
     $didNotAnswer = __(KindOfObstacle::StackDidNotAnswer->said());
 
     expect(WhatTheDeviceWouldDraw::by($plugins)->said())->toContain($didNotAnswer)
         ->and(WhatTheDeviceWouldDraw::by($settings)->said())->toContain($didNotAnswer)
+        ->and(WhatTheDeviceWouldDraw::by($credentials)->said())->toContain($didNotAnswer)
         ->and(WhatTheDeviceWouldDraw::by($signedOut)->said())->toContain(__('connection.session_has_ended'));
 });
 
@@ -631,4 +657,25 @@ function theTwoLinesUnder(array $said, string $line): array
 
 it('opens with nothing typed into a setting\'s field', function (): void {
     expect(theGuardsSettingsScreen(aStackThatSetsTheGuard())->typed)->toBe('');
+});
+
+it('lists each password of another service the plugin waits for a grant of, and opens granting it on the passwords screen', function (): void {
+    $waiting = ACredentialGrant::of(APluginId::called('gluetun'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds(''))
+        ->askedBy(ServiceId::called('gluetun'))
+        ->standing(WhetherAGrantCrosses::Waiting);
+    $anotherPlugins = ACredentialGrant::of(APluginId::called('tdarr'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds(''))
+        ->standing(WhetherAGrantCrosses::Waiting);
+    $granted = ACredentialGrant::of(APluginId::called('gluetun'), 'jellyfin.key', ServiceId::called('jellyfin'), 'library-scan', AMomentAsWritten::inSeconds(''));
+    $screen = theGuardsSettingsScreen(aStackThatSetsTheGuard(), safekeeping: AStackThatHoldsCredentials::holding(theCredentialsWithTheseGrants($waiting, $anotherPlugins, $granted)));
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $none = WhatTheDeviceWouldDraw::by(theGuardsSettingsScreen(aStackThatSetsTheGuard()));
+
+    expect($drawn->said())->toContain(
+        __('plugins.settings.waiting'),
+        __('stacks.credentials.grants.waiting', ['plugin' => 'gluetun', 'fills' => 'library-scan']),
+        __('stacks.credentials.grants.asks', ['asks' => 'gluetun']),
+    )->and($drawn->said())->not->toContain(__('stacks.credentials.grants.waiting', ['plugin' => 'tdarr', 'fills' => 'library-scan']))
+        ->and(array_keys($drawn->offers(), __('stacks.credentials.grants.give'), strict: true))->toHaveCount(1)
+        ->and($screen->goes()->givingAGrant('plex.token@gluetun'))->toEndWith('/credentials/plex.token%40gluetun')
+        ->and($none->said())->not->toContain(__('plugins.settings.waiting'));
 });

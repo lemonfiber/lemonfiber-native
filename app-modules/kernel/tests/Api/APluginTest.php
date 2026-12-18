@@ -23,6 +23,7 @@ use Modules\Kernel\Api\TheRecipeSteps;
 use Modules\Kernel\Api\TheValuesItCarries;
 use Modules\Kernel\Api\WhatVouchesForAPlugin;
 use Modules\Kernel\Api\WhenARecipeRuns;
+use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Tests\Support\APluginAsItArrives;
 
 it('offers an update only where its record names the source it came from', function (): void {
@@ -36,9 +37,19 @@ it('holds the grants its record keeps, and none until it is given them', functio
     $holding = $plugin->holding($grants);
 
     expect($plugin->grants())->toHaveCount(0)
-        ->and($holding->grants())->toBe($grants)
+        ->and(iterator_to_array($holding->grants(), preserve_keys: false))->toBe(iterator_to_array($grants, preserve_keys: false))
+        ->and($holding->declined())->toHaveCount(0)
         ->and([$holding->id(), $holding->version(), $holding->shown(), $holding->recipes(), $holding->services(), $holding->vouched()])
         ->toBe([$plugin->id(), $plugin->version(), $plugin->shown(), $plugin->recipes(), $plugin->services(), $plugin->vouched()]);
+});
+
+it('holds the grants waiting for the operator apart from those granted', function (): void {
+    $granted = ACredentialGrant::of(APluginId::called('tdarr'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds(''));
+    $waiting = $granted->standing(WhetherAGrantCrosses::Waiting);
+    $plugin = APluginAsItArrives::held()->holding(TheCredentialGrants::of($granted, $waiting));
+
+    expect(iterator_to_array($plugin->grants(), preserve_keys: false))->toBe([$granted])
+        ->and(iterator_to_array($plugin->declined(), preserve_keys: false))->toBe([$waiting]);
 });
 
 /** A recipe that runs then, each value it carries asking for one of these approvals. */

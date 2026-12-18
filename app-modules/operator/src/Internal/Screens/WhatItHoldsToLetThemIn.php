@@ -8,12 +8,14 @@ use Closure;
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Kernel\Api\ACredentialGrant;
-use Modules\Kernel\Api\ACredentialRevoke;
-use Modules\Kernel\Api\ACredentialRevokeAgreed;
+use Modules\Kernel\Api\AGrantChange;
+use Modules\Kernel\Api\AGrantChangeAgreed;
+use Modules\Kernel\Api\AGrantNamed;
 use Modules\Kernel\Api\ARefusalInItsWords;
+use Modules\Kernel\Api\ChangingACredentialGrant;
+use Modules\Kernel\Api\ChangingAGrant;
 use Modules\Kernel\Api\Clock;
 use Modules\Kernel\Api\Concealed;
-use Modules\Kernel\Api\EndingACredentialGrant;
 use Modules\Kernel\Api\FollowingWhatIsPlaying;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\ItsContent;
@@ -26,21 +28,22 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\TheCredentialsHeld;
-use Modules\Kernel\Api\WhatARevokeCameTo;
+use Modules\Kernel\Api\WhatAGrantChangeCameTo;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItShowsDoes;
+use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AwaitsAnOutcome;
 use Modules\Operator\Internal\CredentialsFollowed;
 use Modules\Operator\Internal\FollowsAJob;
 use Modules\Operator\Internal\NamesTheWordsItDraws;
 use Modules\Operator\Internal\OffersTheAppsSettings;
-use Modules\Operator\Internal\Presenters\HowACredentialRevokeReads;
+use Modules\Operator\Internal\Presenters\HowAGrantChangeReads;
 use Modules\Operator\Internal\Presenters\HowAReplacementReads;
 use Modules\Operator\Internal\Presenters\HowTheCredentialsRead;
 use Modules\Operator\Internal\ReplacesTheInternalCertificate;
-use Modules\Operator\Internal\ViewModels\TheCredentialRevokeTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheCredentialsTurnedOutToBe;
+use Modules\Operator\Internal\ViewModels\TheGrantChangeTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheReplacementTurnedOutToBe;
 use Modules\Wayfinding\Api\Screens\AsksTheStackAgain;
 use Modules\Wayfinding\Api\Screens\DrawsItsTemplate;
@@ -51,7 +54,7 @@ use Native\Mobile\Edge\NativeComponent;
 use UnitEnum;
 
 /**
- * The credentials a stack holds to let services in, each with the grants of it to third-party plugins, ending a grant, and replacing the media server's internal certificate.
+ * The credentials a stack holds to let services in, each with the grants of it to third-party plugins, ending a grant, giving one that waits, and replacing the media server's internal certificate.
  *
  * Each state is drawn in its own words, so a stale credential, an invalid one
  * and one mid-rotation are three different rows. A credential nothing uses
@@ -59,9 +62,10 @@ use UnitEnum;
  * list.
  *
  * **It sets, changes and shows no value.** None reaches this app, and a
- * credential's value is set at the machine. A grant is ended by reading what
- * ending it would restart first, and the yes carries the offer that reading
- * named; the answer replaces what was read. The media server's internal
+ * credential's value is set at the machine. A grant is ended, or one waiting
+ * is given, by reading what that would restart first, and the yes carries the
+ * offer that reading named; the answer replaces what was read. Opened at a
+ * waiting grant's name, it reads giving that one at once. The media server's internal
  * certificate is replaced the same way, through
  * {@see ReplacesTheInternalCertificate}: the core makes it on the machine,
  * and it is not the certificate this app pinned for the stack.
@@ -80,25 +84,31 @@ final class WhatItHoldsToLetThemIn extends NativeComponent implements AwaitsAnOu
     use OffersTheAppsSettings;
     use LetsGoOfARefusedSession;
     use DrawsItsTemplate;
-    /** @use FollowsAJob<TheCredentialRevokeTurnedOutToBe|TheReplacementTurnedOutToBe> */
+    /** @use FollowsAJob<TheGrantChangeTurnedOutToBe|TheReplacementTurnedOutToBe> */
     use FollowsAJob, FindsItsWayAround {
         FollowsAJob::letGoOfWhatElseItHears insteadof FindsItsWayAround;
     }
 
     public const string TEMPLATE = 'operator::what-it-holds-to-let-them-in';
 
-    /** Every credential and grant, as last read or as ending a grant answered. */
+    /** Every credential and grant, as last read or as ending or giving a grant answered. */
     public ?TheCredentialsHeld $held = null;
 
-    /** The grant being ended, while one is. */
-    public ?ACredentialGrant $revoking = null;
+    /** The grant being ended or given, while one is. */
+    public ?ACredentialGrant $changingIt = null;
 
-    /** What the stack read of ending it, which is what a yes agrees to. */
-    public ?ACredentialRevoke $reading = null;
+    /** Whether it is being ended or given, as the action asking it is named; blank while neither is. */
+    public string $changing = '';
+
+    /** What the stack read of that change, which is what a yes agrees to. */
+    public ?AGrantChange $reading = null;
+
+    /** The grant this screen was opened to give, by name, once giving it was asked; blank before. */
+    public string $openedFor = '';
 
     public function __construct(
         private readonly Safekeeping $safekeeping,
-        private readonly EndingACredentialGrant $ending,
+        private readonly ChangingACredentialGrant $changingGrants,
         protected readonly ReplacingTheInternalCertificate $replacingIt,
         protected readonly FollowingWhatIsPlaying $playing,
         private readonly Clock $clock,
@@ -109,43 +119,44 @@ final class WhatItHoldsToLetThemIn extends NativeComponent implements AwaitsAnOu
         protected readonly HearingTheJobs $hearingTheJobs,
     ) {}
 
-    /** What came back, after where ending a grant or replacing the certificate has got to; the machine is asked only where nothing it said is held. */
+    /** What came back, after where ending or giving a grant or replacing the certificate has got to; the machine is asked only where nothing it said is held. */
     public function answer(): TheCredentialsTurnedOutToBe
     {
         $this->howItIsGoing();
         $this->howTheReplacementGoes();
+        $answered = $this->ask();
+        $this->giveWhatItWasOpenedFor();
 
-        return $this->ask();
+        return $answered;
     }
 
-    /** Ask what ending the grant at that place would do; anywhere else, or while work runs, nothing is asked. */
+    /** Ask what ending the grant at that place would do; anywhere else, for one waiting for a grant, or while work runs, nothing is asked. */
     public function revoke(int $which): void
     {
-        $grant = $this->theGrantAt($which);
-
-        if ($this->awaitsAnOutcome() || ! $grant instanceof ACredentialGrant) {
-            return;
-        }
-
-        $this->backToTheCredentials();
-        $this->revoking = $grant;
-        $this->reported($this->put(fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->ending->read($stack, $session, $grant)), CredentialsFollowed::TheRevoke);
+        $this->askToChange(ChangingAGrant::Revoke, $which, WhetherAGrantCrosses::Granted);
     }
 
-    /** End the grant the reading on the screen described; anywhere else, nothing is sent. */
+    /** Ask what giving the grant waiting at that place would do, giving nothing yet; anywhere else, for one granted, or while work runs, nothing is asked. */
+    public function give(int $which): void
+    {
+        $this->askToChange(ChangingAGrant::Give, $which, WhetherAGrantCrosses::Waiting);
+    }
+
+    /** Make the change the reading on the screen described; anywhere else, nothing is sent. */
     public function agree(): void
     {
-        $grant = $this->revoking;
+        $grant = $this->changingIt;
+        $how = ChangingAGrant::tryFrom($this->changing);
         $reading = $this->reading;
 
-        if (! $grant instanceof ACredentialGrant || ! $reading instanceof ACredentialRevoke || ! $reading->readsARevokeOf($grant)) {
+        if (! $grant instanceof ACredentialGrant || ! $how instanceof ChangingAGrant || ! $reading instanceof AGrantChange || ! $reading->readsAChangeOf($how, $grant)) {
             return;
         }
 
-        $agreed = ACredentialRevokeAgreed::after($reading, $grant);
+        $agreed = AGrantChangeAgreed::after($reading, $how, $grant);
         $this->reading = null;
-        $this->forget(CredentialsFollowed::TheRevoke);
-        $this->reported($this->put(fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->ending->end($stack, $session, $agreed)), CredentialsFollowed::TheRevoke);
+        $this->forget(CredentialsFollowed::TheGrantChange);
+        $this->reported($this->put(fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->changingGrants->change($stack, $session, $agreed)), CredentialsFollowed::TheGrantChange);
     }
 
     /** Read the credentials and grants again, because the operator said so. */
@@ -154,45 +165,89 @@ final class WhatItHoldsToLetThemIn extends NativeComponent implements AwaitsAnOu
         $this->held = null;
     }
 
-    /** Leave ending a grant or replacing the certificate, back to the list as last read. */
+    /** Leave ending or giving a grant or replacing the certificate, back to the list as last read. */
     public function backToTheCredentials(): void
     {
-        $this->revoking = null;
+        $this->changingIt = null;
+        $this->changing = '';
         $this->reading = null;
-        $this->forget(CredentialsFollowed::TheRevoke);
+        $this->forget(CredentialsFollowed::TheGrantChange);
         $this->leaveTheReplacement();
     }
 
-    /** Where ending a grant has got to, asked once per frame. */
-    public function howItIsGoing(): TheCredentialRevokeTurnedOutToBe
+    /** Where ending or giving a grant has got to, asked once per frame. */
+    public function howItIsGoing(): TheGrantChangeTurnedOutToBe
     {
-        $report = $this->whatBecameOfTheJob(CredentialsFollowed::TheRevoke);
+        $report = $this->whatBecameOfTheJob(CredentialsFollowed::TheGrantChange);
 
-        return $report instanceof TheCredentialRevokeTurnedOutToBe ? $report : new HowACredentialRevokeReads()->notAsked();
+        return $report instanceof TheGrantChangeTurnedOutToBe ? $report : new HowAGrantChangeReads()->notAsked();
     }
 
-    protected function whatBecameOfIt(Stack $stack, Session $session, Job $job, UnitEnum $for): TheCredentialRevokeTurnedOutToBe|TheReplacementTurnedOutToBe
+    protected function whatBecameOfIt(Stack $stack, Session $session, Job $job, UnitEnum $for): TheGrantChangeTurnedOutToBe|TheReplacementTurnedOutToBe
     {
         return match (CredentialsFollowed::asked($for)) {
-            CredentialsFollowed::TheRevoke => $this->shown($this->ending->whatBecameOf($stack, $session, $job), $stack, $session),
+            CredentialsFollowed::TheGrantChange => $this->whatTheChangeCameTo($stack, $session, $job),
             CredentialsFollowed::TheReplacement => $this->whatTheReplacementCameTo($stack, $session, $job),
         };
     }
 
-    protected function whileNothingIsFollowed(UnitEnum $for): TheCredentialRevokeTurnedOutToBe|TheReplacementTurnedOutToBe
+    protected function whileNothingIsFollowed(UnitEnum $for): TheGrantChangeTurnedOutToBe|TheReplacementTurnedOutToBe
     {
         return match (CredentialsFollowed::asked($for)) {
-            CredentialsFollowed::TheRevoke => new HowACredentialRevokeReads()->notAsked(),
+            CredentialsFollowed::TheGrantChange => new HowAGrantChangeReads()->notAsked(),
             CredentialsFollowed::TheReplacement => new HowAReplacementReads()->notAsked(),
         };
     }
 
-    protected function withoutASession(UnitEnum $for): TheCredentialRevokeTurnedOutToBe|TheReplacementTurnedOutToBe
+    protected function withoutASession(UnitEnum $for): TheGrantChangeTurnedOutToBe|TheReplacementTurnedOutToBe
     {
         return match (CredentialsFollowed::asked($for)) {
-            CredentialsFollowed::TheRevoke => new HowACredentialRevokeReads()->signedOut(),
+            CredentialsFollowed::TheGrantChange => new HowAGrantChangeReads()->signedOut(),
             CredentialsFollowed::TheReplacement => new HowAReplacementReads()->signedOut(),
         };
+    }
+
+    /** What became of the change followed; none is asked after where no change is held. */
+    private function whatTheChangeCameTo(Stack $stack, Session $session, Job $job): TheGrantChangeTurnedOutToBe
+    {
+        $how = ChangingAGrant::tryFrom($this->changing);
+
+        return $how instanceof ChangingAGrant ? $this->shown($this->changingGrants->whatBecameOf($stack, $session, $job, $how), $stack, $session) : new HowAGrantChangeReads()->notAsked();
+    }
+
+    /** Ask what that change to the grant at that place would do, where the grant there stands as the change needs and no work runs. */
+    private function askToChange(ChangingAGrant $how, int $which, WhetherAGrantCrosses $standing): void
+    {
+        $grant = $this->theGrantAt($which);
+
+        if ($this->awaitsAnOutcome() || ! $grant instanceof ACredentialGrant || $grant->state() !== $standing) {
+            return;
+        }
+
+        $this->backToTheCredentials();
+        $this->changingIt = $grant;
+        $this->changing = $how->value;
+        $this->reported($this->put(fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->changingGrants->read($stack, $session, $how, $grant)), CredentialsFollowed::TheGrantChange);
+    }
+
+    /** Ask what giving the waiting grant the screen was opened at would do, once, after the grants are read; a name that is no waiting grant asks nothing. */
+    private function giveWhatItWasOpenedFor(): void
+    {
+        $named = $this->around->aboutOn($this);
+
+        if ($named === '' || $this->openedFor === $named || ! $this->held instanceof TheCredentialsHeld) {
+            return;
+        }
+
+        $this->openedFor = $named;
+
+        foreach ($this->held->grants() as $at => $grant) {
+            if (AGrantNamed::called($named)->names($grant)) {
+                $this->give($at);
+
+                return;
+            }
+        }
     }
 
     /** The grant at that place among those last read, or none. */
@@ -218,7 +273,7 @@ final class WhatItHoldsToLetThemIn extends NativeComponent implements AwaitsAnOu
         );
     }
 
-    /** What the machine said it holds, or what the operator met instead; what ending a grant answered stands for it. */
+    /** What the machine said it holds, or what the operator met instead; what ending or giving a grant answered stands for it. */
     private function asked(Stack $stack, Session $session): TheCredentialsTurnedOutToBe
     {
         $held = $this->held;
@@ -240,15 +295,15 @@ final class WhatItHoldsToLetThemIn extends NativeComponent implements AwaitsAnOu
     /**
      * One act put to the stack, with the session this device holds for it.
      *
-     * @param Closure(Stack, Session): WhatBecameOfTheWork<WhatARevokeCameTo> $asking
+     * @param Closure(Stack, Session): WhatBecameOfTheWork<WhatAGrantChangeCameTo> $asking
      */
-    private function put(Closure $asking): TheCredentialRevokeTurnedOutToBe
+    private function put(Closure $asking): TheGrantChangeTurnedOutToBe
     {
         $stack = $this->stack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): TheCredentialRevokeTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $session),
-            notHeld: static fn(): TheCredentialRevokeTurnedOutToBe => new HowACredentialRevokeReads()->signedOut(),
+            held: fn(Session $session): TheGrantChangeTurnedOutToBe => $this->shown($asking($stack, $session), $stack, $session),
+            notHeld: static fn(): TheGrantChangeTurnedOutToBe => new HowAGrantChangeReads()->signedOut(),
         );
     }
 
@@ -259,32 +314,32 @@ final class WhatItHoldsToLetThemIn extends NativeComponent implements AwaitsAnOu
      * replace what was read. A refusal reads them again, so a grant already
      * ended is drawn as gone.
      *
-     * @param WhatBecameOfTheWork<WhatARevokeCameTo> $became
+     * @param WhatBecameOfTheWork<WhatAGrantChangeCameTo> $became
      */
-    private function shown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheCredentialRevokeTurnedOutToBe
+    private function shown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheGrantChangeTurnedOutToBe
     {
         return $became->either(
-            underway: function (Job $job): TheCredentialRevokeTurnedOutToBe {
-                $this->follow($job, CredentialsFollowed::TheRevoke);
+            underway: function (Job $job): TheGrantChangeTurnedOutToBe {
+                $this->follow($job, CredentialsFollowed::TheGrantChange);
 
-                return new HowACredentialRevokeReads()->running();
+                return new HowAGrantChangeReads()->running();
             },
-            answered: function (WhatARevokeCameTo $came): TheCredentialRevokeTurnedOutToBe {
+            answered: function (WhatAGrantChangeCameTo $came): TheGrantChangeTurnedOutToBe {
                 $this->held = $came->held();
-                $this->reading = $came->revoke();
+                $this->reading = $came->change();
 
-                return new HowACredentialRevokeReads()->answered($came, $this->clock->now());
+                return new HowAGrantChangeReads()->answered($came, $this->clock->now());
             },
-            ended: static fn(?WhyTheWorkEnded $why): TheCredentialRevokeTurnedOutToBe => new HowACredentialRevokeReads()->ended($why),
-            refused: function (ARefusalInItsWords $why): TheCredentialRevokeTurnedOutToBe {
+            ended: static fn(?WhyTheWorkEnded $why): TheGrantChangeTurnedOutToBe => new HowAGrantChangeReads()->ended($why),
+            refused: function (ARefusalInItsWords $why): TheGrantChangeTurnedOutToBe {
                 $this->held = null;
 
-                return new HowACredentialRevokeReads()->refused($why);
+                return new HowAGrantChangeReads()->refused($why);
             },
-            met: function (Obstacle $why) use ($stack, $session): TheCredentialRevokeTurnedOutToBe {
+            met: function (Obstacle $why) use ($stack, $session): TheGrantChangeTurnedOutToBe {
                 $this->letGoOfTheSession($why, $stack, $session);
 
-                return new HowACredentialRevokeReads()->met($why);
+                return new HowAGrantChangeReads()->met($why);
             },
         );
     }

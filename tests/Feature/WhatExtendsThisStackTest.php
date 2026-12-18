@@ -335,7 +335,51 @@ it('draws each password of another service the install would hand the plugin, by
         ->and($plain->said())->not->toContain(aPluginsLine('plugins.granting.each'));
 });
 
-it('hands a password over only where its switch was turned on, and the yes to the install alone hands over none', function (): void {
+it('says beside each password the install would hand over which of the plugin\'s services asks it, and each grant it would end with what the plugin may still hold', function (): void {
+    $drawn = WhatTheDeviceWouldDraw::by(tdarrRehearsed(aStackWithTdarr(
+        HowExtendingItIsGoing::underway(Job::named('j-1')),
+        HowExtendingItIsGoing::done(APluginAsItArrives::theGrantingReading()),
+    )));
+
+    expect($drawn->said())->toContain(
+        aPluginsLine('stacks.credentials.grants.asks', ['asks' => 'tdarr-node']),
+        aPluginsLine('plugins.granting.ended'),
+        aPluginsLine('stacks.credentials.grants.of', ['credential' => 'jellyfin.key', 'whose' => 'jellyfin']),
+        aPluginsLine('stacks.credentials.ended.was', ['plugin' => 'tdarr', 'fills' => 'library-scan']),
+        aPluginsLine('stacks.credentials.ended.held'),
+        aPluginsLine('stacks.credentials.ended.rotate', ['command' => APluginAsItArrives::ROTATE]),
+    );
+});
+
+it('shows each password declined at the install under the plugin as not granted, with where granting it cures that', function (): void {
+    $declined = WhatTheDeviceWouldDraw::by(thePluginsScreen(AStackThatExtendsItself::listing(APluginAsItArrives::theListingWithAGrantDeclined())));
+    $plain = WhatTheDeviceWouldDraw::by(thePluginsScreen(aStackWithTdarr()));
+
+    expect($declined->said())->toContain(
+        aPluginsLine('plugins.declined.heading'),
+        aPluginsLine('stacks.credentials.grants.of', ['credential' => 'plex.token', 'whose' => 'plex']),
+        aPluginsLine('plugins.declined.for', ['fills' => 'library-scan']),
+        aPluginsLine('stacks.credentials.grants.asks', ['asks' => 'tdarr-node']),
+        aPluginsLine('plugins.declined.cure'),
+    )->and($plain->said())->not->toContain(aPluginsLine('plugins.declined.heading'));
+});
+
+it('says which grants a removal would end, and that the plugin may still hold each until it is rotated', function (): void {
+    $screen = thePluginsListed(aStackWithTdarr(
+        HowExtendingItIsGoing::underway(Job::named('j-1')),
+        HowExtendingItIsGoing::done(APluginAsItArrives::theRemovalReadingThatEndsAGrant()),
+    ));
+    $screen->actOnTheRow('remove', 0);
+    $screen->whileItRuns();
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(
+        aPluginsLine('plugins.granting.ended'),
+        aPluginsLine('stacks.credentials.ended.was', ['plugin' => 'tdarr', 'fills' => 'library-scan']),
+        aPluginsLine('stacks.credentials.ended.rotate', ['command' => APluginAsItArrives::ROTATE]),
+    );
+});
+
+it('hands a password over only where its switch was turned on, and the yes to the install alone declines it by name', function (): void {
     $approving = aStackWithTdarr(
         HowExtendingItIsGoing::underway(Job::named('j-1')),
         HowExtendingItIsGoing::done(APluginAsItArrives::theGrantingReading()),
@@ -353,7 +397,7 @@ it('hands a password over only where its switch was turned on, and the yes to th
     $alone->agree();
 
     expect($approving->asked())->toBe(['rehearse:tdarr', 'after:j-1', sprintf('install:tdarr:%s:%s', APluginAsItArrives::AGREEMENT, APluginAsItArrives::GRANT_APPROVAL)])
-        ->and($leaving->asked())->toBe(['rehearse:tdarr', 'after:j-1', sprintf('install:tdarr:%s:', APluginAsItArrives::AGREEMENT)]);
+        ->and($leaving->asked())->toBe(['rehearse:tdarr', 'after:j-1', sprintf('install:tdarr:%s: declined:%s', APluginAsItArrives::AGREEMENT, APluginAsItArrives::GRANT_APPROVAL)]);
 });
 
 it('names each service the yes left without its shape where the install is refused, and lets go of them on the way back', function (): void {

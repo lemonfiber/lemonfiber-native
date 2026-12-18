@@ -63,9 +63,6 @@ enum PluginsField: string implements NamesAWireField
     /** What a proof establishes, in one line. */
     case Establishes = 'establishes';
 
-    /** What a proof asks, as the method and the path. */
-    case Asks = 'asks';
-
     /** Each way a proof did not hold. */
     case Faults = 'faults';
 
@@ -122,9 +119,6 @@ enum PluginsField: string implements NamesAWireField
 
     /** Every adapter an install would have write the files of the service it fronts. */
     case Sharing = 'sharing';
-
-    /** Each credential of another service the operator granted a third-party plugin. */
-    case Granted = 'granted';
 
     /** Each credential of another service an install or update would hand a third-party plugin, asked for apart from the offer. */
     case Granting = 'granting';

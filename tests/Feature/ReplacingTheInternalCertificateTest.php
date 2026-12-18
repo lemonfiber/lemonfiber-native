@@ -47,7 +47,7 @@ use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
-use Tests\Support\Fakes\AStackThatEndsGrants;
+use Tests\Support\Fakes\AStackThatChangesGrants;
 use Tests\Support\Fakes\AStackThatHoldsCredentials;
 use Tests\Support\Fakes\AStackThatPlays;
 use Tests\Support\Fakes\AStackThatReplacesItsCertificate;
@@ -138,7 +138,7 @@ function theReplacingScreen(AStackThatReplacesItsCertificate $replacing, ?AStack
 
     $screen = new WhatItHoldsToLetThemIn(
         AStackThatHoldsCredentials::holding(theCertificateAmongThePasswords(theDigestBefore())),
-        AStackThatEndsGrants::untouched(),
+        AStackThatChangesGrants::untouched(),
         $replacing,
         $playing ?? sanneWatching(),
         FrozenClock::at(Instant::atEpochSeconds(1_761_321_600)),
@@ -370,7 +370,8 @@ it('leaves a grant being ended for the replacement, so the replacement is what i
     $screen->replaceTheCertificate();
     $screen->whileItRuns();
 
-    expect($screen->revoking)->toBeNull()
+    expect($screen->changingIt)->toBeNull()
+        ->and($screen->changing)->toBe('')
         ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(aLineAboutTheCertificate('stacks.credentials.replace.reading'));
 });
 
@@ -391,6 +392,6 @@ it('draws what replacing it says while it runs, apart from ending a grant', func
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain('Making the certificate', aLineAboutTheCertificate('stacks.credentials.replace.working'))
         ->and($screen->whatItSays(CredentialsFollowed::TheReplacement)->newest)->toBe('Making the certificate')
-        ->and($screen->whatItSays(CredentialsFollowed::TheRevoke)->newest)->toBeNull()
-        ->and($screen->awaitsAnOutcome(CredentialsFollowed::TheRevoke))->toBeFalse();
+        ->and($screen->whatItSays(CredentialsFollowed::TheGrantChange)->newest)->toBeNull()
+        ->and($screen->awaitsAnOutcome(CredentialsFollowed::TheGrantChange))->toBeFalse();
 });

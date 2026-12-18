@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_filter;
 use function array_values;
 
 use ArrayIterator;
@@ -30,6 +31,18 @@ final readonly class TheCredentialGrants implements Countable, IteratorAggregate
     public static function of(ACredentialGrant ...$grants): self
     {
         return new self(array_values($grants));
+    }
+
+    /** Those of these to that plugin, in this order. */
+    public function toPlugin(APluginId $plugin): self
+    {
+        return new self(array_values(array_filter($this->grants, static fn(ACredentialGrant $grant): bool => $grant->plugin()->named() === $plugin->named())));
+    }
+
+    /** Those of these standing as that says, in this order. */
+    public function standing(WhetherAGrantCrosses $state): self
+    {
+        return new self(array_values(array_filter($this->grants, static fn(ACredentialGrant $grant): bool => $grant->state() === $state)));
     }
 
     /** @return Traversable<int, ACredentialGrant> */

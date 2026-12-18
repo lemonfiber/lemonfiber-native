@@ -13,8 +13,12 @@ use function is_array;
 
 use Modules\Kernel\Api\ACredentialGrant;
 use Modules\Kernel\Api\AGrantAsked;
+use Modules\Kernel\Api\AGrantEnded;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\TheGrantsEnded;
+use Modules\Kernel\Api\WhatAnEndLeaves;
+use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Modules\Sdk\Api\Fields\PluginsField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginsAreUnreadable;
@@ -38,13 +42,87 @@ final readonly class GrantRows
      */
     public static function one(array $row, APluginId $plugin, Closure $unreadable): ACredentialGrant
     {
-        return ACredentialGrant::of(
+        $grant = ACredentialGrant::of(
             $plugin,
             self::text($row, WireField::Credential, $unreadable),
             ServiceId::called(self::text($row, WireField::Of, $unreadable)),
             self::text($row, WireField::For, $unreadable),
             Optional::moment($row, WireMoment::At, $unreadable(WireMoment::At)),
         );
+        if (! array_key_exists(WireField::Asks->value, $row) || $row[WireField::Asks->value] === null) {
+            return $grant;
+        }
+
+        return $grant->askedBy(ServiceId::called(self::text($row, WireField::Asks, $unreadable)));
+    }
+
+    /**
+     * One grant as the credentials read and an ended grant carry it: to the plugin it names, standing as it says.
+     *
+     * @param array<mixed>                                       $row
+     * @param Closure(NamesAWireField): InvalidArgumentException $unreadable
+     */
+    public static function standing(array $row, Closure $unreadable): ACredentialGrant
+    {
+        $state = WhetherAGrantCrosses::tryFrom(self::text($row, WireField::State, $unreadable)) ?? throw $unreadable(WireField::State);
+
+        return self::one($row, self::plugin($row, $unreadable), $unreadable)->standing($state);
+    }
+
+    /**
+     * Each grant an act ended or would end, with what ending it leaves; none where the answer carries no list.
+     *
+     * @param array<mixed>                                                 $data
+     * @param Closure(NamesAWireField, int): InvalidArgumentException      $unreadable
+     */
+    public static function ended(array $data, Closure $unreadable): TheGrantsEnded
+    {
+        if (! array_key_exists(WireField::Ended->value, $data) || $data[WireField::Ended->value] === null) {
+            return TheGrantsEnded::these();
+        }
+
+        $found = [];
+
+        foreach (InTheOrderSent::rows(Required::rows($data, WireField::Ended, $unreadable(WireField::Ended, 0))) as $at => $ended) {
+            $entry = static fn(NamesAWireField $field): InvalidArgumentException => $unreadable($field, $at);
+            $ended = is_array($ended) ? $ended : throw $entry(WireField::Grant);
+            $found[] = AGrantEnded::of(self::standing(Required::rows($ended, WireField::Grant, $entry(WireField::Grant)), $entry), self::leaves($ended, $entry));
+        }
+
+        return TheGrantsEnded::these(...$found);
+    }
+
+    /**
+     * What ending a grant leaves with the plugin, as the answer says it.
+     *
+     * @param array<mixed>                                       $ended
+     * @param Closure(NamesAWireField): InvalidArgumentException $unreadable
+     */
+    public static function leaves(array $ended, Closure $unreadable): WhatAnEndLeaves
+    {
+        return WhatAnEndLeaves::said(Required::flag($ended, WireField::Held, $unreadable(WireField::Held)), self::text($ended, WireField::Rotate, $unreadable));
+    }
+
+    /**
+     * Each credential the operator declined to grant it, waiting until it is granted; none where the record keeps no list.
+     *
+     * @param  array<mixed>           $row
+     * @return list<ACredentialGrant>
+     */
+    public static function declinedOnTheRecord(array $row, APluginId $plugin): array
+    {
+        if (! array_key_exists(WireField::Declined->value, $row) || $row[WireField::Declined->value] === null) {
+            return [];
+        }
+
+        $found = [];
+
+        foreach (InTheOrderSent::rows(Required::rows($row, WireField::Declined, PluginsAreUnreadable::missing(WireField::Declined))) as $at => $grant) {
+            $unreadable = static fn(NamesAWireField $field): PluginsAreUnreadable => PluginsAreUnreadable::entry(WireField::Declined, $field, $at);
+            $found[] = is_array($grant) ? self::one($grant, $plugin, $unreadable)->standing(WhetherAGrantCrosses::Waiting) : throw $unreadable(WireField::Credential);
+        }
+
+        return $found;
     }
 
     /**
@@ -55,18 +133,18 @@ final readonly class GrantRows
      */
     public static function onTheRecord(array $row, APluginId $plugin): array
     {
-        if (! array_key_exists(PluginsField::Granted->value, $row) || $row[PluginsField::Granted->value] === null) {
+        if (! array_key_exists(WireField::Granted->value, $row) || $row[WireField::Granted->value] === null) {
             return [];
         }
 
-        if (! is_array($row[PluginsField::Granted->value])) {
-            throw PluginsAreUnreadable::missing(PluginsField::Granted);
+        if (! is_array($row[WireField::Granted->value])) {
+            throw PluginsAreUnreadable::missing(WireField::Granted);
         }
 
         $found = [];
 
-        foreach (InTheOrderSent::rows($row[PluginsField::Granted->value]) as $at => $grant) {
-            $unreadable = static fn(NamesAWireField $field): PluginsAreUnreadable => PluginsAreUnreadable::entry(PluginsField::Granted, $field, $at);
+        foreach (InTheOrderSent::rows($row[WireField::Granted->value]) as $at => $grant) {
+            $unreadable = static fn(NamesAWireField $field): PluginsAreUnreadable => PluginsAreUnreadable::entry(WireField::Granted, $field, $at);
             $found[] = is_array($grant) ? self::one($grant, $plugin, $unreadable) : throw $unreadable(WireField::Credential);
         }
 

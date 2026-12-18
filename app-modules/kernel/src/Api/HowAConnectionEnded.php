@@ -46,6 +46,8 @@ final readonly class HowAConnectionEnded
         private string $said,
         private string $ours,
         private string $yours,
+        private string $credential = '',
+        private string $cure = '',
     ) {}
 
     /** A state that carries nothing beside itself. */
@@ -96,6 +98,30 @@ final readonly class HowAConnectionEnded
     public static function wouldWire(string $ours, string $yours): self
     {
         return new self(WhereAConnectionStands::WouldWire, '', $ours, $yours);
+    }
+
+    /** Not granted: the setting the credential is held under, and the command that grants it; a blank one is refused. */
+    public static function notGranted(string $credential, string $cure): self
+    {
+        foreach (['credential' => $credential, 'cure' => $cure] as $field => $said) {
+            if (trim($said) === '') {
+                throw TheWiringSaysNothing::about($field);
+            }
+        }
+
+        return new self(WhereAConnectionStands::NotGranted, '', '', '', $credential, $cure);
+    }
+
+    /** The setting the credential a connection would carry is held under, where it waits for a grant, or `''`. */
+    public function credential(): string
+    {
+        return $this->credential;
+    }
+
+    /** The command that grants the credential, where it waits for a grant, or `''`. */
+    public function cure(): string
+    {
+        return $this->cure;
     }
 
     /** Which of the states it is. */

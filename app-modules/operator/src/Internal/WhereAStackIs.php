@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal;
 
 use Modules\Kernel\Api\ACopy;
 use Modules\Kernel\Api\ADownloadHeld;
+use Modules\Kernel\Api\AGrantNamed;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ARun;
 use Modules\Kernel\Api\Check;
@@ -136,6 +137,12 @@ final readonly class WhereAStackIs
     public function puttingBack(string $named): string
     {
         return AStacksScreen::PutBack->forTheStacks($this->stack, ACopy::named($named));
+    }
+
+    /** The credentials, opened at giving one waiting grant, by the grant's name. */
+    public function givingAGrant(string $named): string
+    {
+        return AStacksScreen::Granting->forTheStacks($this->stack, AGrantNamed::called($named));
     }
 
     /** One plugin's settings and secrets, by the id it is installed under. */

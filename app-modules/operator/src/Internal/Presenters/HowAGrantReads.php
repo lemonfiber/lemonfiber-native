@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\ACredentialGrant;
+use Modules\Kernel\Api\AGrantNamed;
 use Modules\Kernel\Api\Instant;
+use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Modules\Operator\Internal\ViewModels\AGrantAsShown;
 
 /**
  * One grant of a credential to a third-party plugin, as the row that draws it, dated against the frame's moment.
  *
- * One presenter for the credentials screen, a revoke's account and a plugin's
+ * One presenter for the credentials screen, a grant change's account and a plugin's
  * own list, so a grant reads the same wherever it is drawn.
  */
 final readonly class HowAGrantReads
@@ -26,6 +28,21 @@ final readonly class HowAGrantReads
             whose: $grant->whose()->named(),
             fills: $grant->fills(),
             approved: AgoAsShown::sinceWritten($grant->approved(), $now),
+            asks: self::whoAsks($grant),
+            waiting: $grant->state() === WhetherAGrantCrosses::Waiting,
+            named: AGrantNamed::of($grant)->namedInAPath(),
         );
+    }
+
+    /** The plugin's service whose ask the grant is carried for, or empty for a grant a secret asks. */
+    public static function whoAsks(ACredentialGrant $grant): string
+    {
+        $asks = '';
+
+        foreach ($grant->asks() as $service) {
+            $asks = $service->named();
+        }
+
+        return $asks;
     }
 }

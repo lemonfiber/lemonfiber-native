@@ -139,6 +139,10 @@ final readonly class WhatTheWiringCameTo
                 $said,
                 Required::text($state, WireField::Reason, SeedIsUnreadable::entry(SeedField::Wirings, $position, WireField::Reason)),
             ),
+            WhereAConnectionStands::NotGranted => HowAConnectionEnded::notGranted(
+                Required::text($state, WireField::Credential, SeedIsUnreadable::entry(SeedField::Wirings, $position, WireField::Credential)),
+                Required::text($state, SeedField::Cure, SeedIsUnreadable::entry(SeedField::Wirings, $position, SeedField::Cure)),
+            ),
             WhereAConnectionStands::Failed => HowAConnectionEnded::failed(
                 Required::text($state, WireField::Detail, SeedIsUnreadable::entry(SeedField::Wirings, $position, WireField::Detail)),
             ),

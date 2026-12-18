@@ -124,6 +124,7 @@ use Modules\Kernel\Api\WhereTheRoomStands;
 use Modules\Kernel\Api\WhereTheServiceUserComesFrom;
 use Modules\Kernel\Api\WhereTheWalkthroughIs;
 use Modules\Kernel\Api\WhereThisCopyStands;
+use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Modules\Kernel\Api\WhetherATargetAnswers;
 use Modules\Kernel\Api\WhetherHealingActs;
 use Modules\Kernel\Api\WhetherTheServerKeepsPlays;
@@ -141,6 +142,7 @@ use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\HowThePluginCatalogueStands;
 use Modules\Sdk\Internal\WhatAReplayHolds;
 
+use function preg_match;
 use function preg_match_all;
 use function preg_quote;
 
@@ -219,6 +221,7 @@ final readonly class TheWireUnions
         WhatHappenedToIt::class => 'outcome',
         WhereThisCopyStands::class => 'standing',
         WhereACredentialStands::class => 'state',
+        WhetherAGrantCrosses::class => 'state',
         WhoMadeACredential::class => 'origin',
         WhatAKeyIsFor::class => 'purpose',
         WhereAKeyStands::class => 'state',
@@ -354,6 +357,34 @@ final readonly class TheWireUnions
         sort($literals[1]);
 
         return $literals[1];
+    }
+
+    /**
+     * The literals a type the generated package names is declared as, read where it is declared.
+     *
+     * A field the envelope spells out to two unions, as `state` is on the
+     * credentials read, answers nothing through `unionIn`; the named type each
+     * union is declared under still says which words are which.
+     *
+     * @return list<string>
+     */
+    public static function namedUnion(string $type): array
+    {
+        $pattern = sprintf("/@phpstan-type\\s%s\\s((?:'[a-z_-]+'\\|)*'[a-z_-]+')\\s*$/m", preg_quote($type, '/'));
+
+        foreach (Tree::filesUnder(Tree::at('vendor/lemonfiber/sdk-php/src/Generated'), '.php') as $path) {
+            $said = file_get_contents($path);
+
+            if (is_string($said) && preg_match($pattern, $said, $found) === 1) {
+                preg_match_all("/'([a-z_-]+)'/", $found[1], $literals);
+
+                sort($literals[1]);
+
+                return $literals[1];
+            }
+        }
+
+        return [];
     }
 
     /**

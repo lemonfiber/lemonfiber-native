@@ -54,6 +54,21 @@
         <x-operator::quiet-action :label="__('plugins.settings.to_the_passwords')" :goes="$this->goes()->to(AStacksScreen::Credentials)" />
     @endunless
 
+    {{-- Each credential of another service it waits for a grant of: declined at its install or
+         update, or of a service an ask of its came to reach since; granting one is read first. --}}
+    @unless ($this->answer()->read->waiting === [])
+        <x-operator::heading>{{ __('plugins.settings.waiting') }}</x-operator::heading>
+        @forelse ($this->answer()->read->waiting as $grant)
+            <x-design::card>
+                <x-design::strong>{{ __('stacks.credentials.grants.of', ['credential' => $grant->credential, 'whose' => $grant->whose]) }}</x-design::strong>
+                <x-operator::the-grant :grant="$grant" />
+                <x-operator::quiet-action :label="__('stacks.credentials.grants.give')" :goes="$this->goes()->givingAGrant($grant->named)" />
+            </x-design::card>
+        @empty
+            {{-- Drawn only where it waits for one. --}}
+        @endforelse
+    @endunless
+
     <x-operator::quiet-action :label="__('health.ask_again')" tap="askAgain()" />
 @endif
 </x-operator::content>

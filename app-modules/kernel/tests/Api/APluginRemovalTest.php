@@ -14,6 +14,7 @@ use Modules\Kernel\Api\ChangesAndWhy;
 use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\PluginSaysNothing;
 use Modules\Kernel\Api\TheCapabilitiesLeftUnfilled;
+use Modules\Kernel\Api\TheGrantsEnded;
 use Modules\Kernel\Api\WhatWentBack;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 
@@ -25,9 +26,9 @@ function aRemovalReversalOfNothing(WhetherItWasRehearsed $rehearsed): ARunPutBac
 
 it('reads a removal as removed only where the record was written, and as partial where its files went back and the record was not', function (): void {
     $leaves = TheCapabilitiesLeftUnfilled::these(ACapabilityLeftUnfilled::of('transcode', 'tdarr'));
-    $reading = APluginRemoval::reported('tdarr', PluginLines::none(), $leaves, removed: false, wentBack: aRemovalReversalOfNothing(WhetherItWasRehearsed::Rehearsed));
-    $whole = APluginRemoval::reported('tdarr', PluginLines::none(), $leaves, removed: true, wentBack: aRemovalReversalOfNothing(WhetherItWasRehearsed::CarriedOut));
-    $notWritten = APluginRemoval::reported('tdarr', PluginLines::none(), $leaves, removed: false, wentBack: aRemovalReversalOfNothing(WhetherItWasRehearsed::CarriedOut));
+    $reading = APluginRemoval::reported('tdarr', PluginLines::none(), $leaves, removed: false, wentBack: aRemovalReversalOfNothing(WhetherItWasRehearsed::Rehearsed), ended: TheGrantsEnded::these());
+    $whole = APluginRemoval::reported('tdarr', PluginLines::none(), $leaves, removed: true, wentBack: aRemovalReversalOfNothing(WhetherItWasRehearsed::CarriedOut), ended: TheGrantsEnded::these());
+    $notWritten = APluginRemoval::reported('tdarr', PluginLines::none(), $leaves, removed: false, wentBack: aRemovalReversalOfNothing(WhetherItWasRehearsed::CarriedOut), ended: TheGrantsEnded::these());
 
     expect([$reading->isAReading(), $reading->wasRemoved(), $reading->isPartial()])->toBe([true, false, false])
         ->and([$whole->isAReading(), $whole->wasRemoved(), $whole->isPartial()])->toBe([false, true, false])
@@ -35,7 +36,7 @@ it('reads a removal as removed only where the record was written, and as partial
 });
 
 it('refuses a removal that names no plugin, and a capability left with nothing named', function (): void {
-    expect(static fn(): APluginRemoval => APluginRemoval::reported(' ', PluginLines::none(), TheCapabilitiesLeftUnfilled::these(), removed: false, wentBack: aRemovalReversalOfNothing(WhetherItWasRehearsed::Rehearsed)))
+    expect(static fn(): APluginRemoval => APluginRemoval::reported(' ', PluginLines::none(), TheCapabilitiesLeftUnfilled::these(), removed: false, wentBack: aRemovalReversalOfNothing(WhetherItWasRehearsed::Rehearsed), ended: TheGrantsEnded::these()))
         ->toThrow(PluginSaysNothing::class)
         ->and(static fn(): ACapabilityLeftUnfilled => ACapabilityLeftUnfilled::of(' ', 'tdarr'))->toThrow(PluginSaysNothing::class, 'capability')
         ->and(static fn(): ACapabilityLeftUnfilled => ACapabilityLeftUnfilled::of('transcode', ''))->toThrow(PluginSaysNothing::class, 'filled_by');

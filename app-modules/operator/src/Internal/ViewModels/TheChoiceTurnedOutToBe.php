@@ -19,6 +19,7 @@ final readonly class TheChoiceTurnedOutToBe
      * @param ?string           $meaning the stack's account of a refusal beside this app's words, where it gave one that adds to them
      * @param ?ARefusalAsShown  $refused a refusal of another kind, in the stack's words
      * @param list<AMoveInPlaceAsShown> $guards each of lemonfiber's own guards it moved, would move or could not
+     * @param list<AGrantEndedAsShown>  $ended  each grant to a plugin it ended or would end, with what ending it leaves with the plugin
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -27,5 +28,6 @@ final readonly class TheChoiceTurnedOutToBe
         public ?string $meaning = null,
         public ?ARefusalAsShown $refused = null,
         public array $guards = [],
+        public array $ended = [],
     ) {}
 }

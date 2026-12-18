@@ -36,6 +36,20 @@
     @empty
         <x-operator::note>{{ __('plugins.images_none') }}</x-operator::note>
     @endforelse
+    @unless ($plugin->declined === [])
+        {{-- A credential declined at install or update waits, unhanded, until it is granted. --}}
+        <x-design::strong>{{ __('plugins.declined.heading') }}</x-design::strong>
+        @forelse ($plugin->declined as $declined)
+            <x-design::body>{{ __('stacks.credentials.grants.of', ['credential' => $declined->credential, 'whose' => $declined->whose]) }}</x-design::body>
+            <x-operator::note>{{ __('plugins.declined.for', ['fills' => $declined->fills]) }}</x-operator::note>
+            @if ($declined->asks !== '')
+                <x-operator::note>{{ __('stacks.credentials.grants.asks', ['asks' => $declined->asks]) }}</x-operator::note>
+            @endif
+        @empty
+            {{-- Drawn only where one was declined. --}}
+        @endforelse
+        <x-operator::note>{{ __('plugins.declined.cure') }}</x-operator::note>
+    @endunless
     @if ($plugin->upstream !== '')
         <x-operator::note>{{ __('plugins.upstream', ['upstream' => $plugin->upstream]) }}</x-operator::note>
     @endif
