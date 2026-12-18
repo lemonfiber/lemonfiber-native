@@ -238,12 +238,12 @@ final readonly class WhereTheRoomIs
     {
         $found = [];
 
-        foreach (InTheOrderSent::rows(self::object($data, SpaceField::Candidates->value, SpaceField::Candidates)) as $position => $row) {
+        foreach (InTheOrderSent::rows(self::object($data, WireList::Candidates->value, WireList::Candidates)) as $position => $row) {
             if (! is_array($row)) {
-                throw SpaceIsUnreadable::row(SpaceField::Candidates->value, $position);
+                throw SpaceIsUnreadable::row(WireList::Candidates->value, $position);
             }
 
-            $found[] = self::download($row, self::entry(SpaceField::Candidates, $position));
+            $found[] = self::download($row, self::entry(WireList::Candidates, $position));
         }
 
         return $found;

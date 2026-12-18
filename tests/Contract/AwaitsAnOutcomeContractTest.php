@@ -28,6 +28,7 @@ use Modules\Operator\Internal\Screens\TakingSomebodyOut;
 use Modules\Operator\Internal\Screens\TheScheduledRuns;
 use Modules\Operator\Internal\Screens\WatchingOneArrive;
 use Modules\Operator\Internal\Screens\WhatAcceptingItCosts;
+use Modules\Operator\Internal\Screens\WhatCleanupWouldRemove;
 use Modules\Operator\Internal\Screens\WhatCrossSeedingFound;
 use Modules\Operator\Internal\Screens\WhatExtendsThisStack;
 use Modules\Operator\Internal\Screens\WhatIsAlreadyOnThisMachine;
@@ -67,6 +68,7 @@ const EVERY_SCREEN_FOLLOWING_WORK = [
     GuardingWhileYouWatch::class,
     HowCopiesRun::class,
     HowPlaybackIsCounted::class,
+    WhatCleanupWouldRemove::class,
     HowCurrentThisStackIs::class,
     HowTheLineIsSharedHere::class,
     HowTheServicesAreWired::class,

@@ -274,6 +274,10 @@ final readonly class WhatARefusalMeant
         RefusalCode::TooManyApprovals,
         RefusalCode::NotALanguage,
         RefusalCode::Unflagged,
+        RefusalCode::NoWatchData,
+        RefusalCode::PlanChanged,
+        RefusalCode::NoSuchPlan,
+        RefusalCode::Held,
     ];
 
     /**

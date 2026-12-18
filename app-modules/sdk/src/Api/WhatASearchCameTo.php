@@ -79,16 +79,16 @@ final readonly class WhatASearchCameTo
      */
     private static function rows(array $data): array
     {
-        if (! array_key_exists(AskableField::Titles->value, $data) || ! is_array($data[AskableField::Titles->value])) {
-            throw SearchIsUnreadable::missing(AskableField::Titles->value);
+        if (! array_key_exists(WireList::Titles->value, $data) || ! is_array($data[WireList::Titles->value])) {
+            throw SearchIsUnreadable::missing(WireList::Titles->value);
         }
 
-        return $data[AskableField::Titles->value];
+        return $data[WireList::Titles->value];
     }
 
     private static function title(mixed $row, int|string $position): AFoundTitle
     {
-        $where = APath::beneath(AskableField::Titles->value, $position);
+        $where = APath::beneath(WireList::Titles->value, $position);
 
         if (! is_array($row)) {
             throw SearchIsUnreadable::missing($where);

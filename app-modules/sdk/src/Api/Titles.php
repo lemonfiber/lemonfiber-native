@@ -175,7 +175,7 @@ final readonly class Titles
         $refused = TitleIsUnreadable::season($at);
         $episodes = [];
 
-        foreach (Required::rows($season, TitleField::Episodes, $refused) as $nth => $episode) {
+        foreach (Required::rows($season, WireList::Episodes, $refused) as $nth => $episode) {
             $episodes[] = is_array($episode) ? self::episode($episode, TitleIsUnreadable::episode($at, (int) $nth)) : throw TitleIsUnreadable::episode($at, (int) $nth);
         }
 

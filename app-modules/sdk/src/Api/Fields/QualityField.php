@@ -44,8 +44,6 @@ enum QualityField: string implements NamesAWireField
     /** Each curator's quality sync. */
     case Sync = 'sync';
 
-    /** The service a quality sync holds to the preset. */
-    case Curator = 'curator';
 
     /** How a curator differs from the preset, line by line. */
     case Differences = 'differences';

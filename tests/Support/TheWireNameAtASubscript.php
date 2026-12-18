@@ -174,18 +174,13 @@ final readonly class TheWireNameAtASubscript
      */
     private static function theVocabularyUnder(string $where): array
     {
-        $files = [
-            sprintf('%s/Api/WireField.php', $where),
-            sprintf('%s/Api/WireMoment.php', $where),
-            sprintf('%s/Api/WireNumber.php', $where),
-            ...Tree::filesUnder(sprintf('%s/Api/Fields', $where), '.php'),
-        ];
+        $files = Tree::filesUnder(sprintf('%s/Api', $where), '.php');
         $vocabulary = [];
 
         foreach ($files as $file) {
             $said = (string) file_get_contents($file);
 
-            if (preg_match('/^enum (\\w+): string/m', $said, $enum) !== 1) {
+            if (preg_match('/^enum (\\w+): string implements NamesAWireField/m', $said, $enum) !== 1) {
                 continue;
             }
 

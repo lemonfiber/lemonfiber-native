@@ -16,6 +16,7 @@ use Modules\Kernel\Api\ChangingTheLine;
 use Modules\Kernel\Api\CheckingWhatDisturbs;
 use Modules\Kernel\Api\ChoosingHowToBeTold;
 use Modules\Kernel\Api\ChoosingWhatIsAllowed;
+use Modules\Kernel\Api\CleaningUpWhatIsIdle;
 use Modules\Kernel\Api\ConnectingADevice;
 use Modules\Kernel\Api\CountingWhatIsPlayed;
 use Modules\Kernel\Api\ExtendingIt;
@@ -283,6 +284,12 @@ const VERBS_THE_APP_ASKS_FOR = [
     'announce-prove' => 'runs the announce wiring proof: each destination\'s credential checked and one known line replayed through a test filter',
     'playback-stats-backfill' => 'fills playback statistics in from what the media server reports was played before the recorder listened',
     'playback-stats-prove' => 'runs the playback statistics wiring proof: the play recorded last read back from the media server',
+    'cleanup-plan' => 'draws a library cleanup plan listing every candidate with the rule and the evidence that chose it, removing nothing',
+
+    // Sent only with the id of the plan the operator confirmed while that plan
+    // is the one shown; a plan the stack re-presents is confirmed afresh.
+    'cleanup-apply' => 'removes the files of the one cleanup plan the operator confirmed, each through its curator, keeping the title and its request',
+    'cleanup-prove' => 'runs the cleanup wiring proof: the record of playback, the request service and the curators read, nothing removed',
     'quality-sync' => 'holds each curator\'s quality profiles to the preset, having first shown every create, removal and score change it would write',
 
     // A copy of the stack's configuration, of the whole stack or one service.
@@ -447,6 +454,9 @@ const WHAT_EACH_VERB_DISTURBS = [
     'announce-prove' => [A_VERB_DISTURBS_BOUNDED, 'each destination\'s credential checked and one known line replayed through a test filter', 'tests/Feature/SeeingWhatTheAnnouncesCaughtTest.php::says before each act what it touches: a replay grabs nothing, a reload reads the filters, the proof replays one line'],
     'playback-stats-backfill' => [A_VERB_DISTURBS_BOUNDED, 'the media server\'s record of earlier plays read, and nothing on it changed', 'tests/Feature/SeeingHowPlaybackIsCountedTest.php::offers the backfill and the proof, each saying first what it reads, and no backfill once it is complete'],
     'playback-stats-prove' => [A_VERB_DISTURBS_BOUNDED, 'the play recorded last read back from the media server', 'tests/Feature/SeeingHowPlaybackIsCountedTest.php::offers the backfill and the proof, each saying first what it reads, and no backfill once it is complete'],
+    'cleanup-plan' => [A_VERB_DISTURBS_NOTHING, 'every candidate listed, and nothing removed', 'tests/Feature/SeeingWhatCleanupWouldRemoveTest.php::draws a plan and runs the proof, each saying first that it removes nothing, and sends nothing more while one runs'],
+    'cleanup-apply' => [A_VERB_DISTURBS_BOUNDED, 'the files of the plan shown, how many and the room they give back, and that each title and request stays', 'tests/Feature/SeeingWhatCleanupWouldRemoveTest.php::removes nothing until the plan shown is confirmed, then sends that plan and no other'],
+    'cleanup-prove' => [A_VERB_DISTURBS_NOTHING, 'what was played, what was asked for and what the curators hold read, and nothing removed', 'tests/Feature/SeeingWhatCleanupWouldRemoveTest.php::draws a plan and runs the proof, each saying first that it removes nothing, and sends nothing more while one runs'],
     'quality-sync' => [A_VERB_DISTURBS_BOUNDED, 'every create, removal and score change previewed', 'tests/Feature/SeeingWhatTheAutomationIsDoingTest.php::previews every create, removal and score change, and applies only after that preview'],
     'backup' => [A_VERB_DISTURBS_BOUNDED, 'the copy named, and that older copies may be removed', 'tests/Feature/TakingACopyTest.php::names the whole stack before anything is taken, and takes nothing until the yes'],
     'restore' => [A_VERB_DISTURBS_BOUNDED, 'what the rehearsal lists it puts back, overwrites and moves', 'tests/Feature/PuttingACopyBackTest.php::rehearses first, labelled as one, with the scope, what wrote it, what it holds and where the data would go'],
@@ -781,6 +791,7 @@ it('every action this app asks for has a reason, and every reason an action', fu
         ...array_map(static fn(FetchingSubtitles $fetching): string => $fetching->asked(), FetchingSubtitles::cases()),
         ...array_map(static fn(SearchingForCrossSeeds $searching): string => $searching->asked(), SearchingForCrossSeeds::cases()),
         ...array_map(static fn(CountingWhatIsPlayed $counting): string => $counting->asked(), CountingWhatIsPlayed::cases()),
+        ...array_map(static fn(CleaningUpWhatIsIdle $cleaning): string => $cleaning->asked(), CleaningUpWhatIsIdle::cases()),
         ...array_map(static fn(HidingWhatTheyWatched $hiding): string => $hiding->asked(), HidingWhatTheyWatched::cases()),
         ...array_map(static fn(ActingOnTheAnnounces $acting): string => $acting->asked(), ActingOnTheAnnounces::cases()),
         ...array_map(static fn(TakingItOff $off): string => $off->asked(), TakingItOff::cases()),

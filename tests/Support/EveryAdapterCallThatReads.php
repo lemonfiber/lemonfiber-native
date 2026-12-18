@@ -11,6 +11,7 @@ use Modules\Kernel\Api\ACertificateReplacement;
 use Modules\Kernel\Api\ACertificateReplacementAgreed;
 use Modules\Kernel\Api\AChallengeToSign;
 use Modules\Kernel\Api\ACheckThatDisturbs;
+use Modules\Kernel\Api\ACleanupPlanId;
 use Modules\Kernel\Api\ACodeADeviceShows;
 use Modules\Kernel\Api\ACopy;
 use Modules\Kernel\Api\ACopyAsked;
@@ -256,6 +257,7 @@ use Modules\Sdk\Api\Keepers;
 use Modules\Sdk\Api\Keyholders;
 use Modules\Sdk\Api\KeyKeepers;
 use Modules\Sdk\Api\KeyMinters;
+use Modules\Sdk\Api\LibraryCleaners;
 use Modules\Sdk\Api\Linesmen;
 use Modules\Sdk\Api\Linkers;
 use Modules\Sdk\Api\Listeners;
@@ -470,6 +472,11 @@ final readonly class EveryAdapterCallThatReads
             'PlaybackCounters::prove' => static fn(): object => new PlaybackCounters($clients, $entropy)->prove($stack, $session),
             'PlaybackCounters::whatBecameOf' => static fn(): object => new PlaybackCounters($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
             'MetricsPipelines::metrics' => static fn(): object => new MetricsPipelines($clients)->metrics($stack, $session),
+            'LibraryCleaners::cleanup' => static fn(): object => new LibraryCleaners($clients, $entropy)->cleanup($stack, $session),
+            'LibraryCleaners::plan' => static fn(): object => new LibraryCleaners($clients, $entropy)->plan($stack, $session),
+            'LibraryCleaners::apply' => static fn(): object => new LibraryCleaners($clients, $entropy)->apply($stack, $session, ACleanupPlanId::drawnAs('a-plan')),
+            'LibraryCleaners::prove' => static fn(): object => new LibraryCleaners($clients, $entropy)->prove($stack, $session),
+            'LibraryCleaners::whatBecameOf' => static fn(): object => new LibraryCleaners($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
             'ViewingHistories::watched' => static fn(): object => new ViewingHistories($clients, $entropy)->watched($stack, $session, Whose::member('ana')),
             'ViewingHistories::hide' => static fn(): object => new ViewingHistories($clients, $entropy)->hide($stack, $session),
             'ViewingHistories::showAgain' => static fn(): object => new ViewingHistories($clients, $entropy)->showAgain($stack, $session),

@@ -46,6 +46,7 @@ use Modules\Operator\Internal\Screens\TheScheduledRuns;
 use Modules\Operator\Internal\Screens\ThisStackOnThisPhone;
 use Modules\Operator\Internal\Screens\WatchingOneArrive;
 use Modules\Operator\Internal\Screens\WhatAcceptingItCosts;
+use Modules\Operator\Internal\Screens\WhatCleanupWouldRemove;
 use Modules\Operator\Internal\Screens\WhatCrossSeedingFound;
 use Modules\Operator\Internal\Screens\WhatEachServiceIsFor;
 use Modules\Operator\Internal\Screens\WhatEachStackMayTellThisPhone;
@@ -208,6 +209,7 @@ final class OperatorServiceProvider extends ServiceProvider
             Router::native(AStacksScreen::PlaybackStats->value, HowPlaybackIsCounted::class);
             Router::native(AStacksScreen::PlaybackSettings->value, WhoseViewingIsKept::class);
             Router::native(AStacksScreen::Metrics->value, HowTheMetricsAreGathered::class);
+            Router::native(AStacksScreen::Cleanup->value, WhatCleanupWouldRemove::class);
             Router::native(AStacksScreen::Settled->value, WhatThisStackWasSetUpWith::class);
             Router::native(AStacksScreen::Decided->value, WhatSetupDecided::class);
             Router::native(AStacksScreen::Served->value, HowThisStackIsServed::class);

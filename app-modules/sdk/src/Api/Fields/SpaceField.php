@@ -59,8 +59,6 @@ enum SpaceField: string implements NamesAWireField
     /** What getting a line's room back would cost. */
     case Reclaim = 'reclaim';
 
-    /** The completed downloads on a machine. */
-    case Candidates = 'candidates';
 
     /** What of the room could be got back, one line per category. */
     case Reclaimable = 'reclaimable';

@@ -100,6 +100,13 @@ enum AStacksScreen: string
      */
     case Metrics = '/stacks/{stack}/automations/metrics';
 
+    /**
+     * Library cleanup: where it stands, the plan drawn last with each candidate and its evidence, and what the last apply came to.
+     *
+     * Under {@see self::Automations} because it is the detail of that screen's cleanup row, and is reached from there.
+     */
+    case Cleanup = '/stacks/{stack}/automations/cleanup';
+
     /** The subtitle finder, each item missing a language, and fetching now and its proof. */
     case Subtitles = '/stacks/{stack}/subtitles';
 

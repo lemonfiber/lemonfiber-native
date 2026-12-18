@@ -74,6 +74,7 @@ return [
             'run' => 'Een service wordt weer gestart, of weer gestopt',
             'unrouted' => 'De weg van een service naar buiten blijft zoals hij werd meegegeven; de volgende keer toepassen geeft hem zijn route opnieuw',
             'leave' => 'Je eigen overlay blijft staan zoals hij is',
+            'leave-cleaned' => 'Een bestand dat het opruimen verwijderde blijft weg; de titel opnieuw vragen haalt hem weer op',
             'push-endpoint' => 'Het push-adres van een telefoon blijft staan zoals het is; alleen de telefoon kan het opnieuw aanmelden',
             'regrab' => 'De release wordt opnieuw opgehaald en van de blokkeerlijst gehaald',
             'unask' => 'De beheerder wordt gevraagd te verwijderen wat gevraagd was, en het verzoek gaat van de lijst van het huishouden; niets wat de beheerder al had wordt verwijderd',

@@ -973,4 +973,16 @@ enum WireField: string implements NamesAWireField
 
     /** How many plays: on one day kept, or each thing a member watched. */
     case Plays = 'plays';
+
+    /** A plan: what the forms named came to, or the cleanup plan last drawn. */
+    case Plan = 'plan';
+
+    /** The curator a title is filed by: one a quality sync holds to the preset, or one a cleanup candidate is filed by. */
+    case Curator = 'curator';
+
+    /** A file: the one a subtitle fetch placed, or one a cleanup rule chose. */
+    case File = 'file';
+
+    /** What asking came to: a plugin's proof, or asking a curator to remove one file. */
+    case CameTo = 'came_to';
 }

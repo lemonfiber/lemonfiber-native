@@ -38,8 +38,6 @@ enum SubtitlesField: string implements NamesAWireField
     /** Each language a fetch did not find. */
     case Unfound = 'unfound';
 
-    /** The file a fetch placed. */
-    case File = 'file';
 
     /** One language, as an ISO 639-1 code. */
     case Language = 'language';

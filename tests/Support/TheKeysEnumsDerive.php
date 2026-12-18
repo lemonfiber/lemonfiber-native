@@ -100,6 +100,7 @@ use Modules\Kernel\Api\WhatItWouldNeed;
 use Modules\Kernel\Api\WhatKeepsItRunning;
 use Modules\Kernel\Api\WhatKindOfThingIsCovered;
 use Modules\Kernel\Api\WhatLemonfiberAsksFor;
+use Modules\Kernel\Api\WhatRemovingAFileCameTo;
 use Modules\Kernel\Api\WhatSortItIs;
 use Modules\Kernel\Api\WhatTheLineRunDid;
 use Modules\Kernel\Api\WhatTheProofSays;
@@ -112,6 +113,7 @@ use Modules\Kernel\Api\WhereAMemberStands;
 use Modules\Kernel\Api\WhereAPhoneKeyLives;
 use Modules\Kernel\Api\WhereAReplacementSettled;
 use Modules\Kernel\Api\WhereASyncStands;
+use Modules\Kernel\Api\WhereCleanupStands;
 use Modules\Kernel\Api\WhereCrossSeedingStands;
 use Modules\Kernel\Api\WhereItsSourceStands;
 use Modules\Kernel\Api\WherePlaybackCountingStands;
@@ -142,6 +144,7 @@ use Modules\Kernel\Api\WhichWalk;
 use Modules\Kernel\Api\WhichWayItLooks;
 use Modules\Kernel\Api\WhoMadeACredential;
 use Modules\Kernel\Api\WhoSetIt;
+use Modules\Kernel\Api\WhyACandidateWasChosen;
 use Modules\Kernel\Api\WhyItIsWedged;
 use Modules\Kernel\Api\WhyNoEndpoint;
 use Modules\Kernel\Api\WhyNothingWasScanned;
@@ -788,6 +791,18 @@ final readonly class TheKeysEnumsDerive
             WhetherTheServerKeepsPlays::class => self::aPairPerCase(
                 WhetherTheServerKeepsPlays::cases(),
                 static fn(WhetherTheServerKeepsPlays $case): array => [$case->saidOnTheScreen()],
+            ),
+            WhereCleanupStands::class => self::aPairPerCase(
+                WhereCleanupStands::cases(),
+                static fn(WhereCleanupStands $case): array => [$case->saidOnTheScreen()],
+            ),
+            WhyACandidateWasChosen::class => self::aPairPerCase(
+                WhyACandidateWasChosen::cases(),
+                static fn(WhyACandidateWasChosen $case): array => [$case->saidOnTheScreen()],
+            ),
+            WhatRemovingAFileCameTo::class => self::aPairPerCase(
+                WhatRemovingAFileCameTo::cases(),
+                static fn(WhatRemovingAFileCameTo $case): array => [$case->saidOnTheScreen()],
             ),
             WhereTheAnnouncesStand::class => self::aPairPerCase(
                 WhereTheAnnouncesStand::cases(),

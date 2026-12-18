@@ -65,14 +65,14 @@ final readonly class WhatAProofsVerdictWas
      */
     private static function cameTo(array $row, int $position): WhatAProofCameTo
     {
-        if (! array_key_exists(PluginsField::CameTo->value, $row) || $row[PluginsField::CameTo->value] === null) {
+        if (! array_key_exists(WireField::CameTo->value, $row) || $row[WireField::CameTo->value] === null) {
             return WhatAProofCameTo::notAsked();
         }
 
-        $verdict = $row[PluginsField::CameTo->value];
+        $verdict = $row[WireField::CameTo->value];
 
         if (! is_array($verdict)) {
-            throw PluginsAreUnreadable::entry(PluginsField::Proofs, PluginsField::CameTo, $position);
+            throw PluginsAreUnreadable::entry(PluginsField::Proofs, WireField::CameTo, $position);
         }
 
         $said = self::text($verdict, WireField::Outcome, $position);
