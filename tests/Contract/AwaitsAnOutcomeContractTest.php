@@ -14,6 +14,7 @@ use Modules\Operator\Internal\Screens\HowCopiesRun;
 use Modules\Operator\Internal\Screens\HowCurrentThisStackIs;
 use Modules\Operator\Internal\Screens\HowPlaybackIsCounted;
 use Modules\Operator\Internal\Screens\HowTheLineIsSharedHere;
+use Modules\Operator\Internal\Screens\HowTheMetricsAreGathered;
 use Modules\Operator\Internal\Screens\HowTheServicesAreWired;
 use Modules\Operator\Internal\Screens\HowThisPluginIsSet;
 use Modules\Operator\Internal\Screens\LettingADownloadGo;
@@ -69,6 +70,7 @@ const EVERY_SCREEN_FOLLOWING_WORK = [
     HowCopiesRun::class,
     HowPlaybackIsCounted::class,
     WhatCleanupWouldRemove::class,
+    HowTheMetricsAreGathered::class,
     HowCurrentThisStackIs::class,
     HowTheLineIsSharedHere::class,
     HowTheServicesAreWired::class,

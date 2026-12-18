@@ -4,19 +4,26 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
+use function array_key_exists;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\MetricsEnvelope;
+use Modules\Kernel\Api\AMetricsDashboard;
 use Modules\Kernel\Api\AMetricsTarget;
 use Modules\Kernel\Api\HowMuchTheMetricsHold;
+use Modules\Kernel\Api\TheDashboardsNamed;
+use Modules\Kernel\Api\TheMetricsDashboards;
 use Modules\Kernel\Api\TheMetricsPipeline;
 use Modules\Kernel\Api\TheMetricsTargets;
+use Modules\Kernel\Api\ThePanelsDrawingNothing;
 use Modules\Kernel\Api\TheSeriesMissing;
 use Modules\Kernel\Api\WhereTheMetricsStand;
 use Modules\Kernel\Api\WhetherATargetAnswers;
+use Modules\Kernel\Api\WhoDrawsTheDashboards;
 use Modules\Sdk\Api\Fields\MetricsField;
 use Modules\Sdk\Internal\InTheOrderSent;
+use Modules\Sdk\Internal\ItsProofRead;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\Wire;
@@ -42,8 +49,10 @@ final readonly class TheMetricsPipelineRead
         return TheMetricsPipeline::reported(
             WhereTheMetricsStand::tryFrom(Required::text($data, WireField::State, TheMetricsAreUnreadable::missing(WireField::State)))
                 ?? throw TheMetricsAreUnreadable::missing(WireField::State),
+            ItsProofRead::on($data, TheMetricsAreUnreadable::missing(WireField::Proof)),
             Required::flag($data, WireField::Hosted, TheMetricsAreUnreadable::missing(WireField::Hosted)),
             self::targets($data),
+            self::dashboards($data),
             HowMuchTheMetricsHold::of(
                 Required::count($data, WireNumber::KeepDays, TheMetricsAreUnreadable::missing(WireNumber::KeepDays)),
                 Required::count($data, WireNumber::Bytes, TheMetricsAreUnreadable::missing(WireNumber::Bytes)),
@@ -72,6 +81,42 @@ final readonly class TheMetricsPipelineRead
         }
 
         return TheMetricsTargets::these(...$targets);
+    }
+
+    /** @param array<mixed> $data */
+    private static function dashboards(array $data): TheMetricsDashboards
+    {
+        $dashboards = [];
+
+        foreach (InTheOrderSent::rows(Required::rows($data, MetricsField::Dashboards, TheMetricsAreUnreadable::missing(MetricsField::Dashboards))) as $position => $row) {
+            $entry = TheMetricsAreUnreadable::entry(MetricsField::Dashboards, WireField::Name, $position);
+            $row = is_array($row) ? $row : throw $entry;
+            $dashboards[] = AMetricsDashboard::standing(
+                Required::text($row, WireField::Name, $entry),
+                Required::text($row, WireField::Title, $entry),
+                ThePanelsDrawingNothing::of(...Optional::texts($row, MetricsField::Empty, $entry)),
+                Required::flag($row, MetricsField::Drifted, $entry),
+            );
+        }
+
+        return TheMetricsDashboards::drawnBy(self::renderer($data), ...$dashboards);
+    }
+
+    /** @param array<mixed> $data */
+    private static function renderer(array $data): WhoDrawsTheDashboards
+    {
+        if (! array_key_exists(MetricsField::Renderer->value, $data) || $data[MetricsField::Renderer->value] === null) {
+            return WhoDrawsTheDashboards::nobody();
+        }
+
+        $refused = TheMetricsAreUnreadable::missing(MetricsField::Renderer);
+        $renderer = $data[MetricsField::Renderer->value];
+        $renderer = is_array($renderer) ? $renderer : throw $refused;
+
+        return WhoDrawsTheDashboards::thePlugin(
+            Required::text($renderer, WireField::Service, $refused),
+            TheDashboardsNamed::of(...Optional::texts($renderer, MetricsField::Drifted, $refused)),
+        );
     }
 
     /** @param Envelope<mixed> $envelope */

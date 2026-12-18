@@ -5,21 +5,23 @@ declare(strict_types=1);
 namespace Modules\Kernel\Api;
 
 /**
- * The metrics pipeline, as the stack answers it: where it stands, whether this machine scrapes, each target, and the store's size against the days it keeps.
+ * The metrics pipeline, as the stack answers it: where it stands, its proof, whether this machine scrapes, each target, each dashboard with the renderer that draws them, and the store's size against the days it keeps.
  */
 final readonly class TheMetricsPipeline
 {
     private function __construct(
         private WhereTheMetricsStand $stands,
+        private ItsProof $proof,
         private bool $hosted,
         private TheMetricsTargets $targets,
+        private TheMetricsDashboards $dashboards,
         private HowMuchTheMetricsHold $held,
         private bool $rehearsed,
     ) {}
 
-    public static function reported(WhereTheMetricsStand $stands, bool $hosted, TheMetricsTargets $targets, HowMuchTheMetricsHold $held, bool $rehearsed): self
+    public static function reported(WhereTheMetricsStand $stands, ItsProof $proof, bool $hosted, TheMetricsTargets $targets, TheMetricsDashboards $dashboards, HowMuchTheMetricsHold $held, bool $rehearsed): self
     {
-        return new self($stands, $hosted, $targets, $held, $rehearsed);
+        return new self($stands, $proof, $hosted, $targets, $dashboards, $held, $rehearsed);
     }
 
     public function stands(): WhereTheMetricsStand
@@ -33,9 +35,20 @@ final readonly class TheMetricsPipeline
         return $this->hosted;
     }
 
+    /** Whether the pipeline works, as its last proof found. */
+    public function proof(): ItsProof
+    {
+        return $this->proof;
+    }
+
     public function targets(): TheMetricsTargets
     {
         return $this->targets;
+    }
+
+    public function dashboards(): TheMetricsDashboards
+    {
+        return $this->dashboards;
     }
 
     public function held(): HowMuchTheMetricsHold

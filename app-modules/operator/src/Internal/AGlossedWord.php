@@ -24,6 +24,7 @@ enum AGlossedWord: string
     case Containers = 'containers';
     case Curator = 'curator';
     case CustomFormat = 'custom format';
+    case Dashboard = 'dashboard';
     case DownloadClient = 'download client';
     case Engine = 'engine';
     case Grab = 'grab';

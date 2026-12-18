@@ -1,4 +1,6 @@
-<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :signed-in="$this->maySignOut()" />
+@use('Modules\Operator\Internal\AGlossedWord')
+@use('Modules\Kernel\Api\GatheringWhatIsMeasured')
+<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :words="$this->wordsOnThisScreen(AGlossedWord::Dashboard, AGlossedWord::Plugin)" :signed-in="$this->maySignOut()" />
 
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
@@ -8,6 +10,33 @@
         <x-design::body>{{ __($this->answer()->remedy) }}</x-design::body>
         <x-design::body>{{ __($this->answer()->hosted ? 'metrics.hosted' : 'metrics.not_hosted') }}</x-design::body>
     </x-design::notice>
+    @if ($this->answer()->proof !== null)
+        <x-operator::its-proof :proof="$this->answer()->proof" />
+    @endif
+
+    @if ($this->howTheWorkGoes()->stands->went->cameBack())
+        @if ($this->howTheWorkGoes()->stands->isWorking())
+            <x-design::standing :said="__('metrics.now.running')" tone="working" />
+            <x-operator::following-a-job :said="$this->whatItSays()" />
+        @elseif ($this->howTheWorkGoes()->stands->hasEnded())
+            <x-operator::why-it-ended :stands="$this->howTheWorkGoes()->stands" />
+            <x-design::notice tone="unknown">
+                <x-design::strong>{{ __('metrics.now.no_outcome') }}</x-design::strong>
+            </x-design::notice>
+        @elseif ($this->howTheWorkGoes()->refused !== null)
+            <x-design::notice>
+                <x-design::strong>{{ __('metrics.now.refused') }}</x-design::strong>
+                <x-operator::refused-in-its-words :refused="$this->howTheWorkGoes()->refused" />
+            </x-design::notice>
+        @endif
+    @else
+        <x-operator::what-stood-in-the-way
+            :settings-would-not-open="$this->theSettingsWouldNotOpen"
+            :went="$this->howTheWorkGoes()->stands->went"
+            ask-again=""
+            :goes="$this->goes()"
+        />
+    @endif
 
     <x-design::section :label="__('metrics.targets.title')">
         @forelse ($this->answer()->targets as $target)
@@ -33,6 +62,28 @@
         @endforelse
     </x-design::section>
 
+    <x-design::section :label="__('metrics.dashboards.title')">
+        @forelse ($this->answer()->dashboards as $dashboard)
+            <x-design::row :headline="$dashboard->title" :supporting="$dashboard->name" :tone="$dashboard->tone" />
+            @if ($dashboard->empty !== [])
+                <x-design::note>{{ __('metrics.dashboards.empty', ['panels' => implode(', ', $dashboard->empty)]) }}</x-design::note>
+            @endif
+            @if ($dashboard->changedByHand)
+                <x-design::note>{{ __('metrics.dashboards.changed_by_hand') }}</x-design::note>
+            @endif
+        @empty
+            <x-design::row :headline="__('metrics.dashboards.none')" />
+        @endforelse
+        @if ($this->answer()->renderer->plugin === '')
+            <x-design::body>{{ __('metrics.renderer.none') }}</x-design::body>
+        @else
+            <x-design::body>{{ __('metrics.renderer.draws', ['plugin' => $this->answer()->renderer->plugin]) }}</x-design::body>
+            @if ($this->answer()->renderer->notAsGenerated !== [])
+                <x-design::note>{{ __('metrics.renderer.not_as_generated', ['dashboards' => implode(', ', $this->answer()->renderer->notAsGenerated)]) }}</x-design::note>
+            @endif
+        @endif
+    </x-design::section>
+
     <x-design::section :label="__('metrics.store.title')">
         <x-design::note>{{ __('metrics.store.kept_for', ['days' => $this->answer()->keepDays]) }}</x-design::note>
         @if ($this->answer()->held !== null)
@@ -43,6 +94,12 @@
         @endif
     </x-design::section>
 
+    @unless ($this->howTheWorkGoes()->stands->isWorking())
+        <x-design::note>{{ __('metrics.now.regenerating_puts_back') }}</x-design::note>
+        <x-operator::offered-action :label="__('metrics.now.regenerate')" tap="regenerate()" tone="tonal" :offer="$this->offered(GatheringWhatIsMeasured::Regenerate)" />
+        <x-design::note>{{ __('metrics.now.the_proof_checks') }}</x-design::note>
+        <x-operator::offered-action :label="__('metrics.now.prove')" tap="prove()" tone="tonal" :offer="$this->offered(GatheringWhatIsMeasured::Prove)" />
+    @endunless
     <x-design::action :label="__('health.ask_again')" tap="askAgain()" tone="tonal" />
 </x-operator::content>
 @else

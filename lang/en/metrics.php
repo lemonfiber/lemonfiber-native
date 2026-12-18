@@ -35,6 +35,26 @@ return [
         'missing' => 'Missing: :series',
         'dropped' => '{1} One series over the most kept was dropped today|[2,*] :count series over the most kept were dropped today',
     ],
+    'dashboards' => [
+        'title' => 'Dashboards',
+        'none' => 'No dashboard is generated from this stack yet',
+        'empty' => 'Drawing nothing: :panels',
+        'changed_by_hand' => 'Changed by hand or gone since it was written, and kept as it is. Writing them again puts it back.',
+    ],
+    'renderer' => [
+        'none' => 'Nothing draws the dashboards: install a plugin that renders metrics.',
+        'draws' => ':plugin draws the dashboards',
+        'not_as_generated' => 'It holds these not as generated: :dashboards. Writing them again hands them to it again.',
+    ],
+    'now' => [
+        'running' => 'Asking the stack',
+        'no_outcome' => 'It ended with nothing to show',
+        'refused' => 'The stack refused it',
+        'regenerate' => 'Write them again',
+        'regenerating_puts_back' => 'Writing them again writes the services gathered and the dashboards from the stack\'s definition, puts back what was changed by hand, and hands the dashboards to what draws them.',
+        'prove' => 'Run the proof',
+        'the_proof_checks' => 'The proof checks that each service answers with each series it offers, that each panel draws something, and that what draws the dashboards holds them as generated. It changes nothing in the services.',
+    ],
     'store' => [
         'title' => 'Store',
         'kept_for' => 'Up to :days days are kept.',
