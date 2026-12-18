@@ -27,6 +27,7 @@ use Modules\Kernel\Api\TheCleanup;
 use Modules\Kernel\Api\TheEpisodesAFileHolds;
 use Modules\Kernel\Api\TheFilesCleaned;
 use Modules\Kernel\Api\TheLastApply;
+use Modules\Kernel\Api\TheLastPlanning;
 use Modules\Kernel\Api\TheTitlesToCleanUp;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatRemovingAFileCameTo;
@@ -100,10 +101,8 @@ function cleanupAs(WhereCleanupStands $stands = WhereCleanupStands::AwaitingConf
         $stands,
         ItsProof::of(WhatTheProofSays::Working, 'the record of playback, the request service and the curators', WhenItSays::at(Instant::atEpochSeconds(WHEN_CLEANUP_IS_READ - 7_200)), ''),
         idleDays: 180,
-        plan: $plan ?? aCleanupPlan(),
-        nothingMatches: $nothingMatches,
+        planning: TheLastPlanning::cameTo($plan ?? aCleanupPlan(), $nothingMatches, $refused),
         applied: $applied ?? TheLastApply::none(),
-        refused: $refused,
         rehearsed: false,
     );
 }

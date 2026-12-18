@@ -27,6 +27,7 @@ use Modules\Kernel\Api\TheCleanup;
 use Modules\Kernel\Api\TheEpisodesAFileHolds;
 use Modules\Kernel\Api\TheFilesCleaned;
 use Modules\Kernel\Api\TheLastApply;
+use Modules\Kernel\Api\TheLastPlanning;
 use Modules\Kernel\Api\TheTitlesToCleanUp;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatCleanupSays;
@@ -80,20 +81,22 @@ function theSameCleanup(): TheCleanup
         WhereCleanupStands::AwaitingConfirmation,
         ItsProof::of(WhatTheProofSays::Working, 'the record of playback', WhenItSays::unsaid(), ''),
         idleDays: 180,
-        plan: ACleanupPlan::drawn(ACleanupPlanId::drawnAs(THE_CLEANUP_PLAN), Instant::atEpochSeconds(WHEN_THE_CLEANUP_PLAN_WAS_DRAWN), 7_000, TheTitlesToCleanUp::these(
-            ATitleToCleanUp::of('radarr', 12, KindOfTitle::Film, 'The Long Walk', TheCandidates::these(
-                ACleanupCandidate::chosen(301, '/media/films/The Long Walk.mkv', 5_000, TheEpisodesAFileHolds::these(), WhyACandidateWasChosen::PlayedAndIdle, $played, 2),
+        planning: TheLastPlanning::cameTo(
+            ACleanupPlan::drawn(ACleanupPlanId::drawnAs(THE_CLEANUP_PLAN), Instant::atEpochSeconds(WHEN_THE_CLEANUP_PLAN_WAS_DRAWN), 7_000, TheTitlesToCleanUp::these(
+                ATitleToCleanUp::of('radarr', 12, KindOfTitle::Film, 'The Long Walk', TheCandidates::these(
+                    ACleanupCandidate::chosen(301, '/media/films/The Long Walk.mkv', 5_000, TheEpisodesAFileHolds::these(), WhyACandidateWasChosen::PlayedAndIdle, $played, 2),
+                )),
+                ATitleToCleanUp::of('sonarr', 7, KindOfTitle::Series, 'Harbour Lights', TheCandidates::these(
+                    ACleanupCandidate::chosen(411, '/media/series/Harbour Lights/S01E01.mkv', 2_000, TheEpisodesAFileHolds::these(WhereAnEpisodeFalls::at(1, 1)), WhyACandidateWasChosen::PlayedAndIdle, $played, 0),
+                )),
             )),
-            ATitleToCleanUp::of('sonarr', 7, KindOfTitle::Series, 'Harbour Lights', TheCandidates::these(
-                ACleanupCandidate::chosen(411, '/media/series/Harbour Lights/S01E01.mkv', 2_000, TheEpisodesAFileHolds::these(WhereAnEpisodeFalls::at(1, 1)), WhyACandidateWasChosen::PlayedAndIdle, $played, 0),
-            )),
-        )),
-        nothingMatches: false,
+            nothingMatches: false,
+            refused: '',
+        ),
         applied: TheLastApply::at(Instant::atEpochSeconds(WHEN_THE_LAST_CLEANUP_RAN), ACleanupPlanId::drawnAs('an-earlier-plan'), TheFilesCleaned::these(
             AFileCleaned::of('sonarr', 'Harbour Lights', '/media/series/Harbour Lights/S00E01.mkv', WhatRemovingAFileCameTo::AlreadyGone, ''),
             AFileCleaned::of('radarr', 'Night Train', '/media/films/Night Train.mkv', WhatRemovingAFileCameTo::Kept, 'radarr did not answer'),
         )),
-        refused: '',
         rehearsed: false,
     );
 }
@@ -230,10 +233,10 @@ function aCleanupSaid(TheCleanup $cleanup): string
 {
     return implode(' | ', [
         sprintf('%s proof %s against %s, idle %d days', $cleanup->stands()->value, $cleanup->proof()->says()->value, $cleanup->proof()->against(), $cleanup->idleDays()),
-        aCleanupPlanSaid($cleanup->plan()),
-        $cleanup->matchesNothing() ? 'nothing matches' : 'something matches',
+        aCleanupPlanSaid($cleanup->planning()->plan()),
+        $cleanup->planning()->matchesNothing() ? 'nothing matches' : 'something matches',
         aLastApplySaid($cleanup->applied()),
-        sprintf('refused %s', $cleanup->refused()),
+        sprintf('refused %s', $cleanup->planning()->refused()),
         $cleanup->wasRehearsed() ? 'rehearsed' : 'done',
     ]);
 }

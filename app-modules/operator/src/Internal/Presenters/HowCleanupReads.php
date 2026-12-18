@@ -44,7 +44,7 @@ final readonly class HowCleanupReads
     /** The stack answered where library cleanup stands. */
     public function these(TheCleanup $cleanup, Instant $now): TheCleanupAsShown
     {
-        $plan = $cleanup->plan()->either(
+        $plan = $cleanup->planning()->plan()->either(
             drawn: fn(ACleanupPlanId $id, Instant $drawn, int $reclaims, TheTitlesToCleanUp $titles): ThePlanAsDrawn => new ThePlanAsDrawn($id->shown(), AgoAsShown::since($drawn, $now), $this->size($reclaims), $this->titles($titles, $now)),
             none: static fn(): ThePlanAsDrawn => new ThePlanAsDrawn('', AgoAsShown::saysNothing(), null, []),
         );
@@ -65,10 +65,10 @@ final readonly class HowCleanupReads
             reclaims: $plan->reclaims,
             files: $plan->files(),
             titles: $plan->titles,
-            nothingMatches: $cleanup->matchesNothing(),
+            nothingMatches: $cleanup->planning()->matchesNothing(),
             applied: $applied->at,
             cleaned: $applied->files,
-            refused: $cleanup->refused(),
+            refused: $cleanup->planning()->refused(),
         );
     }
 

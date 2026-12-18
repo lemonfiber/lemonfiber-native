@@ -21,6 +21,7 @@ use Modules\Kernel\Api\TheCleanup;
 use Modules\Kernel\Api\TheEpisodesAFileHolds;
 use Modules\Kernel\Api\TheFilesCleaned;
 use Modules\Kernel\Api\TheLastApply;
+use Modules\Kernel\Api\TheLastPlanning;
 use Modules\Kernel\Api\TheTitlesToCleanUp;
 use Modules\Kernel\Api\WhatRemovingAFileCameTo;
 use Modules\Kernel\Api\WhereAnEpisodeFalls;
@@ -56,10 +57,12 @@ final readonly class TheCleanupRead
                 ?? throw CleanupIsUnreadable::missing(WireField::State),
             ItsProofRead::on($data, CleanupIsUnreadable::missing(WireField::Proof)),
             Required::count($data, CleanupField::IdleDays, CleanupIsUnreadable::missing(CleanupField::IdleDays)),
-            self::plan($data),
-            Required::flag($data, CleanupField::NothingMatches, CleanupIsUnreadable::missing(CleanupField::NothingMatches)),
+            TheLastPlanning::cameTo(
+                self::plan($data),
+                Required::flag($data, CleanupField::NothingMatches, CleanupIsUnreadable::missing(CleanupField::NothingMatches)),
+                Optional::text($data, WireField::Refused, CleanupIsUnreadable::missing(WireField::Refused)),
+            ),
             self::applied($data),
-            Optional::text($data, WireField::Refused, CleanupIsUnreadable::missing(WireField::Refused)),
             Required::flag($data, WireField::Rehearsed, CleanupIsUnreadable::missing(WireField::Rehearsed)),
         );
     }

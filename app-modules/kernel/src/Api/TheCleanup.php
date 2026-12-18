@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Kernel\Api;
 
 /**
- * Library cleanup, as the stack answers it: where it stands, its proof, the idle days, the plan last drawn, what the last apply came to, and why the last plan asked for was refused.
+ * Library cleanup, as the stack answers it: where it stands, its proof, the idle days, what asking for a plan last came to and what the last apply came to.
  */
 final readonly class TheCleanup
 {
@@ -13,25 +13,20 @@ final readonly class TheCleanup
         private WhereCleanupStands $stands,
         private ItsProof $proof,
         private int $idleDays,
-        private ACleanupPlan $plan,
-        private bool $nothingMatches,
+        private TheLastPlanning $planning,
         private TheLastApply $applied,
-        private string $refused,
         private bool $rehearsed,
     ) {}
 
-    /** @param string $refused why the last plan asked for was refused, in the stack's words; empty where it was not */
     public static function reported(
         WhereCleanupStands $stands,
         ItsProof $proof,
         int $idleDays,
-        ACleanupPlan $plan,
-        bool $nothingMatches,
+        TheLastPlanning $planning,
         TheLastApply $applied,
-        string $refused,
         bool $rehearsed,
     ): self {
-        return new self($stands, $proof, $idleDays, $plan, $nothingMatches, $applied, $refused, $rehearsed);
+        return new self($stands, $proof, $idleDays, $planning, $applied, $rehearsed);
     }
 
     public function stands(): WhereCleanupStands
@@ -50,26 +45,14 @@ final readonly class TheCleanup
         return $this->idleDays;
     }
 
-    public function plan(): ACleanupPlan
+    public function planning(): TheLastPlanning
     {
-        return $this->plan;
-    }
-
-    /** Whether the plan drawn last matched nothing, so there is nothing to confirm. */
-    public function matchesNothing(): bool
-    {
-        return $this->nothingMatches;
+        return $this->planning;
     }
 
     public function applied(): TheLastApply
     {
         return $this->applied;
-    }
-
-    /** Why the last plan asked for was refused, in the stack's words; empty where it was not. */
-    public function refused(): string
-    {
-        return $this->refused;
     }
 
     public function wasRehearsed(): bool
