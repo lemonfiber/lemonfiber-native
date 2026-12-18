@@ -118,6 +118,7 @@ function theAnswerACallIsGiven(string $which, string $asked): string
         $which === 'PlaybackCounters::backfill' => Api::PLAYBACK_STATS_ENDPOINT,
         $which === 'PlaybackCounters::whatBecameOf' => sprintf('%sPlaybackStatsEnvelope', AN_ENVELOPE_BY_NAME),
         $which === 'LibraryCleaners::whatBecameOf' => sprintf('%sCleanupEnvelope', AN_ENVELOPE_BY_NAME),
+        $which === 'MetricsPipelines::whatBecameOf' => sprintf('%sMetricsEnvelope', AN_ENVELOPE_BY_NAME),
         $which === 'ViewingHistories::hide', $which === 'ViewingHistories::showAgain' => Api::WATCHED_ENDPOINT,
         $which === 'AnnounceWatchers::reload', $which === 'AnnounceWatchers::replay' => Api::ANNOUNCE_ENDPOINT,
         $which === 'AnnounceWatchers::whatBecameOf' => sprintf('%sAnnounceEnvelope', AN_ENVELOPE_BY_NAME),
