@@ -79,11 +79,11 @@ function metricsAs(WhereTheMetricsStand $stands = WhereTheMetricsStand::Partial,
             AMetricsTarget::scraped('qbittorrent', WhetherATargetAnswers::Down, WhenItSays::unsaid(), TheSeriesMissing::of('qbittorrent_torrents', 'qbittorrent_speed'), 3, 'connection refused'),
             AMetricsTarget::scraped('caddy', WhetherATargetAnswers::Unmonitored, WhenItSays::unsaid(), TheSeriesMissing::of(), 0, ''),
         ),
-        dashboards: TheMetricsDashboards::these(
+        dashboards: TheMetricsDashboards::drawnBy(
+            $renderer ?? WhoDrawsTheDashboards::thePlugin('grafana', TheDashboardsNamed::of('downloads')),
             AMetricsDashboard::standing('stack', 'The stack', ThePanelsDrawingNothing::of(), changedByHand: false),
             AMetricsDashboard::standing('downloads', 'Downloads', ThePanelsDrawingNothing::of('Torrents active', 'Download speed'), changedByHand: true),
         ),
-        renderer: $renderer ?? WhoDrawsTheDashboards::thePlugin('grafana', TheDashboardsNamed::of('downloads')),
         held: HowMuchTheMetricsHold::of(keepDays: 30, bytes: 5_000_000, projectedBytes: 3_000_000_000),
         rehearsed: false,
     );
@@ -133,7 +133,7 @@ it('shows each service as answering, down or not watched, with when it was last 
         ->and($said)->not->toContain(aMetricsLine('metrics.targets.down_remedy', ['service' => 'caddy']));
 });
 
-it('shows the pipeline\'s proof, each dashboard with each panel drawing nothing, one changed by hand with what puts it back, and what draws them', function (): void {
+it('shows the proof of the pipeline, each dashboard with each panel drawing nothing, one changed by hand with what puts it back, and what draws them', function (): void {
     $said = WhatTheDeviceWouldDraw::by(theMetricsScreen(AStackThatGathersMetrics::with(metricsAs())))->said();
 
     expect($said)->toContain(
@@ -226,8 +226,7 @@ it('says where the stack runs no service yet', function (): void {
         proof: ItsProof::of(WhatTheProofSays::Unknown, 'the scrape targets and the store', WhenItSays::unsaid(), ''),
         hosted: false,
         targets: TheMetricsTargets::these(),
-        dashboards: TheMetricsDashboards::these(),
-        renderer: WhoDrawsTheDashboards::nobody(),
+        dashboards: TheMetricsDashboards::drawnBy(WhoDrawsTheDashboards::nobody()),
         held: HowMuchTheMetricsHold::of(30, 0, 0),
         rehearsed: false,
     );

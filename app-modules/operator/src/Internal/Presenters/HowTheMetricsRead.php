@@ -68,7 +68,7 @@ final readonly class HowTheMetricsRead
             $metrics->isHosted(),
             $targets,
             $this->dashboards($metrics->dashboards()),
-            new WhoDrawsTheDashboardsAsShown($metrics->renderer()->plugin(), [...$metrics->renderer()->notAsGenerated()]),
+            new WhoDrawsTheDashboardsAsShown($metrics->dashboards()->renderer()->plugin(), [...$metrics->dashboards()->renderer()->notAsGenerated()]),
             $held->keepDays(),
             $this->size($held->bytes()),
             $this->size($held->projectedBytes()),

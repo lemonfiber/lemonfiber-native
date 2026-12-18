@@ -53,7 +53,6 @@ final readonly class TheMetricsPipelineRead
             Required::flag($data, WireField::Hosted, TheMetricsAreUnreadable::missing(WireField::Hosted)),
             self::targets($data),
             self::dashboards($data),
-            self::renderer($data),
             HowMuchTheMetricsHold::of(
                 Required::count($data, WireNumber::KeepDays, TheMetricsAreUnreadable::missing(WireNumber::KeepDays)),
                 Required::count($data, WireNumber::Bytes, TheMetricsAreUnreadable::missing(WireNumber::Bytes)),
@@ -100,7 +99,7 @@ final readonly class TheMetricsPipelineRead
             );
         }
 
-        return TheMetricsDashboards::these(...$dashboards);
+        return TheMetricsDashboards::drawnBy(self::renderer($data), ...$dashboards);
     }
 
     /** @param array<mixed> $data */

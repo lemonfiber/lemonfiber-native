@@ -71,11 +71,11 @@ function theSameMetricsPipeline(): TheMetricsPipeline
             AMetricsTarget::scraped('qbittorrent', WhetherATargetAnswers::Down, WhenItSays::at(Instant::atEpochSeconds(WHEN_A_TARGET_WAS_LAST_SCRAPED)), TheSeriesMissing::of('qbittorrent_torrents'), 12, 'connection refused'),
             AMetricsTarget::scraped('caddy', WhetherATargetAnswers::Unmonitored, WhenItSays::unsaid(), TheSeriesMissing::of(), 0, ''),
         ),
-        dashboards: TheMetricsDashboards::these(
+        dashboards: TheMetricsDashboards::drawnBy(
+            WhoDrawsTheDashboards::thePlugin('grafana', TheDashboardsNamed::of('downloads')),
             AMetricsDashboard::standing('stack', 'The stack', ThePanelsDrawingNothing::of(), changedByHand: false),
             AMetricsDashboard::standing('downloads', 'Downloads', ThePanelsDrawingNothing::of('Torrents active'), changedByHand: true),
         ),
-        renderer: WhoDrawsTheDashboards::thePlugin('grafana', TheDashboardsNamed::of('downloads')),
         held: HowMuchTheMetricsHold::of(keepDays: 30, bytes: 4_096, projectedBytes: 122_880),
         rehearsed: false,
     );
@@ -184,7 +184,7 @@ function aMetricsPipelineSaid(TheMetricsPipeline $metrics): string
         $said[] = sprintf('dashboard %s %s empty [%s] %s', $dashboard->name(), $dashboard->title(), implode(', ', [...$dashboard->empty()]), $dashboard->wasChangedByHand() ? 'changed by hand' : 'as written');
     }
 
-    $renderer = $metrics->renderer();
+    $renderer = $metrics->dashboards()->renderer();
     $said[] = $renderer->isSettled() ? sprintf('drawn by %s, not as generated [%s]', $renderer->plugin(), implode(', ', [...$renderer->notAsGenerated()])) : 'drawn by nothing';
     $held = $metrics->held();
     $said[] = sprintf('kept %d days, %d bytes, %d projected', $held->keepDays(), $held->bytes(), $held->projectedBytes());
