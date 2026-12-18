@@ -6,14 +6,16 @@ namespace Modules\Operator\Internal\Screens;
 
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Design\Api\WritesItsTaps;
+use Modules\Kernel\Api\AnAddressToHand;
 use Modules\Kernel\Api\Clock;
+use Modules\Kernel\Api\Encoding;
 use Modules\Kernel\Api\GatheringMetrics;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\ItsContent;
+use Modules\Kernel\Api\OpeningAPage;
 use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\TheAppsSettings;
-use Modules\Kernel\Api\TheMetricsPipeline;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Operator\Internal\AwaitsAnOutcome;
 use Modules\Operator\Internal\GathersTheMetricsAgain;
@@ -30,7 +32,7 @@ use Native\Mobile\Attributes\Lazy;
 use Native\Mobile\Edge\NativeComponent;
 
 /**
- * The metrics pipeline: where it stands and what to do about it, its proof, each service answering, down or not watched, each dashboard and what draws them, and the store's size against the days it keeps, with writing the targets and dashboards again and the proof offered, to the operator alone.
+ * The metrics pipeline: where it stands and what to do about it, its proof, each service answering, down or not watched, each dashboard and what draws them with opening it on the web console at the address the stack gave, and the store's size against the days it keeps, with writing the targets and dashboards again and the proof offered, to the operator alone.
  */
 #[Lazy]
 #[ItsContent(WhatItShowsDoes::ChangesOnItsOwn)]
@@ -52,10 +54,15 @@ final class HowTheMetricsAreGathered extends NativeComponent implements AwaitsAn
     /** The metrics pipeline, once the frame has asked or writing it again or a proof has answered. */
     public ?TheMetricsAsShown $answered = null;
 
+    /** The name of the dashboard the phone last would not open, or empty. */
+    public string $wouldNotOpen = '';
+
     public function __construct(
         private readonly GatheringMetrics $gathering,
         private readonly SecureStorage $storage,
         private readonly Clock $clock,
+        private readonly Encoding $encoding,
+        private readonly OpeningAPage $pages,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
         protected readonly WhatItListensWith $listening,
@@ -75,7 +82,7 @@ final class HowTheMetricsAreGathered extends NativeComponent implements AwaitsAn
             $stack = $this->stack();
             $this->answered = $this->storage->resume($stack->id())->either(
                 held: fn(Session $session): TheMetricsAsShown => $this->gathering->metrics($stack, $session)->either(
-                    said: fn(TheMetricsPipeline $metrics): TheMetricsAsShown => new HowTheMetricsRead()->these($metrics, $this->clock->now()),
+                    said: $this->presented(...),
                     met: $this->lettingGoIfRefused($stack, $session, new HowTheMetricsRead()->met(...)),
                 ),
                 notHeld: static fn(): TheMetricsAsShown => new HowTheMetricsRead()->signedOut(),
@@ -83,5 +90,17 @@ final class HowTheMetricsAreGathered extends NativeComponent implements AwaitsAn
         }
 
         return $this->answered;
+    }
+
+    /** Open the dashboard of that name on the web console, at the address the stack gave for it, and say so where the phone would not. */
+    public function openTheDashboard(string $name): void
+    {
+        $this->wouldNotOpen = '';
+
+        foreach ($this->answer()->dashboards as $dashboard) {
+            if ($dashboard->name === $name && $dashboard->address !== '') {
+                $this->wouldNotOpen = $this->pages->open(AnAddressToHand::at($dashboard->address, ''))->wouldNotOpen() ? $name : '';
+            }
+        }
     }
 }

@@ -63,6 +63,10 @@
     </x-design::section>
 
     <x-design::section :label="__('metrics.dashboards.title')">
+        <x-design::body>{{ __('metrics.dashboards.drawn_on_the_web') }}</x-design::body>
+        @if ($this->answer()->unaddressed !== '')
+            <x-design::note>{{ $this->answer()->unaddressed }}</x-design::note>
+        @endif
         @forelse ($this->answer()->dashboards as $dashboard)
             <x-design::row :headline="$dashboard->title" :supporting="$dashboard->name" :tone="$dashboard->tone" />
             @if ($dashboard->empty !== [])
@@ -70,6 +74,17 @@
             @endif
             @if ($dashboard->changedByHand)
                 <x-design::note>{{ __('metrics.dashboards.changed_by_hand') }}</x-design::note>
+            @endif
+            @if ($dashboard->address !== '')
+                <x-design::verbatim>{{ $dashboard->address }}</x-design::verbatim>
+                <x-design::action :label="__('metrics.dashboards.open')" :answers-to="__('metrics.dashboards.open_named', ['title' => $dashboard->title])" :tap="$this->tapping('openTheDashboard', $dashboard->name)" tone="tonal" />
+                @if ($this->wouldNotOpen === $dashboard->name)
+                    <x-design::note>{{ __('metrics.dashboards.would_not_open') }}</x-design::note>
+                @endif
+                <x-design::scannable :rows="$dashboard->squares" :missing="__('metrics.dashboards.no_code')" />
+                <x-design::note>{{ __('metrics.dashboards.scan') }}</x-design::note>
+            @else
+                <x-design::note>{{ __('metrics.dashboards.no_address') }}</x-design::note>
             @endif
         @empty
             <x-design::row :headline="__('metrics.dashboards.none')" />

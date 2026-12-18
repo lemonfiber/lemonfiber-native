@@ -34,4 +34,7 @@ enum MetricsField: string implements NamesAWireField
 
     /** The renderer settled in the stack, where one is. */
     case Renderer = 'renderer';
+
+    /** Why no dashboard carries an address, and how to serve the web console so each does. */
+    case Unaddressed = 'unaddressed';
 }

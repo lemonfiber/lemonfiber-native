@@ -40,6 +40,13 @@ return [
         'none' => 'No dashboard is generated from this stack yet',
         'empty' => 'Drawing nothing: :panels',
         'changed_by_hand' => 'Changed by hand or gone since it was written, and kept as it is. Writing them again puts it back.',
+        'drawn_on_the_web' => 'The dashboards are drawn on the web console, not in this app. Open one there to see its panels.',
+        'open' => 'Open on the web console',
+        'open_named' => 'Open :title on the web console',
+        'would_not_open' => 'This phone would not open the address. Type it into a browser instead, or scan the code with another device.',
+        'no_code' => 'This address could not be drawn as a code. Type it into a browser on the other device instead.',
+        'scan' => 'Scan the code with another device to open it there.',
+        'no_address' => 'There is no address to open this one at.',
     ],
     'renderer' => [
         'none' => 'Nothing draws the dashboards: install a plugin that renders metrics.',

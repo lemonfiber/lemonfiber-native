@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AMetricsDashboard;
 use Modules\Kernel\Api\AMetricsTarget;
+use Modules\Kernel\Api\AnAddressToHand;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowMuchTheMetricsHold;
@@ -38,16 +39,27 @@ use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Catalogue;
+use Tests\Support\Fakes\ACodeOfWhatItWasGiven;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatGathersMetrics;
 use Tests\Support\Fakes\FrozenClock;
+use Tests\Support\Fakes\PagesThatOpen;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
 
 /** When the screen is drawn, in these tests. */
 const WHEN_THE_METRICS_ARE_READ = 1_795_563_600;
+
+/** Where the web console draws the stack's own dashboard, in these tests. */
+const WHERE_THE_STACK_DASHBOARD_IS_DRAWN = 'https://loft.home.arpa:8443/metrics/stack';
+
+/** Where the web console draws the downloads dashboard, in these tests. */
+const WHERE_THE_DOWNLOADS_DASHBOARD_IS_DRAWN = 'https://loft.home.arpa:8443/metrics/downloads';
+
+/** Why the stack gives no dashboard an address, in these tests. */
+const WHY_NO_DASHBOARD_IS_ADDRESSED = 'Nothing has served the web interface encrypted on your network yet, so no dashboard has an address another device can open.';
 
 function theMetricsStack(): Stack
 {
@@ -67,8 +79,8 @@ function aMetricsLine(string $key, array $with = []): string
     return Catalogue::words()->for($key, $with);
 }
 
-/** The pipeline as `$stands` says, hosted: its proof, jellyfin answering, qbittorrent down missing a series, caddy not watched, a dashboard drawing all its panels and one changed by hand with a panel drawing nothing, drawn by Grafana holding one not as generated, and the store's size. */
-function metricsAs(WhereTheMetricsStand $stands = WhereTheMetricsStand::Partial, bool $hosted = true, ?WhoDrawsTheDashboards $renderer = null): TheMetricsPipeline
+/** The pipeline as `$stands` says, hosted: its proof, jellyfin answering, qbittorrent down missing a series, caddy not watched, a dashboard drawing all its panels and one changed by hand with a panel drawing nothing, each with its address on the web console unless `$addressed` says not, drawn by Grafana holding one not as generated, and the store's size. */
+function metricsAs(WhereTheMetricsStand $stands = WhereTheMetricsStand::Partial, bool $hosted = true, ?WhoDrawsTheDashboards $renderer = null, bool $addressed = true): TheMetricsPipeline
 {
     return TheMetricsPipeline::reported(
         $stands,
@@ -81,15 +93,16 @@ function metricsAs(WhereTheMetricsStand $stands = WhereTheMetricsStand::Partial,
         ),
         dashboards: TheMetricsDashboards::drawnBy(
             $renderer ?? WhoDrawsTheDashboards::thePlugin('grafana', TheDashboardsNamed::of('downloads')),
-            AMetricsDashboard::standing('stack', 'The stack', ThePanelsDrawingNothing::of(), changedByHand: false),
-            AMetricsDashboard::standing('downloads', 'Downloads', ThePanelsDrawingNothing::of('Torrents active', 'Download speed'), changedByHand: true),
+            $addressed ? '' : WHY_NO_DASHBOARD_IS_ADDRESSED,
+            AMetricsDashboard::standing('stack', 'The stack', ThePanelsDrawingNothing::of(), changedByHand: false, address: $addressed ? AnAddressToHand::at(WHERE_THE_STACK_DASHBOARD_IS_DRAWN, '') : AnAddressToHand::none()),
+            AMetricsDashboard::standing('downloads', 'Downloads', ThePanelsDrawingNothing::of('Torrents active', 'Download speed'), changedByHand: true, address: $addressed ? AnAddressToHand::at(WHERE_THE_DOWNLOADS_DASHBOARD_IS_DRAWN, '') : AnAddressToHand::none()),
         ),
         held: HowMuchTheMetricsHold::of(keepDays: 30, bytes: 5_000_000, projectedBytes: 3_000_000_000),
         rehearsed: false,
     );
 }
 
-function theMetricsScreen(AStackThatGathersMetrics $reading, bool $signedIn = true): HowTheMetricsAreGathered
+function theMetricsScreen(AStackThatGathersMetrics $reading, bool $signedIn = true, ?ACodeOfWhatItWasGiven $encoding = null, ?PagesThatOpen $pages = null): HowTheMetricsAreGathered
 {
     $stack = theMetricsStack();
     $keychain = AKeychainInMemory::working();
@@ -102,6 +115,8 @@ function theMetricsScreen(AStackThatGathersMetrics $reading, bool $signedIn = tr
         $reading,
         $keychain,
         FrozenClock::at(Instant::atEpochSeconds(WHEN_THE_METRICS_ARE_READ)),
+        $encoding ?? ACodeOfWhatItWasGiven::working(),
+        $pages ?? new PagesThatOpen(),
         AroundThePhone::holding(StacksInMemory::holding($stack)),
         new AppsSettingsThatOpen(),
         AroundThePhone::listening(),
@@ -151,6 +166,60 @@ it('shows the proof of the pipeline, each dashboard with each panel drawing noth
         ->not->toContain(aMetricsLine('metrics.renderer.not_as_generated', ['dashboards' => '']))
         ->and(WhatTheDeviceWouldDraw::by(theMetricsScreen(AStackThatGathersMetrics::with(metricsAs(renderer: WhoDrawsTheDashboards::nobody()))))->said())
         ->toContain(aMetricsLine('metrics.renderer.none'));
+});
+
+it('says the dashboards are drawn on the web console, and offers opening each there at the address the stack gave, with a code of it', function (): void {
+    $encoding = ACodeOfWhatItWasGiven::working();
+    $drawn = WhatTheDeviceWouldDraw::by(theMetricsScreen(AStackThatGathersMetrics::with(metricsAs()), encoding: $encoding));
+
+    expect($drawn->said())->toContain(aMetricsLine('metrics.dashboards.drawn_on_the_web'), WHERE_THE_STACK_DASHBOARD_IS_DRAWN, WHERE_THE_DOWNLOADS_DASHBOARD_IS_DRAWN, aMetricsLine('metrics.dashboards.scan'))
+        ->and(array_count_values($drawn->offers())[aMetricsLine('metrics.dashboards.open')])->toBe(2)
+        ->and($drawn->said())->not->toContain(aMetricsLine('metrics.dashboards.no_address'))
+        ->and($encoding->carried())->toBe([WHERE_THE_STACK_DASHBOARD_IS_DRAWN, WHERE_THE_DOWNLOADS_DASHBOARD_IS_DRAWN]);
+});
+
+it('says where an address could not be drawn as a code', function (): void {
+    $said = WhatTheDeviceWouldDraw::by(theMetricsScreen(AStackThatGathersMetrics::with(metricsAs()), encoding: ACodeOfWhatItWasGiven::drawingNothing()))->said();
+
+    expect(array_count_values($said)[aMetricsLine('metrics.dashboards.no_code')])->toBe(2);
+});
+
+it('opens the dashboard asked for at the address the stack gave, and says so where the phone would not', function (): void {
+    $pages = new PagesThatOpen();
+    $opened = theMetricsScreen(AStackThatGathersMetrics::with(metricsAs()), pages: $pages);
+    $opened->openTheDashboard('downloads');
+    $refused = theMetricsScreen(AStackThatGathersMetrics::with(metricsAs()), pages: PagesThatOpen::wouldNot());
+    $refused->openTheDashboard('stack');
+    $wouldNotOpen = $refused->wouldNotOpen;
+    $said = WhatTheDeviceWouldDraw::by($refused)->said();
+
+    expect($pages->pagesOpened())->toBe([WHERE_THE_DOWNLOADS_DASHBOARD_IS_DRAWN])
+        ->and($opened->wouldNotOpen)->toBe('')
+        ->and($wouldNotOpen)->toBe('stack')
+        ->and(array_count_values($said)[aMetricsLine('metrics.dashboards.would_not_open')])->toBe(1);
+});
+
+it('opens nothing for a dashboard it has no address for, or one the stack did not name', function (): void {
+    $pages = new PagesThatOpen();
+    $unaddressed = theMetricsScreen(AStackThatGathersMetrics::with(metricsAs(addressed: false)), pages: $pages);
+    $unaddressed->openTheDashboard('stack');
+    $unnamed = theMetricsScreen(AStackThatGathersMetrics::with(metricsAs()), pages: $pages);
+    $unnamed->openTheDashboard('nowhere');
+
+    expect($pages->pagesOpened())->toBe([])
+        ->and($unaddressed->wouldNotOpen)->toBe('')
+        ->and($unnamed->wouldNotOpen)->toBe('');
+});
+
+it('says in the stack\'s words why no dashboard has an address, and offers no opening and draws no code', function (): void {
+    $encoding = ACodeOfWhatItWasGiven::working();
+    $drawn = WhatTheDeviceWouldDraw::by(theMetricsScreen(AStackThatGathersMetrics::with(metricsAs(addressed: false)), encoding: $encoding));
+
+    expect($drawn->said())->toContain(aMetricsLine('metrics.dashboards.drawn_on_the_web'), WHY_NO_DASHBOARD_IS_ADDRESSED)
+        ->and(array_count_values($drawn->said())[aMetricsLine('metrics.dashboards.no_address')])->toBe(2)
+        ->and($drawn->offers())->not->toContain(aMetricsLine('metrics.dashboards.open'))
+        ->and($drawn->said())->not->toContain(aMetricsLine('metrics.dashboards.scan'))
+        ->and($encoding->carried())->toBe([]);
 });
 
 it('offers writing the targets and dashboards again and the proof, each saying first what it does', function (): void {
@@ -226,7 +295,7 @@ it('says where the stack runs no service yet', function (): void {
         proof: ItsProof::of(WhatTheProofSays::Unknown, 'the scrape targets and the store', WhenItSays::unsaid(), ''),
         hosted: false,
         targets: TheMetricsTargets::these(),
-        dashboards: TheMetricsDashboards::drawnBy(WhoDrawsTheDashboards::nobody()),
+        dashboards: TheMetricsDashboards::drawnBy(WhoDrawsTheDashboards::nobody(), ''),
         held: HowMuchTheMetricsHold::of(30, 0, 0),
         rehearsed: false,
     );
