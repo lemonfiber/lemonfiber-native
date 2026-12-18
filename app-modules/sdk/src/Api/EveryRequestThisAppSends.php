@@ -29,6 +29,7 @@ use Modules\Kernel\Api\CountingWhatIsPlayed;
 use Modules\Kernel\Api\ExtendingIt;
 use Modules\Kernel\Api\FetchingSubtitles;
 use Modules\Kernel\Api\ForgettingWhatIsKept;
+use Modules\Kernel\Api\GatheringWhatIsMeasured;
 use Modules\Kernel\Api\GivingBackTheRoom;
 use Modules\Kernel\Api\HandingOver;
 use Modules\Kernel\Api\HidingWhatTheyWatched;
@@ -122,7 +123,7 @@ final readonly class EveryRequestThisAppSends implements IteratorAggregate
     private static function actions(): array
     {
         $cases = [
-            ...AcceptingAChoice::cases(), ...ChoosingHowToBeTold::cases(), ...CheckingWhatDisturbs::cases(), ...ChangingAGrant::cases(), ...ReplacingACertificate::cases(), ...GivingBackTheRoom::cases(), ...SearchingTheIndexers::cases(), ...AskingForIt::cases(), ...AskingThemIn::cases(), ...ChangingASetting::cases(), ...ChangingTheLine::cases(), ...ChoosingWhatIsAllowed::cases(), ...ConnectingADevice::cases(), ...ExtendingIt::cases(), ...ForgettingWhatIsKept::cases(), ...HandingOver::cases(), ...RunningItNow::cases(), ...FetchingSubtitles::cases(), ...SearchingForCrossSeeds::cases(), ...CountingWhatIsPlayed::cases(), ...CleaningUpWhatIsIdle::cases(), ...HidingWhatTheyWatched::cases(), ...ActingOnTheAnnounces::cases(),
+            ...AcceptingAChoice::cases(), ...ChoosingHowToBeTold::cases(), ...CheckingWhatDisturbs::cases(), ...ChangingAGrant::cases(), ...ReplacingACertificate::cases(), ...GivingBackTheRoom::cases(), ...SearchingTheIndexers::cases(), ...AskingForIt::cases(), ...AskingThemIn::cases(), ...ChangingASetting::cases(), ...ChangingTheLine::cases(), ...ChoosingWhatIsAllowed::cases(), ...ConnectingADevice::cases(), ...ExtendingIt::cases(), ...ForgettingWhatIsKept::cases(), ...HandingOver::cases(), ...RunningItNow::cases(), ...FetchingSubtitles::cases(), ...SearchingForCrossSeeds::cases(), ...CountingWhatIsPlayed::cases(), ...CleaningUpWhatIsIdle::cases(), ...GatheringWhatIsMeasured::cases(), ...HidingWhatTheyWatched::cases(), ...ActingOnTheAnnounces::cases(),
             ...MovingInBy::cases(), ...SwitchingTheForms::cases(), ...TakingItOff::cases(), ...TakingThemOut::cases(), ...WhatToChange::cases(), ...WhatToDoAboutPairing::cases(),
             ...WhatToDoAboutQuality::cases(), ...WhatToDoAboutWiring::cases(), ...WhatToDoWithACopy::cases(),
             ...WhatToDoWithADownload::cases(), ...WhatToDoWithTheDownloads::cases(), ...WhatToDoWithARun::cases(), ...WhatToDoWithIt::cases(),

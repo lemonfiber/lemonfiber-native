@@ -24,6 +24,7 @@ use Modules\Kernel\Api\ExtendingIt;
 use Modules\Kernel\Api\FetchingSubtitles;
 use Modules\Kernel\Api\ForgettingWhatIsKept;
 use Modules\Kernel\Api\Forms;
+use Modules\Kernel\Api\GatheringWhatIsMeasured;
 use Modules\Kernel\Api\GivingBackTheRoom;
 use Modules\Kernel\Api\HandingOver;
 use Modules\Kernel\Api\HidingWhatTheyWatched;
@@ -290,6 +291,8 @@ const VERBS_THE_APP_ASKS_FOR = [
     // is the one shown; a plan the stack re-presents is confirmed afresh.
     'cleanup-apply' => 'removes the files of the one cleanup plan the operator confirmed, each through its curator, keeping the title and its request',
     'cleanup-prove' => 'runs the cleanup wiring proof: the record of playback, the request service and the curators read, nothing removed',
+    'metrics-regenerate' => 'writes the metrics scrape targets and dashboards again from the stack\'s definition, putting back what was changed by hand and handing them to the renderer',
+    'metrics-prove' => 'runs the metrics pipeline\'s checks: each target answering, each series held, each panel drawing and the renderer holding the dashboards',
     'quality-sync' => 'holds each curator\'s quality profiles to the preset, having first shown every create, removal and score change it would write',
 
     // A copy of the stack's configuration, of the whole stack or one service.
@@ -458,6 +461,8 @@ const WHAT_EACH_VERB_DISTURBS = [
     'cleanup-plan' => [A_VERB_DISTURBS_NOTHING, 'every candidate listed, and nothing removed', 'tests/Feature/SeeingWhatCleanupWouldRemoveTest.php::draws a plan and runs the proof, each saying first that it removes nothing, and sends nothing more while one runs'],
     'cleanup-apply' => [A_VERB_DISTURBS_BOUNDED, 'the files of the plan shown, how many and the room they give back, and that each title and request stays', 'tests/Feature/SeeingWhatCleanupWouldRemoveTest.php::removes nothing until the plan shown is confirmed, then sends that plan and no other'],
     'cleanup-prove' => [A_VERB_DISTURBS_NOTHING, 'what was played, what was asked for and what the curators hold read, and nothing removed', 'tests/Feature/SeeingWhatCleanupWouldRemoveTest.php::draws a plan and runs the proof, each saying first that it removes nothing, and sends nothing more while one runs'],
+    'metrics-regenerate' => [A_VERB_DISTURBS_BOUNDED, 'the scrape targets and the dashboards written again, what was changed by hand put back, and the renderer given them', 'tests/Feature/SeeingHowTheMetricsAreGatheredTest.php::offers writing the targets and dashboards again and the proof, each saying first what it does'],
+    'metrics-prove' => [A_VERB_DISTURBS_NOTHING, 'the pipeline\'s checks run, and only what they found kept', 'tests/Feature/SeeingHowTheMetricsAreGatheredTest.php::offers writing the targets and dashboards again and the proof, each saying first what it does'],
     'quality-sync' => [A_VERB_DISTURBS_BOUNDED, 'every create, removal and score change previewed', 'tests/Feature/SeeingWhatTheAutomationIsDoingTest.php::previews every create, removal and score change, and applies only after that preview'],
     'backup' => [A_VERB_DISTURBS_BOUNDED, 'the copy named, and that older copies may be removed', 'tests/Feature/TakingACopyTest.php::names the whole stack before anything is taken, and takes nothing until the yes'],
     'restore' => [A_VERB_DISTURBS_BOUNDED, 'what the rehearsal lists it puts back, overwrites and moves', 'tests/Feature/PuttingACopyBackTest.php::rehearses first, labelled as one, with the scope, what wrote it, what it holds and where the data would go'],
@@ -794,6 +799,7 @@ it('every action this app asks for has a reason, and every reason an action', fu
         ...array_map(static fn(SearchingForCrossSeeds $searching): string => $searching->asked(), SearchingForCrossSeeds::cases()),
         ...array_map(static fn(CountingWhatIsPlayed $counting): string => $counting->asked(), CountingWhatIsPlayed::cases()),
         ...array_map(static fn(CleaningUpWhatIsIdle $cleaning): string => $cleaning->asked(), CleaningUpWhatIsIdle::cases()),
+        ...array_map(static fn(GatheringWhatIsMeasured $gathering): string => $gathering->asked(), GatheringWhatIsMeasured::cases()),
         ...array_map(static fn(HidingWhatTheyWatched $hiding): string => $hiding->asked(), HidingWhatTheyWatched::cases()),
         ...array_map(static fn(ActingOnTheAnnounces $acting): string => $acting->asked(), ActingOnTheAnnounces::cases()),
         ...array_map(static fn(TakingItOff $off): string => $off->asked(), TakingItOff::cases()),

@@ -3,10 +3,14 @@
 declare(strict_types=1);
 
 use Modules\Kernel\Api\Address;
+use Modules\Kernel\Api\AMetricsDashboard;
 use Modules\Kernel\Api\AMetricsTarget;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowMuchTheMetricsHold;
 use Modules\Kernel\Api\Instant;
+use Modules\Kernel\Api\ItsProof;
+use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
@@ -15,18 +19,26 @@ use Modules\Kernel\Api\SizeUnit;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\TheDashboardsNamed;
+use Modules\Kernel\Api\TheMetricsDashboards;
 use Modules\Kernel\Api\TheMetricsPipeline;
 use Modules\Kernel\Api\TheMetricsTargets;
+use Modules\Kernel\Api\ThePanelsDrawingNothing;
 use Modules\Kernel\Api\TheSeriesMissing;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
+use Modules\Kernel\Api\WhatTheProofSays;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhenItSays;
 use Modules\Kernel\Api\WhereTheMetricsStand;
 use Modules\Kernel\Api\WhetherATargetAnswers;
+use Modules\Kernel\Api\WhoDrawsTheDashboards;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\HowTheMetricsAreGathered;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Catalogue;
+use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatGathersMetrics;
@@ -55,17 +67,23 @@ function aMetricsLine(string $key, array $with = []): string
     return Catalogue::words()->for($key, $with);
 }
 
-/** The pipeline as `$stands` says, hosted: jellyfin answering, qbittorrent down missing a series, caddy not watched, and the store's size. */
-function metricsAs(WhereTheMetricsStand $stands = WhereTheMetricsStand::Partial, bool $hosted = true): TheMetricsPipeline
+/** The pipeline as `$stands` says, hosted: its proof, jellyfin answering, qbittorrent down missing a series, caddy not watched, a dashboard drawing all its panels and one changed by hand with a panel drawing nothing, drawn by Grafana holding one not as generated, and the store's size. */
+function metricsAs(WhereTheMetricsStand $stands = WhereTheMetricsStand::Partial, bool $hosted = true, ?WhoDrawsTheDashboards $renderer = null): TheMetricsPipeline
 {
     return TheMetricsPipeline::reported(
         $stands,
+        proof: ItsProof::of(WhatTheProofSays::Unproven, 'the scrape targets and the store', WhenItSays::unsaid(), 'qbittorrent did not answer'),
         hosted: $hosted,
         targets: TheMetricsTargets::these(
             AMetricsTarget::scraped('jellyfin', WhetherATargetAnswers::Up, WhenItSays::at(Instant::atEpochSeconds(WHEN_THE_METRICS_ARE_READ - 7_200)), TheSeriesMissing::of(), 0, ''),
             AMetricsTarget::scraped('qbittorrent', WhetherATargetAnswers::Down, WhenItSays::unsaid(), TheSeriesMissing::of('qbittorrent_torrents', 'qbittorrent_speed'), 3, 'connection refused'),
             AMetricsTarget::scraped('caddy', WhetherATargetAnswers::Unmonitored, WhenItSays::unsaid(), TheSeriesMissing::of(), 0, ''),
         ),
+        dashboards: TheMetricsDashboards::these(
+            AMetricsDashboard::standing('stack', 'The stack', ThePanelsDrawingNothing::of(), changedByHand: false),
+            AMetricsDashboard::standing('downloads', 'Downloads', ThePanelsDrawingNothing::of('Torrents active', 'Download speed'), changedByHand: true),
+        ),
+        renderer: $renderer ?? WhoDrawsTheDashboards::thePlugin('grafana', TheDashboardsNamed::of('downloads')),
         held: HowMuchTheMetricsHold::of(keepDays: 30, bytes: 5_000_000, projectedBytes: 3_000_000_000),
         rehearsed: false,
     );
@@ -87,6 +105,7 @@ function theMetricsScreen(AStackThatGathersMetrics $reading, bool $signedIn = tr
         AroundThePhone::holding(StacksInMemory::holding($stack)),
         new AppsSettingsThatOpen(),
         AroundThePhone::listening(),
+        AJobThatSays::nothing(),
     );
     $screen->setParams(['stack' => $stack->id()->stored()]);
 
@@ -112,6 +131,67 @@ it('shows each service as answering, down or not watched, with when it was last 
         ->and($said)->toContain(sprintf('%s · %s', aMetricsLine('metrics.target.unmonitored'), aMetricsLine('metrics.targets.never')))
         ->and($said)->not->toContain(aMetricsLine('metrics.targets.down_remedy', ['service' => 'jellyfin']))
         ->and($said)->not->toContain(aMetricsLine('metrics.targets.down_remedy', ['service' => 'caddy']));
+});
+
+it('shows the pipeline\'s proof, each dashboard with each panel drawing nothing, one changed by hand with what puts it back, and what draws them', function (): void {
+    $said = WhatTheDeviceWouldDraw::by(theMetricsScreen(AStackThatGathersMetrics::with(metricsAs())))->said();
+
+    expect($said)->toContain(
+        aMetricsLine(WhatTheProofSays::Unproven->saidOnTheScreen()),
+        aMetricsLine('automations.against', ['against' => 'the scrape targets and the store']),
+        'qbittorrent did not answer',
+        'The stack',
+        'Downloads',
+        aMetricsLine('metrics.dashboards.empty', ['panels' => 'Torrents active, Download speed']),
+        aMetricsLine('metrics.dashboards.changed_by_hand'),
+        aMetricsLine('metrics.renderer.draws', ['plugin' => 'grafana']),
+        aMetricsLine('metrics.renderer.not_as_generated', ['dashboards' => 'downloads']),
+    )->and(array_count_values($said)[aMetricsLine('metrics.dashboards.changed_by_hand')])->toBe(1)
+        ->and(WhatTheDeviceWouldDraw::by(theMetricsScreen(AStackThatGathersMetrics::with(metricsAs(renderer: WhoDrawsTheDashboards::thePlugin('grafana', TheDashboardsNamed::of())))))->said())
+        ->not->toContain(aMetricsLine('metrics.renderer.not_as_generated', ['dashboards' => '']))
+        ->and(WhatTheDeviceWouldDraw::by(theMetricsScreen(AStackThatGathersMetrics::with(metricsAs(renderer: WhoDrawsTheDashboards::nobody()))))->said())
+        ->toContain(aMetricsLine('metrics.renderer.none'));
+});
+
+it('offers writing the targets and dashboards again and the proof, each saying first what it does', function (): void {
+    $drawn = WhatTheDeviceWouldDraw::by(theMetricsScreen(AStackThatGathersMetrics::with(metricsAs())));
+
+    expect($drawn->offers())->toContain(aMetricsLine('metrics.now.regenerate'), aMetricsLine('metrics.now.prove'))
+        ->and($drawn->said())->toContain(aMetricsLine('metrics.now.regenerating_puts_back'), aMetricsLine('metrics.now.the_proof_checks'));
+});
+
+it('writes them again or runs the proof, sends nothing more while it runs, and shows the pipeline as it was left', function (Closure $asking, string $asked): void {
+    $gathering = AStackThatGathersMetrics::with(metricsAs())->working(WhatBecameOfTheWork::underway(Job::named(AStackThatGathersMetrics::THE_WORK)), WhatBecameOfTheWork::answered(metricsAs(WhereTheMetricsStand::Healthy)));
+    $screen = theMetricsScreen($gathering);
+    $asking($screen);
+    $screen->regenerate();
+    $screen->prove();
+    $running = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($screen->awaitsAnOutcome())->toBeTrue()
+        ->and($running->said())->toContain(aMetricsLine('metrics.now.running'))
+        ->and($running->offers())->not->toContain(aMetricsLine('metrics.now.regenerate'), aMetricsLine('metrics.now.prove'));
+
+    $screen->whileItRuns();
+
+    expect($gathering->asked())->toBe([$asked, 'metrics', sprintf('followed %s', AStackThatGathersMetrics::THE_WORK)])
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(aMetricsLine('metrics.state.healthy'));
+})->with([
+    'writing them again' => [static fn(HowTheMetricsAreGathered $screen) => $screen->regenerate(), 'regenerate'],
+    'the proof' => [static fn(HowTheMetricsAreGathered $screen) => $screen->prove(), 'prove'],
+]);
+
+it('draws a refusal in the stack\'s own words, says where the stack no longer says what came of it, and what stood in the way', function (): void {
+    $refused = theMetricsScreen(AStackThatGathersMetrics::with(metricsAs())->working(WhatBecameOfTheWork::refused(ARefusalInItsWords::said('no renderer is settled', 'Nothing draws the dashboards.', WhatTheRefusalNamed::nothing())), WhatBecameOfTheWork::noOutcome()));
+    $refused->regenerate();
+    $ended = theMetricsScreen(AStackThatGathersMetrics::with(metricsAs())->working(WhatBecameOfTheWork::noOutcome(), WhatBecameOfTheWork::noOutcome()));
+    $ended->prove();
+    $met = theMetricsScreen(AStackThatGathersMetrics::with(metricsAs())->working(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), WhatBecameOfTheWork::noOutcome()));
+    $met->prove();
+
+    expect(WhatTheDeviceWouldDraw::by($refused)->said())->toContain(aMetricsLine('metrics.now.refused'), 'no renderer is settled')
+        ->and(WhatTheDeviceWouldDraw::by($ended)->said())->toContain(aMetricsLine('metrics.now.no_outcome'))
+        ->and(WhatTheDeviceWouldDraw::by($met)->said())->toContain(aMetricsLine(KindOfObstacle::StackDidNotAnswer->said()));
 });
 
 it('shows how many days the store keeps, what it holds and what it is projected to hold', function (): void {
@@ -141,9 +221,18 @@ it('says whether this machine runs the scraper', function (): void {
 });
 
 it('says where the stack runs no service yet', function (): void {
-    $empty = TheMetricsPipeline::reported(WhereTheMetricsStand::Unconfigured, hosted: false, targets: TheMetricsTargets::these(), held: HowMuchTheMetricsHold::of(30, 0, 0), rehearsed: false);
+    $empty = TheMetricsPipeline::reported(
+        WhereTheMetricsStand::Unconfigured,
+        proof: ItsProof::of(WhatTheProofSays::Unknown, 'the scrape targets and the store', WhenItSays::unsaid(), ''),
+        hosted: false,
+        targets: TheMetricsTargets::these(),
+        dashboards: TheMetricsDashboards::these(),
+        renderer: WhoDrawsTheDashboards::nobody(),
+        held: HowMuchTheMetricsHold::of(30, 0, 0),
+        rehearsed: false,
+    );
 
-    expect(WhatTheDeviceWouldDraw::by(theMetricsScreen(AStackThatGathersMetrics::with($empty)))->said())->toContain(aMetricsLine('metrics.targets.none'));
+    expect(WhatTheDeviceWouldDraw::by(theMetricsScreen(AStackThatGathersMetrics::with($empty)))->said())->toContain(aMetricsLine('metrics.targets.none'), aMetricsLine('metrics.dashboards.none'), aMetricsLine('metrics.renderer.none'));
 });
 
 it('asks for a session rather than the metrics where this device holds none', function (): void {
@@ -151,7 +240,7 @@ it('asks for a session rather than the metrics where this device holds none', fu
     $screen = theMetricsScreen($reading, signedIn: false);
 
     expect($screen->answer()->went->isSignedIn)->toBeFalse()
-        ->and($reading->asked())->toBe(0);
+        ->and($reading->asked())->toBe([]);
 });
 
 it('says what stood in the way where the stack could not be asked', function (): void {
@@ -167,10 +256,10 @@ it('asks once a frame, and again when asked again', function (): void {
     WhatTheDeviceWouldDraw::by($screen);
     $screen->answer();
 
-    expect($reading->asked())->toBe(1);
+    expect($reading->asked())->toBe(['metrics']);
 
     $screen->again();
     WhatTheDeviceWouldDraw::by($screen);
 
-    expect($reading->asked())->toBe(2);
+    expect($reading->asked())->toBe(['metrics', 'metrics']);
 });

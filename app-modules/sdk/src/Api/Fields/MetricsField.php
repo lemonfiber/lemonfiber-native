@@ -14,12 +14,24 @@ enum MetricsField: string implements NamesAWireField
 {
     use SaysWhereItSits;
 
+    /** Each dashboard generated from the stack. */
+    case Dashboards = 'dashboards';
+
+    /** Whether a dashboard's file was changed by hand or is gone, or each dashboard the renderer holds that is not as generated. */
+    case Drifted = 'drifted';
+
     /** How many series past the most a target keeps were dropped today. */
     case Dropped = 'dropped';
+
+    /** Each panel of a dashboard that draws nothing from the store. */
+    case Empty = 'empty';
 
     /** When a target was last scraped. */
     case LastScrape = 'last_scrape';
 
     /** The bytes the store is projected to hold. */
     case ProjectedBytes = 'projected_bytes';
+
+    /** The renderer settled in the stack, where one is. */
+    case Renderer = 'renderer';
 }

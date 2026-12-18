@@ -383,6 +383,8 @@ final readonly class WhatARefusalMeant
         RefusalCode::NoSuchFilter,
         RefusalCode::NotRun,
         RefusalCode::QueryRefused,
+        RefusalCode::NoSuchDashboard,
+        RefusalCode::NoSuchRange,
     ];
     /**
      * The status a stack turns away a session it will not accept with.
