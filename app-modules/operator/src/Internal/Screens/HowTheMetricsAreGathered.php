@@ -16,6 +16,7 @@ use Modules\Kernel\Api\OpeningAPage;
 use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\TheAppsSettings;
+use Modules\Kernel\Api\TheMetricsPipeline;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Operator\Internal\AwaitsAnOutcome;
 use Modules\Operator\Internal\GathersTheMetricsAgain;
@@ -23,6 +24,7 @@ use Modules\Operator\Internal\LooksAgainWhileOpen;
 use Modules\Operator\Internal\NamesTheWordsItDraws;
 use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\HowTheMetricsRead;
+use Modules\Operator\Internal\TheCodesDrawn;
 use Modules\Operator\Internal\ViewModels\TheMetricsAsShown;
 use Modules\Wayfinding\Api\Screens\AsksTheStackAgain;
 use Modules\Wayfinding\Api\Screens\DrawsItsTemplate;
@@ -102,5 +104,23 @@ final class HowTheMetricsAreGathered extends NativeComponent implements AwaitsAn
                 $this->wouldNotOpen = $this->pages->open(AnAddressToHand::at($dashboard->address, ''))->wouldNotOpen() ? $name : '';
             }
         }
+    }
+
+    /** @param TheMetricsPipeline $reading */
+    protected function nowShowing(object $reading): void
+    {
+        $this->answered = $this->presented($reading);
+    }
+
+    /** The pipeline as this screen draws it, with a code drawn for each dashboard's address. */
+    private function presented(TheMetricsPipeline $metrics): TheMetricsAsShown
+    {
+        $addresses = [];
+
+        foreach ($metrics->dashboards() as $dashboard) {
+            $addresses[] = $dashboard->address();
+        }
+
+        return new HowTheMetricsRead()->these($metrics, TheCodesDrawn::of($this->encoding, ...$addresses), $this->clock->now());
     }
 }

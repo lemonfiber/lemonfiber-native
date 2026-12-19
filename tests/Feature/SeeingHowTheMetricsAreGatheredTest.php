@@ -211,7 +211,7 @@ it('opens nothing for a dashboard it has no address for, or one the stack did no
         ->and($unnamed->wouldNotOpen)->toBe('');
 });
 
-it('says in the stack\'s words why no dashboard has an address, and offers no opening and draws no code', function (): void {
+it('says in the words of the stack why no dashboard has an address, and offers no opening and draws no code', function (): void {
     $encoding = ACodeOfWhatItWasGiven::working();
     $drawn = WhatTheDeviceWouldDraw::by(theMetricsScreen(AStackThatGathersMetrics::with(metricsAs(addressed: false)), encoding: $encoding));
 

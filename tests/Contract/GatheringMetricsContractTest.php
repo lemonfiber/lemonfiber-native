@@ -269,7 +269,7 @@ function whatAStackSaysOfItsMetricsWithNoAddress(): array
     ]);
 }
 
-it('reads a dashboard with no address as having none, and why none has one in the stack\'s words', function (): void {
+it('reads a dashboard with no address as having none, and why none has one in the words of the stack', function (): void {
     $said = everythingTheMetricsSay(metricsPipelinesAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfItsMetricsWithNoAddress())))->metrics(aStackGatheringMetrics(), Session::of('a-session-not-a-secret')));
 
     expect($said)->toContain('dashboard stack The stack empty [] as written at no address')

@@ -10,8 +10,6 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheMetricsPipeline;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
-use Modules\Operator\Internal\Presenters\HowTheMetricsRead;
-use Modules\Operator\Internal\ViewModels\TheMetricsAsShown;
 use Modules\Operator\Internal\ViewModels\TheRunTurnedOutToBe;
 use Native\Mobile\Edge\NativeComponent;
 
@@ -20,9 +18,8 @@ use Native\Mobile\Edge\NativeComponent;
  *
  * The screen that uses it takes {@see \Modules\Kernel\Api\GatheringMetrics}
  * as a private `$gathering`, {@see \Modules\Kernel\Api\SecureStorage} as a
- * private `$storage`, {@see \Modules\Kernel\Api\Clock} as a private
- * `$clock` and {@see \Modules\Kernel\Api\Encoding} as a private `$encoding`,
- * and holds its reading as a public `$answered`.
+ * private `$storage`, and draws the pipeline the stack then answers with in
+ * its own `nowShowing`.
  *
  * @phpstan-require-extends NativeComponent
  */
@@ -46,23 +43,5 @@ trait GathersTheMetricsAgain
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheRunTurnedOutToBe
     {
         return $this->workShown($this->gathering->whatBecameOf($stack, $session, $job), $stack, $session);
-    }
-
-    /** @param TheMetricsPipeline $reading */
-    protected function nowShowing(object $reading): void
-    {
-        $this->answered = $this->presented($reading);
-    }
-
-    /** The pipeline as the screen draws it, with a code drawn for each dashboard's address. */
-    protected function presented(TheMetricsPipeline $metrics): TheMetricsAsShown
-    {
-        $addresses = [];
-
-        foreach ($metrics->dashboards() as $dashboard) {
-            $addresses[] = $dashboard->address();
-        }
-
-        return new HowTheMetricsRead()->these($metrics, TheCodesDrawn::of($this->encoding, ...$addresses), $this->clock->now());
     }
 }
