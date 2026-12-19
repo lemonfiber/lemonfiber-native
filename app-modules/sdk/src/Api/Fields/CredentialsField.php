@@ -39,7 +39,4 @@ enum CredentialsField: string implements NamesAWireField
 
     /** The one service a replacement reached, or did not. */
     case Consumer = 'consumer';
-
-    /** Whether a grant was given, rather than read. */
-    case Given = 'given';
 }

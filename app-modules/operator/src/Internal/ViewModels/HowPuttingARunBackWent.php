@@ -31,6 +31,10 @@ final readonly class HowPuttingARunBackWent implements SaysWhereTheWorkStands
      * @param list<AChangeGoneBackAsShown> $reversed    what went back, or would, in the stack's order
      * @param list<AChangeAndWhyAsShown>  $left        what did not go back, or could not be promised, each with why
      * @param list<AChangeAndWhyAsShown>  $noted       what going back means beyond the changes themselves
+     * @param string                      $endedSaid   the key heading the grants going back ended, or would end, in the report's tense
+     * @param list<AGrantEndedAsShown>    $ended       each grant to a third-party plugin going back ended, or would end, with what ending it leaves
+     * @param string                      $givenSaid   the key heading the grants going back gave again, or would give again, in the report's tense
+     * @param list<AGrantAsShown>         $given       each grant to a third-party plugin going back gave again, or would give again
      * @param ?ARefusalAsShown             $refused     why the stack would not put the run back, in its words, and nothing unless it refused
      */
     public function __construct(
@@ -44,6 +48,10 @@ final readonly class HowPuttingARunBackWent implements SaysWhereTheWorkStands
         public array $reversed,
         public array $left,
         public array $noted,
+        public string $endedSaid,
+        public array $ended,
+        public string $givenSaid,
+        public array $given,
         public ?ARefusalAsShown $refused,
     ) {}
 }
