@@ -42,12 +42,16 @@ return [
             'not_all' => 'Niet alles ging terug. Wat er nog staat, en waarom:',
             'reversed' => 'Wat terugging:',
             'none_reversed' => 'Er ging niets terug',
+            'ended' => 'Deze verleningen zijn beëindigd:',
+            'given' => 'Deze verleningen zijn opnieuw gegeven:',
         ],
         'would' => [
             'all' => 'Alles zou teruggaan.',
             'not_all' => 'Niet alles kan worden beloofd. Wat kan blijven staan, en waarom:',
             'reversed' => 'Wat zou teruggaan:',
             'none_reversed' => 'Er zou niets teruggaan',
+            'ended' => 'Deze verleningen zouden eindigen:',
+            'given' => 'Deze verleningen zouden opnieuw worden gegeven:',
         ],
         'noted' => 'Teruggaan betekent ook:',
         'does' => [

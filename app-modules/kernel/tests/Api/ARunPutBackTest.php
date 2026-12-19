@@ -10,13 +10,21 @@ use function iterator_to_array;
 
 use Modules\Kernel\Api\AChangeAndWhy;
 use Modules\Kernel\Api\AChangePutBack;
+use Modules\Kernel\Api\ACredentialGrant;
+use Modules\Kernel\Api\AGrantEnded;
+use Modules\Kernel\Api\AMomentAsWritten;
+use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ARunPutBack;
 use Modules\Kernel\Api\ChangesAndWhy;
 use Modules\Kernel\Api\HowPuttingARunBackIsGoing;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\TheCredentialGrants;
+use Modules\Kernel\Api\TheGrantsEnded;
 use Modules\Kernel\Api\UndoSaysNothing;
+use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Kernel\Api\WhatGoingBackDoes;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatWentBack;
@@ -96,6 +104,19 @@ it('keeps every part of a report as the stack gave it', function (): void {
 
     expect([$report->rehearsed(), $report->reversed(), $report->left(), $report->noted()])
         ->toBe([WhetherItWasRehearsed::Rehearsed, $reversed, $left, $noted]);
+});
+
+it('touches no grant until it is said to, and then keeps those it ended and gave again beside the rest', function (): void {
+    $report = aRunPutBackLeaving(ChangesAndWhy::these());
+    $grant = ACredentialGrant::of(APluginId::called('tdarr'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds(''));
+    $ended = TheGrantsEnded::these(AGrantEnded::of($grant, WhatAnEndLeaves::said(held: true, rotate: 'lemonfiber credentials --rotate plex.token')));
+    $given = TheCredentialGrants::of($grant);
+    $touching = $report->touchingGrants($ended, $given);
+
+    expect([$report->ended()->count(), $report->given()->count()])->toBe([0, 0])
+        ->and([$touching->ended(), $touching->given()])->toBe([$ended, $given])
+        ->and([$touching->rehearsed(), $touching->reversed(), $touching->left(), $touching->noted()])
+        ->toBe([$report->rehearsed(), $report->reversed(), $report->left(), $report->noted()]);
 });
 
 it('is complete only where nothing was left', function (): void {

@@ -71,12 +71,16 @@ return [
             'not_all' => 'Not all of it went back. Still standing, and why:',
             'reversed' => 'What went back:',
             'none_reversed' => 'Nothing went back',
+            'ended' => 'These grants ended:',
+            'given' => 'These grants were given again:',
         ],
         'would' => [
             'all' => 'All of it would go back.',
             'not_all' => 'Not all of it can be promised. What might stay standing, and why:',
             'reversed' => 'What would go back:',
             'none_reversed' => 'Nothing would go back',
+            'ended' => 'These grants would end:',
+            'given' => 'These grants would be given again:',
         ],
         // It goes back, and going back still leaves something behind.
         'noted' => 'Going back also means:',

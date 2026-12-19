@@ -16,6 +16,7 @@ use Modules\Kernel\Api\AGrantAsked;
 use Modules\Kernel\Api\AGrantEnded;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\TheGrantsEnded;
 use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Kernel\Api\WhetherAGrantCrosses;
@@ -91,6 +92,28 @@ final readonly class GrantRows
         }
 
         return TheGrantsEnded::these(...$found);
+    }
+
+    /**
+     * Each grant an act gave again or would give again, to the plugin each names; none where the answer carries no list.
+     *
+     * @param array<mixed>                                            $data
+     * @param Closure(NamesAWireField, int): InvalidArgumentException $unreadable
+     */
+    public static function given(array $data, Closure $unreadable): TheCredentialGrants
+    {
+        if (! array_key_exists(GrantWireField::Given->value, $data) || $data[GrantWireField::Given->value] === null) {
+            return TheCredentialGrants::of();
+        }
+
+        $found = [];
+
+        foreach (InTheOrderSent::rows(Required::rows($data, GrantWireField::Given, $unreadable(GrantWireField::Given, 0))) as $at => $given) {
+            $entry = static fn(NamesAWireField $field): InvalidArgumentException => $unreadable($field, $at);
+            $found[] = is_array($given) ? self::standing($given, $entry) : throw $entry(WireField::Plugin);
+        }
+
+        return TheCredentialGrants::of(...$found);
     }
 
     /**

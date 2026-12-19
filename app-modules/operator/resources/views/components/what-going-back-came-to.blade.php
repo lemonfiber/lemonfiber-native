@@ -35,6 +35,26 @@
     {{-- Nothing about going back needed saying. --}}
 @endforelse
 
+@unless ($report->ended === [])
+    {{-- A grant going back ended leaves the credential with the plugin
+         until it is replaced, which is said beside each one. --}}
+    <x-operator::emphasis>{{ __($report->endedSaid) }}</x-operator::emphasis>
+    <x-operator::the-grants-ended :ended="$report->ended" />
+@endunless
+
+@forelse ($report->given as $grant)
+    @if ($loop->first)
+        <x-operator::emphasis>{{ __($report->givenSaid) }}</x-operator::emphasis>
+    @endif
+
+    <x-operator::entry>
+        <x-operator::emphasis>{{ __('stacks.credentials.grants.of', ['credential' => $grant->credential, 'whose' => $grant->whose]) }}</x-operator::emphasis>
+        <x-operator::the-grant :grant="$grant" />
+    </x-operator::entry>
+@empty
+    {{-- Going back gave no grant again. --}}
+@endforelse
+
 <x-operator::emphasis>{{ __($report->reversedSaid) }}</x-operator::emphasis>
 
 @forelse ($report->reversed as $reversed)

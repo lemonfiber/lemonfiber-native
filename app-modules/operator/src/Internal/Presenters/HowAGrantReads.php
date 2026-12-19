@@ -21,17 +21,13 @@ final readonly class HowAGrantReads
     /** The grant at that place among those the stack listed, or on its own where it has no place. */
     public function one(ACredentialGrant $grant, ?int $which, Instant $now): AGrantAsShown
     {
-        return new AGrantAsShown(
-            which: $which,
-            plugin: $grant->plugin()->named(),
-            credential: $grant->credential(),
-            whose: $grant->whose()->named(),
-            fills: $grant->fills(),
-            approved: AgoAsShown::sinceWritten($grant->approved(), $now),
-            asks: self::whoAsks($grant),
-            waiting: $grant->state() === WhetherAGrantCrosses::Waiting,
-            named: AGrantNamed::of($grant)->namedInAPath(),
-        );
+        return $this->dated($grant, $which, AgoAsShown::sinceWritten($grant->approved(), $now));
+    }
+
+    /** The grant on its own, saying nothing of when it was approved. */
+    public function onItsOwn(ACredentialGrant $grant): AGrantAsShown
+    {
+        return $this->dated($grant, null, AgoAsShown::saysNothing());
     }
 
     /** The plugin's service whose ask the grant is carried for, or empty for a grant a secret asks. */
@@ -44,5 +40,21 @@ final readonly class HowAGrantReads
         }
 
         return $asks;
+    }
+
+    /** The grant at that place, approved as that says. */
+    private function dated(ACredentialGrant $grant, ?int $which, AgoAsShown $approved): AGrantAsShown
+    {
+        return new AGrantAsShown(
+            which: $which,
+            plugin: $grant->plugin()->named(),
+            credential: $grant->credential(),
+            whose: $grant->whose()->named(),
+            fills: $grant->fills(),
+            approved: $approved,
+            asks: self::whoAsks($grant),
+            waiting: $grant->state() === WhetherAGrantCrosses::Waiting,
+            named: AGrantNamed::of($grant)->namedInAPath(),
+        );
     }
 }

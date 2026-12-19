@@ -12,11 +12,13 @@ use Modules\Kernel\Api\ARunToPutBack;
 use Modules\Kernel\Api\ChangesAndWhy;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\WhenItWasMade;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\ViewModels\AChangeAndWhyAsShown;
 use Modules\Operator\Internal\ViewModels\AChangeGoneBackAsShown;
+use Modules\Operator\Internal\ViewModels\AGrantAsShown;
 use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Modules\Operator\Internal\ViewModels\HowPuttingARunBackWent;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
@@ -138,8 +140,28 @@ final readonly class HowARunBackReads
             reversed: $reversed,
             left: $this->saidOf($report->left()),
             noted: $this->saidOf($report->noted()),
+            endedSaid: $rehearsed ? 'stacks.run_back.would.ended' : 'stacks.run_back.did.ended',
+            ended: new HowGrantsEndedRead()->ended($report->ended()),
+            givenSaid: $rehearsed ? 'stacks.run_back.would.given' : 'stacks.run_back.did.given',
+            given: $this->givenAgain($report->given()),
             refused: null,
         );
+    }
+
+    /**
+     * Each grant going back gave again, on its own: when it was first approved is not what putting changes back did.
+     *
+     * @return list<AGrantAsShown>
+     */
+    private function givenAgain(TheCredentialGrants $given): array
+    {
+        $shown = [];
+
+        foreach ($given as $grant) {
+            $shown[] = new HowAGrantReads()->onItsOwn($grant);
+        }
+
+        return $shown;
     }
 
     /** One change that went back, with the key for what going back did. */
@@ -201,6 +223,10 @@ final readonly class HowARunBackReads
             reversed: [],
             left: [],
             noted: [],
+            endedSaid: '',
+            ended: [],
+            givenSaid: '',
+            given: [],
             refused: $refused,
         );
     }

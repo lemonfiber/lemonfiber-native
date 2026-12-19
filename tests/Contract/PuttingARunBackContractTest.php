@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\AChangeAndWhy;
 use Modules\Kernel\Api\AChangePutBack;
+use Modules\Kernel\Api\ACredentialGrant;
 use Modules\Kernel\Api\Address;
+use Modules\Kernel\Api\AMomentAsWritten;
+use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ARun;
 use Modules\Kernel\Api\ARunAgreedTo;
@@ -20,10 +23,12 @@ use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\PuttingARunBack;
+use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\TheRecord;
 use Modules\Kernel\Api\WhatGoingBackDoes;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
@@ -34,6 +39,7 @@ use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\Reversers;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Support\APluginAsItArrives;
 use Tests\Support\Fakes\AStackThatPutsRunsBack;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
@@ -283,6 +289,86 @@ it('reads a report that leaves out what was noted as noting nothing', function (
         ->toBe('carried_out|restore lemonfiber, delete sonarr|left sonarr: the service that made it did not answer|noted ');
 });
 
+/** Each grant one report ended and gave again, as a line. */
+function theGrantsGoingBackTouched(ARunPutBack $report): string
+{
+    $ended = [];
+    $given = [];
+
+    foreach ($report->ended() as $end) {
+        $ended[] = sprintf('%s of %s to %s, %s, %s', $end->grant()->credential(), $end->grant()->whose()->named(), $end->grant()->plugin()->named(), $end->leaves()->mayStillHold() ? 'may still be held' : 'not held', $end->leaves()->rotate());
+    }
+
+    foreach ($report->given() as $grant) {
+        $given[] = sprintf('%s of %s to %s for %s, %s', $grant->credential(), $grant->whose()->named(), $grant->plugin()->named(), $grant->fills(), $grant->state()->value);
+    }
+
+    return sprintf('ended %s|given %s', implode(', ', $ended), implode(', ', $given));
+}
+
+/** What asking after it came to, read for the grants alone. */
+function theGrantsPuttingARunBackTouched(PuttingARunBack $puttingBack): string
+{
+    return $puttingBack->whatBecameOf(aStackARunIsPutBackOn(), Session::of('a-session-not-a-secret'), Job::named(AStackThatPutsRunsBack::THE_JOB))->either(
+        stillRunning: static fn(): TheWordCarriedOut => new TheWordCarriedOut('still running'),
+        done: static fn(ARunPutBack $report): TheWordCarriedOut => new TheWordCarriedOut(theGrantsGoingBackTouched($report)),
+        refused: static fn(ARefusalInItsWords $why): TheWordCarriedOut => new TheWordCarriedOut($why->summary()),
+        ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
+        met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
+    )->said;
+}
+
+/**
+ * The grants a report touches on the wire: Tdarr's grant of Jellyfin's key ended, and its grant of Plex's token given again.
+ *
+ * @return array<string, mixed>
+ */
+function theGrantsGoingBackTouchesOnTheWire(): array
+{
+    return [
+        'ended' => APluginAsItArrives::theGrantsEndedOnTheWire(),
+        'given' => [['plugin' => 'tdarr', 'credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'asks' => 'tdarr-node', 'at' => null, 'state' => 'granted']],
+    ];
+}
+
+it('reads each grant going back ended, with what it leaves, and each it gave again', function (): void {
+    $finished = MockResponse::make((string) json_encode(whatAStackSaysOfPuttingARunBack(theGrantsGoingBackTouchesOnTheWire())));
+    $given = ACredentialGrant::of(APluginId::called('tdarr'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds(''))->askedBy(ServiceId::called('tdarr-node'));
+    $report = theSameRunPutBack()->touchingGrants(APluginAsItArrives::theGrantsEnded(), TheCredentialGrants::of($given));
+
+    foreach (everyWayOfPuttingARunBack($finished, HowPuttingARunBackIsGoing::done($report)) as $which => $build) {
+        expect(theGrantsPuttingARunBackTouched($build()))
+            ->toBe(sprintf('ended jellyfin.key of jellyfin to tdarr, may still be held, %s|given plex.token of plex to tdarr for library-scan, granted', APluginAsItArrives::ROTATE), $which);
+    }
+});
+
+it('reads a report that leaves out the grants, or carries none, as touching none', function (array $changed): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfPuttingARunBack($changed)))]);
+
+    expect(theGrantsPuttingARunBackTouched(new Reversers(new PinnedClients(), SequencedEntropy::counting())))->toBe('ended |given ');
+})->with([
+    'left out' => [[]],
+    'empty' => [['ended' => [], 'given' => []]],
+    'null' => [['ended' => null, 'given' => null]],
+]);
+
+it('a grant going back touched that this app cannot read is an answer it could not read', function (array $changed): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfPuttingARunBack($changed)))]);
+
+    expect(theGrantsPuttingARunBackTouched(new Reversers(new PinnedClients(), SequencedEntropy::counting())))->toEqual(KindOfObstacle::AnswerCouldNotBeRead->name);
+})->with([
+    'ended that is not a list' => [['ended' => 'all of them']],
+    'an ended grant that is not a row' => [['ended' => ['jellyfin.key']]],
+    'an ended grant with no grant' => [['ended' => [['held' => true, 'rotate' => APluginAsItArrives::ROTATE]]]],
+    'an ended grant with no rotate' => [['ended' => [['grant' => APluginAsItArrives::theGrantsEndedOnTheWire()[0]['grant'], 'held' => true]]]],
+    'given that is not a list' => [['given' => 'all of them']],
+    'a given grant that is not a row' => [['given' => ['plex.token']]],
+    'a given grant to no plugin' => [['given' => [['credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'state' => 'granted']]]],
+    'a given grant standing as nothing it names' => [['given' => [['plugin' => 'tdarr', 'credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'state' => 'lent']]]],
+]);
+
 it('a report this app cannot read is an answer it could not read, never a shorter report', function (array $changed): void {
     MockClient::destroyGlobal();
     MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfPuttingARunBack($changed)))]);
@@ -396,6 +482,8 @@ it('stands in for a stack with payloads the contract would accept', function ():
         ->and(WhatTheContractAccepts::complaintsAbout('UndoEnvelope', whatAStackSaysOfPuttingARunBack(['rehearsed' => true, 'left' => [], 'noted' => []])))
         ->toBe([])
         ->and(WhatTheContractAccepts::complaintsAbout('UndoEnvelope', whatAStackSaysOfPuttingARunBack(without: ['noted'])))
+        ->toBe([])
+        ->and(WhatTheContractAccepts::complaintsAbout('UndoEnvelope', whatAStackSaysOfPuttingARunBack(theGrantsGoingBackTouchesOnTheWire())))
         ->toBe([]);
 
     foreach (everyProblemARunStopsOn() as $case => [$body]) {

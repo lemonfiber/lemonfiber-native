@@ -12,6 +12,9 @@ enum GrantWireField: string implements NamesAWireField
     /** The grant a change to one ends or gives, or one an act ended. */
     case Grant = 'grant';
 
+    /** Whether a grant was given rather than read, or every grant putting changes back gave again. */
+    case Given = 'given';
+
     /** The command that replaces a credential, taking back any copy a plugin kept. */
     case Rotate = 'rotate';
 }

@@ -13,6 +13,10 @@ namespace Modules\Kernel\Api;
  * happened: a rehearsal names the same changes as what *would* go back and
  * what it cannot promise.
  *
+ * **What going back did to grants is its own two lists.** Putting changes
+ * back that gave a third-party plugin a credential ends that grant, and
+ * putting back a revoke gives it again; none at all is the common answer.
+ *
  * **Complete only where nothing was left.** {@see self::leftNothing()} is the
  * one place that is decided, so a partial reversal cannot be drawn as a whole
  * one by a screen that forgot to look at the second list.
@@ -24,6 +28,8 @@ final readonly class ARunPutBack
         private WhatWentBack $reversed,
         private ChangesAndWhy $left,
         private ChangesAndWhy $noted,
+        private TheGrantsEnded $ended,
+        private TheCredentialGrants $given,
     ) {}
 
     /** The report as the stack gave it. */
@@ -33,7 +39,25 @@ final readonly class ARunPutBack
         ChangesAndWhy $left,
         ChangesAndWhy $noted,
     ): self {
-        return new self($rehearsed, $reversed, $left, $noted);
+        return new self($rehearsed, $reversed, $left, $noted, TheGrantsEnded::these(), TheCredentialGrants::of());
+    }
+
+    /** The same report, ending these grants and giving these again. */
+    public function touchingGrants(TheGrantsEnded $ended, TheCredentialGrants $given): self
+    {
+        return new self($this->rehearsed, $this->reversed, $this->left, $this->noted, $ended, $given);
+    }
+
+    /** Every grant to a third-party plugin going back ended, or would end. */
+    public function ended(): TheGrantsEnded
+    {
+        return $this->ended;
+    }
+
+    /** Every grant to a third-party plugin going back gave again, or would give again. */
+    public function given(): TheCredentialGrants
+    {
+        return $this->given;
     }
 
     /** Whether this only said what would go back, or put it back. */

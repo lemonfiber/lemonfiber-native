@@ -15,6 +15,7 @@ use Modules\Kernel\Api\ChangesAndWhy;
 use Modules\Kernel\Api\WhatGoingBackDoes;
 use Modules\Kernel\Api\WhatWentBack;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
+use Modules\Sdk\Api\GrantWireField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\UndoIsUnreadable;
 use Modules\Sdk\Api\WireField;
@@ -36,6 +37,9 @@ use Modules\Sdk\Api\WireField;
  * report without `left` is refused rather than read as one that left nothing —
  * that reading is the complete reversal an operator would believe.
  *
+ * **`ended` and `given` may be absent**, and read as none: a run that gave or
+ * ended no grant to a third-party plugin.
+ *
  * **Of each reversal, the target and what it does are read.** The rest of an
  * action — which setting, which path, what it held — is the instruction the
  * stack carried out with, and `WhatThisAppDoesNotRead` says why each
@@ -55,6 +59,9 @@ final readonly class TheReversal
             WhatWentBack::these(...self::reversed($data)),
             ChangesAndWhy::these(...self::said($data, WireField::Left)),
             ChangesAndWhy::these(...self::noted($data)),
+        )->touchingGrants(
+            GrantRows::ended($data, static fn(NamesAWireField $field, int $position): UndoIsUnreadable => UndoIsUnreadable::entry(WireField::Ended, $field, $position)),
+            GrantRows::given($data, static fn(NamesAWireField $field, int $position): UndoIsUnreadable => UndoIsUnreadable::entry(GrantWireField::Given, $field, $position)),
         );
     }
 

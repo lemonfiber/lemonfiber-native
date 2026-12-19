@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\AChangeAndWhy;
 use Modules\Kernel\Api\AChangePutBack;
+use Modules\Kernel\Api\ACredentialGrant;
 use Modules\Kernel\Api\Address;
+use Modules\Kernel\Api\AMomentAsWritten;
+use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ARunAgreedTo;
 use Modules\Kernel\Api\ARunPutBack;
@@ -18,11 +21,13 @@ use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\TheRecord;
 use Modules\Kernel\Api\WhatGoingBackDoes;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
@@ -35,11 +40,14 @@ use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\PuttingThatRunBack;
 use Modules\Operator\Internal\ViewModels\AChangeAndWhyAsShown;
 use Modules\Operator\Internal\ViewModels\AChangeGoneBackAsShown;
+use Modules\Operator\Internal\ViewModels\AGrantAsShown;
+use Modules\Operator\Internal\ViewModels\AGrantEndedAsShown;
 use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Modules\Operator\Internal\ViewModels\HowPuttingARunBackWent;
 use Modules\Operator\Internal\ViewModels\WhatOneRecordedChangeSays;
 use Modules\Operator\Internal\ViewModels\WhatPuttingARunBackWouldShow;
 use Modules\Stacks\Api\AStacksScreen;
+use Tests\Support\APluginAsItArrives;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -470,6 +478,40 @@ it('says a rehearsal that would leave nothing would put all of it back', functio
 
     expect($screen->done()->headline)->toBe('stacks.run_back.would.all')
         ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('stacks.run_back.would.all'));
+});
+
+it('says each grant going back ended, that the plugin may still hold it and what takes it back, and each it gave again, in the report\'s tense', function (WhetherItWasRehearsed $rehearsed, string $tense): void {
+    $given = ACredentialGrant::of(APluginId::called('tdarr'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds('1790150000'))->askedBy(ServiceId::called('tdarr-node'));
+    $report = aReportOfTheRun($rehearsed)->touchingGrants(APluginAsItArrives::theGrantsEnded(), TheCredentialGrants::of($given));
+    $screen = aRunAgreedToAndAskedAfter(HowPuttingARunBackIsGoing::done($report));
+    $said = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect([$screen->done()->endedSaid, $screen->done()->givenSaid])->toBe([sprintf('stacks.run_back.%s.ended', $tense), sprintf('stacks.run_back.%s.given', $tense)])
+        ->and(array_map(static fn(AGrantEndedAsShown $end): array => [$end->credential, $end->whose, $end->plugin, $end->fills, $end->leaves->rotate], $screen->done()->ended))
+        ->toBe([['jellyfin.key', 'jellyfin', 'tdarr', 'library-scan', APluginAsItArrives::ROTATE]])
+        ->and(array_map(static fn(AGrantAsShown $grant): array => [$grant->credential, $grant->whose, $grant->plugin, $grant->fills, $grant->asks, $grant->approved->said, $grant->waiting], $screen->done()->given))
+        ->toBe([['plex.token', 'plex', 'tdarr', 'library-scan', 'tdarr-node', '', false]])
+        ->and($said)->toContain(__(sprintf('stacks.run_back.%s.ended', $tense)))
+        ->and($said)->toContain(__('stacks.credentials.grants.of', ['credential' => 'jellyfin.key', 'whose' => 'jellyfin']))
+        ->and($said)->toContain(__('stacks.credentials.ended.held'))
+        ->and($said)->toContain(__('stacks.credentials.ended.rotate', ['command' => APluginAsItArrives::ROTATE]))
+        ->and($said)->toContain(__(sprintf('stacks.run_back.%s.given', $tense)))
+        ->and($said)->toContain(__('stacks.credentials.grants.of', ['credential' => 'plex.token', 'whose' => 'plex']))
+        ->and($said)->toContain(__('stacks.credentials.grants.granted', ['plugin' => 'tdarr', 'fills' => 'library-scan']))
+        ->and($said)->toContain(__('stacks.credentials.grants.asks', ['asks' => 'tdarr-node']))
+        ->and(WhatTheDeviceWouldDraw::by($screen)->offers())->not->toContain(__('stacks.credentials.grants.revoke'));
+})->with([
+    'carried out' => [WhetherItWasRehearsed::CarriedOut, 'did'],
+    'rehearsed' => [WhetherItWasRehearsed::Rehearsed, 'would'],
+]);
+
+it('says nothing of grants where going back touched none', function (): void {
+    $screen = aRunAgreedToAndAskedAfter(HowPuttingARunBackIsGoing::done(aReportOfTheRun()));
+    $said = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect([$screen->done()->ended, $screen->done()->given])->toBe([[], []])
+        ->and($said)->not->toContain(__('stacks.run_back.did.ended'))
+        ->and($said)->not->toContain(__('stacks.run_back.did.given'));
 });
 
 it('says nothing went back where the stack put nothing back', function (): void {

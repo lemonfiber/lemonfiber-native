@@ -15,7 +15,6 @@ use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Sdk\Api\CredentialsIsUnreadable;
-use Modules\Sdk\Api\Fields\CredentialsField;
 use Modules\Sdk\Api\GrantWireField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\WireField;
@@ -75,7 +74,7 @@ final readonly class CredentialGrantsRead
         }
 
         $granted = $data[WireField::Granted->value];
-        $done = Required::flag($granted, CredentialsField::Given, CredentialsIsUnreadable::missing(CredentialsField::Given));
+        $done = Required::flag($granted, GrantWireField::Given, CredentialsIsUnreadable::missing(GrantWireField::Given));
 
         return self::change(ChangingAGrant::Give, $granted, $done, WhatAnEndLeaves::nothing());
     }
