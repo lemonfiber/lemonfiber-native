@@ -41,7 +41,7 @@ return [
         'empty' => 'Tekent niets: :panels',
         'changed_by_hand' => 'Met de hand gewijzigd of verdwenen sinds het werd geschreven, en zo gelaten. Opnieuw schrijven zet het terug.',
         'drawn_on_the_web' => 'De dashboards worden in de webconsole getekend, niet in deze app. Open er daar een om zijn panelen te zien.',
-        'open' => 'Openen in de webconsole',
+        'open' => 'Dashboard openen',
         'open_named' => ':title openen in de webconsole',
         'would_not_open' => 'Deze telefoon opende het adres niet. Typ het in een browser, of scan de code met een ander apparaat.',
         'no_code' => 'Dit adres kon niet als code worden getekend. Typ het in een browser op het andere apparaat.',
