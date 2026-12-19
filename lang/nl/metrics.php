@@ -40,6 +40,13 @@ return [
         'none' => 'Er is nog geen dashboard uit deze stack gemaakt',
         'empty' => 'Tekent niets: :panels',
         'changed_by_hand' => 'Met de hand gewijzigd of verdwenen sinds het werd geschreven, en zo gelaten. Opnieuw schrijven zet het terug.',
+        'drawn_on_the_web' => 'De dashboards worden in de webconsole getekend, niet in deze app. Open er daar een om zijn panelen te zien.',
+        'open' => 'Dashboard openen',
+        'open_named' => ':title openen in de webconsole',
+        'would_not_open' => 'Deze telefoon opende het adres niet. Typ het in een browser, of scan de code met een ander apparaat.',
+        'no_code' => 'Dit adres kon niet als code worden getekend. Typ het in een browser op het andere apparaat.',
+        'scan' => 'Scan de code met een ander apparaat om het daar te openen.',
+        'no_address' => 'Er is geen adres om dit dashboard te openen.',
     ],
     'renderer' => [
         'none' => 'Niets tekent de dashboards: installeer een plug-in die metrieken tekent.',

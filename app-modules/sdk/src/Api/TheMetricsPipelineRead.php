@@ -11,6 +11,7 @@ use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\MetricsEnvelope;
 use Modules\Kernel\Api\AMetricsDashboard;
 use Modules\Kernel\Api\AMetricsTarget;
+use Modules\Kernel\Api\AnAddressToHand;
 use Modules\Kernel\Api\HowMuchTheMetricsHold;
 use Modules\Kernel\Api\TheDashboardsNamed;
 use Modules\Kernel\Api\TheMetricsDashboards;
@@ -27,6 +28,8 @@ use Modules\Sdk\Internal\ItsProofRead;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\Wire;
+
+use function trim;
 
 /**
  * The `metrics` envelope, as the metrics pipeline.
@@ -96,10 +99,31 @@ final readonly class TheMetricsPipelineRead
                 Required::text($row, WireField::Title, $entry),
                 ThePanelsDrawingNothing::of(...Optional::texts($row, MetricsField::Empty, $entry)),
                 Required::flag($row, MetricsField::Drifted, $entry),
+                self::address($row, $entry),
             );
         }
 
-        return TheMetricsDashboards::drawnBy(self::renderer($data), ...$dashboards);
+        return TheMetricsDashboards::drawnBy(
+            self::renderer($data),
+            Optional::text($data, MetricsField::Unaddressed, TheMetricsAreUnreadable::missing(MetricsField::Unaddressed)),
+            ...$dashboards,
+        );
+    }
+
+    /**
+     * Where the web console draws a dashboard, exactly as the stack sent it, or none where it sent none; a blank one is refused.
+     *
+     * @param array<mixed> $row
+     */
+    private static function address(array $row, TheMetricsAreUnreadable $refused): AnAddressToHand
+    {
+        $address = Optional::text($row, WireField::Address, $refused);
+
+        return match (true) {
+            $address === '' => AnAddressToHand::none(),
+            trim($address) === '' => throw $refused,
+            default => AnAddressToHand::at($address, ''),
+        };
     }
 
     /** @param array<mixed> $data */
