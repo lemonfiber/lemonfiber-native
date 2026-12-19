@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AMetricsDashboard;
 use Modules\Kernel\Api\AMetricsTarget;
+use Modules\Kernel\Api\AnAddressToHand;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\GatheringMetrics;
@@ -49,6 +50,15 @@ afterEach(function (): void {
 /** When a target was last scraped in these tests. */
 const WHEN_A_TARGET_WAS_LAST_SCRAPED = 1_795_560_000;
 
+/** Where the web console draws the stack's own dashboard, in these tests. */
+const WHERE_THE_STACK_DASHBOARD_ANSWERS = 'https://loft.home.arpa:8443/metrics/stack';
+
+/** Where the web console draws the downloads dashboard, in these tests. */
+const WHERE_THE_DOWNLOADS_DASHBOARD_ANSWERS = 'https://loft.home.arpa:8443/metrics/downloads';
+
+/** Why the stack gives no dashboard an address, in these tests. */
+const WHY_NO_DASHBOARD_HAS_AN_ADDRESS = 'Nothing has served the web interface encrypted on your network yet, so no dashboard has an address another device can open.';
+
 function aStackGatheringMetrics(): Stack
 {
     return Stack::of(
@@ -59,7 +69,7 @@ function aStackGatheringMetrics(): Stack
     );
 }
 
-/** What both implementations answer with: partly working and unproven, hosted, one target up, one down missing a series, one unmonitored, two dashboards and the renderer holding one not as generated. */
+/** What both implementations answer with: partly working and unproven, hosted, one target up, one down missing a series, one unmonitored, two dashboards each with its address on the web console, and the renderer holding one not as generated. */
 function theSameMetricsPipeline(): TheMetricsPipeline
 {
     return TheMetricsPipeline::reported(
@@ -73,8 +83,9 @@ function theSameMetricsPipeline(): TheMetricsPipeline
         ),
         dashboards: TheMetricsDashboards::drawnBy(
             WhoDrawsTheDashboards::thePlugin('grafana', TheDashboardsNamed::of('downloads')),
-            AMetricsDashboard::standing('stack', 'The stack', ThePanelsDrawingNothing::of(), changedByHand: false),
-            AMetricsDashboard::standing('downloads', 'Downloads', ThePanelsDrawingNothing::of('Torrents active'), changedByHand: true),
+            '',
+            AMetricsDashboard::standing('stack', 'The stack', ThePanelsDrawingNothing::of(), changedByHand: false, address: AnAddressToHand::at(WHERE_THE_STACK_DASHBOARD_ANSWERS, '')),
+            AMetricsDashboard::standing('downloads', 'Downloads', ThePanelsDrawingNothing::of('Torrents active'), changedByHand: true, address: AnAddressToHand::at(WHERE_THE_DOWNLOADS_DASHBOARD_ANSWERS, '')),
         ),
         held: HowMuchTheMetricsHold::of(keepDays: 30, bytes: 4_096, projectedBytes: 122_880),
         rehearsed: false,
@@ -101,8 +112,8 @@ function whatAStackSaysOfItsMetrics(array $with = [], array $leftOut = []): arra
             ['service' => 'caddy', 'state' => 'unmonitored', 'dropped' => 0],
         ],
         'dashboards' => [
-            ['name' => 'stack', 'title' => 'The stack', 'drifted' => false],
-            ['name' => 'downloads', 'title' => 'Downloads', 'empty' => ['Torrents active'], 'drifted' => true],
+            ['name' => 'stack', 'title' => 'The stack', 'drifted' => false, 'address' => WHERE_THE_STACK_DASHBOARD_ANSWERS],
+            ['name' => 'downloads', 'title' => 'Downloads', 'empty' => ['Torrents active'], 'drifted' => true, 'address' => WHERE_THE_DOWNLOADS_DASHBOARD_ANSWERS],
         ],
         'renderer' => ['service' => 'grafana', 'drifted' => ['downloads']],
         'keep_days' => 30,
@@ -181,8 +192,10 @@ function aMetricsPipelineSaid(TheMetricsPipeline $metrics): string
     }
 
     foreach ($metrics->dashboards() as $dashboard) {
-        $said[] = sprintf('dashboard %s %s empty [%s] %s', $dashboard->name(), $dashboard->title(), implode(', ', [...$dashboard->empty()]), $dashboard->wasChangedByHand() ? 'changed by hand' : 'as written');
+        $said[] = sprintf('dashboard %s %s empty [%s] %s at %s', $dashboard->name(), $dashboard->title(), implode(', ', [...$dashboard->empty()]), $dashboard->wasChangedByHand() ? 'changed by hand' : 'as written', $dashboard->address()->url() === '' ? 'no address' : $dashboard->address()->url());
     }
+
+    $said[] = sprintf('unaddressed because [%s]', $metrics->dashboards()->whyUnaddressed());
 
     $renderer = $metrics->dashboards()->renderer();
     $said[] = $renderer->isSettled() ? sprintf('drawn by %s, not as generated [%s]', $renderer->plugin(), implode(', ', [...$renderer->notAsGenerated()])) : 'drawn by nothing';
@@ -220,8 +233,9 @@ it('comes away with the state, the proof, each target, each dashboard, the rende
             sprintf('jellyfin up at %d missing [] dropped 0 why ', WHEN_A_TARGET_WAS_LAST_SCRAPED),
             sprintf('qbittorrent down at %d missing [qbittorrent_torrents] dropped 12 why connection refused', WHEN_A_TARGET_WAS_LAST_SCRAPED),
             'caddy unmonitored at never missing [] dropped 0 why ',
-            'dashboard stack The stack empty [] as written',
-            'dashboard downloads Downloads empty [Torrents active] changed by hand',
+            sprintf('dashboard stack The stack empty [] as written at %s', WHERE_THE_STACK_DASHBOARD_ANSWERS),
+            sprintf('dashboard downloads Downloads empty [Torrents active] changed by hand at %s', WHERE_THE_DOWNLOADS_DASHBOARD_ANSWERS),
+            'unaddressed because []',
             'drawn by grafana, not as generated [downloads]',
             'kept 30 days, 4096 bytes, 122880 projected',
             'done',
@@ -234,9 +248,34 @@ it('reads a stack whose store cannot be written and which scrapes nothing yet', 
     $nullRenderer = whatAStackSaysOfItsMetrics(['renderer' => null, 'targets' => [], 'dashboards' => []]);
 
     expect(everythingTheMetricsSay(metricsPipelinesAnswering(MockResponse::make((string) json_encode($answered)))->metrics(aStackGatheringMetrics(), Session::of('a-session-not-a-secret'))))
-        ->toBe('unconfigured-store not hosted | proof unknown against the store at never why  | drawn by nothing | kept 30 days, 0 bytes, 0 projected | rehearsed')
+        ->toBe('unconfigured-store not hosted | proof unknown against the store at never why  | unaddressed because [] | drawn by nothing | kept 30 days, 0 bytes, 0 projected | rehearsed')
         ->and(everythingTheMetricsSay(metricsPipelinesAnswering(MockResponse::make((string) json_encode($nullRenderer)))->metrics(aStackGatheringMetrics(), Session::of('a-session-not-a-secret'))))
         ->toContain('drawn by nothing');
+});
+
+/**
+ * The `metrics` envelope of a stack whose web console was never served encrypted on the household network: no dashboard has an address, and the stack says why.
+ *
+ * @return array<string, mixed>
+ */
+function whatAStackSaysOfItsMetricsWithNoAddress(): array
+{
+    return whatAStackSaysOfItsMetrics([
+        'dashboards' => [
+            ['name' => 'stack', 'title' => 'The stack', 'drifted' => false, 'address' => null],
+            ['name' => 'downloads', 'title' => 'Downloads', 'drifted' => false],
+        ],
+        'unaddressed' => WHY_NO_DASHBOARD_HAS_AN_ADDRESS,
+    ]);
+}
+
+it('reads a dashboard with no address as having none, and why none has one in the words of the stack', function (): void {
+    $said = everythingTheMetricsSay(metricsPipelinesAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfItsMetricsWithNoAddress())))->metrics(aStackGatheringMetrics(), Session::of('a-session-not-a-secret')));
+
+    expect($said)->toContain('dashboard stack The stack empty [] as written at no address')
+        ->and($said)->toContain('dashboard downloads Downloads empty [] as written at no address')
+        ->and($said)->toContain(sprintf('unaddressed because [%s]', WHY_NO_DASHBOARD_HAS_AN_ADDRESS))
+        ->and(WhatTheContractAccepts::complaintsAbout('MetricsEnvelope', whatAStackSaysOfItsMetricsWithNoAddress()))->toBe([]);
 });
 
 it('tells a session that has ended from a stack that is not answering', function (): void {
@@ -282,6 +321,9 @@ it('refuses metrics it cannot read, rather than drawing a target it was not told
     'a dashboard with no title' => [['dashboards' => [['name' => 'stack', 'drifted' => false]]], []],
     'a dashboard with no word on drifting' => [['dashboards' => [['name' => 'stack', 'title' => 'The stack']]], []],
     'an empty panel that is not text' => [['dashboards' => [['name' => 'stack', 'title' => 'The stack', 'empty' => [1], 'drifted' => false]]], []],
+    'an address that is not text' => [['dashboards' => [['name' => 'stack', 'title' => 'The stack', 'drifted' => false, 'address' => 8443]]], []],
+    'a blank address' => [['dashboards' => [['name' => 'stack', 'title' => 'The stack', 'drifted' => false, 'address' => ' ']]], []],
+    'a why no dashboard has an address that is not text' => [['unaddressed' => ['encrypted']], []],
     'a renderer that is not an object' => [['renderer' => 'grafana'], []],
     'a renderer with no service' => [['renderer' => ['drifted' => []]], []],
     'a renderer drift that is not text' => [['renderer' => ['service' => 'grafana', 'drifted' => [2]]], []],

@@ -12,6 +12,7 @@ use Modules\Kernel\Api\TheMetricsDashboards;
 use Modules\Kernel\Api\TheMetricsPipeline;
 use Modules\Kernel\Api\WhereTheMetricsStand;
 use Modules\Kernel\Api\WhetherATargetAnswers;
+use Modules\Operator\Internal\TheCodesDrawn;
 use Modules\Operator\Internal\ViewModels\AMetricsDashboardAsShown;
 use Modules\Operator\Internal\ViewModels\AMetricsTargetAsShown;
 use Modules\Operator\Internal\ViewModels\ASizeAsShown;
@@ -36,8 +37,8 @@ final readonly class HowTheMetricsRead
         return $this->without(HowTheReadingWent::somethingStopped($why));
     }
 
-    /** The stack answered where its metrics pipeline stands. */
-    public function these(TheMetricsPipeline $metrics, Instant $now): TheMetricsAsShown
+    /** The stack answered where its metrics pipeline stands, with a code drawn for each dashboard's address. */
+    public function these(TheMetricsPipeline $metrics, TheCodesDrawn $drawn, Instant $now): TheMetricsAsShown
     {
         $targets = [];
 
@@ -67,8 +68,9 @@ final readonly class HowTheMetricsRead
             HowTheAutomationsRead::proof($metrics->proof(), $now),
             $metrics->isHosted(),
             $targets,
-            $this->dashboards($metrics->dashboards()),
+            $this->dashboards($metrics->dashboards(), $drawn),
             new WhoDrawsTheDashboardsAsShown($metrics->dashboards()->renderer()->plugin(), [...$metrics->dashboards()->renderer()->notAsGenerated()]),
+            $metrics->dashboards()->whyUnaddressed(),
             $held->keepDays(),
             $this->size($held->bytes()),
             $this->size($held->projectedBytes()),
@@ -76,7 +78,7 @@ final readonly class HowTheMetricsRead
     }
 
     /** @return list<AMetricsDashboardAsShown> */
-    private function dashboards(TheMetricsDashboards $dashboards): array
+    private function dashboards(TheMetricsDashboards $dashboards, TheCodesDrawn $drawn): array
     {
         $shown = [];
 
@@ -88,6 +90,8 @@ final readonly class HowTheMetricsRead
                 empty: $empty,
                 changedByHand: $dashboard->wasChangedByHand(),
                 tone: ($dashboard->wasChangedByHand() || $empty !== [] ? Tone::Attention : Tone::Fine)->value,
+                address: $dashboard->address()->url(),
+                squares: new HowACodeReads()->squares($drawn->for($dashboard->address())),
             );
         }
 
@@ -103,7 +107,7 @@ final readonly class HowTheMetricsRead
 
     private function without(HowTheReadingWent $went): TheMetricsAsShown
     {
-        return new TheMetricsAsShown($went, '', Tone::Unknown->value, '', proof: null, hosted: false, targets: [], dashboards: [], renderer: new WhoDrawsTheDashboardsAsShown('', []), keepDays: 0, held: null, projected: null);
+        return new TheMetricsAsShown($went, '', Tone::Unknown->value, '', proof: null, hosted: false, targets: [], dashboards: [], renderer: new WhoDrawsTheDashboardsAsShown('', []), unaddressed: '', keepDays: 0, held: null, projected: null);
     }
 
     private function toneOf(WhereTheMetricsStand $stands): Tone

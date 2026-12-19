@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Kernel\Api;
 
 /**
- * One dashboard generated from the stack, as it stands: each panel that draws nothing, and whether its file was changed by hand or is gone since it was last written.
+ * One dashboard generated from the stack, as it stands: each panel that draws nothing, whether its file was changed by hand or is gone since it was last written, and where the web console draws it.
  */
 final readonly class AMetricsDashboard
 {
@@ -14,11 +14,12 @@ final readonly class AMetricsDashboard
         private string $title,
         private ThePanelsDrawingNothing $empty,
         private bool $changedByHand,
+        private AnAddressToHand $address,
     ) {}
 
-    public static function standing(string $name, string $title, ThePanelsDrawingNothing $empty, bool $changedByHand): self
+    public static function standing(string $name, string $title, ThePanelsDrawingNothing $empty, bool $changedByHand, AnAddressToHand $address): self
     {
-        return new self($name, $title, $empty, $changedByHand);
+        return new self($name, $title, $empty, $changedByHand, $address);
     }
 
     /** What it is named by. */
@@ -41,5 +42,11 @@ final readonly class AMetricsDashboard
     public function wasChangedByHand(): bool
     {
         return $this->changedByHand;
+    }
+
+    /** Where the web console draws it, exactly as the stack sent it, or none where the stack gave no address. */
+    public function address(): AnAddressToHand
+    {
+        return $this->address;
     }
 }

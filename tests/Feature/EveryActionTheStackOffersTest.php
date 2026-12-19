@@ -108,7 +108,7 @@ const ELSEWHERE = [
     'PluginConformance' => 'N1-R80 — a plugin author\'s check at their own checkout',
     'PluginProvenance' => 'N1-R80 — a plugin author\'s check at their own checkout',
     'PluginRecording' => 'N1-R80 — a plugin author\'s check at their own checkout',
-    'MetricsDashboard' => 'N26-R19 — a dashboard\'s panels and series are drawn on the web surface, and the app shows what the stack says of each dashboard without drawing it',
+    'MetricsDashboard' => 'N26-R19 — a dashboard\'s panels and series are drawn on the web console, which the app opens at the address the `metrics` reading gives for each dashboard',
 ];
 
 /**
