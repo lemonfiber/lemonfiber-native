@@ -7,6 +7,7 @@ namespace Modules\Operator\View\Components;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use Modules\Design\Api\WritesItsTaps;
+use Modules\Operator\Internal\ViewModels\EnteringASecretAsShown;
 use Modules\Operator\Internal\ViewModels\TheSettingChangeTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\WhatAJobSaidAsShown;
 use Modules\Operator\Internal\WhereAStackIs;
@@ -24,6 +25,7 @@ final class TheReviewWhereKept extends Component
         public readonly WhatAJobSaidAsShown $said,
         public readonly bool $settingsWouldNotOpen,
         public readonly WhereAStackIs $goes,
+        public readonly ?EnteringASecretAsShown $entering,
     ) {}
 
     public function render(): View

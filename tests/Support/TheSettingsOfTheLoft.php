@@ -28,6 +28,7 @@ use Tests\Support\Fakes\AShareSheetThatWasOffered;
 use Tests\Support\Fakes\AStackThatIsSet;
 use Tests\Support\Fakes\AStackThatSaysHowItRunsWithout;
 use Tests\Support\Fakes\AStackThatSaysWhatSetupSettled;
+use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\AStackThatTunesItsSettings;
 use Tests\Support\Fakes\AStackToldToChangeSomething;
 use Tests\Support\Fakes\StacksInMemory;
@@ -62,6 +63,7 @@ final readonly class TheSettingsOfTheLoft
             $adjusting ?? AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of('BIND', 'any', WhatItHoldsNow::shown('lan'), Cost::Cheap), Stance::Pending, WhatAChangeComesTo::nothing())),
             AStackThatTunesItsSettings::sayingAtOnce(WhatWasFoundOfTheSettings::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), WhatBecameOfTheWork::noOutcome()),
             $keychain,
+            AStackThatTakesASecret::neverAsked(),
             AroundThePhone::holding(StacksInMemory::holding($stack)),
             new AppsSettingsThatOpen(),
             AroundThePhone::listening(),

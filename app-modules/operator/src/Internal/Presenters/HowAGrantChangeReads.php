@@ -8,7 +8,6 @@ use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ChangingAGrant;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
-use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\WhatAGrantChangeCameTo;
 use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Kernel\Api\WhyTheWorkEnded;
@@ -73,7 +72,7 @@ final readonly class HowAGrantChangeReads
                 wasDone: $change->wasDone(),
                 says: $this->says($change->how()),
                 grant: new HowAGrantReads()->one($change->grant(), null, $now),
-                restarts: $this->listed($change->restarts()),
+                restarts: Listed::services($change->restarts()),
                 unrestarted: $change->unrestarted(),
                 leaves: self::leaves($change->leaves()),
             ),
@@ -86,17 +85,6 @@ final readonly class HowAGrantChangeReads
         return new AnEndAsShown(mayStillHold: $leaves->mayStillHold(), rotate: $leaves->rotate());
     }
 
-    /** The services, named and listed in their order. */
-    private function listed(Services $services): string
-    {
-        $named = [];
-
-        foreach ($services as $service) {
-            $named[] = $service->named();
-        }
-
-        return Listed::these(...$named);
-    }
 
     private function without(WhereTheWorkStands $stands): TheGrantChangeTurnedOutToBe
     {

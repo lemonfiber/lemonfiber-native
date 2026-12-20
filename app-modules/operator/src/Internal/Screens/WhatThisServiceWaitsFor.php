@@ -11,6 +11,7 @@ use Modules\Design\Api\WritesItsTaps;
 use Modules\Kernel\Api\AServiceWaiting;
 use Modules\Kernel\Api\ASetting;
 use Modules\Kernel\Api\Concealed;
+use Modules\Kernel\Api\EnteringASecret;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\ItsContent;
 use Modules\Kernel\Api\SecureStorage;
@@ -40,8 +41,9 @@ use Native\Mobile\Edge\NativeComponent;
  * The service waits rather than fails, so it is shown with what it waits for
  * and none of it by value. Each setting among that is changed here as on the
  * screen that lists it, through {@see ChangesASetting}, and the rehearsal says
- * which services giving it starts; a secret is said to be entered at the
- * stack's terminal; the service it runs through is named as waiting itself.
+ * which services giving it starts; a secret is entered here through
+ * {@see \Modules\Operator\Internal\EntersASecret}, in a field that never shows
+ * what is typed; the service it runs through is named as waiting itself.
  * A service no longer held back is said to wait for nothing.
  */
 #[Lazy]
@@ -69,6 +71,7 @@ final class WhatThisServiceWaitsFor extends NativeComponent implements AwaitsAnO
     public function __construct(
         protected readonly SettingWhatServicesRead $tuning,
         protected readonly SecureStorage $storage,
+        protected readonly EnteringASecret $keeping,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
         protected readonly WhatItListensWith $listening,

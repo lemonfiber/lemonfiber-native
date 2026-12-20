@@ -51,6 +51,7 @@ use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatExtendsItself;
 use Tests\Support\Fakes\AStackThatSpeaksUp;
+use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\AStackThatTunesItsSettings;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheWordCarriedOut;
@@ -160,6 +161,7 @@ function theStacksOwnSettingsScreen(
         $tuning,
         $extending ?? AStackThatExtendsItself::listing(onlyTheGuardInstalled()),
         $keychain,
+        AStackThatTakesASecret::neverAsked(),
         AroundThePhone::holding(StacksInMemory::holding($stack)),
         new AppsSettingsThatOpen(),
         AroundThePhone::listening($hearing),

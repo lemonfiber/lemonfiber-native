@@ -20,6 +20,7 @@ use Modules\Kernel\Api\ChoosingWhatIsAllowed;
 use Modules\Kernel\Api\CleaningUpWhatIsIdle;
 use Modules\Kernel\Api\ConnectingADevice;
 use Modules\Kernel\Api\CountingWhatIsPlayed;
+use Modules\Kernel\Api\EnteringTheSecret;
 use Modules\Kernel\Api\ExtendingIt;
 use Modules\Kernel\Api\FetchingSubtitles;
 use Modules\Kernel\Api\ForgettingWhatIsKept;
@@ -333,6 +334,7 @@ const VERBS_THE_APP_ASKS_FOR = [
     'plugin-run' => 'rehearses running one of a plugin\'s demand recipes that asks for no value, and runs it only carrying back the offer that rehearsal named, with each value it would carry approved apart',
     'settings-set' => 'rehearses giving one setting a plugin\'s services read a value of the operator\'s, and writes it only carrying back the offer that rehearsal named; a secret is never named',
     'settings-clear' => 'rehearses putting one setting a plugin\'s services read back to its default, and writes it only carrying back the offer that rehearsal named',
+    'settings-secret' => 'enters the value of a missing secret a held-back service waits for, typed into a field that never shows it and sent once; never rehearsed, because a rehearsal would carry the value too',
     'adopt' => 'rehearses keeping the operator\'s own edits as the expected state, and adopts them only against that rehearsal',
     'switch' => 'rehearses making the forms chosen from the stack\'s own list the active set, and makes it only as that rehearsal was asked',
     'forget' => 'asks what removing everything lemonfiber keeps would take, and removes it only with that list shown',
@@ -479,6 +481,7 @@ const WHAT_EACH_VERB_DISTURBS = [
     'plugin-run' => [A_VERB_DISTURBS_BOUNDED, 'every step of the recipe, rehearsed first', 'tests/Feature/RunningAPluginsRecipeTest.php::rehearses the run first, labelled a rehearsal, with every step and each pair it carries off the machine on a switch of its own, all off'],
     'settings-set' => [A_VERB_DISTURBS_BOUNDED, 'the services named restart', 'tests/Feature/ChangingAPluginsSettingTest.php::rehearses what is typed, follows the work, and draws it labelled as a rehearsal with every service it restarts'],
     'settings-clear' => [A_VERB_DISTURBS_BOUNDED, 'the services named restart, or none', 'tests/Feature/ChangingAPluginsSettingTest.php::rehearses putting a setting back to its default, and says where that restarts nothing'],
+    'settings-secret' => [A_VERB_DISTURBS_OPEN_ENDED, 'the stack says nothing beforehand of what entering it restarts or starts', 'tests/Feature/EnteringASecretTest.php::offers entering the secret the service waits for, and says before the yes that the stack gives no bound for what it disturbs'],
     'adopt' => [A_VERB_DISTURBS_OPEN_ENDED, 'the stack says nothing beforehand of what adopting disturbs', 'tests/Feature/AdoptingTheEditsTest.php::says beside the adopting yes that the stack gives no bound for what adopting disturbs'],
     'switch' => [A_VERB_DISTURBS_BOUNDED, 'what would stop, start and keep running', 'tests/Feature/SwitchingTheFormsTest.php::rehearses, follows the work, and draws what would stop, start and keep labelled as a rehearsal'],
     'forget' => [A_VERB_DISTURBS_NOTHING, 'what this app keeps; the library, the downloads and the running containers are not touched', 'tests/Feature/RemovingEverythingKeptTest.php::says what is not touched and that this app\'s session ends, before anything is asked'],
@@ -784,6 +787,7 @@ it('every action this app asks for has a reason, and every reason an action', fu
         ...array_map(static fn(WhatToDoWithTheDownloads $downloads): string => $downloads->asked(), WhatToDoWithTheDownloads::cases()),
         ...array_map(static fn(ChangingTheLine $line): string => $line->asked(), ChangingTheLine::cases()),
         ...array_map(static fn(ChangingASetting $setting): string => $setting->asked(), ChangingASetting::cases()),
+        ...array_map(static fn(EnteringTheSecret $entering): string => $entering->asked(), EnteringTheSecret::cases()),
         ...array_map(static fn(ChoosingWhatIsAllowed $allowed): string => $allowed->asked(), ChoosingWhatIsAllowed::cases()),
         ...array_map(static fn(AcceptingAChoice $accepting): string => $accepting->asked(), AcceptingAChoice::cases()),
         ...array_map(static fn(CheckingWhatDisturbs $checking): string => $checking->asked(), CheckingWhatDisturbs::cases()),

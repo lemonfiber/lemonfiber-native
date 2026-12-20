@@ -39,6 +39,7 @@ use Tests\Support\Fakes\AShareSheetThatWasOffered;
 use Tests\Support\Fakes\AStackThatHoldsCredentials;
 use Tests\Support\Fakes\AStackThatHosts;
 use Tests\Support\Fakes\AStackThatSaysWhatSetupDecided;
+use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\AStackThatTunesItsSettings;
 use Tests\Support\Fakes\AStackToldToChangeSomething;
 use Tests\Support\Fakes\StacksInMemory;
@@ -90,6 +91,7 @@ function theDecidedScreenOver(TheDecisions $decided, ?AStackThatTunesItsSettings
         AStackThatHoldsCredentials::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)),
         AStackThatHosts::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)),
         $keychain,
+        AStackThatTakesASecret::neverAsked(),
         AroundThePhone::holding(StacksInMemory::holding($stack)),
         new AppsSettingsThatOpen(),
         AroundThePhone::listening(),

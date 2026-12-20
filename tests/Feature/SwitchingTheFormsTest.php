@@ -30,6 +30,7 @@ use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatSupervises;
 use Tests\Support\Fakes\AStackThatSwitches;
+use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheHealthScreenOfTheLoft;
 use Tests\Support\WhatAMachineRuns;
@@ -65,6 +66,7 @@ function theScreenThatSwitches(AStackThatSwitches $switching, ?AStackThatSupervi
     $screen = new WhatThisStackRuns(
         $supervising ?? AStackThatSupervises::with(WhatAMachineRuns::twoThings())->declaring(WhatAMachineRuns::libraryAndFull()),
         $keychain,
+        AStackThatTakesASecret::neverAsked(),
         AroundThePhone::holding(StacksInMemory::holding($stack)),
         new AppsSettingsThatOpen(),
         AroundThePhone::listening(),

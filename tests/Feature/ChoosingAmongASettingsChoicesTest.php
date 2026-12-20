@@ -57,6 +57,7 @@ use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatExtendsItself;
 use Tests\Support\Fakes\AStackThatHoldsCredentials;
+use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\AStackThatTunesItsSettings;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
@@ -168,6 +169,7 @@ function theGuardsChoicesScreen(AStackThatTunesItsSettings $tuning): HowThisPlug
         AStackThatHoldsCredentials::holding(TheCredentialsHeld::of(WhatTheStoreProtects::said('Plain files readable only by you', Remarks::of(), Remarks::of()), TheCredentialGrants::of())),
         FrozenClock::at(Instant::atEpochSeconds(1_761_321_600)),
         $keychain,
+        AStackThatTakesASecret::neverAsked(),
         AroundThePhone::holding(StacksInMemory::holding($stack)),
         new AppsSettingsThatOpen(),
         AroundThePhone::listening(),

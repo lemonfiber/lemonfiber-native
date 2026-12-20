@@ -5,6 +5,7 @@
 
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
+    <x-operator::what-entering-came-to :going="$this->howEnteringGoes()" :open="$this->secretOpen" :settings-would-not-open="$this->theSettingsWouldNotOpen" :goes="$this->goes()" />
 @if ($this->answer()->waits)
     <x-design::standing :said="__('plugins.settings.own_reading')" tone="working" />
 @else
@@ -16,6 +17,7 @@
         <x-operator::heading>{{ __($owner->whose->key, $owner->whose->filling) }}</x-operator::heading>
         @forelse ($owner->settings as $setting)
             <x-operator::a-stack-setting
+                :entering="$this->entering()"
                 :setting="$setting"
                 :changing="$this->changing"
                 :going="$this->howItIsGoing()"

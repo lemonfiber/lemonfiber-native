@@ -25,6 +25,7 @@ use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\Presenters\HowTheSwitchReads;
+use Modules\Operator\Internal\ViewModels\SaysWhereTheWorkStands;
 use Modules\Operator\Internal\ViewModels\TheFormsAsFound;
 use Modules\Operator\Internal\ViewModels\TheSwitchTurnedOutToBe;
 use Native\Mobile\Edge\NativeComponent;
@@ -33,15 +34,18 @@ use Native\Mobile\Edge\NativeComponent;
  * Making a chosen set of forms the active set: chosen from the forms the stack declares, rehearsed, and made only on a separate yes.
  *
  * The screen that uses it takes {@see \Modules\Kernel\Api\Switching} as a protected `$switching`.
- * Rehearsing and switching each answer at once or as a job, followed by
- * {@see FollowsOneJobAtATime}, which shows what the job says while it runs.
+ * Rehearsing and switching each answer at once or as a job, followed through
+ * {@see FollowsAJob} for {@see TheOnlyJob::Followed}, which shows what the job
+ * says while it runs; the screen answers that job's hooks through
+ * {@see whatTheSwitchCameTo()}, {@see whileNoSwitchIsFollowed()} and
+ * {@see withNoSessionForTheSwitch()}.
  *
  * @phpstan-require-extends NativeComponent
  */
 trait SwitchesTheForms
 {
-    /** @use FollowsOneJobAtATime<TheSwitchTurnedOutToBe> */
-    use FollowsOneJobAtATime;
+    /** @use FollowsAJob<SaysWhereTheWorkStands> */
+    use FollowsAJob;
     use ApprovesEachShapeApart;
 
     /** @var list<string> the forms chosen as the active set, by name */
@@ -134,7 +138,9 @@ trait SwitchesTheForms
 
     public function howTheSwitchIsGoing(): TheSwitchTurnedOutToBe
     {
-        return $this->whatBecameOfTheJob();
+        $report = $this->whatBecameOfTheJob();
+
+        return $report instanceof TheSwitchTurnedOutToBe ? $report : new HowTheSwitchReads()->notAsked();
     }
 
     protected function askedApart(): WhatIsApprovedApart
@@ -151,17 +157,17 @@ trait SwitchesTheForms
             : TheShapesTaken::these();
     }
 
-    protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheSwitchTurnedOutToBe
+    protected function whatTheSwitchCameTo(Stack $stack, Session $session, Job $job): TheSwitchTurnedOutToBe
     {
         return $this->switchShown($this->switching->whatBecameOf($stack, $session, $job), $stack, $session);
     }
 
-    protected function whileNoJobIsFollowed(): TheSwitchTurnedOutToBe
+    protected function whileNoSwitchIsFollowed(): TheSwitchTurnedOutToBe
     {
         return new HowTheSwitchReads()->notAsked();
     }
 
-    protected function withNoSessionHeld(): TheSwitchTurnedOutToBe
+    protected function withNoSessionForTheSwitch(): TheSwitchTurnedOutToBe
     {
         return new HowTheSwitchReads()->signedOut();
     }

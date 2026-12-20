@@ -37,6 +37,7 @@ use Tests\Support\Fakes\AStackThatSaysWhatIsComingDown;
 use Tests\Support\Fakes\AStackThatSaysWhatItWaitsOn;
 use Tests\Support\Fakes\AStackThatSupervises;
 use Tests\Support\Fakes\AStackThatSwitches;
+use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatAMachineRuns;
 use Tests\Support\WhatIsKeptOfServices;
@@ -106,6 +107,7 @@ function theAtticsServices(AStackThatSupervises $stack, KeepingWhatItRuns $kept,
     $screen = new WhatThisStackRuns(
         $stack,
         theAtticsKeychain($signedIn),
+        AStackThatTakesASecret::neverAsked(),
         AroundThePhone::holding(StacksInMemory::holding($attic)),
         new AppsSettingsThatOpen(),
         AroundThePhone::listening(),

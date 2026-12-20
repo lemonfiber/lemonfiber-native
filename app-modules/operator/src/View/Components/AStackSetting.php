@@ -10,6 +10,7 @@ use Modules\Design\Api\WritesItsTaps;
 use Modules\Operator\Internal\ASettingBeingChanged;
 use Modules\Operator\Internal\ViewModels\AnOffer;
 use Modules\Operator\Internal\ViewModels\AStackSettingAsShown;
+use Modules\Operator\Internal\ViewModels\EnteringASecretAsShown;
 use Modules\Operator\Internal\ViewModels\TheSettingChangeTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\WhatAJobSaidAsShown;
 use Modules\Operator\Internal\WhereAStackIs;
@@ -43,6 +44,7 @@ final class AStackSetting extends Component
         public readonly AnOffer $offerToClear,
         public readonly bool $settingsWouldNotOpen,
         public readonly WhereAStackIs $goes,
+        public readonly ?EnteringASecretAsShown $entering,
         public readonly string $typed,
         public readonly array $toMoveAlongside,
     ) {}

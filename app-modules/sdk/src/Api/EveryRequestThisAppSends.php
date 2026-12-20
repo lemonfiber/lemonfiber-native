@@ -26,6 +26,7 @@ use Modules\Kernel\Api\ChoosingWhatIsAllowed;
 use Modules\Kernel\Api\CleaningUpWhatIsIdle;
 use Modules\Kernel\Api\ConnectingADevice;
 use Modules\Kernel\Api\CountingWhatIsPlayed;
+use Modules\Kernel\Api\EnteringTheSecret;
 use Modules\Kernel\Api\ExtendingIt;
 use Modules\Kernel\Api\FetchingSubtitles;
 use Modules\Kernel\Api\ForgettingWhatIsKept;
@@ -127,7 +128,7 @@ final readonly class EveryRequestThisAppSends implements IteratorAggregate
             ...MovingInBy::cases(), ...SwitchingTheForms::cases(), ...TakingItOff::cases(), ...TakingThemOut::cases(), ...WhatToChange::cases(), ...WhatToDoAboutPairing::cases(),
             ...WhatToDoAboutQuality::cases(), ...WhatToDoAboutWiring::cases(), ...WhatToDoWithACopy::cases(),
             ...WhatToDoWithADownload::cases(), ...WhatToDoWithTheDownloads::cases(), ...WhatToDoWithARun::cases(), ...WhatToDoWithIt::cases(),
-            ...WhatWasDecided::cases(), ...WhatThePlayerAsks::cases(), ...WatchingOnAnotherDevice::cases(), ...KeepingTheGrantStanding::cases(), ...SayingASubtitleIsWrong::cases(),
+            ...WhatWasDecided::cases(), ...WhatThePlayerAsks::cases(), ...WatchingOnAnotherDevice::cases(), ...KeepingTheGrantStanding::cases(), ...SayingASubtitleIsWrong::cases(), ...EnteringTheSecret::cases(),
         ];
 
         return [

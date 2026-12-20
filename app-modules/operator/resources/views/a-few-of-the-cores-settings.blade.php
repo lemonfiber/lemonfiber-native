@@ -5,6 +5,7 @@
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
     <x-operator::heading>{{ __($this->theFew()->heading()) }}</x-operator::heading>
+    <x-operator::what-entering-came-to :going="$this->howEnteringGoes()" :open="$this->secretOpen" :settings-would-not-open="$this->theSettingsWouldNotOpen" :goes="$this->goes()" />
     @forelse ($this->theFew()->introduced() as $said)
         <x-design::body>{{ __($said) }}</x-design::body>
     @empty
@@ -13,6 +14,7 @@
 
     @forelse ($this->answer()->settings as $setting)
         <x-operator::a-stack-setting
+            :entering="$this->entering()"
             :setting="$setting"
             :changing="$this->changing"
             :going="$this->howItIsGoing()"

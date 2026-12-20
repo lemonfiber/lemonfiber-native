@@ -7,6 +7,7 @@
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
     <x-operator::heading>{{ __('plugins.settings.heading') }}</x-operator::heading>
+    <x-operator::what-entering-came-to :going="$this->howEnteringGoes()" :open="$this->secretOpen" :settings-would-not-open="$this->theSettingsWouldNotOpen" :goes="$this->goes()" />
 
 @if ($this->answer()->read === null)
     <x-operator::emphasis>{{ __('plugins.settings.not_installed') }}</x-operator::emphasis>
@@ -16,6 +17,7 @@
 
     @forelse ($this->answer()->read->settings as $setting)
         <x-operator::a-stack-setting
+            :entering="$this->entering()"
             :setting="$setting"
             :changing="$this->changing"
             :going="$this->howItIsGoing()"

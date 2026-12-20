@@ -16,7 +16,9 @@ use Modules\Kernel\Api\TheServicesSettings;
 use Modules\Kernel\Api\TheSettingAsChanged;
 use Modules\Kernel\Api\WhatTheSettingRunDid;
 use Modules\Operator\Internal\Presenters\HowASettingChangeReads;
+use Modules\Operator\Internal\Presenters\HowEnteringASecretReads;
 use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
+use Modules\Operator\Internal\ViewModels\TheSecretEntryTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheSettingChangeTurnedOutToBe;
 use UnitEnum;
 
@@ -31,16 +33,21 @@ use UnitEnum;
  * move together. Which settings may be changed is the screen's to say, through
  * `itsSetting()`; a secret is never one.
  *
+ * A secret a service held back waits for is entered on the same screen,
+ * through {@see EntersASecret}, after which the settings are read again.
+ *
  * The screen that uses it takes {@see \Modules\Kernel\Api\SettingWhatServicesRead}
- * as a protected `$tuning` and {@see \Modules\Kernel\Api\SecureStorage} as a
+ * as a protected `$tuning`, {@see \Modules\Kernel\Api\EnteringASecret} as a
+ * protected `$keeping` and {@see \Modules\Kernel\Api\SecureStorage} as a
  * protected `$storage`, and holds what it read as a public `$read` and what it
  * drew as a public `$answered`, for {@see OffersTheAppsSettings}'s reason.
  */
 trait ChangesASetting
 {
     use PutsASettingChange;
-    /** @use FollowsOneJobAtATime<TheSettingChangeTurnedOutToBe> */
-    use FollowsOneJobAtATime;
+    use EntersASecret;
+    /** @use FollowsAJob<TheSettingChangeTurnedOutToBe|TheSecretEntryTurnedOutToBe> */
+    use FollowsAJob;
 
     /** What is typed into the open setting's field. */
     public string $typed = '';
@@ -186,25 +193,38 @@ trait ChangesASetting
     /** The setting of that name the screen lists, as last read, or none; a secret is never one. */
     abstract protected function itsSetting(string $setting): ?ASetting;
 
-    /** The change to the settings store, the one job a screen changing settings follows. */
-    protected function theJobItFollows(): UnitEnum
+    protected function whatBecameOfIt(Stack $stack, Session $session, Job $job, UnitEnum $for): TheSettingChangeTurnedOutToBe|TheSecretEntryTurnedOutToBe
     {
-        return ASettingChangeFollowed::InTheStore;
+        return match (ASettingChangeFollowed::asked($for)) {
+            ASettingChangeFollowed::InTheStore => $this->whatBecameOfTheChange($stack, $session, $job),
+            ASettingChangeFollowed::TheSecret => $this->whatEnteringCameTo($stack, $session, $job),
+            ASettingChangeFollowed::OnceLanded => throw NotAJobItFollows::named($for),
+        };
     }
 
-    protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheSettingChangeTurnedOutToBe
+    protected function whileNothingIsFollowed(UnitEnum $for): TheSettingChangeTurnedOutToBe|TheSecretEntryTurnedOutToBe
     {
-        return $this->whatBecameOfTheChange($stack, $session, $job);
+        return match (ASettingChangeFollowed::asked($for)) {
+            ASettingChangeFollowed::InTheStore => new HowASettingChangeReads()->notAsked(),
+            ASettingChangeFollowed::TheSecret => new HowEnteringASecretReads()->notAsked(),
+            ASettingChangeFollowed::OnceLanded => throw NotAJobItFollows::named($for),
+        };
     }
 
-    protected function whileNoJobIsFollowed(): TheSettingChangeTurnedOutToBe
+    protected function withoutASession(UnitEnum $for): TheSettingChangeTurnedOutToBe|TheSecretEntryTurnedOutToBe
     {
-        return new HowASettingChangeReads()->notAsked();
+        return match (ASettingChangeFollowed::asked($for)) {
+            ASettingChangeFollowed::InTheStore => new HowASettingChangeReads()->signedOut(),
+            ASettingChangeFollowed::TheSecret => new HowEnteringASecretReads()->signedOut(),
+            ASettingChangeFollowed::OnceLanded => throw NotAJobItFollows::named($for),
+        };
     }
 
-    protected function withNoSessionHeld(): TheSettingChangeTurnedOutToBe
+
+    protected function readAgainAfterAChange(): void
     {
-        return new HowASettingChangeReads()->signedOut();
+        $this->read = null;
+        $this->answered = null;
     }
 
     protected function theStoreAnswered(?TheSettingAsChanged $report): void

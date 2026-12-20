@@ -5,16 +5,18 @@
 
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
+    <x-operator::what-entering-came-to :going="$this->howEnteringGoes()" :open="$this->secretOpen" :settings-would-not-open="$this->theSettingsWouldNotOpen" :goes="$this->goes()" />
 @if ($this->answer()->waiting === null)
     <x-operator::heading>{{ $this->service()->named() }}</x-operator::heading>
     <x-design::body>{{ __('plugins.waiting.not_held_back', ['service' => $this->service()->named()]) }}</x-design::body>
     <x-design::link :label="__('navigation.services')" :goes="$this->goes()->to(AStacksScreen::Services)" />
 @else
     <x-operator::heading>{{ $this->service()->named() }}</x-operator::heading>
-    <x-operator::a-service-waiting :waiting="$this->answer()->waiting" />
+    <x-operator::a-service-waiting :waiting="$this->answer()->waiting" :entering="$this->entering()" />
 
     @forelse ($this->answer()->settings as $setting)
         <x-operator::a-stack-setting
+            :entering="$this->entering()"
             :setting="$setting"
             :changing="$this->changing"
             :going="$this->howItIsGoing()"

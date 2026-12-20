@@ -25,6 +25,7 @@ use Modules\Kernel\Api\ARecipe;
 use Modules\Kernel\Api\ARecipeRunAgreed;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Concealed;
+use Modules\Kernel\Api\EnteringASecret;
 use Modules\Kernel\Api\ExtendingIt;
 use Modules\Kernel\Api\ExtendingTheStack;
 use Modules\Kernel\Api\HearingTheJobs;
@@ -85,10 +86,13 @@ use UnitEnum;
  * off; the yes agrees to the act and approves none of them. Choosing another act lets go of the rehearsal
  * and every approval given against it.
  *
- * **No inputs are taken.** A recipe that asks the operator for a value is
- * shown in full like any other, and installing it, or running it on demand,
- * is for the web console or the terminal, which the screen says beneath
- * Install and in the recipe's place.
+ * **A recipe's inputs are not taken.** A recipe that asks the operator for a
+ * value is shown in full like any other, and installing it, or running it on
+ * demand, is for the web console or the terminal, which the screen says
+ * beneath Install and in the recipe's place. A secret a service the landed
+ * install holds back waits for is entered in the account, through
+ * {@see \Modules\Operator\Internal\EntersASecret}; before the install lands
+ * nothing waits for it yet.
  *
  * **A demand recipe's pairs are asked for each run.** An approval given at
  * install covers no run, so each run's rehearsal offers every pair's switch
@@ -150,6 +154,7 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
         protected readonly Adjusting $adjusting,
         protected readonly SettingWhatServicesRead $tuning,
         private readonly SecureStorage $storage,
+        protected readonly EnteringASecret $keeping,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
         protected readonly WhatItListensWith $listening,

@@ -18,6 +18,7 @@ use Modules\Kernel\Api\ACommandToHand;
 use Modules\Kernel\Api\Adjusting;
 use Modules\Kernel\Api\AskingWhatSetupDecided;
 use Modules\Kernel\Api\Concealed;
+use Modules\Kernel\Api\EnteringASecret;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\Hosting;
 use Modules\Kernel\Api\ItsContent;
@@ -103,6 +104,7 @@ final class WhatSetupDecided extends NativeComponent implements AwaitsAnOutcome
         private readonly Safekeeping $safekeeping,
         private readonly Hosting $hosting,
         private readonly SecureStorage $storage,
+        protected readonly EnteringASecret $keeping,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
         protected readonly WhatItListensWith $listening,
