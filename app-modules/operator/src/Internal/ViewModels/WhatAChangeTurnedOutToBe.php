@@ -20,6 +20,9 @@ namespace Modules\Operator\Internal\ViewModels;
  * nor waits on a yes, and the yes is drawn only where one could write it.
  *
  * `comesTo` is what the change would disturb, drawn before the yes.
+ *
+ * `consumers` is each service the stack reports a changed credential handed on
+ * to, and how far, drawn only as the stack says it.
  */
 final readonly class WhatAChangeTurnedOutToBe
 {
@@ -37,5 +40,7 @@ final readonly class WhatAChangeTurnedOutToBe
         public bool $wroteSomething,
         public string $refusalSaid,
         public WhatAChangeComesToAsShown $comesTo,
+        /** @var list<AHolderAsShown> */
+        public array $consumers,
     ) {}
 }

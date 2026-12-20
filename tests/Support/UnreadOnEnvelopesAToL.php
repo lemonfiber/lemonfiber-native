@@ -295,13 +295,6 @@ final readonly class UnreadOnEnvelopesAToL
                 . 'becomes readable the day that changes, and not before.',
         ],
         [
-            'path' => 'ConfigEnvelope.consumers',
-            'because' => 'Each client a landed change to a credential that is handed on, such as the Usenet login, '
-                . 'reached, and how far; present only where the change replaced such a credential. No requirement '
-                . 'asks this app to draw it, and what the change came to is read from the review\'s `stance` after '
-                . 'the yes.',
-        ],
-        [
             'path' => 'ConfigEnvelope.changed',
             'because' => 'Whether the proposal in `review` was written. The review\'s `stance` answers the same '
                 . 'question, `applied` or not, and is what the screen reads after the yes; a second answer about '

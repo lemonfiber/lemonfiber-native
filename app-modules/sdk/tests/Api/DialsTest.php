@@ -256,3 +256,73 @@ it('reads a download coming a way this app has no word for as a download, and ke
     expect($stands->comesTo->interrupts[0]->by)->toBe(HowADownloadComes::SomeOtherWay)
         ->and(array_map(static fn(ServiceId $service): string => $service->named(), $stands->comesTo->stops))->toBe(['qbittorrent', 'gluetun']);
 });
+
+/**
+ * Each client a changed Usenet login was handed on to, as the stack reports it.
+ *
+ * @return list<array<string, mixed>>
+ */
+function theClientsTheLoginWasHandedOnTo(): array
+{
+    return [
+        ['consumer' => 'sabnzbd', 'reach' => ['reach' => 'updated']],
+        ['consumer' => 'nzbget', 'reach' => ['reach' => 'pending', 'detail' => 'It takes the login on its next restart']],
+        ['consumer' => 'prowlarr', 'reach' => ['reach' => 'failed', 'detail' => 'It did not answer']],
+    ];
+}
+
+/** Each client read, as name, reach and reason. */
+function theClientsRead(WhereTheChangeStands $stands): string
+{
+    $read = [];
+
+    foreach ($stands->consumers() as $consumer) {
+        $read[] = sprintf('%s %s %s', $consumer->holder(), $consumer->reach()->value, $consumer->detail());
+    }
+
+    return implode(' | ', $read);
+}
+
+it('reads each client a changed login was handed on to, in the stack\'s order, with its reason where it gave one', function (): void {
+    expect(theClientsRead(Dials::reviewIn(aChangeAnswered(['stance' => 'applied'], ['consumers' => theClientsTheLoginWasHandedOnTo()]))))
+        ->toBe('sabnzbd updated  | nzbget pending It takes the login on its next restart | prowlarr failed It did not answer');
+});
+
+it('reads no client where the answer names none', function (mixed $consumers): void {
+    expect(Dials::reviewIn(aChangeAnswered(['stance' => 'applied'], ['consumers' => $consumers]))->consumers())->toHaveCount(0)
+        ->and(Dials::reviewIn(aChangeAnswered(['stance' => 'applied']))->consumers())->toHaveCount(0);
+})->with([
+    'null' => [null],
+    'empty' => [[]],
+]);
+
+it('refuses clients that are not what the contract says, rather than say one has the login', function (array $consumers, string $said): void {
+    expect(fn(): WhereTheChangeStands => Dials::reviewIn(aChangeAnswered(['stance' => 'applied'], ['consumers' => $consumers])))
+        ->toThrow(SettingIsUnreadable::class, $said);
+})->with([
+    'a reach with no word for it' => [[['consumer' => 'sabnzbd', 'reach' => ['reach' => 'probably']]], 'says `reach` is `probably`'],
+    'a client with no name' => [[['reach' => ['reach' => 'updated']]], 'no `consumer`'],
+    'a reach with no reason where it owes one' => [[['consumer' => 'nzbget', 'reach' => ['reach' => 'failed']]], 'no `detail`'],
+    'a row that is not a table' => [['sabnzbd'], 'no `consumers`'],
+]);
+
+it('reads a body with clients the contract would accept', function (): void {
+    expect(WhatTheContractAccepts::complaintsAbout('ConfigEnvelope', [
+        'api_version' => 1,
+        'kind' => 'config',
+        'data' => [
+            'changed' => true,
+            'rehearsed' => false,
+            'decisions' => [],
+            'unmanaged' => [],
+            'unmanaged_more' => 0,
+            'settings' => [],
+            'review' => [
+                'change' => ['key' => 'USENET_PASS', 'from' => '', 'to' => '', 'cost' => 'consequential'],
+                'stance' => 'applied',
+                'findings' => everythingAReviewFinds(),
+            ],
+            'consumers' => theClientsTheLoginWasHandedOnTo(),
+        ],
+    ]))->toBe([], "The payload this suite reads is not one a stack would send.\n");
+});

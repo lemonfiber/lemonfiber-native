@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
+use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -30,6 +31,17 @@ final class SettingIsUnreadable extends InvalidArgumentException
         return new self(sprintf(
             'The config envelope has no `%s`, or it is not what the contract says it is. This answer did not come from a lemonfiber of a version this app can read.',
             $field->value,
+        ));
+    }
+
+    /** A field says a word this app has no case for, which is refused rather than drawn as the nearest one. */
+    public static function said(NamesAWireField $field, string $said, string ...$accepted): self
+    {
+        return new self(sprintf(
+            'The config envelope says `%s` is `%s`, and this app reads %s. Drawing it as the nearest one would be a guess about what the change reached.',
+            $field->value,
+            $said,
+            TheWordsItReads::quoted(...$accepted),
         ));
     }
 

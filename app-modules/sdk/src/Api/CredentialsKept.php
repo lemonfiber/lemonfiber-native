@@ -251,15 +251,15 @@ final readonly class CredentialsKept
      */
     private static function consumers(array $row, int $position): array
     {
-        if (! array_key_exists(CredentialsField::Consumers->value, $row) || ! is_array($row[CredentialsField::Consumers->value])) {
-            throw CredentialsIsUnreadable::said(CredentialsField::Consumers, $position);
+        if (! array_key_exists(HandedOnWireField::Consumers->value, $row) || ! is_array($row[HandedOnWireField::Consumers->value])) {
+            throw CredentialsIsUnreadable::said(HandedOnWireField::Consumers, $position);
         }
 
         $found = [];
 
-        foreach ($row[CredentialsField::Consumers->value] as $one) {
+        foreach ($row[HandedOnWireField::Consumers->value] as $one) {
             if (! Required::isText($one)) {
-                throw CredentialsIsUnreadable::said(CredentialsField::Consumers, $position);
+                throw CredentialsIsUnreadable::said(HandedOnWireField::Consumers, $position);
             }
 
             $found[] = $one;

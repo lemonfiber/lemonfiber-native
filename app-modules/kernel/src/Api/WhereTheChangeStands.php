@@ -25,6 +25,7 @@ final readonly class WhereTheChangeStands
         public Stance $stance,
         public WhatAChangeComesTo $comesTo,
         private string $why,
+        private TheHoldersReached $consumers,
     ) {}
 
     /**
@@ -32,7 +33,7 @@ final readonly class WhereTheChangeStands
      */
     public static function at(ProposedChange $change, Stance $stance, WhatAChangeComesTo $comesTo): self
     {
-        return new self(change: $change, stance: $stance, comesTo: $comesTo, why: '');
+        return new self(change: $change, stance: $stance, comesTo: $comesTo, why: '', consumers: TheHoldersReached::of());
     }
 
     /**
@@ -45,7 +46,7 @@ final readonly class WhereTheChangeStands
      */
     public static function blocked(ProposedChange $change, string $why, WhatAChangeComesTo $comesTo): self
     {
-        return new self(change: $change, stance: Stance::Blocked, comesTo: $comesTo, why: $why);
+        return new self(change: $change, stance: Stance::Blocked, comesTo: $comesTo, why: $why, consumers: TheHoldersReached::of());
     }
 
     /**
@@ -59,5 +60,17 @@ final readonly class WhereTheChangeStands
     public function why(): string
     {
         return $this->why;
+    }
+
+    /** The same stand, with each service the stack reports a changed credential handed on to, and how far. */
+    public function handedOnTo(TheHoldersReached $consumers): self
+    {
+        return new self(change: $this->change, stance: $this->stance, comesTo: $this->comesTo, why: $this->why, consumers: $consumers);
+    }
+
+    /** Each service the stack reports the changed credential handed on to, and how far; none where the change hands nothing on. */
+    public function consumers(): TheHoldersReached
+    {
+        return $this->consumers;
     }
 }
