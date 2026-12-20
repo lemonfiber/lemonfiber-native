@@ -16,6 +16,7 @@ use Modules\Kernel\Api\ProposedChange;
 use Modules\Kernel\Api\Setting;
 use Modules\Kernel\Api\Settings;
 use Modules\Kernel\Api\Stance;
+use Modules\Kernel\Api\TheHoldersReached;
 use Modules\Kernel\Api\WhatASettingHolds;
 use Modules\Kernel\Api\WhatItHoldsNow;
 use Modules\Kernel\Api\WhereTheChangeStands;
@@ -23,6 +24,8 @@ use Modules\Kernel\Api\WhoPutItThere;
 use Modules\Sdk\Api\Fields\ConfigField;
 use Modules\Sdk\Internal\Attributions;
 use Modules\Sdk\Internal\InTheOrderSent;
+use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheHoldersRead;
 use Modules\Sdk\Internal\WhatTheReviewFound;
 use Modules\Sdk\Internal\Wire;
 
@@ -87,9 +90,29 @@ final readonly class Dials
 
         $comesTo = WhatTheReviewFound::in($data, $review);
 
-        return $stance === Stance::Blocked
+        $stands = $stance === Stance::Blocked
             ? WhereTheChangeStands::blocked($change, self::text($review, WireField::Refusal), $comesTo)
             : WhereTheChangeStands::at($change, $stance, $comesTo);
+
+        return $stands->handedOnTo(self::consumers($data));
+    }
+
+    /**
+     * Each service the changed credential was handed on to, and how far; none where the answer carries no `consumers`.
+     *
+     * @param array<mixed> $data
+     */
+    private static function consumers(array $data): TheHoldersReached
+    {
+        if (! array_key_exists(WireField::Consumers->value, $data) || $data[WireField::Consumers->value] === null) {
+            return TheHoldersReached::of();
+        }
+
+        return TheHoldersRead::in(
+            Required::rows($data, WireField::Consumers, SettingIsUnreadable::missing(WireField::Consumers)),
+            static fn(NamesAWireField $field): SettingIsUnreadable => SettingIsUnreadable::missing($field),
+            static fn(NamesAWireField $field, string $said, string ...$accepted): SettingIsUnreadable => SettingIsUnreadable::said($field, $said, ...$accepted),
+        );
     }
 
 

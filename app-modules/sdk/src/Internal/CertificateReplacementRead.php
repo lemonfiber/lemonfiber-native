@@ -10,8 +10,7 @@ use function is_array;
 use function is_string;
 
 use Modules\Kernel\Api\ACertificateReplacement;
-use Modules\Kernel\Api\AHolderReached;
-use Modules\Kernel\Api\HowFarAHolderWasReached;
+use Modules\Kernel\Api\TheHoldersReached;
 use Modules\Kernel\Api\WhereAReplacementSettled;
 use Modules\Sdk\Api\CredentialsIsUnreadable;
 use Modules\Sdk\Api\Fields\CredentialsField;
@@ -98,31 +97,15 @@ final readonly class CertificateReplacementRead
     /**
      * Each holder, and how far the replacement reached it.
      *
-     * @param  array<mixed>          $rotated
-     * @return list<AHolderReached>
+     * @param array<mixed> $rotated
      */
-    private static function holders(array $rotated): array
+    private static function holders(array $rotated): TheHoldersReached
     {
-        $found = [];
-
-        foreach (InTheOrderSent::rows(Required::rows($rotated, CredentialsField::Consumers, CredentialsIsUnreadable::replacement(CredentialsField::Consumers))) as $row) {
-            if (! is_array($row)) {
-                throw CredentialsIsUnreadable::replacement(CredentialsField::Consumers);
-            }
-
-            $reach = Required::rows($row, WireField::Reach, CredentialsIsUnreadable::replacement(WireField::Reach));
-            $said = self::text($reach, WireField::Reach);
-            $how = HowFarAHolderWasReached::tryFrom($said)
-                ?? throw CredentialsIsUnreadable::replacementSaid(WireField::Reach, $said, ...array_map(static fn(HowFarAHolderWasReached $case): string => $case->value, HowFarAHolderWasReached::cases()));
-
-            $found[] = AHolderReached::said(
-                self::text($row, CredentialsField::Consumer),
-                $how,
-                $how === HowFarAHolderWasReached::Updated ? '' : self::text($reach, WireField::Detail),
-            );
-        }
-
-        return $found;
+        return TheHoldersRead::in(
+            Required::rows($rotated, WireField::Consumers, CredentialsIsUnreadable::replacement(WireField::Consumers)),
+            static fn(NamesAWireField $field): CredentialsIsUnreadable => CredentialsIsUnreadable::replacement($field),
+            static fn(NamesAWireField $field, string $said, string ...$accepted): CredentialsIsUnreadable => CredentialsIsUnreadable::replacementSaid($field, $said, ...$accepted),
+        );
     }
 
     /**

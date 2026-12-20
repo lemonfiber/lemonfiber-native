@@ -60,6 +60,15 @@ return [
 
     'would_hold' => 'Er zou :value in komen te staan',
     'services_will_restart' => 'De betrokken diensten starten opnieuw op.',
+    'handed_on' => [
+        'heading' => 'Doorgegeven aan',
+        'consumer' => ':consumer: :reach',
+        'reach' => [
+            'updated' => 'heeft het gekregen',
+            'pending' => 'krijgt het nog, zodra dit gebeurt',
+            'failed' => 'heeft het niet gekregen, omdat',
+        ],
+    ],
     'worth_reading_twice' => 'Deze kan gegevens verplaatsen of een dienst wegnemen.',
 
     // Waar het terugzetten van elk bewerkt bestand wordt aangeboden.

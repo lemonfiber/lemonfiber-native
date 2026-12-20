@@ -40,6 +40,19 @@
         <x-design::note>{{ __('config.services_will_restart') }}</x-design::note>
     @endif
 
+    @if ($proposal->consumers !== [])
+        {{-- Each client the stack says the changed login was handed on to, and only those: a client it does not name is not said to have it. --}}
+        <x-design::heading>{{ __('config.handed_on.heading') }}</x-design::heading>
+        @forelse ($proposal->consumers as $consumer)
+            <x-design::body>{{ __('config.handed_on.consumer', ['consumer' => $consumer->holder, 'reach' => __($consumer->reachSaid)]) }}</x-design::body>
+            @if ($consumer->detail !== '')
+                <x-design::note>{{ $consumer->detail }}</x-design::note>
+            @endif
+        @empty
+            {{-- Unreachable: this list is drawn only where the stack named a client. --}}
+        @endforelse
+    @endif
+
     @if ($proposal->refusalSaid !== '')
         {{-- The stack's own words for why nothing was
              written. Shown as they stand: a reason this app

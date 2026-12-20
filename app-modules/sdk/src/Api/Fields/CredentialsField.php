@@ -17,9 +17,6 @@ enum CredentialsField: string implements NamesAWireField
 {
     use SaysWhereItSits;
 
-    /** Everything that authenticates with one credential. */
-    case Consumers = 'consumers';
-
     /** What is worth saying about one credential, where anything is. */
     case Advisory = 'advisory';
 
@@ -36,7 +33,4 @@ enum CredentialsField: string implements NamesAWireField
 
     /** What a replacement that landed did while proving it. */
     case Observed = 'observed';
-
-    /** The one service a replacement reached, or did not. */
-    case Consumer = 'consumer';
 }

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use Modules\Kernel\Api\HowFarAHolderWasReached;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheHoldersReached;
 use Modules\Kernel\Api\WhatAChangeComesTo;
 use Modules\Kernel\Api\WhereTheChangeStands;
+use Modules\Operator\Internal\ViewModels\AHolderAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\WhatAChangeTurnedOutToBe;
 
@@ -72,6 +75,7 @@ final readonly class HowAChangeReads
             wroteSomething: $stands->stance->wroteSomething(),
             refusalSaid: $stands->why(),
             comesTo: new HowWhatAChangeComesToReads()->in($stands->comesTo),
+            consumers: $this->consumers($stands->consumers()),
         );
     }
 
@@ -91,6 +95,32 @@ final readonly class HowAChangeReads
             wroteSomething: false,
             refusalSaid: '',
             comesTo: new HowWhatAChangeComesToReads()->in(WhatAChangeComesTo::nothing()),
+            consumers: [],
         );
+    }
+
+    /**
+     * Each service the changed credential was handed on to, in the stack's order and with its reason where it gave one.
+     *
+     * @return list<AHolderAsShown>
+     */
+    private function consumers(TheHoldersReached $consumers): array
+    {
+        $shown = [];
+
+        foreach ($consumers as $consumer) {
+            $shown[] = new AHolderAsShown(holder: $consumer->holder(), reachSaid: $this->reached($consumer->reach()), detail: $consumer->detail());
+        }
+
+        return $shown;
+    }
+
+    private function reached(HowFarAHolderWasReached $reach): string
+    {
+        return match ($reach) {
+            HowFarAHolderWasReached::Updated => 'config.handed_on.reach.updated',
+            HowFarAHolderWasReached::Pending => 'config.handed_on.reach.pending',
+            HowFarAHolderWasReached::Failed => 'config.handed_on.reach.failed',
+        };
     }
 }

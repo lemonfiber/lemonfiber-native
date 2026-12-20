@@ -73,6 +73,15 @@ return [
 
     'would_hold' => 'It would hold :value',
     'services_will_restart' => 'The services this affects will restart.',
+    'handed_on' => [
+        'heading' => 'Handed on to',
+        'consumer' => ':consumer: :reach',
+        'reach' => [
+            'updated' => 'given it',
+            'pending' => 'still to be given it, once this happens',
+            'failed' => 'not given it, because',
+        ],
+    ],
     'worth_reading_twice' => 'This one may move data or take a service away.',
 
     // Where putting every edited file back is offered from.
