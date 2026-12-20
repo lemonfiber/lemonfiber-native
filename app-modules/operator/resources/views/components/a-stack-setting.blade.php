@@ -2,9 +2,13 @@
      has not said, what holds it, and changing it or putting it back: chosen among
      the values it lists or typed where it lists none, moved alone or with the
      settings the stack's refusal names, rehearsed, agreed to, and followed while
-     the screen's change is about this one. --}}
+     the screen's change is about this one; what it is for, where the stack says,
+     beside its name. --}}
 <x-design::card>
     <x-design::strong>{{ $setting->name }}</x-design::strong>
+    @unless ($setting->description === '')
+        <x-design::body>{{ $setting->description }}</x-design::body>
+    @endunless
     @if ($setting->whose !== null)
         <x-design::note>{{ __($setting->whose->key, $setting->whose->filling) }}</x-design::note>
     @endif

@@ -295,6 +295,13 @@ final readonly class UnreadOnEnvelopesAToL
                 . 'becomes readable the day that changes, and not before.',
         ],
         [
+            'path' => 'ConfigEnvelope.consumers',
+            'because' => 'Each client a landed change to a credential that is handed on, such as the Usenet login, '
+                . 'reached, and how far; present only where the change replaced such a credential. No requirement '
+                . 'asks this app to draw it, and what the change came to is read from the review\'s `stance` after '
+                . 'the yes.',
+        ],
+        [
             'path' => 'ConfigEnvelope.changed',
             'because' => 'Whether the proposal in `review` was written. The review\'s `stance` answers the same '
                 . 'question, `applied` or not, and is what the screen reads after the yes; a second answer about '
@@ -471,7 +478,7 @@ final readonly class UnreadOnEnvelopesAToL
         ],
         [
             'path' => 'DashboardEnvelope.vpn',
-            'because' => 'The tunnel\'s exit and whether traffic leaves through it. VPN verification reaches this app as findings in the doctor report, and a failed one as an affected item of the health summary.',
+            'because' => 'The tunnel\'s exit, whether traffic leaves through it, and, in `guard_unasked`, why the egress guard could not be asked whether its tunnel is up. VPN verification reaches this app as findings in the doctor report, a guard that answered its tunnel down or could not be asked among them as `vpn.tunnel-up`, and a failed one as an affected item of the health summary.',
         ],
         [
             'path' => 'DashboardEnvelope.health.affected[].onset',

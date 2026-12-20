@@ -13,6 +13,7 @@ use Modules\Kernel\Api\ASettingValue;
 use Modules\Kernel\Api\TheChoices;
 use Modules\Kernel\Api\TheServicesReadingIt;
 use Modules\Kernel\Api\WhatAChoiceNeeds;
+use Modules\Kernel\Api\WhatItIsFor;
 use Modules\Kernel\Api\WhoseASettingIs;
 
 it('holds a setting under its name with the spaces around it left off', function (): void {
@@ -55,4 +56,16 @@ it('hangs together with a setting its choices hang on, and with one whose choice
         $domain->hangsTogetherWith($provider),
         $hangingOnItself->hangsTogetherWith($hangingOnItself),
     ])->toBe([true, true, false, false, false]);
+});
+
+it('says nothing of what it is for until the stack describes it, then that with the spaces around it left off, whichever else is said first', function (): void {
+    $setting = ASetting::read('vpn.provider', WhoseASettingIs::theCores(), TheServicesReadingIt::these(), ASettingValue::nothing());
+    $choices = TheChoices::these(AChoice::of('mullvad', WhatAChoiceNeeds::nothing(), open: true));
+    $described = $setting->describedAs(WhatItIsFor::said(' Which VPN provider the tunnel signs in to. '));
+
+    expect($setting->description()->shown())->toBe('')
+        ->and($described->description()->shown())->toBe('Which VPN provider the tunnel signs in to.')
+        ->and($described->among($choices)->defaultingTo(ASettingValue::value('mullvad'))->description()->shown())->toBe('Which VPN provider the tunnel signs in to.')
+        ->and($setting->among($choices)->defaultingTo(ASettingValue::value('mullvad'))->describedAs(WhatItIsFor::said('Which provider.'))->default()->said())->toBe('mullvad')
+        ->and($described->name())->toBe('vpn.provider');
 });

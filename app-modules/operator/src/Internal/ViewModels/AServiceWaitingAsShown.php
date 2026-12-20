@@ -12,7 +12,7 @@ final readonly class AServiceWaitingAsShown
     /**
      * @param ServiceId        $id      the service, to reach its screen by
      * @param string           $service the service, by its name
-     * @param list<ALineToSay> $wants   each thing it waits for, never with its value
+     * @param list<AWantAsShown> $wants   each thing it waits for, never with its value
      */
     public function __construct(
         public ServiceId $id,

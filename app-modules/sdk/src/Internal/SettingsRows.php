@@ -15,13 +15,14 @@ use Modules\Kernel\Api\AServiceReadingIt;
 use Modules\Kernel\Api\ASettingValue;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
+use Modules\Kernel\Api\WhatItIsFor;
 use Modules\Sdk\Api\Fields\SettingsField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\SettingsAreUnreadable;
 use Modules\Sdk\Api\WireField;
 
 /**
- * What every reader of the `settings` envelope reads alike: the payload, a list, a value that may be none, a service reading a setting, and services named in a list.
+ * What every reader of the `settings` envelope reads alike: the payload, a list, a value that may be none, what a setting or a choice is for, a service reading a setting, and services named in a list.
  */
 final readonly class SettingsRows
 {
@@ -73,6 +74,16 @@ final readonly class SettingsRows
         }
 
         return ASettingValue::value($row[$field->value]);
+    }
+
+    /**
+     * What a setting or one of its choices is for, as the stack wrote it, or nothing where it says nothing.
+     *
+     * @param array<mixed> $row
+     */
+    public static function description(array $row, string $where): WhatItIsFor
+    {
+        return WhatItIsFor::said(Optional::text($row, WireField::Description, SettingsAreUnreadable::missing(APath::beneath($where, WireField::Description->value))));
     }
 
     /** One service reading a setting or a secret: the service, the variable it reads it into, and the default it declares. */

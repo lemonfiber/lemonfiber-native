@@ -11,11 +11,13 @@ use Modules\Kernel\Api\WhatAServiceWaitsFor;
 use Modules\Operator\Internal\Listed;
 use Modules\Operator\Internal\ViewModels\ALineToSay;
 use Modules\Operator\Internal\ViewModels\AServiceWaitingAsShown;
+use Modules\Operator\Internal\ViewModels\AWantAsShown;
 
 /**
  * Each service the stack holds back until the operator gives what it needs to start, as every screen that names one draws it.
  *
- * A setting it waits for is named with its choices where it lists them; a
+ * A setting it waits for is named with its choices where it lists them, and
+ * what it is for beside it where the stack says; a
  * secret is named and said to be entered at the stack's terminal; the service
  * it runs through is named as waiting itself. None of it carries a value.
  */
@@ -61,7 +63,12 @@ final readonly class HowAServiceWaitingReads
         return new AServiceWaitingAsShown($waiting->service(), $waiting->service()->named(), $wants);
     }
 
-    private function want(WhatAServiceWaitsFor $want): ALineToSay
+    private function want(WhatAServiceWaitsFor $want): AWantAsShown
+    {
+        return new AWantAsShown($this->said($want), $want->description()->shown());
+    }
+
+    private function said(WhatAServiceWaitsFor $want): ALineToSay
     {
         return $want->either(
             setting: static fn(string $setting, array $choices): ALineToSay => $choices === []

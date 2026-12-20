@@ -12,11 +12,13 @@ final readonly class AChoiceAsShown
      * @param bool             $isOpen  whether it is a choice now
      * @param list<ALineToSay> $needs   each setting it needs, with the values that setting has to hold one of
      * @param list<string>     $hangsOn each setting it needs, by its name
+     * @param string           $description what choosing it means, as the stack wrote it, blank where it says nothing
      */
     public function __construct(
         public string $value,
         public bool $isOpen,
         public array $needs,
         public array $hangsOn,
+        public string $description,
     ) {}
 }

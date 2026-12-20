@@ -97,6 +97,7 @@ final readonly class HowASettingIsShown
             default: $setting->default()->said(),
             readers: $this->readers($setting->readers()),
             choices: $this->choices($setting->choices()),
+            description: $setting->description()->shown(),
         );
     }
 
@@ -118,7 +119,7 @@ final readonly class HowASettingIsShown
                 $hangsOn[] = $setting;
             }
 
-            $shown[] = new AChoiceAsShown($choice->value(), $choice->isOpenNow(), $needs, $hangsOn);
+            $shown[] = new AChoiceAsShown($choice->value(), $choice->isOpenNow(), $needs, $hangsOn, $choice->description()->shown());
         }
 
         return $shown;

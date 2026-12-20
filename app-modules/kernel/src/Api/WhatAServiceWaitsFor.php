@@ -11,29 +11,41 @@ use Closure;
 use function trim;
 
 /**
- * One thing a service held back waits for, never with its value: a setting, with its choices where it lists them; a secret; or the service it runs through, held back itself.
+ * One thing a service held back waits for, never with its value: a setting, with its choices where it lists them and what it is for where the stack says; a secret; or the service it runs through, held back itself.
  */
 final readonly class WhatAServiceWaitsFor
 {
     /** @param list<string> $choices */
-    private function __construct(private KindOfThingWaitedFor $is, private string $named, private array $choices) {}
+    private function __construct(private KindOfThingWaitedFor $is, private string $named, private array $choices, private WhatItIsFor $description) {}
 
     /** A setting only the operator holds, or one holding a value outside its choices, with the values it accepts where it lists any; a blank name is refused. */
     public static function aSetting(string $setting, string ...$choices): self
     {
-        return new self(KindOfThingWaitedFor::Setting, self::named($setting), array_values($choices));
+        return new self(KindOfThingWaitedFor::Setting, self::named($setting), array_values($choices), WhatItIsFor::nothing());
     }
 
     /** A secret nobody has entered, by its name in the secret store; a blank name is refused. */
     public static function aSecret(string $secret): self
     {
-        return new self(KindOfThingWaitedFor::Secret, self::named($secret), []);
+        return new self(KindOfThingWaitedFor::Secret, self::named($secret), [], WhatItIsFor::nothing());
+    }
+
+    /** The same setting waited for, saying what it is for as the stack wrote it; a secret or a service says nothing more. */
+    public function describedAs(WhatItIsFor $description): self
+    {
+        return $this->is === KindOfThingWaitedFor::Setting ? new self($this->is, $this->named, $this->choices, $description) : $this;
+    }
+
+    /** What the setting waited for is for, or nothing where the stack says nothing or it is not a setting. */
+    public function description(): WhatItIsFor
+    {
+        return $this->description;
     }
 
     /** The service it runs through, held back itself. */
     public static function aService(ServiceId $service): self
     {
-        return new self(KindOfThingWaitedFor::Service, $service->named(), []);
+        return new self(KindOfThingWaitedFor::Service, $service->named(), [], WhatItIsFor::nothing());
     }
 
     /**

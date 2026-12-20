@@ -7,14 +7,18 @@ namespace Modules\Operator\Tests\Internal\Presenters;
 use function expect;
 use function it;
 
+use Modules\Kernel\Api\AChoice;
 use Modules\Kernel\Api\ASecret;
 use Modules\Kernel\Api\AServiceReadingIt;
 use Modules\Kernel\Api\ASetting;
 use Modules\Kernel\Api\ASettingValue;
 use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\TheChoices;
 use Modules\Kernel\Api\TheSecretsRead;
 use Modules\Kernel\Api\TheServicesReadingIt;
 use Modules\Kernel\Api\TheSettingsRead;
+use Modules\Kernel\Api\WhatAChoiceNeeds;
+use Modules\Kernel\Api\WhatItIsFor;
 use Modules\Kernel\Api\WhereASecretCameFrom;
 use Modules\Kernel\Api\WhoseASettingIs;
 use Modules\Operator\Internal\Presenters\HowASettingIsShown;
@@ -74,4 +78,19 @@ it('draws a secret by whether a value is held and where it came from, and never 
         ->and($rows[1]->whose)->toEqual(new ALineToSay('plugins.settings.a_namespaces', ['namespace' => 'gluetun']))
         ->and($rows[1]->heldSaid)->toBe('plugins.settings.secret_unset')
         ->and($rows[1]->fromSaid)->toBe(WhereASecretCameFrom::Unsaid->saidOnTheScreen());
+});
+
+it('carries what a setting and each of its choices are for as the stack wrote them, and nothing where it says nothing', function (): void {
+    $provider = ASetting::read('vpn.provider', WhoseASettingIs::theCores(), TheServicesReadingIt::these(), ASettingValue::nothing())
+        ->among(TheChoices::these(
+            AChoice::of('mullvad', WhatAChoiceNeeds::nothing(), open: true),
+            AChoice::of('pia', WhatAChoiceNeeds::nothing(), open: true)->describedAs(WhatItIsFor::said('Private Internet Access, see <https://pia.example>.')),
+        ))
+        ->describedAs(WhatItIsFor::said('Which provider the tunnel signs in to.'));
+    [$described, $countries] = new HowASettingIsShown(WhoseASettingIs::theCores())->settings(TheSettingsRead::these($provider, theCountriesSetting()));
+
+    expect($described->description)->toBe('Which provider the tunnel signs in to.')
+        ->and($described->choices[0]->description)->toBe('')
+        ->and($described->choices[1]->description)->toBe('Private Internet Access, see <https://pia.example>.')
+        ->and($countries->description)->toBe('');
 });

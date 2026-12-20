@@ -38,6 +38,7 @@ use Modules\Kernel\Api\WhatAChoiceNeeds;
 use Modules\Kernel\Api\WhatAServiceWaitsFor;
 use Modules\Kernel\Api\WhatASettingFallsBackTo;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
+use Modules\Kernel\Api\WhatItIsFor;
 use Modules\Kernel\Api\WhatTheChangeReaches;
 use Modules\Kernel\Api\WhatTheSettingRunDid;
 use Modules\Kernel\Api\WhatWasFoundOfTheSettings;
@@ -91,11 +92,11 @@ function whatAStackSaysOfItsSettings(array $changed = []): array
         'rehearsed' => false,
         'settings' => [
             ['name' => 'vpn.countries', 'whose' => ['of' => 'namespace', 'namespace' => 'gluetun'], 'readers' => [['service' => 'gluetun', 'variable' => 'SERVER_COUNTRIES', 'default' => 'Netherlands', 'needs' => [], 'met' => true]], 'value' => 'Belgium', 'environment' => 'GLUETUN_SERVER_COUNTRIES'],
-            ['name' => 'domain', 'whose' => ['of' => 'core'], 'readers' => [['service' => 'caddy', 'variable' => 'DOMAIN', 'needs' => [], 'met' => true], ['service' => 'gluetun', 'variable' => 'PUBLIC_HOST', 'needs' => ['vpn.type' => ['wireguard']], 'met' => false]], 'default' => 'home.arpa'],
+            ['name' => 'domain', 'whose' => ['of' => 'core'], 'readers' => [['service' => 'caddy', 'variable' => 'DOMAIN', 'needs' => [], 'met' => true], ['service' => 'gluetun', 'variable' => 'PUBLIC_HOST', 'needs' => ['vpn.type' => ['wireguard']], 'met' => false]], 'default' => 'home.arpa', 'description' => 'The name <b>this</b> stack answers at, as in https://home.arpa.'],
             ['name' => 'vpn.provider', 'whose' => ['of' => 'namespace', 'namespace' => 'gluetun'], 'readers' => [], 'value' => 'mullvad', 'choices' => [
-                ['value' => 'mullvad', 'needs' => [], 'open' => true],
-                ['value' => 'pia', 'needs' => ['vpn.type' => ['openvpn'], 'vpn.port' => ['1194', '1197']], 'open' => false],
-            ]],
+                ['value' => 'mullvad', 'needs' => [], 'open' => true, 'description' => null],
+                ['value' => 'pia', 'needs' => ['vpn.type' => ['openvpn'], 'vpn.port' => ['1194', '1197']], 'open' => false, 'description' => 'Private Internet Access, over OpenVPN.'],
+            ], 'description' => null],
         ],
         'secrets' => [
             ['name' => 'vpn.key', 'whose' => ['of' => 'namespace', 'namespace' => 'gluetun'], 'readers' => [['service' => 'gluetun', 'variable' => 'WIREGUARD_PRIVATE_KEY', 'needs' => [], 'met' => true]], 'held' => true, 'from' => 'operator'],
@@ -103,8 +104,8 @@ function whatAStackSaysOfItsSettings(array $changed = []): array
         ],
         'waiting' => [
             ['service' => 'gluetun', 'wants' => [
-                ['kind' => 'setting', 'setting' => 'vpn.provider', 'choices' => ['mullvad', 'pia']],
-                ['kind' => 'setting', 'setting' => 'vpn.countries'],
+                ['kind' => 'setting', 'setting' => 'vpn.provider', 'choices' => ['mullvad', 'pia'], 'description' => 'Which provider the tunnel signs in to.'],
+                ['kind' => 'setting', 'setting' => 'vpn.countries', 'description' => null],
                 ['kind' => 'secret', 'secret' => 'vpn.key'],
             ]],
             ['service' => 'qbittorrent', 'wants' => [['kind' => 'service', 'service' => 'gluetun']]],
@@ -144,10 +145,10 @@ function theSameSettingsTheServicesRead(): TheServicesSettings
     return TheServicesSettings::of(
         TheSettingsRead::these(
             ASetting::read('vpn.countries', WhoseASettingIs::theNamespaces('gluetun'), TheServicesReadingIt::these(AServiceReadingIt::of(ServiceId::called('gluetun'), 'SERVER_COUNTRIES', ASettingValue::value('Netherlands'))), ASettingValue::value('Belgium')),
-            ASetting::read('domain', WhoseASettingIs::theCores(), TheServicesReadingIt::these(AServiceReadingIt::of(ServiceId::called('caddy'), 'DOMAIN', ASettingValue::nothing()), AServiceReadingIt::of(ServiceId::called('gluetun'), 'PUBLIC_HOST', ASettingValue::nothing())), ASettingValue::nothing())->defaultingTo(ASettingValue::value('home.arpa')),
+            ASetting::read('domain', WhoseASettingIs::theCores(), TheServicesReadingIt::these(AServiceReadingIt::of(ServiceId::called('caddy'), 'DOMAIN', ASettingValue::nothing()), AServiceReadingIt::of(ServiceId::called('gluetun'), 'PUBLIC_HOST', ASettingValue::nothing())), ASettingValue::nothing())->defaultingTo(ASettingValue::value('home.arpa'))->describedAs(WhatItIsFor::said('The name <b>this</b> stack answers at, as in https://home.arpa.')),
             ASetting::read('vpn.provider', WhoseASettingIs::theNamespaces('gluetun'), TheServicesReadingIt::these(), ASettingValue::value('mullvad'))->among(TheChoices::these(
                 AChoice::of('mullvad', WhatAChoiceNeeds::nothing(), open: true),
-                AChoice::of('pia', WhatAChoiceNeeds::holding('vpn.type', 'openvpn')->and(WhatAChoiceNeeds::holding('vpn.port', '1194', '1197')), open: false),
+                AChoice::of('pia', WhatAChoiceNeeds::holding('vpn.type', 'openvpn')->and(WhatAChoiceNeeds::holding('vpn.port', '1194', '1197')), open: false)->describedAs(WhatItIsFor::said('Private Internet Access, over OpenVPN.')),
             )),
         ),
         TheSecretsRead::these(
@@ -155,7 +156,7 @@ function theSameSettingsTheServicesRead(): TheServicesSettings
             ASecret::read('proxy.token', WhoseASettingIs::theCores(), TheServicesReadingIt::these(AServiceReadingIt::of(ServiceId::called('caddy'), 'TOKEN', ASettingValue::nothing())), held: false, from: WhereASecretCameFrom::Unsaid),
         ),
     )->holdingBack(TheServicesWaiting::these(
-        AServiceWaiting::for(ServiceId::called('gluetun'), WhatAServiceWaitsFor::aSetting('vpn.provider', 'mullvad', 'pia'), WhatAServiceWaitsFor::aSetting('vpn.countries'), WhatAServiceWaitsFor::aSecret('vpn.key')),
+        AServiceWaiting::for(ServiceId::called('gluetun'), WhatAServiceWaitsFor::aSetting('vpn.provider', 'mullvad', 'pia')->describedAs(WhatItIsFor::said('Which provider the tunnel signs in to.')), WhatAServiceWaitsFor::aSetting('vpn.countries'), WhatAServiceWaitsFor::aSecret('vpn.key')),
         AServiceWaiting::for(ServiceId::called('qbittorrent'), WhatAServiceWaitsFor::aService(ServiceId::called('gluetun'))),
     ));
 }
@@ -238,13 +239,14 @@ function everySettingSaid(TheServicesSettings $settings): string
 
     foreach ($settings->settings() as $setting) {
         $said[] = sprintf(
-            '%s(%s)[%s]%s%s%s',
+            '%s(%s)[%s]%s%s%s%s',
             $setting->name(),
             whoseItIsSaid($setting->whose()),
             theReadersSaid($setting->readers()),
             $setting->default()->isHeld() ? sprintf(' default %s', $setting->default()->said()) : '',
             $setting->value()->isHeld() ? sprintf('=%s', $setting->value()->said()) : '',
             theChoicesSaid($setting->choices()),
+            theDescriptionSaid($setting->description()->shown()),
         );
     }
 
@@ -266,6 +268,12 @@ function everySettingSaid(TheServicesSettings $settings): string
     return implode(' | ', $said);
 }
 
+/** What a setting, a choice or a setting waited for is for, folded, or nothing where it says nothing. */
+function theDescriptionSaid(string $description): string
+{
+    return $description === '' ? '' : sprintf(' "%s"', $description);
+}
+
 /** A setting's choices, folded, or nothing where it lists none. */
 function theChoicesSaid(TheChoices $choices): string
 {
@@ -278,7 +286,7 @@ function theChoicesSaid(TheChoices $choices): string
             $needs[] = sprintf('%s=%s', $setting, implode('/', $values));
         }
 
-        $said[] = sprintf('%s %s%s', $choice->value(), $choice->isOpenNow() ? 'open' : 'closed', $needs === [] ? '' : sprintf(' needs %s', implode(',', $needs)));
+        $said[] = sprintf('%s %s%s%s', $choice->value(), $choice->isOpenNow() ? 'open' : 'closed', $needs === [] ? '' : sprintf(' needs %s', implode(',', $needs)), theDescriptionSaid($choice->description()->shown()));
     }
 
     return $choices->isEmpty() ? '' : sprintf('{%s}', implode('; ', $said));
@@ -291,7 +299,7 @@ function theWaitingSaid(AServiceWaiting $waiting): string
 
     foreach ($waiting as $want) {
         $wants[] = $want->either(
-            setting: static fn(string $setting, array $choices): TheWordCarriedOut => new TheWordCarriedOut(sprintf('setting %s(%s)', $setting, implode(',', $choices))),
+            setting: static fn(string $setting, array $choices): TheWordCarriedOut => new TheWordCarriedOut(sprintf('setting %s(%s)%s', $setting, implode(',', $choices), theDescriptionSaid($want->description()->shown()))),
             secret: static fn(string $secret): TheWordCarriedOut => new TheWordCarriedOut(sprintf('secret %s', $secret)),
             service: static fn(ServiceId $service): TheWordCarriedOut => new TheWordCarriedOut(sprintf('service %s', $service->named())),
         )->said;
@@ -397,7 +405,7 @@ function theYesToGermany(): ASettingChangeAgreed
 }
 
 /** What the listing above folds to. */
-const EVERY_SETTING_SAID = 'vpn.countries(gluetun)[gluetun:SERVER_COUNTRIES=Netherlands]=Belgium | domain(core)[caddy:DOMAIN,gluetun:PUBLIC_HOST] default home.arpa | vpn.provider(gluetun)[]=mullvad{mullvad open; pia closed needs vpn.type=openvpn,vpn.port=1194/1197} | secret vpn.key(gluetun)[gluetun:WIREGUARD_PRIVATE_KEY] held operator | secret proxy.token(core)[caddy:TOKEN] unset unsaid | waiting gluetun: setting vpn.provider(mullvad,pia), setting vpn.countries(), secret vpn.key | waiting qbittorrent: service gluetun';
+const EVERY_SETTING_SAID = 'vpn.countries(gluetun)[gluetun:SERVER_COUNTRIES=Netherlands]=Belgium | domain(core)[caddy:DOMAIN,gluetun:PUBLIC_HOST] default home.arpa "The name <b>this</b> stack answers at, as in https://home.arpa." | vpn.provider(gluetun)[]=mullvad{mullvad open; pia closed needs vpn.type=openvpn,vpn.port=1194/1197 "Private Internet Access, over OpenVPN."} | secret vpn.key(gluetun)[gluetun:WIREGUARD_PRIVATE_KEY] held operator | secret proxy.token(core)[caddy:TOKEN] unset unsaid | waiting gluetun: setting vpn.provider(mullvad,pia) "Which provider the tunnel signs in to.", setting vpn.countries(), secret vpn.key | waiting qbittorrent: service gluetun';
 
 it('reads every setting and secret the services read, whose each is and who reads it, never a secret\'s value', function (): void {
     $ways = [
@@ -455,6 +463,8 @@ it('reads a listing it cannot read whole as one it could not read, never as a sh
     'a need keyed rather than listed' => [['settings' => [['name' => 'vpn.provider', 'whose' => ['of' => 'core'], 'readers' => [], 'choices' => [['value' => 'pia', 'needs' => ['vpn.type' => ['first' => 'openvpn']], 'open' => false]]]]]],
     'a needed value that is not text' => [['settings' => [['name' => 'vpn.provider', 'whose' => ['of' => 'core'], 'readers' => [], 'choices' => [['value' => 'pia', 'needs' => ['vpn.type' => [7]], 'open' => false]]]]]],
     'a choice with no word on whether it is open' => [['settings' => [['name' => 'vpn.provider', 'whose' => ['of' => 'core'], 'readers' => [], 'choices' => [['value' => 'mullvad', 'needs' => []]]]]]],
+    'a setting described by something that is not text' => [['settings' => [['name' => 'domain', 'whose' => ['of' => 'core'], 'readers' => [], 'description' => ['the name']]]]],
+    'a choice described by something that is not text' => [['settings' => [['name' => 'vpn.provider', 'whose' => ['of' => 'core'], 'readers' => [], 'choices' => [['value' => 'mullvad', 'needs' => [], 'open' => true, 'description' => 7]]]]]],
     'no word on what is waiting' => [['waiting' => null]],
     'waiting keyed rather than listed' => [['waiting' => ['gluetun' => ['service' => 'gluetun', 'wants' => []]]]],
     'a service waiting that is a word' => [['waiting' => ['gluetun']]],
@@ -468,6 +478,7 @@ it('reads a listing it cannot read whole as one it could not read, never as a sh
     'choices waited for that are a word' => [['waiting' => [['service' => 'gluetun', 'wants' => [['kind' => 'setting', 'setting' => 'vpn.provider', 'choices' => 'mullvad']]]]]],
     'choices waited for keyed rather than listed' => [['waiting' => [['service' => 'gluetun', 'wants' => [['kind' => 'setting', 'setting' => 'vpn.provider', 'choices' => ['first' => 'mullvad']]]]]]],
     'a choice waited for that is not text' => [['waiting' => [['service' => 'gluetun', 'wants' => [['kind' => 'setting', 'setting' => 'vpn.provider', 'choices' => [7]]]]]]],
+    'a setting waited for described by something that is not text' => [['waiting' => [['service' => 'gluetun', 'wants' => [['kind' => 'setting', 'setting' => 'vpn.provider', 'description' => false]]]]]],
     'a secret waited for with no name' => [['waiting' => [['service' => 'gluetun', 'wants' => [['kind' => 'secret']]]]]],
     'a service waited for with no name' => [['waiting' => [['service' => 'qbittorrent', 'wants' => [['kind' => 'service', 'service' => ' ']]]]]],
     'a secret that is a word' => [['secrets' => ['vpn.key']]],
