@@ -14,6 +14,7 @@ use function is_array;
 use Modules\Kernel\Api\AHolderReached;
 use Modules\Kernel\Api\HowFarAHolderWasReached;
 use Modules\Kernel\Api\TheHoldersReached;
+use Modules\Sdk\Api\HandedOnWireField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\WireField;
 
@@ -38,7 +39,7 @@ final readonly class TheHoldersRead
 
         foreach (InTheOrderSent::rows($rows) as $row) {
             if (! is_array($row)) {
-                throw $refused(WireField::Consumers);
+                throw $refused(HandedOnWireField::Consumers);
             }
 
             $reach = Required::rows($row, WireField::Reach, $refused(WireField::Reach));
@@ -47,7 +48,7 @@ final readonly class TheHoldersRead
                 ?? throw $unknown(WireField::Reach, $said, ...array_map(static fn(HowFarAHolderWasReached $case): string => $case->value, HowFarAHolderWasReached::cases()));
 
             $found[] = AHolderReached::said(
-                Required::text($row, WireField::Consumer, $refused(WireField::Consumer)),
+                Required::text($row, HandedOnWireField::Consumer, $refused(HandedOnWireField::Consumer)),
                 $how,
                 $how === HowFarAHolderWasReached::Updated ? '' : Required::text($reach, WireField::Detail, $refused(WireField::Detail)),
             );

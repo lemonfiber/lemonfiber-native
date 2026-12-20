@@ -997,10 +997,4 @@ enum WireField: string implements NamesAWireField
 
     /** What something is for, in its author's words: a plugin the catalogue offers, a setting, or one of its choices. */
     case Description = 'description';
-
-    /** Every service a credential is handed on to: everything that authenticates with one credential, or each a replacement or a changed login reached. */
-    case Consumers = 'consumers';
-
-    /** The one service a handed-on credential reached, or did not. */
-    case Consumer = 'consumer';
 }

@@ -14,6 +14,7 @@ use Modules\Kernel\Api\TheHoldersReached;
 use Modules\Kernel\Api\WhereAReplacementSettled;
 use Modules\Sdk\Api\CredentialsIsUnreadable;
 use Modules\Sdk\Api\Fields\CredentialsField;
+use Modules\Sdk\Api\HandedOnWireField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\WireField;
 
@@ -102,7 +103,7 @@ final readonly class CertificateReplacementRead
     private static function holders(array $rotated): TheHoldersReached
     {
         return TheHoldersRead::in(
-            Required::rows($rotated, WireField::Consumers, CredentialsIsUnreadable::replacement(WireField::Consumers)),
+            Required::rows($rotated, HandedOnWireField::Consumers, CredentialsIsUnreadable::replacement(HandedOnWireField::Consumers)),
             static fn(NamesAWireField $field): CredentialsIsUnreadable => CredentialsIsUnreadable::replacement($field),
             static fn(NamesAWireField $field, string $said, string ...$accepted): CredentialsIsUnreadable => CredentialsIsUnreadable::replacementSaid($field, $said, ...$accepted),
         );

@@ -104,12 +104,12 @@ final readonly class Dials
      */
     private static function consumers(array $data): TheHoldersReached
     {
-        if (! array_key_exists(WireField::Consumers->value, $data) || $data[WireField::Consumers->value] === null) {
+        if (! array_key_exists(HandedOnWireField::Consumers->value, $data) || $data[HandedOnWireField::Consumers->value] === null) {
             return TheHoldersReached::of();
         }
 
         return TheHoldersRead::in(
-            Required::rows($data, WireField::Consumers, SettingIsUnreadable::missing(WireField::Consumers)),
+            Required::rows($data, HandedOnWireField::Consumers, SettingIsUnreadable::missing(HandedOnWireField::Consumers)),
             static fn(NamesAWireField $field): SettingIsUnreadable => SettingIsUnreadable::missing($field),
             static fn(NamesAWireField $field, string $said, string ...$accepted): SettingIsUnreadable => SettingIsUnreadable::said($field, $said, ...$accepted),
         );
