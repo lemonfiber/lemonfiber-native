@@ -7,7 +7,6 @@ namespace Modules\Operator\Internal\Presenters;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ChangingASetting;
 use Modules\Kernel\Api\Obstacle;
-use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\TheSettingAsChanged;
 use Modules\Kernel\Api\TheSettingMoves;
 use Modules\Kernel\Api\WhatTheSettingRunDid;
@@ -72,11 +71,12 @@ final readonly class HowASettingChangeReads
             change: new TheSettingChangeAsShown(
                 didSaid: $report->did()->saidOnTheScreen(),
                 mayBeAgreed: $report->did() === WhatTheSettingRunDid::Rehearsed,
+                landed: $report->did() === WhatTheSettingRunDid::Applied,
                 toDefault: $report->change()->how() === ChangingASetting::Clear,
                 moves: $this->moves($report->moves()),
-                restarts: $this->listed($report->reaches()->restarts()),
-                regenerates: $this->listed($report->reaches()->regenerates()),
-                starts: $this->listed($report->reaches()->starts()),
+                restarts: Listed::services($report->reaches()->restarts()),
+                regenerates: Listed::services($report->reaches()->regenerates()),
+                starts: Listed::services($report->reaches()->starts()),
                 waiting: new HowAServiceWaitingReads()->these($report->reaches()->leavesWaiting()),
                 unrestarted: $report->reaches()->unrestarted(),
                 guards: new HowAMoveInPlaceReads()->guards($report->guards()),
@@ -100,17 +100,6 @@ final readonly class HowASettingChangeReads
         return $shown;
     }
 
-    /** The services, named and listed in their order. */
-    private function listed(Services $services): string
-    {
-        $named = [];
-
-        foreach ($services as $service) {
-            $named[] = $service->named();
-        }
-
-        return Listed::these(...$named);
-    }
 
     private function without(WhereTheWorkStands $stands): TheSettingChangeTurnedOutToBe
     {

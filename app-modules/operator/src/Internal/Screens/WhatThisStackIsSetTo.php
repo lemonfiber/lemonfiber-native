@@ -17,6 +17,7 @@ use Modules\Kernel\Api\Arranging;
 use Modules\Kernel\Api\AskingHowItRunsWithoutLemonfiber;
 use Modules\Kernel\Api\AskingWhatSetupSettled;
 use Modules\Kernel\Api\Concealed;
+use Modules\Kernel\Api\EnteringASecret;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\HowItRunsWithoutLemonfiber;
 use Modules\Kernel\Api\ItsContent;
@@ -100,6 +101,7 @@ final class WhatThisStackIsSetTo extends NativeComponent implements AwaitsAnOutc
         protected readonly Adjusting $adjusting,
         protected readonly SettingWhatServicesRead $tuning,
         private readonly SecureStorage $storage,
+        protected readonly EnteringASecret $keeping,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
         protected readonly WhatItListensWith $listening,

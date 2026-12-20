@@ -65,7 +65,7 @@ const WHAT_REACHES_A_CLIENT_ITSELF = [
  * @var array<class-string, string>
  */
 const WHAT_OFFERS_NOTHING_ON_ITS_OWN_SCREEN = [
-    WhatThisStackRuns::class => 'reads what the stack runs through the port that also starts and stops it, and leads to the screen that offers each verb',
+    WhatThisStackRuns::class => 'reads what the stack runs through the port that also starts and stops it, and leads to the screen that offers each verb; entering a secret a service it draws waits for is offered by the component that draws that service',
     TheOutsideWatcher::class => 'reads what the stack says of its own services through the port that also starts and stops them, beside what the watcher says, and offers no verb',
     WhatElseIsRunningHere::class => 'reads what else runs on the machine through the port that also starts and stops a service, and offers no verb',
     WhatWouldBePutRight::class => 'its reading is the repair\'s own request, so the gate in front of the reading is the gate in front of its yes',

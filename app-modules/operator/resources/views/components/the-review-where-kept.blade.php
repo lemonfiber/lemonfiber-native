@@ -19,7 +19,7 @@
         <x-operator::refused-in-its-words :refused="$going->refused" />
     </x-design::notice>
 @elseif ($going->change !== null)
-    <x-operator::what-a-setting-change-comes-to :change="$going->change" />
+    <x-operator::what-a-setting-change-comes-to :change="$going->change" :entering="$entering" />
 @endif
 
 @if ($going->change?->mayBeAgreed ?? false)

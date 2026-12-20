@@ -38,4 +38,7 @@ enum SettingsField: string implements NamesAWireField
 
     /** Whether a value a setting accepts is a choice now. */
     case Open = 'open';
+
+    /** The secret a `settings-secret` run entered, never with its value. */
+    case Entered = 'entered';
 }

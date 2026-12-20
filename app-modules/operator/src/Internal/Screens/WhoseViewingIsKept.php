@@ -7,6 +7,7 @@ namespace Modules\Operator\Internal\Screens;
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Kernel\Api\Concealed;
+use Modules\Kernel\Api\EnteringASecret;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\ItsContent;
 use Modules\Kernel\Api\SecureStorage;
@@ -48,6 +49,7 @@ final class WhoseViewingIsKept extends NativeComponent implements AwaitsAnOutcom
     public function __construct(
         protected readonly SettingWhatServicesRead $tuning,
         protected readonly SecureStorage $storage,
+        protected readonly EnteringASecret $keeping,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
         protected readonly WhatItListensWith $listening,

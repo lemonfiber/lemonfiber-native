@@ -6,6 +6,7 @@ namespace Modules\Sdk\Internal;
 
 use function array_is_list;
 use function array_key_exists;
+use function array_map;
 use function is_array;
 use function is_string;
 
@@ -16,6 +17,7 @@ use Modules\Kernel\Api\ASettingValue;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\WhatItIsFor;
+use Modules\Kernel\Api\WhoseASettingIs;
 use Modules\Sdk\Api\Fields\SettingsField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\SettingsAreUnreadable;
@@ -84,6 +86,24 @@ final readonly class SettingsRows
     public static function description(array $row, string $where): WhatItIsFor
     {
         return WhatItIsFor::said(Optional::text($row, WireField::Description, SettingsAreUnreadable::missing(APath::beneath($where, WireField::Description->value))));
+    }
+
+    /**
+     * Whose a setting, a secret or an entered secret is: the core's, or a namespace's.
+     *
+     * @param array<mixed> $row
+     */
+    public static function whose(array $row, string $at): WhoseASettingIs
+    {
+        $where = APath::beneath($at, WireField::Whose->value);
+        $whose = Required::rows($row, WireField::Whose, SettingsAreUnreadable::missing($where));
+        $of = Required::text($whose, WireField::Of, SettingsAreUnreadable::missing(APath::beneath($where, WireField::Of->value)));
+
+        return match (WhichOwner::tryFrom($of)) {
+            WhichOwner::Core => WhoseASettingIs::theCores(),
+            WhichOwner::Namespace => WhoseASettingIs::theNamespaces(Required::text($whose, SettingsField::Namespace, SettingsAreUnreadable::missing(APath::beneath($where, SettingsField::Namespace->value)))),
+            null => throw SettingsAreUnreadable::word(APath::beneath($where, WireField::Of->value), $of, ...array_map(static fn(WhichOwner $case): string => $case->value, WhichOwner::cases())),
+        };
     }
 
     /** One service reading a setting or a secret: the service, the variable it reads it into, and the default it declares. */

@@ -9,22 +9,32 @@ use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Kernel\Api\AgreedTo;
 use Modules\Kernel\Api\Concealed;
+use Modules\Kernel\Api\EnteringASecret;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\HowOftenAScreenLooks;
 use Modules\Kernel\Api\ItsContent;
+use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\SecureStorage;
+use Modules\Kernel\Api\Session;
+use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Supervising;
 use Modules\Kernel\Api\Switching;
 use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhatToDoWithIt;
 use Modules\Kernel\Api\WhatToDoWithTheDownloads;
+use Modules\Operator\Internal\ASettingChangeFollowed;
 use Modules\Operator\Internal\AwaitsAnOutcome;
+use Modules\Operator\Internal\EntersASecret;
 use Modules\Operator\Internal\NamesTheWordsItDraws;
+use Modules\Operator\Internal\NotAJobItFollows;
 use Modules\Operator\Internal\OffersTheAppsSettings;
+use Modules\Operator\Internal\Presenters\HowEnteringASecretReads;
 use Modules\Operator\Internal\Presenters\HowPausingReads;
 use Modules\Operator\Internal\SwitchesTheForms;
 use Modules\Operator\Internal\TakesItsFormsAFrameLater;
+use Modules\Operator\Internal\TheOnlyJob;
+use Modules\Operator\Internal\ViewModels\SaysWhereTheWorkStands;
 use Modules\Operator\Internal\ViewModels\TheFormsAsFound;
 use Modules\Operator\Internal\ViewModels\WhatThisStackRunsTurnedOutToBe;
 use Modules\Services\Api\KeepingWhatItRuns;
@@ -35,6 +45,7 @@ use Native\Mobile\Attributes\Lazy;
 use Native\Mobile\Attributes\Poll;
 use Native\Mobile\Edge\Element;
 use Native\Mobile\Edge\NativeComponent;
+use UnitEnum;
 
 use function view;
 
@@ -109,6 +120,7 @@ final class WhatThisStackRuns extends NativeComponent implements AwaitsAnOutcome
     use OffersTheAppsSettings;
     use TakesItsFormsAFrameLater;
     use LetsGoOfARefusedSession;
+    use EntersASecret;
     use SwitchesTheForms, FindsItsWayAround {
         SwitchesTheForms::letGoOfWhatElseItHears insteadof FindsItsWayAround;
     }
@@ -124,6 +136,7 @@ final class WhatThisStackRuns extends NativeComponent implements AwaitsAnOutcome
     public function __construct(
         private readonly Supervising $supervising,
         private readonly SecureStorage $storage,
+        protected readonly EnteringASecret $keeping,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
         protected readonly WhatItListensWith $listening,
@@ -197,6 +210,39 @@ final class WhatThisStackRuns extends NativeComponent implements AwaitsAnOutcome
     {
         $this->listen();
         $this->answered = null;
+    }
+
+    /** What became of the switch, or of a secret entered for a service held back. */
+    protected function whatBecameOfIt(Stack $stack, Session $session, Job $job, UnitEnum $for): SaysWhereTheWorkStands
+    {
+        if ($for === ASettingChangeFollowed::TheSecret) {
+            return $this->whatEnteringCameTo($stack, $session, $job);
+        }
+
+        return $for === TheOnlyJob::Followed ? $this->whatTheSwitchCameTo($stack, $session, $job) : throw NotAJobItFollows::named($for);
+    }
+
+    protected function whileNothingIsFollowed(UnitEnum $for): SaysWhereTheWorkStands
+    {
+        if ($for === ASettingChangeFollowed::TheSecret) {
+            return new HowEnteringASecretReads()->notAsked();
+        }
+
+        return $for === TheOnlyJob::Followed ? $this->whileNoSwitchIsFollowed() : throw NotAJobItFollows::named($for);
+    }
+
+    protected function withoutASession(UnitEnum $for): SaysWhereTheWorkStands
+    {
+        if ($for === ASettingChangeFollowed::TheSecret) {
+            return new HowEnteringASecretReads()->signedOut();
+        }
+
+        return $for === TheOnlyJob::Followed ? $this->withNoSessionForTheSwitch() : throw NotAJobItFollows::named($for);
+    }
+
+    protected function readAgainAfterAChange(): void
+    {
+        $this->again();
     }
 
     /**
