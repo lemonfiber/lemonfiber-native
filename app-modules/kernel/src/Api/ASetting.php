@@ -7,7 +7,7 @@ namespace Modules\Kernel\Api;
 use function trim;
 
 /**
- * One setting a stack's services read: its name, whose it is, who reads it, the operator's value where one is recorded, the default the stack declares for it where it sends one, and the values it accepts where it lists them.
+ * One setting a stack's services read: its name, whose it is, who reads it, the operator's value where one is recorded, the default the stack declares for it where it sends one, the values it accepts where it lists them, and what it is for where the stack says.
  */
 final readonly class ASetting
 {
@@ -18,6 +18,7 @@ final readonly class ASetting
         private ASettingValue $value,
         private TheChoices $choices,
         private ASettingValue $default,
+        private WhatItIsFor $description,
     ) {}
 
     /** The setting; a blank name is refused. */
@@ -27,19 +28,25 @@ final readonly class ASetting
             throw SettingSaysNothing::about('name');
         }
 
-        return new self(trim($name), $whose, $readers, $value, TheChoices::none(), ASettingValue::nothing());
+        return new self(trim($name), $whose, $readers, $value, TheChoices::none(), ASettingValue::nothing(), WhatItIsFor::nothing());
     }
 
     /** The same setting, accepting only these values. */
     public function among(TheChoices $choices): self
     {
-        return new self($this->name, $this->whose, $this->readers, $this->value, $choices, $this->default);
+        return new self($this->name, $this->whose, $this->readers, $this->value, $choices, $this->default, $this->description);
     }
 
     /** The same setting, with the default the stack declares for it, or nothing where it sends none. */
     public function defaultingTo(ASettingValue $default): self
     {
-        return new self($this->name, $this->whose, $this->readers, $this->value, $this->choices, $default);
+        return new self($this->name, $this->whose, $this->readers, $this->value, $this->choices, $default, $this->description);
+    }
+
+    /** The same setting, saying what it is for as the stack wrote it, or nothing where it says nothing. */
+    public function describedAs(WhatItIsFor $description): self
+    {
+        return new self($this->name, $this->whose, $this->readers, $this->value, $this->choices, $this->default, $description);
     }
 
     /** Its name, which changing it names. */
@@ -70,6 +77,12 @@ final readonly class ASetting
     public function default(): ASettingValue
     {
         return $this->default;
+    }
+
+    /** What it is for, as the stack wrote it, or nothing where it says nothing. */
+    public function description(): WhatItIsFor
+    {
+        return $this->description;
     }
 
     /** The values it accepts, or none where its services take any value. */

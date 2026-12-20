@@ -994,4 +994,7 @@ enum WireField: string implements NamesAWireField
 
     /** What asking came to: a plugin's proof, or asking a curator to remove one file. */
     case CameTo = 'came_to';
+
+    /** What something is for, in its author's words: a plugin the catalogue offers, a setting, or one of its choices. */
+    case Description = 'description';
 }

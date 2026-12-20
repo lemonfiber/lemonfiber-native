@@ -16,6 +16,7 @@ final readonly class AStackSettingAsShown
      * @param string                         $default   that default, blank where the stack sent none
      * @param list<AServiceReadingItAsShown> $readers   each service that reads it
      * @param list<AChoiceAsShown>           $choices   every value it accepts, or none where it is typed
+     * @param string                         $description what it is for, as the stack wrote it, blank where it says nothing
      */
     public function __construct(
         public string $name,
@@ -26,5 +27,6 @@ final readonly class AStackSettingAsShown
         public string $default,
         public array $readers,
         public array $choices,
+        public string $description,
     ) {}
 }

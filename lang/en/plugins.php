@@ -307,6 +307,7 @@ return [
         'moves_to_nothing' => ':setting cleared: nothing declares a default, so nothing is written for it',
         'starts' => 'Starts :services, which were waiting for this.',
         'needs' => 'Needs :setting: :values',
+        'choice_means' => ':value: :description',
         'not_a_choice_now' => ':value is not a choice now.',
         'alongside' => 'Changed together with :setting.',
         'alongside_back' => 'Put back to its default together with :setting.',

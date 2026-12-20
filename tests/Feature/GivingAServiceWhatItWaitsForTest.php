@@ -27,6 +27,7 @@ use Modules\Kernel\Api\TheSettingsRead;
 use Modules\Kernel\Api\WhatAChoiceNeeds;
 use Modules\Kernel\Api\WhatAServiceWaitsFor;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
+use Modules\Kernel\Api\WhatItIsFor;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatWasFoundOfTheSettings;
 use Modules\Kernel\Api\WhatWasHeard;
@@ -238,4 +239,29 @@ it('draws what the stream says of the settings without reading them again, a ser
 
     expect($drawn)->toContain(__('plugins.waiting.not_held_back', ['service' => 'gluetun']))
         ->and($tuning->askings())->toBe(1);
+});
+
+it('draws what a setting waited for and each of its choices are for beside them, as the text the stack wrote', function (): void {
+    $described = TheServicesSettings::of(
+        TheSettingsRead::these(
+            aSettingTheGuardReads('vpn.provider', AChoice::of('mullvad', WhatAChoiceNeeds::nothing(), open: true), AChoice::of('pia', WhatAChoiceNeeds::nothing(), open: true)->describedAs(WhatItIsFor::said('Private <i>Internet</i> Access, see https://pia.example')))
+                ->describedAs(WhatItIsFor::said('Which provider the tunnel signs in to, <b>never</b> [a link](https://mullvad.example).')),
+        ),
+        TheSecretsRead::these(),
+    )->holdingBack(TheServicesWaiting::these(
+        AServiceWaiting::for(ServiceId::called('gluetun'), WhatAServiceWaitsFor::aSetting('vpn.provider', 'mullvad', 'pia')->describedAs(WhatItIsFor::said('The provider, as https://example.org says.'))),
+    ));
+    $screen = thePageAboutWhatItWaitsFor(AStackThatTunesItsSettings::answering($described, WhatBecameOfTheWork::noOutcome(), WhatBecameOfTheWork::noOutcome()));
+    WhatTheDeviceWouldDraw::by($screen);
+    $before = WhatTheDeviceWouldDraw::by($screen);
+    $screen->change('vpn.provider');
+    $choosing = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($before->said())->toContain(
+        'The provider, as https://example.org says.',
+        'Which provider the tunnel signs in to, <b>never</b> [a link](https://mullvad.example).',
+    )
+        ->and($before->said())->not->toContain(__('plugins.settings.choice_means', ['value' => 'pia', 'description' => 'Private <i>Internet</i> Access, see https://pia.example']))
+        ->and($choosing->said())->toContain(__('plugins.settings.choice_means', ['value' => 'pia', 'description' => 'Private <i>Internet</i> Access, see https://pia.example']))
+        ->and($choosing->said())->not->toContain(__('plugins.settings.choice_means', ['value' => 'mullvad', 'description' => '']));
 });

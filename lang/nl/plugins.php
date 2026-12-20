@@ -307,6 +307,7 @@ return [
         'moves_to_nothing' => ':setting gewist: niets geeft een standaard op, dus er wordt niets voor geschreven',
         'starts' => 'Start :services, die hierop wachtten.',
         'needs' => 'Vraagt :setting: :values',
+        'choice_means' => ':value: :description',
         'not_a_choice_now' => ':value is nu geen keuze.',
         'alongside' => 'Samen met :setting gewijzigd.',
         'alongside_back' => 'Samen met :setting terug naar de standaard.',

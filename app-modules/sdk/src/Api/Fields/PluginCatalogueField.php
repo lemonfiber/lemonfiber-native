@@ -11,9 +11,6 @@ enum PluginCatalogueField: string implements NamesAWireField
 {
     use SaysWhereItSits;
 
-    /** What one plugin the catalogue offers is for. */
-    case Description = 'description';
-
     /** Why the catalogue was not read: the code and summary an install by name would be refused with. */
     case Failure = 'failure';
 

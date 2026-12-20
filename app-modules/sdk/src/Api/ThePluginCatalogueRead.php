@@ -84,7 +84,7 @@ final readonly class ThePluginCatalogueRead
     {
         $id = self::word($row, WireField::Id);
         $name = self::word($row, WireField::Name);
-        $description = self::word($row, PluginCatalogueField::Description);
+        $description = self::word($row, WireField::Description);
         $version = self::word($row, WireField::Version);
         $withoutIt = self::word($row, WireField::WithoutIt);
 
