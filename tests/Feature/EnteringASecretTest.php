@@ -14,7 +14,9 @@ use Modules\Kernel\Api\ASettingValue;
 use Modules\Kernel\Api\EnteringASecret;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Job;
+use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
+use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
@@ -38,15 +40,22 @@ use Modules\Kernel\Api\WhatTheSettingRunDid;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhoseASettingIs;
 use Modules\Operator\Internal\Screens\WhatThisServiceWaitsFor;
+use Modules\Operator\Internal\Screens\WhatThisStackRuns;
+use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ASettingChangeAsReported;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
+use Tests\Support\Fakes\AStackThatSupervises;
+use Tests\Support\Fakes\AStackThatSwitches;
 use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\AStackThatTunesItsSettings;
 use Tests\Support\Fakes\StacksInMemory;
+use Tests\Support\TheHealthScreenOfTheLoft;
+use Tests\Support\WhatAMachineRuns;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\WhatThePhoneKeeps;
 
 /** What the operator types for the tunnel's key, which nothing but the one exchange may ever hold. */
 const THE_KEY_TYPED_FOR_THE_TUNNEL = 'typed-once-and-never-drawn';
@@ -253,4 +262,55 @@ it('offers entering a secret a change leaves waiting only once the change landed
     expect($rehearsed->said())->toContain(__('plugins.waiting.held_back', ['service' => 'prowlarr']))
         ->and($rehearsed->offers())->not->toContain(__('plugins.waiting.enter_secret', ['secret' => 'indexer.key']))
         ->and($landed->offers())->toContain(__('plugins.waiting.enter_secret', ['secret' => 'indexer.key']));
+});
+
+it('opens no field for a secret with no name, nor another while a value is on its way', function (): void {
+    $screen = thePageTheKeyIsEnteredOn(AStackThatTakesASecret::answering(WhatBecameOfTheWork::answered(theKeyAsEntered())));
+    WhatTheDeviceWouldDraw::onTheSecondFrame($screen);
+    $screen->openTheSecret('  ');
+    $blank = $screen->secretOpen;
+
+    theKeyTypedAndEntered($screen);
+    $screen->openTheSecret('vpn.other');
+
+    expect($blank)->toBe('')
+        ->and($screen->secretOpen)->toBe('vpn.key');
+});
+
+it('says what stood in the way where following an entry met an obstacle', function (): void {
+    $obstacle = Obstacle::of(KindOfObstacle::StackDidNotAnswer);
+    $screen = thePageTheKeyIsEnteredOn(AStackThatTakesASecret::answering(WhatBecameOfTheWork::met($obstacle)));
+
+    theKeyTypedAndEntered($screen);
+    $screen->whileItRuns();
+
+    expect($screen->howEnteringGoes()->stands->went)->toEqual(HowTheReadingWent::somethingStopped($obstacle))
+        ->and(implode("\n", WhatTheDeviceWouldDraw::by($screen)->said()))->not->toContain(THE_KEY_TYPED_FOR_THE_TUNNEL);
+});
+
+it('follows a secret entered where what the stack runs is drawn, and says the session ended once it has', function (): void {
+    $stack = TheHealthScreenOfTheLoft::theStackBeingLookedAt();
+    $keychain = AKeychainInMemory::working();
+    $keychain->keep($stack->id(), Session::of('a-session-not-a-secret'), Whose::theOperator());
+    $keeping = AStackThatTakesASecret::answering(WhatBecameOfTheWork::answered(theKeyAsEntered()));
+    $screen = new WhatThisStackRuns(AStackThatSupervises::with(WhatAMachineRuns::twoThings()), $keychain, $keeping, AroundThePhone::holding(StacksInMemory::holding($stack)), new AppsSettingsThatOpen(), AroundThePhone::listening(), WhatThePhoneKeeps::noListingYet(), AStackThatSwitches::sayingAtOnce(WhatBecameOfTheWork::noOutcome()), AJobThatSays::nothing());
+    $screen->setParams(['stack' => $stack->id()->stored()]);
+    WhatTheDeviceWouldDraw::onTheSecondFrame($screen);
+
+    $screen->openTheSecret('vpn.key');
+    $screen->secretTyped = THE_KEY_TYPED_FOR_THE_TUNNEL;
+    $screen->enterTheSecret();
+    $screen->whileItRuns();
+    $answered = $screen->howEnteringGoes()->stands->went;
+
+    $screen->openTheSecret('vpn.key');
+    $screen->secretTyped = THE_KEY_TYPED_FOR_THE_TUNNEL;
+    $screen->enterTheSecret();
+    $keychain->forget($stack->id());
+    $screen->whileItRuns();
+
+    expect($keeping->taken())->toBe(['vpn.key' => THE_KEY_TYPED_FOR_THE_TUNNEL])
+        ->and(array_map(static fn(Job $job): string => $job->shown(), $keeping->followed()))->toBe([AStackThatTakesASecret::THE_ENTRY])
+        ->and($answered)->toEqual(HowTheReadingWent::itCameBack())
+        ->and($screen->howEnteringGoes()->stands->went)->toEqual(HowTheReadingWent::theSessionEnded());
 });
