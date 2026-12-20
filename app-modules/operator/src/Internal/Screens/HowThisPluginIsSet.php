@@ -10,6 +10,7 @@ use Modules\Kernel\Api\APlugin;
 use Modules\Kernel\Api\ASetting;
 use Modules\Kernel\Api\Clock;
 use Modules\Kernel\Api\Concealed;
+use Modules\Kernel\Api\EnteringASecret;
 use Modules\Kernel\Api\ExtendingTheStack;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\ItsContent;
@@ -83,6 +84,7 @@ final class HowThisPluginIsSet extends NativeComponent implements AwaitsAnOutcom
         private readonly Safekeeping $safekeeping,
         private readonly Clock $clock,
         protected readonly SecureStorage $storage,
+        protected readonly EnteringASecret $keeping,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
         protected readonly WhatItListensWith $listening,

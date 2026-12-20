@@ -24,8 +24,10 @@ use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\Presenters\HowAChangeReads;
 use Modules\Operator\Internal\Presenters\HowALandingReads;
 use Modules\Operator\Internal\Presenters\HowASettingChangeReads;
+use Modules\Operator\Internal\Presenters\HowEnteringASecretReads;
 use Modules\Operator\Internal\ViewModels\HowTheLandingWent;
 use Modules\Operator\Internal\ViewModels\SaysWhereTheWorkStands;
+use Modules\Operator\Internal\ViewModels\TheSecretEntryTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheSettingChangeTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\WhatAChangeTurnedOutToBe;
 use UnitEnum;
@@ -33,9 +35,10 @@ use UnitEnum;
 /**
  * Changing one setting through the stack's review: asked, agreed to, and followed while the downloads land.
  *
- * It follows two jobs through {@see FollowsAJob}, each with its own report:
- * a change to the settings store, and a change agreed to once the downloads
- * land, which may wait a long while. Another setting may be opened and
+ * It follows three jobs through {@see FollowsAJob}, each with its own report:
+ * a change to the settings store, a change agreed to once the downloads land,
+ * which may wait a long while, and a secret a service held back waits for,
+ * entered through {@see EntersASecret}, after which the screen reads again. Another setting may be opened and
  * changed meanwhile; the landing is drawn on the row it changes, and on no
  * other.
  *
@@ -46,6 +49,7 @@ use UnitEnum;
 trait ProposesAChange
 {
     use PutsASettingChange;
+    use EntersASecret;
     /** @use FollowsAJob<SaysWhereTheWorkStands> */
     use FollowsAJob;
 
@@ -216,29 +220,33 @@ trait ProposesAChange
     abstract protected function keptAs(string $key): ?string;
 
     /** What became of the change to the settings store, or of the change waiting for the downloads. */
-    protected function whatBecameOfIt(Stack $stack, Session $session, Job $job, UnitEnum $for): TheSettingChangeTurnedOutToBe|HowTheLandingWent
+    protected function whatBecameOfIt(Stack $stack, Session $session, Job $job, UnitEnum $for): TheSettingChangeTurnedOutToBe|HowTheLandingWent|TheSecretEntryTurnedOutToBe
     {
         return match (ASettingChangeFollowed::asked($for)) {
             ASettingChangeFollowed::InTheStore => $this->whatBecameOfTheChange($stack, $session, $job),
             ASettingChangeFollowed::OnceLanded => $this->whatTheLandingCameTo($this->adjusting->whatBecameOf($stack, $session, $job), $stack, $session),
+            ASettingChangeFollowed::TheSecret => $this->whatEnteringCameTo($stack, $session, $job),
         };
     }
 
-    protected function whileNothingIsFollowed(UnitEnum $for): TheSettingChangeTurnedOutToBe|HowTheLandingWent
+    protected function whileNothingIsFollowed(UnitEnum $for): TheSettingChangeTurnedOutToBe|HowTheLandingWent|TheSecretEntryTurnedOutToBe
     {
         return match (ASettingChangeFollowed::asked($for)) {
             ASettingChangeFollowed::InTheStore => new HowASettingChangeReads()->notAsked(),
             ASettingChangeFollowed::OnceLanded => new HowALandingReads()->nothingWaits(),
+            ASettingChangeFollowed::TheSecret => new HowEnteringASecretReads()->notAsked(),
         };
     }
 
-    protected function withoutASession(UnitEnum $for): TheSettingChangeTurnedOutToBe|HowTheLandingWent
+    protected function withoutASession(UnitEnum $for): TheSettingChangeTurnedOutToBe|HowTheLandingWent|TheSecretEntryTurnedOutToBe
     {
         return match (ASettingChangeFollowed::asked($for)) {
             ASettingChangeFollowed::InTheStore => new HowASettingChangeReads()->signedOut(),
             ASettingChangeFollowed::OnceLanded => new HowALandingReads()->signedOut(),
+            ASettingChangeFollowed::TheSecret => new HowEnteringASecretReads()->signedOut(),
         };
     }
+
 
     protected function theStoreAnswered(?TheSettingAsChanged $report): void
     {

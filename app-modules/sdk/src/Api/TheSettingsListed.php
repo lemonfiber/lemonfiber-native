@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 use function is_string;
 
@@ -20,14 +19,12 @@ use Modules\Kernel\Api\TheServicesSettings;
 use Modules\Kernel\Api\TheSettingsRead;
 use Modules\Kernel\Api\WhatAChoiceNeeds;
 use Modules\Kernel\Api\WhereASecretCameFrom;
-use Modules\Kernel\Api\WhoseASettingIs;
 use Modules\Sdk\Api\Fields\SettingsField;
 use Modules\Sdk\Internal\APath;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\SettingsRows;
 use Modules\Sdk\Internal\TheWaitingRead;
-use Modules\Sdk\Internal\WhichOwner;
 
 /**
  * Reads the `settings` envelope into every setting and secret the services read, each setting with its choices, the default the stack declares for it and what it and each choice are for, and every service held back.
@@ -67,7 +64,7 @@ final readonly class TheSettingsListed
 
         return ASetting::read(
             Required::text($row, WireField::Name, SettingsAreUnreadable::missing(APath::beneath($where, WireField::Name->value))),
-            self::whose($row, $where),
+            SettingsRows::whose($row, $where),
             self::readers($row, $where),
             SettingsRows::held($row, WireField::Value, $where),
         )->among(self::choices($row, APath::beneath($where, WireField::Choices->value)))
@@ -155,25 +152,11 @@ final readonly class TheSettingsListed
 
         return ASecret::read(
             Required::text($row, WireField::Name, SettingsAreUnreadable::missing(APath::beneath($where, WireField::Name->value))),
-            self::whose($row, $where),
+            SettingsRows::whose($row, $where),
             self::readers($row, $where),
             Required::flag($row, WireField::Held, SettingsAreUnreadable::missing(APath::beneath($where, WireField::Held->value))),
             self::from(Optional::text($row, WireField::From, SettingsAreUnreadable::missing(APath::beneath($where, WireField::From->value))), APath::beneath($where, WireField::From->value)),
         );
-    }
-
-    /** @param array<mixed> $row */
-    private static function whose(array $row, string $at): WhoseASettingIs
-    {
-        $where = APath::beneath($at, WireField::Whose->value);
-        $whose = Required::rows($row, WireField::Whose, SettingsAreUnreadable::missing($where));
-        $of = Required::text($whose, WireField::Of, SettingsAreUnreadable::missing(APath::beneath($where, WireField::Of->value)));
-
-        return match (WhichOwner::tryFrom($of)) {
-            WhichOwner::Core => WhoseASettingIs::theCores(),
-            WhichOwner::Namespace => WhoseASettingIs::theNamespaces(Required::text($whose, SettingsField::Namespace, SettingsAreUnreadable::missing(APath::beneath($where, SettingsField::Namespace->value)))),
-            null => throw SettingsAreUnreadable::word(APath::beneath($where, WireField::Of->value), $of, ...array_map(static fn(WhichOwner $case): string => $case->value, WhichOwner::cases())),
-        };
     }
 
     /** @param array<mixed> $row */

@@ -74,7 +74,7 @@
             @endforelse
             <x-design::action :label="__('plugins.settings.start_again')" :answers-to="__('plugins.settings.start_again_on', ['name' => $setting->name])" tap="startAgain()" />
         @elseif ($going->change !== null)
-            <x-operator::what-a-setting-change-comes-to :change="$going->change" />
+            <x-operator::what-a-setting-change-comes-to :change="$going->change" :entering="$entering" />
             @if ($going->change->mayBeAgreed)
                 @if ($going->change->toDefault)
                     <x-operator::offered-action :label="__('plugins.settings.agree_back')" tap="agree()" :offer="$offerToClear" />

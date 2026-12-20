@@ -27,7 +27,7 @@
     <x-design::body>{{ __('plugins.settings.starts', ['services' => $change->starts]) }}</x-design::body>
 @endunless
 @forelse ($change->waiting as $waiting)
-    <x-operator::a-service-waiting :waiting="$waiting" />
+    <x-operator::a-service-waiting :waiting="$waiting" :entering="$change->landed ? $entering : null" />
 @empty
 @endforelse
 @if ($change->unrestarted !== '')

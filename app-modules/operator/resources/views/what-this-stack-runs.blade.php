@@ -6,6 +6,7 @@
 
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
+    <x-operator::what-entering-came-to :going="$this->howEnteringGoes()" :open="$this->secretOpen" :settings-would-not-open="$this->theSettingsWouldNotOpen" :goes="$this->goes()" />
     @if ($this->answer()->waitsForTheStack)
         {{-- What the phone kept, said for what it is: how long ago it was
              read, and above it what stopped the reading asked for now. Asking
@@ -39,7 +40,7 @@
         @if ($loop->first)
             <x-operator::heading>{{ __('plugins.waiting.heading') }}</x-operator::heading>
         @endif
-        <x-operator::a-service-waiting :waiting="$waiting" />
+        <x-operator::a-service-waiting :waiting="$waiting" :entering="$this->entering()" />
         <x-design::link :label="__('plugins.waiting.open', ['service' => $waiting->service])" :goes="$this->goes()->about(AStacksScreen::Waiting, $waiting->id)" />
     @empty
     @endforelse

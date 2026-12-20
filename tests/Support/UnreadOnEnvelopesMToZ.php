@@ -124,10 +124,6 @@ final readonly class UnreadOnEnvelopesMToZ
             'because' => WhatThisAppDoesNotRead::THE_OPERATORS_OVERLAY,
         ],
         [
-            'path' => 'SettingsEnvelope.entered',
-            'because' => 'The secret a `settings-secret` run entered, never with its value. The stack answers with it only to that action, which this app does not send (`NOT_SENT_YET`), so no answer this app reads carries it.',
-        ],
-        [
             'path' => 'SettingsEnvelope.settings[].environment',
             'because' => 'The environment file\'s key a setting is held under. A setting is listed and changed by its name, with each service and the variable it reads it into (`N25-R12`); where the stack writes it is the stack\'s.',
         ],

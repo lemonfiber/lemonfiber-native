@@ -163,3 +163,48 @@ it('refuses a template whose compiled form does not parse', function (): void {
     expect($compiled)->toContain('{{')
         ->and(whatTheLinterMakesOf($compiled))->toContain('syntax error');
 });
+
+/**
+ * What Blade left of a compiled template as text where it should have compiled it: a component tag or a directive it did not know.
+ *
+ * Both compile to PHP that parses, which is why the linter passes them; on the
+ * device the component draws nothing and the directive's branch draws its own
+ * source. An event attribute such as `@submit="…"` is the native tag's own and
+ * is followed by `=`.
+ *
+ * @return list<string>
+ */
+function whatCompilationLeftAsText(string $compiled): array
+{
+    $text = preg_replace('/<\?php.*?\?>/s', '', $compiled) ?? $compiled;
+    $left = [];
+    preg_match_all('/<x-[a-z][\w:.-]*|^\s*@[a-zA-Z]+\b(?!=)/m', $text, $found);
+
+    foreach ($found[0] as $leftover) {
+        $left[] = trim($leftover);
+    }
+
+    return $left;
+}
+
+it('compiles every component tag and directive a template writes', function (): void {
+    $left = [];
+
+    foreach (everyScreenTemplate() as $template) {
+        foreach (whatCompilationLeftAsText(compiledAsTheDeviceCompilesIt($template)) as $leftover) {
+            $left[] = sprintf('%s: %s', basename($template), $leftover);
+        }
+    }
+
+    expect($left)->toBe([]);
+});
+
+it('refuses a component tag or a directive left as text', function (): void {
+    $scratch = sprintf('%s.blade.php', tempnam(sys_get_temp_dir(), 'screen'));
+    file_put_contents($scratch, "@if (\$a)\n    <x-design::note>a</x-design::note>\n@elseunless (\$b)\n    <x-design::note :said=\\\"\$b\\\" />\n@endif\n");
+
+    $left = whatCompilationLeftAsText(compiledAsTheDeviceCompilesIt($scratch));
+    unlink($scratch);
+
+    expect($left)->toBe(['@elseunless', '<x-design::note']);
+});

@@ -17,6 +17,7 @@ use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatExtendsItself;
+use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\AStackThatTunesItsSettings;
 use Tests\Support\Fakes\AStackToldToChangeSomething;
 use Tests\Support\Fakes\StacksInMemory;
@@ -53,6 +54,7 @@ final class ThePluginsScreen
             $adjusting ?? AStackToldToChangeSomething::met($unasked),
             AStackThatTunesItsSettings::sayingAtOnce(WhatWasFoundOfTheSettings::met($unasked), WhatBecameOfTheWork::noOutcome()),
             $keychain,
+            AStackThatTakesASecret::neverAsked(),
             AroundThePhone::holding(StacksInMemory::holding($stack)),
             new AppsSettingsThatOpen(),
             AroundThePhone::listening(),

@@ -22,6 +22,7 @@ use Modules\Operator\Internal\Presenters\HowARunBackReads;
 use Modules\Operator\Internal\Presenters\HowASettingChangeReads;
 use Modules\Operator\Internal\Presenters\HowAVerbEndedReads;
 use Modules\Operator\Internal\Presenters\HowAWalkthroughReads;
+use Modules\Operator\Internal\Presenters\HowEnteringASecretReads;
 use Modules\Operator\Internal\Presenters\HowExtendingItReads;
 use Modules\Operator\Internal\Presenters\HowForgettingReads;
 use Modules\Operator\Internal\Presenters\HowGivingRoomBackReads;
@@ -66,6 +67,7 @@ use Modules\Operator\Internal\ViewModels\TheMoveTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheRemovalTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheReplacementTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheRunTurnedOutToBe;
+use Modules\Operator\Internal\ViewModels\TheSecretEntryTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheSettingChangeTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheSwitchTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheWiringTurnedOutToBe;
@@ -168,6 +170,11 @@ function everyReportOnWork(): array
             'running' => new HowASettingChangeReads()->running(),
             'ended' => new HowASettingChangeReads()->ended(null),
             'met' => new HowASettingChangeReads()->met($stood),
+        ],
+        TheSecretEntryTurnedOutToBe::class => [
+            'running' => new HowEnteringASecretReads()->running(),
+            'ended' => new HowEnteringASecretReads()->ended(null),
+            'met' => new HowEnteringASecretReads()->met($stood),
         ],
         HowTheLandingWent::class => [
             'running' => new HowALandingReads()->waiting('LIBRARY_PATH'),

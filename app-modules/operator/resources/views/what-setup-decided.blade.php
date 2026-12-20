@@ -6,6 +6,7 @@
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
     <x-operator::heading>{{ __('navigation.menu.decided') }}</x-operator::heading>
+    <x-operator::what-entering-came-to :going="$this->howEnteringGoes()" :open="$this->secretOpen" :settings-would-not-open="$this->theSettingsWouldNotOpen" :goes="$this->goes()" />
     <x-design::body>{{ __('decided.intro') }}</x-design::body>
 @if ($this->answer()->waits)
     <x-design::standing :said="__('decided.reading')" tone="working" />
@@ -19,6 +20,7 @@
             <x-design::body>{{ __('decided.opened.in_order') }}</x-design::body>
             @forelse ($this->answer()->opened->steps as $step)
                 <x-operator::one-decision
+                    :entering="$this->entering()"
                     :decision="$step"
                     :open="$this->changing() === $step->key"
                     :proposal="$this->proposalFor($step->key)"
@@ -38,6 +40,7 @@
 
     @forelse ($this->answer()->decisions as $decision)
         <x-operator::one-decision
+            :entering="$this->entering()"
             :decision="$decision"
             :open="$this->changing() === $decision->key && ! ($this->answer()->opened?->among($decision->key) ?? false)"
             :proposal="$this->proposalFor($decision->key)"

@@ -27,7 +27,7 @@
             @if ($decision->setting === null)
                 <x-operator::the-review :key="$decision->key" :proposal="$proposal" :waiting="$waiting" :landing-said="$landingSaid" :landing-says="$landingSays" />
             @else
-                <x-operator::the-review-where-kept :key="$decision->key" :going="$going" :said="$said" :settings-would-not-open="$settingsWouldNotOpen" :goes="$goes" />
+                <x-operator::the-review-where-kept :entering="$entering" :key="$decision->key" :going="$going" :said="$said" :settings-would-not-open="$settingsWouldNotOpen" :goes="$goes" />
             @endif
         @else
             <x-operator::offered-action

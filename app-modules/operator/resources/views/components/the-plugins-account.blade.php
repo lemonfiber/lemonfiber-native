@@ -94,7 +94,7 @@
 
     <x-operator::heading>{{ __('plugins.waiting.once_installed') }}</x-operator::heading>
     @forelse ($install->waiting as $waiting)
-        <x-operator::a-service-waiting :waiting="$waiting" />
+        <x-operator::a-service-waiting :waiting="$waiting" :entering="$install->isAReading ? null : $entering" />
     @empty
         <x-operator::note>{{ __('plugins.waiting.none_once_installed') }}</x-operator::note>
     @endforelse

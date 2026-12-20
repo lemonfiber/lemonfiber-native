@@ -17,9 +17,9 @@ use Modules\Operator\Internal\ViewModels\AWantAsShown;
  * Each service the stack holds back until the operator gives what it needs to start, as every screen that names one draws it.
  *
  * A setting it waits for is named with its choices where it lists them, and
- * what it is for beside it where the stack says; a
- * secret is named and said to be entered at the stack's terminal; the service
- * it runs through is named as waiting itself. None of it carries a value.
+ * what it is for beside it where the stack says; a secret is named, with the
+ * name a field for entering it is offered by on a screen that offers one; the
+ * service it runs through is named as waiting itself. None of it carries a value.
  */
 final readonly class HowAServiceWaitingReads
 {
@@ -65,17 +65,18 @@ final readonly class HowAServiceWaitingReads
 
     private function want(WhatAServiceWaitsFor $want): AWantAsShown
     {
-        return new AWantAsShown($this->said($want), $want->description()->shown());
-    }
+        $description = $want->description()->shown();
 
-    private function said(WhatAServiceWaitsFor $want): ALineToSay
-    {
         return $want->either(
-            setting: static fn(string $setting, array $choices): ALineToSay => $choices === []
-                ? new ALineToSay(self::A_SETTING, ['setting' => $setting])
-                : new ALineToSay(self::A_CHOICE, ['setting' => $setting, 'choices' => Listed::these(...$choices)]),
-            secret: static fn(string $secret): ALineToSay => new ALineToSay(self::A_SECRET, ['secret' => $secret]),
-            service: static fn(ServiceId $service): ALineToSay => new ALineToSay(self::A_SERVICE, ['service' => $service->named()]),
+            setting: static fn(string $setting, array $choices): AWantAsShown => new AWantAsShown(
+                $choices === []
+                    ? new ALineToSay(self::A_SETTING, ['setting' => $setting])
+                    : new ALineToSay(self::A_CHOICE, ['setting' => $setting, 'choices' => Listed::these(...$choices)]),
+                $description,
+                '',
+            ),
+            secret: static fn(string $secret): AWantAsShown => new AWantAsShown(new ALineToSay(self::A_SECRET, ['secret' => $secret]), '', $secret),
+            service: static fn(ServiceId $service): AWantAsShown => new AWantAsShown(new ALineToSay(self::A_SERVICE, ['service' => $service->named()]), '', ''),
         );
     }
 }

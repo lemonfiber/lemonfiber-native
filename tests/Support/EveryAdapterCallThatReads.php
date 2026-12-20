@@ -69,6 +69,7 @@ use Modules\Kernel\Api\AResetAgreed;
 use Modules\Kernel\Api\ARoomGivenBackAgreed;
 use Modules\Kernel\Api\ARun;
 use Modules\Kernel\Api\ARunAgreedTo;
+use Modules\Kernel\Api\ASecretToEnter;
 use Modules\Kernel\Api\ASettingChange;
 use Modules\Kernel\Api\ASettingChangeAgreed;
 use Modules\Kernel\Api\ASettingValue;
@@ -293,6 +294,7 @@ use Modules\Sdk\Api\Schedulers;
 use Modules\Sdk\Api\Scouts;
 use Modules\Sdk\Api\Scrollbacks;
 use Modules\Sdk\Api\Searchers;
+use Modules\Sdk\Api\SecretKeepers;
 use Modules\Sdk\Api\Servings;
 use Modules\Sdk\Api\Setups;
 use Modules\Sdk\Api\Shelves;
@@ -575,6 +577,10 @@ final readonly class EveryAdapterCallThatReads
                 )),
             'Tuners::whatBecameOf' => static fn(): object
                 => new Tuners($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
+            'SecretKeepers::enter' => static fn(): object
+                => new SecretKeepers($clients, $entropy)->enter($stack, $session, ASecretToEnter::named('vpn.key', Credential::of('a-value-spent-on-a-spoiled-answer'))),
+            'SecretKeepers::whatBecameOf' => static fn(): object
+                => new SecretKeepers($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
             'GrantChangers::read' => static fn(): object
                 => new GrantChangers($clients, $entropy)->read($stack, $session, ChangingAGrant::Revoke, self::aGrantToSpoilTheAnswerTo()),
             'GrantChangers::change' => static fn(): object

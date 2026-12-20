@@ -20,6 +20,7 @@ use Modules\Kernel\Api\ChoosingWhatIsAllowed;
 use Modules\Kernel\Api\CleaningUpWhatIsIdle;
 use Modules\Kernel\Api\ConnectingADevice;
 use Modules\Kernel\Api\CountingWhatIsPlayed;
+use Modules\Kernel\Api\EnteringTheSecret;
 use Modules\Kernel\Api\ExtendingIt;
 use Modules\Kernel\Api\FetchingSubtitles;
 use Modules\Kernel\Api\ForgettingWhatIsKept;
@@ -85,7 +86,7 @@ function everyActionNamed(): array
         ...AcceptingAChoice::cases(), ...CheckingWhatDisturbs::cases(), ...ChangingAGrant::cases(), ...ReplacingACertificate::cases(), ...GivingBackTheRoom::cases(), ...SearchingTheIndexers::cases(), ...AskingThemIn::cases(), ...ChangingASetting::cases(), ...ChangingTheLine::cases(), ...ChoosingWhatIsAllowed::cases(), ...ConnectingADevice::cases(), ...ExtendingIt::cases(), ...ForgettingWhatIsKept::cases(), ...HandingOver::cases(), ...MovingInBy::cases(), ...RunningItNow::cases(), ...FetchingSubtitles::cases(), ...SearchingForCrossSeeds::cases(), ...CountingWhatIsPlayed::cases(), ...CleaningUpWhatIsIdle::cases(), ...GatheringWhatIsMeasured::cases(), ...HidingWhatTheyWatched::cases(), ...ActingOnTheAnnounces::cases(),
         ...AskingForIt::cases(), ...ChoosingHowToBeTold::cases(), ...SwitchingTheForms::cases(), ...TakingItOff::cases(), ...TakingThemOut::cases(), ...WhatToChange::cases(), ...WhatToDoAboutPairing::cases(),
         ...WhatToDoAboutQuality::cases(), ...WhatToDoAboutWiring::cases(), ...WhatToDoWithACopy::cases(),
-        ...WhatToDoWithADownload::cases(), ...WhatToDoWithTheDownloads::cases(), ...WhatToDoWithARun::cases(), ...WhatToDoWithIt::cases(), ...WhatWasDecided::cases(), ...WhatThePlayerAsks::cases(), ...WatchingOnAnotherDevice::cases(), ...KeepingTheGrantStanding::cases(), ...SayingASubtitleIsWrong::cases(),
+        ...WhatToDoWithADownload::cases(), ...WhatToDoWithTheDownloads::cases(), ...WhatToDoWithARun::cases(), ...WhatToDoWithIt::cases(), ...WhatWasDecided::cases(), ...WhatThePlayerAsks::cases(), ...WatchingOnAnotherDevice::cases(), ...KeepingTheGrantStanding::cases(), ...SayingASubtitleIsWrong::cases(), ...EnteringTheSecret::cases(),
         ABundleAsked::described(HowManyLines::asMuchAsAPhoneShows(), WhatFilenamesShow::Replaced, SettingsToReveal::none()),
         AGuardAskedFor::of(Forms::these(Form::called('library'))),
         TakingAnUpdate::offeredBy(Upkeep::reported(

@@ -40,6 +40,7 @@ use Lemonfiber\Sdk\Generated\RestoreAction;
 use Lemonfiber\Sdk\Generated\ServedEnvelope;
 use Lemonfiber\Sdk\Generated\SettingsClearAction;
 use Lemonfiber\Sdk\Generated\SettingsEnvelope;
+use Lemonfiber\Sdk\Generated\SettingsSecretAction;
 use Lemonfiber\Sdk\Generated\SettingsSetAction;
 use Lemonfiber\Sdk\Generated\SignInCodeEnvelope;
 use Lemonfiber\Sdk\Generated\StartEnvelope;
@@ -276,6 +277,7 @@ final readonly class WhatTheWireWouldAnswer
                 $asked->getRequest()->resolveEndpoint() === Api::action(SwitchAction::ACTION) => new MockResponse(self::workNamedFor(SwitchAction::ACTION), $status),
                 $asked->getRequest()->resolveEndpoint() === Api::action(SettingsSetAction::ACTION) => new MockResponse(self::workNamedFor(SettingsSetAction::ACTION), $status),
                 $asked->getRequest()->resolveEndpoint() === Api::action(SettingsClearAction::ACTION) => new MockResponse(self::workNamedFor(SettingsClearAction::ACTION), $status),
+                $asked->getRequest()->resolveEndpoint() === Api::action(SettingsSecretAction::ACTION) => new MockResponse(self::workNamedFor(SettingsSecretAction::ACTION), $status),
                 default => self::to(
                     $asked->getRequest()->resolveEndpoint(),
                     $status,
@@ -413,7 +415,7 @@ final readonly class WhatTheWireWouldAnswer
             $endpoint === Api::job(AcceptAction::ACTION) => self::oneEnvelope(WhatTheContractDeclares::envelopeOfKind(DoctorEnvelope::KIND->value)),
             $endpoint === Api::job(ForgetAction::ACTION) => self::oneEnvelope(WhatTheContractDeclares::envelopeOfKind(StoredEnvelope::KIND->value)),
             $endpoint === Api::job(SwitchAction::ACTION) => self::oneEnvelope(WhatTheContractDeclares::envelopeOfKind(LifecycleEnvelope::KIND->value)),
-            $endpoint === Api::job(SettingsSetAction::ACTION), $endpoint === Api::job(SettingsClearAction::ACTION) => self::oneEnvelope(WhatTheContractDeclares::envelopeOfKind(SettingsEnvelope::KIND->value)),
+            $endpoint === Api::job(SettingsSetAction::ACTION), $endpoint === Api::job(SettingsClearAction::ACTION), $endpoint === Api::job(SettingsSecretAction::ACTION) => self::oneEnvelope(WhatTheContractDeclares::envelopeOfKind(SettingsEnvelope::KIND->value)),
             $endpoint === Api::action(WhatToChange::BackToItsOwn->asked()) => self::workNamedFor(WhatToChange::BackToItsOwn->asked()),
             $endpoint === Api::job(WhatToChange::BackToItsOwn->asked()) => self::aResetThatReads(),
             $endpoint === Api::action(WhatThePlayerAsks::Grant->value) => AGrantAsItReads::from(self::oneEnvelope(WhatTheContractDeclares::envelopeOfKind(GrantEnvelope::KIND->value))),

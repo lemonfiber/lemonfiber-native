@@ -65,6 +65,7 @@ use Modules\Operator\Internal\NotAJobItFollows;
 use Modules\Operator\Internal\Screens\HowThisPluginIsSet;
 use Modules\Operator\Internal\TheOnlyJob;
 use Modules\Operator\Internal\ViewModels\ALineToSay;
+use Modules\Operator\Internal\ViewModels\TheSecretEntryTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheSettingChangeTurnedOutToBe;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ASettingChangeAsReported;
@@ -74,6 +75,7 @@ use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatExtendsItself;
 use Tests\Support\Fakes\AStackThatHoldsCredentials;
 use Tests\Support\Fakes\AStackThatSpeaksUp;
+use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\AStackThatTunesItsSettings;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
@@ -205,6 +207,7 @@ function theGuardsSettingsScreen(
         $safekeeping ?? AStackThatHoldsCredentials::holding(theCredentialsWithTheseGrants()),
         FrozenClock::at(Instant::atEpochSeconds(WHEN_THE_GUARD_WAS_GRANTED + 3_600)),
         $keychain,
+        AStackThatTakesASecret::neverAsked(),
         AroundThePhone::holding(StacksInMemory::holding($stack)),
         new AppsSettingsThatOpen(),
         AroundThePhone::listening($hearing),
@@ -483,14 +486,14 @@ it('draws a refusal in the stack\'s own words, reads the settings again, and off
         ->and($screen->changing?->named)->toBe('vpn.countries');
 });
 
-it('answers for the change to the settings store alone, and for no other job it is made to follow', function (bool $signedIn): void {
+it('answers for the change to the settings store and a secret entered alone, and for no other job it is made to follow', function (bool $signedIn): void {
     $screen = theGuardsSettingsScreen(aStackThatSetsTheGuard(), signedIn: $signedIn);
     $screen->followed = [ASettingChangeFollowed::OnceLanded->name => AJobFollowed::named(Job::named(AStackThatTunesItsSettings::THE_REHEARSAL))];
     $screen->followedFor = [ASettingChangeFollowed::OnceLanded->name => ASettingChangeFollowed::OnceLanded];
-    $unfollowed = Closure::bind(static fn(HowThisPluginIsSet $asked): TheSettingChangeTurnedOutToBe => $asked->whatBecameOfTheJob(TheOnlyJob::Followed), null, HowThisPluginIsSet::class);
+    $unfollowed = Closure::bind(static fn(HowThisPluginIsSet $asked): TheSettingChangeTurnedOutToBe|TheSecretEntryTurnedOutToBe => $asked->whatBecameOfTheJob(TheOnlyJob::Followed), null, HowThisPluginIsSet::class);
 
     expect($screen->whileItRuns(...))->toThrow(NotAJobItFollows::class)
-        ->and(static fn(): TheSettingChangeTurnedOutToBe => $unfollowed($screen))->toThrow(NotAJobItFollows::class);
+        ->and(static fn(): TheSettingChangeTurnedOutToBe|TheSecretEntryTurnedOutToBe => $unfollowed($screen))->toThrow(NotAJobItFollows::class);
 })->with(['signed in' => [true], 'signed out' => [false]]);
 
 it('says so where the stack has no outcome for the work any more', function (): void {

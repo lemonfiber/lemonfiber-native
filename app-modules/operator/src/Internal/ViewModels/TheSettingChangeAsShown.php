@@ -10,6 +10,7 @@ final readonly class TheSettingChangeAsShown
     /**
      * @param string                       $didSaid     the catalogue key saying what the run did
      * @param bool                         $mayBeAgreed whether it is a rehearsal a yes can be given to
+     * @param bool                         $landed      whether the change was written, so a service it leaves waiting already waits
      * @param bool                         $toDefault   whether the change puts settings back to their defaults
      * @param list<ASettingMoveAsShown>    $moves       each setting the change moves
      * @param string                       $restarts    every running service the change restarts, listed, blank where none
@@ -22,6 +23,7 @@ final readonly class TheSettingChangeAsShown
     public function __construct(
         public string $didSaid,
         public bool $mayBeAgreed,
+        public bool $landed,
         public bool $toDefault,
         public array $moves,
         public string $restarts,
