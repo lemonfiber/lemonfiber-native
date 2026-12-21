@@ -55,4 +55,5 @@ requirement = [
   { id = "N3-R47", state = "done", evidence = ["app-modules/connection/src/Api/SayingTheAppIsInUse.php", "app-modules/household/src/Internal/Screens/FindsItsWayAroundTheHouse.php", "app-modules/connection/tests/Api/SayingTheAppIsInUseTest.php", "tests/Contract/SayingItIsInUseContractTest.php", "tests/Feature/SeeingWhatYouCanWatchTest.php"] },
   { id = "N3-R48", state = "done", evidence = ["app-modules/kernel/src/Api/HowAFoundTitleIsKnown.php", "app-modules/sdk/src/Api/WhatASearchCameTo.php", "tests/Contract/FindingTitlesContractTest.php", "tests/Feature/SearchingForATitleTest.php"] },
   { id = "N3-R49", state = "done", evidence = ["app-modules/household/src/Internal/Screens/FlagsWrongSubtitles.php", "app-modules/household/src/Internal/TheSubtitlesToFlag.php", "app-modules/sdk/src/Api/Flaggers.php", "tests/Feature/FlaggingAWrongSubtitleTest.php", "tests/Contract/FlaggingASubtitleContractTest.php"] },
+  { id = "N3-R50", state = "open" },
 ]
