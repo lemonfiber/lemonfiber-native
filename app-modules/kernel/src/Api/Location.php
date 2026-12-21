@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use SensitiveParameter;
+
 use function str_starts_with;
 
 /**
@@ -22,7 +24,7 @@ final readonly class Location
 
     private function __construct(private string $at) {}
 
-    public static function of(string $at): self
+    public static function of(#[SensitiveParameter] string $at): self
     {
         if (! str_starts_with($at, self::AT_THE_DOOR)) {
             throw LocationIsUnfit::notAtTheDoor();

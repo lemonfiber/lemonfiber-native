@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use SensitiveParameter;
+
 use function trim;
 
 /**
@@ -20,6 +22,11 @@ use function trim;
  * An invitation's address can come with its join link, which the app opens, or
  * with the stack's sentence saying why it has none; each is the stack's text,
  * held as it came.
+ *
+ * The address is where somebody lives, and a join link or a decline address
+ * acts on an invitation for whoever follows it, so it never leaves this
+ * process: `serialize()` is refused and a dump says what it is and nothing it
+ * holds.
  */
 final readonly class AnAddressToHand
 {
@@ -30,6 +37,36 @@ final readonly class AnAddressToHand
         private string $join = '',
         private string $unjoinable = '',
     ) {}
+
+    /**
+     * What a dump shows, which is that it is an address to hand over and nothing it holds.
+     *
+     * @return array<string, string>
+     */
+    public function __debugInfo(): array
+    {
+        return ['address' => '(an address to hand over, hidden)'];
+    }
+
+    /**
+     * What `serialize()` writes, which is nothing.
+     *
+     * @return array<string, never>
+     */
+    public function __serialize(): array
+    {
+        throw MustNotLeaveThisProcess::anAddressToHand();
+    }
+
+    /**
+     * What `unserialize()` reads, which is nothing either.
+     *
+     * @param array<string, never> $data
+     */
+    public function __unserialize(array $data): void
+    {
+        throw MustNotLeaveThisProcess::anAddressToHand();
+    }
 
     /** The address the stack sent, with what is worth knowing about it; a blank one is refused. */
     public static function at(string $url, string $caution): self
@@ -52,7 +89,7 @@ final readonly class AnAddressToHand
      * The decline address is handed over in the text beside the address, and
      * never in a code of it.
      */
-    public static function declinable(string $url, string $caution, string $decline): self
+    public static function declinable(string $url, string $caution, #[SensitiveParameter] string $decline): self
     {
         if (trim($decline) === '') {
             throw TheDoorSaysNothing::about('decline');

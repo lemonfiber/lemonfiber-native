@@ -8,6 +8,8 @@ use JsonSerializable;
 
 use function preg_match;
 
+use SensitiveParameter;
+
 /**
  * What lets this device play a member's titles through the household's door.
  *
@@ -71,7 +73,7 @@ final readonly class AGrant implements JsonSerializable
     }
 
     /** The grant the core answered, and when it lapses. */
-    public static function of(string $token, Instant $lapsesAt): self
+    public static function of(#[SensitiveParameter] string $token, Instant $lapsesAt): self
     {
         if (preg_match(self::WHAT_THE_DOOR_TAKES, $token) !== 1) {
             throw GrantIsUnfit::fromTheStack();
