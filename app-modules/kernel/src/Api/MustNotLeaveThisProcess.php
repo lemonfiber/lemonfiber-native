@@ -146,6 +146,18 @@ final class MustNotLeaveThisProcess extends LogicException
         return new self('A claim may not be serialised. It sets the password on the one account an invitation names, and it is held on the screen that opened the invitation and nowhere else.');
     }
 
+    /** A key minted as a claim: the link that collects it. */
+    public static function aKeyClaim(): self
+    {
+        return new self('A key claim may not be serialised. Its link collects the key for whoever follows it first, and it is held on the screen that minted it and nowhere else.');
+    }
+
+    /** An address to hand over, which may carry an invitation's join link or the address that turns it down. */
+    public static function anAddressToHand(): self
+    {
+        return new self('An address to hand over may not be serialised. It is where a stack lives, and an invitation\'s join link or decline address acts on that invitation for whoever follows it.');
+    }
+
     /** The handle a sign-in code is finished by. */
     public static function aWaitingCode(): self
     {

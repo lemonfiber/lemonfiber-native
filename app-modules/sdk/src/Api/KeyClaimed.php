@@ -13,6 +13,7 @@ use Modules\Kernel\Api\AKeyClaim;
 use Modules\Kernel\Api\AKeysName;
 use Modules\Kernel\Api\AMomentAsWritten;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\Revealed;
 use Modules\Sdk\Internal\Wire;
 
 /** Reads the `key-claim` envelope into the link that collects a key, and when it lapses. */
@@ -33,7 +34,7 @@ final readonly class KeyClaimed
 
         return AKeyClaim::of(
             AKeysName::of(Required::text($data, WireField::Name, MintingIsUnreadable::missing(Kind::KeyClaim, WireField::Name))),
-            Required::text($data, WireField::Link, MintingIsUnreadable::missing(Kind::KeyClaim, WireField::Link)),
+            Required::text(Revealed::field($data, WireField::Link), WireField::Link, MintingIsUnreadable::missing(Kind::KeyClaim, WireField::Link)),
             AMomentAsWritten::byTheStack(Required::number($data, WireMoment::Lapses, MintingIsUnreadable::missing(Kind::KeyClaim, WireMoment::Lapses))),
         );
     }
