@@ -41,11 +41,11 @@
         <x-design::body>{{ __('plugins.settings.no_secrets') }}</x-design::body>
     @endforelse
 
-    {{-- Each credential of another service granted to it, by its setting and never its value. --}}
+    {{-- Each credential granted to it, another service's or the operator's own, named and never by its value. --}}
     <x-operator::heading>{{ __('plugins.settings.grants') }}</x-operator::heading>
     @forelse ($this->answer()->read->grants as $grant)
         <x-design::card>
-            <x-design::strong>{{ __('stacks.credentials.grants.of', ['credential' => $grant->credential, 'whose' => $grant->whose]) }}</x-design::strong>
+            <x-design::strong>{{ __($grant->carries->said->key, $grant->carries->said->filling) }}</x-design::strong>
             <x-operator::the-grant :grant="$grant" />
         </x-design::card>
     @empty
@@ -56,15 +56,15 @@
         <x-operator::quiet-action :label="__('plugins.settings.to_the_passwords')" :goes="$this->goes()->to(AStacksScreen::Credentials)" />
     @endunless
 
-    {{-- Each credential of another service it waits for a grant of: declined at its install or
+    {{-- Each credential it waits for a grant of: declined at its install or
          update, or of a service an ask of its came to reach since; granting one is read first. --}}
     @unless ($this->answer()->read->waiting === [])
         <x-operator::heading>{{ __('plugins.settings.waiting') }}</x-operator::heading>
         @forelse ($this->answer()->read->waiting as $grant)
             <x-design::card>
-                <x-design::strong>{{ __('stacks.credentials.grants.of', ['credential' => $grant->credential, 'whose' => $grant->whose]) }}</x-design::strong>
+                <x-design::strong>{{ __($grant->carries->said->key, $grant->carries->said->filling) }}</x-design::strong>
                 <x-operator::the-grant :grant="$grant" />
-                <x-operator::quiet-action :label="__('stacks.credentials.grants.give')" :answers-to="__('stacks.credentials.grants.give_it', ['credential' => $grant->credential, 'plugin' => $grant->plugin])" :goes="$this->goes()->givingAGrant($grant->named)" />
+                <x-operator::quiet-action :label="__('stacks.credentials.grants.give')" :answers-to="__('stacks.credentials.grants.give_it', ['credential' => $grant->carries->called, 'plugin' => $grant->plugin])" :goes="$this->goes()->givingAGrant($grant->named)" />
             </x-design::card>
         @empty
             {{-- Drawn only where it waits for one. --}}

@@ -7,18 +7,18 @@ namespace Modules\Kernel\Api;
 use function trim;
 
 /**
- * A credential of another service the operator granted a third-party plugin, named by the setting it is held under and never by its value.
+ * A credential the operator granted a third-party plugin, another service's or the operator's own, named by the setting it is held under and never by its value.
  *
  * No value is carried, and none could be: the stack names a grant by its
- * setting, the service whose credential it is and the capability of the
- * plugin's own it fills.
+ * setting, whose credential it is and the capability of the plugin's own it
+ * fills. The operator's own names no service, so it cannot be shown as one's.
  */
 final readonly class ACredentialGrant
 {
     private function __construct(
         private APluginId $plugin,
         private string $credential,
-        private ServiceId $of,
+        private Services $of,
         private string $fills,
         private AMomentAsWritten $approved,
         private Services $asks,
@@ -28,13 +28,13 @@ final readonly class ACredentialGrant
     /** A grant to that plugin of the credential held under that setting, for that capability; a blank setting or capability is refused. */
     public static function of(APluginId $plugin, string $credential, ServiceId $of, string $fills, AMomentAsWritten $approved): self
     {
-        foreach (['credential' => $credential, 'for' => $fills] as $field => $said) {
-            if (trim($said) === '') {
-                throw CredentialGrantSaysNothing::about($field);
-            }
-        }
+        return self::carrying($plugin, $credential, Services::these($of), $fills, $approved);
+    }
 
-        return new self($plugin, $credential, $of, $fills, $approved, Services::none(), WhetherAGrantCrosses::Granted);
+    /** A grant to that plugin of the operator's own credential held under that setting, for that capability; a blank setting or capability is refused. */
+    public static function ofTheOperators(APluginId $plugin, string $credential, string $fills, AMomentAsWritten $approved): self
+    {
+        return self::carrying($plugin, $credential, Services::none(), $fills, $approved);
     }
 
     /** The same grant, carried for an ask of that service of the plugin's. */
@@ -49,7 +49,7 @@ final readonly class ACredentialGrant
         return new self($this->plugin, $this->credential, $this->of, $this->fills, $this->approved, $this->asks, $state);
     }
 
-    /** The plugin's service whose ask a connection carries it for; none on a grant a secret asks. */
+    /** The plugin's service whose ask a connection carries it for, or which fills the capability the operator's own is handed for; none on a grant a secret asks. */
     public function asks(): Services
     {
         return $this->asks;
@@ -73,8 +73,14 @@ final readonly class ACredentialGrant
         return $this->credential;
     }
 
-    /** The service whose credential it is. */
-    public function whose(): ServiceId
+    /** Whose credential it is: a service's, or the operator's own. */
+    public function whose(): WhoseCredentialItIs
+    {
+        return $this->of->isEmpty() ? WhoseCredentialItIs::TheOperators : WhoseCredentialItIs::AServices;
+    }
+
+    /** The service whose credential it is; none on the operator's own. */
+    public function ofService(): Services
     {
         return $this->of;
     }
@@ -95,5 +101,17 @@ final readonly class ACredentialGrant
     public function isTheSameAs(self $other): bool
     {
         return $this->plugin->named() === $other->plugin->named() && $this->credential === $other->credential;
+    }
+
+    /** The grant of that service's credential, or of the operator's own where none is named. */
+    private static function carrying(APluginId $plugin, string $credential, Services $of, string $fills, AMomentAsWritten $approved): self
+    {
+        foreach (['credential' => $credential, 'for' => $fills] as $field => $said) {
+            if (trim($said) === '') {
+                throw CredentialGrantSaysNothing::about($field);
+            }
+        }
+
+        return new self($plugin, $credential, $of, $fills, $approved, Services::none(), WhetherAGrantCrosses::Granted);
     }
 }

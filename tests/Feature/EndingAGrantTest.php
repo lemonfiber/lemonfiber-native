@@ -53,6 +53,7 @@ use Tests\Support\Fakes\AStackThatReplacesItsCertificate;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\YoursOnAPlugin;
 
 /** When the grants here were approved. */
 const WHEN_THE_GRANT_WAS_APPROVED = 1_761_321_600;
@@ -403,3 +404,40 @@ it('opened at a waiting grant by its name, reads what giving it would do, once, 
         ->and($elsewhere->asked())->toBe([])
         ->and($granted->asked())->toBe([]);
 });
+
+it('says beside the operator\'s own credential that a grant of it is theirs, and why the plugin\'s service is not handed it while it waits', function (): void {
+    $waiting = WhatTheDeviceWouldDraw::by(theGrantingScreen(AStackThatChangesGrants::untouched(), YoursOnAPlugin::held(YoursOnAPlugin::waiting())));
+    $granted = WhatTheDeviceWouldDraw::by(theGrantingScreen(AStackThatChangesGrants::untouched(), YoursOnAPlugin::held(YoursOnAPlugin::granted())));
+    $services = WhatTheDeviceWouldDraw::by(theGrantingScreen(AStackThatChangesGrants::untouched(), thePasswordsWithTheirGrants(plexsTokenWaitingForTdarr())));
+    $why = aLineAboutGrants('stacks.credentials.grants.why_yours', ['plugin' => 'tdarr']);
+
+    expect($waiting->said())->toContain(YoursOnAPlugin::NAME, aLineAboutGrants('stacks.credentials.grants.is_yours'), $why, aLineAboutGrants('stacks.credentials.grants.handed_to', ['asks' => 'tdarr-node']))
+        ->and($waiting->offers())->toContain(aLineAboutGrants('stacks.credentials.grants.give'))
+        ->and($granted->said())->toContain(aLineAboutGrants('stacks.credentials.grants.is_yours'))
+        ->and($granted->said())->not->toContain($why)
+        ->and($services->said())->not->toContain(aLineAboutGrants('stacks.credentials.grants.is_yours'), $why);
+});
+
+it('shows a grant of the operator\'s own that the list does not hold as theirs, by its setting', function (): void {
+    $drawn = WhatTheDeviceWouldDraw::by(theGrantingScreen(AStackThatChangesGrants::untouched(), thePasswordsWithTheirGrants(YoursOnAPlugin::waiting())));
+
+    expect($drawn->said())->toContain(aLineAboutGrants('stacks.credentials.grants.yours', ['credential' => YoursOnAPlugin::SETTING]));
+});
+
+it('reads what giving or ending a grant of the operator\'s own would do as a change to theirs', function (ChangingAGrant $how, string $stays): void {
+    $grant = $how === ChangingAGrant::Give ? YoursOnAPlugin::waiting() : YoursOnAPlugin::granted();
+    $held = YoursOnAPlugin::held($grant);
+    $read = WhatAGrantChangeCameTo::of(AGrantChange::read($how, 'the-offer', $grant, Services::these(ServiceId::called('tdarr-node')), WhatAnEndLeaves::nothing()), $held);
+    $screen = theGrantingScreen(AStackThatChangesGrants::answering(WhatBecameOfTheWork::answered($read), WhatBecameOfTheWork::noOutcome()), $held);
+    $how === ChangingAGrant::Give ? $screen->give(0) : $screen->revoke(0);
+    $screen->whileItRuns();
+    $said = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($said)->toContain(
+        aLineAboutGrants('stacks.credentials.change.grant_yours', ['credential' => YoursOnAPlugin::NAME, 'plugin' => 'tdarr', 'fills' => 'usenet']),
+        aLineAboutGrants($stays, ['plugin' => 'tdarr', 'fills' => 'usenet']),
+    );
+})->with([
+    'giving it' => [ChangingAGrant::Give, 'stacks.credentials.give.stays_yours'],
+    'ending it' => [ChangingAGrant::Revoke, 'stacks.credentials.revoke.stays_yours'],
+]);

@@ -13,6 +13,7 @@ use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Remarks;
 use Modules\Kernel\Api\TheCredentialsHeld;
+use Modules\Operator\Internal\TheNamesOfYours;
 use Modules\Operator\Internal\ViewModels\ACredentialAsShown;
 use Modules\Operator\Internal\ViewModels\AGrantAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
@@ -35,10 +36,11 @@ final readonly class HowTheCredentialsRead
     /** The stack answered, and these are what it holds, each with the grants of it beside it, dated against the frame's moment. */
     public function these(TheCredentialsHeld $held, Instant $now): TheCredentialsTurnedOutToBe
     {
+        $reads = new HowAGrantReads(TheNamesOfYours::in($held));
         $grants = [];
 
         foreach ($held->grants() as $which => $grant) {
-            $grants[$grant->credential()][] = new HowAGrantReads()->one($grant, $which, $now);
+            $grants[$grant->credential()][] = $reads->one($grant, $which, $now);
         }
 
         $shown = [];

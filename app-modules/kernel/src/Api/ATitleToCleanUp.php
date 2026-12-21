@@ -11,13 +11,13 @@ final readonly class ATitleToCleanUp
 {
     private function __construct(
         private string $curator,
-        private int $id,
+        private CuratorId $id,
         private KindOfTitle $kind,
         private string $title,
         private TheCandidates $candidates,
     ) {}
 
-    public static function of(string $curator, int $id, KindOfTitle $kind, string $title, TheCandidates $candidates): self
+    public static function of(string $curator, CuratorId $id, KindOfTitle $kind, string $title, TheCandidates $candidates): self
     {
         return new self($curator, $id, $kind, $title, $candidates);
     }
@@ -29,7 +29,7 @@ final readonly class ATitleToCleanUp
     }
 
     /** The curator's id for it. */
-    public function id(): int
+    public function id(): CuratorId
     {
         return $this->id;
     }

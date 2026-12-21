@@ -10,6 +10,7 @@ use Modules\Kernel\Api\AFileCleaned;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ATitleToCleanUp;
 use Modules\Kernel\Api\CleaningUpTheLibrary;
+use Modules\Kernel\Api\CuratorId;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\ItsProof;
@@ -72,7 +73,7 @@ function aStackCleaningUp(): Stack
     );
 }
 
-/** What both implementations answer with: awaiting confirmation, proven, a plan of a film and a series' episode, and a last apply with a file gone already. */
+/** What both implementations answer with: awaiting confirmation, proven, a plan of a film and a series' episode, one id of each a number and one text, and a last apply with a file gone already. */
 function theSameCleanup(): TheCleanup
 {
     $played = Instant::atEpochSeconds(WHEN_A_CANDIDATE_WAS_LAST_PLAYED);
@@ -83,11 +84,11 @@ function theSameCleanup(): TheCleanup
         idleDays: 180,
         planning: TheLastPlanning::cameTo(
             ACleanupPlan::drawn(ACleanupPlanId::drawnAs(THE_CLEANUP_PLAN), Instant::atEpochSeconds(WHEN_THE_CLEANUP_PLAN_WAS_DRAWN), 7_000, TheTitlesToCleanUp::these(
-                ATitleToCleanUp::of('radarr', 12, KindOfTitle::Film, 'The Long Walk', TheCandidates::these(
-                    ACleanupCandidate::chosen(301, '/media/films/The Long Walk.mkv', 5_000, TheEpisodesAFileHolds::these(), WhyACandidateWasChosen::PlayedAndIdle, $played, 2),
+                ATitleToCleanUp::of('radarr', CuratorId::given(12), KindOfTitle::Film, 'The Long Walk', TheCandidates::these(
+                    ACleanupCandidate::chosen(CuratorId::given('file-301'), '/media/films/The Long Walk.mkv', 5_000, TheEpisodesAFileHolds::these(), WhyACandidateWasChosen::PlayedAndIdle, $played, 2),
                 )),
-                ATitleToCleanUp::of('sonarr', 7, KindOfTitle::Series, 'Harbour Lights', TheCandidates::these(
-                    ACleanupCandidate::chosen(411, '/media/series/Harbour Lights/S01E01.mkv', 2_000, TheEpisodesAFileHolds::these(WhereAnEpisodeFalls::at(1, 1)), WhyACandidateWasChosen::PlayedAndIdle, $played, 0),
+                ATitleToCleanUp::of('sonarr', CuratorId::given('series-7'), KindOfTitle::Series, 'Harbour Lights', TheCandidates::these(
+                    ACleanupCandidate::chosen(CuratorId::given(411), '/media/series/Harbour Lights/S01E01.mkv', 2_000, TheEpisodesAFileHolds::these(WhereAnEpisodeFalls::at(1, 1)), WhyACandidateWasChosen::PlayedAndIdle, $played, 0),
                 )),
             )),
             nothingMatches: false,
@@ -121,9 +122,9 @@ function whatAStackSaysOfCleanup(array $with = [], array $leftOut = []): array
             'reclaims' => 7_000,
             'titles' => [
                 ['curator' => 'radarr', 'id' => 12, 'kind' => 'movies', 'title' => 'The Long Walk', 'candidates' => [
-                    ['file' => ['id' => 301, 'path' => '/media/films/The Long Walk.mkv', 'size' => 5_000], 'episodes' => [], 'rule' => 'played-and-idle', 'evidence' => ['last_played' => WHEN_A_CANDIDATE_WAS_LAST_PLAYED, 'finished' => 2]],
+                    ['file' => ['id' => 'file-301', 'path' => '/media/films/The Long Walk.mkv', 'size' => 5_000], 'episodes' => [], 'rule' => 'played-and-idle', 'evidence' => ['last_played' => WHEN_A_CANDIDATE_WAS_LAST_PLAYED, 'finished' => 2]],
                 ]],
-                ['curator' => 'sonarr', 'id' => 7, 'kind' => 'tv', 'title' => 'Harbour Lights', 'candidates' => [
+                ['curator' => 'sonarr', 'id' => 'series-7', 'kind' => 'tv', 'title' => 'Harbour Lights', 'candidates' => [
                     ['file' => ['id' => 411, 'path' => '/media/series/Harbour Lights/S01E01.mkv', 'size' => 2_000], 'episodes' => [['season' => 1, 'number' => 1]], 'rule' => 'played-and-idle', 'evidence' => ['last_played' => WHEN_A_CANDIDATE_WAS_LAST_PLAYED, 'finished' => 0]],
                 ]],
             ],
@@ -180,12 +181,12 @@ function aCandidateSaid(ATitleToCleanUp $title, ACleanupCandidate $candidate): s
     }
 
     return sprintf(
-        '%s %d %s %s: file %d %s %d [%s] %s last played %d finished %d',
+        '%s %s %s %s: file %s %s %d [%s] %s last played %d finished %d',
         $title->curator(),
-        $title->id(),
+        $title->id()->inAKey(),
         $title->kind()->value,
         $title->title(),
-        $candidate->file(),
+        $candidate->file()->inAKey(),
         $candidate->path(),
         $candidate->size(),
         implode(', ', $episodes),
@@ -274,8 +275,8 @@ it('comes away with the state, the proof, each candidate with its evidence, and 
         ->and($said['the fake'])->toBe(implode(' | ', [
             'awaiting-confirmation proof working against the record of playback, idle 180 days',
             sprintf('plan %s drawn %d reclaims 7000', THE_CLEANUP_PLAN, WHEN_THE_CLEANUP_PLAN_WAS_DRAWN),
-            sprintf('radarr 12 movies The Long Walk: file 301 /media/films/The Long Walk.mkv 5000 [] played-and-idle last played %d finished 2', WHEN_A_CANDIDATE_WAS_LAST_PLAYED),
-            sprintf('sonarr 7 tv Harbour Lights: file 411 /media/series/Harbour Lights/S01E01.mkv 2000 [1x1] played-and-idle last played %d finished 0', WHEN_A_CANDIDATE_WAS_LAST_PLAYED),
+            sprintf('radarr 12 movies The Long Walk: file "file-301" /media/films/The Long Walk.mkv 5000 [] played-and-idle last played %d finished 2', WHEN_A_CANDIDATE_WAS_LAST_PLAYED),
+            sprintf('sonarr "series-7" tv Harbour Lights: file 411 /media/series/Harbour Lights/S01E01.mkv 2000 [1x1] played-and-idle last played %d finished 0', WHEN_A_CANDIDATE_WAS_LAST_PLAYED),
             'something matches',
             sprintf('applied an-earlier-plan at %d', WHEN_THE_LAST_CLEANUP_RAN),
             'sonarr Harbour Lights /media/series/Harbour Lights/S00E01.mkv already-gone why ',
@@ -324,6 +325,8 @@ it('refuses cleanup it cannot read, rather than drawing a candidate it was not t
     'a title that is not an object' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => ['The Long Walk']]], []],
     'a title of a kind cleanup does not choose' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => [['curator' => 'lidarr', 'id' => 1, 'kind' => 'music', 'title' => 'An album', 'candidates' => []]]]], []],
     'a title with no candidates' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => [['curator' => 'radarr', 'id' => 1, 'kind' => 'movies', 'title' => 'A film']]]], []],
+    'a title with a blank id' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => [['curator' => 'radarr', 'id' => ' ', 'kind' => 'movies', 'title' => 'A film', 'candidates' => []]]]], []],
+    'a title with an id that is neither a number nor text' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => [['curator' => 'radarr', 'id' => 1.5, 'kind' => 'movies', 'title' => 'A film', 'candidates' => []]]]], []],
     'a candidate with no evidence' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => [['curator' => 'radarr', 'id' => 1, 'kind' => 'movies', 'title' => 'A film', 'candidates' => [['file' => ['id' => 1, 'path' => '/a', 'size' => 1], 'episodes' => [], 'rule' => 'played-and-idle']]]]]], []],
     'a candidate chosen by a rule it has no case for' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => [['curator' => 'radarr', 'id' => 1, 'kind' => 'movies', 'title' => 'A film', 'candidates' => [['file' => ['id' => 1, 'path' => '/a', 'size' => 1], 'episodes' => [], 'rule' => 'too-big', 'evidence' => ['last_played' => 1, 'finished' => 0]]]]]]], []],
     'an episode with no season' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => [['curator' => 'sonarr', 'id' => 1, 'kind' => 'tv', 'title' => 'A series', 'candidates' => [['file' => ['id' => 1, 'path' => '/a', 'size' => 1], 'episodes' => [['number' => 1]], 'rule' => 'played-and-idle', 'evidence' => ['last_played' => 1, 'finished' => 0]]]]]]], []],

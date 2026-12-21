@@ -48,12 +48,14 @@ use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatChoosesFillers;
+use Tests\Support\Fakes\AStackThatHoldsCredentials;
 use Tests\Support\Fakes\AStackThatSaysWhatAnswersWhat;
 use Tests\Support\Fakes\AStackThatSupervises;
 use Tests\Support\Fakes\AStackThatWires;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatAMachineRuns;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\YoursOnAPlugin;
 
 // Choosing which service answers a capability two or more claim, on the
 // Connections screen: what the choice would come to, then the yes.
@@ -115,13 +117,13 @@ function aFillTurnedDownFor(WhyTheFillWasTurnedDown $why): WhatBecameOfTheFill
 }
 
 /** The Connections screen, the links read, asking the fillers given. Named for this file. */
-function theScreenChoosingAFiller(AStackThatChoosesFillers $fillers, ?AKeychainInMemory $keychain = null, ?AStackThatSaysWhatAnswersWhat $linking = null): HowTheServicesAreWired
+function theScreenChoosingAFiller(AStackThatChoosesFillers $fillers, ?AKeychainInMemory $keychain = null, ?AStackThatSaysWhatAnswersWhat $linking = null, ?AStackThatHoldsCredentials $safekeeping = null): HowTheServicesAreWired
 {
     $stack = theStackAFillerIsChosenOn();
     $keychain ??= AKeychainInMemory::working();
     $keychain->keep($stack->id(), Session::of('a-session-not-a-secret'), Whose::theOperator());
 
-    $screen = new HowTheServicesAreWired(AStackThatWires::answering(), $linking ?? AStackThatSaysWhatAnswersWhat::with(linksWithAChoiceToMake()), $fillers, AStackThatSupervises::with(WhatAMachineRuns::twoThings()), $keychain, AroundThePhone::holding(StacksInMemory::holding($stack)), new AppsSettingsThatOpen(), AroundThePhone::listening(), AJobThatSays::nothing());
+    $screen = new HowTheServicesAreWired(AStackThatWires::answering(), $linking ?? AStackThatSaysWhatAnswersWhat::with(linksWithAChoiceToMake()), $fillers, AStackThatSupervises::with(WhatAMachineRuns::twoThings()), $safekeeping ?? AStackThatHoldsCredentials::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), $keychain, AroundThePhone::holding(StacksInMemory::holding($stack)), new AppsSettingsThatOpen(), AroundThePhone::listening(), AJobThatSays::nothing());
     $screen->setParams(['stack' => $stack->id()->stored()]);
     WhatTheDeviceWouldDraw::onTheSecondFrame($screen);
 
@@ -382,4 +384,19 @@ it('says which grants to a plugin the choice would end, and did, and that the pl
 
     expect($reading)->toContain(...$lines)
         ->and($made)->toContain(...$lines);
+});
+
+it('names a grant of the operator\'s own credential the choice ends as theirs, by the name the credentials read gives it', function (): void {
+    $ends = plexForTheMediaServer()->ending(YoursOnAPlugin::ended());
+    $safekeeping = AStackThatHoldsCredentials::holding(YoursOnAPlugin::held());
+    $screen = theScreenChoosingAFiller(AStackThatChoosesFillers::answering(WhatBecameOfTheFill::fill($ends), WhatBecameOfTheFill::fill(plexForTheMediaServer(made: true)->ending(YoursOnAPlugin::ended()))), safekeeping: $safekeeping);
+    $before = $safekeeping->askings();
+    $screen->choose('media-server', 'plex');
+    $reading = WhatTheDeviceWouldDraw::by($screen)->said();
+    $screen->agree();
+    $made = WhatTheDeviceWouldDraw::onTheSecondFrame($screen)->said();
+
+    expect($reading)->toContain(__('stacks.credentials.grants.yours', ['credential' => YoursOnAPlugin::NAME]))
+        ->and($made)->toContain(__('stacks.credentials.grants.yours', ['credential' => YoursOnAPlugin::NAME]))
+        ->and([$before, $safekeeping->askings()])->toBe([0, 1]);
 });

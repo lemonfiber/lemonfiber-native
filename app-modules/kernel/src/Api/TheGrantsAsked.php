@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_any;
 use function array_values;
 
 use ArrayIterator;
@@ -15,10 +16,10 @@ use IteratorAggregate;
 use Traversable;
 
 /**
- * Every credential of another service an install or update would hand a third-party plugin, in the stack's order.
+ * Every credential, another service's or the operator's own, an install or update would hand a third-party plugin, in the stack's order.
  *
  * None at all is an answer: a first-party plugin, or one that asks for no
- * other service's credential, is handed none.
+ * credential of either, is handed none.
  *
  * @implements IteratorAggregate<int, AGrantAsked>
  */
@@ -43,6 +44,12 @@ final readonly class TheGrantsAsked implements Countable, IteratorAggregate
         }
 
         return PluginLines::under('approval', ...$approvals);
+    }
+
+    /** Whether any of these carries the operator's own credential, rather than a service's. */
+    public function includeTheOperatorsOwn(): bool
+    {
+        return array_any($this->asked, static fn(AGrantAsked $asked): bool => $asked->grant()->whose() === WhoseCredentialItIs::TheOperators);
     }
 
     /** @return Traversable<int, AGrantAsked> */

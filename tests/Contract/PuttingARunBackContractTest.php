@@ -44,6 +44,7 @@ use Tests\Support\Fakes\AStackThatPutsRunsBack;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheContractAccepts;
+use Tests\Support\WhoseTheGrantSays;
 
 // The PuttingARunBack contract, run against the adapter and against the fake.
 //
@@ -296,11 +297,11 @@ function theGrantsGoingBackTouched(ARunPutBack $report): string
     $given = [];
 
     foreach ($report->ended() as $end) {
-        $ended[] = sprintf('%s of %s to %s, %s, %s', $end->grant()->credential(), $end->grant()->whose()->named(), $end->grant()->plugin()->named(), $end->leaves()->mayStillHold() ? 'may still be held' : 'not held', $end->leaves()->rotate());
+        $ended[] = sprintf('%s of %s to %s, %s, %s', $end->grant()->credential(), WhoseTheGrantSays::of($end->grant()), $end->grant()->plugin()->named(), $end->leaves()->mayStillHold() ? 'may still be held' : 'not held', $end->leaves()->rotate());
     }
 
     foreach ($report->given() as $grant) {
-        $given[] = sprintf('%s of %s to %s for %s, %s', $grant->credential(), $grant->whose()->named(), $grant->plugin()->named(), $grant->fills(), $grant->state()->value);
+        $given[] = sprintf('%s of %s to %s for %s, %s', $grant->credential(), WhoseTheGrantSays::of($grant), $grant->plugin()->named(), $grant->fills(), $grant->state()->value);
     }
 
     return sprintf('ended %s|given %s', implode(', ', $ended), implode(', ', $given));
@@ -327,7 +328,7 @@ function theGrantsGoingBackTouchesOnTheWire(): array
 {
     return [
         'ended' => APluginAsItArrives::theGrantsEndedOnTheWire(),
-        'given' => [['plugin' => 'tdarr', 'credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'asks' => 'tdarr-node', 'at' => null, 'state' => 'granted']],
+        'given' => [['plugin' => 'tdarr', 'credential' => 'plex.token', 'owner' => 'service', 'of' => 'plex', 'for' => 'library-scan', 'asks' => 'tdarr-node', 'at' => null, 'state' => 'granted']],
     ];
 }
 
@@ -365,8 +366,8 @@ it('a grant going back touched that this app cannot read is an answer it could n
     'an ended grant with no rotate' => [['ended' => [['grant' => APluginAsItArrives::theGrantsEndedOnTheWire()[0]['grant'], 'held' => true]]]],
     'given that is not a list' => [['given' => 'all of them']],
     'a given grant that is not a row' => [['given' => ['plex.token']]],
-    'a given grant to no plugin' => [['given' => [['credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'state' => 'granted']]]],
-    'a given grant standing as nothing it names' => [['given' => [['plugin' => 'tdarr', 'credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'state' => 'lent']]]],
+    'a given grant to no plugin' => [['given' => [['credential' => 'plex.token', 'owner' => 'service', 'of' => 'plex', 'for' => 'library-scan', 'state' => 'granted']]]],
+    'a given grant standing as nothing it names' => [['given' => [['plugin' => 'tdarr', 'credential' => 'plex.token', 'owner' => 'service', 'of' => 'plex', 'for' => 'library-scan', 'state' => 'lent']]]],
 ]);
 
 it('a report this app cannot read is an answer it could not read, never a shorter report', function (array $changed): void {

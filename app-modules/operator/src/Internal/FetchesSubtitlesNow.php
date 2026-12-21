@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal;
 
 use Modules\Kernel\Api\ASubtitledItem;
+use Modules\Kernel\Api\CuratorId;
 use Modules\Kernel\Api\FetchingSubtitles;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfTitle;
@@ -45,7 +46,7 @@ trait FetchesSubtitlesNow
         foreach ($this->answer()->missing as $missing) {
             if ($missing->item->key === $item) {
                 $kind = KindOfTitle::from($missing->item->filedAs);
-                $this->sending(FetchingSubtitles::Fetch, fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->finding->fetchFor($stack, $session, ASubtitledItem::whole($kind, $missing->item->id)));
+                $this->sending(FetchingSubtitles::Fetch, fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->finding->fetchFor($stack, $session, ASubtitledItem::whole($kind, CuratorId::given($missing->item->id))));
 
                 return;
             }

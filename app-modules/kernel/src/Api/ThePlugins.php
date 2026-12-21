@@ -110,6 +110,15 @@ final readonly class ThePlugins
         };
     }
 
+    /** Whether any grant it shows, an installed plugin's declined one or one the act asked about names, is of the operator's own credential. */
+    public function namesTheOperatorsOwn(): bool
+    {
+        return $this->installed->declinedTheOperatorsOwn() || match (true) {
+            $this->about instanceof APluginInstall, $this->about instanceof AnUpdate, $this->about instanceof APluginRemoval => $this->about->namesTheOperatorsOwn(),
+            default => false,
+        };
+    }
+
     /** Whether this is a reading of an install, which a yes to installing may quote. */
     public function readsAnInstall(): bool
     {

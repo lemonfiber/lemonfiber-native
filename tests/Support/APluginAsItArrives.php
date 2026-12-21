@@ -229,7 +229,7 @@ final readonly class APluginAsItArrives
     {
         return [
             ...self::aReadingOnTheWire(),
-            'granting' => [['credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'asks' => 'tdarr-node', 'approval' => self::GRANT_APPROVAL]],
+            'granting' => [['credential' => 'plex.token', 'owner' => 'service', 'of' => 'plex', 'for' => 'library-scan', 'asks' => 'tdarr-node', 'approval' => self::GRANT_APPROVAL]],
             'ended' => self::theGrantsEndedOnTheWire(),
         ];
     }
@@ -241,7 +241,7 @@ final readonly class APluginAsItArrives
      */
     public static function theGrantsEndedOnTheWire(): array
     {
-        return [['grant' => ['plugin' => 'tdarr', 'credential' => 'jellyfin.key', 'of' => 'jellyfin', 'for' => 'library-scan', 'state' => 'granted'], 'held' => true, 'rotate' => self::ROTATE]];
+        return [['grant' => ['plugin' => 'tdarr', 'credential' => 'jellyfin.key', 'owner' => 'service', 'of' => 'jellyfin', 'for' => 'library-scan', 'state' => 'granted'], 'held' => true, 'rotate' => self::ROTATE]];
     }
 
     /**

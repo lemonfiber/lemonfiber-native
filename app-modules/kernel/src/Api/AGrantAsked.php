@@ -7,7 +7,7 @@ namespace Modules\Kernel\Api;
 use function trim;
 
 /**
- * A credential of another service an install or update of a third-party plugin would hand it, asked for apart from the offer.
+ * A credential, another service's or the operator's own, an install or update of a third-party plugin would hand it, asked for apart from the offer.
  *
  * Approved as itself, by the line the stack names it with: the yes to the
  * install approves none, and without its approval the stack refuses the act.

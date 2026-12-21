@@ -28,14 +28,19 @@ use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\TheCredentialsHeld;
 use Modules\Kernel\Api\TheGrantsAsked;
 use Modules\Kernel\Api\TheGrantsEnded;
+use Modules\Kernel\Api\ThePlugins;
 use Modules\Kernel\Api\WhatAGrantChangeCameTo;
 use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Kernel\Api\WhatTheStoreProtects;
 use Modules\Kernel\Api\WhetherAGrantCrosses;
+use Modules\Kernel\Api\WhoseCredentialItIs;
 
 use function sprintf;
 
+use Tests\Support\APluginAsItArrives;
 use Tests\Support\TheWordCarriedOut;
+use Tests\Support\WhoseTheGrantSays;
+use Tests\Support\YoursOnAPlugin;
 
 /** The Plex token granted to this plugin. */
 function thePlexTokenGrantedTo(string $plugin): ACredentialGrant
@@ -47,7 +52,7 @@ it('keeps the plugin, the credential, whose it is, what it fills and when it was
     $grant = thePlexTokenGrantedTo('tdarr');
     $unstamped = ACredentialGrant::of(APluginId::called('tdarr'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds(''));
 
-    expect([$grant->plugin()->named(), $grant->credential(), $grant->whose()->named(), $grant->fills(), whenItWasApproved($grant)])
+    expect([$grant->plugin()->named(), $grant->credential(), WhoseTheGrantSays::of($grant), $grant->fills(), whenItWasApproved($grant)])
         ->toBe(['tdarr', 'plex.token', 'plex', 'library-scan', '1761321600'])
         ->and(whenItWasApproved($unstamped))->toBe('unsaid');
 });
@@ -185,3 +190,54 @@ it('keeps only the grants to one plugin, in the stack\'s order', function (): vo
     expect($grants->toPlugin(APluginId::called('tdarr')))->toHaveCount(2)
         ->and($grants->toPlugin(APluginId::called('sonarr')))->toHaveCount(0);
 });
+
+it('carries the operator\'s own credential as theirs, with no service it could be shown as', function (): void {
+    $yours = ACredentialGrant::ofTheOperators(APluginId::called('tdarr'), 'USENET_PASS', 'usenet', AMomentAsWritten::inSeconds('1761321600'));
+
+    expect([$yours->plugin()->named(), $yours->credential(), $yours->whose(), $yours->fills(), whenItWasApproved($yours)])
+        ->toBe(['tdarr', 'USENET_PASS', WhoseCredentialItIs::TheOperators, 'usenet', '1761321600'])
+        ->and($yours->ofService()->isEmpty())->toBeTrue()
+        ->and(thePlexTokenGrantedTo('tdarr')->whose())->toBe(WhoseCredentialItIs::AServices)
+        ->and($yours->askedBy(ServiceId::called('tdarr-node'))->standing(WhetherAGrantCrosses::Waiting)->whose())->toBe(WhoseCredentialItIs::TheOperators)
+        ->and(fn(): ACredentialGrant => ACredentialGrant::ofTheOperators(APluginId::called('tdarr'), ' ', 'usenet', AMomentAsWritten::inSeconds('')))->toThrow(CredentialGrantSaysNothing::class, '`credential`')
+        ->and(fn(): ACredentialGrant => ACredentialGrant::ofTheOperators(APluginId::called('tdarr'), 'USENET_PASS', ' ', AMomentAsWritten::inSeconds('')))->toThrow(CredentialGrantSaysNothing::class, '`for`');
+});
+
+it('knows whether any grant in a list is of the operator\'s own credential, wherever it stands in it', function (): void {
+    $plexs = thePlexTokenGrantedTo('tdarr');
+    $yours = YoursOnAPlugin::granted();
+    $leaves = WhatAnEndLeaves::nothing();
+
+    expect(TheCredentialGrants::of($plexs, $yours)->includeTheOperatorsOwn())->toBeTrue()
+        ->and(TheCredentialGrants::of($plexs)->includeTheOperatorsOwn())->toBeFalse()
+        ->and(TheGrantsAsked::these(AGrantAsked::of($plexs, 'plex.token@tdarr'), AGrantAsked::of($yours, 'USENET_PASS@tdarr'))->includeTheOperatorsOwn())->toBeTrue()
+        ->and(TheGrantsAsked::these(AGrantAsked::of($plexs, 'plex.token@tdarr'))->includeTheOperatorsOwn())->toBeFalse()
+        ->and(TheGrantsEnded::these(AGrantEnded::of($plexs, $leaves), AGrantEnded::of($yours, $leaves))->includeTheOperatorsOwn())->toBeTrue()
+        ->and(TheGrantsEnded::these(AGrantEnded::of($plexs, $leaves))->includeTheOperatorsOwn())->toBeFalse();
+});
+
+it('knows a reading of the plugins that names a grant of the operator\'s own, in each place one stands', function (ThePlugins $plugins): void {
+    expect($plugins->namesTheOperatorsOwn())->toBeTrue();
+})->with([
+    'declined, on the listing' => [YoursOnAPlugin::declinedOnTheListing()],
+    'asked by an install' => [YoursOnAPlugin::askedByAnInstall()],
+    'ended by an install' => [YoursOnAPlugin::endedByAnInstall()],
+    'declined by an install' => [YoursOnAPlugin::declinedByAnInstall()],
+    'given again by an install put back' => [YoursOnAPlugin::givenAgainByAnInstall()],
+    'asked by an update' => [YoursOnAPlugin::askedByAnUpdate()],
+    'given again by an update going back' => [YoursOnAPlugin::givenAgainByAnUpdate()],
+    'ended by a removal' => [YoursOnAPlugin::endedByARemoval()],
+    'ended by a removal going back' => [YoursOnAPlugin::endedByARemovalGoingBack()],
+]);
+
+it('knows a reading of the plugins that names none of the operator\'s own, a service\'s among them', function (ThePlugins $plugins): void {
+    expect($plugins->namesTheOperatorsOwn())->toBeFalse();
+})->with([
+    'an update touching none' => [YoursOnAPlugin::untouched()],
+    'the listing' => [APluginAsItArrives::theListing()],
+    'a service\'s, declined on the listing' => [APluginAsItArrives::theListingWithAGrantDeclined()],
+    'a service\'s, asked by an install' => [APluginAsItArrives::theGrantingReading()],
+    'a service\'s, ended by a removal' => [APluginAsItArrives::theRemovalReadingThatEndsAGrant()],
+    'an install put back' => [APluginAsItArrives::thePutBack()],
+    'a proof asked alone' => [APluginAsItArrives::theProof()],
+]);

@@ -3120,12 +3120,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/lemonfiber/sdk-php.git",
-                "reference": "6113d2f47fe6bdcd601184bf1897f423b50cd109"
+                "reference": "64d8a07ca22920a975140daf25a1248eb765cae8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lemonfiber/sdk-php/zipball/6113d2f47fe6bdcd601184bf1897f423b50cd109",
-                "reference": "6113d2f47fe6bdcd601184bf1897f423b50cd109",
+                "url": "https://api.github.com/repos/lemonfiber/sdk-php/zipball/64d8a07ca22920a975140daf25a1248eb765cae8",
+                "reference": "64d8a07ca22920a975140daf25a1248eb765cae8",
                 "shasum": ""
             },
             "require": {

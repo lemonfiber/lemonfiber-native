@@ -9,5 +9,5 @@ namespace Modules\Operator\Internal\ViewModels;
  */
 final readonly class AnItemAsShown
 {
-    public function __construct(public string $key, public string $said, public string $filedAs, public int $id, public int $season, public int $episode) {}
+    public function __construct(public string $key, public string $said, public string $filedAs, public string|int $id, public int $season, public int $episode) {}
 }

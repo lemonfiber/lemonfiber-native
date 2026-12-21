@@ -20,17 +20,19 @@ use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\TheGrantsEnded;
 use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Kernel\Api\WhetherAGrantCrosses;
+use Modules\Kernel\Api\WhoseCredentialItIs;
 use Modules\Sdk\Api\Fields\PluginsField;
 use Modules\Sdk\Api\GrantWireField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginsAreUnreadable;
+use Modules\Sdk\Api\WhoseWireField;
 use Modules\Sdk\Api\WireField;
 use Modules\Sdk\Api\WireMoment;
 
 /**
  * One grant of a credential to a third-party plugin, as the plugins record and the credentials read both carry it.
  *
- * One reader for both, because a grant is the same four words in each place,
+ * One reader for both, because a grant is the same words in each place,
  * and two readers would come to read them differently. Each envelope says how
  * it refuses a row it cannot read.
  */
@@ -39,19 +41,25 @@ final readonly class GrantRows
     /**
      * One grant to that plugin, refusing a blank word through `$unreadable`.
      *
+     * Whose credential it is stands on two words, and only the pairs the
+     * contract writes are read: a service's with the service named, and the
+     * operator's own with none.
+     *
      * @param array<mixed>                         $row
      * @param Closure(NamesAWireField): InvalidArgumentException $unreadable
      */
     public static function one(array $row, APluginId $plugin, Closure $unreadable): ACredentialGrant
     {
-        $grant = ACredentialGrant::of(
-            $plugin,
-            self::text($row, WireField::Credential, $unreadable),
-            ServiceId::called(self::text($row, WireField::Of, $unreadable)),
-            self::text($row, WireField::For, $unreadable),
-            Optional::moment($row, WireMoment::At, $unreadable(WireMoment::At)),
-        );
-        if (! array_key_exists(WireField::Asks->value, $row) || $row[WireField::Asks->value] === null) {
+        $credential = self::text($row, WireField::Credential, $unreadable);
+        $fills = self::text($row, WireField::For, $unreadable);
+        $approved = Optional::moment($row, WireMoment::At, $unreadable(WireMoment::At));
+
+        $grant = match (self::whose($row, $unreadable)) {
+            WhoseCredentialItIs::AServices => ACredentialGrant::of($plugin, $credential, ServiceId::called(self::text($row, WireField::Of, $unreadable)), $fills, $approved),
+            WhoseCredentialItIs::TheOperators => self::says($row, WireField::Of) ? throw $unreadable(WireField::Of) : ACredentialGrant::ofTheOperators($plugin, $credential, $fills, $approved),
+        };
+
+        if (! self::says($row, WireField::Asks)) {
             return $grant;
         }
 
@@ -150,7 +158,7 @@ final readonly class GrantRows
     }
 
     /**
-     * Each credential of another service granted to it, none where the record keeps no list.
+     * Each credential granted to it, none where the record keeps no list.
      *
      * @param  array<mixed> $row
      * @return list<ACredentialGrant>
@@ -176,7 +184,7 @@ final readonly class GrantRows
     }
 
     /**
-     * Each credential of another service an install would hand the plugin, each with the line it is approved by; none where a stack says nothing of it.
+     * Each credential, another service's or the operator's own, an install would hand the plugin, each with the line it is approved by; none where a stack says nothing of it.
      *
      * @param  array<mixed>      $install
      * @return list<AGrantAsked>
@@ -210,6 +218,29 @@ final readonly class GrantRows
     public static function plugin(array $row, Closure $unreadable): APluginId
     {
         return APluginId::called(self::text($row, WireField::Plugin, $unreadable));
+    }
+
+    /**
+     * Whose credential a grant carries: a service's where the row does not say, and refused where it says a word this app does not know.
+     *
+     * @param array<mixed>                                       $row
+     * @param Closure(NamesAWireField): InvalidArgumentException $unreadable
+     */
+    private static function whose(array $row, Closure $unreadable): WhoseCredentialItIs
+    {
+        return self::says($row, WhoseWireField::Owner)
+            ? WhoseCredentialItIs::tryFrom(self::text($row, WhoseWireField::Owner, $unreadable)) ?? throw $unreadable(WhoseWireField::Owner)
+            : WhoseCredentialItIs::AServices;
+    }
+
+    /**
+     * Whether a row says anything under that field; absent and null are one answer, that it does not.
+     *
+     * @param array<mixed> $row
+     */
+    private static function says(array $row, NamesAWireField $field): bool
+    {
+        return array_key_exists($field->value, $row) && $row[$field->value] !== null;
     }
 
     /**

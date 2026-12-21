@@ -5,25 +5,20 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal\ViewModels;
 
 /**
- * One credential of another service an install would hand a third-party plugin, with its own switch apart from the offer.
+ * One credential, another service's or the operator's own, an install would hand a third-party plugin, with its own switch apart from the offer.
  *
- * Named by the setting it is held under and never by its value. The switch is
- * named by its place among the install's approvals, as a value's is.
+ * Named and never shown by its value. The switch is named by its place among the install's approvals, as a value's is.
  */
 final readonly class AGrantAskedAsShown
 {
     /**
-     * @param string   $credential the setting the credential is held under
-     * @param string   $whose      the service whose credential it is
-     * @param string   $fills      the capability of the plugin's own it would fill
-     * @param string   $asks       the plugin's service whose ask a connection would carry it for, or empty for one a secret asks
-     * @param ASwitchAsShown|null $switch its switch, or null where the screen offers none for it
+     * @param AGrantedCredentialAsShown $carries the credential and whose it is
+     * @param string                    $fills   the capability of the plugin's own it would fill
+     * @param ASwitchAsShown|null       $switch  its switch, or null where the screen offers none for it
      */
     public function __construct(
-        public string $credential,
-        public string $whose,
+        public AGrantedCredentialAsShown $carries,
         public string $fills,
-        public string $asks,
         public ?ASwitchAsShown $switch,
     ) {}
 }

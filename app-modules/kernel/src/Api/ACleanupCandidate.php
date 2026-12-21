@@ -10,7 +10,7 @@ namespace Modules\Kernel\Api;
 final readonly class ACleanupCandidate
 {
     private function __construct(
-        private int $file,
+        private CuratorId $file,
         private string $path,
         private int $size,
         private TheEpisodesAFileHolds $episodes,
@@ -19,13 +19,13 @@ final readonly class ACleanupCandidate
         private int $finished,
     ) {}
 
-    public static function chosen(int $file, string $path, int $size, TheEpisodesAFileHolds $episodes, WhyACandidateWasChosen $rule, Instant $lastPlayed, int $finished): self
+    public static function chosen(CuratorId $file, string $path, int $size, TheEpisodesAFileHolds $episodes, WhyACandidateWasChosen $rule, Instant $lastPlayed, int $finished): self
     {
         return new self($file, $path, $size, $episodes, $rule, $lastPlayed, $finished);
     }
 
     /** The curator's id for the file. */
-    public function file(): int
+    public function file(): CuratorId
     {
         return $this->file;
     }

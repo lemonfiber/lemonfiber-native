@@ -32,6 +32,7 @@ use Saloon\Http\Faking\MockResponse;
 use Tests\Support\Fakes\AStackThatHoldsCredentials;
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheContractAccepts;
+use Tests\Support\WhoseTheGrantSays;
 
 // The Safekeeping contract, run against the adapter and against the fake.
 //
@@ -75,7 +76,7 @@ function whatAStackSaysItHolds(string $state = 'stale'): array
         'kind' => 'credentials',
         'data' => [
             'rehearsed' => false,
-            'grants' => [['plugin' => 'tdarr', 'credential' => 'indexer.api_key', 'of' => 'prowlarr', 'for' => 'indexing', 'at' => 1_761_321_600, 'state' => 'granted']],
+            'grants' => [['plugin' => 'tdarr', 'credential' => 'indexer.api_key', 'owner' => 'service', 'of' => 'prowlarr', 'for' => 'indexing', 'at' => 1_761_321_600, 'state' => 'granted']],
             'held' => [
                 [
                     'name' => 'Indexer API key',
@@ -136,7 +137,7 @@ function everythingTheCredentialsSay(Safekeeping $safekeeping): string
             $lines = [$held->protection()->summary(), implode(',', iterator_to_array($held->protection()->against(), preserve_keys: false)), implode(',', iterator_to_array($held->protection()->notAgainst(), preserve_keys: false))];
 
             foreach ($held->grants() as $grant) {
-                $lines[] = sprintf('granted %s to %s, of %s for %s at %s', $grant->credential(), $grant->plugin()->named(), $grant->whose()->named(), $grant->fills(), $grant->approved()->read(read: static fn(Instant $at): TheWordCarriedOut => new TheWordCarriedOut((string) $at->epochSeconds()), unreadable: static fn(): TheWordCarriedOut => new TheWordCarriedOut('0'))->said);
+                $lines[] = sprintf('granted %s to %s, of %s for %s at %s', $grant->credential(), $grant->plugin()->named(), WhoseTheGrantSays::of($grant), $grant->fills(), $grant->approved()->read(read: static fn(Instant $at): TheWordCarriedOut => new TheWordCarriedOut((string) $at->epochSeconds()), unreadable: static fn(): TheWordCarriedOut => new TheWordCarriedOut('0'))->said);
             }
 
             foreach ($held as $credential) {

@@ -13,6 +13,7 @@ use function is_bool;
 use function is_int;
 use function is_string;
 
+use Modules\Kernel\Api\CuratorId;
 use Modules\Sdk\Api\NamesAWireField;
 
 use function trim;
@@ -64,6 +65,22 @@ final readonly class Required
     public static function isText(mixed $said): bool
     {
         return is_string($said) && trim($said) !== '';
+    }
+
+    /**
+     * A curator's own id, kept as the whole number or the text it arrived as.
+     *
+     * @param array<mixed> $table
+     */
+    public static function curatorId(array $table, NamesAWireField $field, InvalidArgumentException $refused): CuratorId
+    {
+        if (! array_key_exists($field->value, $table)) {
+            throw $refused;
+        }
+
+        $id = $table[$field->value];
+
+        return is_int($id) || self::isText($id) ? CuratorId::given($id) : throw $refused;
     }
 
     /**

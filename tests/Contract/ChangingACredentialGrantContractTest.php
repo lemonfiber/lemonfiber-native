@@ -111,7 +111,7 @@ function whatAStackSaysOfGivingAGrant(array $granted = []): array
  */
 function thePlexTokensGrantOnTheWire(string $state): array
 {
-    return ['plugin' => 'tdarr', 'credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'at' => 1_761_321_600, 'asks' => 'tdarr', 'state' => $state];
+    return ['plugin' => 'tdarr', 'credential' => 'plex.token', 'owner' => 'service', 'of' => 'plex', 'for' => 'library-scan', 'at' => 1_761_321_600, 'asks' => 'tdarr', 'state' => $state];
 }
 
 /**

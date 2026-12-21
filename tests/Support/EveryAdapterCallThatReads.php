@@ -90,6 +90,7 @@ use Modules\Kernel\Api\Check;
 use Modules\Kernel\Api\Confirmed;
 use Modules\Kernel\Api\ConnectionsReverted;
 use Modules\Kernel\Api\Credential;
+use Modules\Kernel\Api\CuratorId;
 use Modules\Kernel\Api\Decided;
 use Modules\Kernel\Api\Effects;
 use Modules\Kernel\Api\Fingerprint;
@@ -463,7 +464,7 @@ final readonly class EveryAdapterCallThatReads
                 => new Automators($clients, $entropy)->explain($stack, $session, AReleaseToExplain::of('Sintel.2010.1080p', KindOfTitle::Film)),
             'SubtitleFinders::subtitles' => static fn(): object => new SubtitleFinders($clients, $entropy)->subtitles($stack, $session),
             'SubtitleFinders::fetchEveryMissing' => static fn(): object => new SubtitleFinders($clients, $entropy)->fetchEveryMissing($stack, $session),
-            'SubtitleFinders::fetchFor' => static fn(): object => new SubtitleFinders($clients, $entropy)->fetchFor($stack, $session, ASubtitledItem::whole(KindOfTitle::Series, 42)),
+            'SubtitleFinders::fetchFor' => static fn(): object => new SubtitleFinders($clients, $entropy)->fetchFor($stack, $session, ASubtitledItem::whole(KindOfTitle::Series, CuratorId::given(42))),
             'SubtitleFinders::whatBecameOf' => static fn(): object => new SubtitleFinders($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
             'SubtitleFinders::prove' => static fn(): object => new SubtitleFinders($clients, $entropy)->prove($stack, $session),
             'CrossSeeders::crossSeeding' => static fn(): object => new CrossSeeders($clients, $entropy)->crossSeeding($stack, $session),
