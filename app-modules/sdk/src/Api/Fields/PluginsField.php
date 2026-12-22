@@ -140,4 +140,13 @@ enum PluginsField: string implements NamesAWireField
 
     /** What one step of a recipe that ran came to. */
     case Came = 'came';
+
+    /** Each proof a plugin owes, by its id: asked of a service held back, and owed until one asks it and it holds. */
+    case Owed = 'owed';
+
+    /** Every proof a plugin declares that asks one of its services a question. */
+    case RequestProofs = 'request_proofs';
+
+    /** Every proof a plugin declares that runs the image's own program. */
+    case RunProofs = 'run_proofs';
 }

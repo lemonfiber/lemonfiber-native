@@ -29,6 +29,7 @@ use Modules\Kernel\Api\TheUpstreamsWritten;
 use Modules\Kernel\Api\WhatARecipeRunDid;
 use Modules\Kernel\Api\WhenARecipeRuns;
 use Modules\Operator\Internal\AsText;
+use Modules\Operator\Internal\TheNamesOfYours;
 use Modules\Operator\Internal\ViewModels\AChangeAndWhyAsShown;
 use Modules\Operator\Internal\ViewModels\AContestAsShown;
 use Modules\Operator\Internal\ViewModels\AGrantAskedAsShown;
@@ -64,6 +65,9 @@ use Modules\Operator\Internal\ViewModels\HowPuttingARunBackWent;
  */
 final readonly class HowAPluginAccountReads
 {
+    /** @param TheNamesOfYours $names what the credentials read calls each credential, as far as it was read */
+    public function __construct(private TheNamesOfYours $names = new TheNamesOfYours()) {}
+
     /**
      * One plugin, with every recipe in full.
      *
@@ -94,7 +98,8 @@ final readonly class HowAPluginAccountReads
             updatable: $plugin->canBeUpdated(),
             outOfContract: $this->outOfContract($outOfContract),
             images: $this->images($plugin->images()),
-            declined: new HowGrantsEndedRead()->notGranted($plugin->declined()),
+            declined: new HowGrantsEndedRead($this->names)->notGranted($plugin->declined()),
+            owed: new HowAProofOwedReads()->these($plugin->owes()),
         );
     }
 
@@ -134,7 +139,7 @@ final readonly class HowAPluginAccountReads
 
         $checks = $install->checks();
         $putBack = $install->wasItPutBack(
-            putBack: static fn(ARunPutBack $report): HowPuttingARunBackWent => new HowARunBackReads()->done($report),
+            putBack: fn(ARunPutBack $report): HowPuttingARunBackWent => new HowARunBackReads()->done($report, $this->names),
             notPutBack: static fn(): AsText => AsText::nothing(),
         );
 
@@ -156,7 +161,7 @@ final readonly class HowAPluginAccountReads
             putBack: $putBack instanceof HowPuttingARunBackWent ? $putBack : null,
             waiting: new HowAServiceWaitingReads()->these($install->waiting()),
             secured: $install->secured(),
-            ended: new HowGrantsEndedRead()->ended($install->ended()),
+            ended: new HowGrantsEndedRead($this->names)->ended($install->ended()),
         );
     }
 
@@ -175,10 +180,11 @@ final readonly class HowAPluginAccountReads
             to: $update->versions()->to(),
             interrupts: $this->lines($update->interrupts()),
             install: $this->install($update->install(), $approved, $agreeable),
-            wentBack: new HowARunBackReads()->done($update->wentBack()),
+            wentBack: new HowARunBackReads()->done($update->wentBack(), $this->names),
             headline: match (true) {
                 $update->isAReading() => null,
-                $update->held() => 'plugins.updated_it',
+                $update->held() && $update->install()->would()->owes()->count() === 0 => 'plugins.updated_it',
+                $update->held() => 'plugins.updated_it_owing',
                 default => 'plugins.not_updated',
             },
             stopped: $update->stopped(),
@@ -213,8 +219,8 @@ final readonly class HowAPluginAccountReads
             },
             interrupts: $this->lines($removal->interrupts()),
             leaves: $leaves,
-            wentBack: new HowARunBackReads()->done($removal->wentBack()),
-            ended: new HowGrantsEndedRead()->ended($removal->ended()),
+            wentBack: new HowARunBackReads()->done($removal->wentBack(), $this->names),
+            ended: new HowGrantsEndedRead($this->names)->ended($removal->ended()),
         );
     }
 
@@ -349,10 +355,8 @@ final readonly class HowAPluginAccountReads
             $grant = $asked->grant();
 
             $shown[] = new AGrantAskedAsShown(
-                credential: $grant->credential(),
-                whose: $grant->whose()->named(),
+                carries: new HowAGrantedCredentialReads($this->names)->of($grant),
                 fills: $grant->fills(),
-                asks: HowAGrantReads::whoAsks($grant),
                 switch: $this->switchFor($asked->approval(), $approvals, $approved),
             );
         }
@@ -365,7 +369,8 @@ final readonly class HowAPluginAccountReads
     {
         return match (true) {
             $install->isAReading() => null,
-            $install->held() => 'plugins.installed_it',
+            $install->held() && $install->would()->owes()->count() === 0 => 'plugins.installed_it',
+            $install->held() => 'plugins.installed_it_owing',
             default => $install->wasItPutBack(
                 putBack: static fn(): AsText => AsText::of('plugins.put_back'),
                 notPutBack: static fn(): AsText => AsText::of('plugins.not_installed'),

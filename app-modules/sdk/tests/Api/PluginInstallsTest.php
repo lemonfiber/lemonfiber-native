@@ -18,6 +18,7 @@ use function iterator_to_array;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\AnAnswerOutOfContract;
 use Modules\Kernel\Api\AnUpdate;
+use Modules\Kernel\Api\APlugin;
 use Modules\Kernel\Api\APluginInstall;
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\Instant;
@@ -33,6 +34,8 @@ use function sprintf;
 
 use Tests\Support\APluginAsItArrives;
 use Tests\Support\TheWordCarriedOut;
+use Tests\Support\WhoseTheGrantSays;
+use Tests\Support\YoursOnAPlugin;
 
 /**
  * A `plugins` envelope holding whatever the case under test is about.
@@ -413,6 +416,36 @@ it('reads each service an installed plugin placed, by its id, in the record\'s o
     expect($placed)->toBe(['tdarr', 'tdarr-node']);
 });
 
+it('reads each proof an installed plugin owes and each an install would leave owed, by the title and service its declared proof gives', function (): void {
+    $declared = ['proof' => 'answers', 'title' => 'The API answers its key', 'why' => 'Nothing works without it', 'service' => 'tdarr-node', 'request' => ['method' => 'GET', 'path' => '/api'], 'expect' => ['status' => 200]];
+    $owing = static fn(array $plugin): array => [...$plugin, 'owed' => ['answers', 'contract'], 'request_proofs' => [$declared]];
+    $plugins = PluginInstalls::in(anInstallAnswerWith(thePluginWith($owing)));
+    $owedBy = static function (APlugin $plugin): string {
+        $said = [];
+
+        foreach ($plugin->owes() as $owed) {
+            $said[] = sprintf('%s [%s] of [%s]', $owed->proof(), $owed->title(), $owed->service());
+        }
+
+        return implode('|', $said);
+    };
+    $installed = [];
+
+    foreach (PluginInstalls::in(anInstallAnswerWith(static fn(array $data): array => [...$data, 'installed' => [$owing(APluginAsItArrives::onTheWire())]]))->installed() as $plugin) {
+        $installed[] = $owedBy($plugin);
+    }
+
+    expect($installed)->toBe(['answers [The API answers its key] of [tdarr-node]|contract [] of []'])
+        ->and($plugins->either(
+            listed: static fn(): TheWordCarriedOut => new TheWordCarriedOut('none'),
+            install: static fn(APluginInstall $install): TheWordCarriedOut => new TheWordCarriedOut($owedBy($install->would())),
+            update: static fn(): TheWordCarriedOut => new TheWordCarriedOut('an update'),
+            removal: static fn(): TheWordCarriedOut => new TheWordCarriedOut('a removal'),
+            proof: static fn(): TheWordCarriedOut => new TheWordCarriedOut('a proof'),
+            run: static fn(): TheWordCarriedOut => new TheWordCarriedOut('a run'),
+        )->said)->toBe('answers [The API answers its key] of [tdarr-node]|contract [] of []');
+});
+
 it('reads every check an install broke or left unsettled by its title, an agreement sent as null as none, and a record that declared nothing as unreviewed', function (): void {
     $finding = static fn(string $title): array => ['now' => ['title' => $title, 'check' => 'c', 'category' => 'services', 'origin' => 'written', 'verdict' => ['outcome' => 'pass']]];
     $plugins = PluginInstalls::in(anInstallAnswerWith(static function (array $data) use ($finding): array {
@@ -467,7 +500,7 @@ it('reads each grant an installed plugin holds, by its record, and a record keep
         $held[$plugin->id()] = [];
 
         foreach ($plugin->grants() as $one) {
-            $held[$plugin->id()][] = sprintf('%s:%s of %s for %s at %s', $one->plugin()->named(), $one->credential(), $one->whose()->named(), $one->fills(), $one->approved()->read(read: static fn(Instant $at): TheWordCarriedOut => new TheWordCarriedOut((string) $at->epochSeconds()), unreadable: static fn(): TheWordCarriedOut => new TheWordCarriedOut('unsaid'))->said);
+            $held[$plugin->id()][] = sprintf('%s:%s of %s for %s at %s', $one->plugin()->named(), $one->credential(), WhoseTheGrantSays::of($one), $one->fills(), $one->approved()->read(read: static fn(Instant $at): TheWordCarriedOut => new TheWordCarriedOut((string) $at->epochSeconds()), unreadable: static fn(): TheWordCarriedOut => new TheWordCarriedOut('unsaid'))->said);
         }
     }
 
@@ -505,7 +538,7 @@ it('reads each password declined at an installed plugin\'s install as waiting, b
 
     foreach ($plugins->installed() as $plugin) {
         foreach ($plugin->declined() as $one) {
-            $lines[] = sprintf('%s:%s of %s for %s asked by %s, %s', $one->plugin()->named(), $one->credential(), $one->whose()->named(), $one->fills(), implode(',', array_map(static fn(ServiceId $service): string => $service->named(), iterator_to_array($one->asks(), preserve_keys: false))), $one->state()->value);
+            $lines[] = sprintf('%s:%s of %s for %s asked by %s, %s', $one->plugin()->named(), $one->credential(), WhoseTheGrantSays::of($one), $one->fills(), implode(',', array_map(static fn(ServiceId $service): string => $service->named(), iterator_to_array($one->asks(), preserve_keys: false))), $one->state()->value);
         }
 
         expect($plugin->grants())->toHaveCount(0);
@@ -667,3 +700,75 @@ it('reads each guard a plugin act moved, and none where the stack sent none', fu
         ->and(PluginInstalls::in(anInstallAnswerWith(static fn(array $data): array => $data))->guards())->toHaveCount(0)
         ->and(static fn(): ThePlugins => PluginInstalls::in(anInstallAnswerWith(static fn(array $data): array => [...$data, 'guards' => 'decline'])))->toThrow(PluginsAreUnreadable::class, '`guards`');
 });
+
+/**
+ * The answer of a stack whose installed Tdarr has one row in the list named.
+ *
+ * @param array<mixed> $row
+ *
+ * @return Envelope<mixed>
+ */
+function anInstalledTdarrWith(string $list, array $row): Envelope
+{
+    return anInstallAnswerWith(static fn(array $data): array => [...$data, 'installed' => [[...APluginAsItArrives::onTheWire(), $list => [$row]]]]);
+}
+
+it('reads a grant of the operator\'s own credential as theirs in every place a plugins answer lists one', function (): void {
+    $yours = ['credential' => YoursOnAPlugin::SETTING, 'owner' => 'operator', 'for' => 'usenet'];
+    $asked = PluginInstalls::in(anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'granting' => [[...$yours, 'of' => null, 'asks' => 'tdarr-node', 'approval' => YoursOnAPlugin::GRANT_APPROVAL]]])));
+    $ended = PluginInstalls::in(aRemovalAnswerWith(static fn(array $removal): array => [...$removal, 'ended' => [['grant' => [...$yours, 'plugin' => 'tdarr', 'state' => 'granted'], 'held' => true, 'rotate' => 'r']]]));
+    $held = PluginInstalls::in(anInstalledTdarrWith('granted', $yours));
+    $declined = PluginInstalls::in(anInstalledTdarrWith('declined', $yours));
+    $whose = [];
+
+    foreach ($held->installed() as $plugin) {
+        foreach ($plugin->grants() as $grant) {
+            $whose['granted'] = WhoseTheGrantSays::of($grant);
+        }
+    }
+
+    foreach ($declined->installed() as $plugin) {
+        foreach ($plugin->declined() as $grant) {
+            $whose['declined'] = WhoseTheGrantSays::of($grant);
+        }
+    }
+
+    expect($whose)->toBe(['granted' => WhoseTheGrantSays::THE_OPERATORS, 'declined' => WhoseTheGrantSays::THE_OPERATORS])
+        ->and($asked->namesTheOperatorsOwn())->toBeTrue()
+        ->and(iterator_to_array($asked->grantApprovals(), preserve_keys: false))->toBe([YoursOnAPlugin::GRANT_APPROVAL])
+        ->and($ended->namesTheOperatorsOwn())->toBeTrue();
+});
+
+it('reads a service\'s credential as that service\'s, whether the row says so or leaves whose it is out', function (array $says): void {
+    $plugins = PluginInstalls::in(anInstalledTdarrWith('granted', ['credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', ...$says]));
+    $whose = [];
+
+    foreach ($plugins->installed() as $plugin) {
+        foreach ($plugin->grants() as $grant) {
+            $whose[] = WhoseTheGrantSays::of($grant);
+        }
+    }
+
+    expect($whose)->toBe(['plex']);
+})->with([
+    'said' => [['owner' => 'service']],
+    'left out' => [[]],
+    'said as null' => [['owner' => null]],
+]);
+
+it('refuses a grant whose owner it does not know, or whose owner and service do not go together, wherever it is listed', function (string $list, array $says, string $field): void {
+    $row = ['credential' => YoursOnAPlugin::SETTING, 'for' => 'usenet', ...$says];
+
+    expect(static fn(): ThePlugins => PluginInstalls::in(anInstalledTdarrWith($list, $row)))->toThrow(PluginsAreUnreadable::class, sprintf('`%s`', $list))
+        ->and(static fn(): ThePlugins => PluginInstalls::in(aRemovalAnswerWith(static fn(array $removal): array => [...$removal, 'ended' => [['grant' => [...$row, 'plugin' => 'tdarr', 'state' => 'granted'], 'held' => true, 'rotate' => 'r']]])))
+        ->toThrow(PluginsAreUnreadable::class, sprintf('`%s`', $field));
+})->with(['granted', 'declined'])->with([
+    'an owner it has no word for' => [['owner' => 'household'], 'owner'],
+    'an owner it has no word for, with a service' => [['owner' => 'household', 'of' => 'plex'], 'owner'],
+    'an owner that is blank' => [['owner' => '', 'of' => 'plex'], 'owner'],
+    'an owner that is not text' => [['owner' => 1, 'of' => 'plex'], 'owner'],
+    'a service\'s, with no service' => [['owner' => 'service'], 'of'],
+    'nobody\'s said, with no service' => [[], 'of'],
+    'the operator\'s, with a service' => [['owner' => 'operator', 'of' => 'plex'], 'of'],
+    'the operator\'s, with a blank service' => [['owner' => 'operator', 'of' => ''], 'of'],
+]);

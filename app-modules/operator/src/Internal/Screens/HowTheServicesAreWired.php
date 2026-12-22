@@ -23,6 +23,7 @@ use Modules\Kernel\Api\HowOftenAScreenLooks;
 use Modules\Kernel\Api\ItsContent;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Linking;
+use Modules\Kernel\Api\Safekeeping;
 use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Session;
@@ -40,6 +41,7 @@ use Modules\Kernel\Api\WiringTheServices;
 use Modules\Operator\Internal\AdoptsTheEdits;
 use Modules\Operator\Internal\AsksWhatTheStackIsRunning;
 use Modules\Operator\Internal\AwaitsAnOutcome;
+use Modules\Operator\Internal\CallsYoursByName;
 use Modules\Operator\Internal\FollowsOneJobAtATime;
 use Modules\Operator\Internal\NamesTheWordsItDraws;
 use Modules\Operator\Internal\OffersTheAppsSettings;
@@ -110,6 +112,7 @@ final class HowTheServicesAreWired extends NativeComponent implements AwaitsAnOu
     use ReadsAStackOnceAFrame;
     use AdoptsTheEdits;
     use NamesTheWordsItDraws;
+    use CallsYoursByName;
 
     /** What answers what, once this frame has asked. Public for {@see WhatIsRunningHere::$answered}'s reason. */
     public ?TheLinksTurnedOutToBe $linked = null;
@@ -138,6 +141,7 @@ final class HowTheServicesAreWired extends NativeComponent implements AwaitsAnOu
         private readonly Linking $linking,
         private readonly ChoosingAFiller $fillers,
         private readonly Supervising $supervising,
+        protected readonly Safekeeping $safekeeping,
         private readonly SecureStorage $storage,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
@@ -370,17 +374,19 @@ final class HowTheServicesAreWired extends NativeComponent implements AwaitsAnOu
         $this->shown = null;
 
         return $became->either(
-            fill: function (AFill $fill): TheChoiceTurnedOutToBe {
+            fill: function (AFill $fill) use ($stack, $session): TheChoiceTurnedOutToBe {
+                $names = $this->calledWhere($fill->ended()->includeTheOperatorsOwn(), $stack, $session);
+
                 if ($fill->wasMade()) {
                     $this->linked = null;
                     $this->because = null;
 
-                    return new HowTheChoiceReads()->made($fill);
+                    return new HowTheChoiceReads()->made($fill, $names);
                 }
 
                 $this->shown = $fill;
 
-                return new HowTheChoiceReads()->read($fill);
+                return new HowTheChoiceReads()->read($fill, $names);
             },
             turnedDown: fn(AFillTurnedDown $down): TheChoiceTurnedOutToBe => $shown instanceof AFill ? $this->turnedDown($down, $shown, $stack, $session) : new HowTheChoiceReads()->turnedDown($down),
             refused: static fn(ARefusalInItsWords $why): TheChoiceTurnedOutToBe => new HowTheChoiceReads()->refused($why),

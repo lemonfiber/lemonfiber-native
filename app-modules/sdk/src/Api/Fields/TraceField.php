@@ -49,4 +49,7 @@ enum TraceField: string implements NamesAWireField
 
     /** The wanted parts not here yet. */
     case Outstanding = 'outstanding';
+
+    /** Each curator whose library could not be read, so the item could not be traced through it. */
+    case Untraced = 'untraced';
 }

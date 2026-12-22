@@ -49,7 +49,7 @@ final readonly class WhereThisCopyIs
 
         return ThisCopyOfLemonfiber::reported(
             self::text($data, WireField::Running),
-            HowThisCopyGotThere::by(self::installed($data), self::optional($data, SelfUpdateField::Owner)),
+            HowThisCopyGotThere::by(self::installed($data), self::optional($data, WhoseWireField::Owner)),
             self::standing($data),
             WhatIsReleased::said(self::optional($data, WireField::Offered)),
             self::optional($data, SelfUpdateField::Untold),

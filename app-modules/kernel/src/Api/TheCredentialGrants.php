@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_any;
 use function array_filter;
 use function array_values;
 
@@ -43,6 +44,12 @@ final readonly class TheCredentialGrants implements Countable, IteratorAggregate
     public function standing(WhetherAGrantCrosses $state): self
     {
         return new self(array_values(array_filter($this->grants, static fn(ACredentialGrant $grant): bool => $grant->state() === $state)));
+    }
+
+    /** Whether any of these carries the operator's own credential, rather than a service's. */
+    public function includeTheOperatorsOwn(): bool
+    {
+        return array_any($this->grants, static fn(ACredentialGrant $grant): bool => $grant->whose() === WhoseCredentialItIs::TheOperators);
     }
 
     /** @return Traversable<int, ACredentialGrant> */

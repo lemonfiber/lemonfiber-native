@@ -83,7 +83,7 @@ final readonly class TheCleanupRead
             $row = is_array($row) ? $row : throw $entry;
             $titles[] = ATitleToCleanUp::of(
                 Required::text($row, WireField::Curator, $entry),
-                Required::number($row, WireField::Id, $entry),
+                Required::curatorId($row, WireField::Id, $entry),
                 self::kind(Required::text($row, WireField::Kind, $entry)) ?? throw $entry,
                 Required::text($row, WireField::Title, $entry),
                 self::candidates($row),
@@ -109,7 +109,7 @@ final readonly class TheCleanupRead
             $file = Required::rows($row, WireField::File, $entry);
             $evidence = Required::rows($row, CleanupField::Evidence, $entry);
             $candidates[] = ACleanupCandidate::chosen(
-                Required::number($file, WireField::Id, $entry),
+                Required::curatorId($file, WireField::Id, $entry),
                 Required::text($file, WireField::Path, $entry),
                 Required::count($file, CleanupField::Size, $entry),
                 self::episodes(Required::rows($row, WireList::Episodes, $entry), $position),

@@ -854,6 +854,38 @@ final readonly class UnreadOnEnvelopesMToZ
             'because' => 'The service restarted to take a wiring up. The wiring is drawn as restarted beside the service it belongs to; no requirement asks for the service that was restarted apart from it (`N1-R17`).',
         ],
         [
+            'path' => 'SettingsEnvelope.change.proved',
+            'because' => 'Each proof owed a service the change starts, with what asking it came to. A change is drawn with what it moved and what it restarts, and no companion requirement asks for the proofs it settled (`N1-R17`).',
+        ],
+        [
+            'path' => 'SettingsEnvelope.change.stopped',
+            'because' => 'Every service the change started that was stopped again because a proof owed it did not hold, for `SettingsEnvelope.change.proved`\'s reason: no companion requirement asks for it (`N1-R17`).',
+        ],
+        [
+            'path' => 'SettingsEnvelope.change.unasked',
+            'because' => 'Why the proofs owed the services the change started could not be asked or kept, for `SettingsEnvelope.change.proved`\'s reason: no companion requirement asks for it (`N1-R17`).',
+        ],
+        [
+            'path' => 'SettingsEnvelope.change.unstopped',
+            'because' => 'Every service a proof did not hold for that could not be stopped again, for `SettingsEnvelope.change.proved`\'s reason: no companion requirement asks for it (`N1-R17`).',
+        ],
+        [
+            'path' => 'SettingsEnvelope.entered.proved',
+            'because' => 'As `SettingsEnvelope.change.proved`, for a secret entered rather than a setting changed.',
+        ],
+        [
+            'path' => 'SettingsEnvelope.entered.stopped',
+            'because' => 'As `SettingsEnvelope.change.stopped`, for a secret entered rather than a setting changed.',
+        ],
+        [
+            'path' => 'SettingsEnvelope.entered.unasked',
+            'because' => 'As `SettingsEnvelope.change.unasked`, for a secret entered rather than a setting changed.',
+        ],
+        [
+            'path' => 'SettingsEnvelope.entered.unstopped',
+            'because' => 'As `SettingsEnvelope.change.unstopped`, for a secret entered rather than a setting changed.',
+        ],
+        [
             'path' => 'SettingsEnvelope.settings[].readers[].met',
             'because' => 'Whether the settings a service writes a setting under hold what it needs now. A setting\'s choices are drawn with each value\'s needs (`N25-R27`), and a service held back is drawn with what it waits for (`N25-R29`); no requirement asks for the variable\'s own condition beside them (`N1-R17`).',
         ],

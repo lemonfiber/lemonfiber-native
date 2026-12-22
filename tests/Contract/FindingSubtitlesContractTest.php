@@ -9,6 +9,7 @@ use Modules\Kernel\Api\AnItemMissingSubtitles;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ASubtitledItem;
 use Modules\Kernel\Api\ASubtitleProvider;
+use Modules\Kernel\Api\CuratorId;
 use Modules\Kernel\Api\FindingSubtitles;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowAProviderStands;
@@ -63,8 +64,8 @@ function aStackFindingSubtitles(): Stack
 /** What both implementations answer with: a degraded finder with a provider of each state, two items missing a language, and a fetch of each outcome. */
 function theSameFinder(): TheSubtitleFinder
 {
-    $episode = ASubtitledItem::episode(KindOfTitle::Series, 42, 1, 3);
-    $film = ASubtitledItem::whole(KindOfTitle::Film, 7);
+    $episode = ASubtitledItem::episode(KindOfTitle::Series, CuratorId::given(42), 1, 3);
+    $film = ASubtitledItem::whole(KindOfTitle::Film, CuratorId::given('film-7'));
 
     return TheSubtitleFinder::reported(
         WhereTheFinderStands::Degraded,
@@ -102,7 +103,7 @@ function theSameFinder(): TheSubtitleFinder
 function whatAStackSaysOfItsSubtitles(array $with = [], array $leftOut = []): array
 {
     $episode = ['which' => 'tv', 'id' => 42, 'episode' => ['season' => 1, 'number' => 3]];
-    $film = ['which' => 'movies', 'id' => 7];
+    $film = ['which' => 'movies', 'id' => 'film-7'];
     $data = [
         'state' => 'degraded',
         'finder' => 'bazarr',
@@ -158,8 +159,8 @@ function subtitleFindersAnswering(MockResponse ...$answered): SubtitleFinders
 function aSubtitledItemSaid(ASubtitledItem $item): string
 {
     return $item->either(
-        whole: static fn(): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s %d', $item->filedAs()->value, $item->id())),
-        episode: static fn(int $season, int $number): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s %d s%de%d', $item->filedAs()->value, $item->id(), $season, $number)),
+        whole: static fn(): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s %s', $item->filedAs()->value, $item->id()->inAKey())),
+        episode: static fn(int $season, int $number): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s %s s%de%d', $item->filedAs()->value, $item->id()->inAKey(), $season, $number)),
     )->said;
 }
 
@@ -258,11 +259,11 @@ it('comes away with the finder, each provider, each item missing a language, the
             'subdl unavailable until never why it did not answer in use paid account',
             'napiprojekt refused until never why the key was refused in use',
             'missing tv 42 s1e3 [nl]',
-            'missing movies 7 [nl,en]',
+            'missing movies "film-7" [nl,en]',
             'proof unproven against a local item why no test fetch has placed one yet',
             'fetch tv 42 s1e3 fetched [placed nl from opensubtitles at /tv/show/s01e03.nl.srt,unfound en: no provider had it] why ',
-            'fetch movies 7 rehearsed [] why ',
-            'fetch movies 7 unanswered [] why the finder timed out',
+            'fetch movies "film-7" rehearsed [] why ',
+            'fetch movies "film-7" unanswered [] why the finder timed out',
             'done',
         ]));
 });
@@ -320,6 +321,7 @@ it('refuses a finder it cannot read, rather than drawing an item as having its s
     'a missing item with no item' => [['missing' => [['languages' => ['nl']]]], []],
     'a missing item of a kind it has no case for' => [['missing' => [['item' => ['which' => 'music', 'id' => 1], 'languages' => ['nl']]]], []],
     'a missing item with no id' => [['missing' => [['item' => ['which' => 'tv'], 'languages' => ['nl']]]], []],
+    'a missing item with a blank id' => [['missing' => [['item' => ['which' => 'tv', 'id' => ''], 'languages' => ['nl']]]], []],
     'a missing item with an episode that is not an object' => [['missing' => [['item' => ['which' => 'tv', 'id' => 1, 'episode' => 3], 'languages' => ['nl']]]], []],
     'a missing item with an episode with no season' => [['missing' => [['item' => ['which' => 'tv', 'id' => 1, 'episode' => ['number' => 3]], 'languages' => ['nl']]]], []],
     'a missing item with no languages' => [['missing' => [['item' => ['which' => 'tv', 'id' => 1]]]], []],
@@ -339,7 +341,8 @@ it('fetches for every item missing a language, for one item, and runs the proof,
     $fake = AStackThatFindsSubtitles::with(theSameFinder());
     $asked = [
         'every missing' => [static fn(FindingSubtitles $finding): WhatBecameOfTheWork => $finding->fetchEveryMissing(aStackFindingSubtitles(), Session::of('a-session-not-a-secret')), '/api/actions/subtitles-fetch', ['media_type' => null, 'item_id' => null]],
-        'one item' => [static fn(FindingSubtitles $finding): WhatBecameOfTheWork => $finding->fetchFor(aStackFindingSubtitles(), Session::of('a-session-not-a-secret'), ASubtitledItem::whole(KindOfTitle::Series, 42)), '/api/actions/subtitles-fetch', ['media_type' => 'tv', 'item_id' => 42]],
+        'one item' => [static fn(FindingSubtitles $finding): WhatBecameOfTheWork => $finding->fetchFor(aStackFindingSubtitles(), Session::of('a-session-not-a-secret'), ASubtitledItem::whole(KindOfTitle::Series, CuratorId::given(42))), '/api/actions/subtitles-fetch', ['media_type' => 'tv', 'item_id' => 42]],
+        'one item known by text' => [static fn(FindingSubtitles $finding): WhatBecameOfTheWork => $finding->fetchFor(aStackFindingSubtitles(), Session::of('a-session-not-a-secret'), ASubtitledItem::whole(KindOfTitle::Film, CuratorId::given('7'))), '/api/actions/subtitles-fetch', ['media_type' => 'movies', 'item_id' => '7']],
         'the proof' => [static fn(FindingSubtitles $finding): WhatBecameOfTheWork => $finding->prove(aStackFindingSubtitles(), Session::of('a-session-not-a-secret')), '/api/actions/subtitles-prove', []],
     ];
 
@@ -355,7 +358,7 @@ it('fetches for every item missing a language, for one item, and runs the proof,
             ->and($sent->headers()->get('Idempotency-Key'))->toMatch('/\S/');
     }
 
-    expect($fake->asked())->toBe(['fetch every missing', 'fetch tv 42', 'prove']);
+    expect($fake->asked())->toBe(['fetch every missing', 'fetch tv 42', 'fetch movies "7"', 'prove']);
 });
 
 it('reads what a fetch or a proof came to once its job answers, says one still going is underway, and one the stack no longer has is ended', function (): void {

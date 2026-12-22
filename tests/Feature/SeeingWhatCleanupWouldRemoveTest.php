@@ -9,6 +9,7 @@ use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AFileCleaned;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ATitleToCleanUp;
+use Modules\Kernel\Api\CuratorId;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowBig;
 use Modules\Kernel\Api\Instant;
@@ -84,12 +85,12 @@ function aCleanupPlan(string $id = THE_PLAN_DRAWN): ACleanupPlan
     $played = Instant::atEpochSeconds(WHEN_CLEANUP_IS_READ - (200 * 86_400));
 
     return ACleanupPlan::drawn(ACleanupPlanId::drawnAs($id), Instant::atEpochSeconds(WHEN_CLEANUP_IS_READ - 3_600), 9_000_000_000, TheTitlesToCleanUp::these(
-        ATitleToCleanUp::of('radarr', 12, KindOfTitle::Film, 'The Long Walk', TheCandidates::these(
-            ACleanupCandidate::chosen(301, '/media/films/The Long Walk (2019)/The Long Walk.mkv', 5_000_000_000, TheEpisodesAFileHolds::these(), WhyACandidateWasChosen::PlayedAndIdle, $played, 2),
+        ATitleToCleanUp::of('radarr', CuratorId::given(12), KindOfTitle::Film, 'The Long Walk', TheCandidates::these(
+            ACleanupCandidate::chosen(CuratorId::given(301), '/media/films/The Long Walk (2019)/The Long Walk.mkv', 5_000_000_000, TheEpisodesAFileHolds::these(), WhyACandidateWasChosen::PlayedAndIdle, $played, 2),
         )),
-        ATitleToCleanUp::of('sonarr', 7, KindOfTitle::Series, 'Harbour Lights', TheCandidates::these(
-            ACleanupCandidate::chosen(411, '/media/series/Harbour Lights/Season 01/S01E01.mkv', 2_000_000_000, TheEpisodesAFileHolds::these(WhereAnEpisodeFalls::at(1, 1)), WhyACandidateWasChosen::PlayedAndIdle, $played, 1),
-            ACleanupCandidate::chosen(412, '/media/series/Harbour Lights/Season 01/S01E02.mkv', 2_000_000_000, TheEpisodesAFileHolds::these(WhereAnEpisodeFalls::at(1, 2)), WhyACandidateWasChosen::PlayedAndIdle, $played, 0),
+        ATitleToCleanUp::of('sonarr', CuratorId::given(7), KindOfTitle::Series, 'Harbour Lights', TheCandidates::these(
+            ACleanupCandidate::chosen(CuratorId::given(411), '/media/series/Harbour Lights/Season 01/S01E01.mkv', 2_000_000_000, TheEpisodesAFileHolds::these(WhereAnEpisodeFalls::at(1, 1)), WhyACandidateWasChosen::PlayedAndIdle, $played, 1),
+            ACleanupCandidate::chosen(CuratorId::given(412), '/media/series/Harbour Lights/Season 01/S01E02.mkv', 2_000_000_000, TheEpisodesAFileHolds::these(WhereAnEpisodeFalls::at(1, 2)), WhyACandidateWasChosen::PlayedAndIdle, $played, 0),
         )),
     ));
 }

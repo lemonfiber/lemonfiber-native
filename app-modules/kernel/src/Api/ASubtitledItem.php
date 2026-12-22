@@ -13,20 +13,20 @@ final readonly class ASubtitledItem
 {
     private function __construct(
         private KindOfTitle $filedAs,
-        private int $id,
+        private CuratorId $id,
         private int $season,
         private int $episode,
         private bool $namesAnEpisode,
     ) {}
 
     /** The whole title. */
-    public static function whole(KindOfTitle $filedAs, int $id): self
+    public static function whole(KindOfTitle $filedAs, CuratorId $id): self
     {
         return new self($filedAs, $id, 0, 0, namesAnEpisode: false);
     }
 
     /** One episode of the title. */
-    public static function episode(KindOfTitle $filedAs, int $id, int $season, int $episode): self
+    public static function episode(KindOfTitle $filedAs, CuratorId $id, int $season, int $episode): self
     {
         return new self($filedAs, $id, $season, $episode, namesAnEpisode: true);
     }
@@ -37,7 +37,7 @@ final readonly class ASubtitledItem
     }
 
     /** The curator's own id for it. */
-    public function id(): int
+    public function id(): CuratorId
     {
         return $this->id;
     }

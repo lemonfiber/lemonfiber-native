@@ -20,9 +20,6 @@ enum SelfUpdateField: string implements NamesAWireField
     /** What the update endpoint is asked about when the question is the running copy. */
     case ThisCopy = 'self';
 
-    /** The tool that owns the running copy. */
-    case Owner = 'owner';
-
     /** What updating leaves alone, and what it needs afterwards. */
     case Afterwards = 'afterwards';
 

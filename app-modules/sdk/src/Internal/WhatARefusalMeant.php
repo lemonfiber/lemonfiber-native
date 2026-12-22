@@ -204,6 +204,7 @@ final readonly class WhatARefusalMeant
         RefusalCode::MovedForGood,
         RefusalCode::ServiceUnfenced,
         RefusalCode::ServiceUnegressed,
+        RefusalCode::ServiceOwed,
         RefusalCode::BadName,
         RefusalCode::NotAScope,
         RefusalCode::NotAPurpose,

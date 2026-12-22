@@ -12,6 +12,7 @@ use Modules\Kernel\Api\TheCredentialsHeld;
 use Modules\Kernel\Api\TheServicesSettings;
 use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Modules\Kernel\Api\WhoseASettingIs;
+use Modules\Operator\Internal\TheNamesOfYours;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\ThePluginsSettingsAsRead;
 use Modules\Operator\Internal\ViewModels\WhatAPluginsSettingsShow;
@@ -26,16 +27,17 @@ final readonly class HowAPluginsSettingsRead
     {
         $its = $settings->readByAnyOf($plugin->services());
         $rows = new HowASettingIsShown(WhoseASettingIs::theNamespaces($plugin->id()));
+        $reads = new HowAGrantReads(TheNamesOfYours::in($held));
         $grants = [];
 
         foreach ($plugin->grants() as $which => $grant) {
-            $grants[] = new HowAGrantReads()->one($grant, $which, $now);
+            $grants[] = $reads->one($grant, $which, $now);
         }
 
         $waiting = [];
 
         foreach ($held->grants()->toPlugin(APluginId::called($plugin->id()))->standing(WhetherAGrantCrosses::Waiting) as $grant) {
-            $waiting[] = new HowAGrantReads()->one($grant, null, $now);
+            $waiting[] = $reads->one($grant, null, $now);
         }
 
         return new WhatAPluginsSettingsShow(

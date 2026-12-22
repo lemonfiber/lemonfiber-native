@@ -84,7 +84,7 @@ final class AStackThatFindsSubtitles implements FindingSubtitles
     /** @return WhatBecameOfTheWork<TheSubtitleFinder> */
     public function fetchFor(Stack $stack, Session $session, ASubtitledItem $item): WhatBecameOfTheWork
     {
-        $this->asked[] = sprintf('fetch %s %d', $item->filedAs()->value, $item->id());
+        $this->asked[] = sprintf('fetch %s %s', $item->filedAs()->value, $item->id()->inAKey());
 
         return $this->sent;
     }

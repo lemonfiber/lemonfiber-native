@@ -229,7 +229,7 @@ final readonly class APluginAsItArrives
     {
         return [
             ...self::aReadingOnTheWire(),
-            'granting' => [['credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'asks' => 'tdarr-node', 'approval' => self::GRANT_APPROVAL]],
+            'granting' => [['credential' => 'plex.token', 'owner' => 'service', 'of' => 'plex', 'for' => 'library-scan', 'asks' => 'tdarr-node', 'approval' => self::GRANT_APPROVAL]],
             'ended' => self::theGrantsEndedOnTheWire(),
         ];
     }
@@ -241,7 +241,7 @@ final readonly class APluginAsItArrives
      */
     public static function theGrantsEndedOnTheWire(): array
     {
-        return [['grant' => ['plugin' => 'tdarr', 'credential' => 'jellyfin.key', 'of' => 'jellyfin', 'for' => 'library-scan', 'state' => 'granted'], 'held' => true, 'rotate' => self::ROTATE]];
+        return [['grant' => ['plugin' => 'tdarr', 'credential' => 'jellyfin.key', 'owner' => 'service', 'of' => 'jellyfin', 'for' => 'library-scan', 'state' => 'granted'], 'held' => true, 'rotate' => self::ROTATE]];
     }
 
     /**
@@ -688,18 +688,24 @@ final readonly class APluginAsItArrives
     /** The install that held, as this app holds it. */
     public static function theInstall(): ThePlugins
     {
+        return self::theInstallOf(self::held());
+    }
+
+    /** The install that held, settling the plugin given, as this app holds it. */
+    public static function theInstallOf(APlugin $would): ThePlugins
+    {
         return ThePlugins::about(
             TheInstalledPlugins::these(self::held()),
             ThePluginSources::these(),
             self::AGREEMENT,
-            APluginInstall::reported(
-                self::held(),
-                recorded: true,
-                changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none()),
-                proofs: TheProofs::these(self::proof(WhatAProofCameTo::passed())),
-                checks: WhatTheChecksMade::of(PluginLines::none(), PluginLines::none()),
-            ),
+            self::theHeldInstall($would),
         );
+    }
+
+    /** The update that held, its new version settling the plugin given, as this app holds it. */
+    public static function theUpdateOf(APlugin $would): ThePlugins
+    {
+        return self::anUpdate(self::theHeldInstall($would), self::wentBack(WhetherItWasRehearsed::CarriedOut), '', WhatPuttingTheOldVersionBackCameTo::notNeeded());
     }
 
     /** The removal read, ending the grant Tdarr held, as this app holds it. */
@@ -777,6 +783,17 @@ final readonly class APluginAsItArrives
             WhatWentBack::these(AChangePutBack::against('tdarr', WhatGoingBackDoes::Delete)),
             ChangesAndWhy::these(AChangeAndWhy::said('/srv/lemonfiber/config/tdarr', 'What the service wrote stays for the new version')),
             ChangesAndWhy::these(),
+        );
+    }
+
+    private static function theHeldInstall(APlugin $would): APluginInstall
+    {
+        return APluginInstall::reported(
+            $would,
+            recorded: true,
+            changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none()),
+            proofs: TheProofs::these(self::proof(WhatAProofCameTo::passed())),
+            checks: WhatTheChecksMade::of(PluginLines::none(), PluginLines::none()),
         );
     }
 

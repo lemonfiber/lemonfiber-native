@@ -8,6 +8,7 @@ use Modules\Kernel\Api\ALanguageFetched;
 use Modules\Kernel\Api\AnItemMissingSubtitles;
 use Modules\Kernel\Api\ASubtitledItem;
 use Modules\Kernel\Api\ASubtitleProvider;
+use Modules\Kernel\Api\CuratorId;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowAProviderStands;
 use Modules\Kernel\Api\Instant;
@@ -68,7 +69,7 @@ function aSubtitlesLine(string $key, array $with = []): string
 
 function anEpisodeMissingDutch(): ASubtitledItem
 {
-    return ASubtitledItem::episode(KindOfTitle::Series, 42, 1, 3);
+    return ASubtitledItem::episode(KindOfTitle::Series, CuratorId::given(42), 1, 3);
 }
 
 /** A finder not yet proven, with a provider of each state and two items missing a language, which `$fetched` says of a fetch. */
@@ -85,7 +86,7 @@ function aFinderMissingTwo(WhereTheFinderStands $stands = WhereTheFinderStands::
         ),
         TheItemsMissingSubtitles::these(
             AnItemMissingSubtitles::of(anEpisodeMissingDutch(), SubtitleLanguages::these('nl')),
-            AnItemMissingSubtitles::of(ASubtitledItem::whole(KindOfTitle::Film, 7), SubtitleLanguages::these('nl', 'en')),
+            AnItemMissingSubtitles::of(ASubtitledItem::whole(KindOfTitle::Film, CuratorId::given(7)), SubtitleLanguages::these('nl', 'en')),
         ),
         ItsProof::of($proof, 'a local item', WhenItSays::unsaid(), $proof === WhatTheProofSays::Working ? '' : 'no test fetch has placed one yet'),
     )->fetching($fetched ?? TheFetches::these(), rehearsed: false);
@@ -216,8 +217,8 @@ it('fetches for every item missing a language, follows it, and shows what was pl
 it('never shows an item as having its subtitles where nothing was placed, and says why the finder did not answer', function (): void {
     $fetched = aFinderMissingTwo(fetched: TheFetches::these(
         AFetch::fetched(anEpisodeMissingDutch(), WhatAFetchFound::these(ALanguageFetched::unfound('nl', 'no provider had it'))),
-        AFetch::unanswered(ASubtitledItem::whole(KindOfTitle::Film, 7), 'the finder timed out'),
-        AFetch::rehearsed(ASubtitledItem::whole(KindOfTitle::Film, 7)),
+        AFetch::unanswered(ASubtitledItem::whole(KindOfTitle::Film, CuratorId::given(7)), 'the finder timed out'),
+        AFetch::rehearsed(ASubtitledItem::whole(KindOfTitle::Film, CuratorId::given(7))),
     ));
     $said = WhatTheDeviceWouldDraw::by(theSubtitlesScreen(AStackThatFindsSubtitles::with($fetched)))->said();
 
@@ -238,6 +239,27 @@ it('fetches for one item the reading lists, and asks nothing for one it does not
     $screen->fetchFor('tv:42');
 
     expect($finding->asked())->toBe(['subtitles', 'fetch tv 42']);
+});
+
+it('tells an item known by a number from one known by the text that spells it, and fetches for the one tapped', function (): void {
+    $film = static fn(string|int $id): AnItemMissingSubtitles => AnItemMissingSubtitles::of(ASubtitledItem::whole(KindOfTitle::Film, CuratorId::given($id)), SubtitleLanguages::these('nl'));
+    $finder = TheSubtitleFinder::reported(
+        WhereTheFinderStands::Ready,
+        'bazarr',
+        SubtitleLanguages::these('nl'),
+        TheSubtitleProviders::these(),
+        TheItemsMissingSubtitles::these($film(7), $film('7'), $film('tt0111161')),
+        ItsProof::of(WhatTheProofSays::Working, 'a local item', WhenItSays::unsaid(), ''),
+    );
+    $finding = AStackThatFindsSubtitles::with($finder);
+    $screen = theSubtitlesScreen($finding);
+    $screen->fetchFor('movies:"7"');
+
+    expect($finding->asked())->toBe(['subtitles', 'fetch movies "7"'])
+        ->and(WhatTheDeviceWouldDraw::by(theSubtitlesScreen(AStackThatFindsSubtitles::with($finder)))->said())->toContain(
+            aSubtitlesLine('subtitles.item.movies', ['id' => '7']),
+            aSubtitlesLine('subtitles.item.movies', ['id' => 'tt0111161']),
+        );
 });
 
 it('runs the proof, sends nothing more while it runs, and shows the finder as the proof left it', function (): void {
@@ -266,7 +288,7 @@ it('says the finder had nothing to fetch where a fetch comes back with none, and
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(aSubtitlesLine('subtitles.fetch.nothing'));
 
-    $rehearsed = aFinderMissingTwo(fetched: TheFetches::these(AFetch::rehearsed(ASubtitledItem::whole(KindOfTitle::Film, 7))));
+    $rehearsed = aFinderMissingTwo(fetched: TheFetches::these(AFetch::rehearsed(ASubtitledItem::whole(KindOfTitle::Film, CuratorId::given(7)))));
 
     expect(WhatTheDeviceWouldDraw::by(theSubtitlesScreen(AStackThatFindsSubtitles::with($rehearsed)))->said())->toContain(aSubtitlesLine('subtitles.fetch.no_languages'))
         ->and(WhatTheDeviceWouldDraw::by(theSubtitlesScreen(AStackThatFindsSubtitles::with(aFinderMissingTwo())))->said())->not->toContain(aSubtitlesLine('subtitles.fetch.nothing'));

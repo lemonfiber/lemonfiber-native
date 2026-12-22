@@ -33,7 +33,7 @@ final readonly class ASubtitledItemRead
             throw $refused;
         }
 
-        $id = Required::number($item, WireField::Id, $refused);
+        $id = Required::curatorId($item, WireField::Id, $refused);
         if (! array_key_exists(WireField::Episode->value, $item) || $item[WireField::Episode->value] === null) {
             return ASubtitledItem::whole($filedAs, $id);
         }

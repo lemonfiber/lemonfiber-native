@@ -16,6 +16,7 @@ use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\WhenItWasMade;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Kernel\Api\WhyTheWorkEnded;
+use Modules\Operator\Internal\TheNamesOfYours;
 use Modules\Operator\Internal\ViewModels\AChangeAndWhyAsShown;
 use Modules\Operator\Internal\ViewModels\AChangeGoneBackAsShown;
 use Modules\Operator\Internal\ViewModels\AGrantAsShown;
@@ -112,8 +113,8 @@ final readonly class HowARunBackReads
         return $this->following(WhereTheWorkStands::signedOut());
     }
 
-    /** The stack's report of what putting it back came to. */
-    public function done(ARunPutBack $report): HowPuttingARunBackWent
+    /** The stack's report of what putting it back came to, with a grant of the operator's own named by `$names`. */
+    public function done(ARunPutBack $report, TheNamesOfYours $names): HowPuttingARunBackWent
     {
         $reversed = [];
 
@@ -141,9 +142,9 @@ final readonly class HowARunBackReads
             left: $this->saidOf($report->left()),
             noted: $this->saidOf($report->noted()),
             endedSaid: $rehearsed ? 'stacks.run_back.would.ended' : 'stacks.run_back.did.ended',
-            ended: new HowGrantsEndedRead()->ended($report->ended()),
+            ended: new HowGrantsEndedRead($names)->ended($report->ended()),
             givenSaid: $rehearsed ? 'stacks.run_back.would.given' : 'stacks.run_back.did.given',
-            given: $this->givenAgain($report->given()),
+            given: $this->givenAgain($report->given(), $names),
             refused: null,
         );
     }
@@ -153,12 +154,12 @@ final readonly class HowARunBackReads
      *
      * @return list<AGrantAsShown>
      */
-    private function givenAgain(TheCredentialGrants $given): array
+    private function givenAgain(TheCredentialGrants $given, TheNamesOfYours $names): array
     {
         $shown = [];
 
         foreach ($given as $grant) {
-            $shown[] = new HowAGrantReads()->onItsOwn($grant);
+            $shown[] = new HowAGrantReads($names)->onItsOwn($grant);
         }
 
         return $shown;

@@ -8,6 +8,7 @@ use Modules\Kernel\Api\ACredentialGrant;
 use Modules\Kernel\Api\AGrantNamed;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\WhetherAGrantCrosses;
+use Modules\Operator\Internal\TheNamesOfYours;
 use Modules\Operator\Internal\ViewModels\AGrantAsShown;
 
 /**
@@ -18,6 +19,8 @@ use Modules\Operator\Internal\ViewModels\AGrantAsShown;
  */
 final readonly class HowAGrantReads
 {
+    public function __construct(private TheNamesOfYours $names) {}
+
     /** The grant at that place among those the stack listed, or on its own where it has no place. */
     public function one(ACredentialGrant $grant, ?int $which, Instant $now): AGrantAsShown
     {
@@ -30,29 +33,15 @@ final readonly class HowAGrantReads
         return $this->dated($grant, null, AgoAsShown::saysNothing());
     }
 
-    /** The plugin's service whose ask the grant is carried for, or empty for a grant a secret asks. */
-    public static function whoAsks(ACredentialGrant $grant): string
-    {
-        $asks = '';
-
-        foreach ($grant->asks() as $service) {
-            $asks = $service->named();
-        }
-
-        return $asks;
-    }
-
     /** The grant at that place, approved as that says. */
     private function dated(ACredentialGrant $grant, ?int $which, AgoAsShown $approved): AGrantAsShown
     {
         return new AGrantAsShown(
             which: $which,
             plugin: $grant->plugin()->named(),
-            credential: $grant->credential(),
-            whose: $grant->whose()->named(),
+            carries: new HowAGrantedCredentialReads($this->names)->of($grant),
             fills: $grant->fills(),
             approved: $approved,
-            asks: self::whoAsks($grant),
             waiting: $grant->state() === WhetherAGrantCrosses::Waiting,
             named: AGrantNamed::of($grant)->namedInAPath(),
         );

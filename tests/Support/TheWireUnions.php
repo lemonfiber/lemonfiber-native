@@ -135,6 +135,7 @@ use Modules\Kernel\Api\WhichWalk;
 use Modules\Kernel\Api\WhichWayItLooks;
 use Modules\Kernel\Api\WhichWayItWent;
 use Modules\Kernel\Api\WhoMadeACredential;
+use Modules\Kernel\Api\WhoseCredentialItIs;
 use Modules\Kernel\Api\WhoSettledIt;
 use Modules\Kernel\Api\WhyItIsWedged;
 use Modules\Kernel\Api\WhyTheWalkthroughStopped;
@@ -222,6 +223,7 @@ final readonly class TheWireUnions
         WhereThisCopyStands::class => 'standing',
         WhereACredentialStands::class => 'state',
         WhetherAGrantCrosses::class => 'state',
+        WhoseCredentialItIs::class => 'owner',
         WhoMadeACredential::class => 'origin',
         WhatAKeyIsFor::class => 'purpose',
         WhereAKeyStands::class => 'state',

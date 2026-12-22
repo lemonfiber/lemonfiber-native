@@ -17,6 +17,7 @@ use Modules\Kernel\Api\History;
 use Modules\Kernel\Api\ItsContent;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\PuttingARunBack;
+use Modules\Kernel\Api\Safekeeping;
 use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
@@ -26,6 +27,7 @@ use Modules\Kernel\Api\UndoSaysNothing;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AwaitsAnOutcome;
+use Modules\Operator\Internal\CallsYoursByName;
 use Modules\Operator\Internal\FollowsOneJobAtATime;
 use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\HowARunBackReads;
@@ -67,6 +69,7 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
     use AsksTheStackAgain;
     use OffersTheAppsSettings;
     use LetsGoOfARefusedSession;
+    use CallsYoursByName;
     /** @use FollowsOneJobAtATime<HowPuttingARunBackWent> */
     use FollowsOneJobAtATime, FindsItsWayAround {
         FollowsOneJobAtATime::letGoOfWhatElseItHears insteadof FindsItsWayAround;
@@ -96,6 +99,7 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
     public function __construct(
         private readonly History $history,
         private readonly PuttingARunBack $puttingBack,
+        protected readonly Safekeeping $safekeeping,
         private readonly SecureStorage $storage,
         protected readonly TheWayAround $around,
         private readonly Clock $clock,
@@ -191,7 +195,7 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
     {
         return $this->puttingBack->whatBecameOf($stack, $session, $job)->either(
             stillRunning: static fn(): HowPuttingARunBackWent => new HowARunBackReads()->running(),
-            done: static fn(ARunPutBack $report): HowPuttingARunBackWent => new HowARunBackReads()->done($report),
+            done: fn(ARunPutBack $report): HowPuttingARunBackWent => new HowARunBackReads()->done($report, $this->calledWhere($report->namesTheOperatorsOwn(), $stack, $session)),
             refused: static fn(ARefusalInItsWords $why): HowPuttingARunBackWent => new HowARunBackReads()->refused($why),
             ended: static fn(?WhyTheWorkEnded $why): HowPuttingARunBackWent => new HowARunBackReads()->ended($why),
             met: $this->lettingGoIfRefused($stack, $session, new HowARunBackReads()->met(...)),

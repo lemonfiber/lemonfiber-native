@@ -66,19 +66,19 @@
         <x-operator::note>{{ __('plugins.no_sharing') }}</x-operator::note>
     @endforelse
 
-    {{-- Every credential of another service it would be handed, by its
-         setting and never its value, each with its own switch apart from the
-         offer: the yes to the install hands over none of them. --}}
+    {{-- Every credential it would be handed, another service's or the
+         operator's own, named and never by its value, each with its own switch
+         apart from the offer: the yes to the install hands over none of them. --}}
     <x-operator::heading>{{ __('plugins.granting.heading') }}</x-operator::heading>
     @forelse ($install->granting as $asked)
         <x-operator::entry>
-            <x-operator::emphasis>{{ __('stacks.credentials.grants.of', ['credential' => $asked->credential, 'whose' => $asked->whose]) }}</x-operator::emphasis>
+            <x-operator::emphasis>{{ __($asked->carries->said->key, $asked->carries->said->filling) }}</x-operator::emphasis>
             <x-design::body>{{ __('plugins.granting.for', ['fills' => $asked->fills]) }}</x-design::body>
-            @if ($asked->asks !== '')
-                <x-operator::note>{{ __('stacks.credentials.grants.asks', ['asks' => $asked->asks]) }}</x-operator::note>
+            @if ($asked->carries->asks !== null)
+                <x-operator::note>{{ __($asked->carries->asks->key, $asked->carries->asks->filling) }}</x-operator::note>
             @endif
             @if ($asked->switch !== null && $install->agreeable)
-                <x-design::toggle :label="__('plugins.granting.approve', ['credential' => $asked->credential, 'plugin' => $install->plugin->name])" :on="$asked->switch->on" :tap="$tapping('approve', $asked->switch->place)" />
+                <x-design::toggle :label="__($asked->carries->yours ? 'plugins.granting.approve_yours' : 'plugins.granting.approve', ['credential' => $asked->carries->called, 'plugin' => $install->plugin->name])" :on="$asked->switch->on" :tap="$tapping('approve', $asked->switch->place)" />
             @endif
         </x-operator::entry>
     @empty

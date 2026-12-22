@@ -29,6 +29,20 @@
     @else
         <x-operator::note>{{ __('plugins.unsigned') }}</x-operator::note>
     @endif
+    @unless ($plugin->owed === [])
+        {{-- Each proof it owes, apart from every proof asked: owed is neither passed nor failed, and a plugin that owes one is never said to have had every proof hold. --}}
+        <x-design::strong>{{ __('plugins.owed.heading') }}</x-design::strong>
+        @forelse ($plugin->owed as $owed)
+            @if ($owed->service === '')
+                <x-design::body>{{ $owed->title }}</x-design::body>
+            @else
+                <x-design::body>{{ __('plugins.owed.proof_of', ['proof' => $owed->title, 'service' => $owed->service]) }}</x-design::body>
+            @endif
+        @empty
+            {{-- Drawn only where it owes one. --}}
+        @endforelse
+        <x-operator::note>{{ __('plugins.owed.why') }}</x-operator::note>
+    @endunless
     <x-design::strong>{{ __('plugins.images') }}</x-design::strong>
     @forelse ($plugin->images as $image)
         <x-design::body>{{ __('plugins.image', ['service' => $image->service, 'image' => $image->image, 'digest' => $image->digest]) }}</x-design::body>
@@ -40,10 +54,15 @@
         {{-- A credential declined at install or update waits, unhanded, until it is granted. --}}
         <x-design::strong>{{ __('plugins.declined.heading') }}</x-design::strong>
         @forelse ($plugin->declined as $declined)
-            <x-design::body>{{ __('stacks.credentials.grants.of', ['credential' => $declined->credential, 'whose' => $declined->whose]) }}</x-design::body>
-            <x-operator::note>{{ __('plugins.declined.for', ['fills' => $declined->fills]) }}</x-operator::note>
-            @if ($declined->asks !== '')
-                <x-operator::note>{{ __('stacks.credentials.grants.asks', ['asks' => $declined->asks]) }}</x-operator::note>
+            <x-design::body>{{ __($declined->carries->said->key, $declined->carries->said->filling) }}</x-design::body>
+            @if ($declined->carries->yours)
+                <x-operator::note>{{ __('plugins.granting.for', ['fills' => $declined->fills]) }}</x-operator::note>
+                <x-operator::note>{{ __('stacks.credentials.grants.why_yours', ['plugin' => $plugin->name]) }}</x-operator::note>
+            @else
+                <x-operator::note>{{ __('plugins.declined.for', ['fills' => $declined->fills]) }}</x-operator::note>
+            @endif
+            @if ($declined->carries->asks !== null)
+                <x-operator::note>{{ __($declined->carries->asks->key, $declined->carries->asks->filling) }}</x-operator::note>
             @endif
         @empty
             {{-- Drawn only where one was declined. --}}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_any;
 use function array_values;
 
 use ArrayIterator;
@@ -36,6 +37,12 @@ final readonly class TheInstalledPlugins implements IteratorAggregate
         }
 
         return Services::these(...$services);
+    }
+
+    /** Whether any of them was declined the operator's own credential. */
+    public function declinedTheOperatorsOwn(): bool
+    {
+        return array_any($this->plugins, static fn(APlugin $plugin): bool => $plugin->declined()->includeTheOperatorsOwn());
     }
 
     /** @return Traversable<int, APlugin> */
