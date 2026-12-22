@@ -54,5 +54,5 @@ requirement = [
   { id = "N25-R45", state = "open" },
   { id = "N25-R46", state = "open" },
   { id = "N25-R47", state = "open" },
-  { id = "N25-R48", state = "open" },
+  { id = "N25-R48", state = "done", evidence = ["app-modules/kernel/src/Api/AProofOwed.php", "app-modules/kernel/src/Api/TheProofsOwed.php", "app-modules/kernel/src/Api/APlugin.php", "app-modules/sdk/src/Internal/ProofsOwedRows.php", "app-modules/sdk/src/Internal/PluginRecords.php", "app-modules/operator/src/Internal/Presenters/HowAProofOwedReads.php", "app-modules/operator/src/Internal/Presenters/HowAPluginAccountReads.php", "app-modules/operator/resources/views/components/the-plugin.blade.php", "app-modules/sdk/tests/Internal/ProofsOwedRowsTest.php", "app-modules/sdk/tests/Api/PluginInstallsTest.php", "tests/Feature/SeeingWhatAPluginStillOwesTest.php", "tests/Arch/TheProofsAPluginOwesAreShownOnlyToTheOperatorTest.php"] },
 ]

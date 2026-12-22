@@ -7,10 +7,9 @@ namespace Tests\Support;
 /**
  * The paths this app does not read on the `plugins` envelope, and why.
  *
- * Apart from {@see UnreadOnEnvelopesMToZ} for its size. An update carries an
- * install's whole account, so most rows here repeat an install row's decision
- * at a second place, and say so. What each rollback report's actions carry is
- * in {@see UnreadOnThePluginRollbacks}.
+ * Apart from {@see UnreadOnEnvelopesMToZ} for its size. What an update carries
+ * is in {@see UnreadOnThePluginUpdates}, and what each rollback report's
+ * actions carry in {@see UnreadOnThePluginRollbacks}.
  *
  * Part of {@see WhatThisAppDoesNotRead::rows()}.
  */
@@ -27,10 +26,6 @@ final readonly class UnreadOnThePluginsEnvelope
             'because' => 'The SHA-256 of the manifest the plugin was installed from. Whether it was reviewed, where it came from, its revision and what signed it are drawn (`N25-R8`); matching the digest against the catalogue is the stack\'s check, and not one the operator is asked to make.',
         ],
         [
-            'path' => 'PluginsEnvelope.update.install.would.manifest',
-            'because' => 'The SHA-256 of the manifest the plugin was installed from. Whether it was reviewed, where it came from, its revision and what signed it are drawn (`N25-R8`); matching the digest against the catalogue is the stack\'s check, and not one the operator is asked to make.',
-        ],
-        [
             'path' => 'PluginsEnvelope.install.would.tree',
             'because' => 'The digest of the plugin\'s tree it was installed from, for `PluginsEnvelope.install.would.manifest`\'s reason: where it came from, its revision and what signed it are drawn (`N25-R8`), and matching a digest is the stack\'s check.',
         ],
@@ -39,32 +34,12 @@ final readonly class UnreadOnThePluginsEnvelope
             'because' => 'As `PluginsEnvelope.install.would.tree`: the record keeps the digest of the tree it was installed from, and matching it is the stack\'s check.',
         ],
         [
-            'path' => 'PluginsEnvelope.update.install.would.tree',
-            'because' => 'As `PluginsEnvelope.install.would.tree`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
             'path' => 'PluginsEnvelope.installed[].images[].built_on',
             'because' => 'The upstream image and release a vouched image is built on. What vouched for each image is read and drawn for the operator (`N25-R37`), and no companion requirement asks for what an image was built from (`N1-R17`).',
         ],
         [
             'path' => 'PluginsEnvelope.install.would.images[].built_on',
             'because' => 'As `PluginsEnvelope.installed[].images[].built_on`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.images[].built_on',
-            'because' => 'As `PluginsEnvelope.installed[].images[].built_on`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.installed[].owed',
-            'because' => 'The proofs still owed a service of the plugin that was held back until the operator gave what it needs. What such a service waits for is drawn with it (`N25-R29`), and no companion requirement asks for the proofs it is owed (`N1-R17`).',
-        ],
-        [
-            'path' => 'PluginsEnvelope.install.would.owed',
-            'because' => 'As `PluginsEnvelope.installed[].owed`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.owed',
-            'because' => 'As `PluginsEnvelope.installed[].owed`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
         ],
         [
             'path' => 'PluginsEnvelope.unproxied',
@@ -243,16 +218,8 @@ final readonly class UnreadOnThePluginsEnvelope
             'because' => 'The forms each installed plugin\'s services join, for `PluginsEnvelope.install.would.forms`\'s reason.',
         ],
         [
-            'path' => 'PluginsEnvelope.update.install.would.forms',
-            'because' => 'An update\'s account of the forms the plugin joins, for `PluginsEnvelope.install.would.forms`\'s reason.',
-        ],
-        [
             'path' => 'PluginsEnvelope.install.awaits',
             'because' => 'The forms whose start brings an installed plugin\'s stopped services up, where none of them was running at the install. No requirement asks for it; the install\'s report draws what changed and what was checked, and its services are read on the stack\'s screens as running or not.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.awaits',
-            'because' => 'The forms an updated plugin waits on, for `PluginsEnvelope.install.awaits`\'s reason.',
         ],
         [
             'path' => 'PluginsEnvelope.install.would.description',
@@ -267,8 +234,16 @@ final readonly class UnreadOnThePluginsEnvelope
             'because' => 'Every core capability the plugin\'s services fill. Removing a plugin reads it, to say what would be left unfilled (`N25-R6`), and removal comes with updating, after installing.',
         ],
         [
-            'path' => 'PluginsEnvelope.install.would.run_proofs',
-            'because' => 'The proofs that run the image\'s own program, as the plugin declares them, kept so a proof again can run them without its source. What running one came to arrives in `proofs` beside the others, which is what is read and drawn.',
+            'path' => 'PluginsEnvelope.install.would.run_proofs[].why',
+            'because' => 'What a declared proof runs, why it is worth asserting and what it must come to, kept so a proof again can run it without its source. A proof the plugin owes is named by its title and service (`N25-R48`), and what running one came to arrives in `proofs` beside the others, which is what is read and drawn.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.install.would.run_proofs[].run',
+            'because' => 'As `PluginsEnvelope.install.would.run_proofs[].why`.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.install.would.run_proofs[].expect',
+            'because' => 'As `PluginsEnvelope.install.would.run_proofs[].why`.',
         ],
         [
             'path' => 'PluginsEnvelope.installed[].contributions',
@@ -303,8 +278,16 @@ final readonly class UnreadOnThePluginsEnvelope
             'because' => 'Every core capability the plugin\'s services fill. Removing a plugin reads it, to say what would be left unfilled (`N25-R6`), and removal comes with updating, after installing.',
         ],
         [
-            'path' => 'PluginsEnvelope.installed[].run_proofs',
-            'because' => 'As `PluginsEnvelope.install.would.run_proofs`: what a proof again runs is answered in that proof\'s own account, which is read and drawn (`N25-R15`).',
+            'path' => 'PluginsEnvelope.installed[].run_proofs[].why',
+            'because' => 'As `PluginsEnvelope.install.would.run_proofs[].why`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.installed[].run_proofs[].run',
+            'because' => 'As `PluginsEnvelope.installed[].run_proofs[].why`.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.installed[].run_proofs[].expect',
+            'because' => 'As `PluginsEnvelope.installed[].run_proofs[].why`.',
         ],
         [
             'path' => 'PluginsEnvelope.rehearsed',
@@ -317,154 +300,6 @@ final readonly class UnreadOnThePluginsEnvelope
         [
             'path' => 'PluginsEnvelope.substituted',
             'because' => 'Every capability the operator chose an installed plugin\'s service to fill. The Connections screen draws what fills each capability; the plugins screen asks nothing of it.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.against',
-            'because' => 'As `PluginsEnvelope.install.against`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.proofs[].came_to.declared[].constraint',
-            'because' => 'As `PluginsEnvelope.install.proofs[].came_to.declared[].constraint`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.proofs[].came_to.declared[].fixture',
-            'because' => 'As `PluginsEnvelope.install.proofs[].came_to.declared[].fixture`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.proofs[].came_to.declared[].held',
-            'because' => 'As `PluginsEnvelope.install.proofs[].came_to.declared[].held`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.proofs[].came_to.declared[].place',
-            'because' => 'As `PluginsEnvelope.install.proofs[].came_to.declared[].place`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.proofs[].of',
-            'because' => 'As `PluginsEnvelope.install.proofs[].of`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.asks',
-            'because' => 'As `PluginsEnvelope.install.asks`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.recipes_ran',
-            'because' => 'As `PluginsEnvelope.install.recipes_ran`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.broke[].before',
-            'because' => 'As `PluginsEnvelope.install.verified.broke[].before`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.broke[].now.category',
-            'because' => 'As `PluginsEnvelope.install.verified.broke[].now.category`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.broke[].now.caused_by',
-            'because' => 'As `PluginsEnvelope.install.verified.broke[].now.caused_by`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.broke[].now.check',
-            'because' => 'As `PluginsEnvelope.install.verified.broke[].now.check`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.broke[].now.onset',
-            'because' => 'As `PluginsEnvelope.install.verified.broke[].now.onset`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.broke[].now.origin',
-            'because' => 'As `PluginsEnvelope.install.verified.broke[].now.origin`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.broke[].now.said',
-            'because' => 'As `PluginsEnvelope.install.verified.broke[].now.said`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.broke[].now.service',
-            'because' => 'As `PluginsEnvelope.install.verified.broke[].now.service`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.broke[].now.service_name',
-            'because' => 'As `PluginsEnvelope.install.verified.broke[].now.service_name`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.broke[].now.verdict',
-            'because' => 'As `PluginsEnvelope.install.verified.broke[].now.verdict`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.unsettled[].before',
-            'because' => 'As `PluginsEnvelope.install.verified.unsettled[].before`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.unsettled[].now.category',
-            'because' => 'As `PluginsEnvelope.install.verified.unsettled[].now.category`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.unsettled[].now.caused_by',
-            'because' => 'As `PluginsEnvelope.install.verified.unsettled[].now.caused_by`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.unsettled[].now.check',
-            'because' => 'As `PluginsEnvelope.install.verified.unsettled[].now.check`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.unsettled[].now.onset',
-            'because' => 'As `PluginsEnvelope.install.verified.unsettled[].now.onset`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.unsettled[].now.origin',
-            'because' => 'As `PluginsEnvelope.install.verified.unsettled[].now.origin`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.unsettled[].now.said',
-            'because' => 'As `PluginsEnvelope.install.verified.unsettled[].now.said`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.unsettled[].now.service',
-            'because' => 'As `PluginsEnvelope.install.verified.unsettled[].now.service`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.unsettled[].now.service_name',
-            'because' => 'As `PluginsEnvelope.install.verified.unsettled[].now.service_name`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.verified.unsettled[].now.verdict',
-            'because' => 'As `PluginsEnvelope.install.verified.unsettled[].now.verdict`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.contributions',
-            'because' => 'As `PluginsEnvelope.install.would.contributions`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.declared.claims',
-            'because' => 'As `PluginsEnvelope.install.would.declared.claims`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.declared.overrides',
-            'because' => 'As `PluginsEnvelope.install.would.declared.overrides`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.declared.reaches',
-            'because' => 'As `PluginsEnvelope.install.would.declared.reaches`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.declared.stops',
-            'because' => 'As `PluginsEnvelope.install.would.declared.stops`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.description',
-            'because' => 'As `PluginsEnvelope.install.would.description`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.installed_at',
-            'because' => 'As `PluginsEnvelope.install.would.installed_at`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.provides',
-            'because' => 'As `PluginsEnvelope.install.would.provides`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.run_proofs',
-            'because' => 'As `PluginsEnvelope.install.would.run_proofs`: an update carries the new version\'s install account whole, and the one reader reads both.',
         ],
         [
             'path' => 'PluginsEnvelope.installed[].services[].asks',
@@ -691,118 +526,6 @@ final readonly class UnreadOnThePluginsEnvelope
             'because' => 'As `PluginsEnvelope.installed[].services[].upstream`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
         ],
         [
-            'path' => 'PluginsEnvelope.update.install.would.services[].asks',
-            'because' => 'As `PluginsEnvelope.installed[].services[].asks`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].asks_for',
-            'because' => 'As `PluginsEnvelope.installed[].services[].asks_for`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].config_path',
-            'because' => 'As `PluginsEnvelope.installed[].services[].config_path`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].description',
-            'because' => 'As `PluginsEnvelope.installed[].services[].description`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].digest',
-            'because' => 'As `PluginsEnvelope.installed[].services[].digest`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].fields',
-            'because' => 'As `PluginsEnvelope.installed[].services[].fields`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].fronts',
-            'because' => 'As `PluginsEnvelope.installed[].services[].fronts`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].health',
-            'because' => 'As `PluginsEnvelope.installed[].services[].health`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].hidden',
-            'because' => 'As `PluginsEnvelope.installed[].services[].hidden`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].icon',
-            'because' => 'As `PluginsEnvelope.installed[].services[].icon`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].image',
-            'because' => 'As `PluginsEnvelope.installed[].services[].image`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].built_on',
-            'because' => 'As `PluginsEnvelope.installed[].services[].built_on`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].listens',
-            'because' => 'As `PluginsEnvelope.installed[].services[].listens`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].contract',
-            'because' => 'As `PluginsEnvelope.installed[].services[].contract`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].media_types',
-            'because' => 'As `PluginsEnvelope.installed[].services[].media_types`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].name',
-            'because' => 'As `PluginsEnvelope.installed[].services[].name`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].native',
-            'because' => 'As `PluginsEnvelope.installed[].services[].native`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].networks',
-            'because' => 'As `PluginsEnvelope.installed[].services[].networks`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].provides',
-            'because' => 'As `PluginsEnvelope.installed[].services[].provides`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].reached',
-            'because' => 'As `PluginsEnvelope.installed[].services[].reached`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].reaches',
-            'because' => 'As `PluginsEnvelope.installed[].services[].reaches`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].replaces',
-            'because' => 'As `PluginsEnvelope.installed[].services[].replaces`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].shape',
-            'because' => 'As `PluginsEnvelope.installed[].services[].shape`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].speaks',
-            'because' => 'As `PluginsEnvelope.installed[].services[].speaks`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].starting',
-            'because' => 'As `PluginsEnvelope.installed[].services[].starting`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].tag',
-            'because' => 'As `PluginsEnvelope.installed[].services[].tag`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].takes_data',
-            'because' => 'As `PluginsEnvelope.installed[].services[].takes_data`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.services[].upstream',
-            'because' => 'As `PluginsEnvelope.installed[].services[].upstream`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
-        ],
-        [
             'path' => 'PluginsEnvelope.install.verified.broke[].now.disruptive',
             'because' => 'The rest of a check\'s finding. The screen names the check by its title, which is how the health '
                 . 'screen lists it, and the health screen draws the whole finding.',
@@ -813,30 +536,28 @@ final readonly class UnreadOnThePluginsEnvelope
                 . 'screen lists it, and the health screen draws the whole finding.',
         ],
         [
-            'path' => 'PluginsEnvelope.install.would.request_proofs',
-            'because' => 'The proofs that ask one of the plugin\'s services a question, as the plugin declares them, kept '
-                . 'so a proof again can ask without its source. What asking one came to arrives in `proofs` beside '
-                . 'the others, which is what is read and drawn.',
+            'path' => 'PluginsEnvelope.install.would.request_proofs[].why',
+            'because' => 'What a declared proof asks, why it is worth asserting and what the answer must be, kept so a proof again can ask without its source. A proof the plugin owes is named by its title and service (`N25-R48`), and what asking one came to arrives in `proofs` beside the others, which is what is read and drawn.',
         ],
         [
-            'path' => 'PluginsEnvelope.installed[].request_proofs',
-            'because' => 'As `PluginsEnvelope.installed[].run_proofs`: what a proof again asks is answered in that proof\'s '
-                . 'own account, which is read and drawn (`N25-R15`).',
+            'path' => 'PluginsEnvelope.install.would.request_proofs[].request',
+            'because' => 'As `PluginsEnvelope.install.would.request_proofs[].why`.',
         ],
         [
-            'path' => 'PluginsEnvelope.update.install.verified.broke[].now.disruptive',
-            'because' => 'The rest of a check\'s finding. The screen names the check by its title, which is how the health '
-                . 'screen lists it, and the health screen draws the whole finding.',
+            'path' => 'PluginsEnvelope.install.would.request_proofs[].expect',
+            'because' => 'As `PluginsEnvelope.install.would.request_proofs[].why`.',
         ],
         [
-            'path' => 'PluginsEnvelope.update.install.verified.unsettled[].now.disruptive',
-            'because' => 'The rest of a check\'s finding. The screen names the check by its title, which is how the health '
-                . 'screen lists it, and the health screen draws the whole finding.',
+            'path' => 'PluginsEnvelope.installed[].request_proofs[].why',
+            'because' => 'As `PluginsEnvelope.install.would.request_proofs[].why`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
         ],
         [
-            'path' => 'PluginsEnvelope.update.install.would.request_proofs',
-            'because' => 'As `PluginsEnvelope.install.would.request_proofs`: an update carries the new version\'s install '
-                . 'account whole, and the one reader reads both.',
+            'path' => 'PluginsEnvelope.installed[].request_proofs[].request',
+            'because' => 'As `PluginsEnvelope.installed[].request_proofs[].why`.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.installed[].request_proofs[].expect',
+            'because' => 'As `PluginsEnvelope.installed[].request_proofs[].why`.',
         ],
         [
             'path' => 'PluginsEnvelope.demand.ran.recipe',
@@ -864,10 +585,6 @@ final readonly class UnreadOnThePluginsEnvelope
         ],
         [
             'path' => 'PluginsEnvelope.installed[].recipes[].inputs[].secret',
-            'because' => 'Whether the value an input asks for is a secret. The app takes no value a recipe asks for, secret or not (`N25-R20`): it names what the input asks for and says the recipe is run at the web console or the terminal, which reads the same either way.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.recipes[].inputs[].secret',
             'because' => 'Whether the value an input asks for is a secret. The app takes no value a recipe asks for, secret or not (`N25-R20`): it names what the input asks for and says the recipe is run at the web console or the terminal, which reads the same either way.',
         ],
         [
@@ -933,38 +650,6 @@ final readonly class UnreadOnThePluginsEnvelope
         [
             'path' => 'PluginsEnvelope.install.would.declared.secrets[].why',
             'because' => 'As `PluginsEnvelope.installed[].declared.secrets[].why`: an install\'s rehearsal lists no secret from here.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.declared.secrets[].for',
-            'because' => 'As `PluginsEnvelope.installed[].declared.secrets[].for`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.declared.secrets[].lapses_s',
-            'because' => 'As `PluginsEnvelope.installed[].declared.secrets[].lapses_s`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.declared.secrets[].minted',
-            'because' => 'As `PluginsEnvelope.installed[].declared.secrets[].minted`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.declared.secrets[].needed_to_start',
-            'because' => 'As `PluginsEnvelope.installed[].declared.secrets[].needed_to_start`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.declared.secrets[].needs',
-            'because' => 'As `PluginsEnvelope.installed[].declared.secrets[].needs`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.declared.secrets[].of',
-            'because' => 'As `PluginsEnvelope.installed[].declared.secrets[].of`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.declared.secrets[].was',
-            'because' => 'As `PluginsEnvelope.installed[].declared.secrets[].was`: an update carries the new version\'s install account whole, and the one reader reads both.',
-        ],
-        [
-            'path' => 'PluginsEnvelope.update.install.would.declared.secrets[].why',
-            'because' => 'As `PluginsEnvelope.installed[].declared.secrets[].why`: an update carries the new version\'s install account whole, and the one reader reads both.',
         ],
     ];
 }

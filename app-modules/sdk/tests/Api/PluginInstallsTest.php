@@ -18,6 +18,7 @@ use function iterator_to_array;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\AnAnswerOutOfContract;
 use Modules\Kernel\Api\AnUpdate;
+use Modules\Kernel\Api\APlugin;
 use Modules\Kernel\Api\APluginInstall;
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\Instant;
@@ -413,6 +414,36 @@ it('reads each service an installed plugin placed, by its id, in the record\'s o
     }
 
     expect($placed)->toBe(['tdarr', 'tdarr-node']);
+});
+
+it('reads each proof an installed plugin owes and each an install would leave owed, by the title and service its declared proof gives', function (): void {
+    $declared = ['proof' => 'answers', 'title' => 'The API answers its key', 'why' => 'Nothing works without it', 'service' => 'tdarr-node', 'request' => ['method' => 'GET', 'path' => '/api'], 'expect' => ['status' => 200]];
+    $owing = static fn(array $plugin): array => [...$plugin, 'owed' => ['answers', 'contract'], 'request_proofs' => [$declared]];
+    $plugins = PluginInstalls::in(anInstallAnswerWith(thePluginWith($owing)));
+    $owedBy = static function (APlugin $plugin): string {
+        $said = [];
+
+        foreach ($plugin->owes() as $owed) {
+            $said[] = sprintf('%s [%s] of [%s]', $owed->proof(), $owed->title(), $owed->service());
+        }
+
+        return implode('|', $said);
+    };
+    $installed = [];
+
+    foreach (PluginInstalls::in(anInstallAnswerWith(static fn(array $data): array => [...$data, 'installed' => [$owing(APluginAsItArrives::onTheWire())]]))->installed() as $plugin) {
+        $installed[] = $owedBy($plugin);
+    }
+
+    expect($installed)->toBe(['answers [The API answers its key] of [tdarr-node]|contract [] of []'])
+        ->and($plugins->either(
+            listed: static fn(): TheWordCarriedOut => new TheWordCarriedOut('none'),
+            install: static fn(APluginInstall $install): TheWordCarriedOut => new TheWordCarriedOut($owedBy($install->would())),
+            update: static fn(): TheWordCarriedOut => new TheWordCarriedOut('an update'),
+            removal: static fn(): TheWordCarriedOut => new TheWordCarriedOut('a removal'),
+            proof: static fn(): TheWordCarriedOut => new TheWordCarriedOut('a proof'),
+            run: static fn(): TheWordCarriedOut => new TheWordCarriedOut('a run'),
+        )->said)->toBe('answers [The API answers its key] of [tdarr-node]|contract [] of []');
 });
 
 it('reads every check an install broke or left unsettled by its title, an agreement sent as null as none, and a record that declared nothing as unreviewed', function (): void {

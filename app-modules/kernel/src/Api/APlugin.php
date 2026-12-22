@@ -26,6 +26,7 @@ final readonly class APlugin
         private TheCredentialGrants $grants,
         private PluginLines $captured,
         private TheImagesVouchedFor $images,
+        private TheProofsOwed $owed,
     ) {}
 
     /** The plugin, with each service it placed; a blank id or version is refused. */
@@ -37,7 +38,7 @@ final readonly class APlugin
             }
         }
 
-        return new self($id, $version, trim($name), $vouched, $recipes, Services::these(...$services), TheCredentialGrants::of(), PluginLines::none(), TheImagesVouchedFor::of());
+        return new self($id, $version, trim($name), $vouched, $recipes, Services::these(...$services), TheCredentialGrants::of(), PluginLines::none(), TheImagesVouchedFor::of(), TheProofsOwed::of());
     }
 
     /** The name it is installed under. */
@@ -79,19 +80,31 @@ final readonly class APlugin
     /** The same plugin, holding these grants of credentials of other services, granted or waiting. */
     public function holding(TheCredentialGrants $grants): self
     {
-        return new self($this->id, $this->version, $this->name, $this->vouched, $this->recipes, $this->services, $grants, $this->captured, $this->images);
+        return new self($this->id, $this->version, $this->name, $this->vouched, $this->recipes, $this->services, $grants, $this->captured, $this->images, $this->owed);
     }
 
     /** The same plugin, one of whose recipes captures each of these secrets, by the name the stack's store keeps it under. */
     public function capturing(PluginLines $secrets): self
     {
-        return new self($this->id, $this->version, $this->name, $this->vouched, $this->recipes, $this->services, $this->grants, $secrets, $this->images);
+        return new self($this->id, $this->version, $this->name, $this->vouched, $this->recipes, $this->services, $this->grants, $secrets, $this->images, $this->owed);
     }
 
     /** The same plugin, with what vouched for each image it pins. */
     public function vouchingFor(TheImagesVouchedFor $images): self
     {
-        return new self($this->id, $this->version, $this->name, $this->vouched, $this->recipes, $this->services, $this->grants, $this->captured, $images);
+        return new self($this->id, $this->version, $this->name, $this->vouched, $this->recipes, $this->services, $this->grants, $this->captured, $images, $this->owed);
+    }
+
+    /** The same plugin, owing these proofs. */
+    public function owing(TheProofsOwed $owed): self
+    {
+        return new self($this->id, $this->version, $this->name, $this->vouched, $this->recipes, $this->services, $this->grants, $this->captured, $this->images, $owed);
+    }
+
+    /** Each proof it owes: asked of a service held back, and owed until one asks it and it holds. */
+    public function owes(): TheProofsOwed
+    {
+        return $this->owed;
     }
 
     /** Each image it pins, by the service it runs as, and what vouched for it. */
