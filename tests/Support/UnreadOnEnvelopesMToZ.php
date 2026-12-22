@@ -454,6 +454,22 @@ final readonly class UnreadOnEnvelopesMToZ
                 . 'a disruptive action the operator is about to confirm, not on every verb the stack has.',
         ],
         [
+            'path' => 'StatusEnvelope.marked[].proofs[].came_to.declared[].constraint',
+            'because' => 'As `PluginsEnvelope.install.proofs[].came_to.declared[].constraint`: a proof a mark on a service names is read for what it came to by the reader of a proof an install asks.',
+        ],
+        [
+            'path' => 'StatusEnvelope.marked[].proofs[].came_to.declared[].fixture',
+            'because' => 'As `PluginsEnvelope.install.proofs[].came_to.declared[].fixture`: a proof a mark on a service names is read for what it came to by the reader of a proof an install asks.',
+        ],
+        [
+            'path' => 'StatusEnvelope.marked[].proofs[].came_to.declared[].held',
+            'because' => 'As `PluginsEnvelope.install.proofs[].came_to.declared[].held`: a proof a mark on a service names is read for what it came to by the reader of a proof an install asks.',
+        ],
+        [
+            'path' => 'StatusEnvelope.marked[].proofs[].came_to.declared[].place',
+            'because' => 'As `PluginsEnvelope.install.proofs[].came_to.declared[].place`: a proof a mark on a service names is read for what it came to by the reader of a proof an install asks.',
+        ],
+        [
             'path' => 'StatusEnvelope.disturbs.switching',
             'because' => 'What switching would take away, read off the status. A switch is offered by its own '
                 . 'rehearsal, which names each service it would stop, start and keep (`N18-R11`); this bound '

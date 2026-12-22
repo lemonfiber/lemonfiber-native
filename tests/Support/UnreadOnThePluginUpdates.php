@@ -22,6 +22,10 @@ final readonly class UnreadOnThePluginUpdates
             'because' => 'The SHA-256 of the manifest the plugin was installed from. Whether it was reviewed, where it came from, its revision and what signed it are drawn (`N25-R8`); matching the digest against the catalogue is the stack\'s check, and not one the operator is asked to make.',
         ],
         [
+            'path' => 'PluginsEnvelope.update.install.would.marked',
+            'because' => 'As `PluginsEnvelope.installed[].marked`: an update carries the new version\'s install account whole, and its marks are the status read\'s.',
+        ],
+        [
             'path' => 'PluginsEnvelope.update.install.would.tree',
             'because' => 'As `PluginsEnvelope.install.would.tree`: an update carries the new version\'s install account whole, and the one reader reads both.',
         ],

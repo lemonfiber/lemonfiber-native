@@ -96,6 +96,7 @@ function whatAStackSaysOfItsSchedule(?array $scheduled = null, bool $listsThem =
         ],
         'undeclared' => [],
         'waiting' => [],
+        'marked' => [],
     ];
 
     if (! $listsThem) {

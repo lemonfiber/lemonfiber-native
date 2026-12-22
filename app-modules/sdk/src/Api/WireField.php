@@ -1006,4 +1006,10 @@ enum WireField: string implements NamesAWireField
 
     /** Each way a proof did not hold. */
     case Faults = 'faults';
+
+    /** Every proof that has to hold before a plugin is installed, or each proof a mark on a service names. */
+    case Proofs = 'proofs';
+
+    /** Where one title stands in the house, or where a mark on a service left it. */
+    case Stands = 'stands';
 }

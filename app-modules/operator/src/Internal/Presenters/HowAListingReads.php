@@ -11,6 +11,7 @@ use Modules\Kernel\Api\Daemons;
 use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Kernel\Api\TheServicesWaiting;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\TheFormsAsFound;
@@ -44,11 +45,12 @@ final readonly class HowAListingReads
         return $this->stoppedBy(HowTheReadingWent::theSessionEnded());
     }
 
-    /** The stack answered, and this is what it is running, and what it holds back. */
-    public function these(Daemons $daemons, TheServicesWaiting $waiting): WhatThisStackRunsTurnedOutToBe
+    /** The stack answered, and this is what it is running, what it holds back, and what it marked because a proof did not hold. */
+    public function these(Daemons $daemons, TheServicesWaiting $waiting, TheMarksOnServices $marked): WhatThisStackRunsTurnedOutToBe
     {
         return $this->read($daemons, HowTheReadingWent::itCameBack(), AgoAsShown::saysNothing(), waits: false)
-            ->holdingBack(new HowAServiceWaitingReads()->these($waiting));
+            ->holdingBack(new HowAServiceWaitingReads()->these($waiting))
+            ->marking(new HowAMarkReads()->these($marked));
     }
 
     /**

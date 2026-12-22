@@ -6,7 +6,9 @@
     @if ($proof->of !== '')
         <x-operator::note>{{ __('plugins.proof_asked_of', ['service' => $proof->of]) }}</x-operator::note>
     @endif
-    <x-operator::note>{{ $proof->asks }}</x-operator::note>
+    @if ($proof->asks !== '')
+        <x-operator::note>{{ $proof->asks }}</x-operator::note>
+    @endif
     @if ($proof->why !== '')
         <x-design::body>{{ $proof->why }}</x-design::body>
     @endif

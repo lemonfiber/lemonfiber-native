@@ -26,6 +26,14 @@ final readonly class UnreadOnThePluginsEnvelope
             'because' => 'The SHA-256 of the manifest the plugin was installed from. Whether it was reviewed, where it came from, its revision and what signed it are drawn (`N25-R8`); matching the digest against the catalogue is the stack\'s check, and not one the operator is asked to make.',
         ],
         [
+            'path' => 'PluginsEnvelope.installed[].marked',
+            'because' => 'The same marks `StatusEnvelope.marked` carries on the services, drawn from there first among the services and on the screen about each service (`N25-R45`, `N25-R46`). Read a second time off the plugin, the two readings could disagree within a moment, and the screen would say both.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.install.would.marked',
+            'because' => 'As `PluginsEnvelope.installed[].marked`: an install carries the installed record whole, and its marks are the status read\'s.',
+        ],
+        [
             'path' => 'PluginsEnvelope.install.would.tree',
             'because' => 'The digest of the plugin\'s tree it was installed from, for `PluginsEnvelope.install.would.manifest`\'s reason: where it came from, its revision and what signed it are drawn (`N25-R8`), and matching a digest is the stack\'s check.',
         ],

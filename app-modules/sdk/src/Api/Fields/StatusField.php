@@ -49,4 +49,10 @@ enum StatusField: string implements NamesAWireField
 
     /** Fetching a form's images. */
     case Fetching = 'fetching';
+
+    /** Each service marked because a proof owed it did not hold. */
+    case Marked = 'marked';
+
+    /** Whether a marked service was stopped again or left running. */
+    case Is = 'is';
 }

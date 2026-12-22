@@ -5,8 +5,10 @@ declare(strict_types=1);
 use Lemonfiber\Sdk\Generated\RefusalCode;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AgreedTo;
+use Modules\Kernel\Api\AMarkOnAService;
 use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\APortHeld;
+use Modules\Kernel\Api\AProof;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\AServiceLeftOut;
 use Modules\Kernel\Api\AServiceWaiting;
@@ -24,6 +26,7 @@ use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
@@ -31,10 +34,13 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\Supervising;
 use Modules\Kernel\Api\TheCommandLine;
+use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Kernel\Api\ThePortsHeld;
+use Modules\Kernel\Api\TheProofs;
 use Modules\Kernel\Api\TheServicesLeftOut;
 use Modules\Kernel\Api\TheServicesWaiting;
 use Modules\Kernel\Api\TheStackEdits;
+use Modules\Kernel\Api\WhatAProofCameTo;
 use Modules\Kernel\Api\WhatAServiceWaitsFor;
 use Modules\Kernel\Api\WhatItTakesAway;
 use Modules\Kernel\Api\WhatItWouldNeed;
@@ -211,6 +217,15 @@ function whatAStackRunningSends(): array
                 ['service' => 'gluetun', 'wants' => [['kind' => 'setting', 'setting' => 'vpn.provider', 'choices' => ['mullvad', 'pia']], ['kind' => 'secret', 'secret' => 'vpn.key']]],
                 ['service' => 'qbittorrent', 'wants' => [['kind' => 'service', 'service' => 'gluetun']]],
             ],
+            'marked' => [
+                ['service' => 'radarr', 'stands' => ['is' => 'stopped'], 'proofs' => [
+                    ['proof' => 'answers', 'of' => 'radarr', 'establishes' => 'It answers on its port', 'came_to' => ['outcome' => 'failed', 'faults' => ['It answered 502']]],
+                ]],
+                ['service' => 'sonarr', 'stands' => ['is' => 'running', 'because' => 'the engine did not answer'], 'proofs' => [
+                    ['proof' => 'indexes', 'of' => 'sonarr', 'establishes' => 'It reaches its indexer', 'came_to' => ['outcome' => 'unproven', 'why' => 'it did not settle']],
+                ]],
+                ['service' => 'lidarr', 'stands' => ['is' => 'stopped']],
+            ],
         ],
     ];
 }
@@ -318,7 +333,7 @@ function everyWayOfSupervising(array $answered, ?Obstacle $why = null): array
     return [
         'the fake' => static fn(): Supervising => $why instanceof Obstacle
             ? AStackThatSupervises::met($why)
-            : AStackThatSupervises::holdingBack(theSameRunning(), theSameWaiting())->declaring(Forms::these(Form::called('library'), Form::called('full'))),
+            : AStackThatSupervises::holdingBack(theSameRunning(), theSameWaiting())->declaring(Forms::these(Form::called('library'), Form::called('full')))->marking(theSameMarks()),
         'the adapter' => static function () use ($answered): Supervising {
             MockClient::destroyGlobal();
             MockClient::global($answered);
@@ -362,6 +377,40 @@ function everythingHeldBackIn(Supervising $supervising): string
 it('carries every service the stack holds back, with each setting, secret and service it waits for', function (): void {
     foreach (everyWayOfSupervising(aRunningAnswer()) as $which => $make) {
         expect(everythingHeldBackIn($make()))->toBe('gluetun: vpn.provider(mullvad,pia), secret vpn.key | qbittorrent: through gluetun', $which);
+    }
+});
+
+/** What the listing above marks, as the fake is handed it. */
+function theSameMarks(): TheMarksOnServices
+{
+    return TheMarksOnServices::these(
+        AMarkOnAService::stoppedAgain(ServiceId::called('radarr'))->naming(TheProofs::these(AProof::marked('answers', 'It answers on its port', WhatAProofCameTo::failed(PluginLines::under('faults', 'It answered 502')))->askedOf(ServiceId::called('radarr')))),
+        AMarkOnAService::leftRunning(ServiceId::called('sonarr'), 'the engine did not answer')->naming(TheProofs::these(AProof::marked('indexes', 'It reaches its indexer', WhatAProofCameTo::unproven('it did not settle'))->askedOf(ServiceId::called('sonarr')))),
+        AMarkOnAService::stoppedAgain(ServiceId::called('lidarr')),
+    );
+}
+
+/** Every mark, folded to one line. */
+function everythingMarkedIn(Supervising $supervising): string
+{
+    $said = [];
+
+    foreach ($supervising->running(aStackWithServices(), theSessionTheStackIsSupervisedWith())->marked() as $mark) {
+        $proofs = [];
+
+        foreach ($mark->proofs() as $proof) {
+            $proofs[] = sprintf('%s of %s: %s (%s)', $proof->proof(), $proof->service(), $proof->cameTo()->says()->value, implode(', ', iterator_to_array($proof->cameTo()->said(), preserve_keys: true)));
+        }
+
+        $said[] = sprintf('%s %s [%s]: %s', $mark->service()->named(), $mark->isLeftRunning() ? 'left running' : 'stopped again', $mark->because(), $mark->isHeldBack() ? 'held back' : implode('; ', $proofs));
+    }
+
+    return implode(' | ', $said);
+}
+
+it('carries every service the stack marked, how it stands, why it was left running and each proof its mark names, and a mark whose proofs were held back as that', function (): void {
+    foreach (everyWayOfSupervising(aRunningAnswer()) as $which => $make) {
+        expect(everythingMarkedIn($make()))->toBe('radarr stopped again []: answers of radarr: failed (It answered 502) | sonarr left running [the engine did not answer]: indexes of sonarr: unproven (it did not settle) | lidarr stopped again []: held back', $which);
     }
 });
 
@@ -621,6 +670,7 @@ it('an answer this app cannot read is an answer it could not read', function ():
                 'scheduled' => [],
                 'undeclared' => [],
                 'waiting' => [],
+                'marked' => [],
             ],
         ]),
     );

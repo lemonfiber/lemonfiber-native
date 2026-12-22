@@ -46,6 +46,26 @@ final class RosterIsUnreadable extends InvalidArgumentException
         ));
     }
 
+    /** A part of a mark on a service that cannot be read, by its path. */
+    public static function at(string $where): self
+    {
+        return new self(sprintf(
+            'The status envelope has no readable `%s`. A mark read wrongly is a service drawn as running, or stopped, when a proof owed it did not hold.',
+            $where,
+        ));
+    }
+
+    /** A word from a closed set this app has no case for, with the words it reads. */
+    public static function word(string $where, string $said, string ...$accepted): self
+    {
+        return new self(sprintf(
+            'The status envelope says `%s` is `%s`, and this app reads %s.',
+            $where,
+            $said,
+            TheWordsItReads::quoted(...$accepted),
+        ));
+    }
+
     public static function item(int $position): self
     {
         return new self(sprintf(

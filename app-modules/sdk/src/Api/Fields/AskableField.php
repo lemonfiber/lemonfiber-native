@@ -18,9 +18,6 @@ enum AskableField: string implements NamesAWireField
     use SaysWhereItSits;
 
 
-    /** Where one title stands in the house. */
-    case Stands = 'stands';
-
     /** What a title of music or books is within its kind. */
     case Unit = 'unit';
 
