@@ -13,11 +13,15 @@ use Modules\Kernel\Api\ACredentialGrant;
 use Modules\Kernel\Api\AMomentAsWritten;
 use Modules\Kernel\Api\APlugin;
 use Modules\Kernel\Api\APluginId;
+use Modules\Kernel\Api\AProofOwed;
 use Modules\Kernel\Api\ARecipe;
 use Modules\Kernel\Api\AValueItCarries;
+use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheCredentialGrants;
+use Modules\Kernel\Api\TheImagesVouchedFor;
 use Modules\Kernel\Api\TheInputsARecipeAsks;
+use Modules\Kernel\Api\TheProofsOwed;
 use Modules\Kernel\Api\TheRecipes;
 use Modules\Kernel\Api\TheRecipeSteps;
 use Modules\Kernel\Api\TheValuesItCarries;
@@ -29,6 +33,20 @@ use Tests\Support\APluginAsItArrives;
 it('offers an update only where its record names the source it came from', function (): void {
     expect(APluginAsItArrives::held()->canBeUpdated())->toBeTrue()
         ->and(APlugin::named('tdarr', '2.1.0', 'Tdarr', WhatVouchesForAPlugin::recorded('', '', '', reviewed: false, upstream: '', licence: ''), TheRecipes::these())->canBeUpdated())->toBeFalse();
+});
+
+it('owes the proofs its record keeps, none until it is given them, and keeps them through every other part it is given', function (): void {
+    $plugin = APluginAsItArrives::held();
+    $owed = TheProofsOwed::of(AProofOwed::of('answers', 'The API answers its key', 'tdarr'));
+    $owing = $plugin->owing($owed)
+        ->holding(TheCredentialGrants::of())
+        ->capturing(PluginLines::none())
+        ->vouchingFor(TheImagesVouchedFor::of());
+
+    expect($plugin->owes())->toHaveCount(0)
+        ->and($owing->owes())->toBe($owed)
+        ->and([$owing->id(), $owing->version(), $owing->shown(), $owing->recipes(), $owing->services(), $owing->vouched()])
+        ->toBe([$plugin->id(), $plugin->version(), $plugin->shown(), $plugin->recipes(), $plugin->services(), $plugin->vouched()]);
 });
 
 it('holds the grants its record keeps, and none until it is given them', function (): void {

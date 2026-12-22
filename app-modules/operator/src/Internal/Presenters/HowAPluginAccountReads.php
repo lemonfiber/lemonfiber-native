@@ -99,6 +99,7 @@ final readonly class HowAPluginAccountReads
             outOfContract: $this->outOfContract($outOfContract),
             images: $this->images($plugin->images()),
             declined: new HowGrantsEndedRead($this->names)->notGranted($plugin->declined()),
+            owed: new HowAProofOwedReads()->these($plugin->owes()),
         );
     }
 
@@ -182,7 +183,8 @@ final readonly class HowAPluginAccountReads
             wentBack: new HowARunBackReads()->done($update->wentBack(), $this->names),
             headline: match (true) {
                 $update->isAReading() => null,
-                $update->held() => 'plugins.updated_it',
+                $update->held() && $update->install()->would()->owes()->count() === 0 => 'plugins.updated_it',
+                $update->held() => 'plugins.updated_it_owing',
                 default => 'plugins.not_updated',
             },
             stopped: $update->stopped(),
@@ -367,7 +369,8 @@ final readonly class HowAPluginAccountReads
     {
         return match (true) {
             $install->isAReading() => null,
-            $install->held() => 'plugins.installed_it',
+            $install->held() && $install->would()->owes()->count() === 0 => 'plugins.installed_it',
+            $install->held() => 'plugins.installed_it_owing',
             default => $install->wasItPutBack(
                 putBack: static fn(): AsText => AsText::of('plugins.put_back'),
                 notPutBack: static fn(): AsText => AsText::of('plugins.not_installed'),

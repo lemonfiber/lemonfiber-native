@@ -29,6 +29,20 @@
     @else
         <x-operator::note>{{ __('plugins.unsigned') }}</x-operator::note>
     @endif
+    @unless ($plugin->owed === [])
+        {{-- Each proof it owes, apart from every proof asked: owed is neither passed nor failed, and a plugin that owes one is never said to have had every proof hold. --}}
+        <x-design::strong>{{ __('plugins.owed.heading') }}</x-design::strong>
+        @forelse ($plugin->owed as $owed)
+            @if ($owed->service === '')
+                <x-design::body>{{ $owed->title }}</x-design::body>
+            @else
+                <x-design::body>{{ __('plugins.owed.proof_of', ['proof' => $owed->title, 'service' => $owed->service]) }}</x-design::body>
+            @endif
+        @empty
+            {{-- Drawn only where it owes one. --}}
+        @endforelse
+        <x-operator::note>{{ __('plugins.owed.why') }}</x-operator::note>
+    @endunless
     <x-design::strong>{{ __('plugins.images') }}</x-design::strong>
     @forelse ($plugin->images as $image)
         <x-design::body>{{ __('plugins.image', ['service' => $image->service, 'image' => $image->image, 'digest' => $image->digest]) }}</x-design::body>

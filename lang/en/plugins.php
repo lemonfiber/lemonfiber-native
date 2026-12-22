@@ -24,6 +24,11 @@ return [
     'unsigned' => 'Nothing signed it',
     'images' => 'Its images',
     'images_none' => 'Its record names no images',
+    'owed' => [
+        'heading' => 'Proofs owed',
+        'proof_of' => ':proof, asked of :service',
+        'why' => 'Each is asked once a service waiting for a value starts, and is owed until it holds. None of them has passed or failed.',
+    ],
     'image' => ':service runs :image at :digest',
     'image_signed' => 'Signed by :because',
     'image_unproven' => 'Unproven: :because',
@@ -80,6 +85,7 @@ return [
     // The rehearsal, and what an install came to.
     'rehearsal' => 'Rehearsal: nothing was written. This is what installing it would do',
     'installed_it' => 'Installed: recorded, its proofs held, and nothing the machine checks broke',
+    'installed_it_owing' => 'Installed: recorded, the proofs it was asked held, and nothing the machine checks broke. It still owes the proofs below',
     'put_back' => 'Not installed: something did not hold, and the install was put back',
     'not_installed' => 'Not installed: the machine did not record it',
     'changes' => 'Changes',
@@ -181,7 +187,7 @@ return [
     // Updating and removing.
     'working' => [
         'rehearse' => 'Asking the machine what this would do. Nothing is written',
-        'install' => 'Installing. It counts as installed only once the machine has recorded it, its proofs have held and nothing it checks broke',
+        'install' => 'Installing. It counts as installed only once the machine has recorded it, the proofs it asks have held and nothing it checks broke',
         'update' => 'Updating. The services it names stop, and it counts as updated only once the new version holds',
         'remove' => 'Removing. The services it names stop',
         'prove' => 'Asking its adapters their proofs again',
@@ -224,6 +230,7 @@ return [
         'not_placed' => 'Version :version could not be put back in full',
     ],
     'updated_it' => 'Updated: recorded, its proofs held, and nothing the machine checks broke',
+    'updated_it_owing' => 'Updated: recorded, the proofs it was asked held, and nothing the machine checks broke. It still owes the proofs below',
     'not_updated' => 'Not updated: the new version did not hold',
     'removed_it' => 'Removed: it is off the machine and out of the record',
     'partly_removed' => 'Partly removed: its files went back, and the record still names it',
