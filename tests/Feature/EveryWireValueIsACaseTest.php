@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Modules\Dx\Internal\WhatTheContractDeclares;
+use Modules\Kernel\Api\AMembersAct;
 use Modules\Kernel\Api\APlaceholderForm;
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\Availability;
@@ -670,6 +671,13 @@ it('everybody whose credential a grant can carry has a case', function (): void 
 
     expect($words)->not->toBe([], 'no GrantOwner union was found in the generated package');
     expect(TheWireUnions::valuesOf(WhoseCredentialItIs::cases()))->toBe($words);
+});
+
+it('every act of a member the stack can say is not working has a case', function (): void {
+    $words = TheWireUnions::namedUnion('MemberAct');
+
+    expect($words)->not->toBe([], 'no MemberAct union was found in the generated package');
+    expect(TheWireUnions::valuesOf(AMembersAct::cases()))->toBe($words);
 });
 
 it('a named union is read where it is declared, and a name declared nowhere answers nothing', function (): void {
