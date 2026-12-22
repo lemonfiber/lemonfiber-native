@@ -17,6 +17,7 @@ use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\TheShapesTaken;
 use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Sdk\Api\NamesAWireField;
+use Modules\Sdk\Api\PluginWireField;
 use Modules\Sdk\Api\WireField;
 
 /**
@@ -35,13 +36,13 @@ final readonly class ShapesTakenSent
      */
     public static function in(array $row, InvalidArgumentException $unlisted, Closure $entry): TheShapesTaken
     {
-        if (! array_key_exists(WireField::Taking->value, $row)) {
+        if (! array_key_exists(PluginWireField::Taking->value, $row)) {
             return TheShapesTaken::these();
         }
 
         $found = [];
 
-        foreach (InTheOrderSent::rows(Required::rows($row, WireField::Taking, $unlisted)) as $position => $taking) {
+        foreach (InTheOrderSent::rows(Required::rows($row, PluginWireField::Taking, $unlisted)) as $position => $taking) {
             if (! is_array($taking)) {
                 throw $entry(WireField::Service, $position);
             }

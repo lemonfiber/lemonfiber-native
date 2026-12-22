@@ -18,6 +18,7 @@ use Modules\Kernel\Api\TheMovesInPlace;
 use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Sdk\Api\NamesAWireField;
+use Modules\Sdk\Api\PluginWireField;
 use Modules\Sdk\Api\WireField;
 use Modules\Sdk\Api\WireMoment;
 
@@ -76,7 +77,7 @@ final readonly class MovesInPlaceSent
      */
     public static function guards(array $data, InvalidArgumentException $refused): WhatBecameOfTheMovesInPlace
     {
-        return self::under($data, WireField::Guards, $refused);
+        return self::under($data, PluginWireField::Guards, $refused);
     }
 
     /**

@@ -98,7 +98,7 @@ final readonly class Lifecycles
         }
 
         return WhatElseAVerbSaid::these(
-            MovesInPlaceSent::guards($data, LifecycleIsUnreadable::missing(WireField::Guards)),
+            MovesInPlaceSent::guards($data, LifecycleIsUnreadable::missing(PluginWireField::Guards)),
             InstallsOfferedSent::in($data),
             PluginLines::under(LifecycleField::Unrendered->value, ...$unrendered),
             Optional::text($data, LifecycleField::Rendering, LifecycleIsUnreadable::missing(LifecycleField::Rendering)),

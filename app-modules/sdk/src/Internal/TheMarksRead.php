@@ -15,6 +15,7 @@ use Modules\Kernel\Api\TheProofs;
 use Modules\Kernel\Api\WhatAProofSays;
 use Modules\Sdk\Api\Fields\StatusField;
 use Modules\Sdk\Api\NamesAWireField;
+use Modules\Sdk\Api\PluginWireField;
 use Modules\Sdk\Api\RosterIsUnreadable;
 use Modules\Sdk\Api\WireField;
 
@@ -65,7 +66,7 @@ final readonly class TheMarksRead
 
         $standing = $row[WireField::Stands->value];
         $is = Required::text($standing, StatusField::Is, RosterIsUnreadable::at(APath::beneath($stands, StatusField::Is->value)));
-        $proofs = self::proofs($row, APath::beneath($where, WireField::Proofs->value));
+        $proofs = self::proofs($row, APath::beneath($where, PluginWireField::Proofs->value));
         $mark = match ($is) {
             'stopped' => AMarkOnAService::stoppedAgain($service),
             'running' => AMarkOnAService::leftRunning(
@@ -85,17 +86,17 @@ final readonly class TheMarksRead
      */
     private static function proofs(array $row, string $where): ?TheProofs
     {
-        if (! array_key_exists(WireField::Proofs->value, $row) || $row[WireField::Proofs->value] === null) {
+        if (! array_key_exists(PluginWireField::Proofs->value, $row) || $row[PluginWireField::Proofs->value] === null) {
             return null;
         }
 
-        if (! is_array($row[WireField::Proofs->value])) {
+        if (! is_array($row[PluginWireField::Proofs->value])) {
             throw RosterIsUnreadable::at($where);
         }
 
         $found = [];
 
-        foreach (InTheOrderSent::rows($row[WireField::Proofs->value]) as $position => $proof) {
+        foreach (InTheOrderSent::rows($row[PluginWireField::Proofs->value]) as $position => $proof) {
             $found[] = self::proof($proof, APath::beneath($where, $position));
         }
 

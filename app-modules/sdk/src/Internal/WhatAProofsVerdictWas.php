@@ -18,6 +18,7 @@ use Modules\Kernel\Api\WhatAProofCameTo;
 use Modules\Kernel\Api\WhatAProofSays;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginsAreUnreadable;
+use Modules\Sdk\Api\PluginWireField;
 use Modules\Sdk\Api\WireField;
 
 /**
@@ -38,20 +39,20 @@ final readonly class WhatAProofsVerdictWas
      */
     public static function proofs(array $install): TheProofs
     {
-        if (! array_key_exists(WireField::Proofs->value, $install) || ! is_array($install[WireField::Proofs->value])) {
-            throw PluginsAreUnreadable::missing(WireField::Proofs);
+        if (! array_key_exists(PluginWireField::Proofs->value, $install) || ! is_array($install[PluginWireField::Proofs->value])) {
+            throw PluginsAreUnreadable::missing(PluginWireField::Proofs);
         }
 
         $found = [];
 
-        foreach (InTheOrderSent::rows($install[WireField::Proofs->value]) as $position => $row) {
+        foreach (InTheOrderSent::rows($install[PluginWireField::Proofs->value]) as $position => $row) {
             if (! is_array($row)) {
-                throw PluginsAreUnreadable::entry(WireField::Proofs, WireField::Proof, $position);
+                throw PluginsAreUnreadable::entry(PluginWireField::Proofs, WireField::Proof, $position);
             }
 
             $found[] = self::proof(
                 $row,
-                static fn(NamesAWireField $field): PluginsAreUnreadable => PluginsAreUnreadable::entry(WireField::Proofs, $field, $position),
+                static fn(NamesAWireField $field): PluginsAreUnreadable => PluginsAreUnreadable::entry(PluginWireField::Proofs, $field, $position),
                 static fn(string $said): PluginsAreUnreadable => PluginsAreUnreadable::said(WireField::Outcome, $said),
             );
         }
@@ -70,7 +71,7 @@ final readonly class WhatAProofsVerdictWas
     {
         return AProof::of(
             Required::text($row, WireField::Proof, $unreadable(WireField::Proof)),
-            Required::text($row, WireField::Establishes, $unreadable(WireField::Establishes)),
+            Required::text($row, PluginWireField::Establishes, $unreadable(PluginWireField::Establishes)),
             Required::text($row, WireField::Asks, $unreadable(WireField::Asks)),
             Required::text($row, WireField::Why, $unreadable(WireField::Why)),
             self::cameTo($row, $unreadable, $unheard),
@@ -118,7 +119,7 @@ final readonly class WhatAProofsVerdictWas
 
         return match (WhatAProofSays::tryFrom($said)) {
             WhatAProofSays::Passed => WhatAProofCameTo::passed(),
-            WhatAProofSays::Failed => WhatAProofCameTo::failed(PluginLines::under(WireField::Faults->value, ...self::faults($verdict, $unreadable))),
+            WhatAProofSays::Failed => WhatAProofCameTo::failed(PluginLines::under(PluginWireField::Faults->value, ...self::faults($verdict, $unreadable))),
             WhatAProofSays::Unproven => WhatAProofCameTo::unproven(Required::text($verdict, WireField::Why, $unreadable(WireField::Why))),
             WhatAProofSays::FailingAsDeclared => WhatAProofCameTo::failingAsDeclared(PluginLines::under(WireField::Reason->value, ...self::reasons($verdict, $unreadable))),
             WhatAProofSays::Open => WhatAProofCameTo::open(Required::text($verdict, WireField::Why, $unreadable(WireField::Why))),
@@ -135,15 +136,15 @@ final readonly class WhatAProofsVerdictWas
      */
     private static function reasons(array $verdict, Closure $unreadable): array
     {
-        if (! array_key_exists(WireField::Declared->value, $verdict) || ! is_array($verdict[WireField::Declared->value])) {
-            throw $unreadable(WireField::Declared);
+        if (! array_key_exists(PluginWireField::Declared->value, $verdict) || ! is_array($verdict[PluginWireField::Declared->value])) {
+            throw $unreadable(PluginWireField::Declared);
         }
 
         $found = [];
 
-        foreach ($verdict[WireField::Declared->value] as $declared) {
+        foreach ($verdict[PluginWireField::Declared->value] as $declared) {
             if (! is_array($declared)) {
-                throw $unreadable(WireField::Declared);
+                throw $unreadable(PluginWireField::Declared);
             }
 
             $found[] = Required::text($declared, WireField::Reason, $unreadable(WireField::Reason));
@@ -161,15 +162,15 @@ final readonly class WhatAProofsVerdictWas
      */
     private static function faults(array $verdict, Closure $unreadable): array
     {
-        if (! array_key_exists(WireField::Faults->value, $verdict) || ! is_array($verdict[WireField::Faults->value])) {
-            throw $unreadable(WireField::Faults);
+        if (! array_key_exists(PluginWireField::Faults->value, $verdict) || ! is_array($verdict[PluginWireField::Faults->value])) {
+            throw $unreadable(PluginWireField::Faults);
         }
 
         $found = [];
 
-        foreach ($verdict[WireField::Faults->value] as $fault) {
+        foreach ($verdict[PluginWireField::Faults->value] as $fault) {
             if (! Required::isText($fault)) {
-                throw $unreadable(WireField::Faults);
+                throw $unreadable(PluginWireField::Faults);
             }
 
             $found[] = $fault;

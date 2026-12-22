@@ -65,7 +65,7 @@ function aProofRead(AProof $proof): string
 }
 
 /** What a reading came to, folded. */
-function theProofsOwedRead(WhatTheProofsOwedCameTo $came): string
+function foldTheProofsAnActOwed(WhatTheProofsOwedCameTo $came): string
 {
     $proofs = [];
 
@@ -105,14 +105,14 @@ function whyTheProofsOwedWereRefused(array $act): string
 }
 
 it('reads each proof asked with the service it asks, each service stopped again or left running with why, and why they went unasked', function (): void {
-    expect(theProofsOwedRead(TheProofsOwedRead::in(anActThatStartedServices(), 'change')))
+    expect(foldTheProofsAnActOwed(TheProofsOwedRead::in(anActThatStartedServices(), 'change')))
         ->toBe('answers of sonarr: failed (It answered 502); indexes of : passed () | stopped radarr | left sonarr because the engine did not answer | unasked the record could not be written');
 });
 
 it('reads an act whose proofs all went unsaid as one owing nothing, and a missing reason as the stack saying none', function (): void {
     $read = TheProofsOwedRead::in(anActThatStartedServices(['proved' => [], 'stopped' => [], 'unstopped' => [], 'unasked' => null]), 'entered');
 
-    expect(theProofsOwedRead($read))->toBe(' | stopped  | left  | unasked ');
+    expect(foldTheProofsAnActOwed($read))->toBe(' | stopped  | left  | unasked ');
 });
 
 it('reads a proof that could not conclude with the stack\'s reason, and one not asked as not asked', function (): void {

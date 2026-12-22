@@ -64,7 +64,7 @@ final readonly class Standings
                 MovesInPlaceSent::offered($data, UpkeepIsUnreadable::missing(WireField::Moves)),
                 MovesInPlaceSent::tried($data, UpkeepIsUnreadable::missing(WireField::Moved)),
             )
-            ->guarding(MovesInPlaceSent::guards($data, UpkeepIsUnreadable::missing(WireField::Guards)));
+            ->guarding(MovesInPlaceSent::guards($data, UpkeepIsUnreadable::missing(PluginWireField::Guards)));
 
         return $inUse instanceof Release ? $upkeep->runningOn($inUse) : $upkeep;
     }

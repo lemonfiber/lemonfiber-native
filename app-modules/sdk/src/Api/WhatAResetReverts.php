@@ -57,7 +57,7 @@ final readonly class WhatAResetReverts
             ? TheReset::carriedOut($edits, $connections)
             : TheReset::previewed($edits, $connections, Required::text($data, WireField::Offer, ResetIsUnreadable::missing(WireField::Offer)));
 
-        return $reset->guarding(MovesInPlaceSent::guards($data, ResetIsUnreadable::missing(WireField::Guards)));
+        return $reset->guarding(MovesInPlaceSent::guards($data, ResetIsUnreadable::missing(PluginWireField::Guards)));
     }
 
     /**
