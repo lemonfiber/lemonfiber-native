@@ -997,13 +997,4 @@ enum WireField: string implements NamesAWireField
 
     /** What something is for, in its author's words: a plugin the catalogue offers, a setting, or one of its choices. */
     case Description = 'description';
-
-    /** What a plugin declared: about itself when it was installed, or each failure a proof shows only where it said it would. */
-    case Declared = 'declared';
-
-    /** What a proof establishes, in one line. */
-    case Establishes = 'establishes';
-
-    /** Each way a proof did not hold. */
-    case Faults = 'faults';
 }

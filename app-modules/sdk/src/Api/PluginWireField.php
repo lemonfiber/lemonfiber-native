@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Sdk\Api;
+
+/** What the wire calls each field of a plugin's account, what it declared and what its proofs came to, which more than one envelope this module reads carries. */
+enum PluginWireField: string implements NamesAWireField
+{
+    use SaysWhereItSits;
+
+    /** What a plugin declared: about itself when it was installed, or each failure a proof shows only where it said it would. */
+    case Declared = 'declared';
+
+    /** What a proof establishes, in one line. */
+    case Establishes = 'establishes';
+
+    /** Each way a proof did not hold. */
+    case Faults = 'faults';
+}
