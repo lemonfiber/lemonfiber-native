@@ -8,6 +8,7 @@ use function array_diff_key;
 use function expect;
 use function implode;
 use function it;
+use function iterator_to_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\ASeriesCounted;
@@ -66,6 +67,7 @@ function theTraceRead(array $data): string
                 inParts: static fn(ASeriesCounted $series): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%d/%d in %d seasons', $series->have(), $series->wanted(), $series->seasons()->count())),
             )->said,
         )),
+        notKnown: static fn(string $stall): TheWordCarriedOut => new TheWordCarriedOut(sprintf('not known|%s', $stall)),
     )->said;
 }
 
@@ -100,6 +102,7 @@ it('reads when each stage and moment happened, and no moment where the stack gav
 
             return new TheWordCarriedOut(implode(' ', $said));
         },
+        notKnown: static fn(): TheWordCarriedOut => new TheWordCarriedOut('not known'),
     )->said;
 
     expect($times)->toBe('monitored@- grabbed@1789898400 downloading@1789898460 grabbed@1789808400 grabbed@- grabbed@-');
@@ -109,6 +112,30 @@ it('reads a trace nothing matched as nobody asking for it, whatever else it carr
     expect(theTraceRead([...aTracedSeries(), 'matched' => false]))->toBe('nothing asked for')
         ->and(theTraceRead(['item' => 'Severance', 'matched' => false]))->toBe('nothing asked for');
 });
+
+it('reads a trace nothing matched while a curator could not be read as not known, with the stall the stack gives and never as not monitored', function (): void {
+    $data = [...aTracedSeries(), 'matched' => false, 'furthest' => 'not-monitored', 'stall' => 'Not every library could be read', 'untraced' => ['Lidarr', 'Radarr']];
+
+    expect(theTraceRead($data))->toBe('not known|Not every library could be read')
+        ->and(iterator_to_array(Traces::in(traceSaying($data))->untraced(), preserve_keys: true))->toBe(['Lidarr', 'Radarr'])
+        ->and(theTraceRead(['item' => 'Severance', 'matched' => false, 'untraced' => ['Lidarr']]))->toBe('not known|')
+        ->and(theTraceRead(['item' => 'Severance', 'matched' => false, 'untraced' => []]))->toBe('nothing asked for');
+});
+
+it('reads each curator a followed trace could not be read through, and none where it names none', function (): void {
+    expect(iterator_to_array(Traces::in(traceSaying([...aTracedSeries(), 'untraced' => ['Lidarr']]))->untraced(), preserve_keys: true))->toBe(['Lidarr'])
+        ->and(theTraceRead([...aTracedSeries(), 'untraced' => ['Lidarr']]))->toBe(theTraceRead(aTracedSeries()))
+        ->and(Traces::in(traceSaying(aTracedSeries()))->untraced())->toHaveCount(0);
+});
+
+it('refuses a curator it could not read that is not named', function (mixed $untraced): void {
+    expect(fn(): string => theTraceRead([...aTracedSeries(), 'matched' => false, 'untraced' => $untraced]))->toThrow(TraceIsUnreadable::class, 'no readable `untraced`');
+})->with([
+    'not a list' => [['a' => 'Lidarr']],
+    'a name that is not text' => [[7]],
+    'a blank name' => [[' ']],
+    'nothing at all' => [null],
+]);
 
 it('refuses a payload that is not a table', function (): void {
     expect(fn(): WhereItGotTo => Traces::in(traceSaying('nothing')))->toThrow(TraceIsUnreadable::class, '`data`');

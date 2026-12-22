@@ -21,6 +21,7 @@ use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Stage;
+use Modules\Kernel\Api\TheCuratorsNotRead;
 use Modules\Kernel\Api\TheEpisodesNotHereYet;
 use Modules\Kernel\Api\TheMomentsInItsHistory;
 use Modules\Kernel\Api\TheSeasonsOfIt;
@@ -53,11 +54,35 @@ it('tells nothing asked for from an item followed, and keeps what was followed',
     $fold = static fn(WhereItGotTo $trace): string => $trace->either(
         nothingAskedFor: static fn(): TheWordCarriedOut => new TheWordCarriedOut(sprintf('nothing:%s', $trace->item())),
         followed: static fn(WhatTheTraceFound $found): TheWordCarriedOut => new TheWordCarriedOut(sprintf('followed:%s:%s', $trace->item(), $found->got()->furthest()->value)),
+        notKnown: static fn(string $stall): TheWordCarriedOut => new TheWordCarriedOut(sprintf('not known:%s:%s', $trace->item(), $stall)),
     )->said;
 
     expect($fold(WhereItGotTo::nothingAskedFor('Dune')))->toBe('nothing:Dune')
         ->and($fold(WhereItGotTo::followed('Dune', aPlainTrace())))->toBe('followed:Dune:available')
         ->and(fn(): WhereItGotTo => WhereItGotTo::nothingAskedFor(' '))->toThrow(TheTraceSaysNothing::class, '`item`');
+});
+
+it('never says nobody asked for it while a curator could not be read, and names each one', function (): void {
+    $fold = static fn(WhereItGotTo $trace): string => $trace->either(
+        nothingAskedFor: static fn(): TheWordCarriedOut => new TheWordCarriedOut('nothing'),
+        followed: static fn(WhatTheTraceFound $found): TheWordCarriedOut => new TheWordCarriedOut(sprintf('followed:%s', $found->got()->furthest()->value)),
+        notKnown: static fn(string $stall): TheWordCarriedOut => new TheWordCarriedOut(sprintf('not known:%s', $stall)),
+    )->said;
+    $unread = TheCuratorsNotRead::named('Lidarr', 'Radarr');
+    $notKnown = WhereItGotTo::notKnown('Dune', $unread, '  Not every library could be read  ');
+    $followed = WhereItGotTo::followed('Dune', aPlainTrace())->notTracedThrough(TheCuratorsNotRead::named('Lidarr'));
+
+    expect($fold($notKnown))->toBe('not known:Not every library could be read')
+        ->and(iterator_to_array($notKnown->untraced(), preserve_keys: true))->toBe(['Lidarr', 'Radarr'])
+        ->and($notKnown->untraced())->toHaveCount(2)
+        ->and($fold(WhereItGotTo::notKnown('Dune', $unread, '')))->toBe('not known:')
+        ->and($fold(WhereItGotTo::nothingAskedFor('Dune')->notTracedThrough($unread)))->toBe('not known:')
+        ->and($fold($followed))->toBe('followed:available')
+        ->and(iterator_to_array($followed->untraced(), preserve_keys: true))->toBe(['Lidarr'])
+        ->and(WhereItGotTo::nothingAskedFor('Dune')->untraced())->toHaveCount(0)
+        ->and(WhereItGotTo::followed('Dune', aPlainTrace())->untraced())->toHaveCount(0)
+        ->and(fn(): WhereItGotTo => WhereItGotTo::notKnown('Dune', TheCuratorsNotRead::none(), 'Not every library could be read'))->toThrow(TheTraceSaysNothing::class, '`untraced`')
+        ->and(fn(): TheCuratorsNotRead => TheCuratorsNotRead::named('Lidarr', ' '))->toThrow(TheTraceSaysNothing::class, '`untraced`');
 });
 
 it('keeps everything a trace found', function (): void {

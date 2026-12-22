@@ -26,6 +26,7 @@ use Modules\Kernel\Api\HowMuchOfItIsHere;
 use Modules\Kernel\Api\HowSureTheTraceIs;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Stage;
+use Modules\Kernel\Api\TheCuratorsNotRead;
 use Modules\Kernel\Api\TheMomentsInItsHistory;
 use Modules\Kernel\Api\TheStagesItReached;
 use Modules\Kernel\Api\TheTraceSaysNothing;
@@ -81,9 +82,12 @@ final readonly class Traces
     private static function read(array $data): WhereItGotTo
     {
         $item = self::text($data, WireField::Item);
+        $untraced = self::untraced($data);
 
         if (! self::flag($data, TraceField::Matched)) {
-            return WhereItGotTo::nothingAskedFor($item);
+            return $untraced->count() === 0
+                ? WhereItGotTo::nothingAskedFor($item)
+                : WhereItGotTo::notKnown($item, $untraced, self::optional($data, WireField::Stall));
         }
 
         $found = WhatTheTraceFound::traced(
@@ -100,6 +104,23 @@ final readonly class Traces
         return WhereItGotTo::followed($item, TheSearchThatSettles::in($data)->either(
             so: static fn(ASearchThatSettles $search): WhatTheTraceFound => $found->settledBy($search),
             not: static fn(): WhatTheTraceFound => $found,
+        ))->notTracedThrough($untraced);
+    }
+
+    /**
+     * Each curator whose library could not be read: none where the stack names none.
+     *
+     * @param array<array-key, mixed> $data
+     */
+    private static function untraced(array $data): TheCuratorsNotRead
+    {
+        if (! array_key_exists(TraceField::Untraced->value, $data)) {
+            return TheCuratorsNotRead::none();
+        }
+
+        return TheCuratorsNotRead::named(...array_map(
+            static fn(mixed $curator): string => Required::isText($curator) ? $curator : throw TraceIsUnreadable::missing(TraceField::Untraced),
+            self::rows($data, TraceField::Untraced),
         ));
     }
 
