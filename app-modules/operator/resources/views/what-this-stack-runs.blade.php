@@ -43,7 +43,7 @@
         @if ($loop->first)
             <x-operator::heading>{{ __('health.marked.heading') }}</x-operator::heading>
         @endif
-        <x-operator::a-marked-service :mark="$mark" />
+        <x-operator::a-service-marked :mark="$mark" />
         <x-design::link :label="__('health.open_service', ['name' => $mark->name])" :goes="$this->goes()->about(AStacksScreen::Doing, $mark->id)" />
     @empty
     @endforelse

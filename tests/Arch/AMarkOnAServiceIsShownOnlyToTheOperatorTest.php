@@ -7,12 +7,12 @@ use Tests\Support\Tree;
 /** What a household file would have to name to draw a mark on a service, the proofs it names or why it could not be stopped. */
 const WHAT_DRAWS_A_MARK_ON_A_SERVICE = [
     '->marked()',
-    'AMarkOnAService',
+    'AServiceMark',
     'TheMarksOnServices',
     'AServiceMarkedAsShown',
     'HowAMarkReads',
     'health.marked',
-    'a-marked-service',
+    'a-service-marked',
     'a-proof',
 ];
 

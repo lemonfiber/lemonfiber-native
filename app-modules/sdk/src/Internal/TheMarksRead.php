@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Modules\Sdk\Internal;
 
 use function array_key_exists;
+use function array_map;
 use function is_array;
 
-use Modules\Kernel\Api\AMarkOnAService;
 use Modules\Kernel\Api\AProof;
+use Modules\Kernel\Api\AServiceMark;
+use Modules\Kernel\Api\HowAMarkedServiceStands;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Kernel\Api\TheProofs;
@@ -31,9 +33,6 @@ use function trim;
  */
 final readonly class TheMarksRead
 {
-    /** The words `stands.is` may say. */
-    private const array STANDS = ['stopped', 'running'];
-
     /**
      * Every mark, in the stack's order.
      *
@@ -51,7 +50,7 @@ final readonly class TheMarksRead
         return TheMarksOnServices::these(...$found);
     }
 
-    private static function mark(mixed $row, string $where): AMarkOnAService
+    private static function mark(mixed $row, string $where): AServiceMark
     {
         if (! is_array($row)) {
             throw RosterIsUnreadable::at($where);
@@ -67,13 +66,13 @@ final readonly class TheMarksRead
         $standing = $row[WireField::Stands->value];
         $is = Required::text($standing, StatusField::Is, RosterIsUnreadable::at(APath::beneath($stands, StatusField::Is->value)));
         $proofs = self::proofs($row, APath::beneath($where, PluginWireField::Proofs->value));
-        $mark = match ($is) {
-            'stopped' => AMarkOnAService::stoppedAgain($service),
-            'running' => AMarkOnAService::leftRunning(
+        $mark = match (HowAMarkedServiceStands::tryFrom($is)) {
+            HowAMarkedServiceStands::StoppedAgain => AServiceMark::stoppedAgain($service),
+            HowAMarkedServiceStands::LeftRunning => AServiceMark::leftRunning(
                 $service,
                 trim(Optional::text($standing, WireField::Because, RosterIsUnreadable::at(APath::beneath($stands, WireField::Because->value)))),
             ),
-            default => throw RosterIsUnreadable::word(APath::beneath($stands, StatusField::Is->value), $is, ...self::STANDS),
+            null => throw RosterIsUnreadable::word(APath::beneath($stands, StatusField::Is->value), $is, ...array_map(static fn(HowAMarkedServiceStands $stands): string => $stands->value, HowAMarkedServiceStands::cases())),
         };
 
         return $proofs instanceof TheProofs ? $mark->naming($proofs) : $mark;

@@ -9,8 +9,8 @@ use function implode;
 use function it;
 use function iterator_to_array;
 
-use Modules\Kernel\Api\AMarkOnAService;
 use Modules\Kernel\Api\AProof;
+use Modules\Kernel\Api\AServiceMark;
 use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Sdk\Api\RosterIsUnreadable;
 use Modules\Sdk\Internal\TheMarksRead;
@@ -109,7 +109,7 @@ it('reads proofs and a reason left out or sent as null as held back, never as no
     ]])), preserve_keys: true);
 
     expect(theMarksRead(TheMarksOnServices::these(...$read)))->toBe('radarr stopped again: held back | sonarr left running: held back')
-        ->and($read[0])->toBeInstanceOf(AMarkOnAService::class)
+        ->and($read[0])->toBeInstanceOf(AServiceMark::class)
         ->and($read[0]->isHeldBack())->toBeTrue();
 });
 

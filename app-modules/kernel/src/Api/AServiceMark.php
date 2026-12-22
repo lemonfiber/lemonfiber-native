@@ -13,7 +13,7 @@ use function trim;
  * stopped, reach the operator alone. Where the stack did not give them, they
  * are held back, which says nothing of whether any proof held.
  */
-final readonly class AMarkOnAService
+final readonly class AServiceMark
 {
     private function __construct(
         private ServiceId $service,

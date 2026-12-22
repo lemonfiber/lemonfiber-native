@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\Kernel\Api\AMarkOnAService;
+use Modules\Kernel\Api\AServiceMark;
 use Modules\Kernel\Api\AServiceWaiting;
 use Modules\Kernel\Api\Daemon;
 use Modules\Kernel\Api\Daemons;
@@ -86,7 +86,7 @@ it('carries what the stack holds back beside what it runs, and nothing held back
 });
 
 it('carries the marks the stack keeps on its services, none until it is given them, and none where it met an obstacle', function (): void {
-    $marked = TheMarksOnServices::these(AMarkOnAService::stoppedAgain(ServiceId::called('sonarr')));
+    $marked = TheMarksOnServices::these(AServiceMark::stoppedAgain(ServiceId::called('sonarr')));
     $answer = WhatIsRunning::these(Daemons::none(whatTheRunningVerbsCostHere()), WhatElseIsRunning::nothing(), TheServicesWaiting::none());
 
     expect($answer->marked())->toHaveCount(0)

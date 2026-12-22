@@ -17,15 +17,15 @@ use Traversable;
 /**
  * Every mark the stack keeps on a service because a proof owed it did not hold, in the stack's order.
  *
- * @implements IteratorAggregate<int, AMarkOnAService>
+ * @implements IteratorAggregate<int, AServiceMark>
  */
 final readonly class TheMarksOnServices implements Countable, IteratorAggregate
 {
-    /** @param list<AMarkOnAService> $marks */
+    /** @param list<AServiceMark> $marks */
     private function __construct(private array $marks) {}
 
     /** These, in the stack's order; reindexed for a named spread's keys. */
-    public static function these(AMarkOnAService ...$marks): self
+    public static function these(AServiceMark ...$marks): self
     {
         return new self(array_values($marks));
     }
@@ -36,7 +36,7 @@ final readonly class TheMarksOnServices implements Countable, IteratorAggregate
         return new self([]);
     }
 
-    /** @return Traversable<int, AMarkOnAService> */
+    /** @return Traversable<int, AServiceMark> */
     public function getIterator(): Traversable
     {
         return new ArrayIterator($this->marks);

@@ -21,8 +21,8 @@
 
 {{-- A service marked because a proof owed it did not hold is said to be
      that before anything else about it. --}}
-@if ($this->answer()->markOnTheService($this->thing()->named) !== null)
-    <x-operator::a-marked-service :mark="$this->answer()->markOnTheService($this->thing()->named)" />
+@if ($this->markOnIt() !== null)
+    <x-operator::a-service-marked :mark="$this->markOnIt()" />
 @endif
 
 @if ($this->asking() !== null)

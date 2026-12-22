@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
-use Modules\Kernel\Api\AMarkOnAService;
+use Modules\Kernel\Api\AServiceMark;
 use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Operator\Internal\ViewModels\AServiceMarkedAsShown;
 
@@ -34,7 +34,7 @@ final readonly class HowAMarkReads
         return [...$running, ...$stopped];
     }
 
-    public function one(AMarkOnAService $mark): AServiceMarkedAsShown
+    public function one(AServiceMark $mark): AServiceMarkedAsShown
     {
         return new AServiceMarkedAsShown(
             id: $mark->service(),

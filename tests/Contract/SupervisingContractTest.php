@@ -5,12 +5,12 @@ declare(strict_types=1);
 use Lemonfiber\Sdk\Generated\RefusalCode;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AgreedTo;
-use Modules\Kernel\Api\AMarkOnAService;
 use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\APortHeld;
 use Modules\Kernel\Api\AProof;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\AServiceLeftOut;
+use Modules\Kernel\Api\AServiceMark;
 use Modules\Kernel\Api\AServiceWaiting;
 use Modules\Kernel\Api\Daemon;
 use Modules\Kernel\Api\Daemons;
@@ -384,9 +384,9 @@ it('carries every service the stack holds back, with each setting, secret and se
 function theSameMarks(): TheMarksOnServices
 {
     return TheMarksOnServices::these(
-        AMarkOnAService::stoppedAgain(ServiceId::called('radarr'))->naming(TheProofs::these(AProof::marked('answers', 'It answers on its port', WhatAProofCameTo::failed(PluginLines::under('faults', 'It answered 502')))->askedOf(ServiceId::called('radarr')))),
-        AMarkOnAService::leftRunning(ServiceId::called('sonarr'), 'the engine did not answer')->naming(TheProofs::these(AProof::marked('indexes', 'It reaches its indexer', WhatAProofCameTo::unproven('it did not settle'))->askedOf(ServiceId::called('sonarr')))),
-        AMarkOnAService::stoppedAgain(ServiceId::called('lidarr')),
+        AServiceMark::stoppedAgain(ServiceId::called('radarr'))->naming(TheProofs::these(AProof::marked('answers', 'It answers on its port', WhatAProofCameTo::failed(PluginLines::under('faults', 'It answered 502')))->askedOf(ServiceId::called('radarr')))),
+        AServiceMark::leftRunning(ServiceId::called('sonarr'), 'the engine did not answer')->naming(TheProofs::these(AProof::marked('indexes', 'It reaches its indexer', WhatAProofCameTo::unproven('it did not settle'))->askedOf(ServiceId::called('sonarr')))),
+        AServiceMark::stoppedAgain(ServiceId::called('lidarr')),
     );
 }
 

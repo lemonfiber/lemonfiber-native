@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AFootprint;
-use Modules\Kernel\Api\AMarkOnAService;
 use Modules\Kernel\Api\AProof;
+use Modules\Kernel\Api\AServiceMark;
 use Modules\Kernel\Api\AServiceWaiting;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Nonce;
@@ -59,8 +59,8 @@ function theMachineWhoseServicesAreMarked(): Stack
 function theMarksTheAtticKeeps(): TheMarksOnServices
 {
     return TheMarksOnServices::these(
-        AMarkOnAService::stoppedAgain(ServiceId::called('jellyfin'))->naming(TheProofs::these(AProof::marked('answers', 'It answers on its port', WhatAProofCameTo::failed(PluginLines::under('faults', 'It answered 502')))->askedOf(ServiceId::called('jellyfin')))),
-        AMarkOnAService::leftRunning(ServiceId::called('sonarr'), 'the engine did not answer')->naming(TheProofs::these(AProof::marked('indexes', 'It reaches its indexer', WhatAProofCameTo::unproven('it did not settle'))->askedOf(ServiceId::called('sonarr')))),
+        AServiceMark::stoppedAgain(ServiceId::called('jellyfin'))->naming(TheProofs::these(AProof::marked('answers', 'It answers on its port', WhatAProofCameTo::failed(PluginLines::under('faults', 'It answered 502')))->askedOf(ServiceId::called('jellyfin')))),
+        AServiceMark::leftRunning(ServiceId::called('sonarr'), 'the engine did not answer')->naming(TheProofs::these(AProof::marked('indexes', 'It reaches its indexer', WhatAProofCameTo::unproven('it did not settle'))->askedOf(ServiceId::called('sonarr')))),
     );
 }
 
@@ -68,8 +68,8 @@ function theMarksTheAtticKeeps(): TheMarksOnServices
 function theMarksHeldBack(): TheMarksOnServices
 {
     return TheMarksOnServices::these(
-        AMarkOnAService::stoppedAgain(ServiceId::called('jellyfin')),
-        AMarkOnAService::leftRunning(ServiceId::called('sonarr'), ''),
+        AServiceMark::stoppedAgain(ServiceId::called('jellyfin')),
+        AServiceMark::leftRunning(ServiceId::called('sonarr'), ''),
     );
 }
 

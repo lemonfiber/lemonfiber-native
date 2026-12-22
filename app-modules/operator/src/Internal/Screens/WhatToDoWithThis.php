@@ -37,6 +37,7 @@ use Modules\Operator\Internal\Presenters\HowOneThingReads;
 use Modules\Operator\Internal\SaysWhatAStopWouldInterrupt;
 use Modules\Operator\Internal\ShowsWhatTheYesWillRun;
 use Modules\Operator\Internal\TakesItsFormsAFrameLater;
+use Modules\Operator\Internal\ViewModels\AServiceMarkedAsShown;
 use Modules\Operator\Internal\ViewModels\WhatAVerbTakesAwaySays;
 use Modules\Operator\Internal\ViewModels\WhatOneServiceSays;
 use Modules\Operator\Internal\ViewModels\WhatOneThingIs;
@@ -157,6 +158,12 @@ final class WhatToDoWithThis extends NativeComponent implements AwaitsAnOutcome
     public function answer(): WhatThisStackRunsTurnedOutToBe
     {
         return $this->listingOf($this->stack(), $this->storage, $this->supervising, $this->kept);
+    }
+
+    /** The mark the stack keeps on the service the route names, where it keeps one. */
+    public function markOnIt(): ?AServiceMarkedAsShown
+    {
+        return $this->answer()->markOnTheService($this->thing()->named);
     }
 
     /**
