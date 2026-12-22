@@ -93,6 +93,7 @@ use Modules\Sdk\Api\Fields\WiringField;
 use Modules\Sdk\Api\GrantWireField;
 use Modules\Sdk\Api\HandedOnWireField;
 use Modules\Sdk\Api\NamesAWireField;
+use Modules\Sdk\Api\PluginWireField;
 use Modules\Sdk\Api\WhoseWireField;
 use Modules\Sdk\Api\WireField;
 use Modules\Sdk\Api\WireList;
@@ -120,6 +121,7 @@ function everyFieldNamedOnTheWire(): array
         ...ActWireField::cases(),
         ...GrantWireField::cases(),
         ...HandedOnWireField::cases(),
+        ...PluginWireField::cases(),
         ...WhoseWireField::cases(),
         ...AdoptionField::cases(),
         ...ApprovalField::cases(),
