@@ -20,6 +20,7 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\Stage;
+use Modules\Kernel\Api\TheCuratorsNotRead;
 use Modules\Kernel\Api\TheGlossary;
 use Modules\Kernel\Api\TheMomentsInItsHistory;
 use Modules\Kernel\Api\TheStagesItReached;
@@ -150,11 +151,52 @@ it('tells nobody asking for it apart from a trace that could not be read', funct
     $unread = theTraceScreen(AStackThatTraces::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)))->answer();
 
     expect($nobody)->toContain(__('health.trace.nothing_asked_for', ['item' => 'Severance']))
+        ->and($nobody)->toContain(__('health.trace.every_library_read'))
         ->and($unread->went->cameBack())->toBeFalse()
         ->and($unread->went->met)->toEqual(KindOfObstacle::StackDidNotAnswer->said())
         ->and($unread->item)->toBe('Severance')
         ->and([$unread->followed, $unread->isUncertain, $unread->sureSaid, $unread->stall, $unread->furthest])->toBe([false, false, '', '', null])
         ->and([$unread->stages, $unread->history, $unread->disagreements])->toBe([[], [], []]);
+});
+
+it('names each curator it could not read, and never says nobody asked for it or that it is not monitored', function (): void {
+    $trace = WhereItGotTo::notKnown('Severance', TheCuratorsNotRead::named('Lidarr', 'Radarr'), 'Not every library could be read');
+    $screen = theTraceScreen(AStackThatTraces::with($trace));
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+    $all = implode("\n", $drawn);
+    $lidarr = array_keys($drawn, 'Lidarr', strict: true);
+
+    expect($drawn)->toContain(__('health.trace.not_known', ['item' => 'Severance']))
+        ->and($drawn)->toContain(__('health.trace.stopped', ['why' => 'Not every library could be read']))
+        ->and($drawn)->toContain(__('health.trace.untraced'))
+        ->and($lidarr)->toHaveCount(1)
+        ->and(array_slice($drawn, $lidarr[0] ?? 0, 4))->toBe(['Lidarr', __('health.trace.untraced_why'), 'Radarr', __('health.trace.untraced_why')])
+        ->and($all)->not->toContain(__('health.trace.nothing_asked_for', ['item' => 'Severance']))
+        ->and($all)->not->toContain(__(Stage::NotMonitored->saidOnTheScreen()))
+        ->and($all)->not->toContain(__('health.trace.furthest', ['stage' => Stage::NotMonitored->value]))
+        ->and($screen->answer()->furthest)->toBeNull()
+        ->and($screen->answer()->followed)->toBeFalse();
+});
+
+it('draws no stall where the stack gave none for an item it could not tell, and still names the curator', function (): void {
+    $drawn = WhatTheDeviceWouldDraw::by(theTraceScreen(AStackThatTraces::with(WhereItGotTo::notKnown('Severance', TheCuratorsNotRead::named('Lidarr'), ''))))->said();
+
+    expect($drawn)->toContain(__('health.trace.not_known', ['item' => 'Severance']))
+        ->and($drawn)->toContain('Lidarr')
+        ->and(implode("\n", $drawn))->not->toContain(__('health.trace.stopped', ['why' => '']));
+});
+
+it('names each curator a followed item could not be traced through, and none where every one was read', function (): void {
+    $past = WhatTheDeviceWouldDraw::by(theTraceScreen(AStackThatTraces::with(TracesToFollow::aSeriesStuckDownloading()->notTracedThrough(TheCuratorsNotRead::named('Lidarr')))))->said();
+    $through = WhatTheDeviceWouldDraw::by(theTraceScreen(AStackThatTraces::with(TracesToFollow::aSeriesStuckDownloading())))->said();
+
+    expect($past)->toContain(__('health.trace.following', ['item' => 'Severance']))
+        ->and($past)->toContain(__('health.trace.untraced'))
+        ->and($past)->toContain('Lidarr')
+        ->and($past)->toContain(__('health.trace.untraced_why'))
+        ->and($past)->not->toContain(__('health.trace.every_library_read'))
+        ->and($through)->toContain(__('health.trace.every_library_read'))
+        ->and($through)->not->toContain(__('health.trace.untraced_why'));
 });
 
 it('a trace the stack is sure of is not drawn as uncertain', function (): void {
@@ -205,6 +247,7 @@ it('asks nothing where nothing is named, and says what to do', function (): void
     $drawn = WhatTheDeviceWouldDraw::by(theTraceScreen($tracing, named: ' '))->said();
 
     expect($drawn)->toContain(__('health.trace.nothing_named'))
+        ->and($drawn)->not->toContain(__('health.trace.untraced'))
         ->and($tracing->askings())->toBe(0);
 });
 
