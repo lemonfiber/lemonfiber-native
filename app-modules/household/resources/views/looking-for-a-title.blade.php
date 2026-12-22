@@ -1,3 +1,4 @@
+@use('Modules\Kernel\Api\AMembersAct')
 <x-operator::screen-opens :title="__('household.tabs.search')" :back="$this->hasAWayBack()" :signed-in="$this->maySignOut()" />
 
 {{-- The field stays where it is while the titles scroll beneath it, so the
@@ -47,6 +48,7 @@
     </native:column>
 @else
     <native:column class="w-full gap-2 px-6 pb-2">
+        <x-household::not-working-now :now="$this->whatIsNotWorking(AMembersAct::Ask)" />
         @if ($this->answer()->found !== null && $this->answer()->found->approval !== '')
             {{-- The core's sentence on whether what they ask for waits, as the
                  core wrote it. --}}

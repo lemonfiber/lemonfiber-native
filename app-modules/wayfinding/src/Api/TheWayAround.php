@@ -24,6 +24,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\Stacks;
 use Modules\Kernel\Api\Standings;
+use Modules\Kernel\Api\TheActsNotWorking;
 use Modules\Kernel\Api\WhatSigningOutCameTo;
 use Modules\Kernel\Api\WhereTheOperatorWas;
 use Modules\Kernel\Api\WhetherItIsOffered;
@@ -102,6 +103,19 @@ final readonly class TheWayAround
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhetherItIsOffered => $this->offering->whetherItOffers($stack, $session, $action),
             notHeld: static fn(): WhetherItIsOffered => WhetherItIsOffered::NotKnown,
+        );
+    }
+
+    /**
+     * Which of the member's own acts this stack says are not working right now, from what is held of what it serves.
+     *
+     * Asked with the session this phone holds for it; with none held, none is named.
+     */
+    public function whatIsNotWorking(Stack $stack): TheActsNotWorking
+    {
+        return $this->storage->resume($stack->id())->either(
+            held: fn(Session $session): TheActsNotWorking => $this->offering->whatIsNotWorking($stack, $session),
+            notHeld: static fn(): TheActsNotWorking => TheActsNotWorking::none(),
         );
     }
 

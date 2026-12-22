@@ -9,6 +9,7 @@ use Modules\Kernel\Api\Capabilities;
 use Modules\Kernel\Api\HowOftenAScreenLooks;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Session;
+use Modules\Kernel\Api\TheActsNotWorking;
 use Modules\Kernel\Api\WhetherItIsOffered;
 
 /**
@@ -62,6 +63,12 @@ final readonly class WhatAStackDeclared
         return $this->said === WhyNothingWasDeclared::TooOldToSay && ! WhatAnOldStackIsStillAsked::at($path)
             ? WhetherItIsOffered::NeedsANewerLemonfiber
             : WhetherItIsOffered::NotKnown;
+    }
+
+    /** Which of the session's own acts the stack said are not working; none where it declared nothing. */
+    public function notWorking(): TheActsNotWorking
+    {
+        return $this->said instanceof Capabilities ? $this->said->actsNotWorking() : TheActsNotWorking::none();
     }
 
     /** Whether this is what the stack says to this session: another session is another account, and its answer is its own. */

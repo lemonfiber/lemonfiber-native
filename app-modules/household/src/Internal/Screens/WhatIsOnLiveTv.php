@@ -45,6 +45,7 @@ final class WhatIsOnLiveTv extends NativeComponent implements HearsThePlayer
     use AsksTheStackAgain;
     use OffersTheAppsSettings;
     use FindsItsWayAroundTheHouse;
+    use TellsWhatIsNotWorking;
     use DrawsItsTemplate;
 
     public const string TEMPLATE = 'household::what-is-on-live-tv';

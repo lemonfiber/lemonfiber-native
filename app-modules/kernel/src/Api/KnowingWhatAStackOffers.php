@@ -26,6 +26,14 @@ interface KnowingWhatAStackOffers
     public function whetherItOffers(Stack $stack, Session $session, AnAction $action): WhetherItIsOffered;
 
     /**
+     * Which of this session's own acts this stack says are not working right now, with what it told the household of each.
+     *
+     * Answered from what is held of the stack, and never asked of it on its
+     * own: where nothing is held, none is named.
+     */
+    public function whatIsNotWorking(Stack $stack, Session $session): TheActsNotWorking;
+
+    /**
      * Ask this stack again the next time anything is asked of it.
      *
      * What the operator's *ask again* means here: what a stack offers can

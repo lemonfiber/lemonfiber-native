@@ -1,9 +1,11 @@
+@use('Modules\Kernel\Api\AMembersAct')
 @use('Modules\Operator\Api\HowTheColumnScrolls')
 <x-operator::screen-opens :title="__('household.guide.title')" :back="$this->hasAWayBack()" :signed-in="$this->maySignOut()" />
 
 <x-operator::content :scrolls="HowTheColumnScrolls::PulledDownToReadAgain">
 
 @if ($this->guide()->cameBack)
+    <x-household::not-working-now :now="$this->whatIsNotWorking(AMembersAct::LiveTv)" />
     <x-household::beside-a-channel :came="$this->guide()->came" />
 
     @if ($this->guide()->rows === [])

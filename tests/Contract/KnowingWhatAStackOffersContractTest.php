@@ -159,3 +159,10 @@ it('lets go of nothing a stack has just said when a screen opens', function (Kno
 it('stands the adapter\'s stacks in with a declaration the contract would accept', function (): void {
     expect(WhatTheContractAccepts::complaintsAbout('CapabilitiesEnvelope', whatTheLoftDeclares()))->toBe([]);
 });
+
+it('names no act not working where the stack names none, nor for a stack it could not ask', function (KnowingWhatAStackOffers $knowing): void {
+    whatIsSaidOf($knowing, theLoftThatOffers(), WhatToDoWithIt::Restart);
+
+    expect($knowing->whatIsNotWorking(theLoftThatOffers(), Session::of('a-session-not-a-secret')))->toHaveCount(0)
+        ->and($knowing->whatIsNotWorking(aStackWhoseOffersAreAsked('q', 'https://10.0.0.9:8443'), Session::of('a-session-not-a-secret')))->toHaveCount(0);
+})->with('every way of knowing what a stack offers');

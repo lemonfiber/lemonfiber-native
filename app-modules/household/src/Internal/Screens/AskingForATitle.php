@@ -69,6 +69,7 @@ final class AskingForATitle extends NativeComponent
     use AsksTheStackAgain;
     use OffersTheAppsSettings;
     use FindsItsWayAroundTheHouse;
+    use TellsWhatIsNotWorking;
     use LetsGoOfARefusedSession;
     use DrawsItsTemplate;
 

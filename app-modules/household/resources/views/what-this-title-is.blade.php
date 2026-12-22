@@ -1,3 +1,4 @@
+@use('Modules\Kernel\Api\AMembersAct')
 @use('Modules\Stacks\Api\AStacksScreen')
 @use('Modules\Operator\Api\HowTheColumnScrolls')
 <x-operator::screen-opens :title="$this->title()->title->poster->titled ?? ''" :back="$this->hasAWayBack()" :signed-in="$this->maySignOut()" />
@@ -16,6 +17,7 @@
     <x-household::poster :poster="$this->title()->title->poster" />
     <x-design::action :label="__('household.title.play')" :answersTo="__('household.title.play_named', ['title' => $this->title()->title->poster->titled])" tap="play()" :disabled="! $this->title()->title->playing->canPlay()" />
     <x-household::why-play-waits :playing="$this->title()->title->playing" />
+    <x-household::not-working-now :now="$this->whatIsNotWorking(AMembersAct::Play)" />
     @if ($this->playingSaid !== '')
         <x-design::note>{{ __($this->playingSaid) }}</x-design::note>
     @endif
