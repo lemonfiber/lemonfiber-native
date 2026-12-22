@@ -26,6 +26,7 @@ final readonly class HowAGrantedCredentialReads
     {
         $yours = $grant->whose() === WhoseCredentialItIs::TheOperators;
         $called = $this->called($grant);
+        $asking = $yours ? 'stacks.credentials.grants.handed_to' : 'stacks.credentials.grants.asks';
 
         return new AGrantedCredentialAsShown(
             called: $called,
@@ -35,7 +36,7 @@ final readonly class HowAGrantedCredentialReads
                 : new ALineToSay('stacks.credentials.grants.of', ['credential' => $called, 'whose' => Listed::services($grant->ofService())]),
             asks: $grant->asks()->isEmpty()
                 ? null
-                : new ALineToSay($yours ? 'stacks.credentials.grants.handed_to' : 'stacks.credentials.grants.asks', ['asks' => Listed::services($grant->asks())]),
+                : new ALineToSay($asking, ['asks' => Listed::services($grant->asks())]),
         );
     }
 
