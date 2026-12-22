@@ -119,8 +119,8 @@ final readonly class PluginRecords
      */
     private static function vouched(array $row): WhatVouchesForAPlugin
     {
-        $declared = array_key_exists(PluginsField::Declared->value, $row) && is_array($row[PluginsField::Declared->value])
-            ? $row[PluginsField::Declared->value]
+        $declared = array_key_exists(WireField::Declared->value, $row) && is_array($row[WireField::Declared->value])
+            ? $row[WireField::Declared->value]
             : [];
 
         return WhatVouchesForAPlugin::recorded(

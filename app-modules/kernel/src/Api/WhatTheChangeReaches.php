@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Kernel\Api;
 
 /**
- * What a change to settings reaches beyond them: the services whose entries it regenerates, the running services it restarts, the services held back it starts, those it leaves held back, and why a restart did not happen.
+ * What a change to settings reaches beyond them: the services whose entries it regenerates, the running services it restarts, the services held back it starts, those it leaves held back, why a restart did not happen, and what the proofs owed the services it starts came to.
  */
 final readonly class WhatTheChangeReaches
 {
@@ -15,12 +15,19 @@ final readonly class WhatTheChangeReaches
         private Services $starts,
         private TheServicesWaiting $waiting,
         private string $unrestarted,
+        private WhatTheProofsOwedCameTo $proofs,
     ) {}
 
     /** As the stack wrote it; why nothing restarted is blank where it said nothing of it. */
     public static function said(Services $regenerates, Services $restarts, Services $starts, TheServicesWaiting $waiting, string $unrestarted): self
     {
-        return new self($regenerates, $restarts, $starts, $waiting, $unrestarted);
+        return new self($regenerates, $restarts, $starts, $waiting, $unrestarted, WhatTheProofsOwedCameTo::nothing());
+    }
+
+    /** The same, with what the proofs owed the services it starts came to. */
+    public function proving(WhatTheProofsOwedCameTo $proofs): self
+    {
+        return new self($this->regenerates, $this->restarts, $this->starts, $this->waiting, $this->unrestarted, $proofs);
     }
 
     /** Every service whose entry the change regenerates. */
@@ -45,6 +52,12 @@ final readonly class WhatTheChangeReaches
     public function leavesWaiting(): TheServicesWaiting
     {
         return $this->waiting;
+    }
+
+    /** What the proofs owed the services it starts came to. */
+    public function proofs(): WhatTheProofsOwedCameTo
+    {
+        return $this->proofs;
     }
 
     /** Why the services it restarts were not restarted, in the stack's words, or blank where they were. */

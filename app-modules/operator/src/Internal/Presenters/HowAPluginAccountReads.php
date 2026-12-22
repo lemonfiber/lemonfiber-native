@@ -23,7 +23,6 @@ use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\TheAnswersOutOfContract;
 use Modules\Kernel\Api\TheGrantsAsked;
 use Modules\Kernel\Api\TheImagesVouchedFor;
-use Modules\Kernel\Api\TheProofs;
 use Modules\Kernel\Api\TheShapesTaken;
 use Modules\Kernel\Api\TheUpstreamsWritten;
 use Modules\Kernel\Api\WhatARecipeRunDid;
@@ -42,7 +41,6 @@ use Modules\Operator\Internal\ViewModels\APluginInstallAsShown;
 use Modules\Operator\Internal\ViewModels\APluginRemovalAsShown;
 use Modules\Operator\Internal\ViewModels\APluginReproofAsShown;
 use Modules\Operator\Internal\ViewModels\APluginUpdateAsShown;
-use Modules\Operator\Internal\ViewModels\AProofAsShown;
 use Modules\Operator\Internal\ViewModels\ARecipeAsShown;
 use Modules\Operator\Internal\ViewModels\ARecipeRunAsShown;
 use Modules\Operator\Internal\ViewModels\ARecipeStepAsShown;
@@ -115,7 +113,7 @@ final readonly class HowAPluginAccountReads
             $changes[] = new APluginChangeAsShown(path: $change->path(), putsSaid: $change->puts()->saidOnTheScreen(), placeholders: new HowAPlaceholderReads()->these($change->placeholders()));
         }
 
-        $proofs = $this->proofs($install->proofs());
+        $proofs = new HowAProofReads()->these($install->proofs());
 
         $overrides = [];
 
@@ -234,7 +232,7 @@ final readonly class HowAPluginAccountReads
                 $proof->wasCleared() => 'plugins.proved_it',
                 default => 'plugins.not_proved',
             },
-            proofs: $this->proofs($proof->proofs()),
+            proofs: new HowAProofReads()->these($proof->proofs()),
             kept: $this->outOfContract($proof->kept()),
         );
     }
@@ -452,28 +450,6 @@ final readonly class HowAPluginAccountReads
         }
 
         return $listed;
-    }
-
-    /**
-     * Each proof, what it asks, what it establishes, and what it came to.
-     *
-     * @return list<AProofAsShown>
-     */
-    private function proofs(TheProofs $proofs): array
-    {
-        $shown = [];
-
-        foreach ($proofs as $proof) {
-            $shown[] = new AProofAsShown(
-                establishes: $proof->establishes(),
-                asks: $proof->asks(),
-                why: $proof->why(),
-                cameToSaid: $proof->cameTo()->says()->saidOnTheScreen(),
-                said: $this->lines($proof->cameTo()->said()),
-            );
-        }
-
-        return $shown;
     }
 
     /**

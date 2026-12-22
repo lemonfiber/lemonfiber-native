@@ -47,11 +47,11 @@ final readonly class SecretsCaptured
      */
     private static function declared(array $row): array
     {
-        if (! array_key_exists(PluginsField::Declared->value, $row) || ! is_array($row[PluginsField::Declared->value])) {
+        if (! array_key_exists(WireField::Declared->value, $row) || ! is_array($row[WireField::Declared->value])) {
             return [];
         }
 
-        $declared = $row[PluginsField::Declared->value];
+        $declared = $row[WireField::Declared->value];
 
         return array_key_exists(WireField::Secrets->value, $declared) && is_array($declared[WireField::Secrets->value])
             ? $declared[WireField::Secrets->value]

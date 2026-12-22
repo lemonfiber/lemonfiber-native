@@ -32,9 +32,6 @@ enum PluginsField: string implements NamesAWireField
     /** How an image was vouched for: signed, unproven or refused. */
     case Provenance = 'provenance';
 
-    /** What a plugin declared about itself when it was installed. */
-    case Declared = 'declared';
-
     /** Whether anybody reviewed a plugin before it was installed. */
     case Reviewed = 'reviewed';
 
@@ -59,12 +56,6 @@ enum PluginsField: string implements NamesAWireField
     /** Whether proving a plugin again cleared every answer kept against it. */
     case Cleared = 'cleared';
 
-
-    /** What a proof establishes, in one line. */
-    case Establishes = 'establishes';
-
-    /** Each way a proof did not hold. */
-    case Faults = 'faults';
 
     /** Every check an install made worse. */
     case Broke = 'broke';
