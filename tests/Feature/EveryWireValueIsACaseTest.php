@@ -92,6 +92,7 @@ use Modules\Kernel\Api\WhetherTheyCanAsk;
 use Modules\Kernel\Api\WhichRemoval;
 use Modules\Kernel\Api\WhichWayItWent;
 use Modules\Kernel\Api\WhoMadeACredential;
+use Modules\Kernel\Api\WhoseCredentialItIs;
 use Modules\Kernel\Api\WhoSettledIt;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\HowThePluginCatalogueStands;
@@ -662,6 +663,13 @@ it('every way a grant to a plugin can stand has a case', function (): void {
 
     expect($words)->not->toBe([], 'no CredentialGrantState union was found in the generated package');
     expect(TheWireUnions::valuesOf(WhetherAGrantCrosses::cases()))->toBe($words);
+});
+
+it('everybody whose credential a grant can carry has a case', function (): void {
+    $words = TheWireUnions::namedUnion('GrantOwner');
+
+    expect($words)->not->toBe([], 'no GrantOwner union was found in the generated package');
+    expect(TheWireUnions::valuesOf(WhoseCredentialItIs::cases()))->toBe($words);
 });
 
 it('a named union is read where it is declared, and a name declared nowhere answers nothing', function (): void {

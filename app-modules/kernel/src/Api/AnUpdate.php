@@ -117,4 +117,10 @@ final readonly class AnUpdate
     {
         return $this->install->held();
     }
+
+    /** Whether any grant it asks for, ended or gave again is of the operator's own credential. */
+    public function namesTheOperatorsOwn(): bool
+    {
+        return $this->install->namesTheOperatorsOwn() || $this->wentBack->namesTheOperatorsOwn();
+    }
 }

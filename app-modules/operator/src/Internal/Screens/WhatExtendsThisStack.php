@@ -34,6 +34,7 @@ use Modules\Kernel\Api\ItsContent;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\PluginLines;
+use Modules\Kernel\Api\Safekeeping;
 use Modules\Kernel\Api\Scanning;
 use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
@@ -46,6 +47,7 @@ use Modules\Kernel\Api\TheSigners;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AwaitsAnOutcome;
+use Modules\Operator\Internal\CallsYoursByName;
 use Modules\Operator\Internal\ChoosesFromTheCatalogue;
 use Modules\Operator\Internal\NamesTheWordsItDraws;
 use Modules\Operator\Internal\NamesWhoSignsItsImages;
@@ -113,6 +115,7 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
     use DrawsItsTemplateAFrameAtATime;
     use ReadsACode;
     use NamesWhoSignsItsImages;
+    use CallsYoursByName;
     use ChoosesFromTheCatalogue, FindsItsWayAround {
         ChoosesFromTheCatalogue::letGoOfWhatElseItHears insteadof FindsItsWayAround;
     }
@@ -153,6 +156,7 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
         private readonly ExtendingTheStack $extending,
         protected readonly Adjusting $adjusting,
         protected readonly SettingWhatServicesRead $tuning,
+        protected readonly Safekeeping $safekeeping,
         private readonly SecureStorage $storage,
         protected readonly EnteringASecret $keeping,
         protected readonly TheWayAround $around,
@@ -254,7 +258,7 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
         $this->approved = in_array($approval, $this->approved, strict: true)
             ? array_values(array_filter($this->approved, static fn(string $given): bool => $given !== $approval))
             : [...$this->approved, $approval];
-        $this->reported(new HowExtendingItReads()->answered($rehearsal, $this->approved), PluginActFollowed::TheAct);
+        $this->reported(new HowExtendingItReads()->answered($rehearsal, $this->approved, $this->calledSoFar()), PluginActFollowed::TheAct);
     }
 
     /**
@@ -330,7 +334,7 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
         $rehearsal = $this->rehearsal;
 
         return match (true) {
-            $rehearsal instanceof ThePlugins => new HowExtendingItReads()->answered($rehearsal, $this->approved),
+            $rehearsal instanceof ThePlugins => new HowExtendingItReads()->answered($rehearsal, $this->approved, $this->calledSoFar()),
             $this->typing => new HowExtendingItReads()->typing(),
             default => $this->installedNow(),
         };
@@ -413,17 +417,20 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
     private function installedNow(): WhatExtendsItTurnedOutToBe
     {
         $stack = $this->stack();
-        $listed = function (ThePlugins $plugins): WhatExtendsItTurnedOutToBe {
+        $listed = function (ThePlugins $plugins, Session $session) use ($stack): WhatExtendsItTurnedOutToBe {
             $this->listing = $plugins;
 
-            return new HowExtendingItReads()->answered($plugins, []);
+            return new HowExtendingItReads()->answered($plugins, [], $this->calledWhere($plugins->namesTheOperatorsOwn(), $stack, $session));
         };
         $met = static fn(Obstacle $why): WhatExtendsItTurnedOutToBe => new HowExtendingItReads()->met($why);
 
         $this->readsItsStack();
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): WhatExtendsItTurnedOutToBe => $this->extending->installedOn($stack, $session)->either(found: $listed, met: $this->lettingGoIfRefused($stack, $session, $met)),
+            held: fn(Session $session): WhatExtendsItTurnedOutToBe => $this->extending->installedOn($stack, $session)->either(
+                found: static fn(ThePlugins $plugins): WhatExtendsItTurnedOutToBe => $listed($plugins, $session),
+                met: $this->lettingGoIfRefused($stack, $session, $met),
+            ),
             notHeld: static fn(): WhatExtendsItTurnedOutToBe => new HowExtendingItReads()->signedOut(),
         );
     }
@@ -456,10 +463,10 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
 
                 return new HowExtendingItReads()->running($act, $agreed);
             },
-            done: function (ThePlugins $plugins) use ($agreed): WhatExtendsItTurnedOutToBe {
+            done: function (ThePlugins $plugins) use ($agreed, $stack, $session): WhatExtendsItTurnedOutToBe {
                 $this->rehearsal = ! $agreed && $plugins->agreement() !== '' ? $plugins : null;
 
-                return new HowExtendingItReads()->answered($plugins, $this->approved);
+                return new HowExtendingItReads()->answered($plugins, $this->approved, $this->calledWhere($plugins->namesTheOperatorsOwn(), $stack, $session));
             },
             refused: fn(ARefusalInItsWords $why): WhatExtendsItTurnedOutToBe => new HowExtendingItReads()->refused($why, $act, $agreed, $this->leftUnapproved ?? TheShapesTaken::these()),
             ended: fn(?WhyTheWorkEnded $why): WhatExtendsItTurnedOutToBe => new HowExtendingItReads()->ended($why),

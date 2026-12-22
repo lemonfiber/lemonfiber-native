@@ -3,9 +3,9 @@
 <x-design::notice>
     <x-design::strong>{{ __($change->wasDone ? $change->says->done : $change->says->reading) }}</x-design::strong>
 </x-design::notice>
-<x-design::body>{{ __('stacks.credentials.change.grant', ['credential' => $change->grant->credential, 'whose' => $change->grant->whose, 'plugin' => $change->grant->plugin, 'fills' => $change->grant->fills]) }}</x-design::body>
-@if ($change->grant->asks !== '')
-    <x-design::note>{{ __('stacks.credentials.grants.asks', ['asks' => $change->grant->asks]) }}</x-design::note>
+<x-design::body>{{ __($change->said->key, $change->said->filling) }}</x-design::body>
+@if ($change->grant->carries->asks !== null)
+    <x-design::note>{{ __($change->grant->carries->asks->key, $change->grant->carries->asks->filling) }}</x-design::note>
 @endif
 @if ($change->restarts === '')
     <x-design::body>{{ __('stacks.credentials.change.restarts_nothing') }}</x-design::body>

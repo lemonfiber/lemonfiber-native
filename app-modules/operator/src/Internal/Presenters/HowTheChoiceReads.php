@@ -9,6 +9,7 @@ use Modules\Kernel\Api\AFillTurnedDown;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\WhyTheFillWasTurnedDown;
+use Modules\Operator\Internal\TheNamesOfYours;
 use Modules\Operator\Internal\ViewModels\ALineToSay;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\TheChoiceAsShown;
@@ -29,24 +30,24 @@ final readonly class HowTheChoiceReads
     }
 
     /** The stack worked the choice out, and nothing is written until the operator agrees. */
-    public function read(AFill $fill): TheChoiceTurnedOutToBe
+    public function read(AFill $fill, TheNamesOfYours $names): TheChoiceTurnedOutToBe
     {
         return new TheChoiceTurnedOutToBe(
             HowTheReadingWent::itCameBack(),
             reading: $this->reading($fill),
             guards: new HowAMoveInPlaceReads()->guards($fill->guards()),
-            ended: new HowGrantsEndedRead()->ended($fill->ended()),
+            ended: new HowGrantsEndedRead($names)->ended($fill->ended()),
         );
     }
 
     /** The stack made the choice. */
-    public function made(AFill $fill): TheChoiceTurnedOutToBe
+    public function made(AFill $fill, TheNamesOfYours $names): TheChoiceTurnedOutToBe
     {
         return new TheChoiceTurnedOutToBe(
             HowTheReadingWent::itCameBack(),
             said: new ALineToSay('stacks.wiring.fills.made', ['service' => $fill->now()->named(), 'capability' => $fill->capability()->named()]),
             guards: new HowAMoveInPlaceReads()->guards($fill->guards()),
-            ended: new HowGrantsEndedRead()->ended($fill->ended()),
+            ended: new HowGrantsEndedRead($names)->ended($fill->ended()),
         );
     }
 

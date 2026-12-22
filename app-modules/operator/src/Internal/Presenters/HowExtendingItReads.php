@@ -16,6 +16,7 @@ use Modules\Kernel\Api\ThePlugins;
 use Modules\Kernel\Api\TheShapesTaken;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AsText;
+use Modules\Operator\Internal\TheNamesOfYours;
 use Modules\Operator\Internal\ViewModels\AnActRefused;
 use Modules\Operator\Internal\ViewModels\APluginInstallAsShown;
 use Modules\Operator\Internal\ViewModels\APluginRemovalAsShown;
@@ -85,11 +86,12 @@ final readonly class HowExtendingItReads
     /**
      * What the stack said of its plugins: the listing, and the account of the act it is about.
      *
-     * @param list<string> $approved every value the operator has approved so far, as the reading spells each
+     * @param list<string>    $approved every value the operator has approved so far, as the reading spells each
+     * @param TheNamesOfYours $names    what the credentials read calls each credential, as far as it was read
      */
-    public function answered(ThePlugins $plugins, array $approved): WhatExtendsItTurnedOutToBe
+    public function answered(ThePlugins $plugins, array $approved, TheNamesOfYours $names): WhatExtendsItTurnedOutToBe
     {
-        $rows = new HowAPluginAccountReads();
+        $rows = new HowAPluginAccountReads($names);
         $installed = [];
 
         foreach ($plugins->installed() as $plugin) {

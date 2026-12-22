@@ -17,6 +17,7 @@ use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatExtendsItself;
+use Tests\Support\Fakes\AStackThatHoldsCredentials;
 use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\AStackThatTunesItsSettings;
 use Tests\Support\Fakes\AStackToldToChangeSomething;
@@ -32,20 +33,21 @@ final class ThePluginsScreen
         ?AKeychainInMemory $keychain = null,
         ?ACameraInMemory $camera = null,
         ?AStackToldToChangeSomething $adjusting = null,
+        ?AStackThatHoldsCredentials $safekeeping = null,
     ): WhatExtendsThisStack {
         $keychain ??= AKeychainInMemory::working();
         $keychain->keep($stack->id(), Session::of('a-session-not-a-secret'), Whose::theOperator());
 
-        return self::built($stack, $extending, $keychain, $camera, $adjusting);
+        return self::built($stack, $extending, $keychain, $camera, $adjusting, $safekeeping);
     }
 
     /** The same screen on a phone that holds no session for the stack. */
     public static function signedOut(Stack $stack, AStackThatExtendsItself $extending): WhatExtendsThisStack
     {
-        return self::built($stack, $extending, AKeychainInMemory::working(), camera: null, adjusting: null);
+        return self::built($stack, $extending, AKeychainInMemory::working(), camera: null, adjusting: null, safekeeping: null);
     }
 
-    private static function built(Stack $stack, AStackThatExtendsItself $extending, AKeychainInMemory $keychain, ?ACameraInMemory $camera, ?AStackToldToChangeSomething $adjusting): WhatExtendsThisStack
+    private static function built(Stack $stack, AStackThatExtendsItself $extending, AKeychainInMemory $keychain, ?ACameraInMemory $camera, ?AStackToldToChangeSomething $adjusting, ?AStackThatHoldsCredentials $safekeeping): WhatExtendsThisStack
     {
         $unasked = Obstacle::of(KindOfObstacle::StackDidNotAnswer);
 
@@ -53,6 +55,7 @@ final class ThePluginsScreen
             $extending,
             $adjusting ?? AStackToldToChangeSomething::met($unasked),
             AStackThatTunesItsSettings::sayingAtOnce(WhatWasFoundOfTheSettings::met($unasked), WhatBecameOfTheWork::noOutcome()),
+            $safekeeping ?? AStackThatHoldsCredentials::met($unasked),
             $keychain,
             AStackThatTakesASecret::neverAsked(),
             AroundThePhone::holding(StacksInMemory::holding($stack)),

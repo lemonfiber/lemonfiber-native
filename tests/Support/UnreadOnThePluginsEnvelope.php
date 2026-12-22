@@ -55,6 +55,18 @@ final readonly class UnreadOnThePluginsEnvelope
             'because' => 'As `PluginsEnvelope.installed[].images[].built_on`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
         ],
         [
+            'path' => 'PluginsEnvelope.installed[].owed',
+            'because' => 'The proofs still owed a service of the plugin that was held back until the operator gave what it needs. What such a service waits for is drawn with it (`N25-R29`), and no companion requirement asks for the proofs it is owed (`N1-R17`).',
+        ],
+        [
+            'path' => 'PluginsEnvelope.install.would.owed',
+            'because' => 'As `PluginsEnvelope.installed[].owed`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.update.install.would.owed',
+            'because' => 'As `PluginsEnvelope.installed[].owed`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
+        ],
+        [
             'path' => 'PluginsEnvelope.unproxied',
             'because' => 'Whether the stack runs no proxy, so a proxied service an install brings is reached on that machine alone. What a service is reached at is drawn from the services listing, and no requirement asks an install\'s account to say it again (`N1-R17`).',
         ],

@@ -83,4 +83,10 @@ final readonly class APluginRemoval
     {
         return $this->ended;
     }
+
+    /** Whether any grant it ended, or going back gave again, is of the operator's own credential. */
+    public function namesTheOperatorsOwn(): bool
+    {
+        return $this->ended->includeTheOperatorsOwn() || $this->wentBack->namesTheOperatorsOwn();
+    }
 }

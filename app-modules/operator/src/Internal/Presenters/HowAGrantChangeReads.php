@@ -10,8 +10,10 @@ use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\WhatAGrantChangeCameTo;
 use Modules\Kernel\Api\WhatAnEndLeaves;
+use Modules\Kernel\Api\WhoseCredentialItIs;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\Listed;
+use Modules\Operator\Internal\TheNamesOfYours;
 use Modules\Operator\Internal\ViewModels\AGrantChangeAsShown;
 use Modules\Operator\Internal\ViewModels\AGrantChangeSays;
 use Modules\Operator\Internal\ViewModels\AnEndAsShown;
@@ -63,6 +65,7 @@ final readonly class HowAGrantChangeReads
     public function answered(WhatAGrantChangeCameTo $came, Instant $now): TheGrantChangeTurnedOutToBe
     {
         $change = $came->change();
+        $names = TheNamesOfYours::in($came->held());
 
         return new TheGrantChangeTurnedOutToBe(
             stands: WhereTheWorkStands::answered(),
@@ -70,8 +73,9 @@ final readonly class HowAGrantChangeReads
             change: new AGrantChangeAsShown(
                 how: $change->how()->value,
                 wasDone: $change->wasDone(),
-                says: $this->says($change->how()),
-                grant: new HowAGrantReads()->one($change->grant(), null, $now),
+                says: $this->says($change->how(), $change->grant()->whose()),
+                said: new HowAGrantedCredentialReads($names)->changed($change->grant()),
+                grant: new HowAGrantReads($names)->one($change->grant(), null, $now),
                 restarts: Listed::services($change->restarts()),
                 unrestarted: $change->unrestarted(),
                 leaves: self::leaves($change->leaves()),
@@ -91,22 +95,22 @@ final readonly class HowAGrantChangeReads
         return new TheGrantChangeTurnedOutToBe(stands: $stands, refused: null, change: null);
     }
 
-    /** The keys a change of that kind is said in. */
-    private function says(ChangingAGrant $how): AGrantChangeSays
+    /** The keys a change of that kind is said in, to a grant of a service's credential or of the operator's own. */
+    private function says(ChangingAGrant $how, WhoseCredentialItIs $whose): AGrantChangeSays
     {
         return match ($how) {
             ChangingAGrant::Give => new AGrantChangeSays(
                 reading: 'stacks.credentials.give.reading',
                 done: 'stacks.credentials.give.done',
                 restarts: 'stacks.credentials.give.restarts',
-                stays: 'stacks.credentials.give.stays',
+                stays: $whose === WhoseCredentialItIs::TheOperators ? 'stacks.credentials.give.stays_yours' : 'stacks.credentials.give.stays',
                 agree: 'stacks.credentials.give.agree',
             ),
             ChangingAGrant::Revoke => new AGrantChangeSays(
                 reading: 'stacks.credentials.revoke.reading',
                 done: 'stacks.credentials.revoke.done',
                 restarts: 'stacks.credentials.revoke.restarts',
-                stays: 'stacks.credentials.revoke.stays',
+                stays: $whose === WhoseCredentialItIs::TheOperators ? 'stacks.credentials.revoke.stays_yours' : 'stacks.credentials.revoke.stays',
                 agree: 'stacks.credentials.revoke.agree',
             ),
         };

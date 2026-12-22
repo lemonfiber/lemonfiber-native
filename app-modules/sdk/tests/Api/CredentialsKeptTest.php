@@ -26,6 +26,7 @@ use function str_repeat;
 
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheContractAccepts;
+use Tests\Support\WhoseTheGrantSays;
 
 /**
  * A `credentials` envelope holding whatever the case under test is about.
@@ -191,7 +192,7 @@ it('refuses a word it has no case for, naming the field, the entry and every wor
  */
 function aGrantOnTheCredentialsRead(): array
 {
-    return ['plugin' => 'tdarr', 'credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'at' => 1_761_321_600, 'state' => 'granted'];
+    return ['plugin' => 'tdarr', 'credential' => 'plex.token', 'owner' => 'service', 'of' => 'plex', 'for' => 'library-scan', 'at' => 1_761_321_600, 'state' => 'granted'];
 }
 
 /** Every grant a payload lists, as lines. */
@@ -200,7 +201,7 @@ function theGrantsRead(mixed $data): string
     $lines = [];
 
     foreach (CredentialsKept::in(credentialsSaying($data))->grants() as $grant) {
-        $lines[] = sprintf('%s|%s|%s|%s|%s|%s|%s', $grant->plugin()->named(), $grant->credential(), $grant->whose()->named(), $grant->fills(), $grant->approved()->read(
+        $lines[] = sprintf('%s|%s|%s|%s|%s|%s|%s', $grant->plugin()->named(), $grant->credential(), WhoseTheGrantSays::of($grant), $grant->fills(), $grant->approved()->read(
             read: static fn(Instant $at): TheWordCarriedOut => new TheWordCarriedOut((string) $at->epochSeconds()),
             unreadable: static fn(): TheWordCarriedOut => new TheWordCarriedOut('unsaid'),
         )->said, $grant->state()->value, implode(',', array_map(static fn(ServiceId $service): string => $service->named(), iterator_to_array($grant->asks(), preserve_keys: false))));
@@ -288,6 +289,8 @@ it('refuses grants or a revoke that are missing or not what the contract says', 
     'a grant to nobody' => [['grants' => [[...aGrantOnTheCredentialsRead(), 'plugin' => ' ']]], 'Entry 0 of `grants` in the credentials envelope has no readable `plugin`'],
     'a grant of nothing' => [['grants' => [aGrantOnTheCredentialsRead(), [...aGrantOnTheCredentialsRead(), 'credential' => '']]], 'Entry 1 of `grants` in the credentials envelope has no readable `credential`'],
     'a grant of nobody\'s' => [['grants' => [array_diff_key(aGrantOnTheCredentialsRead(), ['of' => true])]], 'no readable `of`'],
+    'a grant of an owner with no case' => [['grants' => [[...aGrantOnTheCredentialsRead(), 'owner' => 'household']]], 'no readable `owner`'],
+    'a grant of the operator\'s own naming a service' => [['grants' => [[...aGrantOnTheCredentialsRead(), 'owner' => 'operator']]], 'no readable `of`'],
     'a grant for nothing' => [['grants' => [[...aGrantOnTheCredentialsRead(), 'for' => 7]]], 'no readable `for`'],
     'a grant standing nowhere said' => [['grants' => [array_diff_key(aGrantOnTheCredentialsRead(), ['state' => true])]], 'no readable `state`'],
     'a grant standing in a word with no case' => [['grants' => [[...aGrantOnTheCredentialsRead(), 'state' => 'pending']]], 'no readable `state`'],
@@ -349,4 +352,12 @@ it('refuses an internal certificate whose SHA-256 is not one, by its position', 
 it('refuses an internal certificate whose SHA-256 is not text, by its position', function (): void {
     expect(fn(): TheCredentialsHeld => CredentialsKept::in(credentialsSaying(aPayloadHolding([theInternalCertificateWith(7)]))))
         ->toThrow(CredentialsIsUnreadable::class, 'Entry 0 of `held` in the credentials envelope has no readable `fingerprint`');
+});
+
+it('reads a grant of the operator\'s own credential as theirs, granted or waiting, and stands in for one the contract would accept', function (): void {
+    $yours = ['plugin' => 'tdarr', 'credential' => 'USENET_PASS', 'owner' => 'operator', 'for' => 'usenet', 'state' => 'waiting', 'asks' => 'tdarr-node'];
+    $data = [...aPayloadHolding([]), 'grants' => [$yours, [...$yours, 'of' => null, 'state' => 'granted', 'at' => 1_761_321_600]]];
+
+    expect(WhatTheContractAccepts::complaintsAbout('CredentialsEnvelope', ['api_version' => 1, 'kind' => 'credentials', 'data' => $data]))->toBe([])
+        ->and(theGrantsRead($data))->toBe("tdarr|USENET_PASS|the operator|usenet|unsaid|waiting|tdarr-node\ntdarr|USENET_PASS|the operator|usenet|1761321600|granted|tdarr-node");
 });

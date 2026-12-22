@@ -81,6 +81,7 @@ use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheDeviceWouldDraw;
+use Tests\Support\YoursOnAPlugin;
 
 // One plugin's settings and secrets, and changing a setting, rehearsed before it is written.
 //
@@ -681,4 +682,17 @@ it('lists each password of another service the plugin waits for a grant of, and 
         ->and(array_keys($drawn->offers(), __('stacks.credentials.grants.give_it', ['credential' => 'plex.token', 'plugin' => 'gluetun']), strict: true))->toHaveCount(1)
         ->and($screen->goes()->givingAGrant('plex.token@gluetun'))->toEndWith('/credentials/plex.token%40gluetun')
         ->and($none->said())->not->toContain(__('plugins.settings.waiting'));
+});
+
+it('lists a credential of the operator\'s own granted to the plugin or waiting for it as theirs, with why the plugin\'s service is not handed the one that waits', function (): void {
+    $yours = ACredentialGrant::ofTheOperators(APluginId::called('gluetun'), YoursOnAPlugin::SETTING, 'usenet', AMomentAsWritten::inSeconds(''))->askedBy(ServiceId::called('gluetun'));
+    $granted = ThePlugins::listed(TheInstalledPlugins::these(theGuardPlugin()->holding(TheCredentialGrants::of($yours))), ThePluginSources::these(), TheAnswersOutOfContract::these());
+    $holding = WhatTheDeviceWouldDraw::by(theGuardsSettingsScreen(aStackThatSetsTheGuard(), AStackThatExtendsItself::listing($granted), safekeeping: AStackThatHoldsCredentials::holding(YoursOnAPlugin::held())));
+    $waiting = WhatTheDeviceWouldDraw::by(theGuardsSettingsScreen(aStackThatSetsTheGuard(), safekeeping: AStackThatHoldsCredentials::holding(YoursOnAPlugin::held($yours->standing(WhetherAGrantCrosses::Waiting)))));
+    $theirs = __('stacks.credentials.grants.yours', ['credential' => YoursOnAPlugin::NAME]);
+
+    expect($holding->said())->toContain(__('plugins.settings.grants'), $theirs, __('stacks.credentials.grants.granted', ['plugin' => 'gluetun', 'fills' => 'usenet']))
+        ->and($holding->said())->not->toContain(__('stacks.credentials.grants.why_yours', ['plugin' => 'gluetun']))
+        ->and($waiting->said())->toContain(__('plugins.settings.waiting'), $theirs, __('stacks.credentials.grants.why_yours', ['plugin' => 'gluetun']))
+        ->and(array_keys($waiting->offers(), __('stacks.credentials.grants.give_it', ['credential' => YoursOnAPlugin::NAME, 'plugin' => 'gluetun']), strict: true))->toHaveCount(1);
 });

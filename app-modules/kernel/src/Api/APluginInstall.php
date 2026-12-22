@@ -82,7 +82,7 @@ final readonly class APluginInstall
         return $this->changing->taking();
     }
 
-    /** Every credential of another service it would hand the plugin, each asked for apart from the offer. */
+    /** Every credential, another service's or the operator's own, it would hand the plugin, each asked for apart from the offer. */
     public function granting(): TheGrantsAsked
     {
         return $this->changing->granting();
@@ -160,5 +160,14 @@ final readonly class APluginInstall
         return $this->recorded
             && $this->checks->brokeNothing()
             && $this->proofs->noneStopsAnInstall();
+    }
+
+    /** Whether any grant it asks for, was declined, ended or gave again is of the operator's own credential. */
+    public function namesTheOperatorsOwn(): bool
+    {
+        return $this->changing->granting()->includeTheOperatorsOwn()
+            || $this->changing->ended()->includeTheOperatorsOwn()
+            || $this->would->declined()->includeTheOperatorsOwn()
+            || ($this->putBack instanceof ARunPutBack && $this->putBack->namesTheOperatorsOwn());
     }
 }

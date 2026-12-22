@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\TheGrantsEnded;
+use Modules\Operator\Internal\TheNamesOfYours;
 use Modules\Operator\Internal\ViewModels\ACredentialNotGrantedAsShown;
 use Modules\Operator\Internal\ViewModels\AGrantEndedAsShown;
 
@@ -14,6 +15,8 @@ use Modules\Operator\Internal\ViewModels\AGrantEndedAsShown;
  */
 final readonly class HowGrantsEndedRead
 {
+    public function __construct(private TheNamesOfYours $names) {}
+
     /** @return list<AGrantEndedAsShown> */
     public function ended(TheGrantsEnded $ended): array
     {
@@ -22,8 +25,7 @@ final readonly class HowGrantsEndedRead
         foreach ($ended as $end) {
             $grant = $end->grant();
             $shown[] = new AGrantEndedAsShown(
-                credential: $grant->credential(),
-                whose: $grant->whose()->named(),
+                carries: new HowAGrantedCredentialReads($this->names)->of($grant),
                 plugin: $grant->plugin()->named(),
                 fills: $grant->fills(),
                 leaves: HowAGrantChangeReads::leaves($end->leaves()),
@@ -40,10 +42,8 @@ final readonly class HowGrantsEndedRead
 
         foreach ($declined as $grant) {
             $shown[] = new ACredentialNotGrantedAsShown(
-                credential: $grant->credential(),
-                whose: $grant->whose()->named(),
+                carries: new HowAGrantedCredentialReads($this->names)->of($grant),
                 fills: $grant->fills(),
-                asks: HowAGrantReads::whoAsks($grant),
             );
         }
 

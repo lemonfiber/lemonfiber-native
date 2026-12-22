@@ -48,7 +48,7 @@
     @endif
 
     <x-operator::entry>
-        <x-operator::emphasis>{{ __('stacks.credentials.grants.of', ['credential' => $grant->credential, 'whose' => $grant->whose]) }}</x-operator::emphasis>
+        <x-operator::emphasis>{{ __($grant->carries->said->key, $grant->carries->said->filling) }}</x-operator::emphasis>
         <x-operator::the-grant :grant="$grant" />
     </x-operator::entry>
 @empty

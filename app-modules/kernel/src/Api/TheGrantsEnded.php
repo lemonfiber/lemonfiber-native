@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_any;
 use function array_values;
 
 use ArrayIterator;
@@ -27,6 +28,12 @@ final readonly class TheGrantsEnded implements Countable, IteratorAggregate
     public static function these(AGrantEnded ...$ended): self
     {
         return new self(array_values($ended));
+    }
+
+    /** Whether any of these carries the operator's own credential, rather than a service's. */
+    public function includeTheOperatorsOwn(): bool
+    {
+        return array_any($this->ended, static fn(AGrantEnded $end): bool => $end->grant()->whose() === WhoseCredentialItIs::TheOperators);
     }
 
     /** @return Traversable<int, AGrantEnded> */

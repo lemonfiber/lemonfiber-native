@@ -89,4 +89,10 @@ final readonly class ARunPutBack
     {
         return $this->left->count() === 0;
     }
+
+    /** Whether any grant it ended or gave again is of the operator's own credential. */
+    public function namesTheOperatorsOwn(): bool
+    {
+        return $this->ended->includeTheOperatorsOwn() || $this->given->includeTheOperatorsOwn();
+    }
 }

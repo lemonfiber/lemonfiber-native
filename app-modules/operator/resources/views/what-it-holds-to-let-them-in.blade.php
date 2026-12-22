@@ -102,6 +102,9 @@
             @endif
 
             @forelse ($credential->grants as $grant)
+                @if ($grant->carries->yours)
+                    <x-design::note>{{ __('stacks.credentials.grants.is_yours') }}</x-design::note>
+                @endif
                 <x-operator::the-grant :grant="$grant" :offer="$this->offered($grant->waiting ? ChangingAGrant::Give : ChangingAGrant::Revoke)" />
             @empty
                 {{-- Granted to no plugin: what uses it is said above, and a grant adds nothing to say. --}}
@@ -116,7 +119,7 @@
         <x-design::heading>{{ __('stacks.credentials.grants.elsewhere') }}</x-design::heading>
         @forelse ($this->answer()->elsewhere as $grant)
             <x-design::card>
-                <x-design::strong>{{ __('stacks.credentials.grants.of', ['credential' => $grant->credential, 'whose' => $grant->whose]) }}</x-design::strong>
+                <x-design::strong>{{ __($grant->carries->said->key, $grant->carries->said->filling) }}</x-design::strong>
                 <x-operator::the-grant :grant="$grant" :offer="$this->offered($grant->waiting ? ChangingAGrant::Give : ChangingAGrant::Revoke)" />
             </x-design::card>
         @empty

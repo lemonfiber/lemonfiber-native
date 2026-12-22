@@ -49,7 +49,7 @@ use Tests\Support\WhatTheDeviceWouldDraw;
 /** Decisions the app offers to change through the stack's review. */
 const DECISIONS_OFFERED = [
     'DATA_ROOT', 'MEDIA_SERVER_MODE', 'LEMONFIBER_USENET', 'LEMONFIBER_TORRENT', 'LEMONFIBER_VPN', 'PUID', 'PGID', 'VPN_PROVIDER',
-    'INDEXER_URL', 'USENET_HOST', 'USENET_PORT', 'USENET_TLS', 'LEMONFIBER_FRONT_DOOR', 'TZ', 'LEMONFIBER_LOCALE',
+    'INDEXER_URL', 'INDEXER_PROTOCOL', 'USENET_HOST', 'USENET_PORT', 'USENET_TLS', 'LEMONFIBER_FRONT_DOOR', 'TZ', 'LEMONFIBER_LOCALE',
 ];
 
 /** Decisions the app names as changed at the machine, each with the requirement that excuses it. */
@@ -125,7 +125,7 @@ it('classifies every decision the contract declares as offered or excused, and f
     $declared = everyDecisionTheContractDeclares();
     $unclassified = array_values(array_diff($declared, [...DECISIONS_OFFERED, ...array_keys(DECISIONS_EXCUSED)]));
 
-    expect($declared)->toHaveCount(18)
+    expect($declared)->toHaveCount(19)
         ->and($unclassified)->toBe([], sprintf(
             "The stack lists these decisions and nobody here has said how the app offers them:\n  %s\n\n"
             . 'N1-R82 says every decision the stack lists is offered through its review, and N1-R83 names what '

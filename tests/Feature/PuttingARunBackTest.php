@@ -52,12 +52,14 @@ use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
+use Tests\Support\Fakes\AStackThatHoldsCredentials;
 use Tests\Support\Fakes\AStackThatKeepsARecord;
 use Tests\Support\Fakes\AStackThatPutsRunsBack;
 use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhereAScreenCanSendYou;
+use Tests\Support\YoursOnAPlugin;
 
 // Putting back one run the record shows: the record's own rows first, as the
 // agreement; the yes, sent for that run and nothing else; and the stack's
@@ -111,6 +113,7 @@ function thePuttingARunBackScreen(
     ?AKeychainInMemory $keychain = null,
     bool $signedIn = true,
     string $stamp = THE_RUN_PUT_BACK,
+    ?AStackThatHoldsCredentials $safekeeping = null,
 ): PuttingThatRunBack {
     $stack = theStackARunGoesBackOn();
     $keychain ??= AKeychainInMemory::working();
@@ -122,6 +125,7 @@ function thePuttingARunBackScreen(
     $screen = new PuttingThatRunBack(
         $history,
         $puttingBack,
+        $safekeeping ?? AStackThatHoldsCredentials::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)),
         $keychain,
         AroundThePhone::holding(StacksInMemory::holding($stack)),
         FrozenClock::at(Instant::atEpochSeconds(A_RUN_IS_PUT_BACK_AT)),
@@ -487,10 +491,10 @@ it('says each grant going back ended, that the plugin may still hold it and what
     $said = WhatTheDeviceWouldDraw::by($screen)->said();
 
     expect([$screen->done()->endedSaid, $screen->done()->givenSaid])->toBe([sprintf('stacks.run_back.%s.ended', $tense), sprintf('stacks.run_back.%s.given', $tense)])
-        ->and(array_map(static fn(AGrantEndedAsShown $end): array => [$end->credential, $end->whose, $end->plugin, $end->fills, $end->leaves->rotate], $screen->done()->ended))
-        ->toBe([['jellyfin.key', 'jellyfin', 'tdarr', 'library-scan', APluginAsItArrives::ROTATE]])
-        ->and(array_map(static fn(AGrantAsShown $grant): array => [$grant->credential, $grant->whose, $grant->plugin, $grant->fills, $grant->asks, $grant->approved->said, $grant->waiting], $screen->done()->given))
-        ->toBe([['plex.token', 'plex', 'tdarr', 'library-scan', 'tdarr-node', '', false]])
+        ->and(array_map(static fn(AGrantEndedAsShown $end): array => [...$end->carries->said->filling, $end->plugin, $end->fills, $end->leaves->rotate], $screen->done()->ended))
+        ->toBe([['credential' => 'jellyfin.key', 'whose' => 'jellyfin', 'tdarr', 'library-scan', APluginAsItArrives::ROTATE]])
+        ->and(array_map(static fn(AGrantAsShown $grant): array => [...$grant->carries->said->filling, $grant->plugin, $grant->fills, $grant->carries->asks->filling ?? [], $grant->approved->said, $grant->waiting], $screen->done()->given))
+        ->toBe([['credential' => 'plex.token', 'whose' => 'plex', 'tdarr', 'library-scan', ['asks' => 'tdarr-node'], '', false]])
         ->and($said)->toContain(__(sprintf('stacks.run_back.%s.ended', $tense)))
         ->and($said)->toContain(__('stacks.credentials.grants.of', ['credential' => 'jellyfin.key', 'whose' => 'jellyfin']))
         ->and($said)->toContain(__('stacks.credentials.ended.held'))
@@ -677,4 +681,18 @@ it('renders its own view, and the way back to the machine is a route', function 
     expect($screen->render()->name())->toBe('operator::putting-that-run-back')
         ->and($screen->stampNamed())->toBe(THE_RUN_PUT_BACK)
         ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->to(AStacksScreen::Health)))->toBe(HowThisStackIs::class);
+});
+
+it('says a grant of the operator\'s own credential going back ended or gave again is theirs, by the name the credentials read gives it', function (): void {
+    $report = aReportOfTheRun()->touchingGrants(YoursOnAPlugin::ended(), TheCredentialGrants::of(YoursOnAPlugin::granted()));
+    $safekeeping = AStackThatHoldsCredentials::holding(YoursOnAPlugin::held());
+    $screen = thePuttingARunBackScreen(AStackThatKeepsARecord::with(aRecordHoldingTheRun()), AStackThatPutsRunsBack::saying(HowPuttingARunBackIsGoing::done($report)), safekeeping: $safekeeping);
+    $screen->answer();
+    $screen->agree();
+    $screen->whileItRuns();
+    $said = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect(array_keys($said, __('stacks.credentials.grants.yours', ['credential' => YoursOnAPlugin::NAME]), strict: true))->toHaveCount(2)
+        ->and($said)->toContain(__('stacks.credentials.grants.handed_to', ['asks' => 'tdarr-node']))
+        ->and($safekeeping->askings())->toBe(1);
 });
