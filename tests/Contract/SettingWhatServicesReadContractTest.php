@@ -54,6 +54,7 @@ use Saloon\Http\Response;
 use Tests\Support\ASettingChangeAsReported;
 use Tests\Support\Fakes\AStackThatTunesItsSettings;
 use Tests\Support\Fakes\SequencedEntropy;
+use Tests\Support\TheProofsAnActOwed;
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheContractAccepts;
 
@@ -647,6 +648,8 @@ it('reads work that came back unreadable as an answer it could not read', functi
     'no word on what it leaves waiting' => [['waiting' => null], []],
     'a service left waiting that is a word' => [['waiting' => ['gluetun']], []],
     'why nothing restarted, as a number' => [['unrestarted' => 7], []],
+    'no word on what was stopped again' => [['stopped' => null], []],
+    'a proof that is a word' => [['proved' => ['answers']], []],
     'restarts that are a word' => [['restarts' => 'gluetun'], []],
     'restarts keyed rather than listed' => [['restarts' => ['first' => 'gluetun']], []],
     'a restart that is not a name' => [['restarts' => [7]], []],
@@ -728,6 +731,21 @@ it('the fake remembers each reading, each change rehearsed and agreed to, and ea
         ->and($tuning->carriedOut())->toBe([$yes])
         ->and(array_map(static fn(Job $job): string => $job->shown(), $tuning->followed()))->toBe([AStackThatTunesItsSettings::THE_CHANGE])
         ->and(whatTheSettingChangeCameTo($became))->toBe('ended');
+});
+
+it('reads what the proofs owed the services a change started came to, as the stack said each', function (): void {
+    $landed = whatAStackSaysOfAChangeToASetting([...TheProofsAnActOwed::onTheWire(), 'applied' => true], ['rehearsed' => false]);
+
+    $said = aTunerAnswered(MockResponse::make((string) json_encode($landed)))->whatBecameOf(aStackWhoseSettingsAreRead(), theSessionTheSettingsAreReadWith(), Job::named('a-job'))->either(
+        underway: static fn(): TheWordCarriedOut => new TheWordCarriedOut('underway'),
+        answered: static fn(TheSettingAsChanged $report): TheWordCarriedOut => new TheWordCarriedOut(TheProofsAnActOwed::said($report->reaches()->proofs())),
+        ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
+        refused: static fn(): TheWordCarriedOut => new TheWordCarriedOut('refused'),
+        met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
+    )->said;
+
+    expect($said)->toBe('proved indexes of radarr failed [It answered 502], answers of sonarr passed []; stopped radarr; left running sonarr (The engine did not answer the stop); unasked What the proofs came to could not be written to the record')
+        ->and(WhatTheContractAccepts::complaintsAbout('SettingsEnvelope', $landed))->toBe([]);
 });
 
 it('stands in for a stack with payloads the contract would accept', function (): void {

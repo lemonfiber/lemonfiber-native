@@ -15,6 +15,7 @@ final readonly class AProof
         private string $asks,
         private string $why,
         private WhatAProofCameTo $cameTo,
+        private string $service = '',
     ) {}
 
     /** The proof; a blank id, claim or question is refused. */
@@ -27,6 +28,12 @@ final readonly class AProof
         }
 
         return new self($proof, $establishes, $asks, trim($why), $cameTo);
+    }
+
+    /** The same proof, asked of this service. */
+    public function askedOf(ServiceId $service): self
+    {
+        return new self($this->proof, $this->establishes, $this->asks, $this->why, $this->cameTo, $service->named());
     }
 
     /** Its id. */
@@ -51,6 +58,12 @@ final readonly class AProof
     public function why(): string
     {
         return $this->why;
+    }
+
+    /** The service it asks, or blank where that is not said. */
+    public function service(): string
+    {
+        return $this->service;
     }
 
     /** What asking it came to. */

@@ -41,6 +41,7 @@ use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\SequencedEntropy;
+use Tests\Support\TheProofsAnActOwed;
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheContractAccepts;
 
@@ -228,6 +229,21 @@ it('reads what entering it came to: the secret, whose it is, that a value is hel
     }
 });
 
+it('reads what the proofs owed the services it started came to: each proof asked of its service, each service stopped again or left running with why, and why they went unkept', function (): void {
+    $finished = MockResponse::make((string) json_encode(whatAStackSaysOfASecretEntered(TheProofsAnActOwed::onTheWire())));
+
+    $said = aKeeperAnswered($finished)->whatBecameOf(aStackASecretIsEnteredOn(), theSessionASecretIsEnteredWith(), Job::named('a-job'))->either(
+        underway: static fn(): TheWordCarriedOut => new TheWordCarriedOut('underway'),
+        answered: static fn(TheSecretAsEntered $entered): TheWordCarriedOut => new TheWordCarriedOut(TheProofsAnActOwed::said($entered->reaches()->proofs())),
+        ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
+        refused: static fn(): TheWordCarriedOut => new TheWordCarriedOut('refused'),
+        met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
+    )->said;
+
+    expect($said)->toBe('proved indexes of radarr failed [It answered 502], answers of sonarr passed []; stopped radarr; left running sonarr (The engine did not answer the stop); unasked What the proofs came to could not be written to the record')
+        ->and(WhatTheContractAccepts::complaintsAbout('SettingsEnvelope', whatAStackSaysOfASecretEntered(TheProofsAnActOwed::onTheWire())))->toBe([]);
+});
+
 it('reads why a restart did not happen in the stack\'s words, and a core secret as the core\'s', function (): void {
     $finished = MockResponse::make((string) json_encode(whatAStackSaysOfASecretEntered(['whose' => ['of' => 'core'], 'restarts' => [], 'starts' => [], 'unrestarted' => ' gluetun is stopped '])));
 
@@ -292,6 +308,8 @@ it('reads work that came back unreadable as an answer it could not read', functi
     'a restart named blank' => [['restarts' => [' ']], []],
     'no word on what it starts' => [['starts' => null], []],
     'why nothing restarted, as a number' => [['unrestarted' => 7], []],
+    'no word on the proofs it asked' => [['proved' => null], []],
+    'a service left running with no reason' => [['unstopped' => [['service' => 'sonarr']]], []],
     'no word on what is still held back' => [[], ['waiting' => null]],
     'a listing beside it that cannot be read' => [[], ['secrets' => [['name' => 'vpn.key']]]],
 ]);

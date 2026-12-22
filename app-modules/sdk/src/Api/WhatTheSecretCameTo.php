@@ -13,12 +13,13 @@ use Modules\Sdk\Internal\APath;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\SettingsRows;
+use Modules\Sdk\Internal\TheProofsOwedRead;
 use Modules\Sdk\Internal\TheWaitingRead;
 
 use function trim;
 
 /**
- * The `settings` envelope a `settings-secret` run answered with: the secret it entered, whose it is, whether a value is held, the services it restarted and started, those still held back, and every setting after it.
+ * The `settings` envelope a `settings-secret` run answered with: the secret it entered, whose it is, whether a value is held, the services it restarted and started, what the proofs owed those it started came to, those still held back, and every setting after it.
  *
  * Refused whole with {@see SettingsAreUnreadable} where any part cannot be read,
  * an answer naming no secret entered among them.
@@ -46,7 +47,7 @@ final readonly class WhatTheSecretCameTo
                 self::services($entered, WireField::Starts, $at),
                 TheWaitingRead::in($data, SettingsAreUnreadable::missing(WireField::Waiting->value)),
                 trim(Optional::text($entered, WireField::Unrestarted, SettingsAreUnreadable::missing(APath::beneath($at, WireField::Unrestarted->value)))),
-            ),
+            )->proving(TheProofsOwedRead::in($entered, $at)),
             TheSettingsListed::in($envelope),
         );
     }

@@ -13,6 +13,7 @@ final readonly class AProofAsShown
      * @param string       $why         why it is worth asserting, or empty
      * @param string       $cameToSaid  what it came to, as a catalogue key
      * @param list<string> $said        each fault, the reason it was unproven, or each declared failure
+     * @param string       $of          the service it was asked of, or empty where the stack did not say
      */
     public function __construct(
         public string $establishes,
@@ -20,5 +21,6 @@ final readonly class AProofAsShown
         public string $why,
         public string $cameToSaid,
         public array $said,
+        public string $of = '',
     ) {}
 }

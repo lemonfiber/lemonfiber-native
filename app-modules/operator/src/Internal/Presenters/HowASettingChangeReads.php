@@ -79,6 +79,7 @@ final readonly class HowASettingChangeReads
                 starts: Listed::services($report->reaches()->starts()),
                 waiting: new HowAServiceWaitingReads()->these($report->reaches()->leavesWaiting()),
                 unrestarted: $report->reaches()->unrestarted(),
+                proofs: new HowTheProofsOwedRead()->came($report->reaches()->proofs()),
                 guards: new HowAMoveInPlaceReads()->guards($report->guards()),
             ),
         );
