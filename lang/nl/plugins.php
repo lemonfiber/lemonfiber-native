@@ -24,6 +24,11 @@ return [
     'unsigned' => 'Niets heeft hem ondertekend',
     'images' => 'Zijn images',
     'images_none' => 'Zijn record noemt geen images',
+    'owed' => [
+        'heading' => 'Openstaande bewijzen',
+        'proof_of' => ':proof, gevraagd aan :service',
+        'why' => 'Elk wordt gevraagd zodra een service die op een waarde wacht start, en blijft openstaan tot het standhoudt. Geen ervan is geslaagd of mislukt.',
+    ],
     'image' => ':service draait :image op :digest',
     'image_signed' => 'Ondertekend door :because',
     'image_unproven' => 'Onbewezen: :because',
@@ -80,6 +85,7 @@ return [
     // The rehearsal, and what an install came to.
     'rehearsal' => 'Oefening: er is niets geschreven. Dit is wat installeren zou doen',
     'installed_it' => 'Geïnstalleerd: vastgelegd, zijn bewijzen hielden stand en niets wat de machine controleert ging stuk',
+    'installed_it_owing' => 'Geïnstalleerd: vastgelegd, de bewijzen die gevraagd zijn hielden stand en niets wat de machine controleert ging stuk. De bewijzen hieronder staan nog open',
     'put_back' => 'Niet geïnstalleerd: iets hield geen stand, en de installatie is teruggedraaid',
     'not_installed' => 'Niet geïnstalleerd: de machine heeft hem niet vastgelegd',
     'changes' => 'Wijzigingen',
@@ -192,7 +198,7 @@ return [
     // Updating and removing.
     'working' => [
         'rehearse' => 'De machine vragen wat dit zou doen. Er wordt niets geschreven',
-        'install' => 'Bezig met installeren. Hij telt pas als geïnstalleerd als de machine hem heeft vastgelegd, zijn bewijzen hebben standgehouden en niets wat ze controleert stuk is gegaan',
+        'install' => 'Bezig met installeren. Hij telt pas als geïnstalleerd als de machine hem heeft vastgelegd, de bewijzen die hij vraagt hebben standgehouden en niets wat ze controleert stuk is gegaan',
         'update' => 'Bezig met bijwerken. De genoemde services stoppen, en hij telt pas als bijgewerkt als de nieuwe versie standhoudt',
         'remove' => 'Bezig met verwijderen. De genoemde services stoppen',
         'prove' => 'Zijn adapters opnieuw om hun bewijzen vragen',
@@ -235,6 +241,7 @@ return [
         'not_placed' => 'Versie :version kon niet volledig worden teruggezet',
     ],
     'updated_it' => 'Bijgewerkt: vastgelegd, zijn bewijzen hielden stand en niets wat de machine controleert ging stuk',
+    'updated_it_owing' => 'Bijgewerkt: vastgelegd, de bewijzen die gevraagd zijn hielden stand en niets wat de machine controleert ging stuk. De bewijzen hieronder staan nog open',
     'not_updated' => 'Niet bijgewerkt: de nieuwe versie hield geen stand',
     'removed_it' => 'Verwijderd: hij is van de machine en uit het register',
     'partly_removed' => 'Deels verwijderd: de bestanden zijn teruggezet, en het register noemt hem nog',

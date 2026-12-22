@@ -854,10 +854,6 @@ final readonly class UnreadOnEnvelopesMToZ
             'because' => 'The service restarted to take a wiring up. The wiring is drawn as restarted beside the service it belongs to; no requirement asks for the service that was restarted apart from it (`N1-R17`).',
         ],
         [
-            'path' => 'TraceEnvelope.untraced',
-            'because' => 'Each curator whose library could not be read, so an item could not be traced through it. The trace is drawn from the curators that answered, and no companion requirement asks for those that did not (`N1-R17`).',
-        ],
-        [
             'path' => 'SettingsEnvelope.change.proved[].came_to.declared[].constraint',
             'because' => 'As `PluginsEnvelope.install.proofs[].came_to.declared[].constraint`: a proof owed a service an act started is read by the reader of a proof an install asks.',
         ],

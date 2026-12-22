@@ -68,7 +68,8 @@ final readonly class PluginRecords
         return $plugin
             ->holding(TheCredentialGrants::of(...GrantRows::onTheRecord($row, APluginId::called($plugin->id())), ...GrantRows::declinedOnTheRecord($row, APluginId::called($plugin->id()))))
             ->capturing(SecretsCaptured::by($row, $plugin->id()))
-            ->vouchingFor(ImageVouchRows::of($row));
+            ->vouchingFor(ImageVouchRows::of($row))
+            ->owing(ProofsOwedRows::of($row));
     }
 
     /**

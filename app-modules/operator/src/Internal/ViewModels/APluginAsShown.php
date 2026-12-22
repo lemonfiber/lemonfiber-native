@@ -31,6 +31,7 @@ final readonly class APluginAsShown
      * @param list<AnAnswerOutOfContractAsShown> $outOfContract what its adapters answered outside their contracts, which it fills nothing for until it is proved again
      * @param list<AnImageAsShown> $images       each image it pins and what vouched for it
      * @param list<ACredentialNotGrantedAsShown> $declined each credential of another service the operator declined to grant it
+     * @param list<AProofOwedAsShown> $owed each proof it owes, neither passed nor failed
      */
     public function __construct(
         public string $name,
@@ -49,5 +50,6 @@ final readonly class APluginAsShown
         public array $outOfContract,
         public array $images,
         public array $declined,
+        public array $owed,
     ) {}
 }

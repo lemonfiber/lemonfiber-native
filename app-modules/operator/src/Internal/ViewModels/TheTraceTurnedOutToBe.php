@@ -7,8 +7,9 @@ namespace Modules\Operator\Internal\ViewModels;
 /**
  * What following one item produced, flattened for a template.
  *
- * Nothing asked for is its own answer, and a trace that could not be read is
- * an obstacle: neither is drawn as an item that got nowhere.
+ * Nothing asked for is its own answer, an item no curator that could be read
+ * holds while one could not be read is another, and a trace that could not be
+ * read is an obstacle: none is drawn as an item that got nowhere.
  */
 final readonly class TheTraceTurnedOutToBe
 {
@@ -24,6 +25,7 @@ final readonly class TheTraceTurnedOutToBe
      * @param list<string>         $disagreements where two services' views of it contradict
      * @param HowMuchIsHereAsShown $here         how much of a series is here, or nothing to count for a whole item
      * @param ASearchAsOffered|null $search       the search that would settle it, or null where no search would
+     * @param list<string>         $untraced      each curator whose library could not be read, by its name
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -38,5 +40,6 @@ final readonly class TheTraceTurnedOutToBe
         public array $disagreements,
         public HowMuchIsHereAsShown $here,
         public ?ASearchAsOffered $search = null,
+        public array $untraced = [],
     ) {}
 }

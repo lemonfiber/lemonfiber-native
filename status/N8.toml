@@ -16,5 +16,5 @@ requirement = [
   { id = "N8-R7", state = "done", evidence = ["app-modules/kernel/src/Api/HowTheGuardIsGoing.php", "app-modules/kernel/src/Api/WhatTheGuardSaw.php", "tests/Feature/GuardingWhileYouWatchTest.php"] },
   { id = "N8-R8", state = "done", evidence = ["app-modules/operator/src/Internal/Screens/WhereThisGotTo.php", "tests/Arch/EveryCadenceIsDeclaredTest.php", "tests/Feature/SeeingWhereThisGotToTest.php"] },
   { id = "N8-R9", state = "done", evidence = ["app-modules/kernel/src/Api/WhereItGotTo.php", "app-modules/kernel/tests/Api/WhereItGotToTest.php", "app-modules/sdk/tests/Api/TracesTest.php"] },
-  { id = "N8-R10", state = "open" },
+  { id = "N8-R10", state = "done", evidence = ["app-modules/kernel/src/Api/TheCuratorsNotRead.php", "app-modules/kernel/src/Api/WhereItGotTo.php", "app-modules/sdk/src/Api/Traces.php", "app-modules/operator/src/Internal/Presenters/HowATraceReads.php", "app-modules/operator/resources/views/where-this-got-to.blade.php", "app-modules/kernel/tests/Api/WhereItGotToTest.php", "app-modules/sdk/tests/Api/TracesTest.php", "tests/Contract/TracingContractTest.php", "tests/Feature/SeeingWhereThisGotToTest.php"] },
 ]

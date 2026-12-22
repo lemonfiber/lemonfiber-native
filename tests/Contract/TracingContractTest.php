@@ -14,6 +14,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\TheCuratorsNotRead;
 use Modules\Kernel\Api\Tracing;
 use Modules\Kernel\Api\WhatTheTraceFound;
 use Modules\Kernel\Api\WhatToFollow;
@@ -72,12 +73,21 @@ function everyWayOfFollowingAnItem(MockResponse $answered, WhereItGotTo $same, ?
 function everythingTheTraceSays(Tracing $tracing): string
 {
     return $tracing->tracedOn(aStackThatFollowsItems(), Session::of('a-session-not-a-secret'), WhatToFollow::called('Severance'))->either(
-        found: static fn(WhereItGotTo $trace): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s %s', $trace->item(), $trace->either(
+        found: static fn(WhereItGotTo $trace): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s %s%s', $trace->item(), $trace->either(
             nothingAskedFor: static fn(): TheWordCarriedOut => new TheWordCarriedOut('nothing asked for'),
             followed: static fn(WhatTheTraceFound $found): TheWordCarriedOut => new TheWordCarriedOut(whatWasFound($found)),
-        )->said)),
+            notKnown: static fn(string $stall): TheWordCarriedOut => new TheWordCarriedOut(sprintf('not known, %s', $stall)),
+        )->said, whatCouldNotBeRead($trace))),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
     )->said;
+}
+
+/** Each curator the trace could not be read through, as the end of a line, or nothing where it was read through every one. */
+function whatCouldNotBeRead(WhereItGotTo $trace): string
+{
+    $curators = iterator_to_array($trace->untraced(), preserve_keys: true);
+
+    return $curators === [] ? '' : sprintf(' untraced %s', implode(',', $curators));
 }
 
 /** What a followed trace found, as one line. */
@@ -157,6 +167,30 @@ it('reads nothing asked for as an answer of its own, on both', function (): void
     }
 });
 
+it('reads a trace nothing that could be read matched, while a curator could not be read, as not known, on both', function (): void {
+    $data = [...TracesToFollow::theSeriesAsAStackSendsIt(), 'matched' => false, 'furthest' => 'not-monitored', 'stall' => 'Not every library could be read', 'untraced' => ['Lidarr', 'Radarr']];
+    $answered = MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'trace', 'data' => $data]));
+    $same = WhereItGotTo::notKnown('Severance', TheCuratorsNotRead::named('Lidarr', 'Radarr'), 'Not every library could be read');
+
+    expect(WhatTheContractAccepts::complaintsAbout('TraceEnvelope', ['api_version' => 1, 'kind' => 'trace', 'data' => $data]))->toBe([]);
+
+    foreach (everyWayOfFollowingAnItem($answered, $same) as $which => $make) {
+        expect(everythingTheTraceSays($make()))->toBe('Severance not known, Not every library could be read untraced Lidarr,Radarr', $which);
+    }
+});
+
+it('reads each curator a followed trace could not be read through, on both', function (): void {
+    $data = [...TracesToFollow::theSeriesAsAStackSendsIt(), 'untraced' => ['Lidarr']];
+    $answered = MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'trace', 'data' => $data]));
+    $same = TracesToFollow::aSeriesStuckDownloading()->notTracedThrough(TheCuratorsNotRead::named('Lidarr'));
+
+    expect(WhatTheContractAccepts::complaintsAbout('TraceEnvelope', ['api_version' => 1, 'kind' => 'trace', 'data' => $data]))->toBe([]);
+
+    foreach (everyWayOfFollowingAnItem($answered, $same) as $which => $make) {
+        expect(everythingTheTraceSays($make()))->toStartWith('Severance uncertain|downloading|')->toEndWith('|no search settles it untraced Lidarr', $which);
+    }
+});
+
 it('tells a session that has ended from a stack that is not answering', function (): void {
     $table = [
         [MockResponse::make('{"error":"no"}', 401), Obstacle::of(KindOfObstacle::CredentialWasRefused)],
@@ -214,6 +248,7 @@ it('reads what a search that would settle the trace spends and covers, and sends
         found: static fn(WhereItGotTo $trace): TheWordCarriedOut => $trace->either(
             nothingAskedFor: static fn(): TheWordCarriedOut => new TheWordCarriedOut('nothing asked for'),
             followed: static fn(WhatTheTraceFound $found): TheWordCarriedOut => new TheWordCarriedOut(whatWasFound($found)),
+            notKnown: static fn(): TheWordCarriedOut => new TheWordCarriedOut('not known'),
         ),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
     )->said;

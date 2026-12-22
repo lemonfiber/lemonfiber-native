@@ -56,13 +56,44 @@ final readonly class HowATraceReads
     /** The stack answered, and this is where the item got to. */
     public function this(WhereItGotTo $trace, Instant $now): TheTraceTurnedOutToBe
     {
+        $untraced = [];
+
+        foreach ($trace->untraced() as $curator) {
+            $untraced[] = $curator;
+        }
+
         return $trace->either(
             nothingAskedFor: static fn(): TheTraceTurnedOutToBe => self::nothingFrom(HowTheReadingWent::itCameBack(), $trace->item()),
-            followed: static fn(WhatTheTraceFound $found): TheTraceTurnedOutToBe => self::followed($trace->item(), $found, $now),
+            followed: static fn(WhatTheTraceFound $found): TheTraceTurnedOutToBe => self::followed($trace->item(), $found, $untraced, $now),
+            notKnown: static fn(string $stall): TheTraceTurnedOutToBe => self::notKnown($trace->item(), $stall, $untraced),
         );
     }
 
-    private static function followed(string $item, WhatTheTraceFound $found, Instant $now): TheTraceTurnedOutToBe
+    /**
+     * No curator that could be read holds it, and these could not be read: no stage is drawn, and nobody asking for it is not said.
+     *
+     * @param list<string> $untraced
+     */
+    private static function notKnown(string $item, string $stall, array $untraced): TheTraceTurnedOutToBe
+    {
+        return new TheTraceTurnedOutToBe(
+            went: HowTheReadingWent::itCameBack(),
+            item: $item,
+            followed: false,
+            sureSaid: '',
+            isUncertain: false,
+            furthest: null,
+            stall: $stall,
+            stages: [],
+            history: [],
+            disagreements: [],
+            here: new HowMuchIsHereAsShown(null),
+            untraced: $untraced,
+        );
+    }
+
+    /** @param list<string> $untraced */
+    private static function followed(string $item, WhatTheTraceFound $found, array $untraced, Instant $now): TheTraceTurnedOutToBe
     {
         $stages = [];
 
@@ -103,6 +134,7 @@ final readonly class HowATraceReads
                 inParts: static fn(ASeriesCounted $series): HowMuchIsHereAsShown => new HowMuchIsHereAsShown(self::series($series)),
             ),
             search: $search instanceof ASearchAsOffered ? $search : null,
+            untraced: $untraced,
         );
     }
 
