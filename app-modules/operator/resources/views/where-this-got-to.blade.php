@@ -7,6 +7,15 @@
 <x-operator::content>
     @if ($this->answer()->item === '')
         <x-design::title>{{ __('health.trace.nothing_named') }}</x-design::title>
+    @elseif (! $this->answer()->followed && $this->answer()->untraced !== [])
+        {{-- Nothing that could be read is watching for it, and a library that
+             could not be read may hold it: not known, never nobody asked. --}}
+        <x-design::title>{{ __('health.trace.not_known', ['item' => $this->answer()->item]) }}</x-design::title>
+        @if ($this->answer()->stall !== '')
+            <x-design::notice>
+                <x-design::strong>{{ __('health.trace.stopped', ['why' => $this->answer()->stall]) }}</x-design::strong>
+            </x-design::notice>
+        @endif
     @elseif (! $this->answer()->followed)
         {{-- Nothing being watched for matched: nobody asked for it, which is
              an answer, and not the same one as a trace that could not be read. --}}
@@ -131,6 +140,17 @@
                 <x-design::row :headline="$disagreement" />
             @empty
                 <x-design::row :headline="__('health.trace.agree')" />
+            @endforelse
+        </x-design::section>
+    @endif
+
+    {{-- Each library that could not be read, by the name of what keeps it. --}}
+    @if ($this->answer()->item !== '')
+        <x-design::section :label="__('health.trace.untraced')">
+            @forelse ($this->answer()->untraced as $curator)
+                <x-design::row :headline="$curator" :supporting="__('health.trace.untraced_why')" />
+            @empty
+                <x-design::row :headline="__('health.trace.every_library_read')" />
             @endforelse
         </x-design::section>
     @endif
