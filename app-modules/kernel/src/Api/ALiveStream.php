@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Kernel\Api;
 
 use JsonSerializable;
+use SensitiveParameter;
 
 /**
  * A channel's live stream, opened for one member: where its bytes are served at the household's door, and until when.
@@ -69,7 +70,7 @@ final readonly class ALiveStream implements JsonSerializable
      * @param string $direct     where the tuner's own stream is served, or empty
      * @param string $transcoded where a transcoded playlist of it is served, or empty
      */
-    public static function opened(string $stream, string $direct, string $transcoded, Fingerprint $door, Instant $lapses): self
+    public static function opened(string $stream, #[SensitiveParameter] string $direct, #[SensitiveParameter] string $transcoded, Fingerprint $door, Instant $lapses): self
     {
         if ($stream === self::NOWHERE) {
             throw LiveStreamIsUnfit::unnamed();

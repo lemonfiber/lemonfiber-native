@@ -25,7 +25,9 @@ use Modules\Kernel\Api\WhoWasSwitchedOff;
 use Modules\Kernel\Api\WhoWasTakenBack;
 use Modules\Sdk\Api\Fields\InvitationField;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\Revealed;
 use Modules\Sdk\Internal\Wire;
+use SensitiveParameter;
 
 /**
  * Reads the `invitation` envelope into what asking somebody in came to.
@@ -101,9 +103,9 @@ final readonly class Invitations
         }
 
         $url = self::text($data, WireField::Address);
-        $decline = self::said($data, InvitationField::Decline);
+        $decline = self::said(Revealed::field($data, InvitationField::Decline), InvitationField::Decline);
         $address = $decline === null ? AnAddressToHand::at($url, $caution) : AnAddressToHand::declinable($url, $caution, $decline);
-        $join = self::said($data, InvitationField::Join);
+        $join = self::said(Revealed::field($data, InvitationField::Join), InvitationField::Join);
         $unjoinable = self::said($data, InvitationField::Unjoinable);
 
         return match (true) {
@@ -118,7 +120,7 @@ final readonly class Invitations
      *
      * @param array<mixed> $data
      */
-    private static function said(array $data, NamesAWireField $field): ?string
+    private static function said(#[SensitiveParameter] array $data, NamesAWireField $field): ?string
     {
         return array_key_exists($field->value, $data) && $data[$field->value] !== null ? self::text($data, $field) : null;
     }
@@ -271,7 +273,7 @@ final readonly class Invitations
      *
      * @param array<mixed> $data
      */
-    private static function text(array $data, NamesAWireField $field): string
+    private static function text(#[SensitiveParameter] array $data, NamesAWireField $field): string
     {
         return Required::text($data, $field, InvitationIsUnreadable::missing($field));
     }

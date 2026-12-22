@@ -13,8 +13,10 @@ use Lemonfiber\Sdk\Generated\GrantEnvelope;
 use Modules\Kernel\Api\AGrant;
 use Modules\Kernel\Api\GrantIsUnfit;
 use Modules\Sdk\Api\Fields\GrantField;
+use Modules\Sdk\Internal\Revealed;
 use Modules\Sdk\Internal\TheLastDayAGrantHolds;
 use Modules\Sdk\Internal\Wire;
+use SensitiveParameter;
 
 /**
  * The `grant` envelope, read into the grant a device plays with.
@@ -40,7 +42,7 @@ final readonly class Grants
             throw GrantIsUnreadable::missing(WireField::Data);
         }
 
-        $token = self::text($data, GrantField::Token);
+        $token = self::text(Revealed::field($data, GrantField::Token), GrantField::Token);
         $lapsesAt = TheLastDayAGrantHolds::lapsesAt(self::text($data, WireMoment::LastsUntil))
             ?? throw GrantIsUnreadable::missing(WireMoment::LastsUntil);
 
@@ -62,7 +64,7 @@ final readonly class Grants
     }
 
     /** @param array<array-key, mixed> $data */
-    private static function text(array $data, GrantField|WireMoment $field): string
+    private static function text(#[SensitiveParameter] array $data, GrantField|WireMoment $field): string
     {
         if (! array_key_exists($field->value, $data) || ! is_string($data[$field->value])) {
             throw GrantIsUnreadable::missing($field);

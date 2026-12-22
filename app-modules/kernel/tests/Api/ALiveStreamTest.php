@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Kernel\Tests\Api;
 
 use function expect;
+use function hash;
 use function it;
 use function json_encode;
 
@@ -12,11 +13,17 @@ use Modules\Kernel\Api\ALiveStream;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\LiveStreamIsUnfit;
+use Modules\Kernel\Api\Location;
+use Modules\Kernel\Api\LocationIsUnfit;
 use Modules\Kernel\Api\MustNotLeaveThisProcess;
 
 use function print_r;
 use function serialize;
+use function sprintf;
+use function str_contains;
 use function str_repeat;
+
+use Tests\Support\WhatTheAppWasHanded;
 
 /** A stream served both ways, its pass in each address. Named for this file. */
 function aStreamWithItsPass(): ALiveStream
@@ -68,4 +75,31 @@ it('refuses a stream with nothing to renew it by, or served nowhere', function (
         ->toBe('')
         ->and(ALiveStream::opened('s1', 'https://door.home/a.ts', '', $door, Instant::atEpochSeconds(1))->transcodedForThePlayer())
         ->toBe('');
+});
+
+it('leaves its addresses out of the refusal of a stream it cannot hold', function (): void {
+    $direct = sprintf('https://door.home/live/s1/stream.ts?lfpass=%s', hash('xxh128', 'a live stream refused'));
+    $thrown = null;
+
+    try {
+        ALiveStream::opened('', $direct, $direct, Fingerprint::of(str_repeat('c', Fingerprint::CHARACTERS)), Instant::atEpochSeconds(1));
+    } catch (LiveStreamIsUnfit $refused) {
+        $thrown = $refused;
+    }
+
+    expect($thrown)->toBeInstanceOf(LiveStreamIsUnfit::class)
+        ->and(!$thrown instanceof LiveStreamIsUnfit || str_contains(WhatTheAppWasHanded::on($thrown), hash('xxh128', 'a live stream refused')))->toBeFalse();
+});
+
+it('leaves a location out of its refusal where it is not at the door', function (): void {
+    $thrown = null;
+
+    try {
+        Location::of(sprintf('http://door.home/live/s1/stream.ts?lfpass=%s', hash('xxh128', 'a location refused')));
+    } catch (LocationIsUnfit $refused) {
+        $thrown = $refused;
+    }
+
+    expect($thrown)->toBeInstanceOf(LocationIsUnfit::class)
+        ->and(!$thrown instanceof LocationIsUnfit || str_contains(WhatTheAppWasHanded::on($thrown), hash('xxh128', 'a location refused')))->toBeFalse();
 });

@@ -55,7 +55,7 @@ final readonly class Located
      */
     public static function live(array $item, NamesAWireField $field, InvalidArgumentException $refused): string
     {
-        $at = Optional::text($item, $field, $refused);
+        $at = Optional::text(Revealed::field($item, $field), $field, $refused);
 
         try {
             return $at === '' ? '' : Location::of($at)->forThePlayer();
