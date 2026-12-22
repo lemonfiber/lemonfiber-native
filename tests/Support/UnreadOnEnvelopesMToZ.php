@@ -886,10 +886,6 @@ final readonly class UnreadOnEnvelopesMToZ
             'because' => 'As `SettingsEnvelope.change.unstopped`, for a secret entered rather than a setting changed.',
         ],
         [
-            'path' => 'TraceEnvelope.untraced',
-            'because' => 'Each curator whose library could not be read, so an item could not be traced through it. The trace is drawn from the curators that answered, and no companion requirement asks for those that did not (`N1-R17`).',
-        ],
-        [
             'path' => 'SettingsEnvelope.settings[].readers[].met',
             'because' => 'Whether the settings a service writes a setting under hold what it needs now. A setting\'s choices are drawn with each value\'s needs (`N25-R27`), and a service held back is drawn with what it waits for (`N25-R29`); no requirement asks for the variable\'s own condition beside them (`N1-R17`).',
         ],
