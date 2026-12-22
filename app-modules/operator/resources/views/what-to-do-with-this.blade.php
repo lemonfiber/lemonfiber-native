@@ -19,6 +19,12 @@
     <x-design::note>{{ __('health.summary.as_of', ['ago' => trans_choice($this->answer()->readAgo->said, $this->answer()->readAgo->count)]) }}</x-design::note>
 @endif
 
+{{-- A service marked because a proof owed it did not hold is said to be
+     that before anything else about it. --}}
+@if ($this->answer()->markOnTheService($this->thing()->named) !== null)
+    <x-operator::a-marked-service :mark="$this->answer()->markOnTheService($this->thing()->named)" />
+@endif
+
 @if ($this->asking() !== null)
     @if ($this->movedOn !== null)
         {{-- The last yes was refused because what it was given for moved:

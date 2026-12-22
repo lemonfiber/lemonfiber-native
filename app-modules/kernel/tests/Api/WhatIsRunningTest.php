@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Kernel\Api\AMarkOnAService;
 use Modules\Kernel\Api\AServiceWaiting;
 use Modules\Kernel\Api\Daemon;
 use Modules\Kernel\Api\Daemons;
@@ -11,6 +12,7 @@ use Modules\Kernel\Api\HowMuchItMatters;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Kernel\Api\TheServicesWaiting;
 use Modules\Kernel\Api\WhatAServiceWaitsFor;
 use Modules\Kernel\Api\WhatElseIsRunning;
@@ -81,4 +83,14 @@ it('carries what the stack holds back beside what it runs, and nothing held back
 
     expect(WhatIsRunning::these(Daemons::none(whatTheRunningVerbsCostHere()), WhatElseIsRunning::nothing(), $waiting)->waiting())->toBe($waiting)
         ->and(iterator_to_array(WhatIsRunning::met(AnObstacleOfEachKind::all()[0])->waiting(), preserve_keys: false))->toBe([]);
+});
+
+it('carries the marks the stack keeps on its services, none until it is given them, and none where it met an obstacle', function (): void {
+    $marked = TheMarksOnServices::these(AMarkOnAService::stoppedAgain(ServiceId::called('sonarr')));
+    $answer = WhatIsRunning::these(Daemons::none(whatTheRunningVerbsCostHere()), WhatElseIsRunning::nothing(), TheServicesWaiting::none());
+
+    expect($answer->marked())->toHaveCount(0)
+        ->and($answer->marking($marked)->marked())->toBe($marked)
+        ->and(whatCameBackAboutWhatRuns($answer->marking($marked)))->toBe('0 running')
+        ->and(WhatIsRunning::met(AnObstacleOfEachKind::all()[0])->marked())->toHaveCount(0);
 });

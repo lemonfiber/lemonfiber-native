@@ -11,7 +11,6 @@ use Modules\Kernel\Api\AServiceLeftRunning;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheProofs;
 use Modules\Kernel\Api\TheServicesLeftRunning;
-use Modules\Kernel\Api\WhatAProofSays;
 use Modules\Kernel\Api\WhatTheProofsOwedCameTo;
 use Modules\Sdk\Api\Fields\SettingsField;
 use Modules\Sdk\Api\NamesAWireField;
@@ -68,7 +67,7 @@ final readonly class TheProofsOwedRead
             static fn(string $said): SettingsAreUnreadable => SettingsAreUnreadable::word(
                 APath::beneath(APath::beneath($where, WireField::CameTo->value), WireField::Outcome->value),
                 $said,
-                ...self::outcomes(),
+                ...WhatAProofsVerdictWas::outcomes(),
             ),
         );
         $of = trim(Optional::text($row, WireField::Of, SettingsAreUnreadable::missing(APath::beneath($where, WireField::Of->value))));
@@ -95,23 +94,5 @@ final readonly class TheProofsOwedRead
         }
 
         return TheServicesLeftRunning::these(...$found);
-    }
-
-    /**
-     * Every outcome a proof asked can come to.
-     *
-     * @return list<string>
-     */
-    private static function outcomes(): array
-    {
-        $found = [];
-
-        foreach (WhatAProofSays::cases() as $says) {
-            if ($says !== WhatAProofSays::NotAsked) {
-                $found[] = $says->value;
-            }
-        }
-
-        return $found;
     }
 }

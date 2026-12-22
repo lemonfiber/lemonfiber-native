@@ -16,6 +16,7 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Supervising;
+use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Kernel\Api\TheServicesWaiting;
 use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatElseIsRunning;
@@ -279,6 +280,14 @@ final class AStackThatSupervises implements Supervising
     public function declaring(Forms $forms): self
     {
         return new self($this->answer, $this->acting, $this->becoming, WhatFormsThereAre::these($forms));
+    }
+
+    /** The same stack, which keeps these marks on its services, because a proof owed each did not hold. */
+    public function marking(TheMarksOnServices $marked): self
+    {
+        $answer = $this->answer;
+
+        return new self(static fn(): WhatIsRunning => $answer()->marking($marked), $this->acting, $this->becoming, $this->declares);
     }
 
     /** The same stack, whose forms could not be listed, for the reason given. */

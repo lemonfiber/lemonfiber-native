@@ -31,3 +31,11 @@ it('refuses a proof with no id, claim or question', function (string $proof, str
     'no claim' => ['answers', ' ', 'GET /ping'],
     'no question' => ['answers', 'It answers', ' '],
 ]);
+
+it('keeps a proof a mark names with no question beside it, and refuses one with no id or claim', function (): void {
+    $marked = AProof::marked('answers', 'It answers on its port', WhatAProofCameTo::passed());
+
+    expect([$marked->proof(), $marked->establishes(), $marked->asks(), $marked->why()])->toBe(['answers', 'It answers on its port', '', ''])
+        ->and(static fn(): AProof => AProof::marked(' ', 'It answers', WhatAProofCameTo::passed()))->toThrow(PluginSaysNothing::class)
+        ->and(static fn(): AProof => AProof::marked('answers', ' ', WhatAProofCameTo::passed()))->toThrow(PluginSaysNothing::class);
+});

@@ -152,10 +152,10 @@ final readonly class WhatASearchCameTo
     /** @param array<mixed> $row */
     private static function stands(array $row, string $where): WhereAFoundTitleStands
     {
-        $said = self::text($row, APath::beneath($where, AskableField::Stands->value), AskableField::Stands);
+        $said = self::text($row, APath::beneath($where, WireField::Stands->value), WireField::Stands);
 
         return WhereAFoundTitleStands::tryFrom($said)
-            ?? throw SearchIsUnreadable::word(AskableField::Stands->value, $said, ...array_map(static fn(WhereAFoundTitleStands $case): string => $case->value, WhereAFoundTitleStands::cases()));
+            ?? throw SearchIsUnreadable::word(WireField::Stands->value, $said, ...array_map(static fn(WhereAFoundTitleStands $case): string => $case->value, WhereAFoundTitleStands::cases()));
     }
 
     /** @param array<mixed> $row */

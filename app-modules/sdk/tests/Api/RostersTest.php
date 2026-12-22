@@ -180,6 +180,7 @@ function aRosterOf(array $differently = []): array
             'state' => 'running',
         ]],
         'waiting' => [['service' => 'gluetun', 'wants' => [['kind' => 'secret', 'secret' => 'vpn.key']]]],
+        'marked' => [],
     ];
 }
 

@@ -50,9 +50,6 @@ enum PluginsField: string implements NamesAWireField
     /** The API a recipe's call reaches its destination in, as the plugin providing that service declares it. */
     case Native = 'native';
 
-    /** Every proof that has to hold before a plugin is installed. */
-    case Proofs = 'proofs';
-
     /** Whether proving a plugin again cleared every answer kept against it. */
     case Cleared = 'cleared';
 

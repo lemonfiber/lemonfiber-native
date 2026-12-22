@@ -30,6 +30,18 @@ final readonly class AProof
         return new self($proof, $establishes, $asks, trim($why), $cameTo);
     }
 
+    /** A proof a mark on a service names: its id, what it establishes and what it came to, with no question beside it; a blank id or claim is refused. */
+    public static function marked(string $proof, string $establishes, WhatAProofCameTo $cameTo): self
+    {
+        foreach (['proof' => $proof, 'establishes' => $establishes] as $field => $said) {
+            if (trim($said) === '') {
+                throw PluginSaysNothing::about($field);
+            }
+        }
+
+        return new self($proof, $establishes, '', '', $cameTo);
+    }
+
     /** The same proof, asked of this service. */
     public function askedOf(ServiceId $service): self
     {

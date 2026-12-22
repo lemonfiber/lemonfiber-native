@@ -80,7 +80,7 @@ trait AsksWhatTheStackIsRunning
 
         return $running->either(
             these: static fn(Daemons $daemons): WhatThisStackRunsTurnedOutToBe
-                => new HowAListingReads()->these($daemons, $running->waiting()),
+                => new HowAListingReads()->these($daemons, $running->waiting(), $running->marked()),
             met: $this->lettingGoIfRefused($stack, $session, new HowAListingReads()->met(...)),
         );
     }
