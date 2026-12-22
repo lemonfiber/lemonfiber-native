@@ -52,6 +52,7 @@ use Modules\Kernel\Api\Whose;
 use Tests\Support\AMemberOnTheirProfile;
 use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
+use Tests\Support\Catalogue;
 use Tests\Support\Fakes\AHouseThatNamesItsLanguages;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AMemberWhoIsOwed;
@@ -227,15 +228,34 @@ function theSearchSearchedOver(AStackThatOffers $offering): LookingForATitle
     return $screen;
 }
 
+/**
+ * Where a line is drawn among what a screen says, and -1 where it is not drawn at all.
+ *
+ * @param list<string> $said
+ */
+function whereTheLineIsDrawn(array $said, string $line): int
+{
+    $at = array_search($line, $said, strict: true);
+
+    return $at === false ? -1 : $at;
+}
+
+/** Where a word sits in what a screen draws, and -1 where it is not drawn at all. */
+function whereTheWordsAreDrawn(string $drawn, string $words): int
+{
+    $at = strpos($drawn, $words);
+
+    return $at === false ? -1 : $at;
+}
+
 it('tells a member beside Play that playing is not working, in the core\'s sentence and remedy as written', function (): void {
     $said = WhatTheDeviceWouldDraw::by(theFilmsPageOver(aHouseSayingTheseAreNotWorking(AMembersAct::Play)))->said();
-    $play = array_search(__('household.title.play'), $said, strict: true);
-    $told = array_search('Doing play isn\'t working right now, and whoever runs the house has been told.', $said, strict: true);
+    $play = whereTheLineIsDrawn($said, Catalogue::line('household.title.play'));
+    $told = whereTheLineIsDrawn($said, 'Doing play isn\'t working right now, and whoever runs the house has been told.');
 
-    expect($play)->toBeInt()
-        ->and($told)->toBeInt()
+    expect($play)->toBeGreaterThan(-1)
         ->and($told)->toBeGreaterThan($play)
-        ->and($told)->toBeLessThan(array_search('A crew answers a distress call.', $said, strict: true))
+        ->and($told)->toBeLessThan(whereTheLineIsDrawn($said, 'A crew answers a distress call.'))
         ->and($said)->toContain('Try play again a little later.');
 });
 
@@ -270,14 +290,12 @@ it('tells a member on what they searched for that asking is not working, and not
 
 it('tells a member on Home that playing and live TV are not working, each where it is offered', function (): void {
     $said = WhatTheDeviceWouldDraw::by(theHomeOver(aHouseSayingTheseAreNotWorking(AMembersAct::Play, AMembersAct::LiveTv)))->said();
-    $played = array_search('Doing play isn\'t working right now, and whoever runs the house has been told.', $said, strict: true);
-    $live = array_search(__('household.live.heading'), $said, strict: true);
-    $tuned = array_search('Doing live-tv isn\'t working right now, and whoever runs the house has been told.', $said, strict: true);
+    $played = whereTheLineIsDrawn($said, 'Doing play isn\'t working right now, and whoever runs the house has been told.');
+    $live = whereTheLineIsDrawn($said, Catalogue::line('household.live.heading'));
+    $tuned = whereTheLineIsDrawn($said, 'Doing live-tv isn\'t working right now, and whoever runs the house has been told.');
 
-    expect($played)->toBeInt()
-        ->and($live)->toBeInt()
-        ->and($tuned)->toBeInt()
-        ->and($played)->toBeLessThan($live)
+    expect($played)->toBeGreaterThan(-1)
+        ->and($live)->toBeGreaterThan($played)
         ->and($tuned)->toBe($live + 1)
         ->and($said)->toContain('Try play again a little later.', 'Try live-tv again a little later.');
 });
@@ -298,10 +316,10 @@ it('names no act not working where this phone holds no session for the house', f
 it('tells a member on a title\'s page that asking is not working, above Ask, and nothing where it is', function (): void {
     $stalled = WhatTheDeviceWouldDraw::by(theAskingPageOver(aHouseSayingTheseAreNotWorking(AMembersAct::Ask)))->said();
     $working = WhatTheDeviceWouldDraw::by(theAskingPageOver(aHouseSayingTheseAreNotWorking(AMembersAct::Play, AMembersAct::LiveTv)))->said();
-    $told = array_search('Doing ask isn\'t working right now, and whoever runs the house has been told.', $stalled, strict: true);
+    $told = whereTheLineIsDrawn($stalled, 'Doing ask isn\'t working right now, and whoever runs the house has been told.');
 
-    expect($told)->toBeInt()
-        ->and($told)->toBeLessThan(array_search(__('household.found.ask'), $stalled, strict: true))
+    expect($told)->toBeGreaterThan(-1)
+        ->and($told)->toBeLessThan(whereTheLineIsDrawn($stalled, Catalogue::line('household.found.ask')))
         ->and($stalled)->toContain('Asking for it waits for a yes.', 'Try ask again a little later.')
         ->and($working)->toContain(__('household.found.ask'))
         ->and(implode("\n", $working))->not->toContain('isn\'t working right now');
@@ -314,13 +332,13 @@ it('tells a member beside letting a device in that signing in is not working, an
     $working = $phone->profileOf(aHouseWithAnActNotWorking(), offering: aHouseSayingTheseAreNotWorking(AMembersAct::Play, AMembersAct::Ask, AMembersAct::LiveTv));
     $working->watchOnAnotherDevice();
     $drawn = (string) json_encode(WhatTheDeviceWouldDraw::tree($stalled));
-    $told = strpos($drawn, 'Doing sign-in isn');
-    $letIn = strpos($drawn, '"Let it in"');
+    $told = whereTheWordsAreDrawn($drawn, 'Doing sign-in isn');
+    $stillDrawn = (string) json_encode(WhatTheDeviceWouldDraw::tree($working));
 
-    expect($drawn)->toContain('Doing sign-in isn', 'Try sign-in again a little later.')
-        ->and($told)->toBeInt()
-        ->and($letIn)->toBeInt()
-        ->and($told < $letIn)->toBeTrue()
+    expect($drawn)->toContain('Try sign-in again a little later.')
+        ->and($told)->toBeGreaterThan(-1)
+        ->and($told)->toBeLessThan(whereTheWordsAreDrawn($drawn, '"Let it in"'))
         ->and($drawn)->not->toContain('Doing play isn')
-        ->and((string) json_encode(WhatTheDeviceWouldDraw::tree($working)))->toContain('"Let it in"')->not->toContain('Doing sign-in isn', 'Try sign-in again a little later.');
+        ->and($stillDrawn)->toContain('"Let it in"')
+        ->and($stillDrawn)->not->toContain('Doing sign-in isn', 'Try sign-in again a little later.');
 });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_key_exists;
 use function count;
 
 use Countable;
@@ -41,7 +42,7 @@ final readonly class TheActsNotWorking implements Countable
     /** What the core told the household of this act, or that it said nothing, where it names it not. */
     public function whatIsSaidOf(AMembersAct $act): WhatTheHouseholdWasTold
     {
-        return $this->told[$act->value] ?? WhatTheHouseholdWasTold::nothing();
+        return array_key_exists($act->value, $this->told) ? $this->told[$act->value] : WhatTheHouseholdWasTold::nothing();
     }
 
     public function count(): int

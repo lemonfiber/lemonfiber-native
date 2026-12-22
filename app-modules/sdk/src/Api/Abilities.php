@@ -46,6 +46,10 @@ final readonly class Abilities
     public static function in(Envelope $envelope, StackId $stack): Capabilities
     {
         $data = self::payload(Wire::checked($envelope));
+
+        if (! is_array($data)) {
+            throw CapabilitiesAreUnreadable::missing(CapabilitiesField::Capabilities);
+        }
         $declared = [];
 
         foreach (self::listed($data) as $path => $said) {
@@ -91,11 +95,11 @@ final readonly class Abilities
         }
 
         $act = AMembersAct::tryFrom(Required::text($row, ActWireField::Act, $unreadable)) ?? throw $unreadable;
-        $obstacle = $row[CapabilitiesField::Obstacle->value] ?? null;
-
-        if (! is_array($obstacle)) {
+        if (! array_key_exists(CapabilitiesField::Obstacle->value, $row) || ! is_array($row[CapabilitiesField::Obstacle->value])) {
             throw CapabilitiesAreUnreadable::missing(CapabilitiesField::Obstacle);
         }
+
+        $obstacle = $row[CapabilitiesField::Obstacle->value];
 
         return AnActNotWorking::said($act, WhatTheHouseholdWasTold::said(
             Required::text($obstacle, WireField::Said, CapabilitiesAreUnreadable::missing(WireField::Said)),
@@ -104,19 +108,16 @@ final readonly class Abilities
     }
 
     /**
-     * The payload, as it actually arrived, refused where it is not a table.
+     * The payload, as it actually arrived.
      *
-     * Read as `mixed` first, for {@see Rosters::payload()}'s reason: the
+     * `mixed` deliberately, for {@see Rosters::payload()}'s reason: the
      * generated envelope asserts its shape without checking it.
      *
-     * @param  Envelope<mixed> $envelope
-     * @return array<mixed>
+     * @param Envelope<mixed> $envelope
      */
-    private static function payload(Envelope $envelope): array
+    private static function payload(Envelope $envelope): mixed
     {
-        $data = CapabilitiesEnvelope::in($envelope)->data;
-
-        return is_array($data) ? $data : throw CapabilitiesAreUnreadable::missing(CapabilitiesField::Capabilities);
+        return CapabilitiesEnvelope::in($envelope)->data;
     }
 
     /**

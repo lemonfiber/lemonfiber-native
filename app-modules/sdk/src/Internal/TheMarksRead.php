@@ -125,7 +125,7 @@ final readonly class TheMarksRead
 
         return AProof::marked(
             Required::text($row, WireField::Proof, RosterIsUnreadable::at(APath::beneath($where, WireField::Proof->value))),
-            Required::text($row, WireField::Establishes, RosterIsUnreadable::at(APath::beneath($where, WireField::Establishes->value))),
+            Required::text($row, PluginWireField::Establishes, RosterIsUnreadable::at(APath::beneath($where, PluginWireField::Establishes->value))),
             $cameTo,
         )->askedOf(ServiceId::called(Required::text($row, WireField::Of, RosterIsUnreadable::at(APath::beneath($where, WireField::Of->value)))));
     }

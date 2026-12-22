@@ -117,7 +117,9 @@ final class WhatEachStackOffers
     /** Which of this session's own acts this stack said are not working, from what is held; none where nothing is. */
     public function notWorkingFor(Stack $stack, Session $session): TheActsNotWorking
     {
-        return $this->heldFor($stack, $session)?->notWorking() ?? TheActsNotWorking::none();
+        $held = $this->heldFor($stack, $session);
+
+        return $held === null ? TheActsNotWorking::none() : $held->notWorking();
     }
 
     /** Let go of what one stack said, and say whether anything was held. */
