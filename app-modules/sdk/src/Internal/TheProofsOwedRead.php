@@ -62,7 +62,7 @@ final readonly class TheProofsOwedRead
             throw SettingsAreUnreadable::missing($where);
         }
 
-        return WhatAProofsVerdictWas::proof(
+        $proof = WhatAProofsVerdictWas::proof(
             $row,
             static fn(NamesAWireField $field): SettingsAreUnreadable => SettingsAreUnreadable::missing(APath::beneath($where, $field->value)),
             static fn(string $said): SettingsAreUnreadable => SettingsAreUnreadable::word(
@@ -70,7 +70,10 @@ final readonly class TheProofsOwedRead
                 $said,
                 ...self::outcomes(),
             ),
-        )->askedOf(Optional::text($row, WireField::Of, SettingsAreUnreadable::missing(APath::beneath($where, WireField::Of->value))));
+        );
+        $of = trim(Optional::text($row, WireField::Of, SettingsAreUnreadable::missing(APath::beneath($where, WireField::Of->value))));
+
+        return $of === '' ? $proof : $proof->askedOf(ServiceId::called($of));
     }
 
     /** @param array<mixed> $act */

@@ -110,7 +110,7 @@ return [
     ],
     'proof_asked_of' => 'Gevraagd aan :service',
     'proved' => [
-        'heading' => 'De bewijzen die het de gestarte diensten schuldig was',
+        'heading' => 'Gevraagde bewijzen',
         'left_running' => 'Draait nog, al hield een bewijs dat het schuldig is geen stand',
         'not_stopped' => 'Het kon niet opnieuw worden gestopt: :why',
         'still_running' => ':service draait nog',

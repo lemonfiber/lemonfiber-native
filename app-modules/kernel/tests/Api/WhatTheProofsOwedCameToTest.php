@@ -21,7 +21,7 @@ use Modules\Kernel\Api\WhatTheChangeReaches;
 use Modules\Kernel\Api\WhatTheProofsOwedCameTo;
 
 it('keeps each proof asked, each service stopped again or left running, and why they went unasked, as the stack said them', function (): void {
-    $proved = TheProofs::these(AProof::of('answers', 'It answers on its port', 'GET /ping', '', WhatAProofCameTo::passed())->askedOf(' sonarr '));
+    $proved = TheProofs::these(AProof::of('answers', 'It answers on its port', 'GET /ping', '', WhatAProofCameTo::passed())->askedOf(ServiceId::called('sonarr')));
     $stopped = Services::these(ServiceId::called('radarr'));
     $unstopped = TheServicesLeftRunning::these(AServiceLeftRunning::said(ServiceId::called('sonarr'), 'the engine did not answer'));
     $came = WhatTheProofsOwedCameTo::said($proved, $stopped, $unstopped, 'the record could not be written');

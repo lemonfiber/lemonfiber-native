@@ -77,7 +77,7 @@ function theArrsWaiting(): TheServicesSettings
 /** A proof asked of a service an act started, as the stack said it came to. */
 function aProofAskedOf(string $service, string $establishes, WhatAProofCameTo $cameTo): AProof
 {
-    return AProof::of(sprintf('%s-proof', $service), $establishes, 'GET /ping', '', $cameTo)->askedOf($service);
+    return AProof::of(sprintf('%s-proof', $service), $establishes, 'GET /ping', '', $cameTo)->askedOf(ServiceId::called($service));
 }
 
 /** Starting sonarr, radarr and lidarr, where a proof did not hold: radarr stopped again, sonarr and lidarr left running for two reasons, one proof unproven and one that held. */

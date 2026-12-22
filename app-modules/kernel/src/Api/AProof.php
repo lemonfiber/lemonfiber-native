@@ -30,10 +30,10 @@ final readonly class AProof
         return new self($proof, $establishes, $asks, trim($why), $cameTo);
     }
 
-    /** The same proof, asked of this service; blank where the stack did not settle which. */
-    public function askedOf(string $service): self
+    /** The same proof, asked of this service. */
+    public function askedOf(ServiceId $service): self
     {
-        return new self($this->proof, $this->establishes, $this->asks, $this->why, $this->cameTo, trim($service));
+        return new self($this->proof, $this->establishes, $this->asks, $this->why, $this->cameTo, $service->named());
     }
 
     /** Its id. */

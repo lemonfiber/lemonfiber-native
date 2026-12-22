@@ -110,7 +110,7 @@ return [
     ],
     'proof_asked_of' => 'Asked of :service',
     'proved' => [
-        'heading' => 'The proofs it owed the services it started',
+        'heading' => 'Proofs asked',
         'left_running' => 'Still running, though a proof it owes did not hold',
         'not_stopped' => 'It could not be stopped again: :why',
         'still_running' => ':service is still running',
