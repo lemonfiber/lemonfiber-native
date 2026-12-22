@@ -49,6 +49,7 @@ use Modules\Kernel\Api\WhereItPlays;
 use Modules\Kernel\Api\WhetherItIsOffered;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Kernel\Api\Whose;
+use Tests\Support\AMemberOnTheirProfile;
 use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AHouseThatNamesItsLanguages;
@@ -304,4 +305,22 @@ it('tells a member on a title\'s page that asking is not working, above Ask, and
         ->and($stalled)->toContain('Asking for it waits for a yes.', 'Try ask again a little later.')
         ->and($working)->toContain(__('household.found.ask'))
         ->and(implode("\n", $working))->not->toContain('isn\'t working right now');
+});
+
+it('tells a member beside letting a device in that signing in is not working, and nothing where it is', function (): void {
+    $phone = new AMemberOnTheirProfile(aHouseWithAnActNotWorking());
+    $stalled = $phone->profileOf(aHouseWithAnActNotWorking(), offering: aHouseSayingTheseAreNotWorking(AMembersAct::SignIn, AMembersAct::Play));
+    $stalled->watchOnAnotherDevice();
+    $working = $phone->profileOf(aHouseWithAnActNotWorking(), offering: aHouseSayingTheseAreNotWorking(AMembersAct::Play, AMembersAct::Ask, AMembersAct::LiveTv));
+    $working->watchOnAnotherDevice();
+    $drawn = (string) json_encode(WhatTheDeviceWouldDraw::tree($stalled));
+    $told = strpos($drawn, 'Doing sign-in isn');
+    $letIn = strpos($drawn, '"Let it in"');
+
+    expect($drawn)->toContain('Doing sign-in isn', 'Try sign-in again a little later.')
+        ->and($told)->toBeInt()
+        ->and($letIn)->toBeInt()
+        ->and($told < $letIn)->toBeTrue()
+        ->and($drawn)->not->toContain('Doing play isn')
+        ->and((string) json_encode(WhatTheDeviceWouldDraw::tree($working)))->toContain('"Let it in"')->not->toContain('Doing sign-in isn', 'Try sign-in again a little later.');
 });

@@ -1,3 +1,4 @@
+@use('Modules\Kernel\Api\AMembersAct')
 <x-operator::screen-opens :title="__('household.tabs.profile')" :back="$this->hasAWayBack()" :signed-in="$this->maySignOut()" />
 
 <x-operator::content>
@@ -92,6 +93,8 @@
                 autocorrect="off"
                 autocapitalize="none"
             />
+
+            <x-household::not-working-now :now="$this->whatIsNotWorking(AMembersAct::SignIn)" />
 
             <x-design::action :label="__('household.another_device.let_in')" tap="letTheDeviceIn()" />
 

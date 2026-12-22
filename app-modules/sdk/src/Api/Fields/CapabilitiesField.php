@@ -19,4 +19,10 @@ enum CapabilitiesField: string implements NamesAWireField
 
     /** Each path the stack serves, and what it says about it. */
     case Capabilities = 'capabilities';
+
+    /** Each of the member's own acts the stack says is not working right now. */
+    case Stalled = 'stalled';
+
+    /** What the stack told the household of an act that is not working. */
+    case Obstacle = 'obstacle';
 }

@@ -50,7 +50,8 @@ use Native\Mobile\Edge\NativeComponent;
  * phone by `watching` and never sent to the house; subtitles are offered in
  * the languages the house names. Another device is let in by the code its own
  * app shows, typed in a sheet over the tab, and offered only where the house
- * says it can let one in. Taking the house off the
+ * says it can let one in, with what the house says where signing in is not
+ * working right now. Taking the house off the
  * phone is asked here, where the question can say that nothing changes at the
  * house, and then lands where the app goes once a stack is gone.
  */
@@ -62,6 +63,7 @@ final class YourCornerOfTheHouse extends NativeComponent
     use FindsItsWayAroundTheHouse;
     use LetsGoOfARefusedSession;
     use DrawsItsTemplate;
+    use TellsWhatIsNotWorking;
 
     public const string TEMPLATE = 'household::your-corner-of-the-house';
 

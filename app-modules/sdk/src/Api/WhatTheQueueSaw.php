@@ -147,7 +147,7 @@ final readonly class WhatTheQueueSaw
         $table = self::table($row, QueueField::Acts);
         $outcome = Required::text($table, WireField::Outcome, QueueIsUnreadable::missing(WireField::Outcome));
         $taken = AnActTaken::took(
-            self::act(Required::text($table, QueueField::Act, QueueIsUnreadable::missing(QueueField::Act)), QueueField::Act),
+            self::act(Required::text($table, ActWireField::Act, QueueIsUnreadable::missing(ActWireField::Act)), ActWireField::Act),
             WhatBecameOfAnAct::tryFrom($outcome) ?? throw QueueIsUnreadable::word(WireField::Outcome, $outcome, ...array_map(static fn(WhatBecameOfAnAct $one): string => $one->value, WhatBecameOfAnAct::cases())),
             Optional::text($table, WireField::Why, QueueIsUnreadable::missing(WireField::Why)),
         );
