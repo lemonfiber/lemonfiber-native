@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_map;
-
 use InvalidArgumentException;
-use Modules\Kernel\Api\KindOfNotification;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -60,13 +56,11 @@ final class AlertsAreUnreadable extends InvalidArgumentException
     }
 
     /** A kind of notification at this position that this app has no case for, refused so no switch is offered for something else. */
-    public static function kind(string $said, int $position): self
+    public static function kind(int $position): self
     {
         return new self(sprintf(
-            'Kind %d in the alerts envelope is `%s`, and this app reads %s. A switch offered under the nearest word would hold back, or let through, something the operator did not choose.',
+            'Kind %d in the alerts envelope is not a word. Every kind the contract describes is one, so this answer did not come from a lemonfiber of a version this app can read.',
             $position,
-            $said,
-            TheWordsItReads::quoted(...array_map(static fn(KindOfNotification $kind): string => $kind->value, KindOfNotification::cases())),
         ));
     }
 }

@@ -43,7 +43,7 @@ enum Tone: string
             HowItStands::Healthy => self::Fine,
             HowItStands::Advisory, HowItStands::Degraded, HowItStands::Stopped, HowItStands::Unconfigured => self::Attention,
             HowItStands::Broken, HowItStands::Critical => self::Trouble,
-            HowItStands::Unknown => self::Unknown,
+            HowItStands::Unknown, HowItStands::Something => self::Unknown,
         };
     }
 

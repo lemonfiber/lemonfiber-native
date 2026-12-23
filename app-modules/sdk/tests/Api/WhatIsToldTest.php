@@ -90,14 +90,18 @@ it('reads a stack that raises no kind of notification', function (): void {
     expect(iterator_to_array(WhatIsTold::in(alertsSaying([...aQuietSetting(), 'kinds' => []]))->kinds(), preserve_keys: false))->toBe([]);
 });
 
-// `alerts` is stood in for and not judged: each case is a kind the contract does not describe, which no stack sends.
-it('refuses a kind of notification it has no case for, naming where it stood', function (mixed $kind, string $said): void {
-    expect(fn(): WhatTheOperatorIsTold => WhatIsTold::in(alertsSaying([...aQuietSetting(), 'kinds' => ['problem', $kind]])))
-        ->toThrow(AlertsAreUnreadable::class, sprintf('Kind 1 in the alerts envelope is `%s`', $said));
-})->with([
-    'a word it does not read' => ['gossip', 'gossip'],
-    'not a word' => [7, ''],
-]);
+it('reads a kind of notification it has no word for as such, beside the kinds it has a word for', function (): void {
+    $told = WhatIsTold::in(alertsSaying([...aQuietSetting(), 'kinds' => ['from-a-newer-stack', 'problem', 'backup']]));
+
+    expect(iterator_to_array($told->kinds(), preserve_keys: false))->toBe([KindOfNotification::Problem, KindOfNotification::Backup, KindOfNotification::Something])
+        ->and(everythingToldIn($told))->toBe('quiet/Only what needs you today/[]');
+});
+
+// `alerts` is stood in for and not judged: the case is a kind that is not a word, which no stack sends.
+it('refuses a kind of notification that is not a word, naming where it stood', function (): void {
+    expect(fn(): WhatTheOperatorIsTold => WhatIsTold::in(alertsSaying([...aQuietSetting(), 'kinds' => ['problem', 7]])))
+        ->toThrow(AlertsAreUnreadable::class, 'Kind 1 in the alerts envelope is not a word');
+});
 
 it('refuses a preset or meaning that is blank or not text', function (mixed $said): void {
     expect(fn(): WhatTheOperatorIsTold => WhatIsTold::in(alertsSaying([...aQuietSetting(), 'means' => $said])))->toThrow(AlertsAreUnreadable::class, '`means`');

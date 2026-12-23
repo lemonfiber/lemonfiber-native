@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use Modules\Kernel\Api\AWordFromTheStack;
 use Modules\Kernel\Api\Category;
 use Modules\Kernel\Api\Conclusion;
 use Modules\Kernel\Api\HowItStands;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\Undoing;
 use Tests\Support\Catalogue;
 
@@ -26,13 +28,19 @@ use Tests\Support\Catalogue;
 /**
  * What a case is called in the catalogue.
  *
+ * A set's case for a word this app has no word for is left out: it is said in
+ * the words every such case shares, `words.something_else`.
+ *
  * @param list<BackedEnum> $cases
  *
  * @return list<string>
  */
 function keyedBy(array $cases): array
 {
-    return array_map(static fn(BackedEnum $case): string => (string) $case->value, $cases);
+    return array_values(array_map(
+        static fn(BackedEnum $case): string => (string) $case->value,
+        array_filter($cases, static fn(BackedEnum $case): bool => ! $case instanceof AWordFromTheStack || $case->value !== TheWordsForSomethingElse::WORD),
+    ));
 }
 
 /**

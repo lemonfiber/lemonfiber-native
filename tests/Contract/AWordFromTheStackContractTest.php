@@ -4,8 +4,19 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\AWordFromTheStack;
+use Modules\Kernel\Api\Category;
+use Modules\Kernel\Api\Conclusion;
+use Modules\Kernel\Api\HowDeliveryStands;
+use Modules\Kernel\Api\HowItStands;
+use Modules\Kernel\Api\HowItStopped;
+use Modules\Kernel\Api\KindOfAlertBackEnd;
+use Modules\Kernel\Api\KindOfNotification;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
+use Modules\Kernel\Api\Overall;
+use Modules\Kernel\Api\Severity;
+use Modules\Kernel\Api\Standing;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
+use Modules\Kernel\Api\WhichWayItWent;
 use Modules\Sdk\Internal\TheWord;
 
 // The AWordFromTheStack contract, run against every set an answer's word is
@@ -25,6 +36,17 @@ function everySetOfWordsFromTheStack(): array
     return [
         'KindOfThingWaitedFor' => [KindOfThingWaitedFor::cases(), KindOfThingWaitedFor::Something, static fn(string $said): ?AWordFromTheStack => KindOfThingWaitedFor::tryFrom($said)],
         'APrivilegedShape' => [APrivilegedShape::cases(), APrivilegedShape::Something, static fn(string $said): ?AWordFromTheStack => APrivilegedShape::tryFrom($said)],
+        'Category' => [Category::cases(), Category::Something, static fn(string $said): ?AWordFromTheStack => Category::tryFrom($said)],
+        'Conclusion' => [Conclusion::cases(), Conclusion::Something, static fn(string $said): ?AWordFromTheStack => Conclusion::tryFrom($said)],
+        'HowDeliveryStands' => [HowDeliveryStands::cases(), HowDeliveryStands::Something, static fn(string $said): ?AWordFromTheStack => HowDeliveryStands::tryFrom($said)],
+        'HowItStands' => [HowItStands::cases(), HowItStands::Something, static fn(string $said): ?AWordFromTheStack => HowItStands::tryFrom($said)],
+        'HowItStopped' => [HowItStopped::cases(), HowItStopped::Something, static fn(string $said): ?AWordFromTheStack => HowItStopped::tryFrom($said)],
+        'KindOfAlertBackEnd' => [KindOfAlertBackEnd::cases(), KindOfAlertBackEnd::Something, static fn(string $said): ?AWordFromTheStack => KindOfAlertBackEnd::tryFrom($said)],
+        'KindOfNotification' => [KindOfNotification::cases(), KindOfNotification::Something, static fn(string $said): ?AWordFromTheStack => KindOfNotification::tryFrom($said)],
+        'Overall' => [Overall::cases(), Overall::Something, static fn(string $said): ?AWordFromTheStack => Overall::tryFrom($said)],
+        'Severity' => [Severity::cases(), Severity::Something, static fn(string $said): ?AWordFromTheStack => Severity::tryFrom($said)],
+        'Standing' => [Standing::cases(), Standing::Something, static fn(string $said): ?AWordFromTheStack => Standing::tryFrom($said)],
+        'WhichWayItWent' => [WhichWayItWent::cases(), WhichWayItWent::Something, static fn(string $said): ?AWordFromTheStack => WhichWayItWent::tryFrom($said)],
     ];
 }
 

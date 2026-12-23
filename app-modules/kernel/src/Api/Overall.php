@@ -22,8 +22,15 @@ namespace Modules\Kernel\Api;
  * Declared worst first, like `Conclusion`, so the two read the same way in a
  * file and neither needs a number beside it to say which is worse.
  */
-enum Overall: string
+enum Overall: string implements AWordFromTheStack
 {
+    /**
+     * Something the stack names in a word this app has no word for.
+     *
+     * Declared first, so it is ranked as the worst: what it means is not known here.
+     */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** Something is broken. */
     case Broken = 'broken';
 

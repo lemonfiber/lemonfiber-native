@@ -15,10 +15,12 @@ final readonly class ARunOffered
      * @param string         $said       the catalogue key for the link's words
      * @param string|null    $familySaid the catalogue key for the family it runs, or null for every check
      * @param WhatARunCovers $covers     what the run covers, which the link leads to
+     * @param string         $notOffered the catalogue key said in place of the link where the run cannot be offered, or empty
      */
     public function __construct(
         public string $said,
         public ?string $familySaid,
         public WhatARunCovers $covers,
+        public string $notOffered = '',
     ) {}
 }

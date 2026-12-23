@@ -10,6 +10,8 @@ use function in_array;
 use Modules\Kernel\Api\KindOfNotification;
 use Modules\Kernel\Api\KindsOfNotification;
 use Modules\Kernel\Api\Severity;
+use Modules\Kernel\Api\TheActItDecides;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatMayReachThePhone;
 use Modules\Operator\Internal\ViewModels\AChoiceOfASettingAsShown;
 use Modules\Operator\Internal\ViewModels\AKindOfNotificationAsShown;
@@ -35,7 +37,13 @@ final readonly class HowWhatAStackMayTellReads
 
         foreach ($raised as $kind) {
             $words[] = $kind->value;
-            $kinds[] = new AKindOfNotificationAsShown(kind: $kind->value, said: $kind->saidOnTheScreen(), isOn: $chosen->isOn($kind));
+            $offered = TheActItDecides::isOffered($kind);
+            $kinds[] = new AKindOfNotificationAsShown(
+                kind: $kind->value,
+                said: $kind->saidOnTheScreen(),
+                isOn: ! $offered || $chosen->isOn($kind),
+                notOffered: $offered ? '' : TheWordsForSomethingElse::NOT_OFFERED,
+            );
         }
 
         return new WhatAStackMayTellAsShown(
@@ -96,7 +104,10 @@ final readonly class HowWhatAStackMayTellReads
     /** The key for what a severity is called as a floor. */
     private function severitySaid(Severity $severity): string
     {
-        return sprintf('notifications.floor.%s', $severity->value);
+        return match ($severity) {
+            Severity::Critical, Severity::Error, Severity::Warning, Severity::Advisory => sprintf('notifications.floor.%s', $severity->value),
+            Severity::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     private function floor(Severity $inForce): ASettingAsShown
@@ -104,7 +115,9 @@ final readonly class HowWhatAStackMayTellReads
         $offered = [];
 
         foreach (array_reverse(Severity::cases()) as $severity) {
-            $offered[] = new AChoiceOfASettingAsShown(said: $this->severitySaid($severity), word: $severity->value, chosen: $severity === $inForce);
+            if ($severity->mayBeAFloor()) {
+                $offered[] = new AChoiceOfASettingAsShown(said: $this->severitySaid($severity), word: $severity->value, chosen: $severity === $inForce);
+            }
         }
 
         return new ASettingAsShown(said: $this->severitySaid($inForce), offered: $offered);

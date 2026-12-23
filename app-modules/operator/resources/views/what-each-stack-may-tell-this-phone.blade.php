@@ -11,13 +11,19 @@
         <x-design::section :label="$section->name">
             @if ($section->went->cameBack())
                 @forelse ($section->kinds as $kind)
-                    <x-design::toggle
-                        :label="__($kind->said)"
-                        :answers-to="__('notifications.page.switch_for', ['stack' => $section->name, 'kind' => __($kind->said)])"
-                        :on="$kind->isOn"
-                        :disabled="! $this->notificationsAreOn()"
-                        :tap="$this->tapping('kindTurned', $section->stack, $kind->kind)"
-                    />
+                    @if ($kind->notOffered !== '')
+                        {{-- A kind this app has no word for: shown, never switched off. --}}
+                        <x-design::row :headline="__($kind->said)" :supporting="__('notifications.page.still_reaches')" />
+                        <x-design::body>{{ __($kind->notOffered) }}</x-design::body>
+                    @else
+                        <x-design::toggle
+                            :label="__($kind->said)"
+                            :answers-to="__('notifications.page.switch_for', ['stack' => $section->name, 'kind' => __($kind->said)])"
+                            :on="$kind->isOn"
+                            :disabled="! $this->notificationsAreOn()"
+                            :tap="$this->tapping('kindTurned', $section->stack, $kind->kind)"
+                        />
+                    @endif
                 @empty
                     <x-design::row :headline="__('notifications.page.raises_nothing')" />
                 @endforelse

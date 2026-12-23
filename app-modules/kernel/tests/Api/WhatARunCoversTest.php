@@ -37,3 +37,11 @@ it('takes the arm it was made on, handing a family its family', function (): voi
     expect($said(WhatARunCovers::everyCheck()))->toBe('every')
         ->and($said(WhatARunCovers::theFamily(Category::Network)))->toBe('network');
 });
+
+it('offers every run but one of a family this app has no word for, and so does a finding of that family', function (): void {
+    expect(WhatARunCovers::everyCheck()->isOffered())->toBeTrue()
+        ->and(WhatARunCovers::theFamily(Category::Vpn)->isOffered())->toBeTrue()
+        ->and(WhatARunCovers::theFamily(Category::Something)->isOffered())->toBeFalse()
+        ->and(aFindingAbout(Category::Vpn)->isOffered())->toBeTrue()
+        ->and(aFindingAbout(Category::Something)->isOffered())->toBeFalse();
+});

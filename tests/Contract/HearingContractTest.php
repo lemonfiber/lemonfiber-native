@@ -328,16 +328,12 @@ it('tells a session the stack refused from a stack that could not be heard', fun
 });
 
 it('cannot hear a summary it cannot read, and says so as an answer it could not read', function (): void {
-    $unknownWord = [...whatAHealthyStackSaysOfItsHealth(), 'standing' => 'splendid'];
     $belowNothing = [...whatAHealthyStackSaysOfItsHealth(), 'wanting_attention' => -1];
-    $anUnknownStall = [...aStoppedQueueRow(), 'stall' => 'sulking'];
     $aRowForNothing = [...aStoppedQueueRow(), 'items' => 0];
 
     foreach ([
         TheStreamListenedTo::anEvent('dashboard', 'not json at all'),
-        aDashboardEvent($unknownWord),
         aDashboardEvent($belowNothing),
-        aDashboardEvent(whatAHealthyStackSaysOfItsHealth(), [$anUnknownStall]),
         aDashboardEvent(whatAHealthyStackSaysOfItsHealth(), [$aRowForNothing]),
     ] as $said) {
         foreach (TheStreamListenedTo::everyWay(
@@ -347,6 +343,18 @@ it('cannot hear a summary it cannot read, and says so as an answer it could not 
             expect(whatWakesHear($make(), 1))->toBe([KindOfObstacle::AnswerCouldNotBeRead->value], $which);
         }
     }
+});
+
+it('hears a standing and a kind of stopped it has no word for as such, beside the rest of the summary', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make(aDashboardEvent(
+        [...whatAHealthyStackSaysOfItsHealth(), 'standing' => 'from-a-newer-stack'],
+        [[...aStoppedQueueRow(), 'stall' => 'from-a-newer-stack'], aStoppedQueueRow()],
+    ))]);
+
+    expect(whatWakesHear(new Listeners(new PinnedClients(), new NullLogger(), WhereHearingLeftOffInMemory::nowhere()), 1))->toBe([
+        'something, 0 wanting, worst "", {}, stopped {something/Permission denied on /media/films/20/Access to the path is denied./10800s;repeated-import-failure/Permission denied on /media/films/20/Access to the path is denied./10800s}',
+    ]);
 });
 
 it('closes when let go of, and opens again the next time it is asked', function (): void {
@@ -525,7 +533,7 @@ it('opens again straight after a stream that ended having said nothing', functio
 it('holds nothing after a summary it could not read, so the next wake opens again', function (): void {
     MockClient::destroyGlobal();
     MockClient::global([
-        MockResponse::make(aDashboardEvent([...whatAHealthyStackSaysOfItsHealth(), 'standing' => 'splendid'])),
+        MockResponse::make(aDashboardEvent([...whatAHealthyStackSaysOfItsHealth(), 'wanting_attention' => -1])),
         MockResponse::make(aDashboardEvent(whatAHealthyStackSaysOfItsHealth())),
     ]);
 

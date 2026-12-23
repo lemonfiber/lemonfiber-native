@@ -15,7 +15,7 @@ use function sprintf;
  * failed is only something nobody depends on. The app renders the word and
  * decides none of it.
  */
-enum HowItStands: string
+enum HowItStands: string implements AWordFromTheStack
 {
     case Healthy = 'healthy';
 
@@ -33,14 +33,23 @@ enum HowItStands: string
 
     case Unknown = 'unknown';
 
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.standing.%s', $this->value);
+        return match ($this) {
+            self::Healthy, self::Stopped, self::Unconfigured, self::Advisory, self::Degraded, self::Broken, self::Critical, self::Unknown => sprintf('health.standing.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /** The same word as a single word, for a line with room for nothing else, as a key. */
     public function saidInAWord(): string
     {
-        return sprintf('health.standing_short.%s', $this->value);
+        return match ($this) {
+            self::Healthy, self::Stopped, self::Unconfigured, self::Advisory, self::Degraded, self::Broken, self::Critical, self::Unknown => sprintf('health.standing_short.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

@@ -141,7 +141,9 @@
          and the family being read where one is. Each is weighed on its own
          screen before anything is sent. --}}
     @forelse ($this->runsOffered() as $run)
-        @if ($run->familySaid !== null)
+        @if ($run->notOffered !== '')
+            <x-design::body>{{ __($run->notOffered) }}</x-design::body>
+        @elseif ($run->familySaid !== null)
             <x-design::link :label="__($run->said, ['family' => __($run->familySaid)])" :goes="$this->goes()->about(AStacksScreen::RunChecks, $run->covers)" />
         @else
             <x-design::link :label="__($run->said)" :goes="$this->goes()->about(AStacksScreen::RunChecks, $run->covers)" />

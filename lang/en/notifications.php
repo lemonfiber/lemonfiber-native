@@ -31,6 +31,7 @@ return [
         'switch_for' => ':stack: :kind',
         'floor_for' => ':stack: problems from :floor',
         'raises_nothing' => 'This stack sends no notifications as it is set up.',
+        'still_reaches' => 'These still reach this phone, and cannot be switched off here.',
         'not_read' => 'Which notifications this stack sends could not be read: :reason',
         'kept_off' => 'Still off for this stack: :kinds.',
         'kept_floor' => 'Problems are told from :floor.',

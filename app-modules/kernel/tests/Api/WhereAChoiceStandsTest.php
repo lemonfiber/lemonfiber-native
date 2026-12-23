@@ -38,4 +38,6 @@ it('reads a warning as a choice, answered once suppressed, and anything else as 
     'a failure' => [Conclusion::Failed, aCheckThatWentWrong(Standing::Suppressed), WhereAChoiceStands::NotAChoice],
     'a warning that said nothing' => [Conclusion::Warned, WhatTheCheckSaid::nothingWrong(), WhereAChoiceStands::NotAChoice],
     'a warning that could not say' => [Conclusion::Warned, WhatTheCheckSaid::couldNotSay('no answer', Remedies::none()), WhereAChoiceStands::NotAChoice],
+    'a warning that said something this app has no word for' => [Conclusion::Warned, WhatTheCheckSaid::somethingElse(), WhereAChoiceStands::NotAChoice],
+    'a warning standing in a word this app has no word for' => [Conclusion::Warned, aCheckThatWentWrong(Standing::Something), WhereAChoiceStands::Unanswered],
 ]);

@@ -4,16 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_map;
-
 use InvalidArgumentException;
-use Modules\Kernel\Api\Category;
-use Modules\Kernel\Api\Conclusion;
-use Modules\Kernel\Api\Overall;
-use Modules\Kernel\Api\Severity;
-use Modules\Kernel\Api\Standing;
-use Modules\Sdk\Api\Fields\DoctorField;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -83,54 +74,9 @@ final class ReportIsUnreadable extends InvalidArgumentException
         ));
     }
 
-    public static function overall(string $said): self
-    {
-        return self::word(DoctorField::Overall->value, $said, array_map(
-            static fn(Overall $overall): string => $overall->value,
-            Overall::cases(),
-        ));
-    }
 
-    public static function category(string $said): self
-    {
-        return self::word(WireField::Category->value, $said, array_map(
-            static fn(Category $category): string => $category->value,
-            Category::cases(),
-        ));
-    }
 
-    public static function outcome(string $said): self
-    {
-        return self::word(WireField::Outcome->under(WireField::Verdict), $said, array_map(
-            static fn(Conclusion $conclusion): string => $conclusion->value,
-            Conclusion::cases(),
-        ));
-    }
 
-    public static function severity(string $said): self
-    {
-        return self::word(WireField::Severity->under(WireField::Verdict), $said, array_map(
-            static fn(Severity $severity): string => $severity->value,
-            Severity::cases(),
-        ));
-    }
 
-    public static function standing(string $said): self
-    {
-        return self::word(WireField::State->under(WireField::Verdict), $said, array_map(
-            static fn(Standing $standing): string => $standing->value,
-            Standing::cases(),
-        ));
-    }
 
-    /** @param list<string> $read the words this app does know, so the gap is visible */
-    private static function word(string $field, string $said, array $read): self
-    {
-        return new self(sprintf(
-            'The doctor envelope says its %s is `%s`, and this app reads %s. Guessing which of them was meant is how a check that could not run gets shown as one that passed.',
-            $field,
-            $said,
-            TheWordsItReads::quoted(...$read),
-        ));
-    }
 }

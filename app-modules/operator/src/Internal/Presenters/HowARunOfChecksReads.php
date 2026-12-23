@@ -11,6 +11,7 @@ use Modules\Kernel\Api\Category;
 use Modules\Kernel\Api\Findings;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Report;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatARunCovers;
 use Modules\Operator\Internal\ViewModels\ADisturbanceAsShown;
 use Modules\Operator\Internal\ViewModels\ARunAsShown;
@@ -54,9 +55,18 @@ final readonly class HowARunOfChecksReads
     {
         $every = new ARunOffered(said: self::OFFER_EVERY, familySaid: null, covers: WhatARunCovers::everyCheck());
 
-        return $reading instanceof Category
-            ? [$every, new ARunOffered(said: self::OFFER_FAMILY, familySaid: $reading->saidOnTheScreen(), covers: WhatARunCovers::theFamily($reading))]
-            : [$every];
+        if (! $reading instanceof Category) {
+            return [$every];
+        }
+
+        $family = WhatARunCovers::theFamily($reading);
+
+        return [$every, new ARunOffered(
+            said: self::OFFER_FAMILY,
+            familySaid: $reading->saidOnTheScreen(),
+            covers: $family,
+            notOffered: $family->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
+        )];
     }
 
     /** A route that names no run this app knows, which offers nothing to run. */

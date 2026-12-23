@@ -104,22 +104,19 @@ it('drops detail and cause, which is where that decision is carried out', functi
     ))->toBe(['Free 20 GB']);
 });
 
-it('refuses a severity this app does not read, naming both sides', function (): void {
+it('reads a severity and a standing this app has no word for as such, and the rest as it came', function (): void {
     $data = aWholeError();
-    $data['severity'] = 'catastrophic';
+    $data['severity'] = 'from-a-newer-stack';
+    $data['state'] = 'from-a-newer-stack';
 
-    expect(fn(): Problem => Problems::in(errorSaying($data)))
-        ->toThrow(ProblemIsUnreadable::class, 'catastrophic');
-});
+    $problem = Problems::in(errorSaying($data));
 
-it('names the words it does read, from the enum rather than a sentence', function (): void {
-    // So that a case added to the contract cannot leave the message describing
-    // the old vocabulary.
-    $data = aWholeError();
-    $data['state'] = 'pending';
-
-    expect(fn(): Problem => Problems::in(errorSaying($data)))
-        ->toThrow(ProblemIsUnreadable::class, '`suppressed`');
+    expect($problem->severity())->toBe(Severity::Something)
+        ->and($problem->standing())->toBe(Standing::Something)
+        ->and($problem->code()->shown())->toBe('STACK-7')
+        ->and($problem->summary())->toBe('The media drive is full')
+        ->and($problem->meaning())->toBe('New downloads will fail until space is freed')
+        ->and($problem->remedies()->count())->toBe(2);
 });
 
 it('refuses a missing field rather than filling it in', function (): void {

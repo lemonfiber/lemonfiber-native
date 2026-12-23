@@ -13,6 +13,7 @@ use function json_encode;
 use Modules\Kernel\Api\KindOfNotification;
 use Modules\Kernel\Api\Severity;
 use Modules\Kernel\Api\Shape;
+use Modules\Kernel\Api\TheActItDecides;
 use Modules\Kernel\Api\Unsealed;
 use Modules\Kernel\Api\WhatMayReachThePhone;
 
@@ -81,7 +82,9 @@ final readonly class TheChoicesAsKept
 
     private static function floorIn(mixed $written): Severity
     {
-        return (is_string($written) ? Severity::tryFrom($written) : null) ?? Severity::Advisory;
+        $floor = is_string($written) ? Severity::tryFrom($written) : null;
+
+        return $floor instanceof Severity && $floor->mayBeAFloor() ? $floor : Severity::Advisory;
     }
 
     /** @return list<KindOfNotification> */
@@ -92,7 +95,7 @@ final readonly class TheChoicesAsKept
         foreach (is_array($written) ? $written : [] as $one) {
             $kind = is_string($one) ? KindOfNotification::tryFrom($one) : null;
 
-            if ($kind instanceof KindOfNotification) {
+            if ($kind instanceof KindOfNotification && TheActItDecides::isOffered($kind)) {
                 $off[] = $kind;
             }
         }
