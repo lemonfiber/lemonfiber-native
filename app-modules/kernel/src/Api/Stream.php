@@ -24,13 +24,16 @@ use function sprintf;
  * mark against a service that is working — which is `Severity`'s job and comes
  * from a check, not from a file descriptor.
  */
-enum Stream: string
+enum Stream: string implements AWordFromTheStack
 {
     /** The ordinary running commentary. */
     case Stdout = 'stdout';
 
     /** Where a service writes what it wants noticed — not necessarily a fault. */
     case Stderr = 'stderr';
+
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 
     /**
      * What this is called on a screen, as a key.
@@ -41,7 +44,10 @@ enum Stream: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.stream.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Stdout, self::Stderr => sprintf('health.stream.%s', $this->value),
+        };
     }
 
     /**

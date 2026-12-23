@@ -31,6 +31,7 @@ final readonly class HowAConnectionEnded
         WhereAConnectionStands::Kept,
         WhereAConnectionStands::TakenBack,
         WhereAConnectionStands::WouldTakeBack,
+        WhereAConnectionStands::Something,
     ];
 
     /** The states that carry a reason. */

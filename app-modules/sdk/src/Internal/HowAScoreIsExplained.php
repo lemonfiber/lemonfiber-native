@@ -45,8 +45,7 @@ final readonly class HowAScoreIsExplained
             self::scorer($explained),
             self::formats($explained),
             Required::number($explained, WireField::Total, self::refused(WireField::Total)),
-            HowAScoreStands::tryFrom(Required::text($explained, WireField::Standing, self::refused(WireField::Standing)))
-                ?? throw self::refused(WireField::Standing),
+            TheWord::in(HowAScoreStands::tryFrom(Required::text($explained, WireField::Standing, self::refused(WireField::Standing))), HowAScoreStands::Something),
             Optional::text($explained, WireField::Why, self::refused(WireField::Why)),
         );
     }

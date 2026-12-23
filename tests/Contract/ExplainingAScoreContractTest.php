@@ -166,6 +166,10 @@ it('reads a release no profile scores, and one no curator was asked about, with 
         ['formats' => [['format' => 'x264', 'score' => -50]], 'total' => -50, 'standing' => 'below-minimum'],
         'Sintel.2010.1080p.BluRay.x265 as movies by radarr/Balanced 10..150: x264=-50 total -50 below-minimum why ',
     ],
+    'a standing this app has no word for, with the rest of the score as the stack gave it' => [
+        ['formats' => [['format' => 'Remux', 'score' => 150]], 'total' => 150, 'standing' => 'from-a-newer-stack'],
+        'Sintel.2010.1080p.BluRay.x265 as movies by radarr/Balanced 10..150: Remux=150 total 150 something why ',
+    ],
     'at the cutoff' => [
         ['formats' => [['format' => 'Remux', 'score' => 150]], 'total' => 150, 'standing' => 'at-cutoff'],
         'Sintel.2010.1080p.BluRay.x265 as movies by radarr/Balanced 10..150: Remux=150 total 150 at-cutoff why ',
@@ -177,7 +181,7 @@ it('refuses a score it cannot read, rather than drawing an unscored release as s
     expect(explainedBy(automatorsExplaining(MockResponse::make((string) json_encode(whatAStackSaysOfAReleasesScore($explained))))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a standing it has no case for' => [['standing' => 'fine']],
+    'a standing that is not a word' => [['standing' => 3]],
     'no standing' => [['standing' => null]],
     'no total' => [['total' => null]],
     'no release' => [['release' => null]],

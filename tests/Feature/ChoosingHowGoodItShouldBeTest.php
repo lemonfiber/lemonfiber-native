@@ -447,6 +447,20 @@ it('draws what choosing a format for music did, and reads what is in force again
         ->and($screen->mayConfirm())->toBeFalse();
 });
 
+it('draws a choice and an asking the stack names in words this app has no word for in the shared wording, and offers no confirm', function (): void {
+    $made = AFormatChoiceMade::reported(theFormatForMusic(), WhatBecameOfTheChoice::Something, WhatBecameOfAskingIt::asked(WhereTheAskingStands::Something), 'What is fetched for music from now on');
+    $choosing = AStackThatChoosesQuality::with(theQualityThatBecame(WhatBecameOfTheChoice::Shown), WhatTheChoiceCameTo::forMusic($made));
+    $screen = chosenOnTheQualityScreen(theQualityScreen($choosing), 'lossless', 'music');
+
+    $screen->choose();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(__('words.something_else'), 'What is fetched for music from now on')
+        ->and($drawn)->not->toContain('quality.asked.something', 'quality.became.something')
+        ->and($screen->music?->format->format)->toBe('Lossless')
+        ->and($screen->mayConfirm())->toBeFalse();
+});
+
 it('draws no line about asking the music service where it said nothing', function (): void {
     $made = AFormatChoiceMade::reported(theFormatForMusic(), WhatBecameOfTheChoice::Recorded, WhatBecameOfAskingIt::asked(WhereTheAskingStands::Started), 'What is fetched for music from now on');
     $choosing = AStackThatChoosesQuality::with(theQualityThatBecame(WhatBecameOfTheChoice::Shown), WhatTheChoiceCameTo::forMusic($made));

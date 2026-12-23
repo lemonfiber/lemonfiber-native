@@ -13,7 +13,7 @@ namespace Modules\Kernel\Api;
  * *failed*; *drifted* is the operator's own change, kept, which is neither
  * wired nor something to put back.
  */
-enum WhereAConnectionStands: string
+enum WhereAConnectionStands: string implements AWordFromTheStack
 {
     /** Written and read back. */
     case Wired = 'wired';
@@ -69,4 +69,7 @@ enum WhereAConnectionStands: string
 
     /** A third-party plugin's service asks for what another fills, and the connection would carry a credential the operator has not granted the plugin. */
     case NotGranted = 'not-granted';
+
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

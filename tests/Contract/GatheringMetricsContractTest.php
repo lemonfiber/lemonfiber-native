@@ -278,6 +278,24 @@ it('reads a dashboard with no address as having none, and why none has one in th
         ->and(WhatTheContractAccepts::complaintsAbout('MetricsEnvelope', whatAStackSaysOfItsMetricsWithNoAddress()))->toBe([]);
 });
 
+it('reads a state and a target this app has no word for as something, with the rest of the metrics as the stack gave them', function (): void {
+    $answered = whatAStackSaysOfItsMetrics([
+        'state' => 'from-a-newer-stack',
+        'targets' => [
+            ['service' => 'jellyfin', 'state' => 'from-a-newer-stack', 'last_scrape' => WHEN_A_TARGET_WAS_LAST_SCRAPED, 'missing' => [], 'dropped' => 3],
+            ['service' => 'caddy', 'state' => 'unmonitored', 'dropped' => 0],
+        ],
+    ]);
+    $said = explode(' | ', everythingTheMetricsSay(metricsPipelinesAnswering(MockResponse::make((string) json_encode($answered)))->metrics(aStackGatheringMetrics(), Session::of('a-session-not-a-secret'))));
+
+    expect(array_slice($said, 0, 4))->toBe([
+        'something hosted',
+        sprintf('proof unproven against the scrape targets and the store at %d why qbittorrent did not answer', WHEN_A_TARGET_WAS_LAST_SCRAPED),
+        sprintf('jellyfin something at %d missing [] dropped 3 why ', WHEN_A_TARGET_WAS_LAST_SCRAPED),
+        'caddy unmonitored at never missing [] dropped 0 why ',
+    ])->and($said)->toContain('kept 30 days, 4096 bytes, 122880 projected', 'done');
+});
+
 it('tells a session that has ended from a stack that is not answering', function (): void {
     $table = [
         [MockResponse::make('{"error":"no"}', 401), Obstacle::of(KindOfObstacle::CredentialWasRefused)],
@@ -298,12 +316,11 @@ it('refuses metrics it cannot read, rather than drawing a target it was not told
     expect(everythingTheMetricsSay(metricsPipelinesAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfItsMetrics($with, $leftOut))))->metrics(aStackGatheringMetrics(), Session::of('a-session-not-a-secret'))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a state it has no case for' => [['state' => 'sleeping'], []],
+    'a state that is not a word' => [['state' => 3], []],
     'no hosted' => [[], ['hosted']],
     'no targets' => [[], ['targets']],
     'a target that is not an object' => [['targets' => ['jellyfin']], []],
     'a target with no service' => [['targets' => [['state' => 'up', 'dropped' => 0]]], []],
-    'a target state it has no case for' => [['targets' => [['service' => 'jellyfin', 'state' => 'asleep', 'dropped' => 0]]], []],
     'a last scrape that is not a moment' => [['targets' => [['service' => 'jellyfin', 'state' => 'up', 'last_scrape' => 'today', 'dropped' => 0]]], []],
     'a missing series that is not text' => [['targets' => [['service' => 'jellyfin', 'state' => 'up', 'missing' => [1], 'dropped' => 0]]], []],
     'a target with no dropped' => [['targets' => [['service' => 'jellyfin', 'state' => 'up']]], []],
@@ -364,7 +381,7 @@ it('reads what writing them again or a proof came to once its job answers, says 
     expect($follow(MockResponse::make((string) json_encode(whatAStackSaysOfItsMetrics()))))->toBe(aMetricsPipelineSaid(theSameMetricsPipeline()))
         ->and($follow(MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'job', 'data' => ['action' => 'metrics-prove', 'job' => 'a-job', 'state' => 'running']]), 202)))->toBe('following a-job')
         ->and($follow(MockResponse::make('{"error":"no such job"}', 404)))->toBe('ended')
-        ->and($follow(MockResponse::make((string) json_encode(whatAStackSaysOfItsMetrics(['state' => 'sleeping'])))))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
+        ->and($follow(MockResponse::make((string) json_encode(whatAStackSaysOfItsMetrics(['state' => 3])))))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 });
 
 it('stands in for a stack with what the contract accepts', function (): void {

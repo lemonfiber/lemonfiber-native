@@ -144,7 +144,7 @@ it('shows the state, that the recorder is hosted, the proof, when it last heard,
 
 it('says each state counting can be in as itself', function (WherePlaybackCountingStands $stands): void {
     expect(WhatTheDeviceWouldDraw::by(thePlaybackScreen(AStackThatCountsPlayback::with(playbackCountedAs($stands))))->said())
-        ->toContain(aPlaybackLine(sprintf('playback.state.%s', $stands->value)));
+        ->toContain(aPlaybackLine($stands->saidOnTheScreen()));
 })->with(WherePlaybackCountingStands::cases());
 
 it('says where nothing was heard, nothing is kept, the recorder is not hosted and no backfill was asked', function (): void {

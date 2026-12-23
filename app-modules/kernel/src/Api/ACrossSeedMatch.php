@@ -60,6 +60,12 @@ final readonly class ACrossSeedMatch
         return new self($tracker, WhatAMatchCameTo::Refused, link: $link, source: $source);
     }
 
+    /** A decision the stack names in a word this app has no word for. */
+    public static function something(string $tracker): self
+    {
+        return new self($tracker, WhatAMatchCameTo::Something);
+    }
+
     /** The tracker the match is on, as the stack names it. */
     public function tracker(): string
     {
@@ -80,6 +86,7 @@ final readonly class ACrossSeedMatch
      * @template TPartial of object
      * @template TSkipped of object
      * @template TRefused of object
+     * @template TSomething of object
      *
      * @param  Closure(string, HowALinkFormed): TAdded $added      the link and how it formed
      * @param  Closure(): TWouldAdd                    $wouldAdd
@@ -87,9 +94,10 @@ final readonly class ACrossSeedMatch
      * @param  Closure(string ...): TPartial           $partial    each piece missing
      * @param  Closure(string): TSkipped               $skipped    why
      * @param  Closure(string, string): TRefused       $refused    the source and the link
-     * @return TAdded|TWouldAdd|TNearMiss|TPartial|TSkipped|TRefused
+     * @param  Closure(): TSomething                   $something  a decision this app has no word for
+     * @return TAdded|TWouldAdd|TNearMiss|TPartial|TSkipped|TRefused|TSomething
      */
-    public function either(Closure $added, Closure $wouldAdd, Closure $nearMiss, Closure $partial, Closure $skipped, Closure $refused): object
+    public function either(Closure $added, Closure $wouldAdd, Closure $nearMiss, Closure $partial, Closure $skipped, Closure $refused, Closure $something): object
     {
         return match ($this->came) {
             WhatAMatchCameTo::Added => $added($this->link, $this->formed),
@@ -98,6 +106,7 @@ final readonly class ACrossSeedMatch
             WhatAMatchCameTo::Partial => $partial(...$this->missing),
             WhatAMatchCameTo::Skipped => $skipped($this->said),
             WhatAMatchCameTo::Refused => $refused($this->source, $this->link),
+            WhatAMatchCameTo::Something => $something(),
         };
     }
 }

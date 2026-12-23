@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Household\Internal\ViewModels;
 
 use Modules\Kernel\Api\Language;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatCameOfTheFlag;
 
 /**
@@ -32,6 +33,7 @@ final readonly class WhatFlaggingASubtitleShows
         return new self(match ($came) {
             WhatCameOfTheFlag::Looking => self::LOOKING,
             WhatCameOfTheFlag::NonePlaced => self::NONE_PLACED,
+            WhatCameOfTheFlag::Something => TheWordsForSomethingElse::SAID,
         }, $in->englishName(), null);
     }
 

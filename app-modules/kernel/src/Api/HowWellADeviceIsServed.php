@@ -12,7 +12,7 @@ use function sprintf;
  * *Fallback* is an answer and is drawn as one: nothing to install, works
  * anywhere, never unavailable. It is not the absence of a recommendation.
  */
-enum HowWellADeviceIsServed: string
+enum HowWellADeviceIsServed: string implements AWordFromTheStack
 {
     /** An official app that works. */
     case Good = 'good';
@@ -26,9 +26,15 @@ enum HowWellADeviceIsServed: string
     /** Nothing to install, and it works anywhere. */
     case Fallback = 'fallback';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.clients.support.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Good, self::Workable, self::Poor, self::Fallback => sprintf('stacks.clients.support.%s', $this->value),
+        };
     }
 }

@@ -11,7 +11,7 @@ use function sprintf;
  *
  * The value is the wire's word.
  */
-enum HowItsLastRunWent: string
+enum HowItsLastRunWent: string implements AWordFromTheStack
 {
     /** It has not run yet. */
     case NotRun = 'not-run';
@@ -22,9 +22,15 @@ enum HowItsLastRunWent: string
     /** Its last run did not exit zero. */
     case Failed = 'failed';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this health, on the schedule screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('scheduled.health.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::NotRun, self::Succeeded, self::Failed => sprintf('scheduled.health.%s', $this->value),
+        };
     }
 }

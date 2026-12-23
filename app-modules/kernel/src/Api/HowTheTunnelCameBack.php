@@ -11,7 +11,7 @@ use function sprintf;
  *
  * The value is the wire's word.
  */
-enum HowTheTunnelCameBack: string
+enum HowTheTunnelCameBack: string implements AWordFromTheStack
 {
     /** Its checks passed. */
     case Held = 'held';
@@ -22,9 +22,15 @@ enum HowTheTunnelCameBack: string
     /** Nothing checked it: the stack runs no tunnel, did not come up, or could not be read. */
     case NotChecked = 'not-checked';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for whether the tunnel came back, on the restart section. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('restarts.tunnel.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Held, self::NotEstablished, self::NotChecked => sprintf('restarts.tunnel.%s', $this->value),
+        };
     }
 }

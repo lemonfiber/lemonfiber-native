@@ -18,7 +18,7 @@ use function sprintf;
  * wrote to, and plenty of services write progress to `stderr`. This is what
  * the line said about itself, which is what a mark on a screen can rest on.
  */
-enum HowSeriousALineIs: string
+enum HowSeriousALineIs: string implements AWordFromTheStack
 {
     case Trace = 'trace';
 
@@ -31,6 +31,9 @@ enum HowSeriousALineIs: string
     case Error = 'error';
 
     case Fatal = 'fatal';
+
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 
     /** Whether the line says something went wrong: an error, or one the service did not survive. */
     public function isAnError(): bool
@@ -47,6 +50,9 @@ enum HowSeriousALineIs: string
     /** What this is called on a screen, as a key under `health.level.`. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.level.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Trace, self::Debug, self::Info, self::Warn, self::Error, self::Fatal => sprintf('health.level.%s', $this->value),
+        };
     }
 }

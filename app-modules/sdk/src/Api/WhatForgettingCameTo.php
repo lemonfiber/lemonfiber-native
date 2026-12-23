@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_map;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -15,6 +14,7 @@ use Modules\Kernel\Api\ThePlacesGone;
 use Modules\Kernel\Api\WhereForgettingGot;
 use Modules\Kernel\Api\WhereTheForgettingStands;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -28,13 +28,13 @@ final readonly class WhatForgettingCameTo
         $data = self::payload($envelope);
         $removal = Required::rows($data, WireField::Removal, StoredIsUnreadable::missing(WireField::Removal));
         $said = Required::text($removal, WireField::State, StoredIsUnreadable::missing(WireField::State));
-        $state = WhereTheForgettingStands::tryFrom($said)
-            ?? throw StoredIsUnreadable::removal($said, ...array_map(static fn(WhereTheForgettingStands $case): string => $case->value, WhereTheForgettingStands::cases()));
+        $state = TheWord::in(WhereTheForgettingStands::tryFrom($said), WhereTheForgettingStands::Something);
 
         return TheForgetting::said(WhatIsStored::in($envelope), match ($state) {
             WhereTheForgettingStands::NotAsked => WhereForgettingGot::notAsked(),
             WhereTheForgettingStands::Unconfirmed => WhereForgettingGot::unconfirmed(),
             WhereTheForgettingStands::Done => WhereForgettingGot::done(self::gone($removal), ...self::left($removal)),
+            WhereTheForgettingStands::Something => WhereForgettingGot::something(),
         });
     }
 

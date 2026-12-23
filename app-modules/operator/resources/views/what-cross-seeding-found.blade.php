@@ -13,7 +13,9 @@
         <x-operator::its-proof :proof="$this->answer()->proof" />
     @endif
 
-    @if ($this->answer()->client->taken)
+    @if ($this->answer()->client->something !== '')
+        <x-design::body>{{ __($this->answer()->client->something) }}</x-design::body>
+    @elseif ($this->answer()->client->taken)
         <x-design::body>{{ __('cross_seeding.client.taken') }}</x-design::body>
     @else
         <x-design::notice tone="trouble">
@@ -70,7 +72,7 @@
                         <x-operator::emphasis>{{ $indexer->why }}</x-operator::emphasis>
                     </x-design::notice>
                 @else
-                    <x-design::row :headline="$indexer->name" :supporting="__('cross_seeding.pass.indexer_answered')" />
+                    <x-design::row :headline="$indexer->name" :supporting="__($indexer->said)" />
                 @endif
             @empty
                 {{-- Nothing: a pass that asked no indexer has none to name. --}}
@@ -94,7 +96,9 @@
 
     <x-design::section :label="__('cross_seeding.indexers')">
         @forelse ($this->answer()->indexers as $indexer)
-            @if ($indexer->taken)
+            @if ($indexer->something !== '')
+                <x-design::row :headline="$indexer->name" :supporting="__($indexer->something)" />
+            @elseif ($indexer->taken)
                 <x-design::row :headline="$indexer->name" :supporting="__('cross_seeding.credential.taken')" />
             @else
                 <x-design::notice tone="trouble">
@@ -113,6 +117,8 @@
         @if ($this->maySeed())
             <x-design::note>{{ __('cross_seeding.now.adding_reuses_the_files') }}</x-design::note>
             <x-operator::offered-action :label="__('cross_seeding.now.add')" tap="searchAndSeed()" :offer="$this->offered(SearchingForCrossSeeds::Search)" />
+        @elseif ($this->answer()->client->notOffered !== '')
+            <x-design::note>{{ __($this->answer()->client->notOffered) }}</x-design::note>
         @endif
         <x-design::note>{{ __('cross_seeding.now.the_proof_is_one_search') }}</x-design::note>
         <x-operator::offered-action :label="__('cross_seeding.now.prove')" tap="prove()" tone="tonal" :offer="$this->offered(SearchingForCrossSeeds::Prove)" />

@@ -33,6 +33,11 @@ final readonly class ASearchAsked
     }
 
     /** No pass was asked for with this answer. */
+    public static function something(): self
+    {
+        return new self(HowASearchWasTaken::Something, '');
+    }
+
     public static function notAsked(): self
     {
         return new self(null, '');

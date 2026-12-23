@@ -12,6 +12,7 @@ use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\SubtitleFlagEnvelope;
 use Modules\Kernel\Api\WhatCameOfTheFlag;
 use Modules\Sdk\Api\Fields\SubtitleFlagField;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -29,7 +30,7 @@ final readonly class WhatFlaggingCameTo
         $data = self::payload(Wire::checked($envelope));
         $said = is_array($data) && array_key_exists(SubtitleFlagField::Flagged->value, $data) ? $data[SubtitleFlagField::Flagged->value] : null;
 
-        return (is_string($said) ? WhatCameOfTheFlag::tryFrom($said) : null) ?? throw FlagIsUnreadable::missing(SubtitleFlagField::Flagged);
+        return is_string($said) ? TheWord::in(WhatCameOfTheFlag::tryFrom($said), WhatCameOfTheFlag::Something) : throw FlagIsUnreadable::missing(SubtitleFlagField::Flagged);
     }
 
     /** @param Envelope<mixed> $envelope */

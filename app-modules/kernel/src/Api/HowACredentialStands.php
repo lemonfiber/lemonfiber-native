@@ -7,11 +7,11 @@ namespace Modules\Kernel\Api;
 use function trim;
 
 /**
- * Whether a service takes the credential an automation holds for it, and why not where it does not.
+ * Whether a service takes the credential an automation holds for it, and why not where it does not, or a word this app has no word for.
  */
 final readonly class HowACredentialStands
 {
-    private function __construct(private bool $taken, private string $why) {}
+    private function __construct(private bool $taken, private string $why, private bool $named = true) {}
 
     public static function taken(): self
     {
@@ -22,6 +22,18 @@ final readonly class HowACredentialStands
     public static function refused(string $why): self
     {
         return new self(taken: false, why: trim($why));
+    }
+
+    /** The stack says whether it is taken in a word this app has no word for. */
+    public static function something(): self
+    {
+        return new self(taken: false, why: '', named: false);
+    }
+
+    /** Whether the stack says whether it is taken in a word this app has no word for. */
+    public function isSaidInSomethingElse(): bool
+    {
+        return ! $this->named;
     }
 
     public function isTaken(): bool

@@ -16,6 +16,7 @@ use Modules\Kernel\Api\HowASearchWasTaken;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheCrossSeeding;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatAMatchCameTo;
 use Modules\Kernel\Api\WhereCrossSeedingStands;
 use Modules\Operator\Internal\ViewModels\ACredentialTakenAsShown;
@@ -32,6 +33,9 @@ use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
  */
 final readonly class HowCrossSeedingReads
 {
+    /** Where an indexer that answered the pass is said. */
+    private const string ANSWERED = 'cross_seeding.pass.indexer_answered';
+
     /** This device no longer holds a session for that stack. */
     public function signedOut(): CrossSeedingAsShown
     {
@@ -76,7 +80,9 @@ final readonly class HowCrossSeedingReads
     /** One credential as drawn, under the name the tool gives its holder. */
     public static function credential(string $name, HowACredentialStands $stands): ACredentialTakenAsShown
     {
-        return new ACredentialTakenAsShown($name, $stands->isTaken(), $stands->why());
+        return $stands->isSaidInSomethingElse()
+            ? new ACredentialTakenAsShown($name, taken: false, why: '', something: TheWordsForSomethingElse::SAID, notOffered: TheWordsForSomethingElse::NOT_OFFERED)
+            : new ACredentialTakenAsShown($name, $stands->isTaken(), $stands->why());
     }
 
     private function without(HowTheReadingWent $went): CrossSeedingAsShown
@@ -97,6 +103,7 @@ final readonly class HowCrossSeedingReads
             WhereCrossSeedingStands::Unproven => Tone::Attention,
             WhereCrossSeedingStands::Degraded => Tone::Trouble,
             WhereCrossSeedingStands::NoMatch => Tone::Quiet,
+            WhereCrossSeedingStands::Something => Tone::Unknown,
         };
     }
 
@@ -105,7 +112,7 @@ final readonly class HowCrossSeedingReads
         $indexers = [];
 
         foreach ($pass->indexers() as $indexer) {
-            $indexers[] = new AnIndexerAskedAsShown($indexer->name(), $indexer->failedThePass(), $indexer->why());
+            $indexers[] = new AnIndexerAskedAsShown($indexer->name(), $indexer->failedThePass(), $indexer->why(), $indexer->isSaidInSomethingElse() ? TheWordsForSomethingElse::SAID : self::ANSWERED);
         }
 
         return new APassAsShown(
@@ -172,6 +179,7 @@ final readonly class HowCrossSeedingReads
             partial: static fn(string ...$missing): AMatchAsShown => new AMatchAsShown($item, $tracker, 'cross_seeding.match.partial', ['missing' => implode(', ', $missing)]),
             skipped: static fn(string $why): AMatchAsShown => new AMatchAsShown($item, $tracker, 'cross_seeding.match.skipped', ['why' => $why]),
             refused: static fn(string $source, string $link): AMatchAsShown => new AMatchAsShown($item, $tracker, 'cross_seeding.match.refused', ['source' => $source, 'link' => $link]),
+            something: static fn(): AMatchAsShown => new AMatchAsShown($item, $tracker, TheWordsForSomethingElse::SAID, []),
         );
     }
 }

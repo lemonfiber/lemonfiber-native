@@ -127,6 +127,7 @@ final readonly class HowTheScheduleReads
             HowItsLastRunWent::NotRun => Tone::Quiet,
             HowItsLastRunWent::Succeeded => Tone::Fine,
             HowItsLastRunWent::Failed => Tone::Trouble,
+            HowItsLastRunWent::Something => Tone::Unknown,
         };
 
         return $tone->value;

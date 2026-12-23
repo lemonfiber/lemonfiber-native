@@ -99,6 +99,7 @@ final readonly class HowPlaybackCountingReads
             WherePlaybackCountingStands::Verifying => Tone::Attention,
             WherePlaybackCountingStands::Degraded => Tone::Trouble,
             WherePlaybackCountingStands::Unconfigured => Tone::Unknown,
+            WherePlaybackCountingStands::Something => Tone::Unknown,
         };
     }
 }

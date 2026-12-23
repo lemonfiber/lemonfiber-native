@@ -18,6 +18,7 @@ use Modules\Kernel\Api\TheCheckKept;
 use Modules\Kernel\Api\ThePortAfterAStart;
 use Modules\Kernel\Api\TheServicesNamed;
 use Modules\Kernel\Api\TheTunnelAfterAStart;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatTheLastStartCameTo;
 use Modules\Kernel\Api\WhenItSays;
 
@@ -101,10 +102,10 @@ it('names a moment or says it named none', function (): void {
 
 it('names what a check came to and how the tunnel came back by their wire words', function (): void {
     foreach (HowTheCheckAfterAStartEnded::cases() as $ended) {
-        expect($ended->saidOnTheScreen())->toBe(sprintf('restarts.ended.%s', $ended->value));
+        expect($ended->saidOnTheScreen())->toBe($ended === HowTheCheckAfterAStartEnded::Something ? TheWordsForSomethingElse::SAID : sprintf('restarts.ended.%s', $ended->value));
     }
 
     foreach (HowTheTunnelCameBack::cases() as $came) {
-        expect($came->saidOnTheScreen())->toBe(sprintf('restarts.tunnel.%s', $came->value));
+        expect($came->saidOnTheScreen())->toBe($came === HowTheTunnelCameBack::Something ? TheWordsForSomethingElse::SAID : sprintf('restarts.tunnel.%s', $came->value));
     }
 });

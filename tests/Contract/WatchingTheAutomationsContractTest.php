@@ -344,23 +344,28 @@ it('builds no yes from an answer that was not a rehearsal', function (): void {
     );
 })->throws(ThereIsNothingToAgreeTo::class);
 
+it('reads a state, a limit and an outcome this app has no word for as something, with the rest of the curator\'s sync as the stack gave it', function (): void {
+    $sync = whatAStackSaysOfItsSync(['state' => 'from-a-newer-stack', 'applied' => ['outcome' => 'from-a-newer-stack'], 'diff' => ['formats_created' => ['x265'], 'formats_removed' => [], 'profiles_created' => [], 'scores_changed' => [], 'limits_changed' => [['profile' => 'Balanced', 'limit' => 'from-a-newer-stack', 'from' => 1, 'to' => 2]]]]);
+
+    expect(whatTheSyncCameTo(automatorsAnswering(MockResponse::make((string) json_encode($sync)))->previewTheSync(aStackRunningAutomations(), Session::of('a-session-not-a-secret'))))
+        ->toBe('rehearsed | sonarr tv something +[x265] -[] profiles[] scores[] limits[Balanced/something 1>2] differs[x265 is not scored] unproven against sonarr checked never why not read back yet applied something');
+});
+
 it('refuses a curator\'s sync it cannot read, rather than drawing an unconfirmed write as in sync', function (array $sync): void {
     /** @var array<string, mixed> $sync */
     expect(whatTheSyncCameTo(automatorsAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfItsSync($sync))))->previewTheSync(aStackRunningAutomations(), Session::of('a-session-not-a-secret'))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a state it has no case for' => [['state' => 'fine']],
+    'a state that is not a word' => [['state' => 3]],
     'no curator' => [['curator' => null]],
     'no kind of media' => [['media_type' => null]],
     'no diff' => [['diff' => null]],
     'a score with no target' => [['diff' => ['formats_created' => [], 'formats_removed' => [], 'profiles_created' => [], 'scores_changed' => [['profile' => 'p', 'format' => 'f']]]]],
     'a score that is not an object' => [['diff' => ['formats_created' => [], 'formats_removed' => [], 'profiles_created' => [], 'scores_changed' => ['f']]]],
-    'a limit it has no case for' => [['diff' => ['formats_created' => [], 'formats_removed' => [], 'profiles_created' => [], 'scores_changed' => [], 'limits_changed' => [['profile' => 'p', 'limit' => 'ceiling', 'from' => 1, 'to' => 2]]]]],
     'a limit that is not an object' => [['diff' => ['formats_created' => [], 'formats_removed' => [], 'profiles_created' => [], 'scores_changed' => [], 'limits_changed' => ['cutoff']]]],
     'a created format that is not text' => [['diff' => ['formats_created' => [7], 'formats_removed' => [], 'profiles_created' => [], 'scores_changed' => []]]],
     'no differences' => [['differences' => null]],
     'no proof' => [['proof' => null]],
-    'an outcome it has no case for' => [['applied' => ['outcome' => 'shrugged']]],
     'an outcome that is not an object' => [['applied' => 'written']],
     'a kept edit with no path' => [['applied' => ['outcome' => 'kept']]],
     'a refusal with no reason' => [['applied' => ['outcome' => 'refused']]],

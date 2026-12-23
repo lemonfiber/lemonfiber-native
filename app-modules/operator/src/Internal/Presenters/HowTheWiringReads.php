@@ -8,6 +8,7 @@ use Modules\Kernel\Api\AConnection;
 use Modules\Kernel\Api\HowDriftWasJudged;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheWiring;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhereAConnectionStands;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\ViewModels\AConnectionAsShown;
@@ -81,6 +82,7 @@ final readonly class HowTheWiringReads
                 judgedSaid: match ($wiring->judged()) {
                     HowDriftWasJudged::Assessed => 'stacks.wiring.assessed',
                     HowDriftWasJudged::Unassessable => 'stacks.wiring.unassessable',
+                    HowDriftWasJudged::Something => TheWordsForSomethingElse::SAID,
                 },
                 connections: $connections,
             ),
@@ -129,6 +131,7 @@ final readonly class HowTheWiringReads
             WhereAConnectionStands::TakenBack => 'stacks.wiring.state.taken_back',
             WhereAConnectionStands::WouldTakeBack => 'stacks.wiring.state.would_take_back',
             WhereAConnectionStands::NotGranted => 'stacks.wiring.state.not_granted',
+            WhereAConnectionStands::Something => TheWordsForSomethingElse::SAID,
         };
     }
 }

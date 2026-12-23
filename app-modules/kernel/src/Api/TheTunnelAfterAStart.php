@@ -38,6 +38,12 @@ final readonly class TheTunnelAfterAStart
         return new self(HowTheTunnelCameBack::NotChecked, '');
     }
 
+    /** The check names whether the tunnel came back in a word this app has no word for. */
+    public static function something(): self
+    {
+        return new self(HowTheTunnelCameBack::Something, '');
+    }
+
     /** How it came back. */
     public function came(): HowTheTunnelCameBack
     {

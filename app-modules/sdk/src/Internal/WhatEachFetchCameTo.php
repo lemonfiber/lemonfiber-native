@@ -39,11 +39,11 @@ final readonly class WhatEachFetchCameTo
             $refused = SubtitlesAreUnreadable::entry(SubtitlesField::Fetched, WireField::Outcome, $position);
             $outcome = array_key_exists(WireField::Outcome->value, $row) && is_array($row[WireField::Outcome->value]) ? $row[WireField::Outcome->value] : throw $refused;
 
-            $found[] = match (HowAFetchWent::tryFrom(Required::text($outcome, WireField::State, $refused))) {
+            $found[] = match (TheWord::in(HowAFetchWent::tryFrom(Required::text($outcome, WireField::State, $refused)), HowAFetchWent::Something)) {
                 HowAFetchWent::Fetched => AFetch::fetched($item, self::found($outcome, $refused)),
                 HowAFetchWent::Rehearsed => AFetch::rehearsed($item),
                 HowAFetchWent::Unanswered => AFetch::unanswered($item, Required::text($outcome, WireField::Why, $refused)),
-                null => throw $refused,
+                HowAFetchWent::Something => AFetch::something($item),
             };
         }
 

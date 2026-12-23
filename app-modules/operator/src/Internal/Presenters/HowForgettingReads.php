@@ -12,6 +12,7 @@ use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheForgetting;
 use Modules\Kernel\Api\ThePlacesGone;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\ViewModels\APlaceLeftAsShown;
 use Modules\Operator\Internal\ViewModels\TheForgettingTurnedOutToBe;
@@ -62,6 +63,8 @@ final readonly class HowForgettingReads
     /** What the stack answered: the list of what would go, or what went. */
     public function answered(TheForgetting $forgetting): TheForgettingTurnedOutToBe
     {
+        $notOffered = $forgetting->got()->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED;
+
         return $forgetting->got()->either(
             notAsked: static fn(): TheForgettingTurnedOutToBe => new TheForgettingTurnedOutToBe(WhereTheWorkStands::answered()),
             unconfirmed: static fn(): TheForgettingTurnedOutToBe => new TheForgettingTurnedOutToBe(
@@ -83,6 +86,12 @@ final readonly class HowForgettingReads
                     ),
                 );
             },
+            something: static fn(): TheForgettingTurnedOutToBe => new TheForgettingTurnedOutToBe(
+                stands: WhereTheWorkStands::answered(),
+                wouldGo: new HowWhatIsKeptReads()->this($forgetting->listed()),
+                something: TheWordsForSomethingElse::SAID,
+                notOffered: $notOffered,
+            ),
         );
     }
 }

@@ -7,11 +7,11 @@ namespace Modules\Kernel\Api;
 use function trim;
 
 /**
- * One indexer a cross-seed pass asked, and whether it failed during the pass.
+ * One indexer a cross-seed pass asked, and whether it failed during the pass or answered in a word this app has no word for.
  */
 final readonly class AnIndexerAsked
 {
-    private function __construct(private string $name, private bool $failed, private string $why) {}
+    private function __construct(private string $name, private bool $failed, private string $why, private bool $named = true) {}
 
     /** It answered every search the pass asked of it. */
     public static function answered(string $name): self
@@ -23,6 +23,18 @@ final readonly class AnIndexerAsked
     public static function failed(string $name, string $why): self
     {
         return new self($name, failed: true, why: trim($why));
+    }
+
+    /** The stack says what it came to in a word this app has no word for. */
+    public static function inSomethingElse(string $name): self
+    {
+        return new self($name, failed: false, why: '', named: false);
+    }
+
+    /** Whether the stack says what it came to in a word this app has no word for. */
+    public function isSaidInSomethingElse(): bool
+    {
+        return ! $this->named;
     }
 
     public function name(): string

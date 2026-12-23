@@ -34,7 +34,7 @@ final readonly class WhatTheReplaySaid
         }
 
         try {
-            return WhatAReplayHolds::tryFrom(self::alertsIn(ReplayEnvelope::in(Wire::checked(new EnvelopeReader()->read($event->data)))->data)) === WhatAReplayHolds::EveryAlert;
+            return TheWord::in(WhatAReplayHolds::tryFrom(self::alertsIn(ReplayEnvelope::in(Wire::checked(new EnvelopeReader()->read($event->data)))->data)), WhatAReplayHolds::Something) === WhatAReplayHolds::EveryAlert;
         } catch (ApiVersionMismatch|UnreadableResponse|UnexpectedKind|EnvelopeIsNotRead|ReplayIsUnreadable) {
             return false;
         }

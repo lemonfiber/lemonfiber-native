@@ -172,6 +172,18 @@ it('reads what the stack may leave out of a conflict or a rehearsed wiring as no
     [2, 'yours', null, 'Prowlarr into Sonarr|would-wire||8989|||'],
 ]);
 
+it('reads a judgement, a severity and a state this app has no word for as something, with the rest of the run as the stack gave it', function (): void {
+    $run = aRunWith(aRunWith(aRunWith(aRunOfEveryState(), ['assessment'], 'from-a-newer-stack'), ['wirings', 1, 'severity', 'severity'], 'from-a-newer-stack'), ['wirings', 0, 'state', 'state'], 'from-a-newer-stack');
+    $read = everyConnectionRead(WhatTheWiringCameTo::in(aRunSaying($run)));
+
+    expect(array_slice($read, 0, 4))->toBe([
+        'something|written',
+        'SABnzbd into Sonarr|something|||||',
+        'SABnzbd into Radarr|conflicted||/downloads|/mnt/downloads||',
+        'Prowlarr into Sonarr|would-wire||8989|8990||',
+    ])->and($read)->toHaveCount(19);
+});
+
 it('refuses a payload with no data', function (): void {
     expect(fn(): TheWiring => WhatTheWiringCameTo::in(aRunSaying('nothing')))->toThrow(SeedIsUnreadable::class, 'no readable `data`');
 });
@@ -180,7 +192,7 @@ it('refuses a field of the run itself that is missing or not what the contract s
     expect(fn(): TheWiring => WhatTheWiringCameTo::in(aRunSaying(aRunWith(aRunOfEveryState(), [$field], $said))))
         ->toThrow(SeedIsUnreadable::class, sprintf('The seed envelope has no readable `%s`', $field));
 })->with([
-    ['assessment', 'absent'], ['assessment', 'judged'], ['assessment', ' '], ['rehearsed', 'no'], ['rehearsed', 'absent'],
+    ['assessment', 'absent'], ['assessment', 7], ['assessment', ' '], ['rehearsed', 'no'], ['rehearsed', 'absent'],
     ['wirings', 'absent'], ['wirings', 'none'],
 ]);
 
@@ -193,12 +205,11 @@ it('refuses a connection that does not say what it owes, naming the second place
     [1, '', 'spoiled', 'connection'],
     [1, 'connection', ' ', 'connection'],
     [1, 'severity', 'warning', 'severity'],
-    [1, 'severity.severity', 'grave', 'severity'],
+    [1, 'severity.severity', 7, 'severity'],
     [1, 'severity.severity', 'absent', 'severity'],
     [1, 'severity.breakage', ' ', 'breakage'],
     [1, 'severity.remediation', 'absent', 'remediation'],
     [1, 'state', 'wired', 'state'],
-    [1, 'state.state', 'mostly', 'state'],
     [1, 'state.state', 7, 'state'],
     [1, 'state.ours', 'absent', 'ours'],
     [1, 'state.yours', ' ', 'yours'],

@@ -222,9 +222,17 @@ it('says the stack has no outcome for a run it no longer knows', function (): vo
     }
 });
 
+it('a run judged in a word this app has no word for is something, with every connection as the stack gave it', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfTheRun([...whatTheRunCarries(), 'assessment' => 'from-a-newer-stack'])))]);
+
+    expect(everythingTheWiringSays(new Wirers(new PinnedClients(), SequencedEntropy::counting())->whatBecameOf(aStackToWire(), Session::of('a-session-not-a-secret'), Job::named('j-1'))))
+        ->toBe('something|written|SABnzbd into Sonarr failed 401 Unauthorized Downloads never arrive');
+});
+
 it('a run this app cannot read is an obstacle, never a run that did less', function (): void {
     MockClient::destroyGlobal();
-    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfTheRun([...whatTheRunCarries(), 'assessment' => 'mostly'])))]);
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfTheRun([...whatTheRunCarries(), 'assessment' => 3])))]);
 
     expect(everythingTheWiringSays(new Wirers(new PinnedClients(), SequencedEntropy::counting())->whatBecameOf(aStackToWire(), Session::of('a-session-not-a-secret'), Job::named('j-1'))))
         ->toEqual(KindOfObstacle::AnswerCouldNotBeRead->value);

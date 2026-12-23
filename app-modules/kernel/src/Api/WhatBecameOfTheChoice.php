@@ -14,7 +14,7 @@ use function sprintf;
  * what a choice would come to. Each has a sentence of its own, and neither is
  * *recorded*'s.
  */
-enum WhatBecameOfTheChoice: string
+enum WhatBecameOfTheChoice: string implements AWordFromTheStack
 {
     /** The choice was only shown; nothing was asked to change. */
     case Shown = 'shown';
@@ -40,9 +40,15 @@ enum WhatBecameOfTheChoice: string
     /** A sync was rehearsed: each curator's difference was answered, and nothing was written. */
     case WouldSync = 'would-sync';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('quality.became.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Shown, self::Recorded, self::Rehearsed, self::Held, self::Reapplied, self::WouldReapply, self::Synced, self::WouldSync => sprintf('quality.became.%s', $this->value),
+        };
     }
 }

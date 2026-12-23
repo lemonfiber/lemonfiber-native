@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * Where one subtitle provider stands, by the wire's word.
  */
-enum HowAProviderStands: string
+enum HowAProviderStands: string implements AWordFromTheStack
 {
     /** It answers. */
     case Working = 'working';
@@ -26,9 +26,15 @@ enum HowAProviderStands: string
     /** It refused the finder. */
     case Refused = 'refused';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this state, on the subtitle finder's screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('subtitles.provider.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Working, self::Off, self::RateLimited, self::Unavailable, self::Refused => sprintf('subtitles.provider.%s', $this->value),
+        };
     }
 }

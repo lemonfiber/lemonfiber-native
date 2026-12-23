@@ -275,6 +275,31 @@ it('reads a finder the stack names none of, with no profile, provider, missing i
         ->toBe('unconfigured by  wants [] | proof unproven against a local item why no test fetch has placed one yet | done');
 });
 
+it('reads a state, a provider and a fetch this app has no word for as something, with the rest of the finder as the stack gave it', function (): void {
+    $answered = whatAStackSaysOfItsSubtitles([
+        'state' => 'from-a-newer-stack',
+        'providers' => [
+            ['name' => 'opensubtitles', 'in_use' => true, 'paid' => false, 'account' => true, 'state' => 'from-a-newer-stack'],
+            ['name' => 'subdl', 'in_use' => true, 'paid' => true, 'account' => true, 'state' => ['from-a-newer-stack' => ['why' => 'it is new']]],
+            ['name' => 'addic7ed', 'in_use' => false, 'paid' => false, 'account' => false, 'state' => 'off'],
+        ],
+        'fetched' => [['item' => ['which' => 'movies', 'id' => 'film-7'], 'outcome' => ['state' => 'from-a-newer-stack']]],
+    ]);
+
+    expect(everythingTheFinderSays(subtitleFindersAnswering(MockResponse::make((string) json_encode($answered)))->subtitles(aStackFindingSubtitles(), Session::of('a-session-not-a-secret'))))
+        ->toBe(implode(' | ', [
+            'something by bazarr wants [nl,en]',
+            'opensubtitles something until never why  in use account',
+            'subdl something until never why  in use paid account',
+            'addic7ed off until never why ',
+            'missing tv 42 s1e3 [nl]',
+            'missing movies "film-7" [nl,en]',
+            'proof unproven against a local item why no test fetch has placed one yet',
+            'fetch movies "film-7" something [] why ',
+            'done',
+        ]));
+});
+
 it('tells a session that has ended from a stack that is not answering', function (): void {
     $table = [
         [MockResponse::make('{"error":"no"}', 401), Obstacle::of(KindOfObstacle::CredentialWasRefused)],
@@ -295,8 +320,8 @@ it('refuses a finder it cannot read, rather than drawing an item as having its s
     expect(everythingTheFinderSays(subtitleFindersAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfItsSubtitles($with, $leftOut))))->subtitles(aStackFindingSubtitles(), Session::of('a-session-not-a-secret'))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a state it has no case for' => [['state' => 'sleeping'], []],
     'no state' => [[], ['state']],
+    'a state that is not a word' => [['state' => 3], []],
     'no languages' => [[], ['languages']],
     'a language that is not text' => [['languages' => [7]], []],
     'no providers' => [[], ['providers']],
@@ -309,10 +334,9 @@ it('refuses a finder it cannot read, rather than drawing an item as having its s
     'a provider not saying whether it is in use' => [['providers' => [['name' => 'a', 'paid' => false, 'account' => false, 'state' => 'working']]], []],
     'a provider not saying whether it is paid' => [['providers' => [['name' => 'a', 'in_use' => true, 'account' => false, 'state' => 'working']]], []],
     'a provider not saying whether it needs an account' => [['providers' => [['name' => 'a', 'in_use' => true, 'paid' => false, 'state' => 'working']]], []],
-    'a provider state it has no case for' => [['providers' => [['name' => 'a', 'in_use' => true, 'paid' => false, 'account' => false, 'state' => 'sleeping']]], []],
     'a provider state word that needs more' => [['providers' => [['name' => 'a', 'in_use' => true, 'paid' => false, 'account' => false, 'state' => 'refused']]], []],
     'a provider state with two arms' => [['providers' => [['name' => 'a', 'in_use' => true, 'paid' => false, 'account' => false, 'state' => ['refused' => ['why' => 'x'], 'unavailable' => ['why' => 'y']]]]], []],
-    'a provider state arm it has no case for' => [['providers' => [['name' => 'a', 'in_use' => true, 'paid' => false, 'account' => false, 'state' => ['working' => ['why' => 'x']]]]], []],
+    'a provider state arm under a word that carries nothing' => [['providers' => [['name' => 'a', 'in_use' => true, 'paid' => false, 'account' => false, 'state' => ['working' => ['why' => 'x']]]]], []],
     'a provider state arm that is not an object' => [['providers' => [['name' => 'a', 'in_use' => true, 'paid' => false, 'account' => false, 'state' => ['refused' => 'x']]]], []],
     'a rate limit with no until' => [['providers' => [['name' => 'a', 'in_use' => true, 'paid' => false, 'account' => false, 'state' => ['rate-limited' => []]]]], []],
     'a rate limit before the epoch' => [['providers' => [['name' => 'a', 'in_use' => true, 'paid' => false, 'account' => false, 'state' => ['rate-limited' => ['until' => -1]]]]], []],
@@ -327,7 +351,6 @@ it('refuses a finder it cannot read, rather than drawing an item as having its s
     'a missing item with no languages' => [['missing' => [['item' => ['which' => 'tv', 'id' => 1]]]], []],
     'a fetch that is not an object' => [['fetched' => ['tv']], []],
     'a fetch with no outcome' => [['fetched' => [['item' => ['which' => 'tv', 'id' => 1]]]], []],
-    'a fetch outcome it has no case for' => [['fetched' => [['item' => ['which' => 'tv', 'id' => 1], 'outcome' => ['state' => 'lost']]]], []],
     'a fetch with no item' => [['fetched' => [['outcome' => ['state' => 'rehearsed']]]], []],
     'a fetch answered with nothing placed listed' => [['fetched' => [['item' => ['which' => 'tv', 'id' => 1], 'outcome' => ['state' => 'fetched', 'unfound' => []]]]], []],
     'a fetch answered with nothing unfound listed' => [['fetched' => [['item' => ['which' => 'tv', 'id' => 1], 'outcome' => ['state' => 'fetched', 'placed' => []]]]], []],
@@ -367,7 +390,7 @@ it('reads what a fetch or a proof came to once its job answers, says one still g
     expect($follow(MockResponse::make((string) json_encode(whatAStackSaysOfItsSubtitles()))))->toBe(aSubtitleFinderSaid(theSameFinder()))
         ->and($follow(MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'job', 'data' => ['action' => 'subtitles-fetch', 'job' => 'a-job', 'state' => 'running']]), 202)))->toBe('following a-job')
         ->and($follow(MockResponse::make('{"error":"no such job"}', 404)))->toBe('ended')
-        ->and($follow(MockResponse::make((string) json_encode(whatAStackSaysOfItsSubtitles(['state' => 'sleeping'])))))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
+        ->and($follow(MockResponse::make((string) json_encode(whatAStackSaysOfItsSubtitles(['state' => 3])))))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 });
 
 it('reads a refusal of a fetch as the stack\'s own sentence', function (): void {

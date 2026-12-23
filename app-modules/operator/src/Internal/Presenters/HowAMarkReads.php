@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\AServiceMark;
 use Modules\Kernel\Api\TheMarksOnServices;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Operator\Internal\ViewModels\AServiceMarkedAsShown;
 
 /** Each service the stack marked because a proof owed it did not hold, as every screen that shows the stack's services draws it. */
@@ -43,6 +44,7 @@ final readonly class HowAMarkReads
             because: $mark->because(),
             heldBack: $mark->isHeldBack(),
             proofs: new HowAProofReads()->these($mark->proofs()),
+            something: $mark->isSaidInSomethingElse() ? TheWordsForSomethingElse::SAID : '',
         );
     }
 }

@@ -193,9 +193,11 @@ function anAnnounceFilterSaid(AnAnnounceFilter $filter): string
 
 function aHeldMatchSaid(AHeldMatch $held): string
 {
-    return $held->isCapped()
-        ? sprintf('held %s by %s at its cap', $held->release(), $held->filter())
-        : sprintf('held %s by %s: %s did not answer: %s', $held->release(), $held->filter(), $held->destination(), $held->why());
+    return match (true) {
+        $held->isHeldForSomethingElse() => sprintf('held %s by %s for something', $held->release(), $held->filter()),
+        $held->isCapped() => sprintf('held %s by %s at its cap', $held->release(), $held->filter()),
+        default => sprintf('held %s by %s: %s did not answer: %s', $held->release(), $held->filter(), $held->destination(), $held->why()),
+    };
 }
 
 /**
@@ -209,6 +211,7 @@ function aReloadSaid(WhatTheReloadCameTo $reloaded): array
         loaded: static fn(int $filters): ArrayObject => new ArrayObject([sprintf('reloaded %d', $filters)]),
         unanswered: static fn(string $why): ArrayObject => new ArrayObject([sprintf('reload unanswered: %s', $why)]),
         notAsked: static fn(): ArrayObject => new ArrayObject([]),
+        something: static fn(): ArrayObject => new ArrayObject(['reload something']),
     )->getArrayCopy();
 }
 
@@ -226,6 +229,7 @@ function aReplaySaid(WhatTheReplayCameTo $replayed): array
         unsupported: static fn(string $why): ArrayObject => new ArrayObject([sprintf('replay unsupported: %s', $why)]),
         unanswered: static fn(string $why): ArrayObject => new ArrayObject([sprintf('replay unanswered: %s', $why)]),
         notAsked: static fn(): ArrayObject => new ArrayObject([]),
+        something: static fn(): ArrayObject => new ArrayObject(['replay something']),
     )->getArrayCopy();
 }
 
@@ -255,7 +259,11 @@ function eachDestinationSaid(TheAnnounces $announces): array
     $said = [];
 
     foreach ($announces->destinations() as $destination) {
-        $said[] = sprintf('destination %s %s', $destination->name(), $destination->stands()->isTaken() ? 'taken' : sprintf('refused: %s', $destination->stands()->why()));
+        $said[] = sprintf('destination %s %s', $destination->name(), match (true) {
+            $destination->stands()->isSaidInSomethingElse() => 'something',
+            $destination->stands()->isTaken() => 'taken',
+            default => sprintf('refused: %s', $destination->stands()->why()),
+        });
     }
 
     return $said;
@@ -336,6 +344,33 @@ it('reads every way a replay can go and a reload left unanswered', function (arr
     'unanswered' => [['state' => 'unanswered', 'why' => 'it timed out'], 'replay unanswered: it timed out'],
 ]);
 
+it('reads every word this app has no word for as something, with the rest of the announces as the stack gave them', function (): void {
+    $answered = whatAStackSaysOfItsAnnounces([
+        'state' => 'from-a-newer-stack',
+        'channels' => [['network' => 'irc.example.org', 'name' => '#ipt-announce', 'tracker' => 'ipt', 'state' => 'from-a-newer-stack', 'last_line' => WHEN_THE_LAST_LINE_CAME]],
+        'held' => [['filter' => 'films-1080p', 'release' => 'Sintel.2010.1080p.BluRay', 'because' => ['state' => 'from-a-newer-stack']]],
+        'destinations' => [['name' => 'qbittorrent', 'credential' => ['state' => 'from-a-newer-stack']], ['name' => 'deluge', 'credential' => ['state' => 'halted', 'why' => 'the key expired']]],
+        'reloaded' => ['state' => 'from-a-newer-stack'],
+        'replayed' => ['state' => 'from-a-newer-stack'],
+    ]);
+
+    expect(everythingTheAnnouncesSay(announceWatchersAnswering(MockResponse::make((string) json_encode($answered)))->announces(aStackWatchingAnnounces(), Session::of('a-session-not-a-secret'))))
+        ->toBe(implode(' | ', [
+            'something by autobrr',
+            'proof unproven against a test filter why no known line has been replayed yet',
+            sprintf('channel #ipt-announce on irc.example.org for ipt something last %d', WHEN_THE_LAST_LINE_CAME),
+            sprintf('filter films-1080p to qbittorrent grabs 3 cap 3/86400s capped last %d', WHEN_THE_FILTER_LAST_MATCHED),
+            'filter series disabled to qbittorrent grabs 0 cap none silent last never',
+            'held Sintel.2010.1080p.BluRay by films-1080p for something',
+            'unparsed 2',
+            'destination qbittorrent something',
+            'destination deluge something',
+            'reload something',
+            'replay something',
+            'done',
+        ]));
+});
+
 it('reads a watcher with no channel, filter, held match or destination, and nothing reloaded or replayed', function (): void {
     $answered = whatAStackSaysOfItsAnnounces(['state' => 'disconnected', 'channels' => [], 'filters' => [], 'held' => [], 'unparsed' => 0, 'destinations' => [], 'reloaded' => null], leftOut: ['replayed']);
 
@@ -363,7 +398,6 @@ it('refuses announces it cannot read, rather than drawing a grab it was not told
     expect(everythingTheAnnouncesSay(announceWatchersAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfItsAnnounces($with, $leftOut))))->announces(aStackWatchingAnnounces(), Session::of('a-session-not-a-secret'))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a state it has no case for' => [['state' => 'sleeping'], []],
     'no watcher' => [[], ['watcher']],
     'no proof' => [[], ['proof']],
     'no channels' => [[], ['channels']],
@@ -375,7 +409,6 @@ it('refuses announces it cannot read, rather than drawing a grab it was not told
     'no rehearsed' => [[], ['rehearsed']],
     'a channel that is not an object' => [['channels' => ['#ipt']], []],
     'a channel with no tracker' => [['channels' => [['network' => 'n', 'name' => 'c', 'state' => 'connected']]], []],
-    'a channel state it has no case for' => [['channels' => [['network' => 'n', 'name' => 'c', 'tracker' => 't', 'state' => 'away']]], []],
     'a channel whose last line is before the epoch' => [['channels' => [['network' => 'n', 'name' => 'c', 'tracker' => 't', 'state' => 'connected', 'last_line' => -1]]], []],
     'a filter that is not an object' => [['filters' => ['films']], []],
     'a filter not saying whether it is enabled' => [['filters' => [['name' => 'f', 'destination' => 'd', 'grabs' => 0, 'capped' => false, 'silent' => false]]], []],
@@ -383,12 +416,9 @@ it('refuses announces it cannot read, rather than drawing a grab it was not told
     'a filter cap with no window' => [['filters' => [['name' => 'f', 'enabled' => true, 'destination' => 'd', 'grabs' => 0, 'cap' => ['grabs' => 1], 'capped' => false, 'silent' => false]]], []],
     'a held match that is not an object' => [['held' => ['Sintel']], []],
     'a held match with no release' => [['held' => [['filter' => 'f', 'because' => ['state' => 'capped']]]], []],
-    'a held match held for a reason it has no case for' => [['held' => [['filter' => 'f', 'release' => 'r', 'because' => ['state' => 'paused']]]], []],
     'an unanswered hold with no destination' => [['held' => [['filter' => 'f', 'release' => 'r', 'because' => ['state' => 'unanswered', 'why' => 'x']]]], []],
     'a destination with no credential' => [['destinations' => [['name' => 'qbittorrent']]], []],
-    'a reload that went a way it has no case for' => [['reloaded' => ['state' => 'partial']], []],
     'a loaded reload with no count' => [['reloaded' => ['state' => 'loaded']], []],
-    'a replay that went a way it has no case for' => [['replayed' => ['state' => 'grabbed']], []],
     'a caught replay with no filter' => [['replayed' => ['state' => 'caught']], []],
     'an uncaught replay with a filter passed over that is not an object' => [['replayed' => ['state' => 'uncaught', 'filters' => ['films']]], []],
 ]);
@@ -427,7 +457,7 @@ it('reads what a proof came to once its job answers, says one still going is und
     expect($follow(MockResponse::make((string) json_encode(whatAStackSaysOfItsAnnounces()))))->toBe(theAnnouncesSaid(theSameAnnounces()))
         ->and($follow(MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'job', 'data' => ['action' => 'announce-prove', 'job' => 'a-job', 'state' => 'running']]), 202)))->toBe('following a-job')
         ->and($follow(MockResponse::make('{"error":"no such job"}', 404)))->toBe('ended')
-        ->and($follow(MockResponse::make((string) json_encode(whatAStackSaysOfItsAnnounces(['state' => 'sleeping'])))))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
+        ->and($follow(MockResponse::make((string) json_encode(whatAStackSaysOfItsAnnounces(['state' => 3])))))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 });
 
 it('reads a refusal of a replay as the stack\'s own sentence, and an unreadable answer to a reload as one it could not read', function (): void {
@@ -442,7 +472,7 @@ it('reads a refusal of a replay as the stack\'s own sentence, and an unreadable 
 
     expect(whatTheAnnounceWorkCameTo(announceWatchersAnswering($refused)->replay(aStackWatchingAnnounces(), Session::of('a-session-not-a-secret'), ALineToReplay::through('a line', 'ipt', 'gone'))))
         ->toBe('refused: no filter is called that')
-        ->and(whatTheAnnounceWorkCameTo(announceWatchersAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfItsAnnounces(['state' => 'sleeping']))))->reload(aStackWatchingAnnounces(), Session::of('a-session-not-a-secret'))))
+        ->and(whatTheAnnounceWorkCameTo(announceWatchersAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfItsAnnounces(['state' => 3]))))->reload(aStackWatchingAnnounces(), Session::of('a-session-not-a-secret'))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 });
 

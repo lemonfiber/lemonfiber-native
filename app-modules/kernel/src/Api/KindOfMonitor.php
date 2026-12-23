@@ -11,7 +11,7 @@ use function sprintf;
  *
  * The value is the wire's word.
  */
-enum KindOfMonitor: string
+enum KindOfMonitor: string implements AWordFromTheStack
 {
     /** It asks an address over the web. */
     case Http = 'http';
@@ -34,9 +34,15 @@ enum KindOfMonitor: string
     /** It waits for the stack to check in. */
     case Heartbeat = 'heartbeat';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this kind, on the watcher screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('watcher.kind.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Http, self::Keyword, self::Port, self::Ping, self::Dns, self::Docker, self::Heartbeat => sprintf('watcher.kind.%s', $this->value),
+        };
     }
 }
