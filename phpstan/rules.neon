@@ -113,6 +113,15 @@ services:
         tags:
             - phpstan.rules.rule
 
+    # D10 — a word of a closed set an answer carries is read through TheWord, so
+    # a word this app has no word for is Something rather than a refusal. The
+    # sets whose word is the answer's shape are StructuralSets; the readers not
+    # yet swept are NotYetSwept, a list that only shrinks.
+    -
+        class: Lemonfiber\Companion\PHPStan\Rules\WordsFromTheStackRule
+        tags:
+            - phpstan.rules.rule
+
     # D9 — one value has one home. The collector gathers every constant and
     # backed enum case; the rule reports a value two classes declare. The
     # constants whose value only matches another's are Coincidences, a list

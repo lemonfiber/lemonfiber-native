@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use function array_filter;
 use function array_map;
 use function array_unique;
 use function array_values;
@@ -20,6 +21,7 @@ use Modules\Kernel\Api\AMembersAct;
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\Availability;
 use Modules\Kernel\Api\Awaiting;
+use Modules\Kernel\Api\AWordFromTheStack;
 use Modules\Kernel\Api\Category;
 use Modules\Kernel\Api\Conclusion;
 use Modules\Kernel\Api\Cost;
@@ -69,6 +71,7 @@ use Modules\Kernel\Api\Stage;
 use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\Standing;
 use Modules\Kernel\Api\Stream;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\UnitOfTitle;
 use Modules\Kernel\Api\Waiting;
 use Modules\Kernel\Api\WalkthroughStep;
@@ -423,13 +426,16 @@ final readonly class TheWireUnions
     /**
      * An enum's values, sorted, for comparing as a set.
      *
+     * A set of words from the stack leaves out its case for a word this app
+     * has no word for, which is no word the stack sends.
+     *
      * @param list<BackedEnum> $cases
      *
      * @return list<string>
      */
     public static function valuesOf(array $cases): array
     {
-        $values = array_map(static fn(BackedEnum $case): string => (string) $case->value, $cases);
+        $values = array_map(static fn(BackedEnum $case): string => (string) $case->value, array_values(array_filter($cases, self::isSentByTheStack(...))));
 
         sort($values);
 
@@ -453,7 +459,7 @@ final readonly class TheWireUnions
         $values = [];
 
         foreach ($class->getConstants() as $case) {
-            if ($case instanceof BackedEnum) {
+            if ($case instanceof BackedEnum && self::isSentByTheStack($case)) {
                 $values[] = (string) $case->value;
             }
         }
@@ -534,5 +540,11 @@ final readonly class TheWireUnions
         }
 
         return $found;
+    }
+
+    /** Whether a case is a word the stack sends, rather than a set's case for one this app has no word for. */
+    private static function isSentByTheStack(BackedEnum $case): bool
+    {
+        return ! $case instanceof AWordFromTheStack || $case->value !== TheWordsForSomethingElse::WORD;
     }
 }

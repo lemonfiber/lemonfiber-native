@@ -166,6 +166,16 @@ $outcome->either(
 | D6 | No unnamed numeric literal in a method body | phpstan: own rule + SonarCloud |
 | D8 | A closed set of strings is an enum: no class compares a value against three or more of its own string constants, and no lookup asks a list of three or more strings, but where an outside vocabulary is read in its own words | phpstan: own rule, over what ships; arch: every file it leaves alone is there, and the list only shrinks |
 | D9 | One value has one home: a value two classes that can refer to each other declare as constants is declared once and referred to, unless the two only mean different things. Two classes can refer to each other in one module, or in a module and one it requires; the composition root and the suites' support reach every module, and the bridge reaches none. Equal values out of each other's reach only coincide | phpstan: own rule with a collector, over what ships and `tests/Support`; arch: every constant it leaves alone is still declared |
+| D10 | A word of a closed set an answer carries is read through `TheWord`, into a set implementing `AWordFromTheStack` with a case `Something`: a word this app has no word for is shown as such, never a refusal and never a dropped entry. A set whose word decides what an act does carries `#[DecidesAnAct]`, and the act is not offered where it is `Something`. Only a set that is the answer's shape is still refused, each listed with why | phpstan: own rule, over the SDK; arch: every such set has `Something`, every set carrying `#[DecidesAnAct]` is one, every holder of a deciding word asks `TheActItDecides`, the readers not yet swept only shrink and each is still unswept |
+
+D10 is what keeps a newer stack readable. The stack adds words to a closed
+set under the same wire version, so an answer can carry one this app was built
+without; refusing it takes the whole screen away, and dropping the entry shows
+less than the stack said. The word is read as `Something` and said with
+`TheWordsForSomethingElse`. Where the word decides what an approval agrees to,
+a credential's reach, what an undo puts back or when a recipe runs, showing it
+is not enough: the yes would agree to something nobody read, so the act is
+withheld and the screen says the app has to be updated to do it.
 
 D2's payoff is concrete: a stack id and a service id are both strings, and
 nothing stops you passing one where the other belongs. `StackId` and `ServiceId`

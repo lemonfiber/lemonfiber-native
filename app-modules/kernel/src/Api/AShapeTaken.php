@@ -59,6 +59,12 @@ final readonly class AShapeTaken
         return $this->shape;
     }
 
+    /** Whether approving it may be offered: not where the shape is one this app has no word for. */
+    public function isApprovable(): bool
+    {
+        return TheActItDecides::isOffered($this->shape);
+    }
+
     /** The kernel capabilities it is granted. */
     public function grants(): PluginLines
     {

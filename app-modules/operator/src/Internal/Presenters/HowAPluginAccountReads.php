@@ -25,6 +25,7 @@ use Modules\Kernel\Api\TheGrantsAsked;
 use Modules\Kernel\Api\TheImagesVouchedFor;
 use Modules\Kernel\Api\TheShapesTaken;
 use Modules\Kernel\Api\TheUpstreamsWritten;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatARecipeRunDid;
 use Modules\Kernel\Api\WhenARecipeRuns;
 use Modules\Operator\Internal\AsText;
@@ -290,7 +291,7 @@ final readonly class HowAPluginAccountReads
         $shown = [];
 
         foreach ($taking as $taken) {
-            $shown[] = $this->shape($taken, $approvable ? $this->switchFor($taken->approval(), $approvals, $approved) : null);
+            $shown[] = $this->shape($taken, $approvable && $taken->isApprovable() ? $this->switchFor($taken->approval(), $approvals, $approved) : null);
         }
 
         return $shown;
@@ -423,6 +424,7 @@ final readonly class HowAPluginAccountReads
             devices: $this->lines($taken->devices()),
             switch: $switch,
             joinsTheDevicesGroup: $taken->joinsTheDevicesGroup(),
+            notOffered: $taken->isApprovable() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
         );
     }
 

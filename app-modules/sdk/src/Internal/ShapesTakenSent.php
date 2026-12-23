@@ -84,7 +84,7 @@ final readonly class ShapesTakenSent
 
         $taken = AShapeTaken::by(
             Required::text($taking, WireField::Service, $refused(WireField::Service)),
-            APrivilegedShape::tryFrom($shape) ?? throw $refused(WireField::Shape),
+            TheWord::in(APrivilegedShape::tryFrom($shape), APrivilegedShape::Something),
             PluginLines::under(WireField::Grants->value, ...self::words($taking, WireField::Grants, $refused(WireField::Grants))),
             PluginLines::under(WireField::Devices->value, ...self::words($taking, WireField::Devices, $refused(WireField::Devices))),
             Required::text($taking, WireField::Approval, $refused(WireField::Approval)),

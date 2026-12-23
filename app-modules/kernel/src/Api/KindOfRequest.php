@@ -23,7 +23,7 @@ enum KindOfRequest: string
     case Book = 'book';
     case Author = 'author';
     case BookSeries = 'book series';
-    case Something = 'something';
+    case Something = TheWordsForSomethingElse::WORD;
 
     private const string SAID_TO_THE_MEMBER = 'household.request_kind.%s';
 

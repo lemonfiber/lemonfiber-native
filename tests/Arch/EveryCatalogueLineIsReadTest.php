@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Tests\Support\Catalogue;
 use Tests\Support\Tree;
 
@@ -130,10 +131,16 @@ function everyKeyADerivationCouldBuild(string $said): array
     preg_match_all("/'([a-z][a-z0-9_.-]*\\.[a-z0-9_-]*)%s([a-z0-9_-]*)'/", $said, $shapes, PREG_SET_ORDER);
     preg_match_all("/case \\w+ = '([a-z0-9 _-]+)'/", $said, $cases);
 
+    // A set's case for a word this app has no word for is valued by the one
+    // constant every such set refers to, rather than spelled.
+    $values = str_contains($said, 'case Something = TheWordsForSomethingElse::WORD;')
+        ? [...$cases[1], TheWordsForSomethingElse::WORD]
+        : $cases[1];
+
     $built = [];
 
     foreach ($shapes as [, $before, $after]) {
-        foreach ($cases[1] as $value) {
+        foreach ($values as $value) {
             $built[] = sprintf('%s%s%s', $before, str_replace(' ', '_', $value), $after);
         }
     }

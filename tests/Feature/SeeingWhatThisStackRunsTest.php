@@ -546,7 +546,7 @@ it('draws something the stack names in a word this app has no word for among wha
     expect($drawn->said())->toContain(
         __('plugins.waiting.heading'),
         __('plugins.waiting.held_back', ['service' => 'tdarr-node']),
-        __('plugins.waiting.something'),
+        __('words.something_else'),
         __('plugins.waiting.secret', ['secret' => 'tdarr.key']),
     )
         ->and($drawn->offers())->toContain(__('plugins.waiting.open', ['service' => 'tdarr-node']));
