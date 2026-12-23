@@ -17,6 +17,7 @@ use Modules\Kernel\Api\HowAServiceRuns;
 use Modules\Kernel\Api\HowMuchItMatters;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Kernel\Api\TheServicesWaiting;
 use Modules\Kernel\Api\WhatElseIsRunning;
 use Modules\Sdk\Api\RosterIsUnreadable;
@@ -489,6 +490,11 @@ it('refuses a payload that is not a shape at all when asked what else the machin
 
 it('refuses a payload that is not a shape at all when asked what the machine holds back', function (): void {
     expect(fn(): TheServicesWaiting => Rosters::whatIsWaiting(new Envelope(1, 'status', 'a sentence where a payload belongs')))
+        ->toThrow(RosterIsUnreadable::class, 'data');
+});
+
+it('refuses a payload that is not a shape at all when asked what the stack marked', function (): void {
+    expect(fn(): TheMarksOnServices => Rosters::marked(new Envelope(1, 'status', 'a sentence where a payload belongs')))
         ->toThrow(RosterIsUnreadable::class, 'data');
 });
 

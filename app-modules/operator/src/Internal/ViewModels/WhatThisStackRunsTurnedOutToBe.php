@@ -78,7 +78,7 @@ final readonly class WhatThisStackRunsTurnedOutToBe
      */
     public function marking(array $marked): self
     {
-        $waiting = array_values(array_filter($this->waiting, static fn(AServiceWaitingAsShown $one): bool => self::markOn($marked, $one->id->named()) === null));
+        $waiting = array_values(array_filter($this->waiting, static fn(AServiceWaitingAsShown $one): bool => !self::markOn($marked, $one->id->named()) instanceof AServiceMarkedAsShown));
 
         return new self($this->went, $this->services, $this->overall, $this->isSettling, $this->disturbs, $this->active, $this->leftOut, $this->askedNow, $this->readAgo, $this->waitsForTheStack, $waiting, $marked);
     }
@@ -97,7 +97,7 @@ final readonly class WhatThisStackRunsTurnedOutToBe
      */
     public function installed(): array
     {
-        return array_values(array_filter($this->services, fn(WhatOneServiceSays $service): bool => $service->isInstalled && $this->markOnTheService($service->id->named()) === null));
+        return array_values(array_filter($this->services, fn(WhatOneServiceSays $service): bool => $service->isInstalled && !$this->markOnTheService($service->id->named()) instanceof AServiceMarkedAsShown));
     }
 
     /**

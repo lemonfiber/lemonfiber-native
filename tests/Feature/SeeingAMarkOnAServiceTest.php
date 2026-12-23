@@ -8,7 +8,9 @@ use Modules\Kernel\Api\AProof;
 use Modules\Kernel\Api\AServiceMark;
 use Modules\Kernel\Api\AServiceWaiting;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
+use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
@@ -16,16 +18,20 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\TheLinks;
 use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Kernel\Api\TheProofs;
 use Modules\Kernel\Api\TheServicesLeftOut;
 use Modules\Kernel\Api\TheServicesWaiting;
 use Modules\Kernel\Api\WhatAProofCameTo;
 use Modules\Kernel\Api\WhatAServiceWaitsFor;
+use Modules\Kernel\Api\WhatBecameOfTheFill;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatIsAlreadyRunning;
+use Modules\Kernel\Api\WhatNothingFills;
 use Modules\Kernel\Api\WhatStartingItWouldComeTo;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Screens\HowTheServicesAreWired;
 use Modules\Operator\Internal\Screens\WhatThisStackRuns;
 use Modules\Operator\Internal\Screens\WhatToDoWithThis;
 use Modules\Operator\Internal\ViewModels\WhatOneServiceSays;
@@ -34,12 +40,16 @@ use Tests\Support\Catalogue;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
+use Tests\Support\Fakes\AStackThatChoosesFillers;
+use Tests\Support\Fakes\AStackThatHoldsCredentials;
 use Tests\Support\Fakes\AStackThatRehearses;
+use Tests\Support\Fakes\AStackThatSaysWhatAnswersWhat;
 use Tests\Support\Fakes\AStackThatSaysWhatIsComingDown;
 use Tests\Support\Fakes\AStackThatSaysWhatItWaitsOn;
 use Tests\Support\Fakes\AStackThatSupervises;
 use Tests\Support\Fakes\AStackThatSwitches;
 use Tests\Support\Fakes\AStackThatTakesASecret;
+use Tests\Support\Fakes\AStackThatWires;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatAMachineRuns;
 use Tests\Support\WhatTheDeviceWouldDraw;
@@ -94,6 +104,18 @@ function theScreenAboutAMarkedService(AStackThatSupervises $supervising, string 
     $rehearsing = AStackThatRehearses::with(WhatStartingItWouldComeTo::rehearsed(Services::none(), TheServicesLeftOut::of(), AFootprint::estimated(0, Services::none()), WhatIsAlreadyRunning::these(Services::none())));
     $screen = new WhatToDoWithThis($supervising, $rehearsing, $keychain, AroundThePhone::holding(StacksInMemory::holding($stack)), new AppsSettingsThatOpen(), AStackThatSaysWhatItWaitsOn::saying(), AroundThePhone::listening(), WhatThePhoneKeeps::noListingYet(), AStackThatSaysWhatIsComingDown::nothing());
     $screen->setParams(['stack' => $stack->id()->stored(), 'about' => $named]);
+
+    return $screen;
+}
+
+/** The wiring screen, signed in, against this stack. */
+function theWiringOfTheMarkedServices(AStackThatSupervises $supervising): HowTheServicesAreWired
+{
+    $stack = theMachineWhoseServicesAreMarked();
+    $keychain = AKeychainInMemory::working();
+    $keychain->keep($stack->id(), Session::of('a-session-not-a-secret'), Whose::theOperator());
+    $screen = new HowTheServicesAreWired(AStackThatWires::answering(), AStackThatSaysWhatAnswersWhat::with(TheLinks::of(WhatNothingFills::none())), AStackThatChoosesFillers::answering(WhatBecameOfTheFill::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))), $supervising, AStackThatHoldsCredentials::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), $keychain, AroundThePhone::holding(StacksInMemory::holding($stack)), new AppsSettingsThatOpen(), AroundThePhone::listening(), AJobThatSays::nothing());
+    $screen->setParams(['stack' => $stack->id()->stored()]);
 
     return $screen;
 }
@@ -183,4 +205,30 @@ it('says a service is marked first on the screen about it, and nothing of a mark
         ->and($jellyfin)->toContain(__('health.marked.stopped', ['service' => 'jellyfin']), 'It answered 502')
         ->and($jellyfin)->not->toContain(__('health.marked.left_running', ['service' => 'jellyfin']))
         ->and($unmarked)->not->toContain(__('health.marked.left_running', ['service' => 'sonarr']));
+});
+
+it('names each marked service on the wiring screen before what is wired, left running before stopped again, and says withheld detail is held back', function (): void {
+    $said = WhatTheDeviceWouldDraw::by(theWiringOfTheMarkedServices(AStackThatSupervises::with(WhatAMachineRuns::twoThings())->marking(theMarksTheAtticKeeps())))->said();
+    $at = whereEachMarkLineStands(
+        $said,
+        Catalogue::line('stacks.wiring.road_in'),
+        Catalogue::line('health.marked.heading'),
+        Catalogue::line('health.marked.left_running', ['service' => 'sonarr']),
+        Catalogue::line('health.marked.not_stopped', ['why' => 'the engine did not answer']),
+        'It reaches its indexer',
+        Catalogue::line('health.marked.stopped', ['service' => 'jellyfin']),
+        'It answered 502',
+        Catalogue::line('stacks.wiring.fills.label'),
+    );
+    $places = array_values($at);
+    $sorted = $places;
+    sort($sorted);
+    $withheld = WhatTheDeviceWouldDraw::by(theWiringOfTheMarkedServices(AStackThatSupervises::with(WhatAMachineRuns::twoThings())->marking(theMarksHeldBack())))->said();
+    $unmarked = WhatTheDeviceWouldDraw::by(theWiringOfTheMarkedServices(AStackThatSupervises::with(WhatAMachineRuns::twoThings())))->said();
+
+    expect($at)->each->toBeInt()
+        ->and($places)->toBe($sorted)
+        ->and(array_count_values($withheld)[Catalogue::line('health.marked.held_back')] ?? 0)->toBe(2)
+        ->and($withheld)->not->toContain(Catalogue::line(WhatAProofCameTo::passed()->says()->saidOnTheScreen()))
+        ->and($unmarked)->not->toContain(Catalogue::line('health.marked.heading'));
 });

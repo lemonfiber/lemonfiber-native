@@ -119,7 +119,7 @@ final class WhatEachStackOffers
     {
         $held = $this->heldFor($stack, $session);
 
-        return $held === null ? TheActsNotWorking::none() : $held->notWorking();
+        return $held instanceof WhatAStackDeclared ? $held->notWorking() : TheActsNotWorking::none();
     }
 
     /** Let go of what one stack said, and say whether anything was held. */

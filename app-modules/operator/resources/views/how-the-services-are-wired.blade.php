@@ -8,6 +8,17 @@
 <x-operator::content>
     <x-design::title>{{ __('stacks.wiring.road_in') }}</x-design::title>
 
+    {{-- Each service marked because a proof owed it did not hold, before
+         anything wired to it: every one still running before every one
+         stopped again, as the services screen draws them. --}}
+    @forelse ($this->answer()->marked as $mark)
+        @if ($loop->first)
+            <x-operator::heading>{{ __('health.marked.heading') }}</x-operator::heading>
+        @endif
+        <x-operator::a-service-marked :mark="$mark" />
+    @empty
+    @endforelse
+
     {{-- What answers what, before the services and the run: every capability
          a service asks for, which service answers it and how that was settled,
          in the stack's words and order. A contest is drawn with every
