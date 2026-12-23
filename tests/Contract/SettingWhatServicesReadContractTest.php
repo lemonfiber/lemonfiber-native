@@ -306,6 +306,7 @@ function theWaitingSaid(AServiceWaiting $waiting): string
             setting: static fn(string $setting, array $choices): TheWordCarriedOut => new TheWordCarriedOut(sprintf('setting %s(%s)%s', $setting, implode(',', $choices), theDescriptionSaid($want->description()->shown()))),
             secret: static fn(string $secret): TheWordCarriedOut => new TheWordCarriedOut(sprintf('secret %s', $secret)),
             service: static fn(ServiceId $service): TheWordCarriedOut => new TheWordCarriedOut(sprintf('service %s', $service->named())),
+            something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
         )->said;
     }
 
@@ -422,6 +423,17 @@ it('reads every setting and secret the services read, whose each is and who read
     }
 });
 
+it('reads a want of a kind this app has no word for as something, with every other want and every setting as they came', function (): void {
+    $waiting = ['waiting' => [
+        ['service' => 'tdarr-node', 'wants' => [['kind' => 'beside', 'service' => 'tdarr'], ['kind' => 'secret', 'secret' => 'tdarr.key']]],
+        ['service' => 'qbittorrent', 'wants' => [['kind' => 'service', 'service' => 'gluetun']]],
+    ]];
+
+    expect(whatTheSettingsCameTo(aTunerAnswered(MockResponse::make((string) json_encode(whatAStackSaysOfItsSettings($waiting))))->readOn(aStackWhoseSettingsAreRead(), theSessionTheSettingsAreReadWith())))
+        ->toStartWith('vpn.countries(gluetun)')
+        ->toEndWith('waiting tdarr-node: something, secret tdarr.key | waiting qbittorrent: service gluetun');
+});
+
 it('reads none at all as an answer, not as a listing it could not read', function (): void {
     expect(whatTheSettingsCameTo(aTunerAnswered(MockResponse::make((string) json_encode(whatAStackSaysOfItsSettings(['settings' => [], 'secrets' => [], 'waiting' => [], 'unvetted' => ['overlay' => 'compose.override.yml', 'services' => ['gluetun']]]))))->readOn(aStackWhoseSettingsAreRead(), theSessionTheSettingsAreReadWith())))
         ->toBe('');
@@ -476,7 +488,6 @@ it('reads a listing it cannot read whole as one it could not read, never as a sh
     'a service waiting for nothing said' => [['waiting' => [['service' => 'gluetun']]]],
     'wants keyed rather than listed' => [['waiting' => [['service' => 'gluetun', 'wants' => ['first' => ['kind' => 'secret', 'secret' => 'vpn.key']]]]]],
     'a want that is a word' => [['waiting' => [['service' => 'gluetun', 'wants' => ['vpn.key']]]]],
-    'a want of a kind this app does not read' => [['waiting' => [['service' => 'gluetun', 'wants' => [['kind' => 'licence', 'licence' => 'pro']]]]]],
     'a want with no kind' => [['waiting' => [['service' => 'gluetun', 'wants' => [['secret' => 'vpn.key']]]]]],
     'a setting waited for with no name' => [['waiting' => [['service' => 'gluetun', 'wants' => [['kind' => 'setting', 'setting' => ' ']]]]]],
     'choices waited for that are a word' => [['waiting' => [['service' => 'gluetun', 'wants' => [['kind' => 'setting', 'setting' => 'vpn.provider', 'choices' => 'mullvad']]]]]],

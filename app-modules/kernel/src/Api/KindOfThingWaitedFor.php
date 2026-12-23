@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\Kernel\Api;
 
 /**
- * Which of the three things a service held back waits for, in the stack's word for it.
+ * Which thing a service held back waits for, in the stack's word for it.
+ *
+ * Any other word is something the stack names that this app has no word for.
  */
 enum KindOfThingWaitedFor: string
 {
@@ -17,4 +19,7 @@ enum KindOfThingWaitedFor: string
 
     /** The service it runs through, held back itself. */
     case Service = 'service';
+
+    /** Something the stack names in a word this app has no word for. */
+    case Something = 'something';
 }

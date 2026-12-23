@@ -21,10 +21,13 @@ use Modules\Kernel\Api\AnUpdate;
 use Modules\Kernel\Api\APlugin;
 use Modules\Kernel\Api\APluginInstall;
 use Modules\Kernel\Api\APrivilegedShape;
+use Modules\Kernel\Api\AServiceWaiting;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\ThePlugins;
+use Modules\Kernel\Api\TheServicesWaiting;
 use Modules\Kernel\Api\WhatAProofSays;
+use Modules\Kernel\Api\WhatAServiceWaitsFor;
 use Modules\Kernel\Api\WhereItsSourceStands;
 use Modules\Sdk\Api\PluginInstalls;
 use Modules\Sdk\Api\PluginsAreUnreadable;
@@ -192,6 +195,13 @@ it('reads each adapter writing the files of the service it fronts, and an instal
         ->and($silent)->toEqual(APluginAsItArrives::theReading());
 });
 
+it('reads a want of a kind this app has no word for as something, with everything else an install would leave held back', function (): void {
+    $wire = [...APluginAsItArrives::aReadingOnTheWire(), 'waiting' => [['service' => 'tdarr', 'wants' => [['kind' => 'beside', 'service' => 'tdarr-server'], ['kind' => 'secret', 'secret' => 'tdarr.key']]]]];
+    $held = TheServicesWaiting::these(AServiceWaiting::for(ServiceId::called('tdarr'), WhatAServiceWaitsFor::something(), WhatAServiceWaitsFor::aSecret('tdarr.key')));
+
+    expect(PluginInstalls::in(pluginsSaying(APluginAsItArrives::theAnswer($wire, APluginAsItArrives::AGREEMENT)['data'])))->toEqual(APluginAsItArrives::theWaitingReading($held));
+});
+
 it('reads each service an install would leave held back, with what it waits for', function (): void {
     $waiting = PluginInstalls::in(pluginsSaying(APluginAsItArrives::theAnswer(APluginAsItArrives::aWaitingReadingOnTheWire(), APluginAsItArrives::AGREEMENT)['data']));
 
@@ -356,7 +366,6 @@ function everyPluginsAnswerThatCannotBeRead(): array
         'a sharing of no upstream' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'sharing' => [['adapter' => 'tdarr-adapter', 'at' => '/upstream']]])), $unreadable],
         'nothing said of what is held back' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => array_diff_key($install, ['waiting' => true]))), $unreadable],
         'held back services that are a word' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'waiting' => 'tdarr'])), $unreadable],
-        'a held back service waiting for a kind nobody reads' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'waiting' => [['service' => 'tdarr', 'wants' => [['kind' => 'licence']]]]])), $unreadable],
         'a guard secured in a number' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'secured' => 7])), $unreadable],
         'a sharing landing nowhere' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'sharing' => [['adapter' => 'tdarr-adapter', 'upstream' => 'tdarr', 'at' => '']]])), $unreadable],
         'an override that is not a table' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'overrides' => ['sonarr.rename']])), $unreadable],

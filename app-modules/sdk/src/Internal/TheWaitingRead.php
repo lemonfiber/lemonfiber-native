@@ -25,7 +25,8 @@ use Modules\Sdk\Api\WireField;
  *
  * `status`, `settings` and a plugin install carry the same list, so one reader
  * reads it; each hands the refusal of its own envelope, thrown where any part
- * of the list cannot be read.
+ * of the list cannot be read. A thing waited for whose `kind` is a word this app
+ * has no word for is read as something, and the rest of the list as it came.
  */
 final readonly class TheWaitingRead
 {
@@ -65,7 +66,7 @@ final readonly class TheWaitingRead
                 ->describedAs(WhatItIsFor::said(Optional::text($want, WireField::Description, $refused))),
             KindOfThingWaitedFor::Secret => WhatAServiceWaitsFor::aSecret(Required::text($want, WireField::Secret, $refused)),
             KindOfThingWaitedFor::Service => WhatAServiceWaitsFor::aService(ServiceId::called(Required::text($want, WireField::Service, $refused))),
-            null => throw $refused,
+            KindOfThingWaitedFor::Something, null => WhatAServiceWaitsFor::something(),
         };
     }
 

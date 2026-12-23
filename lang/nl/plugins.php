@@ -277,6 +277,7 @@ return [
         'choice' => 'De instelling :setting, een van :choices',
         'secret' => 'Het geheim :secret',
         'service' => ':service, die zelf wacht',
+        'something' => 'Iets waar deze app geen woord voor heeft',
         'once_installed' => 'Wacht na installatie',
         'none_once_installed' => 'Niets wat het meebrengt wacht op jou',
         'nothing_said' => 'De stack zegt niet waarop hij wacht.',

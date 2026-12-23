@@ -11,7 +11,7 @@ use Closure;
 use function trim;
 
 /**
- * One thing a service held back waits for, never with its value: a setting, with its choices where it lists them and what it is for where the stack says; a secret; or the service it runs through, held back itself.
+ * One thing a service held back waits for, never with its value: a setting, with its choices where it lists them and what it is for where the stack says; a secret; the service it runs through, held back itself; or something the stack names in a word this app has no word for.
  */
 final readonly class WhatAServiceWaitsFor
 {
@@ -48,24 +48,33 @@ final readonly class WhatAServiceWaitsFor
         return new self(KindOfThingWaitedFor::Service, $service->named(), [], WhatItIsFor::nothing());
     }
 
+    /** Something the stack names in a word this app has no word for, carrying nothing more. */
+    public static function something(): self
+    {
+        return new self(KindOfThingWaitedFor::Something, '', [], WhatItIsFor::nothing());
+    }
+
     /**
-     * Say what happens for each of the three, and get back what you built.
+     * Say what happens for each of the four, and get back what you built.
      *
      * @template TSetting of object
      * @template TSecret of object
      * @template TService of object
+     * @template TSomething of object
      *
      * @param  Closure(string, list<string>): TSetting $setting
      * @param  Closure(string): TSecret                $secret
      * @param  Closure(ServiceId): TService            $service
-     * @return TSetting|TSecret|TService
+     * @param  Closure(): TSomething                   $something
+     * @return TSetting|TSecret|TService|TSomething
      */
-    public function either(Closure $setting, Closure $secret, Closure $service): object
+    public function either(Closure $setting, Closure $secret, Closure $service, Closure $something): object
     {
         return match ($this->is) {
             KindOfThingWaitedFor::Setting => $setting($this->named, $this->choices),
             KindOfThingWaitedFor::Secret => $secret($this->named),
             KindOfThingWaitedFor::Service => $service(ServiceId::called($this->named)),
+            KindOfThingWaitedFor::Something => $something(),
         };
     }
 
