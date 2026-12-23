@@ -18,6 +18,7 @@ final readonly class AShapeTakenAsShown
      * @param list<string> $devices   the devices it is given
      * @param ASwitchAsShown|null     $switch its switch, or null where the screen offers none for it
      * @param bool         $joinsTheDevicesGroup whether it is added to the group owning those devices on the engine's host
+     * @param string       $notOffered the catalogue key said in place of its switch where approving it cannot be offered, or empty
      */
     public function __construct(
         public string $service,
@@ -26,5 +27,6 @@ final readonly class AShapeTakenAsShown
         public array $devices,
         public ?ASwitchAsShown $switch,
         public bool $joinsTheDevicesGroup,
+        public string $notOffered = '',
     ) {}
 }

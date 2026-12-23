@@ -7,6 +7,7 @@ namespace Modules\Operator\Internal\Presenters;
 use Modules\Kernel\Api\AServiceWaiting;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheServicesWaiting;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatAServiceWaitsFor;
 use Modules\Operator\Internal\Listed;
 use Modules\Operator\Internal\ViewModels\ALineToSay;
@@ -35,9 +36,6 @@ final readonly class HowAServiceWaitingReads
 
     /** The catalogue key for the service it runs through. */
     private const string A_SERVICE = 'plugins.waiting.service';
-
-    /** The catalogue key for something the stack names in a word this app has no word for. */
-    private const string SOMETHING = 'plugins.waiting.something';
 
     /**
      * Each one, in the stack's order.
@@ -81,7 +79,7 @@ final readonly class HowAServiceWaitingReads
             ),
             secret: static fn(string $secret): AWantAsShown => new AWantAsShown(new ALineToSay(self::A_SECRET, ['secret' => $secret]), '', $secret),
             service: static fn(ServiceId $service): AWantAsShown => new AWantAsShown(new ALineToSay(self::A_SERVICE, ['service' => $service->named()]), '', ''),
-            something: static fn(): AWantAsShown => new AWantAsShown(new ALineToSay(self::SOMETHING, []), '', ''),
+            something: static fn(): AWantAsShown => new AWantAsShown(new ALineToSay(TheWordsForSomethingElse::SAID, []), '', ''),
         );
     }
 }

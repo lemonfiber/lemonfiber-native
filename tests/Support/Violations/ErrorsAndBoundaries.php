@@ -361,6 +361,28 @@ final readonly class ErrorsAndBoundaries
                     public const int HEARTBEAT_SECONDS = 15;
                 }
                 PHP, 'D9 — Modules\Health\Fixtures\TwoHeartbeats::HEARTBEAT_SECONDS holds 15'),
+
+            // D10 reads the SDK, where a payload becomes values, so the
+            // fixture is planted there: a reader refusing a word it has no
+            // word for, written as every reader was before the rule.
+            Fixture::analyserInPlace('D10', 'app-modules/sdk/src/Fixtures/RefusesAWord.php', <<<'PHP'
+                <?php
+
+                declare(strict_types=1);
+
+                namespace Modules\Sdk\Fixtures;
+
+                use InvalidArgumentException;
+                use Modules\Kernel\Api\KindOfThingWaitedFor;
+
+                final readonly class RefusesAWord
+                {
+                    public function kind(string $said): KindOfThingWaitedFor
+                    {
+                        return KindOfThingWaitedFor::tryFrom($said) ?? throw new InvalidArgumentException('refused');
+                    }
+                }
+                PHP, 'D10 — Modules\Kernel\Api\KindOfThingWaitedFor is read here outside TheWord'),
         ];
     }
 

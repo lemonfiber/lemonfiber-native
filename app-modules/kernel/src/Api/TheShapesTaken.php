@@ -35,7 +35,9 @@ final readonly class TheShapesTaken implements IteratorAggregate
         $approvals = [];
 
         foreach ($this->taken as $taken) {
-            $approvals[] = $taken->approval();
+            if ($taken->isApprovable()) {
+                $approvals[] = $taken->approval();
+            }
         }
 
         return PluginLines::under('approval', ...$approvals);

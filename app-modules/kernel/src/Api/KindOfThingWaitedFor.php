@@ -9,7 +9,7 @@ namespace Modules\Kernel\Api;
  *
  * Any other word is something the stack names that this app has no word for.
  */
-enum KindOfThingWaitedFor: string
+enum KindOfThingWaitedFor: string implements AWordFromTheStack
 {
     /** A setting only the operator holds, or one holding a value outside its choices. */
     case Setting = 'setting';
@@ -21,5 +21,5 @@ enum KindOfThingWaitedFor: string
     case Service = 'service';
 
     /** Something the stack names in a word this app has no word for. */
-    case Something = 'something';
+    case Something = TheWordsForSomethingElse::WORD;
 }

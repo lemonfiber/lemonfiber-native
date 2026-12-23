@@ -13,6 +13,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
 use function str_contains;
+use function str_ends_with;
 
 /**
  * A reader never substitutes a value the contract did not carry.
@@ -59,6 +60,14 @@ final class NoSubstitutedWireValueRule implements Rule
     /** Where a wire payload becomes a value this application shows. */
     private const string THE_READERS = '/app-modules/sdk/src/';
 
+    /**
+     * Where a word of a closed set this app has no word for becomes its set's
+     * `Something`. That substitutes nothing: the payload carried a word, and
+     * `Something` says the app cannot name it, which D10 has every reader do
+     * here and nowhere else.
+     */
+    private const string THE_WORD_READER = '/app-modules/sdk/src/Internal/TheWord.php';
+
     public function getNodeType(): string
     {
         return Coalesce::class;
@@ -71,7 +80,7 @@ final class NoSubstitutedWireValueRule implements Rule
             return [];
         }
 
-        if ($node->right instanceof Throw_) {
+        if ($node->right instanceof Throw_ || str_ends_with($scope->getFile(), self::THE_WORD_READER)) {
             return [];
         }
 

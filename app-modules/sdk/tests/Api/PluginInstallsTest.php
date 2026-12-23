@@ -231,6 +231,21 @@ it('reads every privileged shape the contract names', function (APrivilegedShape
         ->and($taken[0]->shape())->toBe($shape);
 })->with(APrivilegedShape::cases());
 
+it('reads a shape in a word this app has no word for as something, with the rest of it as it came, and offers no approval of it', function (): void {
+    $read = PluginInstalls::in(anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'taking' => [['service' => 'gluetun', 'shape' => 'host-network', 'grants' => ['NET_ADMIN'], 'devices' => ['/dev/net/tun'], 'grouped' => true, 'approval' => 'host-network@gluetun']]])));
+    $taken = iterator_to_array($read->shapesTaken(), preserve_keys: false);
+
+    expect($taken)->toHaveCount(1)
+        ->and($taken[0]->shape())->toBe(APrivilegedShape::Something)
+        ->and($taken[0]->service())->toBe('gluetun')
+        ->and(iterator_to_array($taken[0]->grants(), preserve_keys: false))->toBe(['NET_ADMIN'])
+        ->and(iterator_to_array($taken[0]->devices(), preserve_keys: false))->toBe(['/dev/net/tun'])
+        ->and($taken[0]->joinsTheDevicesGroup())->toBeTrue()
+        ->and($taken[0]->approval())->toBe('host-network@gluetun')
+        ->and($taken[0]->isApprovable())->toBeFalse()
+        ->and(iterator_to_array($read->shapesTaken()->approvals(), preserve_keys: false))->toBe([]);
+});
+
 it('reads a listing that asked no source, and a record that keeps no recipe, as saying nothing of either', function (): void {
     $answer = APluginAsItArrives::theAnswer(null);
     $data = $answer['data'];
@@ -357,7 +372,6 @@ function everyPluginsAnswerThatCannotBeRead(): array
         'shapes taken that are not a list' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'taking' => 'gluetun'])), $unreadable],
         'a shape taken that is not a table' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'taking' => ['gluetun']])), $unreadable],
         'a shape taken by no service' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'taking' => [[...['service' => 'gluetun', 'shape' => 'egress-guard', 'grants' => ['NET_ADMIN'], 'devices' => ['/dev/net/tun'], 'grouped' => false, 'approval' => 'egress-guard@gluetun'], 'service' => ' ']]])), $unreadable],
-        'a shape nobody reads' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'taking' => [[...['service' => 'gluetun', 'shape' => 'egress-guard', 'grants' => ['NET_ADMIN'], 'devices' => ['/dev/net/tun'], 'grouped' => false, 'approval' => 'egress-guard@gluetun'], 'shape' => 'host-network']]])), $unreadable],
         'a blank device' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'taking' => [[...['service' => 'gluetun', 'shape' => 'egress-guard', 'grants' => ['NET_ADMIN'], 'devices' => ['/dev/net/tun'], 'grouped' => false, 'approval' => 'egress-guard@gluetun'], 'devices' => ['']]]])), $unreadable],
         'a shape taken with no approval to give' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'taking' => [[...['service' => 'gluetun', 'shape' => 'egress-guard', 'grants' => ['NET_ADMIN'], 'devices' => ['/dev/net/tun'], 'grouped' => false, 'approval' => 'egress-guard@gluetun'], 'approval' => '']]])), $unreadable],
         'sharing that is not a list' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'sharing' => 'tdarr-adapter'])), $unreadable],

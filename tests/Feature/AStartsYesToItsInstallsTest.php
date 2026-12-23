@@ -5,7 +5,9 @@ declare(strict_types=1);
 use Modules\Kernel\Api\AgreedTo;
 use Modules\Kernel\Api\AnInstallAStartOffers;
 use Modules\Kernel\Api\AnOffer;
+use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\ARefusalInItsWords;
+use Modules\Kernel\Api\AShapeTaken;
 use Modules\Kernel\Api\HowAgreedWorkIsGoing;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
@@ -13,6 +15,7 @@ use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\TheInstallsAStartOffers;
 use Modules\Kernel\Api\ThePortsHeld;
 use Modules\Kernel\Api\TheServicesLeftOut;
+use Modules\Kernel\Api\TheShapesTaken;
 use Modules\Kernel\Api\TheStackEdits;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Kernel\Api\WhatElseAVerbSaid;
@@ -153,6 +156,22 @@ it('shows each service an install takes a privileged shape for, with what it giv
     $screen->installAndStart();
 
     expect(theShapesEachStartApproved($stack))->toBe([[], []]);
+});
+
+it('shows a shape this app has no word for with what it gives, offers neither its approval nor the yes, and says the app has to be updated', function (): void {
+    $taking = TheShapesTaken::these(AShapeTaken::by('gluetun', APrivilegedShape::Something, PluginLines::under('grants', 'NET_ADMIN'), PluginLines::under('devices', '/dev/net/tun'), 'host-network@gluetun'));
+    $install = AnInstallAStartOffers::of('plugin-gluetun', '')->asking(WhatIsApprovedApart::of($taking, PluginLines::under('approvals', 'host-network@gluetun')));
+    $stack = aStackWhoseStartsComeTo(aStartWaitingOnAYes(AnOffer::named('the-installs-offer'), $install));
+    $screen = startingTheLibrary($stack);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($drawn->said())->toContain('gluetun', __('words.something_else'), __('words.update_to_do_it'), __('plugins.granted', ['grant' => 'NET_ADMIN']), __('plugins.given', ['device' => '/dev/net/tun']))
+        ->and($drawn->offers())->not->toContain(__('plugins.approve_shape', ['service' => 'gluetun']), __('health.installs.install_and_start'));
+
+    $screen->approveTheShape(0);
+    $screen->installAndStart();
+
+    expect(theShapesEachStartApproved($stack))->toBe([[]]);
 });
 
 it('sends each shape approved apart from the offer, as the stack spells it, and takes an approval back on a second tap', function (): void {

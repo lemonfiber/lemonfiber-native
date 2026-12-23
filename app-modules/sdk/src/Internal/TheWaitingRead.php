@@ -61,12 +61,12 @@ final readonly class TheWaitingRead
     /** @param array<mixed> $want */
     private static function want(array $want, InvalidArgumentException $refused): WhatAServiceWaitsFor
     {
-        return match (KindOfThingWaitedFor::tryFrom(Required::text($want, WireField::Kind, $refused))) {
+        return match (TheWord::in(KindOfThingWaitedFor::tryFrom(Required::text($want, WireField::Kind, $refused)), KindOfThingWaitedFor::Something)) {
             KindOfThingWaitedFor::Setting => WhatAServiceWaitsFor::aSetting(Required::text($want, WireField::Setting, $refused), ...self::choices($want, $refused))
                 ->describedAs(WhatItIsFor::said(Optional::text($want, WireField::Description, $refused))),
             KindOfThingWaitedFor::Secret => WhatAServiceWaitsFor::aSecret(Required::text($want, WireField::Secret, $refused)),
             KindOfThingWaitedFor::Service => WhatAServiceWaitsFor::aService(ServiceId::called(Required::text($want, WireField::Service, $refused))),
-            KindOfThingWaitedFor::Something, null => WhatAServiceWaitsFor::something(),
+            KindOfThingWaitedFor::Something => WhatAServiceWaitsFor::something(),
         };
     }
 

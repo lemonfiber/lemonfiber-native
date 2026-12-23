@@ -19,6 +19,9 @@
         @if ($shape->joinsTheDevicesGroup)
             <x-operator::note>{{ __('plugins.joins_devices_group') }}</x-operator::note>
         @endif
+        @if ($shape->notOffered !== '')
+            <x-operator::note>{{ __($shape->notOffered) }}</x-operator::note>
+        @endif
         @if ($shape->switch !== null && $approvable)
             <x-design::toggle :label="__('plugins.approve_shape', ['service' => $shape->service])" :on="$shape->switch->on" :tap="$tapping($approving, $shape->switch->place)" />
         @endif
