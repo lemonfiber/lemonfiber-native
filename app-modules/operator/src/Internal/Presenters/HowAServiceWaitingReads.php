@@ -19,7 +19,8 @@ use Modules\Operator\Internal\ViewModels\AWantAsShown;
  * A setting it waits for is named with its choices where it lists them, and
  * what it is for beside it where the stack says; a secret is named, with the
  * name a field for entering it is offered by on a screen that offers one; the
- * service it runs through is named as waiting itself. None of it carries a value.
+ * service it runs through is named as waiting itself; something the stack names
+ * in a word this app has no word for is said as such. None of it carries a value.
  */
 final readonly class HowAServiceWaitingReads
 {
@@ -34,6 +35,9 @@ final readonly class HowAServiceWaitingReads
 
     /** The catalogue key for the service it runs through. */
     private const string A_SERVICE = 'plugins.waiting.service';
+
+    /** The catalogue key for something the stack names in a word this app has no word for. */
+    private const string SOMETHING = 'plugins.waiting.something';
 
     /**
      * Each one, in the stack's order.
@@ -77,6 +81,7 @@ final readonly class HowAServiceWaitingReads
             ),
             secret: static fn(string $secret): AWantAsShown => new AWantAsShown(new ALineToSay(self::A_SECRET, ['secret' => $secret]), '', $secret),
             service: static fn(ServiceId $service): AWantAsShown => new AWantAsShown(new ALineToSay(self::A_SERVICE, ['service' => $service->named()]), '', ''),
+            something: static fn(): AWantAsShown => new AWantAsShown(new ALineToSay(self::SOMETHING, []), '', ''),
         );
     }
 }

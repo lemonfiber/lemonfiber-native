@@ -258,6 +258,7 @@ function everythingHeldBackIn(Supervising $supervising): string
                 setting: static fn(string $setting, array $choices): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s(%s)', $setting, implode(',', $choices))),
                 secret: static fn(string $secret): TheWordCarriedOut => new TheWordCarriedOut(sprintf('secret %s', $secret)),
                 service: static fn(ServiceId $service): TheWordCarriedOut => new TheWordCarriedOut(sprintf('through %s', $service->named())),
+                something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
             )->said;
         }
 
@@ -271,6 +272,20 @@ it('carries every service the stack holds back, with each setting, secret and se
     foreach (everyWayOfSupervising(aRunningAnswer()) as $which => $make) {
         expect(everythingHeldBackIn($make()))->toBe('gluetun: vpn.provider(mullvad,pia), secret vpn.key | qbittorrent: through gluetun', $which);
     }
+});
+
+it('carries a service held back waiting for something this app has no word for, with every other thing it and the rest wait for', function (): void {
+    $sent = whatAStackRunningSends();
+    $data = is_array($sent['data']) ? $sent['data'] : [];
+    $waiting = [
+        ['service' => 'tdarr-node', 'wants' => [['kind' => 'beside', 'service' => 'tdarr'], ['kind' => 'setting', 'setting' => 'tdarr.gpu', 'choices' => null]]],
+        ['service' => 'qbittorrent', 'wants' => [['kind' => 'service', 'service' => 'gluetun']]],
+    ];
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode([...$sent, 'data' => [...$data, 'waiting' => $waiting]]))]);
+
+    expect(everythingHeldBackIn(new Supervisors(new PinnedClients(), SequencedEntropy::counting())))
+        ->toBe('tdarr-node: something, tdarr.gpu() | qbittorrent: through gluetun');
 });
 
 /** What the listing above marks, as the fake is handed it. */

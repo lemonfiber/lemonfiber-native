@@ -31,6 +31,7 @@ function whatItWaitsFor(WhatAServiceWaitsFor $want): string
         setting: static fn(string $setting, array $choices): TheWordCarriedOut => new TheWordCarriedOut(sprintf('setting %s (%s)', $setting, implode(',', $choices))),
         secret: static fn(string $secret): TheWordCarriedOut => new TheWordCarriedOut(sprintf('secret %s', $secret)),
         service: static fn(ServiceId $service): TheWordCarriedOut => new TheWordCarriedOut(sprintf('service %s', $service->named())),
+        something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said;
 }
 
@@ -40,7 +41,8 @@ it('says what it waits for, each kind with its own name and with the spaces arou
         WhatAServiceWaitsFor::aSetting('vpn.countries'),
         WhatAServiceWaitsFor::aSecret(' vpn.key '),
         WhatAServiceWaitsFor::aService(ServiceId::called('gluetun')),
-    ]))->toBe(['setting vpn.provider (mullvad,pia)', 'setting vpn.countries ()', 'secret vpn.key', 'service gluetun']);
+        WhatAServiceWaitsFor::something(),
+    ]))->toBe(['setting vpn.provider (mullvad,pia)', 'setting vpn.countries ()', 'secret vpn.key', 'service gluetun', 'something']);
 });
 
 it('refuses a setting or a secret nobody named', function (): void {

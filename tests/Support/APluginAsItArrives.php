@@ -634,8 +634,8 @@ final readonly class APluginAsItArrives
         ];
     }
 
-    /** The reading with Tdarr held back, as this app holds it. */
-    public static function theWaitingReading(): ThePlugins
+    /** The reading with Tdarr held back, as this app holds it: by default until it is given a setting with choices and a secret. */
+    public static function theWaitingReading(?TheServicesWaiting $waiting = null): ThePlugins
     {
         return ThePlugins::about(
             TheInstalledPlugins::these(self::held()),
@@ -644,7 +644,7 @@ final readonly class APluginAsItArrives
             APluginInstall::reported(
                 self::held(),
                 recorded: false,
-                changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), self::tdarrWaiting()),
+                changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), $waiting ?? self::tdarrWaiting()),
                 proofs: TheProofs::these(self::proof(WhatAProofCameTo::notAsked())),
                 checks: WhatTheChecksMade::notAsked(),
             ),

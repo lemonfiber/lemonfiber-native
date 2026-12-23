@@ -539,6 +539,19 @@ it('draws each service the stack holds back apart from the services, with everyt
         ->and(NativeRouter::resolve($screen->goes()->about(AStacksScreen::Waiting, ServiceId::called('gluetun')))['class'] ?? null)->toBe(WhatThisServiceWaitsFor::class);
 });
 
+it('draws something the stack names in a word this app has no word for among what a service waits for, beside the rest', function (): void {
+    $waiting = TheServicesWaiting::these(AServiceWaiting::for(ServiceId::called('tdarr-node'), WhatAServiceWaitsFor::something(), WhatAServiceWaitsFor::aSecret('tdarr.key')));
+    $drawn = WhatTheDeviceWouldDraw::by(theServicesScreen(AStackThatSupervises::holdingBack(WhatAMachineRuns::twoThings(), $waiting)));
+
+    expect($drawn->said())->toContain(
+        __('plugins.waiting.heading'),
+        __('plugins.waiting.held_back', ['service' => 'tdarr-node']),
+        __('plugins.waiting.something'),
+        __('plugins.waiting.secret', ['secret' => 'tdarr.key']),
+    )
+        ->and($drawn->offers())->toContain(__('plugins.waiting.open', ['service' => 'tdarr-node']));
+});
+
 it('draws no group of services held back where the stack holds none back', function (): void {
     $drawn = WhatTheDeviceWouldDraw::by(theServicesScreen(AStackThatSupervises::with(WhatAMachineRuns::twoThings())));
 
