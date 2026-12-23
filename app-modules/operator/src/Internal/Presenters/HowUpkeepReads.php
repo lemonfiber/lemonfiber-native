@@ -9,6 +9,8 @@ use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Release;
 use Modules\Kernel\Api\TakingAnUpdate;
+use Modules\Kernel\Api\TheActItDecides;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\Upkeep;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\WhatTheStackIsOn;
@@ -90,6 +92,7 @@ final readonly class HowUpkeepReads
             offer: $upkeep->hasSomethingToOffer() ? TakingAnUpdate::offeredBy($upkeep) : null,
             askedNow: $askedNow,
             keptAgo: $keptAgo,
+            notOffered: TheActItDecides::isOffered($upkeep->againstThePins()) ? '' : TheWordsForSomethingElse::NOT_OFFERED,
         );
     }
 

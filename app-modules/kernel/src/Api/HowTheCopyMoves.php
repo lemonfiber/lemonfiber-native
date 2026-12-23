@@ -11,7 +11,7 @@ use Closure;
  */
 final readonly class HowTheCopyMoves
 {
-    private function __construct(private ?int $limit, private ?Instant $wrote) {}
+    private function __construct(private ?int $limit, private ?Instant $wrote, private bool $unsaid = false) {}
 
     /** It is writing as fast as it can. */
     public static function working(): self
@@ -31,6 +31,12 @@ final readonly class HowTheCopyMoves
         return new self(null, $wrote);
     }
 
+    /** It moves in a way the stack names in a word this app has no word for. */
+    public static function unsaid(): self
+    {
+        return new self(null, null, unsaid: true);
+    }
+
     /**
      * Say what happens in each case, and get back what you built.
      *
@@ -39,12 +45,14 @@ final readonly class HowTheCopyMoves
      * @param Closure(): R         $working
      * @param Closure(int): R      $paced
      * @param Closure(Instant): R  $stalled
+     * @param Closure(): R         $something
      *
      * @return R
      */
-    public function either(Closure $working, Closure $paced, Closure $stalled): object
+    public function either(Closure $working, Closure $paced, Closure $stalled, Closure $something): object
     {
         return match (true) {
+            $this->unsaid => $something(),
             $this->wrote instanceof Instant => $stalled($this->wrote),
             $this->limit !== null => $paced($this->limit),
             default => $working(),

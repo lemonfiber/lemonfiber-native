@@ -189,6 +189,7 @@ function whereTakingItOffGotTo(WhereTakingItOffGot $got): string
                 implode(',', $things),
             ));
         },
+        something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said;
 }
 

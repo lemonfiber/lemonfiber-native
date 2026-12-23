@@ -23,11 +23,11 @@ use Modules\Kernel\Api\WhereTakingItOffGot;
 use Modules\Kernel\Api\WhetherToWait;
 use Modules\Kernel\Api\WhichRemoval;
 
-/** The reading of the library, on a volume that unplugs where one is said. */
-function theLibraryReading(string $volume): WhatTakingItOffComesTo
+/** The reading of the library, on a volume that unplugs where one is said, under the removal a case names. */
+function theLibraryReading(string $volume, WhichRemoval $tier = WhichRemoval::Media): WhatTakingItOffComesTo
 {
     return WhatTakingItOffComesTo::read(
-        WhichRemoval::Media,
+        $tier,
         WhatGoesAndWhatStays::said(
             'The library and the downloads',
             'Nothing',
@@ -72,4 +72,13 @@ it('refuses an answer that was not a reading, however far it got', function (): 
         expect(fn(): AnUninstallAgreed => AnUninstallAgreed::after(AnUninstall::of(theLibraryReading(''), $got), WhetherToWait::GoAheadNow, acknowledgedTheVolume: true))
             ->toThrow(UninstallWasNotSurveyed::class, 'not a reading');
     }
+});
+
+it('refuses a reading of a removal this app has no word for, which nobody was shown what it takes', function (): void {
+    $reading = theLibraryReading('', WhichRemoval::Something);
+
+    expect($reading->isOffered())->toBeFalse()
+        ->and(theLibraryReading('')->isOffered())->toBeTrue()
+        ->and(fn(): AnUninstallAgreed => AnUninstallAgreed::after(AnUninstall::of($reading, WhereTakingItOffGot::surveyed()), WhetherToWait::GoAheadNow, acknowledgedTheVolume: true))
+        ->toThrow(UninstallWasNotSurveyed::class, 'no word for');
 });

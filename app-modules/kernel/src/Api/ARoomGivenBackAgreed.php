@@ -14,7 +14,7 @@ final readonly class ARoomGivenBackAgreed
     /** Agreed to that category of that offer; a category the offer does not hold is refused. */
     public static function to(TheRoomOnOffer $offer, WhatALineIsAbout $category): self
     {
-        if (! $offer->holds($category)) {
+        if (! TheActItDecides::isOffered($category) || ! $offer->holds($category)) {
             throw ARoomGivenBackWasNotOffered::as($category);
         }
 

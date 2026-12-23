@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_column;
-
 use InvalidArgumentException;
-use Modules\Kernel\Api\Stage;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -55,13 +51,4 @@ final class StuckIsUnreadable extends InvalidArgumentException
         ));
     }
 
-    public static function stage(string $said, int $position): self
-    {
-        return new self(sprintf(
-            'Item %d in the stuck envelope says it is at `%s`, and this app reads %s. Guessing which was meant is how a title nothing is watching for gets shown as one that is on its way.',
-            $position,
-            $said,
-            TheWordsItReads::quoted(...array_column(Stage::cases(), 'value')),
-        ));
-    }
 }

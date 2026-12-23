@@ -17,6 +17,7 @@ use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TakingLemonfiberOff;
+use Modules\Kernel\Api\TheActItDecides;
 use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\WhatBecameOfTheUninstall;
 use Modules\Kernel\Api\WhatItShowsDoes;
@@ -127,7 +128,7 @@ final class TakingItOffThisMachine extends NativeComponent implements AwaitsAnOu
     {
         $tier = WhichRemoval::tryFrom($word);
 
-        if (! $tier instanceof WhichRemoval || $this->followsTheYes()) {
+        if (! $tier instanceof WhichRemoval || ! TheActItDecides::isOffered($tier) || $this->followsTheYes()) {
             return;
         }
 
@@ -211,7 +212,7 @@ final class TakingItOffThisMachine extends NativeComponent implements AwaitsAnOu
     {
         $tier = WhichRemoval::tryFrom($this->tier);
 
-        if (! $tier instanceof WhichRemoval) {
+        if (! $tier instanceof WhichRemoval || ! TheActItDecides::isOffered($tier)) {
             return new HowTakingItOffReads()->notChosen();
         }
 
@@ -234,14 +235,15 @@ final class TakingItOffThisMachine extends NativeComponent implements AwaitsAnOu
      * Give the yes against the reading on the screen.
      *
      * Silent where no reading is held, where it is not a reading anybody can
-     * agree to, or where a volume it named has not been acknowledged: there
-     * is nothing to agree to yet.
+     * agree to, where the removal it reads is one this app has no word for,
+     * or where a volume it named has not been acknowledged: there is nothing
+     * to agree to yet.
      */
     private function agree(WhetherToWait $waiting): void
     {
         $surveyed = $this->surveyed;
 
-        if (! $surveyed instanceof AnUninstall || ! $surveyed->removal()->isAReading()) {
+        if (! $surveyed instanceof AnUninstall || ! $surveyed->removal()->isAReading() || ! $surveyed->manifest()->isOffered()) {
             return;
         }
 

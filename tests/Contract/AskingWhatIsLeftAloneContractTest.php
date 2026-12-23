@@ -162,6 +162,12 @@ it('says a member is refused the list, as the stack refuses them the read', func
         ->and(howWhatIsLeftAloneReadsAsText(theLeftAloneAdapterAnswering($refused, 403)))->not->toBe('not carried');
 });
 
+it('reads a covered thing of a kind this app has no word for as something, with its name and the area around it as they came', function (): void {
+    $area = ['area' => 'a', 'area_cut' => false, 'why' => 'x', 'why_cut' => false, 'covers' => [['kind' => 'volume', 'name' => 'n'], ['kind' => 'path', 'name' => 'p']], 'covers_more' => 0];
+
+    expect(howWhatIsLeftAloneReadsAsText(theLeftAloneAdapterAnswering(whatAStackSendsAboutWhatItLeavesAlone([$area], 0))))->toBe('listed:[a|whole|x|whole|something:n;path:p+0]+0');
+});
+
 it('refuses an area it cannot read rather than leaving it off the list, and keeps the settings beside it', function (mixed $area): void {
     expect(howWhatIsLeftAloneReadsAsText(theLeftAloneAdapterAnswering(whatAStackSendsAboutWhatItLeavesAlone([$area], 0))))->toBe('met:answer_unreadable')
         ->and(howWhatIsLeftAloneReadsBesideTheSettings(theLeftAloneAdapterAnswering(whatAStackSendsAboutWhatItLeavesAlone([$area], 0))))->toBe('1 settings, met:answer_unreadable');
@@ -172,7 +178,6 @@ it('refuses an area it cannot read rather than leaving it off the list, and keep
     'cut as text' => [['area' => 'a', 'area_cut' => 'false', 'why' => 'x', 'why_cut' => false, 'covers' => [], 'covers_more' => 0]],
     'no reason cut' => [['area' => 'a', 'area_cut' => false, 'why' => 'x', 'covers' => [], 'covers_more' => 0]],
     'covers not a list' => [['area' => 'a', 'area_cut' => false, 'why' => 'x', 'why_cut' => false, 'covers' => 'recyclarr', 'covers_more' => 0]],
-    'a kind outside the contract' => [['area' => 'a', 'area_cut' => false, 'why' => 'x', 'why_cut' => false, 'covers' => [['kind' => 'volume', 'name' => 'n']], 'covers_more' => 0]],
     'a covered thing with no name' => [['area' => 'a', 'area_cut' => false, 'why' => 'x', 'why_cut' => false, 'covers' => [['kind' => 'path', 'name' => '']], 'covers_more' => 0]],
     'a covered thing that is not a table' => [['area' => 'a', 'area_cut' => false, 'why' => 'x', 'why_cut' => false, 'covers' => ['path'], 'covers_more' => 0]],
     'more below none' => [['area' => 'a', 'area_cut' => false, 'why' => 'x', 'why_cut' => false, 'covers' => [], 'covers_more' => -1]],

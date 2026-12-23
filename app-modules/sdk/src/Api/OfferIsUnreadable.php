@@ -50,13 +50,6 @@ final class OfferIsUnreadable extends InvalidArgumentException
         ));
     }
 
-    public static function word(string $said): self
-    {
-        return new self(sprintf(
-            'A repair reports becoming `%s`, and this app does not read that word. Guessing is how a repair that overwrote nothing gets shown as one that worked.',
-            $said,
-        ));
-    }
 
     public static function repair(int $position): self
     {

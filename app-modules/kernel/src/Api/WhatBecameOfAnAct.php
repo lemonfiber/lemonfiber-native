@@ -11,7 +11,7 @@ use function sprintf;
  *
  * The value is the wire's word.
  */
-enum WhatBecameOfAnAct: string
+enum WhatBecameOfAnAct: string implements AWordFromTheStack
 {
     /** It was done. */
     case Done = 'done';
@@ -25,9 +25,15 @@ enum WhatBecameOfAnAct: string
     /** Something weaker was done in its place. */
     case FellBack = 'fell-back';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this outcome, on the queue screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('queue.outcome.%s', $this->value);
+        return match ($this) {
+            self::Done, self::Would, self::Refused, self::FellBack => sprintf('queue.outcome.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

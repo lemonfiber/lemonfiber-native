@@ -18,6 +18,7 @@ use Modules\Kernel\Api\WhatWasFoundOfTheAreasLeftAlone;
 use Modules\Sdk\Api\Fields\ConfigField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /** The `config` envelope, read as every area the operator told the stack to leave alone, or as a stack too old to say. */
@@ -84,7 +85,7 @@ final readonly class AreasLeftAlone
         }
 
         return AThingLeftAlone::of(
-            WhatIsLeftAlone::tryFrom(Required::text($thing, WireField::Kind, $refused)) ?? throw $refused,
+            TheWord::in(WhatIsLeftAlone::tryFrom(Required::text($thing, WireField::Kind, $refused)), WhatIsLeftAlone::Something),
             Required::text($thing, WireField::Name, $refused),
         );
     }

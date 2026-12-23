@@ -14,10 +14,13 @@ use function sprintf;
  * carried from the stack would be a phrase this side had to parse back into the
  * fact it came from, and could not translate.
  */
-enum Awaiting: string
+enum Awaiting: string implements AWordFromTheStack
 {
     /** Everything still coming down has finished arriving. */
     case Downloads = 'downloads';
+
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 
     /**
      * What a screen says this is.
@@ -27,6 +30,9 @@ enum Awaiting: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.awaiting.%s', $this->value);
+        return match ($this) {
+            self::Downloads => sprintf('health.awaiting.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

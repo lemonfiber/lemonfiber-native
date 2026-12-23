@@ -27,6 +27,10 @@ final readonly class AnUninstallAgreed
 
         $manifest = $surveyed->manifest();
 
+        if (! TheActItDecides::isOffered($manifest->tier())) {
+            throw UninstallWasNotSurveyed::becauseThisAppHasNoWordForIt();
+        }
+
         if ($manifest->volume() !== '' && ! $acknowledgedTheVolume) {
             throw UninstallWasNotSurveyed::becauseTheVolumeWasNotAcknowledged();
         }

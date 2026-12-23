@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Tests\Api;
 
+use function array_map;
 use function expect;
 use function it;
+use function iterator_to_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
+use Modules\Kernel\Api\AChangePutBack;
 use Modules\Kernel\Api\ARunPutBack;
+use Modules\Kernel\Api\WhatGoingBackDoes;
 use Modules\Sdk\Api\TheRunPutBack;
 use Modules\Sdk\Api\UndoIsUnreadable;
 use Modules\Sdk\Api\WireField;
@@ -22,11 +26,6 @@ it('names the field an undo report left out', function (): void {
 it('names the list, the row and the field of a row it could not read', function (): void {
     expect(UndoIsUnreadable::entry(WireField::Left, WireField::Because, 2)->getMessage())
         ->toBe('Row 2 of `left` in the undo envelope has no readable `because`. It is refused rather than dropped: a report one row short says something went back that did not.');
-});
-
-it('names every kind of reversal it reads when refusing one it does not', function (): void {
-    expect(UndoIsUnreadable::does('teleport', 1)->getMessage())
-        ->toBe('Row 1 of `reversed` in the undo envelope says it does `teleport`, and this app reads `remove`, `restore`, `delete`, `withdraw`, `rewind`, `move-back`, `rename-back`, `keep-copy`, `repin`, `reconfigure`, `revoke`, `reinstate`, `revoke-device`, `reinstate-device`, `resettle`, `rehold`, `reseed`, `regrant`, `unreplaced`, `unmoved`, `run`, `unrouted`, `leave`, `leave-cleaned`, `push-endpoint`, `regrab`, `unask`, `unsynced`, `let-in`, `keep-metadata`, `unrepinned`.');
 });
 
 /**
@@ -53,11 +52,25 @@ it('stands in for a stack with a report the contract would accept', function ():
     expect(WhatTheContractAccepts::complaintsAbout('UndoEnvelope', aRunPutBackOfTwoRows()))->toBe([]);
 });
 
+it('reads a reversal in a word this app has no word for as something, with its target and every other row as they came', function (): void {
+    $run = TheRunPutBack::in(new Envelope(1, 'undo', aRunPutBackOfTwoRows(['reversed' => [
+        ['target' => 'lemonfiber', 'action' => ['does' => 'teleport']],
+        ['target' => 'sonarr', 'action' => ['does' => 'delete', 'path' => '/srv/sonarr/extra']],
+    ]])['data']));
+
+    expect(array_map(static fn(AChangePutBack $change): array => [$change->target(), $change->does()], iterator_to_array($run->reversed(), preserve_keys: false)))->toBe([
+        ['lemonfiber', WhatGoingBackDoes::Something],
+        ['sonarr', WhatGoingBackDoes::Delete],
+    ])
+        ->and($run->left()->count())->toBe(2)
+        ->and($run->noted()->count())->toBe(2);
+});
+
 it('names the row the reader stopped at, counted from nought in the stack\'s order', function (array $changed, string $said): void {
     expect(static fn(): ARunPutBack => TheRunPutBack::in(new Envelope(1, 'undo', aRunPutBackOfTwoRows($changed)['data'])))->toThrow(UndoIsUnreadable::class, $said);
 })->with([
     [['reversed' => [['target' => 'lemonfiber', 'action' => ['does' => 'delete', 'path' => '/srv']], ['target' => ' ', 'action' => ['does' => 'delete', 'path' => '/srv']]]], 'Row 1 of `reversed` in the undo envelope has no readable `target`'],
-    [['reversed' => [['target' => 'lemonfiber', 'action' => ['does' => 'delete', 'path' => '/srv']], ['target' => 'sonarr', 'action' => ['does' => 'teleport']]]], 'Row 1 of `reversed`'],
+    [['reversed' => [['target' => 'lemonfiber', 'action' => ['does' => 'delete', 'path' => '/srv']], ['target' => 'sonarr', 'action' => ['path' => '/srv']]]], 'Row 1 of `reversed` in the undo envelope has no readable `does`'],
     [['left' => [['target' => 'sonarr', 'because' => 'it did not answer'], ['target' => 'radarr', 'because' => ' ']]], 'Row 1 of `left` in the undo envelope has no readable `because`'],
     [['noted' => [['target' => 'lemonfiber', 'because' => 'it moved'], ['target' => ' ', 'because' => 'it moved']]], 'Row 1 of `noted` in the undo envelope has no readable `target`'],
 ]);

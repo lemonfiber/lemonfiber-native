@@ -174,6 +174,7 @@ final readonly class HowTheHealingReads
             WhatBecameOfAnAct::Would => Tone::Quiet,
             WhatBecameOfAnAct::Refused => Tone::Trouble,
             WhatBecameOfAnAct::FellBack => Tone::Attention,
+            WhatBecameOfAnAct::Something => Tone::Unknown,
         };
 
         return $tone->value;

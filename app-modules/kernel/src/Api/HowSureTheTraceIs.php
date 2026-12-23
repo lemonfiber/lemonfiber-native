@@ -12,7 +12,7 @@ use function sprintf;
  * A release renamed between services can only be matched fuzzily, and a guess
  * drawn as fact is worse than a marked one.
  */
-enum HowSureTheTraceIs: string
+enum HowSureTheTraceIs: string implements AWordFromTheStack
 {
     /** Joined on identifiers the services agree on. */
     case Certain = 'certain';
@@ -20,9 +20,15 @@ enum HowSureTheTraceIs: string
     /** Joined by fuzzy matching; the trace may not be the item asked for. */
     case Uncertain = 'uncertain';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for the sentence drawn for it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.trace.confidence.%s', $this->value);
+        return match ($this) {
+            self::Certain, self::Uncertain => sprintf('health.trace.confidence.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

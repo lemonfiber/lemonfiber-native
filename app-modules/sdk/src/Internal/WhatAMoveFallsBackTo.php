@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Internal;
 
-use function array_map;
 use function is_array;
 
 use Modules\Kernel\Api\TheServicesReadingIt;
@@ -30,12 +29,12 @@ final readonly class WhatAMoveFallsBackTo
         $default = Required::rows($move, SettingsField::Default, SettingsAreUnreadable::missing($at));
         $of = Required::text($default, WireField::Of, SettingsAreUnreadable::missing(APath::beneath($at, WireField::Of->value)));
 
-        return match (WhereADefaultComesFrom::tryFrom($of)) {
+        return match (TheWord::in(WhereADefaultComesFrom::tryFrom($of), WhereADefaultComesFrom::Something)) {
             WhereADefaultComesFrom::TheCore => WhatASettingFallsBackTo::theCores(self::value($default, $at)),
             WhereADefaultComesFrom::Declared => WhatASettingFallsBackTo::declared(self::value($default, $at)),
             WhereADefaultComesFrom::EachReader => WhatASettingFallsBackTo::eachReadersOwn(self::met($default, $at)),
             WhereADefaultComesFrom::Nowhere => WhatASettingFallsBackTo::nothing(),
-            null => throw SettingsAreUnreadable::word(APath::beneath($at, WireField::Of->value), $of, ...array_map(static fn(WhereADefaultComesFrom $case): string => $case->value, WhereADefaultComesFrom::cases())),
+            WhereADefaultComesFrom::Something => WhatASettingFallsBackTo::something(),
         };
     }
 

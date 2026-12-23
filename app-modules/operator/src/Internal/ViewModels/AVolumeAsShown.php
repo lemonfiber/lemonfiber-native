@@ -19,6 +19,7 @@ final readonly class AVolumeAsShown
      * @param string $standsSaid the catalogue key for where it stands
      * @param string $agoSaid    the catalogue key for how old the reading is, or empty where it is live
      * @param int    $agoCount   how many of that unit ago
+     * @param string $readSaid   the catalogue key said where the stack read it in a way this app has no word for, or empty
      */
     public function __construct(
         public string $holdsSaid,
@@ -30,5 +31,6 @@ final readonly class AVolumeAsShown
         public ?ASizeAsShown $projected,
         public string $agoSaid,
         public int $agoCount,
+        public string $readSaid = '',
     ) {}
 }

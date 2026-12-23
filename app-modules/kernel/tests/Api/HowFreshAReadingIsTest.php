@@ -20,6 +20,7 @@ function howFreshItIs(HowFreshAReadingIs $reading): string
     return $reading->either(
         live: static fn(): TheWordCarriedOut => new TheWordCarriedOut('live'),
         asOf: static fn(Instant $taken): TheWordCarriedOut => new TheWordCarriedOut(sprintf('as of %d', $taken->epochSeconds())),
+        something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said;
 }
 

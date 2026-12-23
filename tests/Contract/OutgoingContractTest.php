@@ -201,11 +201,14 @@ it('tells a session that has ended from a stack that is not answering', function
     }
 });
 
-it('connections this app cannot read are an obstacle, not a shorter list', function (): void {
+it('a connection this app has no word for is read as something, not left off a shorter list', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysLeavesIt()))]);
+    $known = everythingThatLeaves(new Lookouts(new PinnedClients()));
     MockClient::destroyGlobal();
     MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysLeavesIt('telemetry')))]);
 
-    expect(everythingThatLeaves(new Lookouts(new PinnedClients())))->toEqual(KindOfObstacle::AnswerCouldNotBeRead->value);
+    expect(everythingThatLeaves(new Lookouts(new PinnedClients())))->toBe(preg_replace('/registry/', 'something', $known, 1));
 });
 
 it('stands in for a stack with a payload the contract would accept', function (): void {

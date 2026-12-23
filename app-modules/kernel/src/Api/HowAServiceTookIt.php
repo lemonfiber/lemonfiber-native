@@ -58,4 +58,10 @@ final readonly class HowAServiceTookIt
     {
         return $this->undo;
     }
+
+    /** Whether undoing it may be offered: not where the way back is one this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->undo);
+    }
 }

@@ -59,6 +59,12 @@ final readonly class WhatTakingItOffComesTo
         return $this->tier;
     }
 
+    /** Whether agreeing to it may be offered: not where the removal is one this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->tier);
+    }
+
     /** What it takes, in the operator's words. */
     public function removes(): string
     {
