@@ -616,6 +616,7 @@ function adapterCallsThatAskNothing(): array
         'Assessors::askAgain' => 'lets go of what the stack last declared, which asks the stack nothing',
         'Assessors::forgetTheStack' => 'lets go of what the stack last declared, which asks the stack nothing',
         'Assessors::keepsAnythingOf' => 'says whether anything is held for the stack, which asks the stack nothing',
+        'Assessors::whatIsNotWorking' => 'reads which acts the stack said are not working from what is held of its last declaration, which asks the stack nothing',
         'Departures::signOut' => 'ends a session, and reads any answer as heard and every answer it cannot read as unheard rather than as an obstacle; SigningOutContractTest holds every way it ends',
         // Not a call that asks nothing, and not one whose answer can carry an
         // obstacle: what a stack declares is asked so a button can be drawn,

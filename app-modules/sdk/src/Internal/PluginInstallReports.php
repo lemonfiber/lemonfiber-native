@@ -26,6 +26,7 @@ use Modules\Kernel\Api\WhatTheChecksMade;
 use Modules\Sdk\Api\Fields\PluginsField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginsAreUnreadable;
+use Modules\Sdk\Api\PluginWireField;
 use Modules\Sdk\Api\WireField;
 
 /**
@@ -62,7 +63,7 @@ final readonly class PluginInstallReports
             ThePluginChanges::these(...self::changes($install)),
             TheContestsLeft::these(...self::contests($install)),
             TheSettingsItOverrides::these(...self::overrides($install)),
-            ShapesTakenSent::in($install, PluginsAreUnreadable::missing(WireField::Taking), static fn(NamesAWireField $field, int $position): PluginsAreUnreadable => PluginsAreUnreadable::entry(WireField::Taking, $field, $position)),
+            ShapesTakenSent::in($install, PluginsAreUnreadable::missing(PluginWireField::Taking), static fn(NamesAWireField $field, int $position): PluginsAreUnreadable => PluginsAreUnreadable::entry(PluginWireField::Taking, $field, $position)),
             TheGrantsAsked::these(...GrantRows::askedBy($install, APluginId::called($would->id()))),
             TheUpstreamsWritten::these(...SharingRows::in($install)),
             TheWaitingRead::in($install, PluginsAreUnreadable::missing(WireField::Waiting)),

@@ -18,6 +18,7 @@ use Modules\Kernel\Api\HowMuchItMatters;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\SomethingElseRunning;
+use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Kernel\Api\TheServicesWaiting;
 use Modules\Kernel\Api\WhatElseIsRunning;
 use Modules\Kernel\Api\WhatLeansOnIt;
@@ -26,6 +27,7 @@ use Modules\Sdk\Api\Fields\StatusField;
 use Modules\Sdk\Internal\Costs;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheMarksRead;
 use Modules\Sdk\Internal\TheWaitingRead;
 use Modules\Sdk\Internal\WhatWasLeftOut;
 use Modules\Sdk\Internal\Wire;
@@ -142,6 +144,22 @@ final readonly class Rosters
         }
 
         return TheWaitingRead::in($data, RosterIsUnreadable::missing(WireField::Waiting));
+    }
+
+    /**
+     * Every service the stack marked because a proof owed it did not hold, stopped again or left running.
+     *
+     * @param Envelope<mixed> $envelope the `status` envelope, as the client returned it
+     */
+    public static function marked(Envelope $envelope): TheMarksOnServices
+    {
+        $data = self::payload(Wire::checked($envelope));
+
+        if (! is_array($data)) {
+            throw RosterIsUnreadable::missing(WireField::Data);
+        }
+
+        return TheMarksRead::in($data);
     }
 
     /**

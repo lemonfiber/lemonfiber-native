@@ -17,4 +17,13 @@ enum PluginWireField: string implements NamesAWireField
 
     /** Each way a proof did not hold. */
     case Faults = 'faults';
+
+    /** Every proof that has to hold before a plugin is installed, or each proof a mark on a service names. */
+    case Proofs = 'proofs';
+
+    /** Each of lemonfiber's own guards an act moved onto its plugin, or on a rehearsal would move. */
+    case Guards = 'guards';
+
+    /** Every service an install would have take a privileged shape: a plugin's own, a part a start offers, and a move an update offers. */
+    case Taking = 'taking';
 }

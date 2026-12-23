@@ -123,7 +123,7 @@ trait TakesItsFormsAFrameLater
             these: static function (Daemons $daemons) use ($stack, $kept, $running): WhatThisStackRunsTurnedOutToBe {
                 $kept->keep($stack->id(), $daemons);
 
-                return new HowAListingReads()->these($daemons, $running->waiting());
+                return new HowAListingReads()->these($daemons, $running->waiting(), $running->marked());
             },
             met: function (Obstacle $why) use ($stack, $session, $kept): WhatThisStackRunsTurnedOutToBe {
                 $this->letGoOfTheSession($why, $stack, $session);

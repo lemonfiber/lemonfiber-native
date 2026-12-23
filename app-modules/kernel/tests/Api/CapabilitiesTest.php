@@ -9,12 +9,16 @@ use function get_class_methods;
 use function it;
 
 use Modules\Kernel\Api\Ability;
+use Modules\Kernel\Api\AMembersAct;
+use Modules\Kernel\Api\AnActNotWorking;
 use Modules\Kernel\Api\Availability;
 use Modules\Kernel\Api\Capabilities;
 use Modules\Kernel\Api\Code;
 use Modules\Kernel\Api\Declared;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\StackId;
+use Modules\Kernel\Api\TheActsNotWorking;
+use Modules\Kernel\Api\WhatTheHouseholdWasTold;
 use Modules\Kernel\Api\WhatTheStackSays;
 use Modules\Kernel\Api\WhetherItIsOffered;
 
@@ -117,4 +121,18 @@ it('absence is read by saying what happens, not by checking for null', function 
     // can be treated as "no".
     expect(get_class_methods(WhatTheStackSays::class))
         ->toBe(['declared', 'nothing', 'either', 'offered']);
+});
+
+it('names no act not working until the stack says one is, whether it declared anything or not', function (): void {
+    expect(Capabilities::of(aStackCalled(THE_LOFT), Declared::of(backups(), Availability::Available))->actsNotWorking())->toHaveCount(0)
+        ->and(Capabilities::undeclared(aStackCalled(THE_LOFT))->actsNotWorking())->toHaveCount(0);
+});
+
+it('carries the acts the stack says are not working beside what it declared', function (): void {
+    $declared = Capabilities::of(aStackCalled(THE_LOFT), Declared::of(backups(), Availability::Available))
+        ->stalling(TheActsNotWorking::these(AnActNotWorking::said(AMembersAct::Play, WhatTheHouseholdWasTold::said('Playing is off.', ''))));
+
+    expect($declared->actsNotWorking()->whatIsSaidOf(AMembersAct::Play)->sentence())->toBe('Playing is off.')
+        ->and($declared->whetherItOffers(backups()))->toBe(WhetherItIsOffered::Offered)
+        ->and($declared->describes(aStackCalled(THE_LOFT)))->toBeTrue();
 });

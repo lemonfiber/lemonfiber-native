@@ -113,6 +113,7 @@ function whatAStackRunningNothingSends(): array
             'scheduled' => [],
             'undeclared' => [],
             'waiting' => [],
+            'marked' => [],
         ],
     ];
 }

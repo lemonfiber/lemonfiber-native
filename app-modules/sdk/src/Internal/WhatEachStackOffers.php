@@ -23,6 +23,7 @@ use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
+use Modules\Kernel\Api\TheActsNotWorking;
 use Modules\Kernel\Api\TheReadingWaitsAFrame;
 use Modules\Kernel\Api\WhetherItIsOffered;
 use Modules\Sdk\Api\Abilities;
@@ -111,6 +112,14 @@ final class WhatEachStackOffers
         }
 
         throw TheReadingWaitsAFrame::becauseTheStackWasAskedWhatItServes();
+    }
+
+    /** Which of this session's own acts this stack said are not working, from what is held; none where nothing is. */
+    public function notWorkingFor(Stack $stack, Session $session): TheActsNotWorking
+    {
+        $held = $this->heldFor($stack, $session);
+
+        return $held instanceof WhatAStackDeclared ? $held->notWorking() : TheActsNotWorking::none();
     }
 
     /** Let go of what one stack said, and say whether anything was held. */

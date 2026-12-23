@@ -1,3 +1,4 @@
+@use('Modules\Kernel\Api\AMembersAct')
 @use('Modules\Stacks\Api\AStacksScreen')
 <x-operator::screen-opens :title="$this->title()?->title() ?? __('household.found.heading')" :back="$this->hasAWayBack()" :signed-in="$this->maySignOut()" />
 
@@ -36,6 +37,7 @@
             </x-design::notice>
         @endif
 
+        <x-household::not-working-now :now="$this->whatIsNotWorking(AMembersAct::Ask)" />
         <x-design::action :label="__('household.found.ask')" :answersTo="__('household.found.ask_named', ['title' => $this->title()->title()])" tap="ask()" :disabled="! $this->rehearsal()->cameBack()" />
 
         @if ($this->asked !== null && ! $this->asked->cameBack())

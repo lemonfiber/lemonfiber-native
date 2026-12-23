@@ -28,6 +28,7 @@ final readonly class WhatIsRunning
         private Daemons|Obstacle $answer,
         private WhatElseIsRunning $elsewhere,
         private TheServicesWaiting $waiting,
+        private TheMarksOnServices $marked,
     ) {}
 
     /**
@@ -47,7 +48,13 @@ final readonly class WhatIsRunning
      */
     public static function these(Daemons $daemons, WhatElseIsRunning $elsewhere, TheServicesWaiting $waiting): self
     {
-        return new self($daemons, $elsewhere, $waiting);
+        return new self($daemons, $elsewhere, $waiting, TheMarksOnServices::none());
+    }
+
+    /** The same answer, with the marks the stack keeps on its services. */
+    public function marking(TheMarksOnServices $marked): self
+    {
+        return new self($this->answer, $this->elsewhere, $this->waiting, $marked);
     }
 
     /**
@@ -74,10 +81,20 @@ final readonly class WhatIsRunning
         return $this->waiting;
     }
 
+    /**
+     * Every service the stack marked because a proof owed it did not hold.
+     *
+     * Outside {@see either()} for {@see whatElseIsRunning()}'s reason.
+     */
+    public function marked(): TheMarksOnServices
+    {
+        return $this->marked;
+    }
+
     /** It did not, and this is what the operator met instead. */
     public static function met(Obstacle $why): self
     {
-        return new self($why, WhatElseIsRunning::nothing(), TheServicesWaiting::none());
+        return new self($why, WhatElseIsRunning::nothing(), TheServicesWaiting::none(), TheMarksOnServices::none());
     }
 
     /**

@@ -61,7 +61,7 @@ final readonly class WhatTheSettingCameTo
             ),
             AnOffer::named(Required::text($change, WireField::Agreement, SettingsAreUnreadable::missing(APath::beneath($at, WireField::Agreement->value)))),
             TheSettingsListed::in($envelope),
-        )->guarding(MovesInPlaceSent::guards($data, SettingsAreUnreadable::missing(WireField::Guards->value)));
+        )->guarding(MovesInPlaceSent::guards($data, SettingsAreUnreadable::missing(PluginWireField::Guards->value)));
     }
 
     /**

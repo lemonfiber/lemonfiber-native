@@ -425,6 +425,12 @@ final readonly class UnreadOnEnvelopesAToL
                 . 'question on every declaration could only disagree with the first.',
         ],
         [
+            'path' => 'CapabilitiesEnvelope.stalled[].obstacle.code',
+            'because' => 'The code of the obstacle an act not working is told with. The member is told the '
+                . 'sentence and remedy the core wrote for the household, as written (`N3-R50`); a code is for '
+                . 'whoever reads a refusal to fix it, and the household is told nothing of the stack\'s state.',
+        ],
+        [
             'path' => 'CapabilitiesEnvelope.stack',
             'because' => 'The stack\'s own identifier, the one pairing material carries. This app learns it '
                 . 'from the pairing (`N1-R63`) and asks over a connection pinned to that stack\'s certificate, '

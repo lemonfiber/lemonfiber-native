@@ -44,6 +44,7 @@ final readonly class WhatThisStackRunsTurnedOutToBe
      * @param AgoAsShown                   $readAgo  how long ago the listing drawn was read, said only where it was kept
      * @param bool                         $waitsForTheStack whether the listing drawn is one the phone kept, so nothing on it can be acted on yet
      * @param list<AServiceWaitingAsShown> $waiting  each service the stack holds back until the operator gives what it needs, none where the listing is kept or did not come back
+     * @param list<AServiceMarkedAsShown>           $marked   each service marked because a proof owed it did not hold, left running first, none where the listing is kept or did not come back
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -57,6 +58,7 @@ final readonly class WhatThisStackRunsTurnedOutToBe
         public AgoAsShown $readAgo,
         public bool $waitsForTheStack,
         public array $waiting = [],
+        public array $marked = [],
     ) {}
 
     /**
@@ -66,7 +68,25 @@ final readonly class WhatThisStackRunsTurnedOutToBe
      */
     public function holdingBack(array $waiting): self
     {
-        return new self($this->went, $this->services, $this->overall, $this->isSettling, $this->disturbs, $this->active, $this->leftOut, $this->askedNow, $this->readAgo, $this->waitsForTheStack, $waiting);
+        return new self($this->went, $this->services, $this->overall, $this->isSettling, $this->disturbs, $this->active, $this->leftOut, $this->askedNow, $this->readAgo, $this->waitsForTheStack, $waiting, $this->marked);
+    }
+
+    /**
+     * The same listing, with these services marked; none of them is drawn as waiting.
+     *
+     * @param list<AServiceMarkedAsShown> $marked
+     */
+    public function marking(array $marked): self
+    {
+        $waiting = array_values(array_filter($this->waiting, static fn(AServiceWaitingAsShown $one): bool => !self::markOn($marked, $one->id->named()) instanceof AServiceMarkedAsShown));
+
+        return new self($this->went, $this->services, $this->overall, $this->isSettling, $this->disturbs, $this->active, $this->leftOut, $this->askedNow, $this->readAgo, $this->waitsForTheStack, $waiting, $marked);
+    }
+
+    /** The mark on the service by this id, or null where it carries none. */
+    public function markOnTheService(string $id): ?AServiceMarkedAsShown
+    {
+        return self::markOn($this->marked, $id);
     }
 
     /**
@@ -77,7 +97,7 @@ final readonly class WhatThisStackRunsTurnedOutToBe
      */
     public function installed(): array
     {
-        return array_values(array_filter($this->services, static fn(WhatOneServiceSays $service): bool => $service->isInstalled));
+        return array_values(array_filter($this->services, fn(WhatOneServiceSays $service): bool => $service->isInstalled && !$this->markOnTheService($service->id->named()) instanceof AServiceMarkedAsShown));
     }
 
     /**
@@ -92,5 +112,17 @@ final readonly class WhatThisStackRunsTurnedOutToBe
     public function notInstalled(): array
     {
         return array_values(array_filter($this->services, static fn(WhatOneServiceSays $service): bool => ! $service->isInstalled));
+    }
+
+    /** @param list<AServiceMarkedAsShown> $marked */
+    private static function markOn(array $marked, string $id): ?AServiceMarkedAsShown
+    {
+        foreach ($marked as $mark) {
+            if ($mark->id->named() === $id) {
+                return $mark;
+            }
+        }
+
+        return null;
     }
 }

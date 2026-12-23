@@ -9,6 +9,7 @@ use function it;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\Ability;
+use Modules\Kernel\Api\AMembersAct;
 use Modules\Kernel\Api\Capabilities;
 use Modules\Kernel\Api\EnvelopeIsNotRead;
 use Modules\Kernel\Api\Nonce;
@@ -17,6 +18,7 @@ use Modules\Kernel\Api\WhetherItIsOffered;
 use Modules\Sdk\Api\Abilities;
 use Modules\Sdk\Api\CapabilitiesAreUnreadable;
 
+use function sprintf;
 use function str_repeat;
 
 use Tests\Support\WhatTheContractAccepts;
@@ -112,4 +114,48 @@ it('stands in for a stack with a payload the contract would accept', function ()
         [],
         "The payload this suite stands in for a stack with is not one a stack would send.\n",
     );
+});
+
+/**
+ * A member's act the stack says is not working, as `stalled` carries it.
+ *
+ * @return array<string, mixed>
+ */
+function anActStalled(string $act): array
+{
+    return ['act' => $act, 'obstacle' => [
+        'code' => 'STACK-20',
+        'said' => "This isn't working right now, and whoever runs the house has been told.",
+        'remedy' => 'Try again a little later.',
+    ]];
+}
+
+it('reads each act the stack says is not working with the words it wrote for the household, and none where it names none', function (): void {
+    $stalled = Abilities::in(aDeclarationSaying(['capabilities' => [], 'stalled' => [anActStalled('play'), anActStalled('sign-in')]]), theStackThatDeclares())->actsNotWorking();
+    $told = $stalled->whatIsSaidOf(AMembersAct::SignIn);
+
+    expect($stalled->count())->toBe(2)
+        ->and([$told->sentence(), $told->remedy()])->toBe(["This isn't working right now, and whoever runs the house has been told.", 'Try again a little later.'])
+        ->and($stalled->whatIsSaidOf(AMembersAct::Ask)->wasSaid())->toBeFalse()
+        ->and(Abilities::in(aDeclarationSaying(['capabilities' => []]), theStackThatDeclares())->actsNotWorking()->count())->toBe(0)
+        ->and(Abilities::in(aDeclarationSaying(['capabilities' => [], 'stalled' => null]), theStackThatDeclares())->actsNotWorking()->count())->toBe(0);
+});
+
+it('refuses an act not working that it cannot read, by what it cannot read', function (mixed $stalled, string $field): void {
+    expect(fn(): Capabilities => Abilities::in(aDeclarationSaying(['capabilities' => [], 'stalled' => $stalled]), theStackThatDeclares()))
+        ->toThrow(CapabilitiesAreUnreadable::class, sprintf('has no `%s`', $field));
+})->with([
+    'not a list' => ['play', 'stalled'],
+    'a row that is not a table' => [['play'], 'stalled'],
+    'an act the contract does not name' => [[anActStalled('download')], 'stalled'],
+    'no act' => [[['obstacle' => anActStalled('play')['obstacle']]], 'stalled'],
+    'no obstacle' => [[['act' => 'play']], 'obstacle'],
+    'no sentence' => [[['act' => 'play', 'obstacle' => ['code' => 'STACK-20', 'remedy' => 'Try again a little later.']]], 'said'],
+    'no remedy' => [[['act' => 'play', 'obstacle' => ['code' => 'STACK-20', 'said' => 'It is not working.']]], 'remedy'],
+]);
+
+it('stands in for a stack naming an act not working with a payload the contract would accept', function (): void {
+    $payload = ['api_version' => 1, 'kind' => 'capabilities', 'data' => ['scope' => 'member', 'capabilities' => ['/api/play' => 'available'], 'stalled' => [anActStalled('live-tv')]]];
+
+    expect(WhatTheContractAccepts::complaintsAbout('CapabilitiesEnvelope', $payload))->toBe([]);
 });

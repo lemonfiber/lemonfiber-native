@@ -13,6 +13,7 @@ use Modules\Kernel\Api\KnowingWhatAStackOffers;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
+use Modules\Kernel\Api\TheActsNotWorking;
 use Modules\Kernel\Api\WhetherItIsOffered;
 
 /**
@@ -34,11 +35,13 @@ final class AStackThatOffers implements KnowingWhatAStackOffers
     /**
      * @param array<string, WhetherItIsOffered>                $otherwise each stack's answer for an action nothing names
      * @param array<string, array<string, WhetherItIsOffered>> $saying    each stack's answer for each action it names
+     * @param array<string, TheActsNotWorking>                 $stalled   each stack's acts it says are not working
      */
     private function __construct(
         private readonly array $otherwise,
         private readonly array $saying,
         private readonly WhetherItIsOffered $anyStack,
+        private readonly array $stalled = [],
     ) {}
 
     /** Every stack offers every action. */
@@ -68,7 +71,14 @@ final class AStackThatOffers implements KnowingWhatAStackOffers
             [...$this->otherwise, $stack->stored() => $otherwise],
             [...$this->saying, $stack->stored() => $saying],
             $this->anyStack,
+            $this->stalled,
         );
+    }
+
+    /** And this stack says these of a member's own acts are not working right now. */
+    public function stallingOn(StackId $stack, TheActsNotWorking $acts): self
+    {
+        return new self($this->otherwise, $this->saying, $this->anyStack, [...$this->stalled, $stack->stored() => $acts]);
     }
 
     public function whetherItOffers(Stack $stack, Session $session, AnAction $action): WhetherItIsOffered
@@ -80,6 +90,11 @@ final class AStackThatOffers implements KnowingWhatAStackOffers
         }
 
         return $this->saying[$which][$action->asked()] ?? $this->otherwise[$which];
+    }
+
+    public function whatIsNotWorking(Stack $stack, Session $session): TheActsNotWorking
+    {
+        return $this->stalled[$stack->id()->stored()] ?? TheActsNotWorking::none();
     }
 
     public function askAgain(StackId $stack): Forgotten

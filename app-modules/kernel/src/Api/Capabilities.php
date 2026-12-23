@@ -7,7 +7,7 @@ namespace Modules\Kernel\Api;
 use function array_key_exists;
 
 /**
- * What one stack says it can do, and which stack said it.
+ * What one stack says it can do, which of a member's own acts it says are not working right now, and which stack said it.
  *
  * **The `StackId` is not decoration.** Where two configured
  * stacks differ in what they support, the app must not present one's
@@ -31,6 +31,7 @@ final readonly class Capabilities
     private function __construct(
         private StackId $stack,
         private array $declared,
+        private TheActsNotWorking $notWorking,
     ) {}
 
     /**
@@ -49,13 +50,25 @@ final readonly class Capabilities
             $byName[$line->ability()->named()] = $line->availability();
         }
 
-        return new self($stack, $byName);
+        return new self($stack, $byName, TheActsNotWorking::none());
     }
 
     /** A stack that has declared nothing, which is not the same as a stack that can do nothing. */
     public static function undeclared(StackId $stack): self
     {
-        return new self($stack, []);
+        return new self($stack, [], TheActsNotWorking::none());
+    }
+
+    /** The same, with the member's own acts the stack says are not working right now. */
+    public function stalling(TheActsNotWorking $notWorking): self
+    {
+        return new self($this->stack, $this->declared, $notWorking);
+    }
+
+    /** The member's own acts the stack says are not working right now; none where it named none. */
+    public function actsNotWorking(): TheActsNotWorking
+    {
+        return $this->notWorking;
     }
 
     /** Which stack said this. */

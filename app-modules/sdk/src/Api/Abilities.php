@@ -11,11 +11,16 @@ use function is_string;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\CapabilitiesEnvelope;
 use Modules\Kernel\Api\Ability;
+use Modules\Kernel\Api\AMembersAct;
+use Modules\Kernel\Api\AnActNotWorking;
 use Modules\Kernel\Api\Availability;
 use Modules\Kernel\Api\Capabilities;
 use Modules\Kernel\Api\Declared;
 use Modules\Kernel\Api\StackId;
+use Modules\Kernel\Api\TheActsNotWorking;
+use Modules\Kernel\Api\WhatTheHouseholdWasTold;
 use Modules\Sdk\Api\Fields\CapabilitiesField;
+use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -40,13 +45,66 @@ final readonly class Abilities
      */
     public static function in(Envelope $envelope, StackId $stack): Capabilities
     {
+        $data = self::payload(Wire::checked($envelope));
+
+        if (! is_array($data)) {
+            throw CapabilitiesAreUnreadable::missing(CapabilitiesField::Capabilities);
+        }
         $declared = [];
 
-        foreach (self::listed(self::payload(Wire::checked($envelope))) as $path => $said) {
+        foreach (self::listed($data) as $path => $said) {
             $declared[] = Declared::of(Ability::of((string) $path), self::availability($said, (string) $path));
         }
 
-        return Capabilities::of($stack, ...$declared);
+        return Capabilities::of($stack, ...$declared)->stalling(self::stalled($data));
+    }
+
+    /**
+     * Each of the member's own acts the stack says is not working right now; none where it names none.
+     *
+     * @param array<mixed> $data
+     */
+    private static function stalled(array $data): TheActsNotWorking
+    {
+        if (! array_key_exists(CapabilitiesField::Stalled->value, $data) || $data[CapabilitiesField::Stalled->value] === null) {
+            return TheActsNotWorking::none();
+        }
+
+        $listed = $data[CapabilitiesField::Stalled->value];
+
+        if (! is_array($listed)) {
+            throw CapabilitiesAreUnreadable::missing(CapabilitiesField::Stalled);
+        }
+
+        $acts = [];
+
+        foreach ($listed as $row) {
+            $acts[] = self::notWorking($row);
+        }
+
+        return TheActsNotWorking::these(...$acts);
+    }
+
+    /** One act that is not working, with the sentence and remedy the stack wrote for the household. */
+    private static function notWorking(mixed $row): AnActNotWorking
+    {
+        $unreadable = CapabilitiesAreUnreadable::missing(CapabilitiesField::Stalled);
+
+        if (! is_array($row)) {
+            throw $unreadable;
+        }
+
+        $act = AMembersAct::tryFrom(Required::text($row, ActWireField::Act, $unreadable)) ?? throw $unreadable;
+        if (! array_key_exists(CapabilitiesField::Obstacle->value, $row) || ! is_array($row[CapabilitiesField::Obstacle->value])) {
+            throw CapabilitiesAreUnreadable::missing(CapabilitiesField::Obstacle);
+        }
+
+        $obstacle = $row[CapabilitiesField::Obstacle->value];
+
+        return AnActNotWorking::said($act, WhatTheHouseholdWasTold::said(
+            Required::text($obstacle, WireField::Said, CapabilitiesAreUnreadable::missing(WireField::Said)),
+            Required::text($obstacle, WireField::Remedy, CapabilitiesAreUnreadable::missing(WireField::Remedy)),
+        ));
     }
 
     /**
@@ -65,11 +123,12 @@ final readonly class Abilities
     /**
      * Each path and what was said of it, as it arrived.
      *
+     * @param  array<mixed> $data
      * @return array<mixed>
      */
-    private static function listed(mixed $data): array
+    private static function listed(array $data): array
     {
-        if (! is_array($data) || ! array_key_exists(CapabilitiesField::Capabilities->value, $data)) {
+        if (! array_key_exists(CapabilitiesField::Capabilities->value, $data)) {
             throw CapabilitiesAreUnreadable::missing(CapabilitiesField::Capabilities);
         }
 

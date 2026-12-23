@@ -24,6 +24,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\Stacks;
 use Modules\Kernel\Api\Standings;
+use Modules\Kernel\Api\TheActsNotWorking;
 use Modules\Kernel\Api\WhatSigningOutCameTo;
 use Modules\Kernel\Api\WhereTheOperatorWas;
 use Modules\Kernel\Api\WhetherItIsOffered;
@@ -105,6 +106,19 @@ final readonly class TheWayAround
         );
     }
 
+    /**
+     * Which of the member's own acts this stack says are not working right now, from what is held of what it serves.
+     *
+     * Asked with the session this phone holds for it; with none held, none is named.
+     */
+    public function whatIsNotWorking(Stack $stack): TheActsNotWorking
+    {
+        return $this->storage->resume($stack->id())->either(
+            held: fn(Session $session): TheActsNotWorking => $this->offering->whatIsNotWorking($stack, $session),
+            notHeld: static fn(): TheActsNotWorking => TheActsNotWorking::none(),
+        );
+    }
+
     /** Ask the stack again what it offers, the next time anything is asked of it, and say what was let go of. */
     public function askAgainOf(Stack $stack): Forgotten
     {
@@ -156,13 +170,26 @@ final readonly class TheWayAround
     /**
      * Every stack this phone holds, in its order, each with how it last stood
      * and whether it is the one a screen is about.
+     *
+     * How a stack last stood is as this phone kept it, or unknown where nothing
+     * was kept or what was kept has gone out of date. Everything this reads
+     * came out of a store, so a live reading cannot arrive, and the arm the
+     * type has for one reads as never heard.
      */
     public function stacksToChooseFrom(Stack $current): TheStacksToChooseFrom
     {
         $rows = [];
+        $now = $this->clock->now();
 
         foreach ($this->stacks->configured() as $stack) {
-            $standing = $this->lastStandingOf($stack);
+            $standing = $this->standings->lastKnownOf($stack->id())->either(
+                waiting: static fn(): HowItStands => HowItStands::Unknown,
+                holding: static fn(Reading $reading): HowItStands => $reading->either(
+                    live: static fn(): HowItStands => HowItStands::Unknown,
+                    retained: static fn(object $standing, Instant $at): HowItStands
+                        => $standing instanceof HowItStands && WhatWasHeardSoFar::isStillCurrent($at, $now) ? $standing : HowItStands::Unknown,
+                ),
+            );
             $rows[] = new AStackToChooseAsShown(
                 id: $stack->id()->stored(),
                 name: $stack->name()->shown(),
@@ -267,27 +294,6 @@ final readonly class TheWayAround
     public function onItsLastTab(Stack $stack): string
     {
         return TheTabs::kept($this->was->tabOf($stack->id()))->screen()->forTheStack($stack->id());
-    }
-
-    /**
-     * How the stack last stood, as this phone kept it, or unknown where nothing
-     * was kept or what was kept has gone out of date.
-     *
-     * Everything this reads came out of a store, so a live reading cannot
-     * arrive, and the arm the type has for one reads as never heard.
-     */
-    private function lastStandingOf(Stack $stack): HowItStands
-    {
-        $now = $this->clock->now();
-
-        return $this->standings->lastKnownOf($stack->id())->either(
-            waiting: static fn(): HowItStands => HowItStands::Unknown,
-            holding: static fn(Reading $reading): HowItStands => $reading->either(
-                live: static fn(): HowItStands => HowItStands::Unknown,
-                retained: static fn(object $standing, Instant $at): HowItStands
-                    => $standing instanceof HowItStands && WhatWasHeardSoFar::isStillCurrent($at, $now) ? $standing : HowItStands::Unknown,
-            ),
-        );
     }
 
     /** What a screen's route carries where its path has this placeholder, and nothing where it carries no text. */

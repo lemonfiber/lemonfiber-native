@@ -49,7 +49,4 @@ enum QueueField: string implements NamesAWireField
 
     /** Each act a run took on an item, in order. */
     case Acts = 'acts';
-
-    /** One act. */
-    case Act = 'act';
 }

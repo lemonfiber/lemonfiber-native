@@ -64,6 +64,7 @@ final class WhatThisTitleIs extends NativeComponent implements HearsThePlayer
     use AsksTheStackAgain;
     use OffersTheAppsSettings;
     use FindsItsWayAroundTheHouse;
+    use TellsWhatIsNotWorking;
     use LetsGoOfARefusedSession;
     use DrawsItsTemplate;
 

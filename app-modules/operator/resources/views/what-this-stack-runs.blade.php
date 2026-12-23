@@ -36,6 +36,18 @@
         <x-design::body>{{ __('health.no_form_running') }}</x-design::body>
     @endif
 
+    {{-- Each service marked because a proof owed it did not hold, first
+         among the services: every one still running before every one
+         stopped again. None of them is drawn among the rows below. --}}
+    @forelse ($this->answer()->marked as $mark)
+        @if ($loop->first)
+            <x-operator::heading>{{ __('health.marked.heading') }}</x-operator::heading>
+        @endif
+        <x-operator::a-service-marked :mark="$mark" />
+        <x-design::link :label="__('health.open_service', ['name' => $mark->name])" :goes="$this->goes()->about(AStacksScreen::Doing, $mark->id)" />
+    @empty
+    @endforelse
+
     @forelse ($this->answer()->waiting as $waiting)
         @if ($loop->first)
             <x-operator::heading>{{ __('plugins.waiting.heading') }}</x-operator::heading>

@@ -16,6 +16,7 @@ use function is_string;
 
 use Modules\Kernel\Api\AgainstThePins;
 use Modules\Kernel\Api\AHealingAct;
+use Modules\Kernel\Api\AMembersAct;
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\Availability;
 use Modules\Kernel\Api\Awaiting;
@@ -269,6 +270,7 @@ final readonly class TheWireUnions
         WhenARecipeRuns::class => 'on',
         APrivilegedShape::class => 'shape',
         Availability::class => 'capabilities',
+        AMembersAct::class => 'act',
         WhatToDoWithTheDownloads::class => 'asked',
         WhatADownloadClientSaid::class => 'was',
         KindOfTitle::class => 'kind',

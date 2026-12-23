@@ -1,3 +1,4 @@
+@use('Modules\Kernel\Api\AMembersAct')
 @use('Modules\Stacks\Api\AStacksScreen')
 @use('Modules\Operator\Api\HowTheColumnScrolls')
 <x-operator::screen-opens :title="__('household.tabs.home')" :back="$this->hasAWayBack()" :signed-in="$this->maySignOut()" />
@@ -46,6 +47,9 @@
          says all three to a screen reader at once. --}}
     @if ($this->answer()->hasAHero())
         <x-household::hero :poster="$this->answer()->hero" :tap="$this->answer()->hero->plays === null ? '' : $this->tapping('play', $this->answer()->hero->plays)" />
+        @if ($this->answer()->hero->plays !== null)
+            <x-household::not-working-now :now="$this->whatIsNotWorking(AMembersAct::Play)" />
+        @endif
         @if ($this->playingSaid !== '')
             <x-design::note>{{ __($this->playingSaid) }}</x-design::note>
         @endif
@@ -69,6 +73,7 @@
     @if ($this->channels()->isDrawn())
         <native:column class="w-full gap-2">
             <x-design::heading>{{ __('household.live.heading') }}</x-design::heading>
+            <x-household::not-working-now :now="$this->whatIsNotWorking(AMembersAct::LiveTv)" />
             <native:scroll-view class="w-full" horizontal :shows-indicators="false">
             <native:row class="gap-3">
                 @forelse ($this->channels()->channels as $channel)

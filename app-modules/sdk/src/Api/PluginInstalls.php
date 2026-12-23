@@ -72,7 +72,7 @@ final readonly class PluginInstalls
             default => ThePlugins::listed($installed, $sources, $outOfContract),
         };
 
-        return $plugins->guarding(MovesInPlaceSent::guards($data, PluginsAreUnreadable::missing(WireField::Guards)));
+        return $plugins->guarding(MovesInPlaceSent::guards($data, PluginsAreUnreadable::missing(PluginWireField::Guards)));
     }
 
     /**

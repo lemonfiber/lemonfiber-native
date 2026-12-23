@@ -14,6 +14,7 @@ use Modules\Kernel\Api\KnowingWhatAStackOffers;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
+use Modules\Kernel\Api\TheActsNotWorking;
 use Modules\Kernel\Api\WhetherItIsOffered;
 use Modules\Sdk\Internal\WhatEachStackOffers;
 
@@ -43,6 +44,11 @@ final readonly class Assessors implements ForgetsAStack, KnowingWhatAStackOffers
             $this->clients->client($stack, $session),
             Ability::of(Api::action($action->asked())),
         );
+    }
+
+    public function whatIsNotWorking(Stack $stack, Session $session): TheActsNotWorking
+    {
+        return $this->held->notWorkingFor($stack, $session);
     }
 
     public function askAgain(StackId $stack): Forgotten

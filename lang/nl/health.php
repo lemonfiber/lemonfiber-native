@@ -413,6 +413,13 @@ return [
     'not_installed' => 'Niet geïnstalleerd (:count)',
     'services_heading' => 'Services',
     'left_out_heading' => 'Overgeslagen',
+    'marked' => [
+        'heading' => 'Mislukte bewijzen',
+        'left_running' => ':service draait nog, al hield een bewijs dat het schuldig is geen stand',
+        'not_stopped' => 'Het kon niet opnieuw worden gestopt: :why',
+        'stopped' => ':service is opnieuw gestopt, omdat een bewijs dat het schuldig is geen stand hield',
+        'held_back' => 'Welke bewijzen geen stand hielden, en waarom, ziet alleen wie dit huis beheert.',
+    ],
     'left_out_by' => 'Gevraagd door :forms, maar :needs',
     'nothing_left_out' => 'De draaiende forms sloegen niets over.',
     'rehearsal' => [

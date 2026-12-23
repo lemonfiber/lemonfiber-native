@@ -342,3 +342,15 @@ it('stands in for a stack with a declaration and a refusal the contract would ac
     expect(WhatTheContractAccepts::complaintsAbout('CapabilitiesEnvelope', whatAStackServesSaying([Api::action(WhatToDoWithIt::Restart->asked()) => 'unconfigured'])))->toBe([])
         ->and(WhatTheContractAccepts::complaintsAbout('ErrorEnvelope', aRefusalOfAPathItDoesNotServe()))->toBe([]);
 });
+
+it('names no act not working before the stack is asked, nor once it declared none, nor for another session', function (): void {
+    everyStackAnswering(static fn(): MockResponse => aDeclarationOf([Api::action(WhatToDoWithIt::Restart->asked()) => 'available']));
+    $assessors = new Assessors(new PinnedClients(), FrozenClock::at(Instant::atEpochSeconds(THE_FIRST_LOOK)), new WhatEachStackOffers());
+    $before = $assessors->whatIsNotWorking(aStackThatIsAssessed(), theSessionAssessedWith());
+
+    expect($before)->toHaveCount(0)
+        ->and(whatTheButtonSays($assessors, WhatToDoWithIt::Restart))->toBe('waits a frame')
+        ->and($assessors->keepsAnythingOf(aStackThatIsAssessed()->id()))->toBeTrue()
+        ->and($assessors->whatIsNotWorking(aStackThatIsAssessed(), theSessionAssessedWith()))->toHaveCount(0)
+        ->and($assessors->whatIsNotWorking(aStackThatIsAssessed(), Session::of('another-session-not-a-secret')))->toHaveCount(0);
+});

@@ -60,6 +60,7 @@ final class LookingForATitle extends NativeComponent
     use WritesItsTaps;
     use OffersTheAppsSettings;
     use FindsItsWayAroundTheHouse;
+    use TellsWhatIsNotWorking;
     use LetsGoOfARefusedSession;
     use DrawsItsTemplate;
 

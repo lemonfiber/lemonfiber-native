@@ -417,6 +417,13 @@ return [
     'not_installed' => 'Not installed (:count)',
     'services_heading' => 'Services',
     'left_out_heading' => 'Left out',
+    'marked' => [
+        'heading' => 'Failed proofs',
+        'left_running' => ':service is still running, though a proof it owes did not hold',
+        'not_stopped' => 'It could not be stopped again: :why',
+        'stopped' => ':service was stopped again, because a proof it owes did not hold',
+        'held_back' => 'Which proofs did not hold, and why, is shown only to the person who runs this house.',
+    ],
     'left_out_by' => 'Asked for by :forms, but :needs',
     'nothing_left_out' => 'The forms running left nothing out.',
     'rehearsal' => [

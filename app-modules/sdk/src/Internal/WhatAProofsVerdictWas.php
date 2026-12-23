@@ -16,7 +16,6 @@ use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\TheProofs;
 use Modules\Kernel\Api\WhatAProofCameTo;
 use Modules\Kernel\Api\WhatAProofSays;
-use Modules\Sdk\Api\Fields\PluginsField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginsAreUnreadable;
 use Modules\Sdk\Api\PluginWireField;
@@ -40,20 +39,20 @@ final readonly class WhatAProofsVerdictWas
      */
     public static function proofs(array $install): TheProofs
     {
-        if (! array_key_exists(PluginsField::Proofs->value, $install) || ! is_array($install[PluginsField::Proofs->value])) {
-            throw PluginsAreUnreadable::missing(PluginsField::Proofs);
+        if (! array_key_exists(PluginWireField::Proofs->value, $install) || ! is_array($install[PluginWireField::Proofs->value])) {
+            throw PluginsAreUnreadable::missing(PluginWireField::Proofs);
         }
 
         $found = [];
 
-        foreach (InTheOrderSent::rows($install[PluginsField::Proofs->value]) as $position => $row) {
+        foreach (InTheOrderSent::rows($install[PluginWireField::Proofs->value]) as $position => $row) {
             if (! is_array($row)) {
-                throw PluginsAreUnreadable::entry(PluginsField::Proofs, WireField::Proof, $position);
+                throw PluginsAreUnreadable::entry(PluginWireField::Proofs, WireField::Proof, $position);
             }
 
             $found[] = self::proof(
                 $row,
-                static fn(NamesAWireField $field): PluginsAreUnreadable => PluginsAreUnreadable::entry(PluginsField::Proofs, $field, $position),
+                static fn(NamesAWireField $field): PluginsAreUnreadable => PluginsAreUnreadable::entry(PluginWireField::Proofs, $field, $position),
                 static fn(string $said): PluginsAreUnreadable => PluginsAreUnreadable::said(WireField::Outcome, $said),
             );
         }
@@ -80,13 +79,31 @@ final readonly class WhatAProofsVerdictWas
     }
 
     /**
+     * Every outcome a proof asked can come to, for a refusal of a word none of them is.
+     *
+     * @return list<string>
+     */
+    public static function outcomes(): array
+    {
+        $found = [];
+
+        foreach (WhatAProofSays::cases() as $says) {
+            if ($says !== WhatAProofSays::NotAsked) {
+                $found[] = $says->value;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
      * What asking one proof came to.
      *
      * @param array<mixed>                                       $row
      * @param Closure(NamesAWireField): InvalidArgumentException $unreadable
      * @param Closure(string): InvalidArgumentException          $unheard
      */
-    private static function cameTo(array $row, Closure $unreadable, Closure $unheard): WhatAProofCameTo
+    public static function cameTo(array $row, Closure $unreadable, Closure $unheard): WhatAProofCameTo
     {
         if (! array_key_exists(WireField::CameTo->value, $row) || $row[WireField::CameTo->value] === null) {
             return WhatAProofCameTo::notAsked();

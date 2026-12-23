@@ -117,9 +117,6 @@ enum WireField: string implements NamesAWireField
     /** Which walk a walkthrough was; and the privileged shape a plugin's service takes. */
     case Shape = 'shape';
 
-    /** Every service an install would have take a privileged shape: a plugin's own, a part a start offers, and a move an update offers. */
-    case Taking = 'taking';
-
     /** Whether a service taking a privileged shape is added to the group owning its devices on the engine's host. */
     case Grouped = 'grouped';
 
@@ -649,9 +646,6 @@ enum WireField: string implements NamesAWireField
     /** Every secret a service's environment names, never with its value; and every secret a plugin declares. */
     case Secrets = 'secrets';
 
-    /** Each of lemonfiber's own guards an act moved onto its plugin, or on a rehearsal would move. */
-    case Guards = 'guards';
-
     /** A plugin's id: the name it is installed under, and the plugin a move in place puts in a service's place. */
     case Plugin = 'plugin';
 
@@ -997,4 +991,7 @@ enum WireField: string implements NamesAWireField
 
     /** What something is for, in its author's words: a plugin the catalogue offers, a setting, or one of its choices. */
     case Description = 'description';
+
+    /** Where one title stands in the house, or where a mark on a service left it. */
+    case Stands = 'stands';
 }
