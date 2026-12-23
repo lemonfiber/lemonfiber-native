@@ -32,6 +32,7 @@ use Modules\Kernel\Api\WhatIsCurrent;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\Quoted;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhichUpdate;
 
@@ -114,7 +115,7 @@ final readonly class Upkeepers implements KeepingCurrent
                 stillRunning: static fn(): HowAgreedWorkIsGoing => HowAgreedWorkIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowAgreedWorkIsGoing
                     => HowAgreedWorkIsGoing::done(Standings::in($envelope)),
-                ended: static fn(string $why): HowAgreedWorkIsGoing => HowAgreedWorkIsGoing::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): HowAgreedWorkIsGoing => HowAgreedWorkIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return HowAgreedWorkIsGoing::noOutcome();

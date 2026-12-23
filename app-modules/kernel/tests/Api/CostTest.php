@@ -9,6 +9,7 @@ use function expect;
 use function it;
 
 use Modules\Kernel\Api\Cost;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 
 it('says which costs have to be agreed to before they happen', function (): void {
     // Both arms, because the screen branches on this and each answer puts a
@@ -18,14 +19,16 @@ it('says which costs have to be agreed to before they happen', function (): void
     // failure that produces is a warning on every change, which reads as
     // caution rather than as a defect.
     expect(Cost::Consequential->mustBeAgreedFirst())->toBeTrue()
-        ->and(Cost::Cheap->mustBeAgreedFirst())->toBeFalse();
+        ->and(Cost::Cheap->mustBeAgreedFirst())->toBeFalse()
+        ->and(Cost::Something->mustBeAgreedFirst())->toBeTrue();
 });
 
-it('is the two words the wire has and no others', function (): void {
-    // Held to the wire rather than to a list written here. A third cost
-    // published by the core arrives as a case this enum does not have, and
-    // `mustBeAgreedFirst()` is a `match` with no default — so it raises rather
-    // than guessing, which is the behaviour the screen needs.
+it('is the two words the wire has, and Something for a word this app has no word for', function (): void {
     expect(array_map(static fn(Cost $cost): string => $cost->value, Cost::cases()))
-        ->toBe(['cheap', 'consequential']);
+        ->toBe(['cheap', 'consequential', TheWordsForSomethingElse::WORD]);
+});
+
+it('says each cost with its own line, and one this app has no word for as such', function (): void {
+    expect(array_map(static fn(Cost $cost): string => $cost->saidOnTheScreen(), Cost::cases()))
+        ->toBe(['config.cost.cheap', 'config.cost.consequential', TheWordsForSomethingElse::SAID]);
 });

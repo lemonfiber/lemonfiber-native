@@ -206,6 +206,7 @@ it('says why the work ended, where the stack said', function (WhyTheWorkEnded $w
     'released' => [WhyTheWorkEnded::Released, 'stacks.why_it_ended.released'],
     'let go' => [WhyTheWorkEnded::LetGo, 'stacks.why_it_ended.let_go'],
     'quiet' => [WhyTheWorkEnded::Quiet, 'stacks.why_it_ended.quiet'],
+    'a reason this app has no word for' => [WhyTheWorkEnded::Something, 'words.something_else'],
 ]);
 
 it('reads what the stack runs again once a switch is made, and not after a rehearsal', function (): void {

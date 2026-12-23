@@ -27,6 +27,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 
 /**
@@ -109,7 +110,7 @@ final readonly class Guards implements Guarding
         return $standing->answering(
             stillRunning: static fn(): HowTheGuardIsGoing => HowTheGuardIsGoing::stillGuarding(),
             finished: static fn(Envelope $envelope): HowTheGuardIsGoing => HowTheGuardIsGoing::sawItGo(Vigils::in($envelope)),
-            ended: static fn(string $why): HowTheGuardIsGoing => HowTheGuardIsGoing::ended(WhyTheWorkEnded::from($why)),
+            ended: static fn(string $why): HowTheGuardIsGoing => HowTheGuardIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
         );
     }
 

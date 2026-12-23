@@ -30,6 +30,7 @@ use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatWasMended;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 
 /**
@@ -168,7 +169,7 @@ final readonly class Menders implements Mending
                 stillRunning: static fn(): HowAgreedWorkIsGoing => HowAgreedWorkIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowAgreedWorkIsGoing
                     => HowAgreedWorkIsGoing::done(Offers::mendedIn($envelope)),
-                ended: static fn(string $why): HowAgreedWorkIsGoing => HowAgreedWorkIsGoing::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): HowAgreedWorkIsGoing => HowAgreedWorkIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return HowAgreedWorkIsGoing::noOutcome();
@@ -187,7 +188,7 @@ final readonly class Menders implements Mending
             stillRunning: static fn(): HowTheOfferIsGoing => HowTheOfferIsGoing::stillRunning(),
             finished: static fn(Envelope $envelope): HowTheOfferIsGoing
                 => HowTheOfferIsGoing::offering(Offers::offerIn($envelope)),
-            ended: static fn(string $why): HowTheOfferIsGoing => HowTheOfferIsGoing::ended(WhyTheWorkEnded::from($why)),
+            ended: static fn(string $why): HowTheOfferIsGoing => HowTheOfferIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
         );
     }
 }

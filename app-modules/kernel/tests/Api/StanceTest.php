@@ -9,6 +9,7 @@ use function expect;
 use function it;
 
 use Modules\Kernel\Api\Stance;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 
 it('says which stances hold what was asked for', function (): void {
     // All four, because the two questions this type answers are not the same
@@ -18,7 +19,8 @@ it('says which stances hold what was asked for', function (): void {
     expect(Stance::Unchanged->holdsWhatWasAsked())->toBeTrue()
         ->and(Stance::Applied->holdsWhatWasAsked())->toBeTrue()
         ->and(Stance::Pending->holdsWhatWasAsked())->toBeFalse()
-        ->and(Stance::Blocked->holdsWhatWasAsked())->toBeFalse();
+        ->and(Stance::Blocked->holdsWhatWasAsked())->toBeFalse()
+        ->and(Stance::Something->holdsWhatWasAsked())->toBeFalse();
 });
 
 it('says which stances wrote something', function (): void {
@@ -29,7 +31,8 @@ it('says which stances wrote something', function (): void {
     expect(Stance::Applied->wroteSomething())->toBeTrue()
         ->and(Stance::Unchanged->wroteSomething())->toBeFalse()
         ->and(Stance::Pending->wroteSomething())->toBeFalse()
-        ->and(Stance::Blocked->wroteSomething())->toBeFalse();
+        ->and(Stance::Blocked->wroteSomething())->toBeFalse()
+        ->and(Stance::Something->wroteSomething())->toBeFalse();
 });
 
 it('says which stances a yes could write', function (): void {
@@ -38,14 +41,16 @@ it('says which stances a yes could write', function (): void {
     expect(Stance::Pending->canBeAgreedTo())->toBeTrue()
         ->and(Stance::Blocked->canBeAgreedTo())->toBeFalse()
         ->and(Stance::Unchanged->canBeAgreedTo())->toBeFalse()
-        ->and(Stance::Applied->canBeAgreedTo())->toBeFalse();
+        ->and(Stance::Applied->canBeAgreedTo())->toBeFalse()
+        ->and(Stance::Something->canBeAgreedTo())->toBeFalse();
 });
 
-it('is the four words the wire has and no others', function (): void {
-    // Held to the wire rather than to a list written here. A fifth stance
-    // arrives as a case neither `match` has, and both raise rather than
-    // guessing — which is what a screen deciding whether to offer a restart
-    // needs them to do.
+it('is the four words the wire has, and Something for a word this app has no word for', function (): void {
     expect(array_map(static fn(Stance $stance): string => $stance->value, Stance::cases()))
-        ->toBe(['unchanged', 'pending', 'blocked', 'applied']);
+        ->toBe(['unchanged', 'pending', 'blocked', 'applied', TheWordsForSomethingElse::WORD]);
+});
+
+it('says each stance with its own line, and one this app has no word for as such', function (): void {
+    expect(array_map(static fn(Stance $stance): string => $stance->saidOnTheScreen(), Stance::cases()))
+        ->toBe(['config.stance.unchanged', 'config.stance.pending', 'config.stance.blocked', 'config.stance.applied', TheWordsForSomethingElse::SAID]);
 });

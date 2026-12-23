@@ -42,4 +42,10 @@ final readonly class ProposedChange
 
         return new self(key: $named, to: $to, from: $from, cost: $cost);
     }
+
+    /** Whether agreeing to it may be offered: not where its cost is one this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->cost);
+    }
 }
