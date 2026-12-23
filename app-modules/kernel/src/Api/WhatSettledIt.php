@@ -100,8 +100,14 @@ final readonly class WhatSettledIt
         return new self(arm: HowItSettled::Declined, services: $over, whose: null, why: WhyItWasChosen::unstated());
     }
 
+    /** It settled in a way the stack names in a word this app has no word for. */
+    public static function something(): self
+    {
+        return new self(arm: HowItSettled::Something, services: Services::none(), whose: null, why: WhyItWasChosen::unstated());
+    }
+
     /**
-     * Say what happens in all six cases, and get back what you built.
+     * Say what happens in all seven cases, and get back what you built.
      *
      * @template TOutright of object
      * @template TEach of object
@@ -109,6 +115,7 @@ final readonly class WhatSettledIt
      * @template TChosen of object
      * @template TUnfilled of object
      * @template TDeclined of object
+     * @template TSomething of object
      *
      * @param  Closure(): TOutright  $outright
      * @param  Closure(): TEach  $each
@@ -116,7 +123,8 @@ final readonly class WhatSettledIt
      * @param  Closure(Services, WhoSettledIt, WhyItWasChosen): TChosen  $chosen  given what it was settled over, who settled it, and why — stated or not
      * @param  Closure(): TUnfilled  $unfilled
      * @param  Closure(Services): TDeclined  $declined  given every claimant passed over
-     * @return TOutright|TEach|TContested|TChosen|TUnfilled|TDeclined
+     * @param  Closure(): TSomething  $something  where it settled in a word this app has no word for
+     * @return TOutright|TEach|TContested|TChosen|TUnfilled|TDeclined|TSomething
      */
     public function whichever(
         Closure $outright,
@@ -125,29 +133,32 @@ final readonly class WhatSettledIt
         Closure $chosen,
         Closure $unfilled,
         Closure $declined,
+        Closure $something,
     ): object {
         $whose = $this->whose;
 
         return $whose instanceof WhoSettledIt
             ? $chosen($this->services, $whose, $this->why)
-            : $this->nobodyChose($outright, $each, $contested, $unfilled, $declined);
+            : $this->nobodyChose($outright, $each, $contested, $unfilled, $declined, $something);
     }
 
     /**
-     * The five arms where no choice for a service was made, told apart by the word.
+     * The six arms where no choice for a service was made, told apart by the word.
      *
      * @template TOutright of object
      * @template TEach of object
      * @template TContested of object
      * @template TUnfilled of object
      * @template TDeclined of object
+     * @template TSomething of object
      *
      * @param  Closure(): TOutright  $outright
      * @param  Closure(): TEach  $each
      * @param  Closure(Services): TContested  $contested
      * @param  Closure(): TUnfilled  $unfilled
      * @param  Closure(Services): TDeclined  $declined
-     * @return TOutright|TEach|TContested|TUnfilled|TDeclined
+     * @param  Closure(): TSomething  $something
+     * @return TOutright|TEach|TContested|TUnfilled|TDeclined|TSomething
      */
     private function nobodyChose(
         Closure $outright,
@@ -155,6 +166,7 @@ final readonly class WhatSettledIt
         Closure $contested,
         Closure $unfilled,
         Closure $declined,
+        Closure $something,
     ): object {
         return match ($this->arm) {
             HowItSettled::Contested => $contested($this->services),
@@ -162,6 +174,7 @@ final readonly class WhatSettledIt
             HowItSettled::Each => $each(),
             HowItSettled::Unfilled => $unfilled(),
             HowItSettled::Outright, HowItSettled::Chosen => $outright(),
+            HowItSettled::Something => $something(),
         };
     }
 }

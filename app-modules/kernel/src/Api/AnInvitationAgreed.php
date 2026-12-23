@@ -15,7 +15,8 @@ namespace Modules\Kernel\Api;
  * A rehearsal that found them already in the household is refused. There is
  * nothing to agree to — the stack makes nothing for somebody who has joined —
  * and sending it anyway would put an invitation in front of somebody who has
- * been watching all along.
+ * been watching all along. So is one naming what it would write in a word this
+ * app has no word for: nobody was shown what the yes agrees to.
  *
  * The names are not compared. The stack answers under the name an account is
  * already held by where it finds one, which may be spelled otherwise than the
@@ -34,6 +35,10 @@ final readonly class AnInvitationAgreed
 
         if (! $offered->standing()->leavesSomethingToHandOver()) {
             throw InvitationWasNotOffered::becauseTheyHaveJoined();
+        }
+
+        if (! $offered->isOffered()) {
+            throw InvitationWasNotOffered::becauseAWordIsUnnamed();
         }
 
         return new self($asked);

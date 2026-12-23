@@ -4,12 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_column;
-
 use InvalidArgumentException;
 use Modules\Kernel\Api\AnOriginIsUnnamed;
-use Modules\Kernel\Api\WhoSetIt;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -40,26 +36,6 @@ final class OriginIsUnreadable extends InvalidArgumentException
             $field->value,
         ));
     }
-
-    /**
-     * The origin names a word this app does not know.
-     *
-     * Apart from {@see missing()} because it points somewhere else. Missing
-     * means the answer did not come from a lemonfiber this app can read; this
-     * means it came from a *newer* one, which added an arm and this app has not
-     * been taught it. The word is quoted because it is the only thing that
-     * finds the release that added it, and the words this app does read are
-     * listed from the enum, so a case added cannot leave the message stale.
-     */
-    public static function nobodyHere(string $word): self
-    {
-        return new self(sprintf(
-            'It attributes this to `%s`, and this app reads %s. This answer came from a lemonfiber newer than this app.',
-            $word,
-            TheWordsItReads::quoted(...array_column(WhoSetIt::cases(), 'value')),
-        ));
-    }
-
     /**
      * The origin names a plugin or a reason, and it is blank.
      *

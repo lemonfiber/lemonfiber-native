@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -19,6 +18,7 @@ use Modules\Kernel\Api\WhatIsReleased;
 use Modules\Kernel\Api\WhereThisCopyStands;
 use Modules\Sdk\Api\Fields\SelfUpdateField;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -79,8 +79,7 @@ final readonly class WhereThisCopyIs
     {
         $said = self::text($data, WireField::Installed);
 
-        return HowLemonfiberWasInstalled::tryFrom($said)
-            ?? throw SelfUpdateIsUnreadable::word(WireField::Installed, $said, ...array_map(static fn(HowLemonfiberWasInstalled $case): string => $case->value, HowLemonfiberWasInstalled::cases()));
+        return TheWord::in(HowLemonfiberWasInstalled::tryFrom($said), HowLemonfiberWasInstalled::Something);
     }
 
     /**
@@ -92,8 +91,7 @@ final readonly class WhereThisCopyIs
     {
         $said = self::text($data, WireField::Standing);
 
-        return WhereThisCopyStands::tryFrom($said)
-            ?? throw SelfUpdateIsUnreadable::word(WireField::Standing, $said, ...array_map(static fn(WhereThisCopyStands $case): string => $case->value, WhereThisCopyStands::cases()));
+        return TheWord::in(WhereThisCopyStands::tryFrom($said), WhereThisCopyStands::Something);
     }
 
     /**

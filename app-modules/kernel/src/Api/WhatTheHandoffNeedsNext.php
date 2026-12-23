@@ -14,7 +14,7 @@ namespace Modules\Kernel\Api;
  * `Nothing` is the stack naming no remedy, which it does by sending none: its
  * value is the empty word, so no remedy the wire names can be read as it.
  */
-enum WhatTheHandoffNeedsNext: string
+enum WhatTheHandoffNeedsNext: string implements AWordFromTheStack
 {
     /** Nothing is left to do, or nothing this app can offer. */
     case Nothing = '';
@@ -30,4 +30,7 @@ enum WhatTheHandoffNeedsNext: string
 
     /** Record the address the household reaches this machine at. */
     case RecordAddress = 'record-address';
+
+    /** A remedy the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

@@ -15,6 +15,7 @@ use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\TheClaimants;
 use Modules\Kernel\Api\TheLinks;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatSettledIt;
 use Modules\Kernel\Api\WhoSetIt;
 use Modules\Kernel\Api\WhoSettledIt;
@@ -110,6 +111,18 @@ final readonly class HowTheLinksRead
                 claimants: [],
                 choices: [],
             ),
+            something: static fn(): ALinkAsShown => new ALinkAsShown(
+                by: $by,
+                capability: '',
+                asks: '',
+                asksWith: [],
+                settledSaid: TheWordsForSomethingElse::SAID,
+                settledWith: [],
+                isContested: false,
+                why: null,
+                claimants: [],
+                choices: [],
+            ),
         );
     }
 
@@ -126,13 +139,18 @@ final readonly class HowTheLinksRead
             chosen: fn(Services $over, WhoSettledIt $whose, WhyItWasChosen $why): ALinkAsShown => $this->settled(
                 $asks,
                 $services,
-                $whose === WhoSettledIt::Operator ? 'stacks.wiring.fills.chosen_operator' : 'stacks.wiring.fills.chosen_stack',
+                match ($whose) {
+                    WhoSettledIt::Operator => 'stacks.wiring.fills.chosen_operator',
+                    WhoSettledIt::Stack => 'stacks.wiring.fills.chosen_stack',
+                    WhoSettledIt::Something => TheWordsForSomethingElse::SAID,
+                },
                 ['service' => $reached, 'over' => self::named($over)],
                 $claimants,
                 why: $this->whyItWasChosen($why),
             ),
             unfilled: fn(): ALinkAsShown => $this->settled($asks, $services, 'stacks.wiring.fills.unfilled', [], $claimants),
             declined: fn(Services $over): ALinkAsShown => $this->settled($asks, $services, 'stacks.wiring.fills.declined', ['over' => self::named($over)], $claimants),
+            something: fn(): ALinkAsShown => $this->settled($asks, $services, TheWordsForSomethingElse::SAID, [], $claimants),
         );
     }
 

@@ -31,7 +31,7 @@ use function sprintf;
  * added here has a key by existing, so there is one spelling of each name and
  * no way for the two to drift.
  */
-enum WhoSetIt: string
+enum WhoSetIt: string implements AWordFromTheStack
 {
     /** The stack's own default, which nobody has changed. */
     case Bundled = 'bundled';
@@ -51,6 +51,9 @@ enum WhoSetIt: string
     /** A plugin set it and is no longer installed, and the value is still in force. */
     case Orphaned = 'orphaned';
 
+    /** Who set it, in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /**
      * The key for the sentence naming who set a setting.
      *
@@ -66,18 +69,27 @@ enum WhoSetIt: string
      */
     public function ofASetting(): string
     {
-        return sprintf('config.came_from_%s', $this->value);
+        return match ($this) {
+            self::Bundled, self::Operator, self::Plugin, self::Unknown, self::Overridden, self::Orphaned => sprintf('config.came_from_%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /** The key for the sentence naming who put a check in the report. */
     public function ofACheck(): string
     {
-        return sprintf('health.origin.%s', $this->value);
+        return match ($this) {
+            self::Bundled, self::Operator, self::Plugin, self::Unknown, self::Overridden, self::Orphaned => sprintf('health.origin.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /** The key for the sentence naming who put a service on the stack. */
     public function ofAService(): string
     {
-        return sprintf('stacks.outbound.theirs.origin.%s', $this->value);
+        return match ($this) {
+            self::Bundled, self::Operator, self::Plugin, self::Unknown, self::Overridden, self::Orphaned => sprintf('stacks.outbound.theirs.origin.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 use function is_bool;
 use function is_int;
@@ -26,6 +25,7 @@ use Modules\Kernel\Api\WhoWasTakenBack;
 use Modules\Sdk\Api\Fields\InvitationField;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\Revealed;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 use SensitiveParameter;
 
@@ -162,15 +162,13 @@ final readonly class Invitations
     {
         $said = self::text($data, WireField::Standing);
 
-        return WhereTheInvitationStands::tryFrom($said)
-            ?? throw InvitationIsUnreadable::word(WireField::Standing, $said, ...array_map(static fn(WhereTheInvitationStands $case): string => $case->value, WhereTheInvitationStands::cases()));
+        return TheWord::in(WhereTheInvitationStands::tryFrom($said), WhereTheInvitationStands::Something);
     }
 
     /** Whether the request service knows about them, from the word the stack wrote under that field. */
     private static function linked(string $said, NamesAWireField $field): WhetherTheyCanAsk
     {
-        return WhetherTheyCanAsk::tryFrom($said)
-            ?? throw InvitationIsUnreadable::word($field, $said, ...array_map(static fn(WhetherTheyCanAsk $case): string => $case->value, WhetherTheyCanAsk::cases()));
+        return TheWord::in(WhetherTheyCanAsk::tryFrom($said), WhetherTheyCanAsk::Something);
     }
 
     /** What the invitation wrote on the account, from the table the stack sent. */
@@ -189,8 +187,7 @@ final readonly class Invitations
 
         $granted = WhatWasGranted::granted(
             TheLibraries::of(...self::libraries($applied)),
-            WhatBecomesOfUnrated::tryFrom($unrated)
-                ?? throw InvitationIsUnreadable::word(InvitationField::Unrated, $unrated, ...array_map(static fn(WhatBecomesOfUnrated $case): string => $case->value, WhatBecomesOfUnrated::cases())),
+            TheWord::in(WhatBecomesOfUnrated::tryFrom($unrated), WhatBecomesOfUnrated::Something),
             self::linked(self::under($applied, InvitationField::Requesting), InvitationField::Requesting),
             self::under($applied, InvitationField::Filtering),
             $limit,
@@ -203,8 +200,7 @@ final readonly class Invitations
         $asking = self::under($applied, InvitationField::Asking);
 
         return $granted->holdingTheirAskingTo(
-            HowTheHouseholdAsks::tryFrom($asking)
-                ?? throw InvitationIsUnreadable::word(InvitationField::Asking, $asking, ...array_map(static fn(HowTheHouseholdAsks $case): string => $case->value, HowTheHouseholdAsks::cases())),
+            TheWord::in(HowTheHouseholdAsks::tryFrom($asking), HowTheHouseholdAsks::Something),
         );
     }
 

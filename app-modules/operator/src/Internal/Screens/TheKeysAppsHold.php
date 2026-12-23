@@ -131,17 +131,29 @@ final class TheKeysAppsHold extends NativeComponent
         $this->revoking = null;
     }
 
-    /** The operator confirmed: revoke the key, and show the listing the stack answers with. */
+    /** The operator confirmed: revoke the key, and show the listing the stack answers with; a key whose revoking is not offered is not revoked. */
     public function revoke(): void
     {
         $name = $this->revoking;
         $this->revoking = null;
 
-        if ($name === null) {
+        if ($name === null || ! $this->mayRevoke($name)) {
             return;
         }
 
         $this->answered = $this->sent(fn(Stack $stack, Session $session): WhatWasFoundOfTheKeys => $this->keeping->revokedOn($stack, $session, AKeysName::of($name)));
+    }
+
+    /** Whether the key of that name is listed, and revoking it is offered. */
+    private function mayRevoke(string $name): bool
+    {
+        foreach ($this->answer()->keys as $key) {
+            if ($key->name === $name && $key->mayBeRevoked) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

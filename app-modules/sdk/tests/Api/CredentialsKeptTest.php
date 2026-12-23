@@ -18,6 +18,8 @@ use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheCredentialsHeld;
 use Modules\Kernel\Api\WhatAGrantChangeCameTo;
+use Modules\Kernel\Api\WhereACredentialStands;
+use Modules\Kernel\Api\WhoMadeACredential;
 use Modules\Sdk\Api\CredentialsIsUnreadable;
 use Modules\Sdk\Api\CredentialsKept;
 
@@ -177,13 +179,16 @@ it('refuses a field of a credential that is missing, blank or not what the contr
     ['advisory', ' '], ['advisory', false],
 ]);
 
-it('refuses a word it has no case for, naming the field, the entry and every word it reads', function (string $field, string $said, string $accepts): void {
-    expect(fn(): TheCredentialsHeld => CredentialsKept::in(credentialsSaying(aPayloadHolding([aPlainCredential(), [...aPlainCredential(), $field => $said]]))))
-        ->toThrow(CredentialsIsUnreadable::class, sprintf('Entry 1 of `held` in the credentials envelope says `%s` is `%s`, and this app reads %s.', $field, $said, $accepts));
-})->with([
-    ['state', 'expired', '`absent`, `active`, `stale`, `invalid`, `rotating`, `superseded`'],
-    ['origin', 'plugin', '`operator`, `service`, `lemonfiber`'],
-]);
+it('reads a word it has no word for as one, with the rest of the entry as it came', function (): void {
+    $held = iterator_to_array(CredentialsKept::in(credentialsSaying(aPayloadHolding([aPlainCredential(), [...aPlainCredential(), 'state' => 'expired', 'origin' => 'plugin']]))), preserve_keys: false);
+
+    expect($held)->toHaveCount(2)
+        ->and($held[1]->state())->toBe(WhereACredentialStands::Something)
+        ->and($held[1]->origin())->toBe(WhoMadeACredential::Something)
+        ->and($held[1]->name())->toBe('Indexer API key')
+        ->and($held[1]->setting())->toBe('indexer.api_key')
+        ->and($held[0]->state())->toBe(WhereACredentialStands::Active);
+});
 
 /**
  * A grant of the Plex token to Tdarr, as the credentials read lists it.

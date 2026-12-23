@@ -82,6 +82,7 @@ final readonly class HowTheFrontDoorReads
             WhereTheFrontDoorStands::Established, WhereTheFrontDoorStands::LibraryOnly => Tone::Fine->value,
             WhereTheFrontDoorStands::Stranded, WhereTheFrontDoorStands::None => Tone::Attention->value,
             WhereTheFrontDoorStands::Unreachable => Tone::Trouble->value,
+            WhereTheFrontDoorStands::Something => Tone::Unknown->value,
         };
     }
 

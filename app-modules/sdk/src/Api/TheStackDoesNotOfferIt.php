@@ -33,7 +33,7 @@ final class TheStackDoesNotOfferIt extends RuntimeException
     }
 
     /**
-     * What the operator met: a stack too old to have it, or an account it is not for.
+     * What the operator met: a stack too old to have it, an account it is not for, or a word of the stack's this app cannot read.
      *
      * The second is the obstacle the stack itself answers with when it refuses
      * an account, so a screen says the same thing whether the stack said it
@@ -41,6 +41,10 @@ final class TheStackDoesNotOfferIt extends RuntimeException
      */
     public function obstacle(): Obstacle
     {
-        return Obstacle::of($this->offered === WhetherItIsOffered::NotTheirs ? KindOfObstacle::NotForThisAccount : KindOfObstacle::NotOnThisStack);
+        return Obstacle::of(match ($this->offered) {
+            WhetherItIsOffered::NotTheirs => KindOfObstacle::NotForThisAccount,
+            WhetherItIsOffered::NeedsANewerApp => KindOfObstacle::AnswerCouldNotBeRead,
+            WhetherItIsOffered::Offered, WhetherItIsOffered::NotSetUp, WhetherItIsOffered::NeedsANewerLemonfiber, WhetherItIsOffered::NotKnown => KindOfObstacle::NotOnThisStack,
+        });
     }
 }

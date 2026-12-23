@@ -9,6 +9,7 @@ use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheKeysForApps;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Operator\Internal\ViewModels\AKeyAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\TheKeysTurnedOutToBe;
@@ -70,6 +71,7 @@ final readonly class HowTheKeysRead
             reading: static fn(): AdmitsAsShown => new AdmitsAsShown(self::READING, []),
             acting: static fn(): AdmitsAsShown => new AdmitsAsShown(self::ACTING, []),
             member: static fn(string $member): AdmitsAsShown => new AdmitsAsShown(self::A_MEMBERS, ['member' => $member]),
+            something: static fn(): AdmitsAsShown => new AdmitsAsShown(TheWordsForSomethingElse::SAID, []),
         )->pair();
 
         return new AKeyAsShown(
@@ -81,7 +83,8 @@ final readonly class HowTheKeysRead
             minted: AgoAsShown::sinceWritten($key->minted(), $now),
             used: AgoAsShown::sinceWritten($key->used(), $now),
             byAMember: $key->wasMintedByAMember(),
-            mayBeRevoked: $key->stands()->mayBeRevoked(),
+            mayBeRevoked: $key->mayBeRevoked(),
+            notOffered: $key->admits()->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
         );
     }
 

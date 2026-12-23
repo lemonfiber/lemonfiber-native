@@ -364,11 +364,13 @@ it('asks after the handle the start answered', function (): void {
     expect($mock->getLastPendingRequest()?->getUrl())->toEndWith(sprintf('/api/jobs/%s', AStackThatWalksThrough::THE_JOB));
 });
 
-it('refuses a finished walk it cannot read as an answer it could not read', function (): void {
+it('reads a finished walk whose state this app has no word for as one, with the rest of the walk', function (): void {
     MockClient::destroyGlobal();
     MockClient::global([aFinishedWalk([...WalkthroughsToFollow::theWalkThatWorkedAsAStackSendsIt(), 'state' => 'wandering'])]);
 
-    expect(whatTheWalkBecame(new Guides(new PinnedClients(), SequencedEntropy::counting())))->toEqual(KindOfObstacle::AnswerCouldNotBeRead->name);
+    expect(whatTheWalkBecame(new Guides(new PinnedClients(), SequencedEntropy::counting())))->toEqual(
+        'pipeline|something|That every link from the indexers to the library works.|Big Buck Bunny|searching:Searching indexers…:3 indexers, 47 results;choosing:Selecting best match…:1080p, matches your Balanced preset;grabbing:Sending to download client…:SABnzbd, via usenet;downloading:Downloading…:2.1 GB · 14 MB/s · ~2m;importing:Importing…:copied to /data/media/movies;available:Available in Jellyfin:(none)||waited out|fetched|copied|more-content,household,client-apps|(did not stop)',
+    );
 });
 
 it('stands in for a stack with payloads the contract would accept', function (): void {

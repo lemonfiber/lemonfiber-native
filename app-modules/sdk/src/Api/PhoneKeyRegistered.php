@@ -14,6 +14,7 @@ use Modules\Kernel\Api\APhoneKey;
 use Modules\Kernel\Api\APhoneKeysName;
 use Modules\Kernel\Api\WhereAPhoneKeyLives;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /** Reads the `device-key` envelope into the phone key a stack just registered. */
@@ -54,11 +55,11 @@ final readonly class PhoneKeyRegistered
         return DeviceKeyEnvelope::in($envelope)->data;
     }
 
-    /** Where the key this phone registered lives, refused where the word is not a phone's. */
+    /** Where the key this phone registered lives, refused where the word is one this app names and not a phone's. */
     private static function onThisPhone(string $backing): WhereAPhoneKeyLives
     {
-        $lives = WhereAPhoneKeyLives::tryFrom($backing);
+        $lives = TheWord::in(WhereAPhoneKeyLives::tryFrom($backing), WhereAPhoneKeyLives::Something);
 
-        return $lives?->isOnAPhone() === true ? $lives : throw MintingIsUnreadable::backing($backing);
+        return $lives === WhereAPhoneKeyLives::Something || $lives->isOnAPhone() ? $lives : throw MintingIsUnreadable::backing($backing);
     }
 }

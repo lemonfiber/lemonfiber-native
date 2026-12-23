@@ -19,10 +19,10 @@ final readonly class AnAllowanceChange
         private ?ARequestLimit $limit,
     ) {}
 
-    /** A new policy, the limit left as it is. */
+    /** A new policy, the limit left as it is; a policy this app has no word for is refused. */
     public static function ofPolicy(WhoAnAllowanceIsFor $for, HowTheHouseholdAsks $policy): self
     {
-        return new self($for, $policy, null);
+        return new self($for, self::named($policy), null);
     }
 
     /** A new limit, the policy left as it is. */
@@ -31,10 +31,10 @@ final readonly class AnAllowanceChange
         return new self($for, null, $limit);
     }
 
-    /** A new policy and a new limit. */
+    /** A new policy and a new limit; a policy this app has no word for is refused. */
     public static function ofBoth(WhoAnAllowanceIsFor $for, HowTheHouseholdAsks $policy, ARequestLimit $limit): self
     {
-        return new self($for, $policy, $limit);
+        return new self($for, self::named($policy), $limit);
     }
 
     /** Whom the change is about. */
@@ -73,5 +73,11 @@ final readonly class AnAllowanceChange
     public function limit(Closure $chosen, Closure $asItIs): object
     {
         return $this->limit instanceof ARequestLimit ? $chosen($this->limit) : $asItIs();
+    }
+
+    /** The policy, where this app has a word for it. */
+    private static function named(HowTheHouseholdAsks $policy): HowTheHouseholdAsks
+    {
+        return TheActItDecides::isOffered($policy) ? $policy : throw NotAWordToSend::for('policy');
     }
 }

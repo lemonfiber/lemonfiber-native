@@ -158,6 +158,7 @@ function howTheAskSettled(WhatSettledIt $settled): string
         )),
         unfilled: static fn(): TheWordCarriedOut => new TheWordCarriedOut('unfilled'),
         declined: static fn(Services $over): TheWordCarriedOut => new TheWordCarriedOut(sprintf('declined over %s', theServicesNamed($over))),
+        something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said;
 }
 
@@ -174,6 +175,7 @@ function whereTheClaimantsCameFrom(TheClaimants $claimants): string
             unknown: static fn(string $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('unknown:%s', $why)),
             overridden: static fn(string $named): TheWordCarriedOut => new TheWordCarriedOut(sprintf('overridden:%s', $named)),
             orphaned: static fn(string $named): TheWordCarriedOut => new TheWordCarriedOut(sprintf('orphaned:%s', $named)),
+            something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
         )->said);
     }
 
@@ -192,6 +194,7 @@ function oneLinkSaid(ALink $link): string
             whereTheClaimantsCameFrom($claimants),
         )),
         byName: static fn(ServiceId $service, string $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('by name to %s, %s', $service->named(), $why)),
+        something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said);
 }
 
@@ -269,6 +272,18 @@ it('reads a stack that asks nothing of its services as an answer, not an obstacl
     expect(whatTheStacksWiringComesTo(new Linkers(new PinnedClients())))->toBe('');
 });
 
+it('a wiring in a word this app has no word for keeps the link, read as one, never a shorter wiring', function (array $changed, string $said): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysItWires($changed)))]);
+
+    expect(whatTheStacksWiringComesTo(new Linkers(new PinnedClients())))->toEqual($said);
+})->with([
+    'a link reached in a way this app has no word for' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'guessed', 'service' => 'tdarr', 'why' => 'Elsewhere']]]], 'sonarr: something | unfilled: lidarr asks music-tagger'],
+    'an ask settled in a way this app has no word for' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'download-client', 'services' => [], 'settled' => ['settled' => 'first-installed'], 'origins' => []]]]], 'sonarr: asks download-client, reaches , something [] | unfilled: lidarr asks music-tagger'],
+    'a choice made by somebody this app has no word for' => [['wired' => [['by' => 'radarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'indexer', 'services' => [], 'settled' => ['settled' => 'chosen', 'whose' => 'plugin', 'over' => []], 'origins' => []]]]], 'radarr: asks indexer, reaches , chosen by something over , no reason [] | unfilled: lidarr asks music-tagger'],
+    'a claimant from somewhere this app has no word for' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'download-client', 'services' => [], 'settled' => ['settled' => 'unfilled'], 'origins' => ['qbittorrent' => ['origin' => 'elsewhere']]]]]], 'sonarr: asks download-client, reaches , unfilled [qbittorrent=something] | unfilled: lidarr asks music-tagger'],
+]);
+
 it('a wiring this app cannot read is an answer it could not read, never a shorter one', function (array $changed): void {
     MockClient::destroyGlobal();
     MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysItWires($changed)))]);
@@ -279,18 +294,14 @@ it('a wiring this app cannot read is an answer it could not read, never a shorte
     'a link that is not a row' => [['wired' => ['sonarr']]],
     'a link reaching nothing readable' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => 'qbittorrent']]]],
     'a link from nobody' => [['wired' => [['by' => ' ', 'reaches' => ['how' => 'by-name', 'service' => 'tdarr', 'why' => 'Elsewhere']]]]],
-    'a link reached in a way this app has no word for' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'guessed', 'service' => 'tdarr', 'why' => 'Elsewhere']]]]],
     'a by-name link with no reason' => [['wired' => [['by' => 'jellyfin', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'by-name', 'service' => 'tdarr', 'why' => ' ']]]]],
     'an ask with no capability' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'services' => [], 'settled' => ['settled' => 'unfilled'], 'origins' => []]]]]],
     'an ask reaching a service with no name' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'download-client', 'services' => [' '], 'settled' => ['settled' => 'outright'], 'origins' => []]]]]],
-    'an ask settled in a way this app has no word for' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'download-client', 'services' => [], 'settled' => ['settled' => 'first-installed'], 'origins' => []]]]]],
     'an ask settled by nothing readable' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'download-client', 'services' => [], 'settled' => 'outright', 'origins' => []]]]]],
     'a contest naming no claimants' => [['wired' => [['by' => 'seerr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'media-server', 'services' => [], 'settled' => ['settled' => 'contested'], 'origins' => []]]]]],
-    'a choice made by somebody this app has no word for' => [['wired' => [['by' => 'radarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'indexer', 'services' => [], 'settled' => ['settled' => 'chosen', 'whose' => 'plugin', 'over' => []], 'origins' => []]]]]],
     'a choice with a blank reason' => [['wired' => [['by' => 'radarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'indexer', 'services' => [], 'settled' => ['settled' => 'chosen', 'whose' => 'operator', 'over' => [], 'why' => ' '], 'origins' => []]]]]],
     'origins that are not a table' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'download-client', 'services' => [], 'settled' => ['settled' => 'unfilled'], 'origins' => 'bundled']]]]],
     'a claimant whose origin is not a table' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'download-client', 'services' => [], 'settled' => ['settled' => 'unfilled'], 'origins' => ['qbittorrent' => 'bundled']]]]]],
-    'a claimant from somewhere this app has no word for' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'download-client', 'services' => [], 'settled' => ['settled' => 'unfilled'], 'origins' => ['qbittorrent' => ['origin' => 'elsewhere']]]]]]],
     'an unfilled ask that is not a row' => [['unfilled' => ['lidarr']]],
     'an unfilled ask naming no capability' => [['unfilled' => [['by' => 'lidarr']]]],
 ]);

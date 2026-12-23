@@ -20,6 +20,12 @@ final class InvitationWasNotOffered extends LogicException
         return new self('An invitation was agreed to against an answer that had already been carried out, which is not an offer anybody was shown.');
     }
 
+    /** The rehearsal named what it would write in a word this app has no word for, so the yes was never offered. */
+    public static function becauseAWordIsUnnamed(): self
+    {
+        return new self('An invitation was agreed to against a rehearsal naming what it would write in a word this app has no word for, which is not an offer anybody was shown.');
+    }
+
     /** The rehearsal found them already in the household, so there was nothing to agree to. */
     public static function becauseTheyHaveJoined(): self
     {

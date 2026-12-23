@@ -158,15 +158,10 @@ it('refuses an address that does not say where', function (mixed $address, strin
     [['url' => 'http://loft.local:5055', 'caution' => 7], 'address.caution'],
 ]);
 
-it('refuses a word it has no case for, naming the field and every word it reads', function (mixed $data, string $field, string $said, string $accepts): void {
-    expect(fn(): TheFrontDoor => WhereTheDoorIs::in(frontDoorSaying($data)))
-        ->toThrow(FrontDoorIsUnreadable::class, sprintf('says `%s` is `%s`, and this app reads %s.', $field, $said, $accepts));
-})->with([
-    [[...aPlainDoor(), 'standing' => 'ajar'], 'standing', 'ajar', '`established`, `library-only`, `unreachable`, `stranded`, `none`'],
-    [[...aPlainDoor(), 'chosen' => ['chosen' => 'guessed']], 'chosen', 'guessed', '`derived`, `named`, `refused`'],
-    [[...aPlainDoor(), 'facing' => 'nobody'], 'facing', 'nobody', '`asking`, `watching`, `shelf`, `operators`, `carriage`, `unstated`'],
-    [[...aPlainDoor(), 'beside' => [[...aPlainServiceBeside(), 'facing' => 'nobody']]], 'facing', 'nobody', '`asking`, `watching`, `shelf`, `operators`, `carriage`, `unstated`'],
-]);
+it('reads a word it has no word for as one, with the rest of the door as it came', function (): void {
+    expect(theDoorRead([...aPlainDoor(), 'standing' => 'ajar', 'chosen' => ['chosen' => 'guessed'], 'facing' => 'nobody', 'beside' => [[...aPlainServiceBeside(), 'facing' => 'nobody']]]))
+        ->toBe("something|Send people to Jellyseerr\nsomething||\nat Jellyseerr|something||\nJellyfin|something|Nothing can be asked for there||");
+});
 
 it('refuses a service beside the door that does not say what it owes, by its position', function (string $field, mixed $row): void {
     expect(fn(): TheFrontDoor => WhereTheDoorIs::in(frontDoorSaying([...aPlainDoor(), 'beside' => [aPlainServiceBeside(), $row]])))

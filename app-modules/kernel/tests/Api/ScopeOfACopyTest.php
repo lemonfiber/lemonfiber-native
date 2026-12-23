@@ -19,3 +19,8 @@ it('says which of the three a copy covers, and carries what each names', functio
         ->and(WhatAScopeSays::of(ScopeOfACopy::anExistingSetup(AnExistingSetup::of('media', WhatACopyHolds::these('/srv/arr', '/srv/plex')))))
         ->toBe('existing:media:/srv/arr,/srv/plex');
 });
+
+it('offers putting back a copy of every scope it reads, and not one of a scope it has no word for', function (): void {
+    expect(ScopeOfACopy::theWholeStack()->isOffered())->toBeTrue()
+        ->and(ScopeOfACopy::something()->isOffered())->toBeFalse();
+});

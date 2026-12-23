@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -30,17 +29,6 @@ final class WalkOnOfferIsUnreadable extends InvalidArgumentException
             'The walkthrough-offer envelope carries `%s` or `%s`, and this one carries both or neither.',
             $offer->value,
             $not->value,
-        ));
-    }
-
-    /** A word with no case here. */
-    public static function word(NamesAWireField $field, string $said, string ...$accepted): self
-    {
-        return new self(sprintf(
-            'The walkthrough-offer envelope says `%s` is `%s`, and this app reads %s.',
-            $field->value,
-            $said,
-            TheWordsItReads::quoted(...$accepted),
         ));
     }
 }

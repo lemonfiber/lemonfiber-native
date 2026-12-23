@@ -155,12 +155,14 @@ final class PuttingACopyBack extends NativeComponent implements AwaitsAnOutcome
      *
      * Silent where no listing is held, which is a frame that has not read one
      * or a stack that would not list the copy: there is nothing to agree to.
+     * Silent too where the copy's scope is one this app has no word for,
+     * since what it would overwrite cannot be said.
      */
     public function agree(): void
     {
         $listed = $this->listed;
 
-        if (! $listed instanceof WhatPuttingItBackWouldDo) {
+        if (! $listed instanceof WhatPuttingItBackWouldDo || ! $listed->scope()->isOffered()) {
             return;
         }
 

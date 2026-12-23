@@ -25,6 +25,7 @@ function theOriginArm(WhoPutItThere $origin): string
         unknown: static fn(string $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('unknown:%s', $why)),
         overridden: static fn(string $named, WhatItReplaced $replaced): TheWordCarriedOut => new TheWordCarriedOut(sprintf('overridden:%s from %s', $named, theOriginArm($replaced->from()))),
         orphaned: static fn(string $named): TheWordCarriedOut => new TheWordCarriedOut(sprintf('orphaned:%s', $named)),
+        something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said;
 }
 

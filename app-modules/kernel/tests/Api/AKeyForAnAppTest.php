@@ -33,6 +33,7 @@ function theScopeOf(WhatAKeyAdmits $admits): string
         reading: static fn(): TheWordCarriedOut => new TheWordCarriedOut('read'),
         acting: static fn(): TheWordCarriedOut => new TheWordCarriedOut('act'),
         member: static fn(string $member): TheWordCarriedOut => new TheWordCarriedOut(sprintf('member:%s', $member)),
+        something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said;
 }
 

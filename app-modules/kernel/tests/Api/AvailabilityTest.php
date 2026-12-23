@@ -31,6 +31,7 @@ it('there is no case for a capability the stack does not have', function (): voi
         Availability::Available,
         Availability::Unconfigured,
         Availability::NotPermitted,
+        Availability::Something,
     ]);
 });
 

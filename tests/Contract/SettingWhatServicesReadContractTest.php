@@ -233,6 +233,7 @@ function whoseItIsSaid(WhoseASettingIs $whose): string
     return $whose->either(
         core: static fn(): TheWordCarriedOut => new TheWordCarriedOut('core'),
         namespace: static fn(string $namespace): TheWordCarriedOut => new TheWordCarriedOut($namespace),
+        unnamed: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said;
 }
 
@@ -448,6 +449,11 @@ it('comes away from reading with the obstacle where the stack could not be asked
     'an answer that is not one' => [MockResponse::make('not json at all'), KindOfObstacle::AnswerCouldNotBeRead],
 ]);
 
+it('reads a setting whose owner is of a kind this app has no word for as one, never a shorter listing', function (): void {
+    expect(whatTheSettingsCameTo(aTunerAnswered(MockResponse::make((string) json_encode(whatAStackSaysOfItsSettings(['settings' => [['name' => 'domain', 'whose' => ['of' => 'household'], 'readers' => []]]]))))->readOn(aStackWhoseSettingsAreRead(), theSessionTheSettingsAreReadWith())))
+        ->toBe('domain(something)[] | secret vpn.key(gluetun)[gluetun:WIREGUARD_PRIVATE_KEY] held operator | secret proxy.token(core)[caddy:TOKEN] unset unsaid | waiting gluetun: setting vpn.provider(mullvad,pia) "Which provider the tunnel signs in to.", setting vpn.countries(), secret vpn.key | waiting qbittorrent: service gluetun');
+});
+
 it('reads a listing it cannot read whole as one it could not read, never as a shorter one', function (array $changed): void {
     expect(whatTheSettingsCameTo(aTunerAnswered(MockResponse::make((string) json_encode(whatAStackSaysOfItsSettings($changed))))->readOn(aStackWhoseSettingsAreRead(), theSessionTheSettingsAreReadWith())))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->name);
@@ -457,7 +463,6 @@ it('reads a listing it cannot read whole as one it could not read, never as a sh
     'a setting that is a word' => [['settings' => ['domain']]],
     'a setting with no name' => [['settings' => [['name' => ' ', 'whose' => ['of' => 'core'], 'readers' => []]]]],
     'a setting nobody owns' => [['settings' => [['name' => 'domain', 'readers' => []]]]],
-    'an owner of a kind this app does not read' => [['settings' => [['name' => 'domain', 'whose' => ['of' => 'household'], 'readers' => []]]]],
     'a namespace with no name' => [['settings' => [['name' => 'domain', 'whose' => ['of' => 'namespace'], 'readers' => []]]]],
     'readers that are a word' => [['settings' => [['name' => 'domain', 'whose' => ['of' => 'core'], 'readers' => 'caddy']]]],
     'readers keyed rather than listed' => [['settings' => [['name' => 'domain', 'whose' => ['of' => 'core'], 'readers' => ['caddy' => ['service' => 'caddy', 'variable' => 'DOMAIN']]]]]],

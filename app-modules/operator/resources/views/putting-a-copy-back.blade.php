@@ -124,7 +124,11 @@
 
     <x-design::note>{{ __('stacks.put_back.only_while_stopped') }}</x-design::note>
 
-    <x-operator::offered-action :label="__('stacks.put_back.put_it_back')" tap="agree()" :offer="$this->offered(WhatToDoWithACopy::PutBack)" />
+    @if ($this->answer()->notOffered !== '')
+        <x-design::note>{{ __($this->answer()->notOffered) }}</x-design::note>
+    @else
+        <x-operator::offered-action :label="__('stacks.put_back.put_it_back')" tap="agree()" :offer="$this->offered(WhatToDoWithACopy::PutBack)" />
+    @endif
     <x-design::action :label="__('health.ask_again')" tap="askAgain()" tone="tonal" />
 @endif
 </x-operator::content>

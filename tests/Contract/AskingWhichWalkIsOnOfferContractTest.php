@@ -124,6 +124,15 @@ it('tells a session that has ended from a stack that is not answering', function
         ->toBe(KindOfObstacle::StackDidNotAnswer->value);
 });
 
+it('reads a walk or a reason this app has no word for as one', function (array $data, string $said): void {
+    expect(whatTheOfferSaid(guidesAnsweringTheOffer(MockResponse::make((string) json_encode(whatAStackSaysItWouldWalk($data))))
+        ->walkOnOffer(aStackWithAWalkOnOffer(), Session::of('a-session-not-a-secret'))))
+        ->toBe($said);
+})->with([
+    'a walk' => [['offer' => 'stroll'], 'walk something'],
+    'a reason' => [['not' => 'tired'], 'stop something'],
+]);
+
 it('refuses an offer it cannot read, rather than offering a walk the stack did not name', function (array $data): void {
     expect(whatTheOfferSaid(guidesAnsweringTheOffer(MockResponse::make((string) json_encode(whatAStackSaysItWouldWalk($data))))
         ->walkOnOffer(aStackWithAWalkOnOffer(), Session::of('a-session-not-a-secret'))))
@@ -131,8 +140,6 @@ it('refuses an offer it cannot read, rather than offering a walk the stack did n
 })->with([
     'neither' => [[]],
     'both' => [['offer' => 'pipeline', 'not' => 'no-indexers']],
-    'a walk with no case' => [['offer' => 'stroll']],
-    'a reason with no case' => [['not' => 'tired']],
     'a walk that is not text' => [['offer' => 7]],
 ]);
 

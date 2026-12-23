@@ -10,8 +10,7 @@ use function sprintf;
  * What stands between one long-running command and the machine.
  *
  * The words are the stack's own, from the `hosting` envelope, so a value this
- * app cannot read is refused where the payload is read rather than guessed at —
- * {@see Waiting}'s argument, for the same reason.
+ * app has no word for is read as `Something` rather than guessed at.
  *
  * **Six words, not two buckets.** A screen showing *comes back* and *does not*
  * would have to put four of these on one side and two on the other, and every
@@ -29,7 +28,7 @@ use function sprintf;
  * is a better answer than three buckets and made them an abstraction over a
  * question nobody had.
  */
-enum HowItIsHosted: string
+enum HowItIsHosted: string implements AWordFromTheStack
 {
     /** Nothing is installed; it runs only while a terminal holds it. */
     case NotHosted = 'not-hosted';
@@ -48,6 +47,9 @@ enum HowItIsHosted: string
 
     /** This platform has no service manager lemonfiber configures. */
     case Unsupported = 'unsupported';
+
+    /** A standing the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 
     /**
      * Whether this is installed and is not running.
@@ -74,6 +76,9 @@ enum HowItIsHosted: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.hosting.%s', $this->value);
+        return match ($this) {
+            self::NotHosted, self::Hosted, self::InstalledUnverified, self::Stopped, self::Orphaned, self::Unsupported => sprintf('stacks.hosting.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

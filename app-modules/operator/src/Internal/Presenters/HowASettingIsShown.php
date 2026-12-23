@@ -11,6 +11,7 @@ use Modules\Kernel\Api\TheChoices;
 use Modules\Kernel\Api\TheSecretsRead;
 use Modules\Kernel\Api\TheServicesReadingIt;
 use Modules\Kernel\Api\TheSettingsRead;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhoseASettingIs;
 use Modules\Operator\Internal\Listed;
 use Modules\Operator\Internal\ViewModels\AChoiceAsShown;
@@ -51,6 +52,7 @@ final readonly class HowASettingIsShown
         return $whose->either(
             core: static fn(): ALineToSay => new ALineToSay(self::THE_CORES, []),
             namespace: static fn(string $namespace): ALineToSay => new ALineToSay(self::A_NAMESPACES, ['namespace' => $namespace]),
+            unnamed: static fn(): ALineToSay => new ALineToSay(TheWordsForSomethingElse::SAID, []),
         );
     }
 

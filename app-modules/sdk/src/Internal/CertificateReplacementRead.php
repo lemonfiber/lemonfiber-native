@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Internal;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 use function is_string;
 
@@ -51,7 +50,7 @@ final readonly class CertificateReplacementRead
     }
 
     /**
-     * Where it settled, refused where the stack said a word this app has no case for.
+     * Where it settled, read as a word this app has no word for where it is one, never as the nearest one.
      *
      * @param array<mixed> $settled
      */
@@ -59,12 +58,11 @@ final readonly class CertificateReplacementRead
     {
         $said = self::text($settled, WireField::Settled);
 
-        return WhereAReplacementSettled::tryFrom($said)
-            ?? throw CredentialsIsUnreadable::replacementSaid(WireField::Settled, $said, ...array_map(static fn(WhereAReplacementSettled $case): string => $case->value, WhereAReplacementSettled::cases()));
+        return TheWord::in(WhereAReplacementSettled::tryFrom($said), WhereAReplacementSettled::Something);
     }
 
     /**
-     * What the stack said of where it settled: what a landed one observed, nothing for a name nothing answers to, and its detail otherwise.
+     * What the stack said of where it settled: what a landed one observed, nothing for a name nothing answers to, its detail where it says one for a word this app has no word for, and its detail otherwise.
      *
      * @param array<mixed> $settled
      */
@@ -78,6 +76,7 @@ final readonly class CertificateReplacementRead
             WhereAReplacementSettled::Unproven,
             WhereAReplacementSettled::Refused,
             WhereAReplacementSettled::Elsewhere => self::text($settled, WireField::Detail),
+            WhereAReplacementSettled::Something => Optional::text($settled, WireField::Detail, CredentialsIsUnreadable::replacement(WireField::Detail)),
         };
     }
 
@@ -105,7 +104,6 @@ final readonly class CertificateReplacementRead
         return TheHoldersRead::in(
             Required::rows($rotated, HandedOnWireField::Consumers, CredentialsIsUnreadable::replacement(HandedOnWireField::Consumers)),
             static fn(NamesAWireField $field): CredentialsIsUnreadable => CredentialsIsUnreadable::replacement($field),
-            static fn(NamesAWireField $field, string $said, string ...$accepted): CredentialsIsUnreadable => CredentialsIsUnreadable::replacementSaid($field, $said, ...$accepted),
         );
     }
 

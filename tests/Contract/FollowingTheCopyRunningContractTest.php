@@ -247,7 +247,6 @@ it('says a refused session as refused, and a reading it cannot read as an answer
         ['state' => 'paced'],
         ['state' => 'stalled'],
         ['scope' => null],
-        ['scope' => ['scope' => 'everything']],
         ['scope' => ['scope' => 'service', 'name' => ' ']],
         ['scope' => ['scope' => 'existing', 'project' => ' ', 'trees' => []]],
     ];
@@ -263,6 +262,14 @@ it('says a refused session as refused, and a reading it cannot read as an answer
             expect(howTheCopyWasReadAsAWord($make()->now(aHouseThatCopies(), theOperatorsSessionWhileCopying())))->toBe($kind->value, sprintf('%s, %s', $which, $kind->value));
         }
     }
+});
+
+it('reads a copy running over a scope this app has no word for as one, with the rest of what is running', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make(whatTheCoreSaysIsBeingCopied(['scope' => ['scope' => 'everything']]))]);
+
+    expect(howTheCopyWasReadAsAWord(new CopyWatchers(new PinnedClients())->now(aHouseThatCopies(), theOperatorsSessionWhileCopying())))
+        ->toBe('backup of something since 1795563600: 734003200 of 2147483648, sonarr database, working');
 });
 
 it('stands in for a stack with payloads the contract would accept', function (): void {

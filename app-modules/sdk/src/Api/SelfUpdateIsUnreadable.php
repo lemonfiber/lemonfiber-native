@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -24,17 +23,6 @@ final class SelfUpdateIsUnreadable extends InvalidArgumentException
         return new self(sprintf(
             'The self-update envelope has no readable `%s`. This answer did not come from a lemonfiber of a version this app can read.',
             $field->value,
-        ));
-    }
-
-    /** A word from a closed set this app has no case for. */
-    public static function word(NamesAWireField $field, string $said, string ...$accepted): self
-    {
-        return new self(sprintf(
-            'The self-update envelope says `%s` is `%s`, and this app reads %s. Drawing it as the nearest one would be a guess about who can replace this copy.',
-            $field->value,
-            $said,
-            TheWordsItReads::quoted(...$accepted),
         ));
     }
 }

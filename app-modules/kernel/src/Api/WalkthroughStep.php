@@ -16,7 +16,7 @@ namespace Modules\Kernel\Api;
  * glossary carries it. A sentence written here would be this app defining a
  * word the glossary does not.
  */
-enum WalkthroughStep: string
+enum WalkthroughStep: string implements AWordFromTheStack
 {
     /** Picking something to add, and confirming it is not already here. */
     case Choosing = 'choosing';
@@ -38,4 +38,7 @@ enum WalkthroughStep: string
 
     /** It is in the library and playable. */
     case Available = 'available';
+
+    /** A step the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

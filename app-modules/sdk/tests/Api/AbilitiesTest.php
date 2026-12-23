@@ -79,14 +79,16 @@ it('reads a stack that declares nothing as one that has none of it', function ()
     expect(whatItSaysOf($declared, '/api/status'))->toBe(WhetherItIsOffered::NeedsANewerLemonfiber);
 });
 
-it('refuses a state the contract does not name, naming the path and the three it does', function (): void {
-    expect(fn(): Capabilities => Abilities::in(aDeclarationSaying(['capabilities' => ['/api/status' => 'maybe']]), theStackThatDeclares()))
-        ->toThrow(CapabilitiesAreUnreadable::class, '/api/status is in a state that is none of available, unconfigured, unpermitted');
+it('reads a state this app has no word for as one, offering the act it is about as one the app must be updated for, beside the rest', function (): void {
+    $declared = Abilities::in(aDeclarationSaying(['capabilities' => ['/api/status' => 'maybe', '/api/actions/backup' => 'available']]), theStackThatDeclares());
+
+    expect(whatItSaysOf($declared, '/api/status'))->toBe(WhetherItIsOffered::NeedsANewerApp)
+        ->and(whatItSaysOf($declared, '/api/actions/backup'))->toBe(WhetherItIsOffered::Offered);
 });
 
 it('refuses a state that is not a word at all', function (): void {
     expect(fn(): Capabilities => Abilities::in(aDeclarationSaying(['capabilities' => ['/api/status' => true]]), theStackThatDeclares()))
-        ->toThrow(CapabilitiesAreUnreadable::class, '/api/status');
+        ->toThrow(CapabilitiesAreUnreadable::class, '/api/status is in a state that is not a word');
 });
 
 it('refuses a declaration with no list of what it serves', function (mixed $data): void {
@@ -147,12 +149,20 @@ it('refuses an act not working that it cannot read, by what it cannot read', fun
 })->with([
     'not a list' => ['play', 'stalled'],
     'a row that is not a table' => [['play'], 'stalled'],
-    'an act the contract does not name' => [[anActStalled('download')], 'stalled'],
     'no act' => [[['obstacle' => anActStalled('play')['obstacle']]], 'stalled'],
     'no obstacle' => [[['act' => 'play']], 'obstacle'],
     'no sentence' => [[['act' => 'play', 'obstacle' => ['code' => 'STACK-20', 'remedy' => 'Try again a little later.']]], 'said'],
     'no remedy' => [[['act' => 'play', 'obstacle' => ['code' => 'STACK-20', 'said' => 'It is not working.']]], 'remedy'],
 ]);
+
+it('reads an act not working that this app has no word for as one, with what the stack said of it', function (): void {
+    $stalled = Abilities::in(aDeclarationSaying(['capabilities' => [], 'stalled' => [anActStalled('download'), anActStalled('play')]]), theStackThatDeclares())->actsNotWorking();
+    $told = $stalled->whatIsSaidOf(AMembersAct::Something);
+
+    expect($stalled->count())->toBe(2)
+        ->and([$told->sentence(), $told->remedy()])->toBe(["This isn't working right now, and whoever runs the house has been told.", 'Try again a little later.'])
+        ->and($stalled->whatIsSaidOf(AMembersAct::Play)->wasSaid())->toBeTrue();
+});
 
 it('stands in for a stack naming an act not working with a payload the contract would accept', function (): void {
     $payload = ['api_version' => 1, 'kind' => 'capabilities', 'data' => ['scope' => 'member', 'capabilities' => ['/api/play' => 'available'], 'stalled' => [anActStalled('live-tv')]]];

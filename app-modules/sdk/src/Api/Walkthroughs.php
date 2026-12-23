@@ -6,7 +6,6 @@ namespace Modules\Sdk\Api;
 
 use function array_is_list;
 use function array_key_exists;
-use function array_map;
 use function is_array;
 use function is_bool;
 use function is_string;
@@ -30,6 +29,7 @@ use Modules\Kernel\Api\WhereTheWalkthroughIs;
 use Modules\Kernel\Api\WhichWalk;
 use Modules\Kernel\Api\WhyTheWalkthroughStopped;
 use Modules\Sdk\Api\Fields\WalkthroughField;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 use function trim;
@@ -120,8 +120,7 @@ final readonly class Walkthroughs
     {
         $said = self::text($data, WireField::Shape);
 
-        return WhichWalk::tryFrom($said)
-            ?? throw WalkthroughIsUnreadable::word(WireField::Shape, $said, ...array_map(static fn(WhichWalk $case): string => $case->value, WhichWalk::cases()));
+        return TheWord::in(WhichWalk::tryFrom($said), WhichWalk::Something);
     }
 
     /** @param array<array-key, mixed> $data */
@@ -129,8 +128,7 @@ final readonly class Walkthroughs
     {
         $said = self::text($data, WireField::State);
 
-        return WhereTheWalkthroughIs::tryFrom($said)
-            ?? throw WalkthroughIsUnreadable::word(WireField::State, $said, ...array_map(static fn(WhereTheWalkthroughIs $case): string => $case->value, WhereTheWalkthroughIs::cases()));
+        return TheWord::in(WhereTheWalkthroughIs::tryFrom($said), WhereTheWalkthroughIs::Something);
     }
 
     /** @param array<array-key, mixed> $row */
@@ -138,8 +136,7 @@ final readonly class Walkthroughs
     {
         $said = self::text($row, WireField::Step);
 
-        return WalkthroughStep::tryFrom($said)
-            ?? throw WalkthroughIsUnreadable::word(WireField::Step, $said, ...array_map(static fn(WalkthroughStep $case): string => $case->value, WalkthroughStep::cases()));
+        return TheWord::in(WalkthroughStep::tryFrom($said), WalkthroughStep::Something);
     }
 
     /**
@@ -205,8 +202,7 @@ final readonly class Walkthroughs
 
         $said = self::text($data, WireField::Link);
 
-        return HowTheImportLinked::tryFrom($said)
-            ?? throw WalkthroughIsUnreadable::word(WireField::Link, $said, ...array_map(static fn(HowTheImportLinked $case): string => $case->value, HowTheImportLinked::cases()));
+        return TheWord::in(HowTheImportLinked::tryFrom($said), HowTheImportLinked::Something);
     }
 
     /**
@@ -224,8 +220,7 @@ final readonly class Walkthroughs
         $next = [];
 
         foreach (self::texts($handover, WireField::Next) as $said) {
-            $next[] = WhatToDoNext::tryFrom($said)
-                ?? throw WalkthroughIsUnreadable::word(WireField::Next, $said, ...array_map(static fn(WhatToDoNext $case): string => $case->value, WhatToDoNext::cases()));
+            $next[] = TheWord::in(WhatToDoNext::tryFrom($said), WhatToDoNext::Something);
         }
 
         return WhatComesNext::of(...$next);
@@ -244,8 +239,7 @@ final readonly class Walkthroughs
 
         $stopped = self::table($data[WireField::Stopped->value], WireField::Stopped);
         $said = self::text($stopped, WireField::Reason);
-        $why = WhyTheWalkthroughStopped::tryFrom($said)
-            ?? throw WalkthroughIsUnreadable::word(WireField::Reason, $said, ...array_map(static fn(WhyTheWalkthroughStopped $case): string => $case->value, WhyTheWalkthroughStopped::cases()));
+        $why = TheWord::in(WhyTheWalkthroughStopped::tryFrom($said), WhyTheWalkthroughStopped::Something);
 
         return WhereItStopped::at(
             self::step($stopped),

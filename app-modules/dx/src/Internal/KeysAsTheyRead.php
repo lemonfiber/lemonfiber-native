@@ -48,7 +48,8 @@ final readonly class KeysAsTheyRead
 
     private static function scopeAt(int $position): string
     {
-        $kind = HowAKeyIsScoped::cases()[$position % count(HowAKeyIsScoped::cases())];
+        $named = [HowAKeyIsScoped::Reading, HowAKeyIsScoped::Acting, HowAKeyIsScoped::AMembersOwn];
+        $kind = $named[$position % count($named)];
 
         return $kind === HowAKeyIsScoped::AMembersOwn ? sprintf('%s:%s', $kind->value, 'Sanne') : $kind->value;
     }

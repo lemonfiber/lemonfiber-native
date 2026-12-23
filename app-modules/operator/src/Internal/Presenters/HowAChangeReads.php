@@ -7,6 +7,7 @@ namespace Modules\Operator\Internal\Presenters;
 use Modules\Kernel\Api\HowFarAHolderWasReached;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheHoldersReached;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatAChangeComesTo;
 use Modules\Kernel\Api\WhereTheChangeStands;
 use Modules\Operator\Internal\ViewModels\AHolderAsShown;
@@ -121,6 +122,7 @@ final readonly class HowAChangeReads
             HowFarAHolderWasReached::Updated => 'config.handed_on.reach.updated',
             HowFarAHolderWasReached::Pending => 'config.handed_on.reach.pending',
             HowFarAHolderWasReached::Failed => 'config.handed_on.reach.failed',
+            HowFarAHolderWasReached::Something => TheWordsForSomethingElse::SAID,
         };
     }
 }

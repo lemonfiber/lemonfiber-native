@@ -11,7 +11,7 @@ namespace Modules\Kernel\Api;
  * the step on their device there is nothing to prove, and nothing has gone
  * wrong.
  */
-enum WhereTheHandoffStands: string
+enum WhereTheHandoffStands: string implements AWordFromTheStack
 {
     /** Nobody by that name holds an account, so there is nothing to sign in to. */
     case Unprovisioned = 'unprovisioned';
@@ -28,12 +28,15 @@ enum WhereTheHandoffStands: string
     /** It could not go ahead, for the reason given beside it. */
     case Failed = 'failed';
 
+    /** A standing the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** Whether there is a code to hand over while it stands here. */
     public function handsACodeOver(): bool
     {
         return match ($this) {
             self::Ready, self::Pending => true,
-            self::Unprovisioned, self::Connected, self::Failed => false,
+            self::Unprovisioned, self::Connected, self::Failed, self::Something => false,
         };
     }
 }
