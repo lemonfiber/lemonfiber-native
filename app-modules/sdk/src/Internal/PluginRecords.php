@@ -29,6 +29,7 @@ use Modules\Kernel\Api\WhenARecipeRuns;
 use Modules\Sdk\Api\Fields\PluginsField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginsAreUnreadable;
+use Modules\Sdk\Api\PluginWireField;
 use Modules\Sdk\Api\WireField;
 
 /**
@@ -120,8 +121,8 @@ final readonly class PluginRecords
      */
     private static function vouched(array $row): WhatVouchesForAPlugin
     {
-        $declared = array_key_exists(PluginsField::Declared->value, $row) && is_array($row[PluginsField::Declared->value])
-            ? $row[PluginsField::Declared->value]
+        $declared = array_key_exists(PluginWireField::Declared->value, $row) && is_array($row[PluginWireField::Declared->value])
+            ? $row[PluginWireField::Declared->value]
             : [];
 
         return WhatVouchesForAPlugin::recorded(

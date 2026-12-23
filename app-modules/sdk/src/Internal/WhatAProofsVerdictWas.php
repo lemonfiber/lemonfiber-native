@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Modules\Sdk\Internal;
 
 use function array_key_exists;
+
+use Closure;
+use InvalidArgumentException;
+
 use function is_array;
 
 use Modules\Kernel\Api\AProof;
@@ -15,10 +19,11 @@ use Modules\Kernel\Api\WhatAProofSays;
 use Modules\Sdk\Api\Fields\PluginsField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginsAreUnreadable;
+use Modules\Sdk\Api\PluginWireField;
 use Modules\Sdk\Api\WireField;
 
 /**
- * Every proof a plugin install states, with what asking each came to, read off the `plugins` envelope.
+ * Every proof a plugin install states, with what asking each came to, read off the `plugins` envelope, and one proof wherever another envelope carries it.
  *
  * Apart from {@see \Modules\Sdk\Api\PluginInstalls} for its size and its one rule: **a proof
  * with no `came_to` was not asked**, which is every proof on a reading, and it
@@ -46,12 +51,10 @@ final readonly class WhatAProofsVerdictWas
                 throw PluginsAreUnreadable::entry(PluginsField::Proofs, WireField::Proof, $position);
             }
 
-            $found[] = AProof::of(
-                self::text($row, WireField::Proof, $position),
-                self::text($row, PluginsField::Establishes, $position),
-                self::text($row, WireField::Asks, $position),
-                self::text($row, WireField::Why, $position),
-                self::cameTo($row, $position),
+            $found[] = self::proof(
+                $row,
+                static fn(NamesAWireField $field): PluginsAreUnreadable => PluginsAreUnreadable::entry(PluginsField::Proofs, $field, $position),
+                static fn(string $said): PluginsAreUnreadable => PluginsAreUnreadable::said(WireField::Outcome, $said),
             );
         }
 
@@ -59,11 +62,31 @@ final readonly class WhatAProofsVerdictWas
     }
 
     /**
+     * One proof and what asking it came to, refused in the words of the envelope it sits in.
+     *
+     * @param array<mixed>                                       $row
+     * @param Closure(NamesAWireField): InvalidArgumentException $unreadable a field of the proof that cannot be read
+     * @param Closure(string): InvalidArgumentException          $unheard    an outcome this app has no reading for
+     */
+    public static function proof(array $row, Closure $unreadable, Closure $unheard): AProof
+    {
+        return AProof::of(
+            Required::text($row, WireField::Proof, $unreadable(WireField::Proof)),
+            Required::text($row, PluginWireField::Establishes, $unreadable(PluginWireField::Establishes)),
+            Required::text($row, WireField::Asks, $unreadable(WireField::Asks)),
+            Required::text($row, WireField::Why, $unreadable(WireField::Why)),
+            self::cameTo($row, $unreadable, $unheard),
+        );
+    }
+
+    /**
      * What asking one proof came to.
      *
-     * @param array<mixed> $row
+     * @param array<mixed>                                       $row
+     * @param Closure(NamesAWireField): InvalidArgumentException $unreadable
+     * @param Closure(string): InvalidArgumentException          $unheard
      */
-    private static function cameTo(array $row, int $position): WhatAProofCameTo
+    private static function cameTo(array $row, Closure $unreadable, Closure $unheard): WhatAProofCameTo
     {
         if (! array_key_exists(WireField::CameTo->value, $row) || $row[WireField::CameTo->value] === null) {
             return WhatAProofCameTo::notAsked();
@@ -72,79 +95,70 @@ final readonly class WhatAProofsVerdictWas
         $verdict = $row[WireField::CameTo->value];
 
         if (! is_array($verdict)) {
-            throw PluginsAreUnreadable::entry(PluginsField::Proofs, WireField::CameTo, $position);
+            throw $unreadable(WireField::CameTo);
         }
 
-        $said = self::text($verdict, WireField::Outcome, $position);
-        $outcome = WhatAProofSays::tryFrom($said);
+        $said = Required::text($verdict, WireField::Outcome, $unreadable(WireField::Outcome));
 
-        return match ($outcome) {
+        return match (WhatAProofSays::tryFrom($said)) {
             WhatAProofSays::Passed => WhatAProofCameTo::passed(),
-            WhatAProofSays::Failed => WhatAProofCameTo::failed(PluginLines::under(PluginsField::Faults->value, ...self::words($verdict, PluginsField::Faults, $position))),
-            WhatAProofSays::Unproven => WhatAProofCameTo::unproven(self::text($verdict, WireField::Why, $position)),
-            WhatAProofSays::FailingAsDeclared => WhatAProofCameTo::failingAsDeclared(PluginLines::under(WireField::Reason->value, ...self::reasons($verdict, $position))),
-            WhatAProofSays::Open => WhatAProofCameTo::open(self::text($verdict, WireField::Why, $position)),
-            WhatAProofSays::NotAsked, null => throw PluginsAreUnreadable::said(WireField::Outcome, $said),
+            WhatAProofSays::Failed => WhatAProofCameTo::failed(PluginLines::under(PluginWireField::Faults->value, ...self::faults($verdict, $unreadable))),
+            WhatAProofSays::Unproven => WhatAProofCameTo::unproven(Required::text($verdict, WireField::Why, $unreadable(WireField::Why))),
+            WhatAProofSays::FailingAsDeclared => WhatAProofCameTo::failingAsDeclared(PluginLines::under(WireField::Reason->value, ...self::reasons($verdict, $unreadable))),
+            WhatAProofSays::Open => WhatAProofCameTo::open(Required::text($verdict, WireField::Why, $unreadable(WireField::Why))),
+            WhatAProofSays::NotAsked, null => throw $unheard($said),
         };
     }
 
     /**
      * Why each failure a plugin declared it would show is one, in the stack's order.
      *
-     * @param  array<mixed> $verdict
+     * @param  array<mixed>                                       $verdict
+     * @param  Closure(NamesAWireField): InvalidArgumentException $unreadable
      * @return list<string>
      */
-    private static function reasons(array $verdict, int $position): array
+    private static function reasons(array $verdict, Closure $unreadable): array
     {
-        if (! array_key_exists(PluginsField::Declared->value, $verdict) || ! is_array($verdict[PluginsField::Declared->value])) {
-            throw PluginsAreUnreadable::entry(PluginsField::Proofs, PluginsField::Declared, $position);
+        if (! array_key_exists(PluginWireField::Declared->value, $verdict) || ! is_array($verdict[PluginWireField::Declared->value])) {
+            throw $unreadable(PluginWireField::Declared);
         }
 
         $found = [];
 
-        foreach ($verdict[PluginsField::Declared->value] as $declared) {
+        foreach ($verdict[PluginWireField::Declared->value] as $declared) {
             if (! is_array($declared)) {
-                throw PluginsAreUnreadable::entry(PluginsField::Proofs, PluginsField::Declared, $position);
+                throw $unreadable(PluginWireField::Declared);
             }
 
-            $found[] = self::text($declared, WireField::Reason, $position);
+            $found[] = Required::text($declared, WireField::Reason, $unreadable(WireField::Reason));
         }
 
         return $found;
     }
 
     /**
-     * Every word in one list.
+     * Every fault a proof that did not hold was found with.
      *
-     * @param  array<mixed> $row
+     * @param  array<mixed>                                       $verdict
+     * @param  Closure(NamesAWireField): InvalidArgumentException $unreadable
      * @return list<string>
      */
-    private static function words(array $row, NamesAWireField $field, int $position): array
+    private static function faults(array $verdict, Closure $unreadable): array
     {
-        if (! array_key_exists($field->value, $row) || ! is_array($row[$field->value])) {
-            throw PluginsAreUnreadable::entry(PluginsField::Proofs, $field, $position);
+        if (! array_key_exists(PluginWireField::Faults->value, $verdict) || ! is_array($verdict[PluginWireField::Faults->value])) {
+            throw $unreadable(PluginWireField::Faults);
         }
 
         $found = [];
 
-        foreach ($row[$field->value] as $word) {
-            if (! Required::isText($word)) {
-                throw PluginsAreUnreadable::entry(PluginsField::Proofs, $field, $position);
+        foreach ($verdict[PluginWireField::Faults->value] as $fault) {
+            if (! Required::isText($fault)) {
+                throw $unreadable(PluginWireField::Faults);
             }
 
-            $found[] = $word;
+            $found[] = $fault;
         }
 
         return $found;
-    }
-
-    /**
-     * A word a proof must carry.
-     *
-     * @param array<mixed> $row
-     */
-    private static function text(array $row, NamesAWireField $field, int $position): string
-    {
-        return Required::text($row, $field, PluginsAreUnreadable::entry(PluginsField::Proofs, $field, $position));
     }
 }

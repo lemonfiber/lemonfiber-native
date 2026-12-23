@@ -11,6 +11,7 @@ use function is_string;
 
 use Modules\Kernel\Api\PluginLines;
 use Modules\Sdk\Api\Fields\PluginsField;
+use Modules\Sdk\Api\PluginWireField;
 use Modules\Sdk\Api\WireField;
 
 use function sprintf;
@@ -47,11 +48,11 @@ final readonly class SecretsCaptured
      */
     private static function declared(array $row): array
     {
-        if (! array_key_exists(PluginsField::Declared->value, $row) || ! is_array($row[PluginsField::Declared->value])) {
+        if (! array_key_exists(PluginWireField::Declared->value, $row) || ! is_array($row[PluginWireField::Declared->value])) {
             return [];
         }
 
-        $declared = $row[PluginsField::Declared->value];
+        $declared = $row[PluginWireField::Declared->value];
 
         return array_key_exists(WireField::Secrets->value, $declared) && is_array($declared[WireField::Secrets->value])
             ? $declared[WireField::Secrets->value]

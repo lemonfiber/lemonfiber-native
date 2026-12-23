@@ -1,7 +1,8 @@
 {{-- What entering a secret came to, drawn once on the screen rather than beside
      the service, which may wait for nothing once the secret is held: the
      secret by its name and whose it is, never its value, what holds it now,
-     and what the entry restarted, started or left waiting. --}}
+     what the proofs owed the services it started came to, first, and what the
+     entry restarted, started or left waiting. --}}
 @if ($going->stands->wasAsked())
     @if (! $going->stands->went->cameBack())
         <x-operator::what-stood-in-the-way
@@ -22,6 +23,7 @@
             <x-operator::refused-in-its-words :refused="$going->refused" />
         </x-design::notice>
     @elseif ($going->entered !== null)
+        <x-operator::what-the-proofs-came-to :proofs="$going->entered->proofs" />
         <x-design::notice>
             <x-design::strong>{{ __($going->entered->held ? 'plugins.waiting.entered' : 'plugins.waiting.entered_unheld', ['secret' => $going->entered->secret]) }}</x-design::strong>
         </x-design::notice>

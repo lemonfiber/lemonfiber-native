@@ -1,4 +1,5 @@
-{{-- What a change to the settings store comes to, as the stack reported it, rehearsed or written, each setting with the default it falls back to. --}}
+{{-- What a change to the settings store comes to, as the stack reported it, rehearsed or written: what the proofs owed the services it started came to first, then each setting with the default it falls back to. --}}
+<x-operator::what-the-proofs-came-to :proofs="$change->proofs" />
 <x-design::notice>
     <x-design::strong>{{ __($change->didSaid) }}</x-design::strong>
 </x-design::notice>

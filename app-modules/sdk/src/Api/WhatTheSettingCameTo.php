@@ -20,13 +20,14 @@ use Modules\Sdk\Internal\MovesInPlaceSent;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\SettingsRows;
+use Modules\Sdk\Internal\TheProofsOwedRead;
 use Modules\Sdk\Internal\TheWaitingRead;
 use Modules\Sdk\Internal\WhatAMoveFallsBackTo;
 
 use function trim;
 
 /**
- * The `settings` envelope a run of a settings action answered with: each setting the change moves and what it falls back to, what the run did, and every setting after it.
+ * The `settings` envelope a run of a settings action answered with: each setting the change moves and what it falls back to, what the run did, what the proofs owed the services it started came to, and every setting after it.
  *
  * Refused whole with {@see SettingsAreUnreadable} where any part cannot be read,
  * an answer with no change among them; a change that moves no setting, or that
@@ -53,7 +54,7 @@ final readonly class WhatTheSettingCameTo
                 self::services($change, WireField::Starts, $at),
                 TheWaitingRead::in($change, SettingsAreUnreadable::missing(APath::beneath($at, WireField::Waiting->value))),
                 trim(Optional::text($change, WireField::Unrestarted, SettingsAreUnreadable::missing(APath::beneath($at, WireField::Unrestarted->value)))),
-            ),
+            )->proving(TheProofsOwedRead::in($change, $at)),
             WhatTheSettingRunDid::said(
                 Required::flag($data, WireField::Rehearsed, SettingsAreUnreadable::missing(WireField::Rehearsed->value)),
                 Required::flag($change, WireField::Applied, SettingsAreUnreadable::missing(APath::beneath($at, WireField::Applied->value))),

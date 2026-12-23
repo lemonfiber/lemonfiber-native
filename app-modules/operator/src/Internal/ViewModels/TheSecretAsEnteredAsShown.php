@@ -15,6 +15,7 @@ final readonly class TheSecretAsEnteredAsShown
      * @param string                       $starts      each service held back it started, listed
      * @param list<AServiceWaitingAsShown> $waiting     each service still held back, with what it waits for
      * @param string                       $unrestarted why the services it restarts were not restarted, blank where they were
+     * @param TheProofsOwedAsShown         $proofs      what the proofs owed the services it started came to
      */
     public function __construct(
         public string $secret,
@@ -24,5 +25,6 @@ final readonly class TheSecretAsEnteredAsShown
         public string $starts,
         public array $waiting,
         public string $unrestarted,
+        public TheProofsOwedAsShown $proofs,
     ) {}
 }
