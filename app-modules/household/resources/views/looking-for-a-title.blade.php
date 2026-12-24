@@ -18,7 +18,7 @@
     @if ($this->choices()->kinds !== [])
     <x-design::chips>
         @forelse ($this->choices()->kinds as $kind)
-            <x-design::chip :label="__($kind->said)" :tap="$this->tapping('choose', $kind->word)" :chosen="$kind->chosen" />
+            <x-design::chip :label="__($kind->said)" :tap="$this->tapping('choose', $kind->word)" :chosen="$kind->chosen" :disabled="! $kind->offered" />
         @empty
             {{-- Nothing: the row is drawn only where there is a choice. --}}
         @endforelse
@@ -27,11 +27,16 @@
     @if ($this->choices()->units !== [])
     <x-design::chips>
         @forelse ($this->choices()->units as $unit)
-            <x-design::chip :label="__($unit->said)" :tap="$this->tapping('choose', $unit->word)" :chosen="$unit->chosen" />
+            <x-design::chip :label="__($unit->said)" :tap="$this->tapping('choose', $unit->word)" :chosen="$unit->chosen" :disabled="! $unit->offered" />
         @empty
             {{-- Nothing: the row is drawn only where there is a choice. --}}
         @endforelse
     </x-design::chips>
+    @endif
+    @if ($this->choices()->notOffered !== '')
+        {{-- A kind or unit this app has no word for is drawn and cannot be
+             chosen; this says why. --}}
+        <x-design::note>{{ __($this->choices()->notOffered) }}</x-design::note>
     @endif
 </native:column>
 

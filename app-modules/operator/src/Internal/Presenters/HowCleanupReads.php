@@ -13,6 +13,7 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheCleanup;
 use Modules\Kernel\Api\TheFilesCleaned;
 use Modules\Kernel\Api\TheTitlesToCleanUp;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatRemovingAFileCameTo;
 use Modules\Kernel\Api\WhereCleanupStands;
 use Modules\Operator\Internal\ViewModels\ACandidateAsShown;
@@ -45,7 +46,7 @@ final readonly class HowCleanupReads
     public function these(TheCleanup $cleanup, Instant $now): TheCleanupAsShown
     {
         $plan = $cleanup->planning()->plan()->either(
-            drawn: fn(ACleanupPlanId $id, Instant $drawn, int $reclaims, TheTitlesToCleanUp $titles): ThePlanAsDrawn => new ThePlanAsDrawn($id->shown(), AgoAsShown::since($drawn, $now), $this->size($reclaims), $this->titles($titles, $now)),
+            drawn: fn(ACleanupPlanId $id, Instant $drawn, int $reclaims, TheTitlesToCleanUp $titles): ThePlanAsDrawn => new ThePlanAsDrawn($id->shown(), AgoAsShown::since($drawn, $now), $this->size($reclaims), $this->titles($titles, $now), $titles->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED),
             none: static fn(): ThePlanAsDrawn => new ThePlanAsDrawn('', AgoAsShown::saysNothing(), null, []),
         );
         $applied = $cleanup->applied()->either(
@@ -69,6 +70,7 @@ final readonly class HowCleanupReads
             applied: $applied->at,
             cleaned: $applied->files,
             refused: $cleanup->planning()->refused(),
+            notOffered: $plan->notOffered,
         );
     }
 
@@ -78,7 +80,7 @@ final readonly class HowCleanupReads
         $shown = [];
 
         foreach ($titles as $title) {
-            $shown[] = new ATitleToCleanUpAsShown($title->title(), sprintf('cleanup.kind.%s', $title->kind()->value), $title->curator(), $this->candidates($title, $now));
+            $shown[] = new ATitleToCleanUpAsShown($title->title(), new HowAKindOfTitleReads('cleanup.kind.%s')->of($title->kind()), $title->curator(), $this->candidates($title, $now));
         }
 
         return $shown;
@@ -155,7 +157,7 @@ final readonly class HowCleanupReads
             WhereCleanupStands::Idle, WhereCleanupStands::DryRun => Tone::Fine,
             WhereCleanupStands::AwaitingConfirmation, WhereCleanupStands::Cleaning, WhereCleanupStands::Held => Tone::Attention,
             WhereCleanupStands::Degraded => Tone::Trouble,
-            WhereCleanupStands::Unconfigured => Tone::Unknown,
+            WhereCleanupStands::Unconfigured, WhereCleanupStands::Something => Tone::Unknown,
         };
     }
 
@@ -165,6 +167,7 @@ final readonly class HowCleanupReads
             WhatRemovingAFileCameTo::Removed => Tone::Fine,
             WhatRemovingAFileCameTo::Kept => Tone::Attention,
             WhatRemovingAFileCameTo::AlreadyGone => Tone::Quiet,
+            WhatRemovingAFileCameTo::Something => Tone::Unknown,
         };
     }
 }

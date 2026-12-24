@@ -17,29 +17,20 @@ final readonly class NotYetSwept
 {
     /** @var array<string, string> by file, relative to the repository, the area that sweeps it */
     public const array IN = [
-        'app-modules/sdk/src/Api/Holdings.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/Lines.php' => 'services',
         'app-modules/sdk/src/Api/TheAnnouncesRead.php' => 'services',
-        'app-modules/sdk/src/Api/TheCleanupRead.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/TheCrossSeedingRead.php' => 'services',
         'app-modules/sdk/src/Api/TheMetricsPipelineRead.php' => 'services',
         'app-modules/sdk/src/Api/ThePlaybackCountedRead.php' => 'services',
         'app-modules/sdk/src/Api/TheScheduleRead.php' => 'services',
         'app-modules/sdk/src/Api/TheSubtitlesRead.php' => 'services',
-        'app-modules/sdk/src/Api/Titles.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/WhatASearchCameTo.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/WhatAnAskCameToRead.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/WhatCanBeAskedForCameTo.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/WhatFlaggingCameTo.php' => 'services',
         'app-modules/sdk/src/Api/WhatForgettingCameTo.php' => 'services',
         'app-modules/sdk/src/Api/WhatTheStartCameTo.php' => 'services',
         'app-modules/sdk/src/Api/WhatTheWatcherSaw.php' => 'services',
         'app-modules/sdk/src/Api/WhatTheWiringCameTo.php' => 'services',
-        'app-modules/sdk/src/Api/WhatTheyWatchedRead.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/WhatToWatchWith.php' => 'services',
-        'app-modules/sdk/src/Api/WhereTheyLeftOff.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Internal/ACredentialRead.php' => 'credentials, household and setup',
-        'app-modules/sdk/src/Internal/ASubtitledItemRead.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Internal/HowAScoreIsExplained.php' => 'services',
         'app-modules/sdk/src/Internal/SubtitleProvidersRead.php' => 'services',
         'app-modules/sdk/src/Internal/TheMarksRead.php' => 'services',
@@ -47,6 +38,5 @@ final readonly class NotYetSwept
         'app-modules/sdk/src/Internal/WhatEachFetchCameTo.php' => 'services',
         'app-modules/sdk/src/Internal/WhatEachSyncSays.php' => 'services',
         'app-modules/sdk/src/Internal/WhatTheReplaySaid.php' => 'services',
-        'app-modules/sdk/src/Internal/WhatWasAskedFor.php' => 'alerts, problems and titles',
     ];
 }

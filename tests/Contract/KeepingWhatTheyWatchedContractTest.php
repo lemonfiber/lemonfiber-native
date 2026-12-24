@@ -229,19 +229,26 @@ it('refuses a history it cannot read, rather than drawing a play it was not told
     expect(everythingTheirHistorySays(viewingHistoriesAnswering(MockResponse::make((string) json_encode(whatAStackSaysTheyWatched($with, $leftOut))))->watched(aStackKeepingWhatTheyWatched(), Session::of('a-session-not-a-secret'), Whose::member('ana'))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a state it has no case for' => [['state' => 'sleeping'], []],
     'no state' => [[], ['state']],
     'a beginning that is not a moment' => [['begins' => 'long ago'], []],
     'no plays' => [[], ['plays']],
     'no rehearsed' => [[], ['rehearsed']],
     'a play that is not an object' => [['plays' => ['Sintel']], []],
     'a play with no title' => [['plays' => [['medium' => 'film', 'watched' => 1, 'completion' => ['state' => 'finished']]]], []],
-    'a play of a medium it has no case for' => [['plays' => [['title' => 'Sintel', 'medium' => 'hologram', 'watched' => 1, 'completion' => ['state' => 'finished']]]], []],
     'a play with no moment' => [['plays' => [['title' => 'Sintel', 'medium' => 'film', 'completion' => ['state' => 'finished']]]], []],
     'a play with no completion' => [['plays' => [['title' => 'Sintel', 'medium' => 'film', 'watched' => 1]]], []],
-    'a completion it has no case for' => [['plays' => [['title' => 'Sintel', 'medium' => 'film', 'watched' => 1, 'completion' => ['state' => 'halfway']]]], []],
     'a part watched with no figure' => [['plays' => [['title' => 'Sintel', 'medium' => 'film', 'watched' => 1, 'completion' => ['state' => 'partly']]]], []],
     'an episode placed by something that is not an object' => [['plays' => [['title' => 'Pilot', 'medium' => 'episode', 'series' => 'Spring Tide', 'episode' => 'S1E1', 'watched' => 1, 'completion' => ['state' => 'finished']]]], []],
+]);
+
+it('reads a state, a medium or a completion this app has no word for as such, and the rest of the history beside it', function (array $with, string $said): void {
+    /** @var array<string, mixed> $with */
+    expect(everythingTheirHistorySays(viewingHistoriesAnswering(MockResponse::make((string) json_encode(whatAStackSaysTheyWatched($with))))->watched(aStackKeepingWhatTheyWatched(), Session::of('a-session-not-a-secret'), Whose::member('ana'))))
+        ->toBe($said);
+})->with([
+    'a state' => [['state' => 'from-a-newer-stack'], 'something from 1790000000 | episode The Long Night of Spring Tide s2e5 at 1795560000, 40% | film Sintel at 1795473600, finished | film Tears of Steel at 1795387200, unknown | done'],
+    'a medium' => [['plays' => [['title' => 'Sintel', 'medium' => 'from-a-newer-stack', 'watched' => 1, 'completion' => ['state' => 'finished']], ['title' => 'Tears of Steel', 'medium' => 'film', 'watched' => 2, 'completion' => ['state' => 'finished']]]], 'kept from 1790000000 | something Sintel at 1, finished | film Tears of Steel at 2, finished | done'],
+    'a completion' => [['plays' => [['title' => 'Sintel', 'medium' => 'film', 'watched' => 1, 'completion' => ['state' => 'from-a-newer-stack']], ['title' => 'Tears of Steel', 'medium' => 'film', 'watched' => 2, 'completion' => ['state' => 'finished']]]], 'kept from 1790000000 | film Sintel at 1, unknown | film Tears of Steel at 2, finished | done'],
 ]);
 
 it('hides their history and shows it again through the action, reading what the stack answered', function (): void {
@@ -272,7 +279,7 @@ it('hides their history and shows it again through the action, reading what the 
 it('reads a hiding the stack did not answer, or answered with something it cannot read, as what stood in the way', function (): void {
     expect(everythingTheirHistorySays(viewingHistoriesAnswering(MockResponse::make('{"error":"gone"}', 500))->hide(aStackKeepingWhatTheyWatched(), Session::of('a-session-not-a-secret'))))
         ->toBe(KindOfObstacle::StackDidNotAnswer->value)
-        ->and(everythingTheirHistorySays(viewingHistoriesAnswering(MockResponse::make((string) json_encode(whatAStackSaysTheyWatched(['state' => 'sleeping']))))->showAgain(aStackKeepingWhatTheyWatched(), Session::of('a-session-not-a-secret'))))
+        ->and(everythingTheirHistorySays(viewingHistoriesAnswering(MockResponse::make((string) json_encode(whatAStackSaysTheyWatched([], ['state']))))->showAgain(aStackKeepingWhatTheyWatched(), Session::of('a-session-not-a-secret'))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 });
 

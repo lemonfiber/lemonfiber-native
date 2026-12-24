@@ -16,6 +16,7 @@ use Modules\Kernel\Api\RequestHasNobodyBehindIt;
 use Modules\Kernel\Api\RequestId;
 use Modules\Kernel\Api\Size;
 use Modules\Kernel\Api\TheOthersOnAnAsk;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\TurnedDown;
 use Modules\Kernel\Api\Waiting;
 use Modules\Kernel\Api\Wanted;
@@ -100,7 +101,7 @@ it('says which requests are waiting on the operator', function (): void {
 it('every standing names a line, built from the case', function (): void {
     foreach (Waiting::cases() as $standing) {
         expect($standing->saidOnTheScreen())
-            ->toBe(sprintf('household.%s', $standing->value), $standing->name);
+            ->toBe($standing === Waiting::Something ? TheWordsForSomethingElse::SAID : sprintf('household.%s', $standing->value), $standing->name);
     }
 });
 

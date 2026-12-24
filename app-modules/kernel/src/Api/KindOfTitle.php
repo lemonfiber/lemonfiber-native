@@ -10,8 +10,13 @@ namespace Modules\Kernel\Api;
  * The wire's words, held to the contract by `EveryWireValueIsACaseTest`. A
  * search names a title by its id and this kind together, and asking for it or
  * reading its poster names both again.
+ *
+ * It is carried back to the stack by asking for a title, searching, fetching
+ * subtitles and explaining a release, so a kind this app has no word for is
+ * shown and none of those is offered for it.
  */
-enum KindOfTitle: string
+#[DecidesAnAct]
+enum KindOfTitle: string implements AWordFromTheStack
 {
     /** A film. */
     case Film = 'movies';
@@ -33,4 +38,16 @@ enum KindOfTitle: string
 
     /** A podcast. */
     case Podcasts = 'podcasts';
+
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
+    /** The word it is named by in a key that tells one title from another. */
+    public function namedInAKey(): string
+    {
+        return match ($this) {
+            self::Film, self::Series, self::Music, self::Books, self::Comics, self::Audiobooks, self::Podcasts => $this->value,
+            self::Something => TheWordsForSomethingElse::WORD,
+        };
+    }
 }

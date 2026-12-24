@@ -14,11 +14,13 @@ final readonly class WhatCanBeSearchedAsShown
      * @param list<AChoiceAsShown> $units       every unit of the chosen kind, the one chosen now marked, or none where it has only one or none
      * @param string               $explained   the catalogue key for what the tab is for, naming only what it offers
      * @param string               $placeholder the catalogue key for what the field suggests looking for
+     * @param string               $notOffered  the catalogue key said beneath the chips where one is a word this app has no word for, or empty
      */
     public function __construct(
         public array $kinds,
         public array $units,
         public string $explained,
         public string $placeholder,
+        public string $notOffered = '',
     ) {}
 }

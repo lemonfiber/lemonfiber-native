@@ -68,6 +68,12 @@ final readonly class WhichTitles
         return $this->of === null ? self::FILMS_AND_SERIES : $this->of[0]->value;
     }
 
+    /** Whether a search of them may be offered: not where the kind or the unit is a word this app has no word for. */
+    public function isOffered(): bool
+    {
+        return $this->of === null || TheActItDecides::isOffered(...$this->of);
+    }
+
     /** Whether this looks among the same titles as that. */
     public function is(self $other): bool
     {

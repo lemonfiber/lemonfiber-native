@@ -19,7 +19,7 @@ use function sprintf;
  * the translator against a key — a name written here would be English on a
  * Dutch phone.
  */
-enum Medium: string
+enum Medium: string implements AWordFromTheStack
 {
     /** One thing, watched in one sitting. */
     case Film = 'film';
@@ -39,6 +39,9 @@ enum Medium: string
      */
     case Other = 'other';
 
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /**
      * The key a screen shows this under.
      *
@@ -48,7 +51,10 @@ enum Medium: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('household.medium.%s', $this->value);
+        return match ($this) {
+            self::Film, self::Series, self::Episode, self::Other => sprintf('household.medium.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /**
@@ -59,6 +65,9 @@ enum Medium: string
      */
     public function shelvedUnder(): string
     {
-        return sprintf('household.shelf.%s', $this->value);
+        return match ($this) {
+            self::Film, self::Series, self::Episode, self::Other => sprintf('household.shelf.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

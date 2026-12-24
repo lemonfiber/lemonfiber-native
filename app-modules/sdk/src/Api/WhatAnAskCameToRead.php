@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 use function is_bool;
 use function is_string;
@@ -15,6 +14,7 @@ use Lemonfiber\Sdk\Generated\AskedEnvelope;
 use Modules\Kernel\Api\WhatAnAskBecame;
 use Modules\Kernel\Api\WhatAnAskCameTo;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -57,8 +57,7 @@ final readonly class WhatAnAskCameToRead
     {
         $said = self::text($data, WireField::Outcome);
 
-        return WhatAnAskBecame::tryFrom($said)
-            ?? throw SearchIsUnreadable::word(WireField::Outcome->value, $said, ...array_map(static fn(WhatAnAskBecame $case): string => $case->value, WhatAnAskBecame::cases()));
+        return TheWord::in(WhatAnAskBecame::tryFrom($said), WhatAnAskBecame::Something);
     }
 
     /** @param array<mixed> $data */

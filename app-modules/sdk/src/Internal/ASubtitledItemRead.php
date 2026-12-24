@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Sdk\Internal;
 
 use function array_key_exists;
+use function in_array;
 use function is_array;
 
 use Modules\Kernel\Api\ASubtitledItem;
@@ -27,9 +28,9 @@ final readonly class ASubtitledItemRead
     public static function on(array $row, SubtitlesAreUnreadable $refused): ASubtitledItem
     {
         $item = array_key_exists(WireField::Item->value, $row) && is_array($row[WireField::Item->value]) ? $row[WireField::Item->value] : throw $refused;
-        $filedAs = KindOfTitle::tryFrom(Required::text($item, SubtitlesField::Which, $refused));
+        $filedAs = TheWord::in(KindOfTitle::tryFrom(Required::text($item, SubtitlesField::Which, $refused)), KindOfTitle::Something);
 
-        if ($filedAs !== KindOfTitle::Film && $filedAs !== KindOfTitle::Series) {
+        if (!in_array($filedAs, [KindOfTitle::Film, KindOfTitle::Series, KindOfTitle::Something], strict: true)) {
             throw $refused;
         }
 

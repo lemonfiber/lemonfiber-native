@@ -76,7 +76,7 @@ final readonly class WhatWasAskedFor
     {
         $standing = self::standing($row, $by, $position);
         $id = self::id($row, $by, $position);
-        $kind = self::kind($row);
+        $kind = self::kind($row, $by, $position);
         $title = self::under($row, WireField::Title);
 
         if ($title === null) {
@@ -95,21 +95,19 @@ final readonly class WhatWasAskedFor
     }
 
     /**
-     * The kind of thing the core says it is, by its `media` word, or something asked for where it says no word this app knows.
+     * The kind of thing the core says it is, by its `media` word, or something asked for where it says none or a word this app has no word for.
      *
      * @param array<mixed> $row
      */
-    private static function kind(array $row): KindOfRequest
+    private static function kind(array $row, string $by, int $position): KindOfRequest
     {
         $media = self::under($row, WireField::Media);
 
-        $kind = is_string($media) ? KindOfRequest::tryFrom($media) : null;
-
-        if (! $kind instanceof KindOfRequest) {
+        if ($media === null) {
             return KindOfRequest::Something;
         }
 
-        return $kind;
+        return is_string($media) ? TheWord::in(KindOfRequest::tryFrom($media), KindOfRequest::Something) : throw HouseholdIsUnreadable::request($by, $position);
     }
 
     /**
@@ -213,11 +211,9 @@ final readonly class WhatWasAskedFor
      * one row it could not label, has served the operator worse than one that
      * labels that row *unnamed* and shows the rest.
      *
-     * A standing that arrives **spelled out** and unrecognised stays refused,
-     * and the two are not the same. The contract's union and {@see Waiting} are
-     * generated from one source, so a word that reaches here and is not a case
-     * means they have drifted — a fault about this app rather than a fact about
-     * the household.
+     * A standing that arrives **spelled out** in a word this app has no word
+     * for is {@see Waiting::Something}, and the two are not the same: the stack
+     * named it, and this app was built before the word was.
      *
      * @param array<mixed> $row
      */
@@ -234,7 +230,7 @@ final readonly class WhatWasAskedFor
         }
 
         return HowARequestStands::said(
-            Waiting::tryFrom($said) ?? throw HouseholdIsUnreadable::standing($said),
+            TheWord::in(Waiting::tryFrom($said), Waiting::Something),
         );
     }
 

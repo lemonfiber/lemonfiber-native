@@ -99,9 +99,11 @@
     <x-design::section :label="__('subtitles.missing')">
         @forelse ($this->answer()->missing as $missing)
             <x-design::row :headline="__($missing->item->said, ['id' => $missing->item->id, 'season' => $missing->item->season, 'episode' => $missing->item->episode])" :supporting="__('subtitles.misses', ['languages' => implode(', ', $missing->languages)])" />
-            @unless ($this->howTheWorkGoes()->stands->isWorking())
+            @if ($missing->item->notOffered !== '')
+                <x-design::note>{{ __($missing->item->notOffered) }}</x-design::note>
+            @elseif (! $this->howTheWorkGoes()->stands->isWorking())
                 <x-operator::offered-action :label="__('subtitles.now.fetch_one')" :answers-to="__('subtitles.now.fetch_for', ['item' => __($missing->item->said, ['id' => $missing->item->id, 'season' => $missing->item->season, 'episode' => $missing->item->episode])])" :tap="$this->tapping('fetchFor', $missing->item->key)" tone="tonal" :offer="$this->offered(FetchingSubtitles::Fetch)" />
-            @endunless
+            @endif
         @empty
             <x-design::row :headline="__('subtitles.none_missing')" />
         @endforelse

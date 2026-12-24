@@ -7,7 +7,7 @@ namespace Modules\Kernel\Api;
 /**
  * Whether a member's viewing history is kept and answered.
  */
-enum HowTheirHistoryIsKept: string
+enum HowTheirHistoryIsKept: string implements AWordFromTheStack
 {
     case Kept = 'kept';
 
@@ -16,4 +16,7 @@ enum HowTheirHistoryIsKept: string
 
     /** The member hid it, so it is answered to nobody until they show it again. */
     case Hidden = 'hidden';
+
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

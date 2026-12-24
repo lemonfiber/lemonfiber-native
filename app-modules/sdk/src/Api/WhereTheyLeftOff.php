@@ -19,6 +19,7 @@ use Modules\Sdk\Api\Fields\PartWayField;
 use Modules\Sdk\Internal\Located;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -67,7 +68,7 @@ final readonly class WhereTheyLeftOff
         $holding = Holding::of(
             HoldingId::called(Required::text($item, WireField::Id, $refused)),
             Required::text($item, WireField::Title, $refused),
-            Medium::tryFrom(Required::text($item, WireField::Medium, $refused)) ?? throw $refused,
+            TheWord::in(Medium::tryFrom(Required::text($item, WireField::Medium, $refused)), Medium::Something),
             $year === null ? WhenItCameOut::unstated() : WhenItCameOut::in($year),
         );
         $reached = HowFarIn::at(Required::number($item, WireNumber::Position, $refused));

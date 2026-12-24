@@ -10,7 +10,7 @@ namespace Modules\Kernel\Api;
  * Only `Askable` may be asked for. The others are said, never offered as an
  * ask: a title already here or on its way is not asked for twice.
  */
-enum WhereAFoundTitleStands: string
+enum WhereAFoundTitleStands: string implements AWordFromTheStack
 {
     /** The house holds all of it. */
     case Here = 'here';
@@ -23,6 +23,9 @@ enum WhereAFoundTitleStands: string
 
     /** Nobody has, and the member may ask for it. */
     case Askable = 'askable';
+
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 
     /** Whether a member may ask for a title standing here. */
     public function mayBeAskedFor(): bool

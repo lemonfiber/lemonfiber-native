@@ -40,11 +40,8 @@ final readonly class HowARequestStands
     /**
      * The request service reported a status lemonfiber has no word for.
      *
-     * Told apart from a word this app does not know, which is a different fault
-     * and stays refused: the contract's unions are generated from the same
-     * source as this enum, so a standing that arrives spelled out and
-     * unrecognised means the two have drifted, and {@see
-     * \Tests\Feature\EveryWireValueIsACaseTest} is the gate that says so.
+     * Told apart from a standing the stack named in a word this app has no
+     * word for, which is said as {@see Waiting::Something}.
      */
     public static function unnamed(): self
     {
@@ -86,6 +83,14 @@ final readonly class HowARequestStands
         $said = $this->said;
 
         return $said instanceof Waiting && $said->isOnItsWay();
+    }
+
+    /** Whether a decision on it may be offered: not where its standing is a word this app has no word for. */
+    public function isOffered(): bool
+    {
+        $said = $this->said;
+
+        return ! $said instanceof Waiting || TheActItDecides::isOffered($said);
     }
 
     /**

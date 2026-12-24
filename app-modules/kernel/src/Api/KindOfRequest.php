@@ -14,7 +14,7 @@ use function str_replace;
  * an artist, a book, an author or a book series for a music or book ask. Any
  * other word, or none, is something asked for.
  */
-enum KindOfRequest: string
+enum KindOfRequest: string implements AWordFromTheStack
 {
     case Film = 'film';
     case Series = 'series';
