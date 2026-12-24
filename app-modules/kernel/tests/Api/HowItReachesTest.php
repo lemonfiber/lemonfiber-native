@@ -27,6 +27,7 @@ function whatTheReachGave(HowItReaches $reaches): WhatTheReachSaid
             => new WhatTheReachSaid('asked', $capability->named(), $services, $settled, '', $claimants),
         byName: static fn(ServiceId $service, string $why): WhatTheReachSaid
             => new WhatTheReachSaid('by-name', $service->named(), Services::none(), null, $why, TheClaimants::none()),
+        something: static fn(): WhatTheReachSaid => new WhatTheReachSaid('something', '', Services::none(), null, '', TheClaimants::none()),
     );
 }
 

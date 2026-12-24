@@ -9,6 +9,7 @@ use Modules\Kernel\Api\AnAllowanceChange;
 use Modules\Kernel\Api\ARequestLimit;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
 use Modules\Kernel\Api\SomebodyInTheHousehold;
+use Modules\Kernel\Api\TheActItDecides;
 use Modules\Kernel\Api\WhoAnAllowanceIsFor;
 
 use function trim;
@@ -37,7 +38,8 @@ final readonly class WhatTheAllowanceChangeIsAskedWith
         }
 
         $for = $who === '' ? WhoAnAllowanceIsFor::everybody() : WhoAnAllowanceIsFor::somebody(SomebodyInTheHousehold::called($who));
-        $chosen = HowTheHouseholdAsks::tryFrom($policy);
+        $said = HowTheHouseholdAsks::tryFrom($policy);
+        $chosen = $said instanceof HowTheHouseholdAsks && TheActItDecides::isOffered($said) ? $said : null;
         $limit = $requests === '' ? null : ARequestLimit::of((int) $requests, (int) $days);
 
         return new self(match (true) {

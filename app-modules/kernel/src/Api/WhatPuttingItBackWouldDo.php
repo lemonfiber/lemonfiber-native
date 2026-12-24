@@ -65,6 +65,12 @@ final readonly class WhatPuttingItBackWouldDo
         return $this->agreement;
     }
 
+    /** What a yes to this listing names when it is sent, refused where the copy covers a scope this app has no word for. */
+    public function agreedTo(): string
+    {
+        return $this->scope->isOffered() ? $this->agreement : throw NotAWordToSend::for('scope');
+    }
+
     /** What the copy covers. */
     public function scope(): ScopeOfACopy
     {

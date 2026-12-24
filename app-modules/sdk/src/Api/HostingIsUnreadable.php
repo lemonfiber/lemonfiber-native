@@ -4,12 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_column;
-
 use InvalidArgumentException;
-use Modules\Kernel\Api\HowItIsHosted;
-use Modules\Kernel\Api\WhatKeepsItRunning;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -55,26 +50,6 @@ final class HostingIsUnreadable extends InvalidArgumentException
             $field->value,
         ));
     }
-
-    public static function standing(string $said, int $position): self
-    {
-        return new self(sprintf(
-            'Command %d in the hosting envelope says it stands at `%s`, and this app reads %s. Guessing which was meant is how a command that is not running gets shown as one that is.',
-            $position,
-            $said,
-            TheWordsItReads::quoted(...array_column(HowItIsHosted::cases(), 'value')),
-        ));
-    }
-
-    public static function manager(string $said): self
-    {
-        return new self(sprintf(
-            'The hosting envelope says this machine is kept by `%s`, and this app reads %s. Guessing which was meant is how a platform that configures nothing gets shown as one that does.',
-            $said,
-            TheWordsItReads::quoted(...array_column(WhatKeepsItRunning::cases(), 'value')),
-        ));
-    }
-
     /**
      * A machine with no manager arrived with nothing to do instead.
      *

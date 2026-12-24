@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_map;
-use function implode;
-
 use InvalidArgumentException;
-use Modules\Kernel\Api\WhereAPhoneKeyLives;
 
 use function sprintf;
 
@@ -31,16 +27,5 @@ final class PhoneKeysAreUnreadable extends InvalidArgumentException
     public static function entry(NamesAWireField $field, int $position): self
     {
         return new self(sprintf('Phone key %d in the device-keys envelope has no readable `%s`.', $position, $field->value));
-    }
-
-    /** A phone key lives somewhere this app has no case for. */
-    public static function backing(string $said, int $position): self
-    {
-        return new self(sprintf(
-            'Phone key %d in the device-keys envelope lives in `%s`, and this app knows only %s.',
-            $position,
-            $said,
-            implode(', ', array_map(static fn(WhereAPhoneKeyLives $where): string => $where->value, WhereAPhoneKeyLives::cases())),
-        ));
     }
 }

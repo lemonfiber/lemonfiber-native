@@ -96,6 +96,12 @@ final readonly class WhatRunsUnattended implements IteratorAggregate
         return new self(WhatKeepsItRunning::Unsupported, $said, array_values($commands), null);
     }
 
+    /** Whether handing a command over may be offered: not where the manager is one this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->keeper);
+    }
+
     /**
      * What keeps these running, which is a fact about the machine.
      *

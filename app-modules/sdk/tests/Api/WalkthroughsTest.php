@@ -14,6 +14,7 @@ use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\AWalkthrough;
 use Modules\Kernel\Api\HowTheImportLinked;
 use Modules\Kernel\Api\TheWalkthroughSaysNothing;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhereItStopped;
 use Modules\Sdk\Api\WalkthroughIsUnreadable;
 use Modules\Sdk\Api\Walkthroughs;
@@ -201,17 +202,47 @@ it('refuses a stop missing any of what it carries, naming it', function (string 
     ['logs', [7]],
 ]);
 
-it('refuses a word it has no case for, naming the field and every word it reads', function (array $data, string $field, string $said, string $accepts): void {
-    expect(fn(): AWalkthrough => theWalkRead($data))
-        ->toThrow(WalkthroughIsUnreadable::class, sprintf('`%s` is `%s`, and this app reads %s', $field, $said, $accepts));
+/** The one word of a walk a case names, as the walk read it. */
+function theWordOfTheWalk(AWalkthrough $walk, string $which): string
+{
+    $lines = [];
+
+    foreach ($walk->lines() as $line) {
+        $lines[] = $line->step()->value;
+    }
+
+    $next = [];
+
+    foreach ($walk->handover() as $then) {
+        $next[] = $then->value;
+    }
+
+    return match ($which) {
+        'shape' => $walk->shape()->value,
+        'state' => $walk->state()->value,
+        'step' => $lines[0] ?? '',
+        'link' => whatTheWalkLeftOptional($walk)['link'],
+        'next' => $next[1] ?? '',
+        default => $walk->stopped(
+            at: static fn(WhereItStopped $stopped): TheWordCarriedOut => new TheWordCarriedOut($which === 'reason' ? $stopped->why()->value : $stopped->step()->value),
+            didNotStop: static fn(): TheWordCarriedOut => new TheWordCarriedOut('(none)'),
+        )->said,
+    };
+}
+
+it('reads a word it has no word for as one, with the rest of the walk as it came', function (array $data, string $which, string $item): void {
+    $walk = theWalkRead($data);
+
+    expect(theWordOfTheWalk($walk, $which))->toBe(TheWordsForSomethingElse::WORD)
+        ->and(whatTheWalkLeftOptional($walk)['item'])->toBe($item);
 })->with([
-    'a shape' => [theWalkThatWorkedWith(['shape' => 'partial']), 'shape', 'partial', '`pipeline`, `library-only`.'],
-    'a state' => [theWalkThatWorkedWith(['state' => 'wandering']), 'state', 'wandering', '`offered`, `skipped`, `searching`, `grabbing`, `downloading`, `importing`, `complete`, `failed`, `abandoned`.'],
-    'a step' => [theWalkThatWorkedWith(['lines' => [['step' => 'watching', 'said' => 'Watching…', 'detail' => '']]]), 'step', 'watching', '`choosing`, `searching`, `grabbing`, `downloading`, `importing`, `scanning`, `available`.'],
-    'a link' => [theWalkThatWorkedWith(['link' => 'symlinked']), 'link', 'symlinked', '`hardlinked`, `copied`.'],
-    'a next' => [theWalkThatWorkedWith(['handover' => ['next' => ['more-content', 'party']]]), 'next', 'party', '`more-content`, `household`, `client-apps`.'],
-    'a reason' => [theWalkThatStoppedWith(['reason' => 'bored']), 'reason', 'bored', '`no-indexers`, `indexers-failed`, `nothing-matched`, `none-met-the-preset`, `tunnel-down`, `not-grabbed`, `stalled`, `import-failed`, `no-media-server`, `not-visible`.'],
-    'a step it stopped at' => [theWalkThatStoppedWith(['step' => 'resting']), 'step', 'resting', '`choosing`, `searching`, `grabbing`, `downloading`, `importing`, `scanning`, `available`.'],
+    'a shape' => [theWalkThatWorkedWith(['shape' => 'partial']), 'shape', 'Big Buck Bunny'],
+    'a state' => [theWalkThatWorkedWith(['state' => 'wandering']), 'state', 'Big Buck Bunny'],
+    'a step' => [theWalkThatWorkedWith(['lines' => [['step' => 'watching', 'said' => 'Watching…', 'detail' => '']]]), 'step', 'Big Buck Bunny'],
+    'a link' => [theWalkThatWorkedWith(['link' => 'symlinked']), 'link', 'Big Buck Bunny'],
+    'a next' => [theWalkThatWorkedWith(['handover' => ['next' => ['more-content', 'party']]]), 'next', 'Big Buck Bunny'],
+    'a reason' => [theWalkThatStoppedWith(['reason' => 'bored']), 'reason', 'A Film Nobody Seeded'],
+    'a step it stopped at' => [theWalkThatStoppedWith(['step' => 'resting']), 'stopped-step', 'A Film Nobody Seeded'],
 ]);
 
 it('refuses what the kernel refuses, keeping the refusal underneath', function (array $data, string $field): void {

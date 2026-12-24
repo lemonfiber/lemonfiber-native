@@ -26,6 +26,7 @@ function handedOut(WhatSettledIt $settled): WhatTheSettlementSaid
         chosen: static fn(Services $over, WhoSettledIt $whose, WhyItWasChosen $why): WhatTheSettlementSaid => new WhatTheSettlementSaid('chosen', $over, $whose, $why),
         unfilled: static fn(): WhatTheSettlementSaid => new WhatTheSettlementSaid('unfilled', Services::none()),
         declined: static fn(Services $over): WhatTheSettlementSaid => new WhatTheSettlementSaid('declined', $over),
+        something: static fn(): WhatTheSettlementSaid => new WhatTheSettlementSaid('something', Services::none()),
     );
 }
 

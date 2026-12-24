@@ -12,7 +12,7 @@ use function sprintf;
  * A copy works, and costs its own size again on every import, so the sentence
  * each case keys says what that comes to rather than naming the case alone.
  */
-enum HowTheImportLinked: string
+enum HowTheImportLinked: string implements AWordFromTheStack
 {
     /** The library entry and the download are one file under two names. */
     case Hardlinked = 'hardlinked';
@@ -20,9 +20,15 @@ enum HowTheImportLinked: string
     /** The file now exists twice. */
     case Copied = 'copied';
 
+    /** What the import did, in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for the sentence drawn for it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.walkthrough.link.%s', $this->value);
+        return match ($this) {
+            self::Hardlinked, self::Copied => sprintf('health.walkthrough.link.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

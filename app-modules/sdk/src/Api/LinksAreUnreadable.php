@@ -46,15 +46,4 @@ final class LinksAreUnreadable extends InvalidArgumentException
             $why->getMessage(),
         ), previous: $why);
     }
-
-    /** A field carried a word this app has no case for. */
-    public static function unnamed(NamesAWireField $field, string $said, int $position): self
-    {
-        return new self(sprintf(
-            'Row %d of `wired` in the wiring envelope says `%s` is `%s`, which this app has no word for.',
-            $position,
-            $field->value,
-            $said,
-        ));
-    }
 }

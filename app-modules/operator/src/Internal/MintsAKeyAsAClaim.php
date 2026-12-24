@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal;
 
+use function array_filter;
 use function array_key_exists;
 use function array_map;
+use function array_values;
+use function in_array;
 use function intdiv;
 use function max;
 
@@ -18,6 +21,7 @@ use Modules\Kernel\Api\HowAKeyIsScoped;
 use Modules\Kernel\Api\HowLongAgo;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
+use Modules\Kernel\Api\TheActItDecides;
 use Modules\Kernel\Api\WhatAKeyAdmits;
 use Modules\Kernel\Api\WhatAKeyIsFor;
 use Modules\Operator\Internal\ViewModels\AKeyClaimAsShown;
@@ -82,23 +86,29 @@ trait MintsAKeyAsAClaim
     }
 
     /**
-     * What a key may admit, as the words a choice of one taps with.
+     * What a key may admit, as the words a choice of one taps with; never a scope this app has no word for.
      *
      * @return list<string>
      */
     public function whatAKeyMayAdmit(): array
     {
-        return array_map(static fn(HowAKeyIsScoped $scope): string => $scope->value, HowAKeyIsScoped::cases());
+        return array_values(array_map(
+            static fn(HowAKeyIsScoped $scope): string => $scope->value,
+            array_filter(HowAKeyIsScoped::cases(), TheActItDecides::isOffered(...)),
+        ));
     }
 
     /**
-     * What a key may be for, as the words a choice of one taps with.
+     * What a key may be for, as the words a choice of one taps with; never a purpose this app has no word for.
      *
      * @return list<string>
      */
     public function whatAKeyMayBeFor(): array
     {
-        return array_map(static fn(WhatAKeyIsFor $purpose): string => $purpose->value, WhatAKeyIsFor::cases());
+        return array_map(
+            static fn(WhatAKeyIsFor $purpose): string => $purpose->value,
+            array_filter(WhatAKeyIsFor::cases(), static fn(WhatAKeyIsFor $purpose): bool => $purpose !== WhatAKeyIsFor::Something),
+        );
     }
 
     /** Whether the key is to admit one member's own. */
@@ -133,8 +143,7 @@ trait MintsAKeyAsAClaim
     /** The operator chose what the key admits; a member's own reads who is in the household. */
     public function admitting(string $scope): void
     {
-        $chosen = HowAKeyIsScoped::tryFrom($scope);
-        $this->mintAdmits = $chosen instanceof HowAKeyIsScoped ? $chosen->value : $this->mintAdmits;
+        $this->mintAdmits = in_array($scope, $this->whatAKeyMayAdmit(), strict: true) ? $scope : $this->mintAdmits;
 
         if ($this->admitsAMembersOwn() && $this->mintMembers === []) {
             $this->mintMembers = $this->membersOfTheHousehold();
@@ -150,14 +159,15 @@ trait MintsAKeyAsAClaim
     /** The operator chose what the key is for. */
     public function meantFor(string $purpose): void
     {
-        $chosen = WhatAKeyIsFor::tryFrom($purpose);
-        $this->mintFor = $chosen instanceof WhatAKeyIsFor ? $chosen->value : $this->mintFor;
+        $this->mintFor = in_array($purpose, $this->whatAKeyMayBeFor(), strict: true) ? $purpose : $this->mintFor;
     }
 
-    /** Whether everything the key needs has been given. */
+    /** Whether everything the key needs has been given, each choice one this screen offers. */
     public function mayMint(): bool
     {
         return trim($this->mintName) !== ''
+            && in_array($this->mintAdmits, $this->whatAKeyMayAdmit(), strict: true)
+            && in_array($this->mintFor, $this->whatAKeyMayBeFor(), strict: true)
             && (! $this->admitsAMembersOwn() || trim($this->mintMember) !== '')
             && (! $this->needsThePassword() || trim($this->password) !== '');
     }
@@ -228,7 +238,7 @@ trait MintsAKeyAsAClaim
         return match (HowAKeyIsScoped::tryFrom($this->mintAdmits)) {
             HowAKeyIsScoped::Acting => WhatAKeyAdmits::acting(),
             HowAKeyIsScoped::AMembersOwn => WhatAKeyAdmits::aMembersOwn($this->mintMember),
-            default => WhatAKeyAdmits::reading(),
+            HowAKeyIsScoped::Reading, HowAKeyIsScoped::Something, null => WhatAKeyAdmits::reading(),
         };
     }
 

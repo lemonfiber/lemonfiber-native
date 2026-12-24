@@ -300,7 +300,6 @@ it('refuses clients that are not what the contract says, rather than say one has
     expect(fn(): WhereTheChangeStands => Dials::reviewIn(aChangeAnswered(['stance' => 'applied'], ['consumers' => $consumers])))
         ->toThrow(SettingIsUnreadable::class, $said);
 })->with([
-    'a reach with no word for it' => [[['consumer' => 'sabnzbd', 'reach' => ['reach' => 'probably']]], 'says `reach` is `probably`'],
     'a client with no name' => [[['reach' => ['reach' => 'updated']]], 'no `consumer`'],
     'a reach with no reason where it owes one' => [[['consumer' => 'nzbget', 'reach' => ['reach' => 'failed']]], 'no `detail`'],
     'a row that is not a table' => [['sabnzbd'], 'no `consumers`'],

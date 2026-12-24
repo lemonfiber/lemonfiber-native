@@ -13,7 +13,11 @@ use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
 use Modules\Kernel\Api\InvitationSaysNothing;
+use Modules\Kernel\Api\TheLibraries;
+use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Kernel\Api\WhatWasGranted;
+use Modules\Kernel\Api\WhereTheInvitationStands;
+use Modules\Kernel\Api\WhetherTheyCanAsk;
 use Modules\Sdk\Api\InvitationIsUnreadable;
 use Modules\Sdk\Api\Invitations;
 
@@ -202,18 +206,21 @@ it('refuses hours below none, as the kernel would', function (): void {
     expect(fn(): AnInvitation => Invitations::in(invitationSaying([...aPlainInvitation(), 'hours' => -1])))->toThrow(InvitationSaysNothing::class, 'its `hours` at -1');
 });
 
-it('refuses a word from a closed set it has no case for, never reading the nearest one', function (): void {
-    expect(fn(): AnInvitation => Invitations::in(invitationSaying([...aPlainInvitation(), 'standing' => 'declined'])))
-        ->toThrow(InvitationIsUnreadable::class, 'says `standing` is `declined`, and this app reads `made`, `waiting`, `joined`, `reset`')
-        ->and(fn(): AnInvitation => Invitations::in(invitationSaying([...aPlainInvitation(), 'linked' => 'maybe'])))
-        ->toThrow(InvitationIsUnreadable::class, 'says `linked` is `maybe`, and this app reads `made`, `not-yet`, `not-tried`')
-        ->and(fn(): AnInvitation => Invitations::in(invitationSaying([...aPlainInvitation(), 'applied' => [...whatAnInvitationApplied(), 'unrated' => 'blocked']])))
-        ->toThrow(InvitationIsUnreadable::class, 'says `unrated` is `blocked`, and this app reads `held-back`, `let-through`')
-        ->and(fn(): AnInvitation => Invitations::in(invitationSaying([...aPlainInvitation(), 'applied' => [...whatAnInvitationApplied(), 'requesting' => 'maybe']])))
-        ->toThrow(InvitationIsUnreadable::class, 'says `requesting` is `maybe`')
-        ->and(fn(): AnInvitation => Invitations::in(invitationSaying([...aPlainInvitation(), 'applied' => [...whatAnInvitationApplied(), 'asking' => 'unlimited']])))
-        ->toThrow(InvitationIsUnreadable::class, 'says `asking` is `unlimited`, and this app reads `trusted`, `within-a-limit`, `everything-waits`')
-        ->and(fn(): AnInvitation => Invitations::in(invitationSaying([...aPlainInvitation(), 'applied' => [...whatAnInvitationApplied(), 'asking' => ' ']])))
+it('reads a word from a closed set it has no word for as one, never as the nearest one, with the rest of the invitation as it came', function (): void {
+    $read = Invitations::in(invitationSaying([...aPlainInvitation(), 'standing' => 'declined', 'linked' => 'maybe', 'applied' => [...whatAnInvitationApplied(), 'unrated' => 'blocked', 'requesting' => 'maybe', 'asking' => 'unlimited']]));
+    $granted = $read->granted(these: static fn(WhatWasGranted $granted): WhatWasGranted => $granted, nothing: static fn(): WhatWasGranted => WhatWasGranted::granted(TheLibraries::of('none'), WhatBecomesOfUnrated::HeldBack, WhetherTheyCanAsk::NotTried, 'none', ''));
+
+    expect($read->standing())->toBe(WhereTheInvitationStands::Something)
+        ->and($read->linked())->toBe(WhetherTheyCanAsk::Something)
+        ->and($read->toHand()->name())->toBe('anna')
+        ->and($granted->unrated())->toBe(WhatBecomesOfUnrated::Something)
+        ->and($granted->requesting())->toBe(WhetherTheyCanAsk::Something)
+        ->and($granted->asking(heldTo: static fn(HowTheHouseholdAsks $policy): TheWordCarriedOut => new TheWordCarriedOut($policy->value), untold: static fn(): TheWordCarriedOut => new TheWordCarriedOut('untold'))->said)->toBe(HowTheHouseholdAsks::Something->value)
+        ->and($read->isOffered())->toBeFalse();
+});
+
+it('refuses a word for how they ask that is not one', function (): void {
+    expect(fn(): AnInvitation => Invitations::in(invitationSaying([...aPlainInvitation(), 'applied' => [...whatAnInvitationApplied(), 'asking' => ' ']])))
         ->toThrow(InvitationIsUnreadable::class, 'no readable `applied.asking`')
         ->and(fn(): AnInvitation => Invitations::in(invitationSaying([...aPlainInvitation(), 'applied' => [...whatAnInvitationApplied(), 'asking' => 3]])))
         ->toThrow(InvitationIsUnreadable::class, 'no readable `applied.asking`');

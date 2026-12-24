@@ -6,7 +6,6 @@ namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
 use Modules\Kernel\Api\TheWalkthroughSaysNothing;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -25,18 +24,6 @@ final class WalkthroughIsUnreadable extends InvalidArgumentException
             $field->value,
         ));
     }
-
-    /** A word from a closed set this app has no case for. */
-    public static function word(NamesAWireField $field, string $said, string ...$accepted): self
-    {
-        return new self(sprintf(
-            'The walkthrough envelope says `%s` is `%s`, and this app reads %s.',
-            $field->value,
-            $said,
-            TheWordsItReads::quoted(...$accepted),
-        ));
-    }
-
     /** Something the kernel refuses: a sentence it is required to say, left blank. */
     public static function because(TheWalkthroughSaysNothing $why): self
     {

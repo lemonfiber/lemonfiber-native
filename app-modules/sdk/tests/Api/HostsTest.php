@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Tests\Api;
 
-use function array_map;
 use function expect;
 use function implode;
 use function it;
+use function iterator_to_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\HowItIsHosted;
@@ -185,11 +185,19 @@ it('refuses a listing that will not say what keeps it running', function (): voi
         ->toThrow(HostingIsUnreadable::class, 'manager');
 });
 
-it('a manager this app does not recognise names what it does read', function (): void {
-    expect(fn(): WhatRunsUnattended => Hosts::in(hostingSaying([
+it('reads a manager this app has no word for as one, with its commands and caveat, and asks no instruction of it', function (): void {
+    $running = Hosts::in(hostingSaying([
         'manager' => 'runit',
-        'commands' => [],
-    ])))->toThrow(HostingIsUnreadable::class, '`launchd`, `systemd`, `task-scheduler`, `unsupported`');
+        'caveat' => 'It restarts what stops',
+        'commands' => [aHostedRow('Watching', 'hosted')],
+    ]));
+    $commands = iterator_to_array($running, preserve_keys: false);
+
+    expect($running->whatKeepsThem())->toBe(WhatKeepsItRunning::Something)
+        ->and($running->isOffered())->toBeFalse()
+        ->and($running->whatIsWorthKnowing(said: static fn(string $caveat): TheWordCarriedOut => new TheWordCarriedOut($caveat), nothing: static fn(): TheWordCarriedOut => new TheWordCarriedOut('nothing'))->said)->toBe('It restarts what stops')
+        ->and($commands)->toHaveCount(1)
+        ->and($commands[0]->name())->toBe('Watching');
 });
 
 it('refuses a listing with no commands key, and one whose commands are not commands', function (): void {
@@ -257,17 +265,15 @@ it('refuses an unsupported machine that says nothing to do instead', function ()
         ])))->toThrow(HostingIsUnreadable::class, 'what to do instead');
 });
 
-it('a standing this app does not recognise names what it does read', function (): void {
-    expect(fn(): WhatRunsUnattended => Hosts::in(hostingSaying([
+it('reads a standing this app has no word for as one, beside the command it is of', function (): void {
+    $commands = iterator_to_array(Hosts::in(hostingSaying([
         'manager' => 'launchd',
         'commands' => [aHostedRow('Watching', 'kept-somehow')],
-    ])))->toThrow(
-        HostingIsUnreadable::class,
-        implode(', ', array_map(
-            static fn(HowItIsHosted $standing): string => sprintf('`%s`', $standing->value),
-            HowItIsHosted::cases(),
-        )),
-    );
+    ])), preserve_keys: false);
+
+    expect($commands[0]->standing())->toBe(HowItIsHosted::Something)
+        ->and($commands[0]->name())->toBe('Watching')
+        ->and($commands[0]->command())->toBe('lemonfiber watch');
 });
 
 it('stands in for a machine with a payload the contract would accept', function (): void {

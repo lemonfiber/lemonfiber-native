@@ -12,7 +12,7 @@ use function sprintf;
  * *The check failed* is its own case and never reads as current: a copy nobody
  * could check is not a copy that is up to date.
  */
-enum WhereThisCopyStands: string
+enum WhereThisCopyStands: string implements AWordFromTheStack
 {
     /** What is running is the newest released. */
     case Current = 'current';
@@ -26,9 +26,15 @@ enum WhereThisCopyStands: string
     /** Whether a newer version exists could not be checked. */
     case CheckFailed = 'check-failed';
 
+    /** A standing the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.itself.standing.%s', $this->value);
+        return match ($this) {
+            self::Current, self::UpdateAvailable, self::ManagedExternally, self::CheckFailed => sprintf('stacks.itself.standing.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

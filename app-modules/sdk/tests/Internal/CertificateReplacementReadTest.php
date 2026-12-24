@@ -143,6 +143,14 @@ it('reads every credential as it stands after a replacement', function (): void 
         ->and(theCertificatesInForce($came->held()))->toBe(sprintf('internal-certificate:%s', AnInternalCertificate::of(THE_CERTIFICATE_IN_FORCE)->atAGlance()->shown()));
 });
 
+it('reads where a replacement settled, and how far a holder was reached, in words it has no word for as ones, with what each said where it said anything', function (): void {
+    expect(theReplacementRead(aReplacementRead(['settled' => ['settled' => 'half-done', 'detail' => 'some of it'], 'consumers' => [
+        ['consumer' => 'the request gate', 'reach' => ['reach' => 'nearly', 'detail' => 'it was asked']],
+        ['consumer' => 'the decline service', 'reach' => ['reach' => 'nearly']],
+    ]])))->toBe('something|some of it||the request gate=something(it was asked),the decline service=something()')
+        ->and(theReplacementRead(aReplacementRead(['settled' => ['settled' => 'half-done']])))->toBe('something|||');
+});
+
 it('refuses a replacement that is missing or not what the contract says', function (?array $rotated, string $said): void {
     expect(fn(): WhatAReplacementCameTo => CredentialsKept::afterAReplacement(credentialsAboutTheCertificate([...aPayloadAboutTheCertificate([]), 'rotated' => $rotated])))
         ->toThrow(CredentialsIsUnreadable::class, $said);
@@ -150,14 +158,12 @@ it('refuses a replacement that is missing or not what the contract says', functi
     'no replacement' => [null, 'no readable `rotated`'],
     'no word of where it settled' => [aReplacementRead(['settled' => null]), '`rotated` in the credentials envelope has no readable `settled`'],
     'a settling with no word' => [aReplacementRead(['settled' => ['detail' => 'x']]), 'no readable `settled`'],
-    'a word it has no case for' => [aReplacementRead(['settled' => ['settled' => 'half-done']]), 'says `settled` is `half-done`'],
     'a reading saying nothing' => [aReplacementRead(['settled' => ['settled' => 'rehearsed', 'detail' => ' ']]), 'no readable `detail`'],
     'a landed one observing nothing' => [aReplacementRead(['settled' => ['settled' => 'replaced']]), 'no readable `observed`'],
     'an offer that is not text' => [aReplacementRead(['offer' => 7]), 'no readable `offer`'],
     'no holders' => [aReplacementRead(['settled' => ['settled' => 'refused', 'detail' => 'no'], 'consumers' => null]), 'no readable `consumers`'],
     'a holder that is not one' => [aReplacementRead(['settled' => ['settled' => 'refused', 'detail' => 'no'], 'consumers' => ['the request gate']]), 'no readable `consumers`'],
     'a holder with no reach' => [aReplacementRead(['settled' => ['settled' => 'refused', 'detail' => 'no'], 'consumers' => [['consumer' => 'the request gate']]]), 'no readable `reach`'],
-    'a holder reached a way it has no case for' => [aReplacementRead(['settled' => ['settled' => 'refused', 'detail' => 'no'], 'consumers' => [['consumer' => 'the request gate', 'reach' => ['reach' => 'nearly']]]]), 'says `reach` is `nearly`'],
     'a holder with no name' => [aReplacementRead(['settled' => ['settled' => 'refused', 'detail' => 'no'], 'consumers' => [['consumer' => ' ', 'reach' => ['reach' => 'updated']]]]), 'no readable `consumer`'],
     'a pending holder saying nothing of what is owed' => [aReplacementRead(['settled' => ['settled' => 'refused', 'detail' => 'no'], 'consumers' => [['consumer' => 'the request gate', 'reach' => ['reach' => 'pending']]]]), 'no readable `detail`'],
     'a pending holder with a blank detail' => [aReplacementRead(['settled' => ['settled' => 'refused', 'detail' => 'no'], 'consumers' => [['consumer' => 'the request gate', 'reach' => ['reach' => 'pending', 'detail' => ' ']]]]), 'no readable `detail`'],

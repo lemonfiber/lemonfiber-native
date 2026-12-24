@@ -175,11 +175,18 @@ it('sends a revoke as a DELETE for the phone key it names, and a listing to the 
         ->and($revoked?->getMethod())->toBe(Method::DELETE);
 });
 
+it('lists a phone key living somewhere this app has no word for as one, beside the others', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make(whatAStackSaysOfItsPhoneKeys(backing: 'software'))]);
+
+    expect(everythingThePhoneKeysSay(new PhoneKeyKeepers(new PinnedClients())->listedOn(aStackKeepingPhoneKeys(), Session::of('a-session-not-a-secret'))))
+        ->toBe("Galaxy A51 · 7f3a|something|1790845200|1791707400|standing\niPhone 12 mini · 01bc|enclave|1791709200|never|standing");
+});
+
 it('tells a session that has ended from a stack that is not answering, and a phone key it cannot read from either', function (): void {
     $table = [
         [MockResponse::make('{"error":"no"}', 401), Obstacle::of(KindOfObstacle::CredentialWasRefused)],
         [MockResponse::make('{"error":"gone"}', 500), Obstacle::of(KindOfObstacle::StackDidNotAnswer)],
-        [MockResponse::make(whatAStackSaysOfItsPhoneKeys(backing: 'software')), Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead)],
         [MockResponse::make(whatAStackSaysOfItsPhoneKeys(first: ['name' => ' ', 'fingerprint' => str_repeat('a', 64), 'backing' => 'tee', 'app' => 'ios:NV5645J73B.app.lemonfiber.companion', 'registered' => 1_790_845_200])), Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead)],
         [MockResponse::make(whatAStackSaysOfItsPhoneKeys(first: 'Galaxy A51')), Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead)],
         [MockResponse::make(whatAStackSaysOfItsPhoneKeys(listing: false)), Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead)],

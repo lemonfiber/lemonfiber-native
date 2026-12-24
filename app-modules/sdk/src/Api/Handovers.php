@@ -16,6 +16,7 @@ use Modules\Kernel\Api\TheFilesTouched;
 use Modules\Kernel\Api\WhatTheHandoverDid;
 use Modules\Sdk\Api\Fields\HostingField;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -248,8 +249,7 @@ final readonly class Handovers
             throw HostingIsUnreadable::missing(WireField::Standing);
         }
 
-        return HowItIsHosted::tryFrom($row[WireField::Standing->value])
-            ?? throw HostingIsUnreadable::missing(WireField::Standing);
+        return TheWord::in(HowItIsHosted::tryFrom($row[WireField::Standing->value]), HowItIsHosted::Something);
     }
 
     /**

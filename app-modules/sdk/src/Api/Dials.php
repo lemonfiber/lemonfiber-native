@@ -112,7 +112,6 @@ final readonly class Dials
         return TheHoldersRead::in(
             Required::rows($data, HandedOnWireField::Consumers, SettingIsUnreadable::missing(HandedOnWireField::Consumers)),
             static fn(NamesAWireField $field): SettingIsUnreadable => SettingIsUnreadable::missing($field),
-            static fn(NamesAWireField $field, string $said, string ...$accepted): SettingIsUnreadable => SettingIsUnreadable::said($field, $said, ...$accepted),
         );
     }
 

@@ -75,6 +75,10 @@
         </x-design::notice>
     @endif
 
+    @if ($this->answer()->notOffered !== '')
+        <x-design::note>{{ __($this->answer()->notOffered) }}</x-design::note>
+    @endif
+
     @if ($this->answer()->instead !== '')
         {{-- The sentence that makes *not available here* read differently from
              *off*. Drawn instead of a control, never beside one: there is

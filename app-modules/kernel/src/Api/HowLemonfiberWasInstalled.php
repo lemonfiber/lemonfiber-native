@@ -13,7 +13,7 @@ use function sprintf;
  * tool's to replace. *Could not tell* is a case of its own and is never read as
  * one lemonfiber can replace.
  */
-enum HowLemonfiberWasInstalled: string
+enum HowLemonfiberWasInstalled: string implements AWordFromTheStack
 {
     case Homebrew = 'homebrew';
     case Scoop = 'scoop';
@@ -35,9 +35,15 @@ enum HowLemonfiberWasInstalled: string
     /** The stack could not tell. */
     case Untellable = 'untellable';
 
+    /** A way of installing the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.itself.installed.%s', $this->value);
+        return match ($this) {
+            self::Homebrew, self::Scoop, self::Winget, self::Cargo, self::Distribution, self::Installer, self::Image, self::Elsewhere, self::Untellable => sprintf('stacks.itself.installed.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

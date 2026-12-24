@@ -145,6 +145,7 @@ function whoseTheSecretIsSaid(WhoseASettingIs $whose): string
     return $whose->either(
         core: static fn(): TheWordCarriedOut => new TheWordCarriedOut('the core\'s'),
         namespace: static fn(string $namespace): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s\'s', $namespace)),
+        unnamed: static fn(): TheWordCarriedOut => new TheWordCarriedOut('nobody\'s this app can name'),
     )->said;
 }
 
@@ -301,7 +302,6 @@ it('reads work that came back unreadable as an answer it could not read', functi
     'an entry naming no secret' => [['secret' => ' '], []],
     'an entry whose secret is not text' => [['secret' => 7], []],
     'no word on whose it is' => [['whose' => null], []],
-    'an owner this app does not know' => [['whose' => ['of' => 'plugin']], []],
     'a namespace owner with no namespace' => [['whose' => ['of' => 'namespace']], []],
     'no word on whether a value is held' => [['held' => null], []],
     'restarts that are a word' => [['restarts' => 'gluetun'], []],
@@ -313,6 +313,13 @@ it('reads work that came back unreadable as an answer it could not read', functi
     'no word on what is still held back' => [[], ['waiting' => null]],
     'a listing beside it that cannot be read' => [[], ['secrets' => [['name' => 'vpn.key']]]],
 ]);
+
+it('reads an owner this app has no word for as one, with the rest of the work as it came', function (): void {
+    $finished = MockResponse::make((string) json_encode(whatAStackSaysOfASecretEntered(['whose' => ['of' => 'plugin']], [])));
+
+    expect(whatEnteringCameTo(aKeeperAnswered($finished)->whatBecameOf(aStackASecretIsEnteredOn(), theSessionASecretIsEnteredWith(), Job::named('a-job'))))
+        ->toBe('vpn.key|nobody\'s this app can name|held|restarts gluetun|starts qbittorrent|1 waiting||1 secrets');
+});
 
 it('the fake spends each value on taking it, and remembers what it took and each handle followed', function (): void {
     $keeping = AStackThatTakesASecret::answering(WhatBecameOfTheWork::noOutcome());

@@ -19,6 +19,7 @@ use Modules\Kernel\Api\Wanted;
 use Modules\Kernel\Api\WhereAMemberStands;
 use Modules\Sdk\Api\Fields\HouseholdField;
 use Modules\Sdk\Internal\InTheOrderSent;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatWasAskedFor;
 use Modules\Sdk\Internal\Wire;
 
@@ -171,8 +172,7 @@ final readonly class Households
             throw HouseholdIsUnreadable::member($position);
         }
 
-        $stands = WhereAMemberStands::tryFrom($row[WireField::Standing->value])
-            ?? throw HouseholdIsUnreadable::memberStanding($row[WireField::Standing->value], $position);
+        $stands = TheWord::in(WhereAMemberStands::tryFrom($row[WireField::Standing->value]), WhereAMemberStands::Something);
 
         return $row[HouseholdField::Claimed->value]
             ? AMember::joined($row[WireField::Name->value], $stands)

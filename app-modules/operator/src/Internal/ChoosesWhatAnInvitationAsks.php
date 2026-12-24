@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal;
 
+use Modules\Kernel\Api\TheActItDecides;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Operator\Internal\Presenters\HowTheUnratedChoiceReads;
 use Modules\Operator\Internal\ViewModels\TheUnratedChoiceAsShown;
@@ -42,7 +43,9 @@ trait ChoosesWhatAnInvitationAsks
     /** Say what becomes of unrated material: `held-back`, `let-through`, or anything else to leave it to the stack. */
     public function unratedIs(string $word): void
     {
-        $this->unrated = WhatBecomesOfUnrated::tryFrom($word)->value ?? '';
+        $chosen = WhatBecomesOfUnrated::tryFrom($word);
+
+        $this->unrated = $chosen instanceof WhatBecomesOfUnrated && TheActItDecides::isOffered($chosen) ? $chosen->value : '';
     }
 
     /** What becomes of unrated material as chosen here, and every way it can go. */

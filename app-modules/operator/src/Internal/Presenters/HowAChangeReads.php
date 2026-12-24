@@ -123,6 +123,7 @@ final readonly class HowAChangeReads
             HowFarAHolderWasReached::Updated => 'config.handed_on.reach.updated',
             HowFarAHolderWasReached::Pending => 'config.handed_on.reach.pending',
             HowFarAHolderWasReached::Failed => 'config.handed_on.reach.failed',
+            HowFarAHolderWasReached::Something => TheWordsForSomethingElse::SAID,
         };
     }
 }
