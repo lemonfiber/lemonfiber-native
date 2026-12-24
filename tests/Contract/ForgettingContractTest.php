@@ -12,6 +12,7 @@ use Modules\Kernel\Api\ForgettingWasNotShown;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SomethingKept;
@@ -233,7 +234,7 @@ it('asks without the yes first, and sends the yes only against the listing', fun
     expect($asking)->toMatchArray(['to' => '/api/actions/forget', 'confirm' => false])
         ->and($yes)->toMatchArray(['to' => '/api/actions/forget', 'confirm' => true])
         ->and(static fn(): ForgettingAgreed => ForgettingAgreed::after(TheForgetting::said(whatTheLoftListsToForget(), WhereForgettingGot::notAsked())))->toThrow(ForgettingWasNotShown::class)
-        ->and(static fn(): ForgettingAgreed => ForgettingAgreed::after(TheForgetting::said(whatTheLoftListsToForget(), WhereForgettingGot::something())))->toThrow(ForgettingWasNotShown::class);
+        ->and(static fn(): ForgettingAgreed => ForgettingAgreed::after(TheForgetting::said(whatTheLoftListsToForget(), WhereForgettingGot::something())))->toThrow(NotAWordToSend::class, 'A state of forgetting this app has no word for was about to be asked for');
 });
 
 it('the fake remembers each asking and each yes', function (): void {
