@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -37,22 +36,6 @@ final class BandwidthIsUnreadable extends InvalidArgumentException
             'Entry %d of `%s` in the bandwidth envelope is not a sentence. It is refused rather than dropped: a caution one short is a reading trusted further than it should be.',
             $position,
             $list,
-        ));
-    }
-
-    /**
-     * A word from a closed set this app has no case for.
-     *
-     * The accepted words are handed in from the enum's own cases, so a case
-     * added cannot leave this message describing the old set.
-     */
-    public static function word(string $where, string $said, string ...$accepted): self
-    {
-        return new self(sprintf(
-            'The bandwidth envelope says `%s` is `%s`, and this app reads %s. Drawing it as the nearest one would be a guess about somebody\'s line.',
-            $where,
-            $said,
-            TheWordsItReads::quoted(...$accepted),
         ));
     }
 }

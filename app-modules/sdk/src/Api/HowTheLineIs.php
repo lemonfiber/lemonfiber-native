@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 use function is_bool;
 
@@ -26,6 +25,7 @@ use Modules\Kernel\Api\WhetherItGoesThroughTheTunnel;
 use Modules\Sdk\Api\Fields\BandwidthField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -128,8 +128,7 @@ final readonly class HowTheLineIs
     {
         $said = self::text($data, BandwidthField::Restraint->value, BandwidthField::Restraint);
 
-        return WhereTheLineStands::tryFrom($said)
-            ?? throw BandwidthIsUnreadable::word(BandwidthField::Restraint->value, $said, ...array_map(static fn(WhereTheLineStands $case): string => $case->value, WhereTheLineStands::cases()));
+        return TheWord::in(WhereTheLineStands::tryFrom($said), WhereTheLineStands::Something);
     }
 
     /**
@@ -178,8 +177,7 @@ final readonly class HowTheLineIs
         return WhatTheLineCarries::measured(
             self::count($capacity, BandwidthField::Down, BandwidthField::Capacity),
             self::count($capacity, BandwidthField::Up, BandwidthField::Capacity),
-            HowTheLineWasMeasured::tryFrom($source)
-                ?? throw BandwidthIsUnreadable::word(WireField::Source->under(BandwidthField::Capacity), $source, ...array_map(static fn(HowTheLineWasMeasured $case): string => $case->value, HowTheLineWasMeasured::cases())),
+            TheWord::in(HowTheLineWasMeasured::tryFrom($source), HowTheLineWasMeasured::Something),
             Instant::atEpochSeconds(self::count($capacity, WireMoment::Taken, BandwidthField::Capacity)),
             WhetherItGoesThroughTheTunnel::said(throughTunnel: self::flag($capacity, BandwidthField::ThroughTunnel, BandwidthField::Capacity)),
         );
@@ -196,8 +194,7 @@ final readonly class HowTheLineIs
         $exceeded = self::text($cap, BandwidthField::Exceeded->under(WireField::Cap), BandwidthField::Exceeded);
         $monthly = AMonthlyCap::of(
             self::count($cap, BandwidthField::Monthly, WireField::Cap),
-            WhatACapDoes::tryFrom($exceeded)
-                ?? throw BandwidthIsUnreadable::word(BandwidthField::Exceeded->under(WireField::Cap), $exceeded, ...array_map(static fn(WhatACapDoes $case): string => $case->value, WhatACapDoes::cases())),
+            TheWord::in(WhatACapDoes::tryFrom($exceeded), WhatACapDoes::Something),
         );
 
         if (! self::carries($data, WireField::Reached)) {
@@ -207,8 +204,7 @@ final readonly class HowTheLineIs
         $reached = self::text($data, WireField::Reached->value, WireField::Reached);
 
         return $monthly->standing(
-            WhereTheMonthStands::tryFrom($reached)
-                ?? throw BandwidthIsUnreadable::word(WireField::Reached->value, $reached, ...array_map(static fn(WhereTheMonthStands $case): string => $case->value, WhereTheMonthStands::cases())),
+            TheWord::in(WhereTheMonthStands::tryFrom($reached), WhereTheMonthStands::Something),
         );
     }
 

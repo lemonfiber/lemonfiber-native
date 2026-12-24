@@ -158,15 +158,17 @@ it('refuses a caution or an untouched entry that is not a sentence, by position'
         ->toThrow(BandwidthIsUnreadable::class, sprintf('Entry 1 of `%s`', $list));
 })->with([['cautions', ' '], ['untouched', 3]]);
 
-it('refuses words it has no case for, naming what it reads', function (array $overrides, string $where): void {
-    expect(fn(): HowTheLineIsShared => HowTheLineIs::in(bandwidthSaying([...aPlainLine(), ...everythingItCouldKnow(), ...$overrides])))
-        ->toThrow(BandwidthIsUnreadable::class, sprintf('`%s` is', $where));
-})->with([
-    [['restraint' => 'throttled'], 'restraint'],
-    [['capacity' => ['down' => 1, 'up' => 1, 'source' => 'guessed', 'taken' => 1, 'through_tunnel' => false]], 'capacity.source'],
-    [['cap' => ['monthly' => 1, 'exceeded' => 'explode']], 'cap.exceeded'],
-    [['reached' => 'nearly'], 'reached'],
-]);
+it('reads a word it has no word for as one it has no word for, beside everything else', function (): void {
+    $newer = [
+        'restraint' => 'from-a-newer-stack',
+        'capacity' => ['down' => 1, 'up' => 1, 'source' => 'from-a-newer-stack', 'taken' => 1, 'through_tunnel' => false],
+        'cap' => ['monthly' => 1, 'exceeded' => 'from-a-newer-stack'],
+        'reached' => 'from-a-newer-stack',
+    ];
+
+    expect(everythingTheLineSays(HowTheLineIs::in(bandwidthSaying([...aPlainLine(), ...everythingItCouldKnow(), ...$newer]))))
+        ->toBe('something|The stack takes a share and leaves the rest|Half of 100 Mbit/s|No limit|[Measured at night]|[Plex streams]|1/1 something @1 beside|1 something something|Nothing is being held back yet|Seeding back at a quarter slows the ratio|07:00-23:00 Europe/Amsterdam');
+});
 
 it('refuses hours it cannot read, naming where', function (mixed $rhythm, mixed $zone, string $where): void {
     expect(fn(): HowTheLineIsShared => HowTheLineIs::in(bandwidthSaying([...aPlainLine(), 'rhythm' => $rhythm, 'zone' => $zone])))
@@ -177,11 +179,6 @@ it('refuses hours it cannot read, naming where', function (mixed $rhythm, mixed 
     'a blank end' => [['from' => '07:00', 'to' => ' '], null, 'rhythm.to'],
     'a zone that is not words' => [['from' => '07:00', 'to' => '23:00'], 3, 'zone'],
 ]);
-
-it('names every word it reads when it refuses one, each quoted, so the message is the whole set', function (): void {
-    expect(fn(): HowTheLineIsShared => HowTheLineIs::in(bandwidthSaying([...aPlainLine(), ...everythingItCouldKnow(), 'cap' => ['monthly' => 1, 'exceeded' => 'explode']])))
-        ->toThrow(BandwidthIsUnreadable::class, 'this app reads `pause`, `throttle`, `continue`.');
-});
 
 it('refuses a capacity or cap whose figures cannot be counts', function (array $overrides, string $where): void {
     expect(fn(): HowTheLineIsShared => HowTheLineIs::in(bandwidthSaying([...aPlainLine(), ...$overrides])))

@@ -12,11 +12,13 @@ final readonly class AClientHoldingAsShown
      * @param ?string                     $pullingSaid the catalogue key for whether it is fetching, where it said
      * @param list<ADirectionHeldAsShown>  $directions its download and its upload, where it answered
      * @param ?string                     $said        what it said instead of answering, where it did not answer
+     * @param string                      $answeredSaid the catalogue key for an answer this app has no word for, or empty
      */
     public function __construct(
         public string $name,
         public ?string $pullingSaid,
         public array $directions,
         public ?string $said,
+        public string $answeredSaid = '',
     ) {}
 }

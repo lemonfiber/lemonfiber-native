@@ -181,6 +181,7 @@ use Modules\Kernel\Api\WhatLettingItGoCosts;
 use Modules\Kernel\Api\WhatMusicIsSetTo;
 use Modules\Kernel\Api\WhatNothingFills;
 use Modules\Kernel\Api\WhatPausingComesTo;
+use Modules\Kernel\Api\WhatPausingWasAsked;
 use Modules\Kernel\Api\WhatPuttingItBackWouldDo;
 use Modules\Kernel\Api\WhatStaysBehind;
 use Modules\Kernel\Api\WhatTakingItOffComesTo;
@@ -861,7 +862,7 @@ final readonly class EveryAdapterCallThatReads
     private static function aPauseToSpoilTheAnswerTo(): WhatPausingComesTo
     {
         return WhatPausingComesTo::said(
-            WhatToDoWithTheDownloads::Pause,
+            WhatPausingWasAsked::Pause,
             WhetherItWasRehearsed::Rehearsed,
             'an-agreement',
             '',

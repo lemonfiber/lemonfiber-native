@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -24,22 +23,6 @@ final class PausingIsUnreadable extends InvalidArgumentException
         return new self(sprintf(
             'The pausing envelope has no readable `%s`. This answer did not come from a lemonfiber of a version this app can read.',
             $where,
-        ));
-    }
-
-    /**
-     * A word from a closed set this app has no case for.
-     *
-     * The accepted words are handed in from the enum's own cases, so a case
-     * added cannot leave this message describing the old set.
-     */
-    public static function word(string $where, string $said, string ...$accepted): self
-    {
-        return new self(sprintf(
-            'The pausing envelope says `%s` is `%s`, and this app reads %s. Drawing it as the nearest one would be a guess about what the downloads are doing.',
-            $where,
-            $said,
-            TheWordsItReads::quoted(...$accepted),
         ));
     }
 }

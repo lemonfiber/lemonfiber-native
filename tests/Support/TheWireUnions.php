@@ -98,6 +98,7 @@ use Modules\Kernel\Api\WhatItFaces;
 use Modules\Kernel\Api\WhatItWouldNeed;
 use Modules\Kernel\Api\WhatKeepsItRunning;
 use Modules\Kernel\Api\WhatLemonfiberAsksFor;
+use Modules\Kernel\Api\WhatPausingWasAsked;
 use Modules\Kernel\Api\WhatRemovingAFileCameTo;
 use Modules\Kernel\Api\WhatSortItIs;
 use Modules\Kernel\Api\WhatTheHandoffNeedsNext;
@@ -275,6 +276,7 @@ final readonly class TheWireUnions
         Availability::class => 'capabilities',
         AMembersAct::class => 'act',
         WhatToDoWithTheDownloads::class => 'asked',
+        WhatPausingWasAsked::class => 'asked',
         WhatADownloadClientSaid::class => 'was',
         KindOfTitle::class => 'kind',
         UnitOfTitle::class => 'unit',

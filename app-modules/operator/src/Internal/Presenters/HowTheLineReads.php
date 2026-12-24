@@ -118,6 +118,7 @@ final readonly class HowTheLineReads
             WhereTheLineStands::ScheduledQuiet,
             WhereTheLineStands::Overridden => Tone::Fine->value,
             WhereTheLineStands::CapWarning, WhereTheLineStands::CapExceeded => Tone::Attention->value,
+            WhereTheLineStands::Something => Tone::Unknown->value,
         };
     }
 
