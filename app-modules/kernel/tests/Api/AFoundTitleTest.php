@@ -15,6 +15,7 @@ use Modules\Kernel\Api\HowAnAskWent;
 use Modules\Kernel\Api\HowASearchWent;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\KindOfTitle;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\UnitOfTitle;
 use Modules\Kernel\Api\WhatAnAskBecame;
@@ -139,4 +140,14 @@ it('holds a found title as itself until the core says it is approximate, and kee
         ->and($approximate->by(named: static fn(string $by): TheWordCarriedOut => new TheWordCarriedOut($by), unnamed: static fn(): TheWordCarriedOut => new TheWordCarriedOut('-'))->said)->toBe('Fleetwood Mac')
         ->and(array_map(static fn(HowAFoundTitleIsKnown $known): string => $known->saidToTheMember(), HowAFoundTitleIsKnown::cases()))
         ->toBe(['household.search.known.itself', 'household.search.known.approximate']);
+});
+
+it('is sent where its kind is one this app names, and refuses one it has no word for before anything is asked', function (): void {
+    $film = aFilmFound();
+    $unknown = AFoundTitle::listed('1', KindOfTitle::Something, 'Dune', WhenItCameOut::in(2021), WhereAFoundTitleStands::Askable);
+
+    expect($film->toBeSent())->toBe($film)
+        ->and($unknown->named())->toStartWith('something|')->toEndWith('|1')
+        ->and(static fn(): AFoundTitle => $unknown->toBeSent())
+        ->toThrow(NotAWordToSend::class, 'A kind of title this app has no word for was about to be asked for');
 });

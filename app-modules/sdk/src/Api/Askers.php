@@ -18,7 +18,6 @@ use Modules\Kernel\Api\FoundTitleSaysNothing;
 use Modules\Kernel\Api\HowAnAskWent;
 use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\KindOfTitle;
-use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\UnitOfTitle;
@@ -53,9 +52,7 @@ final readonly class Askers implements AskingForTitles
 
     private function askFor(AFoundTitle $title): AskAction
     {
-        if (! $title->isOffered()) {
-            throw NotAWordToSend::for('kind of title');
-        }
+        $title = $title->toBeSent();
 
         return $title->among()->either(
             filmsAndSeries: static fn(): AskAction => new AskAction(id: $title->id(), kind: $title->kind()->value, found: $title->vouched()->vouches() ? $title->vouched()->token() : null),

@@ -16,7 +16,6 @@ use Modules\Kernel\Api\ArtworkSaysNothing;
 use Modules\Kernel\Api\FetchingArtwork;
 use Modules\Kernel\Api\HoldingId;
 use Modules\Kernel\Api\HowArtworkCame;
-use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\RequestId;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
@@ -57,9 +56,7 @@ final readonly class Pictures implements FetchingArtwork
     #[Override]
     public function posterOfAFoundTitle(Stack $stack, Session $session, AFoundTitle $title): HowArtworkCame
     {
-        if (! $title->isOffered()) {
-            throw NotAWordToSend::for('kind of title');
-        }
+        $title = $title->toBeSent();
 
         return $this->fetched($stack, $session, WhichPicture::AskablePoster, $title->id(), [WireField::Kind->value => $title->kind()->value, ...TheQuery::among($title->among())]);
     }

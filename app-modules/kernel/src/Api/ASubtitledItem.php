@@ -42,6 +42,16 @@ final readonly class ASubtitledItem
         return TheActItDecides::isOffered($this->filedAs);
     }
 
+    /** This item, to be sent: one filed as a kind this app has no word for is refused before anything is asked. */
+    public function toBeSent(): self
+    {
+        if (! $this->isOffered()) {
+            throw NotAWordToSend::for('kind of title');
+        }
+
+        return $this;
+    }
+
     /** The curator's own id for it. */
     public function id(): CuratorId
     {

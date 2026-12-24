@@ -94,6 +94,16 @@ final readonly class AFoundTitle implements WhatAScreenIsAbout
         return TheActItDecides::isOffered($this->kind) && $this->among->isOffered();
     }
 
+    /** This title, to be sent: one whose kind or unit this app has no word for is refused before anything is asked. */
+    public function toBeSent(): self
+    {
+        if (! $this->isOffered()) {
+            throw NotAWordToSend::for('kind of title');
+        }
+
+        return $this;
+    }
+
     /**
      * Say who made it, where the core named somebody.
      *
@@ -136,7 +146,13 @@ final readonly class AFoundTitle implements WhatAScreenIsAbout
     /** The id, kind and unit it is named to the core by, together, which no other title shares. */
     public function named(): string
     {
-        return sprintf('%s|%s|%s', $this->kind->value, $this->among->word(), $this->id);
+        $kind = match ($this->kind) {
+            KindOfTitle::Film, KindOfTitle::Series, KindOfTitle::Music, KindOfTitle::Books,
+            KindOfTitle::Comics, KindOfTitle::Audiobooks, KindOfTitle::Podcasts => $this->kind->value,
+            KindOfTitle::Something => TheWordsForSomethingElse::WORD,
+        };
+
+        return sprintf('%s|%s|%s', $kind, $this->among->word(), $this->id);
     }
 
     public function namedInAPath(): string
