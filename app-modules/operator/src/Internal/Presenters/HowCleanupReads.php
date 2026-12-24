@@ -80,7 +80,7 @@ final readonly class HowCleanupReads
         $shown = [];
 
         foreach ($titles as $title) {
-            $shown[] = new ATitleToCleanUpAsShown($title->title(), $title->kind()->saidAs('cleanup.kind.%s'), $title->curator(), $this->candidates($title, $now));
+            $shown[] = new ATitleToCleanUpAsShown($title->title(), new HowAKindOfTitleReads('cleanup.kind.%s')->of($title->kind()), $title->curator(), $this->candidates($title, $now));
         }
 
         return $shown;

@@ -182,8 +182,8 @@ final readonly class HowTheSubtitlesRead
         $notOffered = $offered ? '' : TheWordsForSomethingElse::NOT_OFFERED;
 
         return $item->either(
-            whole: static fn(): AnItemAsShown => new AnItemAsShown($key, $item->filedAs()->saidAs('subtitles.item.%s'), $item->filedAs()->value, $item->id()->asGiven(), 0, 0, $notOffered),
-            episode: static fn(int $season, int $episode): AnItemAsShown => new AnItemAsShown($key, $item->filedAs()->saidAs('subtitles.item.%s_episode'), $item->filedAs()->value, $item->id()->asGiven(), $season, $episode, $notOffered),
+            whole: static fn(): AnItemAsShown => new AnItemAsShown($key, new HowAKindOfTitleReads('subtitles.item.%s')->of($item->filedAs()), $item->filedAs()->value, $item->id()->asGiven(), 0, 0, $notOffered),
+            episode: static fn(int $season, int $episode): AnItemAsShown => new AnItemAsShown($key, new HowAKindOfTitleReads('subtitles.item.%s_episode')->of($item->filedAs()), $item->filedAs()->value, $item->id()->asGiven(), $season, $episode, $notOffered),
         );
     }
 }
