@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Household\Internal\Presenters;
 
+use function array_all;
 use function count;
 
 use Modules\Household\Internal\ViewModels\AChoiceAsShown;
@@ -94,12 +95,6 @@ final readonly class HowWhatCanBeAskedForReads
     /** Whether every chip drawn may be chosen. */
     private function allOffered(AChoiceAsShown ...$chips): bool
     {
-        foreach ($chips as $chip) {
-            if (! $chip->offered) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($chips, fn(AChoiceAsShown $chip): bool => $chip->offered);
     }
 }

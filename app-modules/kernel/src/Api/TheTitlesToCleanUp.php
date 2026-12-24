@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_all;
 use function array_values;
 
 use ArrayIterator;
@@ -28,13 +29,7 @@ final readonly class TheTitlesToCleanUp implements IteratorAggregate
     /** Whether removing the files of every title may be agreed to: not where one's kind is a word this app has no word for. */
     public function isOffered(): bool
     {
-        foreach ($this->held as $title) {
-            if (! $title->isOffered()) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($this->held, fn(ATitleToCleanUp $title): bool => $title->isOffered());
     }
 
     /** @return Traversable<int, ATitleToCleanUp> */

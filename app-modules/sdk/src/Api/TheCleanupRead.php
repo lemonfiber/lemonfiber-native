@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
+use function in_array;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -170,7 +171,7 @@ final readonly class TheCleanupRead
     {
         $kind = TheWord::in(KindOfTitle::tryFrom($said), KindOfTitle::Something);
 
-        return $kind === KindOfTitle::Film || $kind === KindOfTitle::Series || $kind === KindOfTitle::Something ? $kind : null;
+        return in_array($kind, [KindOfTitle::Film, KindOfTitle::Series, KindOfTitle::Something], strict: true) ? $kind : null;
     }
 
     /** @param Envelope<mixed> $envelope */
