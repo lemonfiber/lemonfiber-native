@@ -82,7 +82,7 @@ it('plants nothing in the checkout it was started from', function (): void {
     $missing = [];
     $leaked = [];
 
-    foreach (Fixtures::all() as $fixture) {
+    foreach ([...Fixtures::all(), ...Fixtures::spared()] as $fixture) {
         $where = whereTheFixtureWasPlanted($fixture);
 
         if ($fixture->proof === Proof::Edit) {
@@ -251,13 +251,22 @@ it('the suite fails every rule it is supposed to', function (): void {
         }
     }
 
-    expect($silent)->toBe([], sprintf(
-        "The suite read these violations and stayed green:\n  %s\n\n"
+    // What a rule's scope leaves out sits beside a fixture the same test
+    // refuses, so the test has failed here, and naming it is the scope gone
+    // wrong rather than a test that read nothing.
+    $spared = array_map(
+        static fn(Fixture $fixture): string => sprintf('%s — "%s" named %s, which its scope leaves out', $fixture->rule, $fixture->marker, $fixture->evidence),
+        array_values(array_filter(Fixtures::spared(), static fn(Fixture $fixture): bool => wasRefused($failures, $fixture))),
+    );
+
+    expect($spared)->toBe([], implode("\n", $spared))
+        ->and($silent)->toBe([], sprintf(
+            "The suite read these violations and stayed green:\n  %s\n\n"
         . 'A rule has to fail AND name the fixture that broke it. Passing on another '
         . "fixture's violation is how a vacuous rule hides in a run where something "
         . 'else went wrong anyway.',
-        implode("\n  ", $silent),
-    ));
+            implode("\n  ", $silent),
+        ));
 });
 
 it('reports the rules nothing can be planted under', function (): void {
@@ -856,7 +865,7 @@ function plantEverything(string $copy): void
         plantFile(sprintf('%s/%s', $copy, $path), $code);
     }
 
-    foreach (Fixtures::all() as $fixture) {
+    foreach ([...Fixtures::all(), ...Fixtures::spared()] as $fixture) {
         if ($fixture->proof->readByAnalyser()) {
             plantFile(sprintf('%s/%s', $copy, whereTheFixtureWasPlanted($fixture)), $fixture->code);
         }
