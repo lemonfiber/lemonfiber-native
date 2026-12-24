@@ -239,7 +239,7 @@ it('reads why the work ended in a word this app has no word for as something, th
         $why = $make()->whatBecameOf(aStackToInviteSomebodyTo(), Session::of('a-session-not-a-secret'), Job::named('j-1'))->either(
             underway: static fn(): TheWordCarriedOut => new TheWordCarriedOut('underway'),
             answered: static fn(): TheWordCarriedOut => new TheWordCarriedOut('answered'),
-            ended: static fn(?WhyTheWorkEnded $why): TheWordCarriedOut => new TheWordCarriedOut($why === null ? 'ended, not said why' : $why->name),
+            ended: static fn(?WhyTheWorkEnded $why): TheWordCarriedOut => new TheWordCarriedOut($why instanceof WhyTheWorkEnded ? $why->name : 'ended, not said why'),
             refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut($because),
             met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
         )->said;
