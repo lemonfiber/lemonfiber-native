@@ -302,6 +302,7 @@ it('a wiring this app cannot read is an answer it could not read, never a shorte
     'a choice with a blank reason' => [['wired' => [['by' => 'radarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'indexer', 'services' => [], 'settled' => ['settled' => 'chosen', 'whose' => 'operator', 'over' => [], 'why' => ' '], 'origins' => []]]]]],
     'origins that are not a table' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'download-client', 'services' => [], 'settled' => ['settled' => 'unfilled'], 'origins' => 'bundled']]]]],
     'a claimant whose origin is not a table' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'download-client', 'services' => [], 'settled' => ['settled' => 'unfilled'], 'origins' => ['qbittorrent' => 'bundled']]]]]],
+    'a claimant from a plugin it does not name' => [['wired' => [['by' => 'sonarr', 'origin' => ['origin' => 'bundled'], 'reaches' => ['how' => 'asked', 'capability' => 'download-client', 'services' => [], 'settled' => ['settled' => 'unfilled'], 'origins' => ['qbittorrent' => ['origin' => 'plugin']]]]]]],
     'an unfilled ask that is not a row' => [['unfilled' => ['lidarr']]],
     'an unfilled ask naming no capability' => [['unfilled' => [['by' => 'lidarr']]]],
 ]);
