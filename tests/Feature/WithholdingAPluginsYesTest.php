@@ -137,7 +137,7 @@ it('withholds an update that reships a file holding a placeholder in a form this
         ->and(APluginAsItArrives::theReshippedUpdateReading(APlaceholderForm::Something)->isOffered())->toBeFalse();
 });
 
-it('offers no switch to hand over a credential whose standing this app has no word for, says why in its place, and never sends its approval', function (): void {
+it('offers no switch to hand over a credential whose standing this app has no word for, says why in its place, and declines it on the yes', function (): void {
     $extending = AStackThatExtendsItself::listing(APluginAsItArrives::theListing(), HowExtendingItIsGoing::underway(Job::named('j-1')), HowExtendingItIsGoing::done(APluginAsItArrives::theGrantingReading(WhetherAGrantCrosses::Something)));
     $screen = ThePluginsScreen::on(aMachineThatSaysSomethingElse(), $extending);
     $screen->installOne();
@@ -145,9 +145,11 @@ it('offers no switch to hand over a credential whose standing this app has no wo
     $screen->rehearse();
     $screen->whileItRuns();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->agree();
 
     expect($drawn->said())->toContain(aLineSaidElsewise(TheWordsForSomethingElse::NOT_OFFERED))
         ->and($drawn->offers())->not->toContain(aLineSaidElsewise('plugins.granting.approve', ['credential' => 'plex.token', 'plugin' => 'Tdarr']))
+        ->and($extending->asked()[2] ?? '')->toEndWith(sprintf(' declined:%s', APluginAsItArrives::GRANT_APPROVAL))
         ->and($screen->answer()->install?->granting[0]->switch ?? 'withheld')->toBe('withheld')
         ->and(iterator_to_array(APluginAsItArrives::theGrantingReading()->approvals(), preserve_keys: false))->toContain(APluginAsItArrives::GRANT_APPROVAL)
         ->and(iterator_to_array(APluginAsItArrives::theGrantingReading(WhetherAGrantCrosses::Something)->approvals(), preserve_keys: false))->not->toContain(APluginAsItArrives::GRANT_APPROVAL);

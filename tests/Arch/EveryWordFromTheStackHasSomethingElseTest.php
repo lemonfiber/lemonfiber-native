@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\AWordFromTheStack;
 use Modules\Kernel\Api\DecidesAnAct;
+use Modules\Kernel\Api\GivingBackRoom;
+use Modules\Kernel\Api\Notifier;
 use Modules\Kernel\Api\TheActItDecides;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Tests\Support\Imports;
@@ -127,11 +129,49 @@ function holdsAWordThatDecides(string $class, int $depth): bool
     return false;
 }
 
-it('has every act a port is asked, carrying a word that decides it, refuse a word this app has no word for', function (): void {
+/**
+ * The ports that ask the stack: those the `sdk` module implements.
+ *
+ * The `sdk` module is the one adapter that names the SDK (E3), so a port it
+ * implements is one whose act leaves this app for the stack. A port only the
+ * device, the vault or a store implements draws, keeps or reads on the phone,
+ * and asks the stack nothing.
+ *
+ * @return list<string>
+ */
+function portsThatAskTheStack(): array
+{
+    $adapters = [];
+
+    foreach (Module::populated() as $module) {
+        if ($module->name === 'sdk') {
+            $adapters = $module->classNames();
+        }
+    }
+
+    $ports = [];
+
+    foreach ($adapters as $adapter) {
+        foreach (new ReflectionClass($adapter)->getInterfaceNames() as $port) {
+            $ports[] = $port;
+        }
+    }
+
+    return array_values(array_unique($ports));
+}
+
+it('finds the ports that ask the stack among those the sdk module implements, and no port only the device implements', function (): void {
+    $ports = portsThatAskTheStack();
+
+    expect($ports)->toContain(GivingBackRoom::class)
+        ->and($ports)->not->toContain(Notifier::class);
+});
+
+it('has every act a port asks of the stack, one the sdk module implements, carrying a word that decides it, refuse a word this app has no word for', function (): void {
     $asked = [];
     $unrefused = [];
 
-    foreach (everyClassOfEveryModule() as $port) {
+    foreach (portsThatAskTheStack() as $port) {
         if (! interface_exists($port)) {
             continue;
         }
