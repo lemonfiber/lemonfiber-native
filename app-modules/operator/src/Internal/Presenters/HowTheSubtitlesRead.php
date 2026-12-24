@@ -81,7 +81,7 @@ final readonly class HowTheSubtitlesRead
     /** The key a fetch for one item is asked by: how it is filed and the curator's id for it. */
     private function keyOf(ASubtitledItem $item): string
     {
-        return sprintf('%s:%s', $item->filedAs()->value, $item->id()->inAKey());
+        return sprintf('%s:%s', $item->filedAs()->namedInAKey(), $item->id()->inAKey());
     }
 
     private function without(HowTheReadingWent $went): TheSubtitlesAsShown
@@ -182,8 +182,8 @@ final readonly class HowTheSubtitlesRead
         $notOffered = $offered ? '' : TheWordsForSomethingElse::NOT_OFFERED;
 
         return $item->either(
-            whole: static fn(): AnItemAsShown => new AnItemAsShown($key, $offered ? sprintf('subtitles.item.%s', $item->filedAs()->value) : TheWordsForSomethingElse::SAID, $item->filedAs()->value, $item->id()->asGiven(), 0, 0, $notOffered),
-            episode: static fn(int $season, int $episode): AnItemAsShown => new AnItemAsShown($key, $offered ? sprintf('subtitles.item.%s_episode', $item->filedAs()->value) : TheWordsForSomethingElse::SAID, $item->filedAs()->value, $item->id()->asGiven(), $season, $episode, $notOffered),
+            whole: static fn(): AnItemAsShown => new AnItemAsShown($key, $item->filedAs()->saidAs('subtitles.item.%s'), $item->filedAs()->value, $item->id()->asGiven(), 0, 0, $notOffered),
+            episode: static fn(int $season, int $episode): AnItemAsShown => new AnItemAsShown($key, $item->filedAs()->saidAs('subtitles.item.%s_episode'), $item->filedAs()->value, $item->id()->asGiven(), $season, $episode, $notOffered),
         );
     }
 }

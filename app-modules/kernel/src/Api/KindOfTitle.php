@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function sprintf;
+
 /**
  * Whether a title a member found is a film, a series, music, books, comics, an audiobook or a podcast, as the core's search names it.
  *
@@ -41,4 +43,22 @@ enum KindOfTitle: string implements AWordFromTheStack
 
     /** Something the stack names in a word this app has no word for. */
     case Something = TheWordsForSomethingElse::WORD;
+
+    /** The catalogue key the pattern names for this kind; one this app has no word for says the shared words. */
+    public function saidAs(string $pattern): string
+    {
+        return match ($this) {
+            self::Film, self::Series, self::Music, self::Books, self::Comics, self::Audiobooks, self::Podcasts => sprintf($pattern, $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
+    }
+
+    /** The word it is named by in a key that tells one title from another. */
+    public function namedInAKey(): string
+    {
+        return match ($this) {
+            self::Film, self::Series, self::Music, self::Books, self::Comics, self::Audiobooks, self::Podcasts => $this->value,
+            self::Something => TheWordsForSomethingElse::WORD,
+        };
+    }
 }

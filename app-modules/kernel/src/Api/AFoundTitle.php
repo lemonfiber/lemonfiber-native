@@ -146,13 +146,7 @@ final readonly class AFoundTitle implements WhatAScreenIsAbout
     /** The id, kind and unit it is named to the core by, together, which no other title shares. */
     public function named(): string
     {
-        $kind = match ($this->kind) {
-            KindOfTitle::Film, KindOfTitle::Series, KindOfTitle::Music, KindOfTitle::Books,
-            KindOfTitle::Comics, KindOfTitle::Audiobooks, KindOfTitle::Podcasts => $this->kind->value,
-            KindOfTitle::Something => TheWordsForSomethingElse::WORD,
-        };
-
-        return sprintf('%s|%s|%s', $kind, $this->among->word(), $this->id);
+        return sprintf('%s|%s|%s', $this->kind->namedInAKey(), $this->among->word(), $this->id);
     }
 
     public function namedInAPath(): string
