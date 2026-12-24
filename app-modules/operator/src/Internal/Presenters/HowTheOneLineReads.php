@@ -172,7 +172,7 @@ final readonly class HowTheOneLineReads
         return match ($shown) {
             HowItStands::Advisory => 'health.summary.notes',
             HowItStands::Degraded, HowItStands::Broken, HowItStands::Critical => 'health.summary.wanting',
-            HowItStands::Healthy, HowItStands::Stopped, HowItStands::Unconfigured, HowItStands::Unknown => 'health.summary.reported',
+            HowItStands::Healthy, HowItStands::Stopped, HowItStands::Unconfigured, HowItStands::Unknown, HowItStands::Something => 'health.summary.reported',
         };
     }
 

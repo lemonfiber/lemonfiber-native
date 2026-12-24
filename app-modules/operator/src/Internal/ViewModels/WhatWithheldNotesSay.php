@@ -14,7 +14,7 @@ final readonly class WhatWithheldNotesSay
 {
     /**
      * @param string $said      the key for why the notes are not shown
-     * @param string $meansSaid the key for what that means
+     * @param string $meansSaid the key for what that means, or empty where the stack said why in a word this app has no word for
      */
     public function __construct(
         public string $said,

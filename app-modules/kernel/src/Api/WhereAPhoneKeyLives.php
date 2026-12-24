@@ -11,8 +11,12 @@ use function sprintf;
  *
  * The wire's five words, held to the contract by `EveryWireValueIsACaseTest`. Software is not
  * among them: the stack refuses a key that lives there.
+ *
+ * It decides making a key from this phone: a phone key the stack registered somewhere this app has
+ * no word for is not used to make one, and is not kept.
  */
-enum WhereAPhoneKeyLives: string
+#[DecidesAnAct]
+enum WhereAPhoneKeyLives: string implements AWordFromTheStack
 {
     /** A separate secure chip on an Android phone, as the hardware attested. */
     case StrongBox = 'strongbox';
@@ -29,18 +33,24 @@ enum WhereAPhoneKeyLives: string
     /** An authenticator built into the device a browser runs on, as the authenticator metadata says of its model. */
     case Platform = 'platform';
 
+    /** Where it lives, in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** Whether a phone keeps it, rather than a browser's authenticator. */
     public function isOnAPhone(): bool
     {
         return match ($this) {
             self::StrongBox, self::Enclave, self::TrustedEnvironment => true,
-            self::SecurityKey, self::Platform => false,
+            self::SecurityKey, self::Platform, self::Something => false,
         };
     }
 
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.phone_keys.lives.%s', $this->value);
+        return match ($this) {
+            self::StrongBox, self::Enclave, self::TrustedEnvironment, self::SecurityKey, self::Platform => sprintf('stacks.phone_keys.lives.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

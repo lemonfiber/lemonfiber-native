@@ -13,6 +13,7 @@ use Modules\Kernel\Api\ChangesAndWhy;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheCredentialGrants;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhenItWasMade;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Kernel\Api\WhyTheWorkEnded;
@@ -62,6 +63,7 @@ final readonly class HowARunBackReads
             whenCount: $when->count,
             alongside: $run->alongside(),
             changes: $rows,
+            notOffered: $run->needsAnUpdate() ? TheWordsForSomethingElse::NOT_OFFERED : '',
         );
     }
 

@@ -56,6 +56,8 @@ final readonly class Pictures implements FetchingArtwork
     #[Override]
     public function posterOfAFoundTitle(Stack $stack, Session $session, AFoundTitle $title): HowArtworkCame
     {
+        $title = $title->toBeSent();
+
         return $this->fetched($stack, $session, WhichPicture::AskablePoster, $title->id(), [WireField::Kind->value => $title->kind()->value, ...TheQuery::among($title->among())]);
     }
 

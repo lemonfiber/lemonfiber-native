@@ -31,6 +31,7 @@ enum WhereAChoiceStands
             nothingWrong: static fn(): self => self::NotAChoice,
             wentWrong: static fn(Code $code, string $meaning, Remedies $remedies, Severity $severity, Standing $standing): self => $standing === Standing::Suppressed ? self::Accepted : self::Unanswered,
             couldNotSay: static fn(): self => self::NotAChoice,
+            somethingElse: static fn(): self => self::NotAChoice,
         );
     }
 }

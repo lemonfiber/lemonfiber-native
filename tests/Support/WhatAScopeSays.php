@@ -15,7 +15,7 @@ use function sprintf;
 /**
  * A copy's scope folded to one line, so two scopes can be compared as text.
  *
- * `whole`, `service:<name>` or `existing:<project>:<tree>,<tree>`. One
+ * `whole`, `service:<name>`, `existing:<project>:<tree>,<tree>` or `something`. One
  * spelling for every suite that reads a scope, so a case in one file and a
  * case in another cannot mean different things by the same line.
  */
@@ -37,6 +37,7 @@ final readonly class WhatAScopeSays
 
                 return new self(sprintf('existing:%s:%s', $setup->project(), implode(',', $trees)));
             },
+            something: static fn(): self => new self('something'),
         )->said;
     }
 }

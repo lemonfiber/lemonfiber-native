@@ -4,12 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_column;
-
 use InvalidArgumentException;
-use Modules\Kernel\Api\Waiting;
-use Modules\Kernel\Api\WhereAMemberStands;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -61,17 +56,6 @@ final class HouseholdIsUnreadable extends InvalidArgumentException
             $position,
         ));
     }
-
-    public static function memberStanding(string $said, int $position): self
-    {
-        return new self(sprintf(
-            'Member %d in the household envelope stands `%s`, and this app reads %s. An invitation that lapsed and one that was turned down are different answers, so a standing this app cannot place is refused rather than guessed at.',
-            $position,
-            $said,
-            TheWordsItReads::quoted(...array_column(WhereAMemberStands::cases(), 'value')),
-        ));
-    }
-
     public static function request(string $by, int $position): self
     {
         return new self(sprintf(
@@ -96,15 +80,6 @@ final class HouseholdIsUnreadable extends InvalidArgumentException
             'Request %d belonging to `%s` was declined at a moment this app does not read as whole seconds since the epoch. Guessing when is how a refusal gets told out of the order it happened in.',
             $position,
             $by,
-        ));
-    }
-
-    public static function standing(string $said): self
-    {
-        return new self(sprintf(
-            'The household envelope says a request is `%s`, and this app reads %s. Guessing which was meant is how something already here gets offered for approval.',
-            $said,
-            TheWordsItReads::quoted(...array_column(Waiting::cases(), 'value')),
         ));
     }
 }

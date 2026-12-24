@@ -22,5 +22,6 @@ it('tells the places a phone keeps a key from the places only a browser\'s authe
         'tee' => true,
         'security-key' => false,
         'platform' => false,
+        'something' => false,
     ]);
 });

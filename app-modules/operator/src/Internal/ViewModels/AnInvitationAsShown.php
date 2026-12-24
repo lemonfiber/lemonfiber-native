@@ -10,13 +10,15 @@ namespace Modules\Operator\Internal\ViewModels;
  * `rehearsed` is the first thing a template reads: a rehearsal is drawn as
  * what inviting them would come to, and never as an account that exists.
  * `mayBeSent` is true only on a rehearsal that found something to send, so
- * the yes is never offered for somebody who has already joined.
+ * the yes is never offered for somebody who has already joined, nor for a
+ * rehearsal naming what it would write in a word this app has no word for.
  */
 final readonly class AnInvitationAsShown
 {
     /**
      * @param bool                      $rehearsed     whether this only described the invitation
      * @param bool                      $mayBeSent     whether this is a rehearsal the operator may now agree to
+     * @param string                    $notOffered    the catalogue key said in place of the yes where a word of the rehearsal is one this app has no word for, or empty
      * @param string                    $standingSaid  the catalogue key for what the stack found
      * @param string                    $askingSaid    the catalogue key for whether the request service knows them yet
      * @param AnInvitationToHandAsShown $toHand        the name, the address, its caution, the hours and whether to hand it over
@@ -29,6 +31,7 @@ final readonly class AnInvitationAsShown
     public function __construct(
         public bool $rehearsed,
         public bool $mayBeSent,
+        public string $notOffered,
         public string $standingSaid,
         public string $askingSaid,
         public AnInvitationToHandAsShown $toHand,

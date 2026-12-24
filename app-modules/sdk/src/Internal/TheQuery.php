@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Sdk\Internal;
 
 use Modules\Kernel\Api\KindOfTitle;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\UnitOfTitle;
 use Modules\Kernel\Api\WhichTitles;
 use Modules\Sdk\Api\Fields\AskableField;
@@ -21,10 +22,16 @@ final readonly class TheQuery
     /**
      * What a search or a found title's poster is asked among: nothing for films and series, and the kind and unit of music or books.
      *
+     * A kind or unit this app has no word for is never asked among.
+     *
      * @return array<string, string>
      */
     public static function among(WhichTitles $which): array
     {
+        if (! $which->isOffered()) {
+            throw NotAWordToSend::for('kind of title');
+        }
+
         return $which->either(
             filmsAndSeries: static fn(): self => new self([]),
             of: static fn(KindOfTitle $kind, UnitOfTitle $unit): self => new self([WireField::Kind->value => $kind->value, AskableField::Unit->value => $unit->value]),

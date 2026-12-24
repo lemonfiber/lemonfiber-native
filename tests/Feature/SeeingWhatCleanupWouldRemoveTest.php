@@ -30,6 +30,7 @@ use Modules\Kernel\Api\TheFilesCleaned;
 use Modules\Kernel\Api\TheLastApply;
 use Modules\Kernel\Api\TheLastPlanning;
 use Modules\Kernel\Api\TheTitlesToCleanUp;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatRemovingAFileCameTo;
 use Modules\Kernel\Api\WhatTheProofSays;
@@ -172,7 +173,7 @@ it('shows a series as each of its files, each with its episode and its own evide
 
 it('says each state cleanup can be in as itself', function (WhereCleanupStands $stands): void {
     expect(WhatTheDeviceWouldDraw::by(theCleanupScreen(AStackThatCleansUp::with(cleanupAs($stands))))->said())
-        ->toContain(aCleanupLine(sprintf('cleanup.state.%s', $stands->value)));
+        ->toContain(aCleanupLine($stands === WhereCleanupStands::Something ? TheWordsForSomethingElse::SAID : sprintf('cleanup.state.%s', $stands->value)));
 })->with(WhereCleanupStands::cases());
 
 it('says a plan that matched nothing found nothing, and offers nothing to confirm', function (): void {
@@ -259,6 +260,37 @@ it('offers no confirmation while cleanup is held, and says so', function (): voi
     expect($cleaning->asked())->toBe(['cleanup'])
         ->and($drawn->said())->toContain(aCleanupLine('cleanup.now.held'))
         ->and($drawn->offers())->not->toContain(aCleanupLine('cleanup.now.review'));
+});
+
+it('offers no confirmation of a plan holding a title of a kind this app has no word for, says so, and removes nothing', function (): void {
+    $played = Instant::atEpochSeconds(WHEN_CLEANUP_IS_READ - (200 * 86_400));
+    $plan = ACleanupPlan::drawn(ACleanupPlanId::drawnAs(THE_PLAN_DRAWN), Instant::atEpochSeconds(WHEN_CLEANUP_IS_READ - 3_600), 5_000_000_000, TheTitlesToCleanUp::these(
+        ATitleToCleanUp::of('radarr', CuratorId::given(12), KindOfTitle::Something, 'The Long Walk', TheCandidates::these(
+            ACleanupCandidate::chosen(CuratorId::given(301), '/media/films/The Long Walk.mkv', 5_000_000_000, TheEpisodesAFileHolds::these(), WhyACandidateWasChosen::Something, $played, 2),
+        )),
+    ));
+    $cleaning = AStackThatCleansUp::with(cleanupAs(plan: $plan));
+    $screen = theCleanupScreen($cleaning);
+    $screen->confirm();
+    $screen->apply();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($cleaning->asked())->toBe(['cleanup'])
+        ->and($screen->isConfirming())->toBeFalse()
+        ->and($drawn->said())->toContain('The Long Walk', sprintf('%s · %s', aCleanupLine(TheWordsForSomethingElse::SAID), 'radarr'), aCleanupLine(TheWordsForSomethingElse::NOT_OFFERED))
+        ->and($drawn->offers())->not->toContain(aCleanupLine('cleanup.now.review'))
+        ->and($drawn->offers())->not->toContain(aCleanupLine('cleanup.confirm.remove'));
+});
+
+it('says an outcome of the last apply this app has no word for as such, beside the others', function (): void {
+    $applied = TheLastApply::at(Instant::atEpochSeconds(WHEN_CLEANUP_IS_READ - 86_400), ACleanupPlanId::drawnAs(THE_PLAN_DRAWN), TheFilesCleaned::these(
+        AFileCleaned::of('radarr', 'The Long Walk', '/media/films/The Long Walk.mkv', WhatRemovingAFileCameTo::Something, ''),
+        AFileCleaned::of('sonarr', 'Harbour Lights', '/media/series/Harbour Lights/S01E01.mkv', WhatRemovingAFileCameTo::Removed, ''),
+    ));
+    $said = WhatTheDeviceWouldDraw::by(theCleanupScreen(AStackThatCleansUp::with(cleanupAs(WhereCleanupStands::Idle, ACleanupPlan::none(), applied: $applied))))->said();
+
+    expect($said)->toContain(sprintf('%s · %s', '/media/films/The Long Walk.mkv', aCleanupLine(TheWordsForSomethingElse::SAID)))
+        ->and($said)->toContain(sprintf('%s · %s', '/media/series/Harbour Lights/S01E01.mkv', aCleanupLine('cleanup.came_to.removed')));
 });
 
 it('shows what the last apply came to, a file gone by other means as already gone and a kept one with why', function (): void {

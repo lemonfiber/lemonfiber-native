@@ -25,11 +25,14 @@ namespace Modules\Kernel\Api;
  * This says who made one past decision. They are never interchangeable: a
  * household member's session can read a capability the operator settled.
  */
-enum WhoSettledIt: string
+enum WhoSettledIt: string implements AWordFromTheStack
 {
     /** The stack applied its own rule, without being asked. */
     case Stack = 'stack';
 
     /** Somebody decided it, and it is theirs. */
     case Operator = 'operator';
+
+    /** Who settled it, in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

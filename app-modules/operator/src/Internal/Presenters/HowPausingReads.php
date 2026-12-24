@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\ADownloadClientAsked;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatADownloadClientSaid;
 use Modules\Kernel\Api\WhatPausingComesTo;
 use Modules\Kernel\Api\WhatToDoWithTheDownloads;
@@ -72,7 +73,7 @@ final readonly class HowPausingReads
     {
         return new WhatPausingWouldShow(
             stands: WhereTheWorkStands::answered(),
-            said: new WhatTheClientsSaid($this->clients($offer), $offer->caution()),
+            said: new WhatTheClientsSaid($this->clients($offer), $offer->caution(), $offer->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED),
         );
     }
 
@@ -165,6 +166,9 @@ final readonly class HowPausingReads
 
     private function said(WhatADownloadClientSaid $said): string
     {
-        return sprintf(self::WHAT_A_CLIENT_SAID, $said->value);
+        return match ($said) {
+            WhatADownloadClientSaid::Fetching, WhatADownloadClientSaid::Stopped, WhatADownloadClientSaid::Unsaid => sprintf(self::WHAT_A_CLIENT_SAID, $said->value),
+            WhatADownloadClientSaid::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

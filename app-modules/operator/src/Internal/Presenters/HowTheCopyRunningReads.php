@@ -13,6 +13,7 @@ use Modules\Kernel\Api\ACopyRunning;
 use Modules\Kernel\Api\HowBig;
 use Modules\Kernel\Api\HowLongAgo;
 use Modules\Kernel\Api\Instant;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatIsBeingCopied;
 use Modules\Operator\Internal\ViewModels\ACopyRunningAsShown;
 use Modules\Operator\Internal\ViewModels\ASizeAsShown;
@@ -86,6 +87,7 @@ final readonly class HowTheCopyRunningReads
 
                 return $shown(sprintf(self::STALLED, $since->value), Tone::Trouble, count: $since->howManySince($wrote, $now));
             },
+            something: static fn(): ACopyRunningAsShown => $shown(TheWordsForSomethingElse::SAID, Tone::Unknown),
         );
     }
 

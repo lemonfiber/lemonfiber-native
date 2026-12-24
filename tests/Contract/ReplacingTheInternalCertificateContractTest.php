@@ -176,6 +176,13 @@ it('reads a yes refused because the reading moved as moved, wherever the stack r
         ->toBe('ended');
 });
 
+it('reads work that settled in a word this app has no word for as one, with what else it held', function (): void {
+    $finished = MockResponse::make((string) json_encode(whatAStackSaysOfReplacingItsCertificate(['settled' => ['settled' => 'half-done']])));
+
+    expect(whatReplacingTheCertificateCameTo(aReplacerAnswered($finished)->whatBecameOf(aStackWhoseCertificateIsReplaced(), theSessionACertificateIsReplacedWith(), Job::named('a'))))
+        ->toBe('something  |  | 1 held');
+});
+
 it('reads work that came back unreadable as an answer it could not read', function (array $rotated): void {
     $finished = MockResponse::make((string) json_encode(whatAStackSaysOfReplacingItsCertificate($rotated)));
 
@@ -183,7 +190,6 @@ it('reads work that came back unreadable as an answer it could not read', functi
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->name);
 })->with([
     'no word of where it settled' => [['settled' => null]],
-    'a word it has no case for' => [['settled' => ['settled' => 'half-done']]],
     'a holder with no name' => [['settled' => ['settled' => 'refused', 'detail' => 'no'], 'consumers' => [['consumer' => '', 'reach' => ['reach' => 'updated']]]]],
 ]);
 

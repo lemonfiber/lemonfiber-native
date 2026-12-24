@@ -287,6 +287,13 @@ it('says a refusal in the stack\'s words, and a stack it could not ask as what s
     }
 });
 
+it('reads a key registered somewhere this app has no word for as one, with the rest of the registration', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make(whatAStackSaysWhenMinting('device-key', ['backing' => 'software']))]);
+
+    expect(aPhoneKeyRegisteredOn(new KeyMinters(new PinnedClients()), AKeyPairInSoftware::made()))->toBe('registered Galaxy A51 · 7f3a in something at 1791925200');
+});
+
 it('reads an answer it cannot trust as one it could not read', function (string $kind, array $data, string $step): void {
     MockClient::destroyGlobal();
     MockClient::global([MockResponse::make(whatAStackSaysWhenMinting($kind, $data))]);
@@ -300,7 +307,6 @@ it('reads an answer it cannot trust as one it could not read', function (string 
 
     expect($said)->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a key living somewhere unknown' => ['device-key', ['backing' => 'software'], 'register'],
     'this phone\'s key living on a security key' => ['device-key', ['backing' => 'security-key'], 'register'],
     'this phone\'s key living in a browser\'s authenticator' => ['device-key', ['backing' => 'platform'], 'register'],
     'a key with no name' => ['device-key', ['name' => ' '], 'register'],

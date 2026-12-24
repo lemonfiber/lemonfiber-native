@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatRunsUnattended;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\WhatKeepsRunningTurnedOutToBe;
@@ -63,6 +64,7 @@ final readonly class HowHostingReads
             caveat: $this->whatIsWorthKnowing($running),
             missing: $running->didNotComeBack()->count(),
             handsOver: $running->whatKeepsThem()->configuresAnything(),
+            notOffered: $running->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
         );
     }
 

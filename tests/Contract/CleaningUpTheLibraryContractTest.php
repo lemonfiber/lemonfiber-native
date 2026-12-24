@@ -314,7 +314,6 @@ it('refuses cleanup it cannot read, rather than drawing a candidate it was not t
     expect(everythingCleanupSays(libraryCleanersAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfCleanup($with, $leftOut))))->cleanup(aStackCleaningUp(), Session::of('a-session-not-a-secret'))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a state it has no case for' => [['state' => 'sleeping'], []],
     'no proof' => [[], ['proof']],
     'no idle_days' => [[], ['idle_days']],
     'no nothing_matches' => [[], ['nothing_matches']],
@@ -328,11 +327,21 @@ it('refuses cleanup it cannot read, rather than drawing a candidate it was not t
     'a title with a blank id' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => [['curator' => 'radarr', 'id' => ' ', 'kind' => 'movies', 'title' => 'A film', 'candidates' => []]]]], []],
     'a title with an id that is neither a number nor text' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => [['curator' => 'radarr', 'id' => 1.5, 'kind' => 'movies', 'title' => 'A film', 'candidates' => []]]]], []],
     'a candidate with no evidence' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => [['curator' => 'radarr', 'id' => 1, 'kind' => 'movies', 'title' => 'A film', 'candidates' => [['file' => ['id' => 1, 'path' => '/a', 'size' => 1], 'episodes' => [], 'rule' => 'played-and-idle']]]]]], []],
-    'a candidate chosen by a rule it has no case for' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => [['curator' => 'radarr', 'id' => 1, 'kind' => 'movies', 'title' => 'A film', 'candidates' => [['file' => ['id' => 1, 'path' => '/a', 'size' => 1], 'episodes' => [], 'rule' => 'too-big', 'evidence' => ['last_played' => 1, 'finished' => 0]]]]]]], []],
     'an episode with no season' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => [['curator' => 'sonarr', 'id' => 1, 'kind' => 'tv', 'title' => 'A series', 'candidates' => [['file' => ['id' => 1, 'path' => '/a', 'size' => 1], 'episodes' => [['number' => 1]], 'rule' => 'played-and-idle', 'evidence' => ['last_played' => 1, 'finished' => 0]]]]]]], []],
     'an apply with no files' => [['applied' => ['plan' => 'p', 'at' => 1]], []],
-    'an applied file it has no outcome for' => [['applied' => ['plan' => 'p', 'at' => 1, 'files' => [['curator' => 'radarr', 'title' => 'A film', 'path' => '/a', 'came_to' => 'shredded']]]], []],
     'a refusal that is not text' => [['refused' => 3], []],
+]);
+
+it('reads a state, a kind, a rule or an outcome this app has no word for as such, and the rest of cleanup beside it', function (array $with, string $said): void {
+    /** @var array<string, mixed> $with */
+    expect(everythingCleanupSays(libraryCleanersAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfCleanup($with))))->cleanup(aStackCleaningUp(), Session::of('a-session-not-a-secret'))))
+        ->toContain($said)
+        ->toEndWith('| refused  | done');
+})->with([
+    'a state' => [['state' => 'from-a-newer-stack'], 'something proof working against the record of playback, idle 180 days | plan c0ffee00'],
+    'a kind' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => [['curator' => 'radarr', 'id' => 1, 'kind' => 'from-a-newer-stack', 'title' => 'A film', 'candidates' => [['file' => ['id' => 1, 'path' => '/a', 'size' => 1], 'episodes' => [], 'rule' => 'played-and-idle', 'evidence' => ['last_played' => 1, 'finished' => 0]]]]]]], 'radarr 1 something A film: file 1 /a 1 [] played-and-idle last played 1 finished 0'],
+    'a rule' => [['plan' => ['id' => 'p', 'drawn' => 1, 'reclaims' => 0, 'titles' => [['curator' => 'radarr', 'id' => 1, 'kind' => 'movies', 'title' => 'A film', 'candidates' => [['file' => ['id' => 1, 'path' => '/a', 'size' => 1], 'episodes' => [], 'rule' => 'from-a-newer-stack', 'evidence' => ['last_played' => 1, 'finished' => 0]]]]]]], 'radarr 1 movies A film: file 1 /a 1 [] something last played 1 finished 0'],
+    'an outcome' => [['applied' => ['plan' => 'p', 'at' => 1, 'files' => [['curator' => 'radarr', 'title' => 'A film', 'path' => '/a', 'came_to' => 'from-a-newer-stack']]]], 'applied p at 1 | radarr A film /a something why '],
 ]);
 
 it('draws a plan, applies the plan it is given and proves, each as a job', function (): void {
@@ -377,7 +386,7 @@ it('reads what an apply came to once its job answers, says one still going is un
     expect($follow(MockResponse::make((string) json_encode(whatAStackSaysOfCleanup()))))->toBe(aCleanupSaid(theSameCleanup()))
         ->and($follow(MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'job', 'data' => ['action' => 'cleanup-apply', 'job' => 'a-job', 'state' => 'running']]), 202)))->toBe('following a-job')
         ->and($follow(MockResponse::make('{"error":"no such job"}', 404)))->toBe('ended')
-        ->and($follow(MockResponse::make((string) json_encode(whatAStackSaysOfCleanup(['state' => 'sleeping'])))))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
+        ->and($follow(MockResponse::make((string) json_encode(whatAStackSaysOfCleanup([], ['proof'])))))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 });
 
 it('stands in for a stack with what the contract accepts', function (): void {

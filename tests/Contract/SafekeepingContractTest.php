@@ -192,11 +192,18 @@ it('tells a session that has ended from a stack that is not answering', function
     }
 });
 
-it('a state this app cannot read is an obstacle, never a credential drawn as working', function (): void {
+it('a state this app has no word for is read as one, never a credential drawn as working, beside the rest', function (): void {
     MockClient::destroyGlobal();
     MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysItHolds('expired')))]);
 
-    expect(everythingTheCredentialsSay(new Keyholders(new PinnedClients())))->toEqual(KindOfObstacle::AnswerCouldNotBeRead->value);
+    expect(everythingTheCredentialsSay(new Keyholders(new PinnedClients())))->toEqual(implode("\n", [
+        'Plain files readable only by you',
+        'Another account on this machine',
+        'Anyone signed in as you',
+        'granted indexer.api_key to tdarr, of prowlarr for indexing at 1761321600',
+        'Indexer API key|something|service|sonarr,bazarr|Not checked since it was written',
+        'Torrent client password|active|lemonfiber||',
+    ]));
 });
 
 it('asks the credentials endpoint, and nothing that would reveal or replace one', function (): void {

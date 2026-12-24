@@ -36,14 +36,17 @@ final readonly class HowAWalkthroughReads
      * Nothing was started from this screen, so there is nothing to follow; only the road a walk takes.
      *
      * The steps in the order the contract declares them, which is the order
-     * a walk takes them, each the stack's own word.
+     * a walk takes them, each the stack's own word; a step this app has no
+     * word for is no step the contract declares.
      */
     public function notStarted(): WhatTheWalkthroughTurnedOutToBe
     {
         $road = [];
 
         foreach (WalkthroughStep::cases() as $step) {
-            $road[] = $step->value;
+            if ($step !== WalkthroughStep::Something) {
+                $road[] = $step->value;
+            }
         }
 
         return new WhatTheWalkthroughTurnedOutToBe(

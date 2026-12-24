@@ -77,12 +77,12 @@ trait CleansUpWhatIsIdle
         $this->sending(CleaningUpWhatIsIdle::Prove, fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->cleaning->prove($stack, $session));
     }
 
-    /** Whether the plan shown may be confirmed: one is drawn, it holds a file, and cleanup is not held. */
+    /** Whether the plan shown may be confirmed: one is drawn, it holds a file, cleanup is not held, and no title it holds is of a kind this app has no word for. */
     public function mayConfirm(): bool
     {
         $shown = $this->answer();
 
-        return $shown->plan !== '' && $shown->files > 0 && ! $shown->held;
+        return $shown->plan !== '' && $shown->files > 0 && ! $shown->held && $shown->notOffered === '';
     }
 
     /** Whether the operator is confirming the plan shown, and no other. */

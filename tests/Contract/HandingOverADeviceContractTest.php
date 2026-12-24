@@ -322,6 +322,24 @@ it('a hand-off still being worked out is its own answer, and one the stack forgo
     'never known' => [MockResponse::make('{"error":"no such job"}', 404), 'ended'],
 ]);
 
+it('reads a hand-off whose state or remedy is a word it has no word for as one, with every other part of it as it came', function (array $changed, string $first): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackAnswersAHandoffWith($changed)))]);
+
+    expect(whatBecameOfTheHandoff(new Connectors(new PinnedClients(), SequencedEntropy::counting())))->toEqual(implode("\n", [
+        $first,
+        'Open the app on their device and give it the server.',
+        'Sign in as Sam with their own password.',
+        'An iPhone|Swiftfin|open|swiftfin://server?url=https://den.local:8920|link',
+        'A smart TV|Jellyfin for TV|closed|https://den.local:8920|address',
+        "Sam's laptop|Jellyfin Web|1790803103",
+        'An old tablet|Jellyfin Android|undated',
+    ]));
+})->with([
+    'a state' => [['state' => 'arrived'], 'Sam|something|The code went out and no device of theirs has signed in since.|AskAgain|https://den.local:8920|That address answers only on the home network.|1790798400'],
+    'a remedy' => [['remedy' => 'reboot'], 'Sam|pending|The code went out and no device of theirs has signed in since.|Something|https://den.local:8920|That address answers only on the home network.|1790798400'],
+]);
+
 it('a hand-off this app cannot read is an answer it could not read, never one with a part missing', function (array $changed): void {
     MockClient::destroyGlobal();
     MockClient::global([MockResponse::make((string) json_encode(whatAStackAnswersAHandoffWith($changed)))]);
@@ -330,8 +348,6 @@ it('a hand-off this app cannot read is an answer it could not read, never one wi
 })->with([
     'no name' => [['name' => null]],
     'a blank name' => [['name' => ' ']],
-    'a state with no case' => [['state' => 'arrived']],
-    'a remedy with no case' => [['remedy' => 'reboot']],
     'a blank reason' => [['reason' => ' ']],
     'a blank caution' => [['caution' => ' ']],
     'steps that are not a list' => [['steps' => 'Open the app']],

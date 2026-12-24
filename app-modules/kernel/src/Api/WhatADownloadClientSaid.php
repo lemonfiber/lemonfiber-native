@@ -11,7 +11,7 @@ namespace Modules\Kernel\Api;
  * nothing is said after it, and a client that could not be reached says
  * nothing at all. Neither is a client that stopped.
  */
-enum WhatADownloadClientSaid: string
+enum WhatADownloadClientSaid: string implements AWordFromTheStack
 {
     /** It was fetching. */
     case Fetching = 'fetching';
@@ -21,4 +21,7 @@ enum WhatADownloadClientSaid: string
 
     /** It said neither. */
     case Unsaid = 'unsaid';
+
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

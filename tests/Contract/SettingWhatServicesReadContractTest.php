@@ -233,6 +233,7 @@ function whoseItIsSaid(WhoseASettingIs $whose): string
     return $whose->either(
         core: static fn(): TheWordCarriedOut => new TheWordCarriedOut('core'),
         namespace: static fn(string $namespace): TheWordCarriedOut => new TheWordCarriedOut($namespace),
+        unnamed: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said;
 }
 
@@ -449,6 +450,11 @@ it('comes away from reading with the obstacle where the stack could not be asked
     'an answer that is not one' => [MockResponse::make('not json at all'), KindOfObstacle::AnswerCouldNotBeRead],
 ]);
 
+it('reads a setting whose owner is of a kind this app has no word for as one, never a shorter listing', function (): void {
+    expect(whatTheSettingsCameTo(aTunerAnswered(MockResponse::make((string) json_encode(whatAStackSaysOfItsSettings(['settings' => [['name' => 'domain', 'whose' => ['of' => 'household'], 'readers' => []]]]))))->readOn(aStackWhoseSettingsAreRead(), theSessionTheSettingsAreReadWith())))
+        ->toBe('domain(something)[] | secret vpn.key(gluetun)[gluetun:WIREGUARD_PRIVATE_KEY] held operator | secret proxy.token(core)[caddy:TOKEN] unset unsaid | waiting gluetun: setting vpn.provider(mullvad,pia) "Which provider the tunnel signs in to.", setting vpn.countries(), secret vpn.key | waiting qbittorrent: service gluetun');
+});
+
 it('reads a listing it cannot read whole as one it could not read, never as a shorter one', function (array $changed): void {
     expect(whatTheSettingsCameTo(aTunerAnswered(MockResponse::make((string) json_encode(whatAStackSaysOfItsSettings($changed))))->readOn(aStackWhoseSettingsAreRead(), theSessionTheSettingsAreReadWith())))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->name);
@@ -458,7 +464,6 @@ it('reads a listing it cannot read whole as one it could not read, never as a sh
     'a setting that is a word' => [['settings' => ['domain']]],
     'a setting with no name' => [['settings' => [['name' => ' ', 'whose' => ['of' => 'core'], 'readers' => []]]]],
     'a setting nobody owns' => [['settings' => [['name' => 'domain', 'readers' => []]]]],
-    'an owner of a kind this app does not read' => [['settings' => [['name' => 'domain', 'whose' => ['of' => 'household'], 'readers' => []]]]],
     'a namespace with no name' => [['settings' => [['name' => 'domain', 'whose' => ['of' => 'namespace'], 'readers' => []]]]],
     'readers that are a word' => [['settings' => [['name' => 'domain', 'whose' => ['of' => 'core'], 'readers' => 'caddy']]]],
     'readers keyed rather than listed' => [['settings' => [['name' => 'domain', 'whose' => ['of' => 'core'], 'readers' => ['caddy' => ['service' => 'caddy', 'variable' => 'DOMAIN']]]]]],
@@ -630,6 +635,13 @@ it('comes away with the obstacle where the stack could not be asked or its work 
     'an answer that is not one' => [MockResponse::make('not json at all'), KindOfObstacle::AnswerCouldNotBeRead],
 ]);
 
+it('reads a default from somewhere this app has no word for as something, with the rest of the change as it came', function (): void {
+    $finished = MockResponse::make((string) json_encode(whatAStackSaysOfAChangeToASetting(['settings' => [['setting' => 'vpn.countries', 'value' => 'Germany', 'default' => ['of' => 'plugin', 'value' => 'Germany']]]], [])));
+
+    expect(whatTheSettingChangeCameTo(aTunerAnswered($finished)->whatBecameOf(aStackWhoseSettingsAreRead(), theSessionTheSettingsAreReadWith(), Job::named('a-job'))))
+        ->toBe('rehearsed|vpn.countries:default>Germany(something)|regenerates gluetun|restarts gluetun,qbittorrent|starts |waiting |settings-set:vpn.countries:7||3 settings');
+});
+
 it('reads work that came back unreadable as an answer it could not read', function (array $change, array $changed): void {
     $finished = MockResponse::make((string) json_encode(whatAStackSaysOfAChangeToASetting($change, $changed)));
 
@@ -647,7 +659,6 @@ it('reads work that came back unreadable as an answer it could not read', functi
     'a move whose cost is not text' => [['settings' => [['setting' => 'vpn.countries', 'value' => 'Germany', 'default' => ['of' => 'none'], 'consequence' => 7]]], []],
     'a move with no default' => [['settings' => [['setting' => 'vpn.countries', 'value' => 'Germany']]], []],
     'a default that is a word' => [['settings' => [[...['setting' => 'vpn.countries', 'value' => 'Germany', 'default' => 'none']]]], []],
-    'a default from nowhere this app knows' => [['settings' => [[...['setting' => 'vpn.countries', 'value' => 'Germany', 'default' => ['of' => 'plugin', 'value' => 'Germany']]]]], []],
     'a default with no word for where it comes from' => [['settings' => [[...['setting' => 'vpn.countries', 'value' => 'Germany', 'default' => ['value' => 'Germany']]]]], []],
     'the core\'s default with no value' => [['settings' => [[...['setting' => 'vpn.countries', 'value' => 'Germany', 'default' => ['of' => 'core']]]]], []],
     'a declared default whose value is not text' => [['settings' => [[...['setting' => 'vpn.countries', 'value' => 'Germany', 'default' => ['of' => 'declared', 'value' => 3]]]]], []],

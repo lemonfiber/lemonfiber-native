@@ -60,4 +60,10 @@ final readonly class WhatTheyTurnedOutToHaveWatched
     {
         return $this->kept === HowTheirHistoryIsKept::Hidden;
     }
+
+    /** Whether it is turned off, so the screen says so. */
+    public function isOff(): bool
+    {
+        return $this->kept === HowTheirHistoryIsKept::Off;
+    }
 }

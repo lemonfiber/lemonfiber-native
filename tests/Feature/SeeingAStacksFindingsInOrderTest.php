@@ -13,6 +13,7 @@ use Modules\Kernel\Api\Remedies;
 use Modules\Kernel\Api\Report;
 use Modules\Kernel\Api\Severity;
 use Modules\Kernel\Api\Standing;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatItSaysUnderneath;
 use Modules\Kernel\Api\WhatTheCheckSaid;
 use Modules\Kernel\Api\WhoPutItThere;
@@ -20,6 +21,7 @@ use Modules\Operator\Internal\ViewModels\WhatOneFindingSays;
 use Modules\Operator\Internal\ViewModels\WhichFamilyToRead;
 use Tests\Support\Fakes\AStackThatWasAsked;
 use Tests\Support\TheHealthScreenOfTheLoft;
+use Tests\Support\WhatTheDeviceWouldDraw;
 
 // An operator sees a stack's findings worst first, and can read one family of
 // them at a time.
@@ -224,4 +226,28 @@ it('a value naming no family shows the whole report rather than nothing', functi
         ->and($screen->howMany())->toBe(3)
         ->and($screen->findings())->toHaveCount(3)
         ->and($open)->toBe([false, false]);
+});
+
+it('draws a family, a verdict and a severity this app has no word for in the words for one, first of all, beside the rest', function (): void {
+    $screen = TheHealthScreenOfTheLoft::theHealthScreen(AStackThatWasAsked::saying(Report::of(Overall::Something, Findings::of(
+        Finding::of(Check::of('newer.verdict'), Category::Something, 'A verdict from a newer stack', Conclusion::Something, WhatTheCheckSaid::somethingElse(), WhoPutItThere::bundled()),
+        Finding::of(
+            Check::of('newer.severity'),
+            Category::Storage,
+            'A severity from a newer stack',
+            Conclusion::Failed,
+            WhatTheCheckSaid::wentWrong(Code::of('NEW-1'), 'Something newer went wrong', Remedies::none(), Severity::Something, Standing::Something, WhatItSaysUnderneath::none()),
+            WhoPutItThere::bundled(),
+        ),
+        ...iterator_to_array(aRunWhoseWorstRanLast()->findings(), preserve_keys: false),
+    ))));
+
+    expect(array_map(static fn(WhatOneFindingSays $row): string => $row->title, $screen->findings()))->toBe([
+        'A verdict from a newer stack',
+        'A severity from a newer stack',
+        'Torrent traffic leaves through the tunnel',
+        'Room to grow',
+    ])
+        ->and($screen->findings()[0]->about)->toBe(TheWordsForSomethingElse::SAID)
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__(TheWordsForSomethingElse::SAID), 'Something newer went wrong', 'Room to grow');
 });

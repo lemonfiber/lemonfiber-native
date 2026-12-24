@@ -19,6 +19,7 @@ final readonly class AKeyAsShown
      * @param AgoAsShown         $used         how long ago it was last admitted, unsaid where never
      * @param bool               $byAMember    whether a household member minted it for themselves
      * @param bool               $mayBeRevoked whether revoking it is offered
+     * @param string             $notOffered   the catalogue key said in place of revoking it where its scope is one this app has no word for, or empty
      */
     public function __construct(
         public string $name,
@@ -30,5 +31,6 @@ final readonly class AKeyAsShown
         public AgoAsShown $used,
         public bool $byAMember,
         public bool $mayBeRevoked,
+        public string $notOffered = '',
     ) {}
 }

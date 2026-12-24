@@ -55,6 +55,12 @@ final readonly class AKeyForAnApp
         return $this->stands;
     }
 
+    /** Whether revoking it may be offered: where it stands lets it be revoked, and its scope is one this app has a word for. */
+    public function mayBeRevoked(): bool
+    {
+        return $this->stands->mayBeRevoked() && $this->admits->isOffered();
+    }
+
     public function minted(): AMomentAsWritten
     {
         return $this->minted;

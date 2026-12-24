@@ -16,10 +16,12 @@ it('holds a namespace by its name without the space around it, and the core\'s b
     $said = static fn(WhoseASettingIs $whose): ArrayObject => $whose->either(
         static fn(): ArrayObject => new ArrayObject(['the core']),
         static fn(string $namespace): ArrayObject => new ArrayObject([$namespace]),
+        static fn(): ArrayObject => new ArrayObject(['nobody this app can name']),
     );
 
     expect($said(WhoseASettingIs::theNamespaces('  acme/plugin  '))->getArrayCopy())->toBe(['acme/plugin'])
-        ->and($said(WhoseASettingIs::theCores())->getArrayCopy())->toBe(['the core']);
+        ->and($said(WhoseASettingIs::theCores())->getArrayCopy())->toBe(['the core'])
+        ->and($said(WhoseASettingIs::unnamed())->getArrayCopy())->toBe(['nobody this app can name']);
 });
 
 it('is the same owner only as itself', function (): void {

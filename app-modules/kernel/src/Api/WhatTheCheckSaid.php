@@ -31,13 +31,16 @@ use Closure;
  * that passed, and an arm that folded it into either of the others would undo
  * that distinction here.
  *
+ * A verdict whose outcome is a word this app has no word for is a fourth: it
+ * carries nothing this app can read, and is shown as such.
+ *
  * A type with nullable fields would make a screen ask several questions to find
  * out which situation it is in, and the screen that asks all but one renders a
  * passing check as a failure with blank text.
  */
 final readonly class WhatTheCheckSaid
 {
-    private function __construct(private WentWrong|CouldNotSay|null $said) {}
+    private function __construct(private WentWrong|CouldNotSay|null $said, private bool $named = true) {}
 
     /**
      * The check passed, so there is nothing to explain and nothing to do.
@@ -84,19 +87,28 @@ final readonly class WhatTheCheckSaid
         return new self(CouldNotSay::of($reason, $remedies));
     }
 
+    /** The check's outcome is a word this app has no word for, so nothing it carries can be read. */
+    public static function somethingElse(): self
+    {
+        return new self(null, named: false);
+    }
+
     /**
      * @template TNothingWrong of object
      * @template TWentWrong of object
      * @template TCouldNotSay of object
+     * @template TSomethingElse of object
      *
      * @param  Closure(): TNothingWrong  $nothingWrong
      * @param  Closure(Code, string, Remedies, Severity, Standing, WhatItSaysUnderneath): TWentWrong  $wentWrong
      * @param  Closure(string, Remedies): TCouldNotSay  $couldNotSay
-     * @return TNothingWrong|TWentWrong|TCouldNotSay
+     * @param  Closure(): TSomethingElse  $somethingElse
+     * @return TNothingWrong|TWentWrong|TCouldNotSay|TSomethingElse
      */
-    public function either(Closure $nothingWrong, Closure $wentWrong, Closure $couldNotSay): object
+    public function either(Closure $nothingWrong, Closure $wentWrong, Closure $couldNotSay, Closure $somethingElse): object
     {
         return match (true) {
+            ! $this->named => $somethingElse(),
             $this->said instanceof WentWrong => $wentWrong(
                 $this->said->code(),
                 $this->said->meaning(),

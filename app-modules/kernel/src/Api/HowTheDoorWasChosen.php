@@ -12,7 +12,7 @@ use function sprintf;
  * A derived door drawn as a decision would be a decision nobody made, so each
  * is said in its own words.
  */
-enum HowTheDoorWasChosen: string
+enum HowTheDoorWasChosen: string implements AWordFromTheStack
 {
     /** Worked out from what the stack declares. */
     case Derived = 'derived';
@@ -23,9 +23,15 @@ enum HowTheDoorWasChosen: string
     /** Named by the operator and refused; the worked-out door stands. */
     case Refused = 'refused';
 
+    /** How the door was chosen, in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.front_door.chosen.%s', $this->value);
+        return match ($this) {
+            self::Derived, self::Named, self::Refused => sprintf('stacks.front_door.chosen.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

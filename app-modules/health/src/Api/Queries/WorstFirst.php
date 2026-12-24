@@ -104,6 +104,9 @@ final readonly class WorstFirst
      * the engine graded as mattering. Where two ungraded findings meet, they
      * tie here and the verdict separates them, which is the only thing left
      * that can.
+     *
+     * A verdict in a word this app has no word for costs
+     * {@see Severity::Something}, the worst: what it means is not known here.
      */
     private function costOf(Finding $finding): Severity
     {
@@ -116,6 +119,7 @@ final readonly class WorstFirst
                 Severity $severity,
             ): Severity => $severity,
             couldNotSay: static fn(): Severity => Severity::Advisory,
+            somethingElse: static fn(): Severity => Severity::Something,
         );
     }
 }

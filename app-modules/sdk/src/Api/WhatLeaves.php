@@ -28,6 +28,7 @@ use Modules\Sdk\Api\Fields\OutboundField;
 use Modules\Sdk\Internal\Attributions;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -232,7 +233,7 @@ final readonly class WhatLeaves
     {
         $said = self::text($row, WireField::Ours, WireField::Reach, $position);
 
-        return WhatLemonfiberAsksFor::tryFrom($said) ?? throw OutboundIsUnreadable::reach($said, $position);
+        return TheWord::in(WhatLemonfiberAsksFor::tryFrom($said), WhatLemonfiberAsksFor::Something);
     }
 
     /**

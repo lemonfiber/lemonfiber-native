@@ -14,7 +14,7 @@ use function sprintf;
  * mid-change rather than broken. A single warning for all three would throw
  * away the difference in what the operator does next.
  */
-enum WhereACredentialStands: string
+enum WhereACredentialStands: string implements AWordFromTheStack
 {
     /** Required by what the stack runs, and not supplied. */
     case Absent = 'absent';
@@ -34,9 +34,15 @@ enum WhereACredentialStands: string
     /** Replaced, and the old value is waiting to be destroyed. */
     case Superseded = 'superseded';
 
+    /** A standing the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.credentials.state.%s', $this->value);
+        return match ($this) {
+            self::Absent, self::Active, self::Stale, self::Invalid, self::Rotating, self::Superseded => sprintf('stacks.credentials.state.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

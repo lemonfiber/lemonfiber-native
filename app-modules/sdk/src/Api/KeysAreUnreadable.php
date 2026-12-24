@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function implode;
-
 use InvalidArgumentException;
 
 use function sprintf;
@@ -32,17 +30,5 @@ final class KeysAreUnreadable extends InvalidArgumentException
     public static function said(NamesAWireField $field, int $position): self
     {
         return new self(sprintf('Entry %d of `keys` in the keys envelope has no readable `%s`.', $position, $field->value));
-    }
-
-    /** A word from a closed set this app has no case for. */
-    public static function word(NamesAWireField $field, string $said, int $position, string ...$accepted): self
-    {
-        return new self(sprintf(
-            'Entry %d of `keys` in the keys envelope says `%s` is `%s`, and this app reads %s.',
-            $position,
-            $field->value,
-            $said,
-            implode(', ', $accepted),
-        ));
     }
 }

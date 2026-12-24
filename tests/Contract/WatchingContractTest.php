@@ -226,7 +226,7 @@ it('tells a refused session from a stack that did not answer, where the shelf co
         // member as one that never arrived.
         [
             MockResponse::make((string) json_encode(whatAStackSendsAboutAShelf([
-                ['id' => 'a1', 'title' => 'A film', 'medium' => 'hologram'],
+                ['id' => 'a1', 'title' => 'A film'],
             ]))),
             Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead),
         ],
@@ -448,7 +448,6 @@ it('says the answer could not be read where a title cannot be read', function (a
     'a release day the calendar does not have' => [[...aSeriesOnTheWire(), 'released' => '2022-02-30']],
     'a release that is no day' => [[...aSeriesOnTheWire(), 'released' => 'spring']],
     'a genre that is not words' => [[...aSeriesOnTheWire(), 'genres' => [7]]],
-    'a medium this build does not know' => [[...aSeriesOnTheWire(), 'medium' => 'podcast']],
     'a season that is not one' => [[...aSeriesOnTheWire(), 'seasons' => ['season']]],
     'an episode that is not one' => [[...aSeriesOnTheWire(), 'seasons' => [['id' => 'x', 'name' => 'Season 1', 'episodes' => ['e']]]]],
     'a runtime that is not a number' => [[...aSeriesOnTheWire(), 'minutes' => 'long']],
@@ -577,7 +576,6 @@ it('says the answer could not be read where what they were part-way through cann
     'an item that is not one' => [['a1']],
     'no position' => [[[...twoThingsPartWayOnTheWire()[0], 'position' => null]]],
     'a length that is not a number' => [[[...twoThingsPartWayOnTheWire()[0], 'length' => 'long']]],
-    'a medium this build does not know' => [[[...twoThingsPartWayOnTheWire()[0], 'medium' => 'podcast']]],
     'a location with no door' => [[[...twoThingsPartWayOnTheWire()[0], 'door' => null]]],
     'a reason for no location that is no obstacle' => [[[...twoThingsPartWayOnTheWire()[1], 'unlocated' => 'The front door has no certificate yet.']]],
 ]);

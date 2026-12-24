@@ -39,6 +39,7 @@ function whoTheOriginNamed(WhoPutItThere $origin): string
             whoTheOriginNamed($replaced->from()),
         )),
         orphaned: static fn(string $named): TheWordCarriedOut => new TheWordCarriedOut(sprintf('orphaned:%s', $named)),
+        something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said;
 }
 
@@ -72,7 +73,6 @@ it('refuses an override that does not say what it replaced, or says it badly', f
     [['replaced' => ['from' => ['origin' => 'bundled']]], 'withheld'],
     [['replaced' => ['withheld' => 'no', 'from' => ['origin' => 'bundled']]], 'withheld'],
     [['replaced' => ['withheld' => false, 'value' => 8096, 'from' => ['origin' => 'bundled']]], 'value'],
-    [['replaced' => ['withheld' => false, 'from' => ['origin' => 'inherited']]], 'inherited'],
 ]);
 
 it('refuses a replaced value that is there and blank, keeping the kernel refusal underneath', function (): void {
@@ -105,11 +105,9 @@ it('refuses a row with no origin, and one whose origin is not a table', function
         ->toThrow(OriginIsUnreadable::class, '`origin`');
 });
 
-it('refuses a word it has not been taught, quoting it beside the words it reads', function (): void {
-    // The word is what finds the release that added it, and the list is taken
-    // from the enum, so it names every one.
-    expect(static fn(): string => whoPutIt(['origin' => 'inherited']))
-        ->toThrow(OriginIsUnreadable::class, 'It attributes this to `inherited`, and this app reads `bundled`, `operator`, `plugin`, `unknown`, `overridden`, `orphaned`.');
+it('reads a word it has not been taught as one, never as the nearest one', function (): void {
+    expect(whoPutIt(['origin' => 'inherited', 'named' => 'plex']))->toBe('something')
+        ->and(whoPutIt(['origin' => 'overridden', 'named' => 'plex', 'replaced' => ['withheld' => false, 'value' => '8096', 'from' => ['origin' => 'inherited']]]))->toBe('overridden:plex over "8096" from something');
 });
 
 it('refuses a plugin with no name, and an unknown with no reason', function (): void {

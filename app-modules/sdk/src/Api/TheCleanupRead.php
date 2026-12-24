@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
+use function in_array;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -32,6 +33,7 @@ use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\ItsProofRead;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -40,7 +42,7 @@ use Modules\Sdk\Internal\Wire;
 final readonly class TheCleanupRead
 {
     /**
-     * Library cleanup as the stack answered it; anything unreadable, an unknown state, rule or outcome included, is refused.
+     * Library cleanup as the stack answered it; anything unreadable is refused, and a state, rule, outcome or kind this app has no word for is read as such.
      *
      * @param Envelope<mixed> $envelope the `cleanup` envelope, as the client returned it
      */
@@ -53,8 +55,7 @@ final readonly class TheCleanupRead
         }
 
         return TheCleanup::reported(
-            WhereCleanupStands::tryFrom(Required::text($data, WireField::State, CleanupIsUnreadable::missing(WireField::State)))
-                ?? throw CleanupIsUnreadable::missing(WireField::State),
+            TheWord::in(WhereCleanupStands::tryFrom(Required::text($data, WireField::State, CleanupIsUnreadable::missing(WireField::State))), WhereCleanupStands::Something),
             ItsProofRead::on($data, CleanupIsUnreadable::missing(WireField::Proof)),
             Required::count($data, CleanupField::IdleDays, CleanupIsUnreadable::missing(CleanupField::IdleDays)),
             TheLastPlanning::cameTo(
@@ -113,7 +114,7 @@ final readonly class TheCleanupRead
                 Required::text($file, WireField::Path, $entry),
                 Required::count($file, CleanupField::Size, $entry),
                 self::episodes(Required::rows($row, WireList::Episodes, $entry), $position),
-                WhyACandidateWasChosen::tryFrom(Required::text($row, CleanupField::Rule, $entry)) ?? throw $entry,
+                TheWord::in(WhyACandidateWasChosen::tryFrom(Required::text($row, CleanupField::Rule, $entry)), WhyACandidateWasChosen::Something),
                 Instant::atEpochSeconds(Required::number($evidence, CleanupField::LastPlayed, $entry)),
                 Required::count($evidence, CleanupField::Finished, $entry),
             );
@@ -154,7 +155,7 @@ final readonly class TheCleanupRead
                 Required::text($row, WireField::Curator, $entry),
                 Required::text($row, WireField::Title, $entry),
                 Required::text($row, WireField::Path, $entry),
-                WhatRemovingAFileCameTo::tryFrom(Required::text($row, WireField::CameTo, $entry)) ?? throw $entry,
+                TheWord::in(WhatRemovingAFileCameTo::tryFrom(Required::text($row, WireField::CameTo, $entry)), WhatRemovingAFileCameTo::Something),
                 Optional::text($row, WireField::Why, $entry),
             );
         }
@@ -168,9 +169,9 @@ final readonly class TheCleanupRead
 
     private static function kind(string $said): ?KindOfTitle
     {
-        $kind = KindOfTitle::tryFrom($said);
+        $kind = TheWord::in(KindOfTitle::tryFrom($said), KindOfTitle::Something);
 
-        return $kind === KindOfTitle::Film || $kind === KindOfTitle::Series ? $kind : null;
+        return in_array($kind, [KindOfTitle::Film, KindOfTitle::Series, KindOfTitle::Something], strict: true) ? $kind : null;
     }
 
     /** @param Envelope<mixed> $envelope */

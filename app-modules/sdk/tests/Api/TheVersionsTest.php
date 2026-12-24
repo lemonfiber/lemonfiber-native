@@ -121,11 +121,14 @@ it('refuses a blank version rather than drawing one', function (): void {
         ->toThrow(VersionIsBlank::class);
 });
 
-it('refuses notes whose standing is missing or not a word the contract has', function (): void {
+it('refuses notes whose standing is missing, and reads one in a word this app has no word for as something, beside the versions as they came', function (): void {
+    $runs = TheVersions::in(versionsSaying(aVersionPayload(changelog: ['state' => 'fresh'])));
+    $known = TheVersions::in(versionsSaying(aVersionPayload()));
+
     expect(static fn(): WhatRunsHere => TheVersions::in(versionsSaying(aVersionPayload(changelog: ['state' => null]))))
         ->toThrow(ChangelogIsUnreadable::class, '`state`')
-        ->and(static fn(): WhatRunsHere => TheVersions::in(versionsSaying(aVersionPayload(changelog: ['state' => 'fresh']))))
-        ->toThrow(ChangelogIsUnreadable::class, '`fresh`');
+        ->and($runs->notes())->toBe(HowTheNotesStand::Something)
+        ->and([$runs->lemonfiber(), $runs->stack(), $runs->engine(), theGroupsRead($runs)])->toBe([$known->lemonfiber(), $known->stack(), $known->engine(), theGroupsRead($known)]);
 });
 
 it('refuses a payload with no changelog at all', function (): void {

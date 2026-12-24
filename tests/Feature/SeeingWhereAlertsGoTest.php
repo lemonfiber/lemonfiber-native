@@ -26,6 +26,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\UnreadBackEnds;
 use Modules\Kernel\Api\WhereAlertsGo;
 use Modules\Kernel\Api\WhereItIsHosted;
@@ -273,7 +274,26 @@ it('draws how delivery stands in the tone it calls for', function (HowDeliverySt
     'some failing' => [HowDeliveryStands::Degraded, Tone::Attention],
     'nothing delivered' => [HowDeliveryStands::Unreachable, Tone::Trouble],
     'not set up' => [HowDeliveryStands::Unconfigured, Tone::Quiet],
+    'a state this app has no word for' => [HowDeliveryStands::Something, Tone::Unknown],
 ]);
+
+it('draws a state, a back-end and a delivery of a kind this app has no word for in the words for one, beside the rest', function (): void {
+    $drawn = WhatTheDeviceWouldDraw::by(whereAlertsGoDrawn(AStackThatSaysWhereAlertsGo::saying(WhereAlertsGo::read(HowDeliveryStands::Something, AlertBackEnds::these(
+        AnAlertBackEnd::configured(
+            AlertBackEndId::called('pigeon/loft'),
+            KindOfAlertBackEnd::Something,
+            'coop.example/loft',
+            WhoChoseIt::theOperator(),
+            WhereItIsHosted::notHosted(),
+            HowFarItIsProven::provenAt(Instant::atEpochSeconds(WHEN_ALERTS_ARE_READ - 60)),
+            HowItsDeliveriesWent::lastly(new ADelivery(Instant::atEpochSeconds(WHEN_ALERTS_ARE_READ - 60), KindOfNotification::Something, HowADeliveryEnded::sent())),
+        ),
+        aBackEndFailing(),
+    ), UnreadBackEnds::these()))))->said();
+
+    expect($drawn)->toContain(__(TheWordsForSomethingElse::SAID), 'coop.example/loft', __('alerts.kind.gotify'), 'push.example.com/application')
+        ->and($drawn)->not->toContain('alerts.state.something', 'alerts.kind.something', 'notifications.kind.something');
+});
 
 it('hands its template nothing to fill where a back-end has no member, host, reason or retry to say', function (): void {
     $proven = HowFarItIsProven::provenAt(Instant::atEpochSeconds(WHEN_ALERTS_ARE_READ - 60));

@@ -11,7 +11,7 @@ use function sprintf;
  *
  * The value is the wire's word.
  */
-enum WhetherHealingActs: string
+enum WhetherHealingActs: string implements AWordFromTheStack
 {
     /** It acts on what has struck out. */
     case On = 'on';
@@ -19,9 +19,15 @@ enum WhetherHealingActs: string
     /** It only classifies. */
     case Off = 'off';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this switch, on the queue screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('queue.healing.%s', $this->value);
+        return match ($this) {
+            self::On, self::Off => sprintf('queue.healing.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

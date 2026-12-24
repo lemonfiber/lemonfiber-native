@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -27,14 +26,4 @@ final class QueueIsUnreadable extends InvalidArgumentException
         ));
     }
 
-    /** A word it has no case for. */
-    public static function word(NamesAWireField $field, string $said, string ...$accepted): self
-    {
-        return new self(sprintf(
-            'The queue envelope says `%s` is `%s`, and this app reads %s. Reading it as the nearest one could draw an act that was refused as one that was done.',
-            $field->value,
-            $said,
-            TheWordsItReads::quoted(...$accepted),
-        ));
-    }
 }

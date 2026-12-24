@@ -118,9 +118,10 @@ it('refuses findings that are not each a sentence', function (): void {
     }
 });
 
-it('refuses a reach it has no case for, never reading the nearest one', function (): void {
-    expect(fn(): ARemoval => Removals::in(removalSaying([...aPlainRemoval(), 'revoked' => 'halfway'])))
-        ->toThrow(RemovalIsUnreadable::class, 'says `revoked` is `halfway`, and this app reads `everywhere`, `media-server-only`, `nothing`');
+it('reads a reach this app has no word for as something, never as the nearest one, with the rest of the removal as it came', function (): void {
+    expect(everythingTheRemovalCarries([...aPlainRemoval(), 'confirmed' => true, 'revoked' => 'halfway']))
+        ->toBe('Anna|carried out|2|asks|something||Her watch history goes with her account.|')
+        ->and(Removals::in(removalSaying([...aPlainRemoval(), 'confirmed' => true, 'revoked' => 'halfway']))->revoked()->isDone())->toBeFalse();
 });
 
 it('refuses requests below none, as the kernel would', function (): void {

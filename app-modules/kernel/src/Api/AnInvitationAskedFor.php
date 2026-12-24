@@ -46,9 +46,13 @@ final readonly class AnInvitationAskedFor
         return new self(self::named($name), $libraries, $age);
     }
 
-    /** The same invitation, saying what becomes of material with no rating. */
+    /** The same invitation, saying what becomes of material with no rating; a word this app has no word for is refused. */
     public function withUnrated(WhatBecomesOfUnrated $unrated): self
     {
+        if (! TheActItDecides::isOffered($unrated)) {
+            throw NotAWordToSend::for('rule for unrated material');
+        }
+
         return new self($this->name, $this->libraries, $this->age, $unrated);
     }
 

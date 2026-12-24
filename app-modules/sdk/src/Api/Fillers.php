@@ -27,6 +27,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatBecameOfTheFill;
 use Modules\Kernel\Api\WhyTheFillWasTurnedDown;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 
 /**
@@ -109,7 +110,7 @@ final readonly class Fillers implements ChoosingAFiller
         return match ($why->code()) {
             RefusalCode::NoSuchFiller => WhyTheFillWasTurnedDown::NoSuchService,
             RefusalCode::AlreadyFills => WhyTheFillWasTurnedDown::AlreadyFills,
-            RefusalCode::CannotFill => Severity::tryFrom((string) $why->refusal()?->severity()) === Severity::Advisory
+            RefusalCode::CannotFill => TheWord::in(Severity::tryFrom((string) $why->refusal()?->severity()), Severity::Something) === Severity::Advisory
                 ? WhyTheFillWasTurnedDown::AlreadyFills
                 : WhyTheFillWasTurnedDown::CannotFill,
             RefusalCode::NothingAsks => WhyTheFillWasTurnedDown::NothingAsks,

@@ -96,7 +96,7 @@ final readonly class Restorers implements PuttingBack
                 new RestoreAction(
                     archive: $listed->copy()->name(),
                     repoint: $listed->whereTheDataGoes()->isElsewhere(),
-                    offer: $listed->agreement(),
+                    offer: $listed->agreedTo(),
                     confirm: true,
                 ),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),

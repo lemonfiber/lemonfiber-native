@@ -14,7 +14,7 @@ it('spells both cases the way the contract spells them', function (): void {
     expect(array_map(
         static fn(WhoSettledIt $case): string => $case->value,
         WhoSettledIt::cases(),
-    ))->toBe(['stack', 'operator']);
+    ))->toBe(['stack', 'operator', 'something']);
 });
 
 it('keeps the stack and the operator apart', function (): void {

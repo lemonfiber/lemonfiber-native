@@ -147,7 +147,6 @@ it('refuses what it cannot read, rather than drawing a setup that is not finishe
 
     expect(everythingTheStackSaysSetupSettled(new Setups(new PinnedClients())))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a setup it has no word for' => [['setup' => 'nearly']],
     'no setup' => [['setup' => null]],
     'a data root that is not text' => [['data_root' => 7]],
     'no protocols' => [['protocols' => null]],
@@ -156,8 +155,17 @@ it('refuses what it cannot read, rather than drawing a setup that is not finishe
     'no service user' => [['service_user' => 'anna']],
     'no uid' => [['service_user' => ['gid' => 1000, 'from' => 'set']]],
     'a gid below nothing' => [['service_user' => ['uid' => 1000, 'gid' => -1, 'from' => 'set']]],
-    'a source it has no word for' => [['service_user' => ['uid' => 1000, 'gid' => 1000, 'from' => 'guessed']]],
     'no source' => [['service_user' => ['uid' => 1000, 'gid' => 1000]]],
+]);
+
+it('reads how far setup got, and where its service user came from, in words it has no word for as ones, beside the rest', function (array $changed, string $said): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysSetupSettled($changed)))]);
+
+    expect(everythingTheStackSaysSetupSettled(new Setups(new PinnedClients())))->toBe($said);
+})->with([
+    'how far setup got' => [['setup' => 'nearly'], 'something; root chosen "nas:/export/media"; usenet false, torrent true; runs as 1234:1000 from part-set'],
+    'where the service user came from' => [['service_user' => ['uid' => 1000, 'gid' => 1000, 'from' => 'guessed']], 'part-way; root chosen "nas:/export/media"; usenet false, torrent true; runs as 1000:1000 from something'],
 ]);
 
 it('stands in for a stack with a payload the contract would accept', function (): void {

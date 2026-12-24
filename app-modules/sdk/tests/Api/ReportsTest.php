@@ -149,34 +149,25 @@ it('reads a healthy run with nothing in it', function (): void {
     expect($report->findings()->count())->toBe(0);
 });
 
-it('refuses a verdict this app does not read, naming both sides', function (): void {
-    $verdict = ['outcome' => 'inconclusive', 'reason' => 'the daemon did not answer'];
-    $data = aRun('broken', [aFinding('vpn.egress-match', 'vpn', 'Egress', $verdict)]);
+it('reads a verdict, a family and a word for the run this app has no word for as such, and the rest as it came', function (): void {
+    $verdict = ['outcome' => 'from-a-newer-stack', 'reason' => 'the daemon did not answer'];
+    $report = Reports::in(doctorSaying(aRun('from-a-newer-stack', [aFinding('vpn.egress-match', 'from-a-newer-stack', 'Egress', $verdict), aFailure(), aPass()])));
+    $findings = iterator_to_array($report->findings(), preserve_keys: false);
 
-    expect(fn(): Report => Reports::in(doctorSaying($data)))
-        ->toThrow(ReportIsUnreadable::class, 'inconclusive');
-});
-
-it('names the conclusions it does read, from the enum rather than a sentence', function (): void {
-    $verdict = ['outcome' => 'inconclusive', 'reason' => 'the daemon did not answer'];
-    $data = aRun('broken', [aFinding('vpn.egress-match', 'vpn', 'Egress', $verdict)]);
-
-    expect(fn(): Report => Reports::in(doctorSaying($data)))
-        ->toThrow(ReportIsUnreadable::class, '`unverified`');
-});
-
-it('refuses a category it does not know', function (): void {
-    $data = aRun('broken', [aFailure(), aPass('weather')]);
-
-    expect(fn(): Report => Reports::in(doctorSaying($data)))
-        ->toThrow(ReportIsUnreadable::class, 'weather');
-});
-
-it('refuses a word for the run it does not know', function (): void {
-    $data = aRun('fine', [aFailure()]);
-
-    expect(fn(): Report => Reports::in(doctorSaying($data)))
-        ->toThrow(ReportIsUnreadable::class, 'fine');
+    expect($report->overall())->toBe(Overall::Something)
+        ->and(checksIn($report))->toBe(['vpn.egress-match', 'vpn.egress-match', 'storage.room'])
+        ->and($findings[0]->conclusion())->toBe(Conclusion::Something)
+        ->and($findings[0]->category())->toBe(Category::Something)
+        ->and($findings[0]->title())->toBe('Egress')
+        ->and($findings[0]->said()->either(
+            nothingWrong: static fn(): Code => Code::of('nothing-wrong'),
+            wentWrong: static fn(): Code => Code::of('went-wrong'),
+            couldNotSay: static fn(): Code => Code::of('could-not-say'),
+            somethingElse: static fn(): Code => Code::of('something-else'),
+        )->shown())->toBe('something-else')
+        ->and($findings[1]->conclusion())->toBe(Conclusion::Failed)
+        ->and($findings[1]->category())->toBe(Category::Vpn)
+        ->and($findings[2]->conclusion())->toBe(Conclusion::Passed);
 });
 
 it('refuses a field that is there and is not text', function (): void {
@@ -275,6 +266,7 @@ it('reads the code, the meaning and the remedies off a failing verdict', functio
             couldNotSay: static fn(string $reason, Remedies $remedies): Code => Code::of(
                 sprintf('could-not-say|%s|%d', $reason, $remedies->count()),
             ),
+            somethingElse: static fn(): Code => Code::of('something-else'),
         );
     }
 
@@ -304,32 +296,34 @@ it('reads how much it matters and where it stands, off the same verdict', functi
             couldNotSay: static fn(string $reason, Remedies $remedies): Code => Code::of(
                 sprintf('could-not-say|%s|%d', $reason, $remedies->count()),
             ),
+            somethingElse: static fn(): Code => Code::of('something-else'),
         );
     }
 
     expect($said[0]->shown())->toBe('critical|guided');
 });
 
-it('refuses a severity this app cannot read rather than calling it advisory', function (): void {
-    // The quiet arm is the wrong place to land. A critical finding whose word
-    // did not parse would be shown as informational, and quiet is the one thing
-    // it must not be — `D4`'s argument, and the same one the category makes.
-    $verdict = ['outcome' => 'fail', 'code' => 'VPN-3', 'severity' => 'urgent', 'state' => 'guided', 'meaning' => 'Visible'];
+it('reads a severity and a standing this app has no word for as such, and the rest of the verdict as it came', function (): void {
+    $verdict = ['outcome' => 'fail', 'code' => 'VPN-3', 'severity' => 'from-a-newer-stack', 'state' => 'from-a-newer-stack', 'meaning' => 'Visible'];
+    $report = Reports::in(doctorSaying(aRun('broken', [aFinding('vpn.egress-match', 'vpn', 'Egress', $verdict)])));
+    $said = [];
 
-    expect(fn(): Report => Reports::in(doctorSaying(aRun('broken', [
-        aFinding('vpn.egress-match', 'vpn', 'Egress', $verdict),
-    ]))))->toThrow(ReportIsUnreadable::class, 'urgent');
-});
+    foreach ($report->findings() as $finding) {
+        $said[] = $finding->said()->either(
+            nothingWrong: static fn(): Code => Code::of('nothing-wrong'),
+            wentWrong: static fn(
+                Code $code,
+                string $meaning,
+                Remedies $remedies,
+                Severity $severity,
+                Standing $standing,
+            ): Code => Code::of(sprintf('%s|%s|%s|%s', $code->shown(), $meaning, $severity === Severity::Something ? 'severity' : 'named', $standing === Standing::Something ? 'standing' : 'named')),
+            couldNotSay: static fn(): Code => Code::of('could-not-say'),
+            somethingElse: static fn(): Code => Code::of('something-else'),
+        );
+    }
 
-it('refuses a standing this app cannot read rather than offering a button', function (): void {
-    // Sharper than the severity case: the distinction between `actionable` and
-    // `guided` decides whether a screen offers to do something, so a word this
-    // app cannot read must not become the arm that offers one.
-    $verdict = ['outcome' => 'fail', 'code' => 'VPN-3', 'severity' => 'error', 'state' => 'pending', 'meaning' => 'Visible'];
-
-    expect(fn(): Report => Reports::in(doctorSaying(aRun('broken', [
-        aFinding('vpn.egress-match', 'vpn', 'Egress', $verdict),
-    ]))))->toThrow(ReportIsUnreadable::class, 'pending');
+    expect(array_map(static fn(Code $code): string => $code->shown(), $said))->toBe(['VPN-3|Visible|severity|standing']);
 });
 
 it('a check that passed carries no code, meaning or remedy', function (): void {
@@ -348,6 +342,7 @@ it('a check that passed carries no code, meaning or remedy', function (): void {
             couldNotSay: static fn(string $reason, Remedies $remedies): Code => Code::of(
                 sprintf('could-not-say|%s|%d', $reason, $remedies->count()),
             ),
+            somethingElse: static fn(): Code => Code::of('something-else'),
         );
     }
 
@@ -375,6 +370,7 @@ it('a check that could not run carries why, and what to do to get an answer', fu
             couldNotSay: static fn(string $reason, Remedies $remedies): Code => Code::of(
                 sprintf('%s|%d', $reason, $remedies->count()),
             ),
+            somethingElse: static fn(): Code => Code::of('something-else'),
         );
     }
 
@@ -397,6 +393,7 @@ it('a skipped check carries why, and nothing to do about it', function (): void 
             couldNotSay: static fn(string $reason, Remedies $remedies): Code => Code::of(
                 sprintf('%s|%d', $reason, $remedies->count()),
             ),
+            somethingElse: static fn(): Code => Code::of('something-else'),
         );
     }
 
@@ -440,6 +437,7 @@ it('a failure the core offered nothing for carries no remedies', function (): vo
             couldNotSay: static fn(string $reason, Remedies $remedies): Code => Code::of(
                 sprintf('could-not-say|%s|%d', $reason, $remedies->count()),
             ),
+            somethingElse: static fn(): Code => Code::of('something-else'),
         );
     }
 
@@ -690,6 +688,7 @@ function whatOneFindingSaysUnderneath(array $verdict): string
                 none: static fn(): TheWordCarriedOut => new TheWordCarriedOut('nothing'),
             )->said),
             couldNotSay: static fn(): TheWordCarriedOut => new TheWordCarriedOut('nothing'),
+            somethingElse: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something-else'),
         )->said;
     }
 
@@ -717,6 +716,7 @@ function whoPutTheCheckThere(Finding $finding): string
         unknown: static fn(string $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('unknown:%s', $why)),
         overridden: static fn(string $named): TheWordCarriedOut => new TheWordCarriedOut(sprintf('overridden:%s', $named)),
         orphaned: static fn(string $named): TheWordCarriedOut => new TheWordCarriedOut(sprintf('orphaned:%s', $named)),
+        something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said;
 }
 
@@ -738,11 +738,11 @@ it('refuses a finding that cannot say who put its check there, naming which', fu
     // second, so a refusal that dropped the position fails.
     $data = aRun('broken', [
         aFinding('storage.one-filesystem', 'storage', 'Disk', ['outcome' => 'pass']),
-        [...aFinding('plex.reachable', 'services', 'Plex answers', ['outcome' => 'pass']), 'origin' => ['origin' => 'inherited']],
+        [...aFinding('plex.reachable', 'services', 'Plex answers', ['outcome' => 'pass']), 'origin' => ['named' => 'plex']],
     ]);
 
     expect(fn(): Report => Reports::in(doctorSaying($data)))
-        ->toThrow(ReportIsUnreadable::class, 'Finding 1 cannot say where its check came from. It attributes this to `inherited`');
+        ->toThrow(ReportIsUnreadable::class, 'Finding 1 cannot say where its check came from.');
 });
 
 it('refuses a finding whose plugin is named in blanks as the report\'s own refusal', function (): void {

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_filter;
-use function array_map;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -25,6 +24,7 @@ use Modules\Sdk\Internal\HowAClientAnswered;
 use Modules\Sdk\Internal\HowALiftStood;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -96,7 +96,7 @@ final readonly class WhatTheLineCameTo
         $answer = Required::rows($row, BandwidthField::Answer, BandwidthIsUnreadable::missing($answerAt));
         $shape = Required::text($answer, WireField::Answered, BandwidthIsUnreadable::missing(APath::beneath($answerAt, WireField::Answered->value)));
 
-        return match (HowAClientAnswered::tryFrom($shape)) {
+        return match (TheWord::in(HowAClientAnswered::tryFrom($shape), HowAClientAnswered::Something)) {
             HowAClientAnswered::Held => AClientsHolding::answered(
                 $client,
                 $pulling,
@@ -104,7 +104,7 @@ final readonly class WhatTheLineCameTo
                 self::direction($answer, BandwidthField::Up, $answerAt),
             ),
             HowAClientAnswered::Silent => AClientsHolding::silent($client, $pulling, Required::text($answer, WireField::Said, BandwidthIsUnreadable::missing(APath::beneath($answerAt, WireField::Said->value)))),
-            null => throw BandwidthIsUnreadable::word(APath::beneath($answerAt, WireField::Answered->value), $shape, ...array_map(static fn(HowAClientAnswered $case): string => $case->value, HowAClientAnswered::cases())),
+            HowAClientAnswered::Something => AClientsHolding::somethingElse($client, $pulling),
         };
     }
 
@@ -123,7 +123,7 @@ final readonly class WhatTheLineCameTo
         ]);
 
         return ADirectionHeld::said(
-            WhatALimitCameTo::tryFrom($verdict) ?? throw BandwidthIsUnreadable::word($verdictAt, $verdict, ...array_map(static fn(WhatALimitCameTo $case): string => $case->value, WhatALimitCameTo::cases())),
+            TheWord::in(WhatALimitCameTo::tryFrom($verdict), WhatALimitCameTo::Something),
             ...$rates,
         );
     }
@@ -141,11 +141,14 @@ final readonly class WhatTheLineCameTo
     {
         $said = Optional::text($row, BandwidthField::Pulling, BandwidthIsUnreadable::missing($where));
 
-        return match ($said) {
-            '' => WhatADownloadClientSaid::Unsaid,
-            WhatADownloadClientSaid::Fetching->value => WhatADownloadClientSaid::Fetching,
-            WhatADownloadClientSaid::Stopped->value => WhatADownloadClientSaid::Stopped,
-            default => throw BandwidthIsUnreadable::word($where, $said, WhatADownloadClientSaid::Fetching->value, WhatADownloadClientSaid::Stopped->value),
+        if ($said === '') {
+            return WhatADownloadClientSaid::Unsaid;
+        }
+
+        return match (TheWord::in(WhatADownloadClientSaid::tryFrom($said), WhatADownloadClientSaid::Something)) {
+            WhatADownloadClientSaid::Fetching => WhatADownloadClientSaid::Fetching,
+            WhatADownloadClientSaid::Stopped => WhatADownloadClientSaid::Stopped,
+            WhatADownloadClientSaid::Unsaid, WhatADownloadClientSaid::Something => WhatADownloadClientSaid::Something,
         };
     }
 
@@ -157,11 +160,11 @@ final readonly class WhatTheLineCameTo
         $standing = Required::text($respite, WireField::Standing, BandwidthIsUnreadable::missing($standingAt));
         $says = Optional::text($data, BandwidthField::RespiteSays, BandwidthIsUnreadable::missing(BandwidthField::RespiteSays->value));
 
-        return match (HowALiftStood::tryFrom($standing)) {
+        return match (TheWord::in(HowALiftStood::tryFrom($standing), HowALiftStood::Something)) {
             HowALiftStood::None => WhereALiftStands::none(),
             HowALiftStood::InForce => WhereALiftStands::inForce(self::seconds($respite), $says),
             HowALiftStood::Expired => WhereALiftStands::expired(self::seconds($respite), $says),
-            null => throw BandwidthIsUnreadable::word($standingAt, $standing, ...array_map(static fn(HowALiftStood $case): string => $case->value, HowALiftStood::cases())),
+            HowALiftStood::Something => WhereALiftStands::somethingElse($says),
         };
     }
 

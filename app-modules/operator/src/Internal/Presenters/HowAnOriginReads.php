@@ -31,6 +31,7 @@ final readonly class HowAnOriginReads
             unknown: static fn(string $why): WhereARowSaysItCameFrom => new WhereARowSaysItCameFrom(WhoSetIt::Unknown, $why),
             overridden: fn(string $named, WhatItReplaced $replaced): WhereARowSaysItCameFrom => new WhereARowSaysItCameFrom(WhoSetIt::Overridden, $named, $this->before($replaced)),
             orphaned: static fn(string $named): WhereARowSaysItCameFrom => new WhereARowSaysItCameFrom(WhoSetIt::Orphaned, $named),
+            something: static fn(): WhereARowSaysItCameFrom => new WhereARowSaysItCameFrom(WhoSetIt::Something),
         );
     }
 

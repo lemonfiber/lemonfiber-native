@@ -162,11 +162,17 @@ it('tells a session that has ended from a stack that is not answering', function
     }
 });
 
-it('a standing this app cannot read is an obstacle, never a door drawn as open', function (): void {
+it('a standing this app has no word for is read as one, never a door drawn as open, beside the rest of the door', function (): void {
     MockClient::destroyGlobal();
     MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfItsDoor('ajar')))]);
 
-    expect(everythingTheDoorSays(new Doorkeepers(new PinnedClients())))->toEqual(KindOfObstacle::AnswerCouldNotBeRead->value);
+    expect(everythingTheDoorSays(new Doorkeepers(new PinnedClients())))->toEqual(implode("\n", [
+        'something|Send people to Jellyseerr',
+        'refused|homepage|It lists every service',
+        'Jellyseerr|asking|http://loft.local:5055|Only on the home network',
+        'Jellyfin|watching|Nothing can be asked for there|http://loft.local:8096|',
+        'Homepage|operators|It shows services the house should not see||',
+    ]));
 });
 
 it('asks the front-door endpoint, and nothing else', function (): void {

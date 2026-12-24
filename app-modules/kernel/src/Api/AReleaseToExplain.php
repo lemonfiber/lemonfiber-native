@@ -13,9 +13,13 @@ final readonly class AReleaseToExplain
 {
     private function __construct(private string $title, private KindOfTitle $kind) {}
 
-    /** This release; a blank title, or a kind that is neither a film nor a series, is refused. */
+    /** This release; a blank title, a kind this app has no word for, or a kind that is neither a film nor a series, is refused. */
     public static function of(string $title, KindOfTitle $kind): self
     {
+        if (! TheActItDecides::isOffered($kind)) {
+            throw NotAWordToSend::for('kind of title');
+        }
+
         if (trim($title) === '') {
             throw NotAReleaseToExplain::untitled();
         }

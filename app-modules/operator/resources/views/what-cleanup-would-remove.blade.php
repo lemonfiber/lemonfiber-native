@@ -98,6 +98,8 @@
         @else
             @if ($this->answer()->held)
                 <x-design::note>{{ __('cleanup.now.held') }}</x-design::note>
+            @elseif ($this->answer()->notOffered !== '')
+                <x-design::note>{{ __($this->answer()->notOffered) }}</x-design::note>
             @elseif ($this->mayConfirm())
                 <x-design::action :label="__('cleanup.now.review')" tap="confirm()" tone="tonal" />
             @endif

@@ -58,6 +58,14 @@ final readonly class WhatWasGranted
         return new self($this->libraries, $this->unrated, $this->requesting, $this->filtering, $this->limit, $policy);
     }
 
+    /**
+     * Whether agreeing to write it may be offered: not where any of its words is one this app has no word for.
+     */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->unrated, $this->requesting, ...($this->asking instanceof HowTheHouseholdAsks ? [$this->asking] : []));
+    }
+
     /** The libraries they may open; none named is every one. */
     public function libraries(): TheLibraries
     {

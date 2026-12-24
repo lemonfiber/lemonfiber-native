@@ -158,6 +158,12 @@ final readonly class WhoPutItThere
         return new self(arm: WhoSetIt::Unknown, said: $reason);
     }
 
+    /** Somebody set it, named in a word this app has no word for. */
+    public static function something(): self
+    {
+        return new self(arm: WhoSetIt::Something, said: null);
+    }
+
     /**
      * Say what happens in every case, and get back what you built.
      *
@@ -167,6 +173,7 @@ final readonly class WhoPutItThere
      * @template TUnknown of object
      * @template TOverridden of object
      * @template TOrphaned of object
+     * @template TSomething of object
      *
      * @param  Closure(): TBundled  $bundled
      * @param  Closure(): TOperator  $operator
@@ -174,7 +181,8 @@ final readonly class WhoPutItThere
      * @param  Closure(string): TUnknown  $unknown  given the stack's reason
      * @param  Closure(string, WhatItReplaced): TOverridden  $overridden  given the plugin's name and what it replaced
      * @param  Closure(string): TOrphaned  $orphaned  given the name of the plugin that is gone
-     * @return TBundled|TOperator|TPlugin|TUnknown|TOverridden|TOrphaned
+     * @param  Closure(): TSomething  $something  where who set it is a word this app has no word for
+     * @return TBundled|TOperator|TPlugin|TUnknown|TOverridden|TOrphaned|TSomething
      */
     public function whichever(
         Closure $bundled,
@@ -183,11 +191,16 @@ final readonly class WhoPutItThere
         Closure $unknown,
         Closure $overridden,
         Closure $orphaned,
+        Closure $something,
     ): object {
         $said = $this->said;
 
         if (! is_string($said)) {
-            return $this->arm === WhoSetIt::Operator ? $operator() : $bundled();
+            return match ($this->arm) {
+                WhoSetIt::Operator => $operator(),
+                WhoSetIt::Something => $something(),
+                WhoSetIt::Bundled, WhoSetIt::Plugin, WhoSetIt::Unknown, WhoSetIt::Overridden, WhoSetIt::Orphaned => $bundled(),
+            };
         }
 
         return $this->naming($said, $plugin, $unknown, $overridden, $orphaned);

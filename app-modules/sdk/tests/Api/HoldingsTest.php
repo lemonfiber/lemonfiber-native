@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\Holding;
+use Modules\Kernel\Api\Medium;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Sentences;
 use Modules\Kernel\Api\Shelf;
@@ -235,13 +236,16 @@ it('names which holding it could not read, counting from where it sat', function
         ]])))->toThrow(ShelfIsUnreadable::class, 'position 1');
 });
 
-it('refuses a medium this build does not know, by name', function (): void {
+it('reads a medium this build has no word for as such, and every other holding beside it', function (): void {
     // Not read as `other`. A holding the core had no better word for and a
     // stack speaking a vocabulary this release has never heard of are
     // different answers, and reading the second as the first hides it.
-    expect(fn(): object => theShelfIn(whatAStackSaysAboutAShelf([
-        'holdings' => [oneHolding(['medium' => 'hologram'])],
-    ])))->toThrow(ShelfIsUnreadable::class, 'hologram');
+    $shelf = whatAStackSaysAboutAShelf([
+        'holdings' => [oneHolding(['medium' => 'from-a-newer-stack']), oneHolding(['id' => 'b2', 'title' => 'A series', 'medium' => 'series'])],
+    ]);
+
+    expect(whatTheShelfHeldOf($shelf, static fn(Holding $holding): string => $holding->medium()->value))->toBe(Medium::Something->value)
+        ->and(whatTheShelfHeld($shelf))->toBe(['A film', 'A series']);
 });
 
 // G12 — a suite standing a payload in for a stack reads it against the contract

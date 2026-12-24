@@ -46,7 +46,7 @@ final readonly class CheckRunners implements RunningACheck
      */
     public function runEvery(Stack $stack, Session $session, WhatARunCovers $covers): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, $covers->either(
+        return $this->work()->sent($stack, $session, $covers->toBeSent()->either(
             every: static fn(): DiagnoseAction => new DiagnoseAction(disruptive: true),
             family: static fn(Category $family): DiagnoseAction => new DiagnoseAction(disruptive: true, only: $family->value),
         ));

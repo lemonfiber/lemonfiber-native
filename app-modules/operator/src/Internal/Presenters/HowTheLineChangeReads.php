@@ -12,6 +12,7 @@ use Modules\Kernel\Api\HowLong;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheLineAsChanged;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatADownloadClientSaid;
 use Modules\Kernel\Api\WhatTheLineRunDid;
 use Modules\Kernel\Api\WhereALiftStands;
@@ -116,6 +117,7 @@ final readonly class HowTheLineChangeReads
             none: static fn(): AsText => AsText::nothing(),
             inForce: static fn(int $seconds): ALiftAsShown => self::lifted(self::IN_FORCE, $seconds, $lift->says()),
             expired: static fn(int $seconds): ALiftAsShown => self::lifted(self::EXPIRED, $seconds, $lift->says()),
+            somethingElse: static fn(): ALiftAsShown => new ALiftAsShown(said: TheWordsForSomethingElse::SAID, count: 0, says: $lift->says()),
         );
 
         return $shown instanceof ALiftAsShown ? $shown : null;
@@ -134,7 +136,11 @@ final readonly class HowTheLineChangeReads
 
     private function client(AClientsHolding $client): AClientHoldingAsShown
     {
-        $pulling = $client->pulling() === WhatADownloadClientSaid::Unsaid ? null : sprintf('stacks.pausing.said.%s', $client->pulling()->value);
+        $pulling = match ($client->pulling()) {
+            WhatADownloadClientSaid::Unsaid => null,
+            WhatADownloadClientSaid::Fetching, WhatADownloadClientSaid::Stopped => sprintf('stacks.pausing.said.%s', $client->pulling()->value),
+            WhatADownloadClientSaid::Something => TheWordsForSomethingElse::SAID,
+        };
 
         return $client->either(
             answered: fn(ADirectionHeld $down, ADirectionHeld $up): AClientHoldingAsShown => new AClientHoldingAsShown(
@@ -148,6 +154,13 @@ final readonly class HowTheLineChangeReads
                 pullingSaid: $pulling,
                 directions: [],
                 said: $said,
+            ),
+            somethingElse: static fn(): AClientHoldingAsShown => new AClientHoldingAsShown(
+                name: $client->client(),
+                pullingSaid: $pulling,
+                directions: [],
+                said: null,
+                answeredSaid: TheWordsForSomethingElse::SAID,
             ),
         );
     }

@@ -20,7 +20,7 @@ namespace Modules\Kernel\Api;
  * told "unavailable" when the truth is "not configured yet" never finds the
  * setup that would turn it on.
  */
-enum Availability: string
+enum Availability: string implements AWordFromTheStack
 {
     /** Present, configured, and this credential may use it. */
     case Available = 'available';
@@ -30,6 +30,9 @@ enum Availability: string
 
     /** Present and configured, and this credential may not use it. The stack's own word for it. */
     case NotPermitted = 'unpermitted';
+
+    /** What the stack says of a capability, in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 
     /**
      * What a button for it says.
@@ -44,6 +47,7 @@ enum Availability: string
             self::Available => WhetherItIsOffered::Offered,
             self::Unconfigured => WhetherItIsOffered::NotSetUp,
             self::NotPermitted => WhetherItIsOffered::NotTheirs,
+            self::Something => WhetherItIsOffered::NeedsANewerApp,
         };
     }
 }

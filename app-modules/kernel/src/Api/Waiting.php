@@ -18,8 +18,13 @@ use function sprintf;
  * would be offering to do nothing — which is `Standing`'s documented failure
  * one feature over: a screen that confuses somebody offers to do something it
  * cannot do.
+ *
+ * It decides whether approving or turning down a request is offered, so a
+ * standing this app has no word for is shown, and where the decision would be
+ * drawn it says the app has to be updated to make it.
  */
-enum Waiting: string
+#[DecidesAnAct]
+enum Waiting: string implements AWordFromTheStack
 {
     /** Nobody has decided yet, which is the one that matters. */
     case ForApproval = 'waiting-for-approval';
@@ -41,6 +46,9 @@ enum Waiting: string
 
     /** It was here and is not any more. */
     case Gone = 'gone';
+
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 
     /**
      * Whether this is a request the operator still has to answer.
@@ -87,7 +95,10 @@ enum Waiting: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('household.%s', $this->value);
+        return match ($this) {
+            self::ForApproval, self::Declined, self::Failed, self::Getting, self::PartlyHere, self::Here, self::Gone => sprintf('household.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /**
@@ -107,6 +118,9 @@ enum Waiting: string
      */
     public function saidToTheMember(): string
     {
-        return sprintf('household.asked.%s', $this->value);
+        return match ($this) {
+            self::ForApproval, self::Declined, self::Failed, self::Getting, self::PartlyHere, self::Here, self::Gone => sprintf('household.asked.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

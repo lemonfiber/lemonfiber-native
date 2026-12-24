@@ -9,6 +9,7 @@ use Modules\Kernel\Api\AHandoff;
 use Modules\Kernel\Api\ASignedInDevice;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatTheHandoffNeedsNext;
 use Modules\Kernel\Api\WhereTheHandoffStands;
 use Modules\Operator\Internal\TheCodesDrawn;
@@ -124,6 +125,7 @@ final readonly class HowTheHandoffReads
             WhereTheHandoffStands::Unprovisioned => null,
             WhereTheHandoffStands::Ready, WhereTheHandoffStands::Pending, WhereTheHandoffStands::Connected, WhereTheHandoffStands::Failed
                 => sprintf('stacks.handoff.stands.%s', $stands->value),
+            WhereTheHandoffStands::Something => TheWordsForSomethingElse::SAID,
         };
     }
 

@@ -27,6 +27,7 @@ final readonly class WhereTakingItOffGot
         private bool $surveyed,
         private ?array $removed = null,
         private ?WhatWasLeftBehind $left = null,
+        private WhereTheUninstallStands $said = WhereTheUninstallStands::Surveyed,
     ) {}
 
     /** Everything is listed with its size, and nothing has been removed. */
@@ -53,6 +54,12 @@ final readonly class WhereTakingItOffGot
         return new self(surveyed: false, removed: [$gone, $credentials], left: $left);
     }
 
+    /** Where the stack said it got in a word this app has no word for: not a reading, and nothing named as removed. */
+    public static function unsaid(): self
+    {
+        return new self(surveyed: false, said: WhereTheUninstallStands::Something);
+    }
+
     /** Whether this is a reading, which is the only answer a removal can be agreed against. */
     public function isAReading(): bool
     {
@@ -66,19 +73,22 @@ final readonly class WhereTakingItOffGot
      * @template TRehearsed of object
      * @template TComplete of object
      * @template TPartial of object
+     * @template TSomething of object
      *
      * @param Closure(): TSurveyed                                                  $surveyed
      * @param Closure(): TRehearsed                                                 $rehearsed
      * @param Closure(NamedOnTheManifest, NamedOnTheManifest): TComplete            $complete
      * @param Closure(NamedOnTheManifest, NamedOnTheManifest, WhatWasLeftBehind): TPartial $partial
+     * @param Closure(): TSomething                                                 $something
      *
-     * @return TSurveyed|TRehearsed|TComplete|TPartial
+     * @return TSurveyed|TRehearsed|TComplete|TPartial|TSomething
      */
-    public function either(Closure $surveyed, Closure $rehearsed, Closure $complete, Closure $partial): object
+    public function either(Closure $surveyed, Closure $rehearsed, Closure $complete, Closure $partial, Closure $something): object
     {
         $removed = $this->removed;
 
         return match (true) {
+            $this->said === WhereTheUninstallStands::Something => $something(),
             $this->surveyed => $surveyed(),
             $removed === null => $rehearsed(),
             $this->left instanceof WhatWasLeftBehind => $partial($removed[0], $removed[1], $this->left),

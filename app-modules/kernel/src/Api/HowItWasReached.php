@@ -21,11 +21,14 @@ namespace Modules\Kernel\Api;
  * Written out here rather than derived from the contract for {@see Severity}'s
  * reason: this module may not read a file and may not know the SDK exists.
  */
-enum HowItWasReached: string
+enum HowItWasReached: string implements AWordFromTheStack
 {
     /** A capability was asked for, and the core decided what answers it. */
     case Asked = 'asked';
 
     /** A service was named outright, and the core wired what it was told. */
     case ByName = 'by-name';
+
+    /** A way of reaching the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

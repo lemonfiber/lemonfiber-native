@@ -207,7 +207,7 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
         $asked = $this->asked;
         $offered = $this->invitation;
 
-        if (! $asked instanceof AnInvitationAskedFor || ! $offered instanceof AnInvitation || ! $offered->wasRehearsed() || ! $offered->standing()->leavesSomethingToHandOver()) {
+        if (! $asked instanceof AnInvitationAskedFor || ! $offered instanceof AnInvitation || ! $offered->wasRehearsed() || ! $offered->standing()->leavesSomethingToHandOver() || ! $offered->isOffered()) {
             return;
         }
 

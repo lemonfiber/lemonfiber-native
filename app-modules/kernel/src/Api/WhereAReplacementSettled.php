@@ -12,7 +12,7 @@ use function sprintf;
  * Only {@see self::Replaced} is a replacement that landed; every other case is
  * said in its own words, and none of them is drawn as one.
  */
-enum WhereAReplacementSettled: string
+enum WhereAReplacementSettled: string implements AWordFromTheStack
 {
     /** Nothing was attempted: this only said what a replacement would do. */
     case Rehearsed = 'rehearsed';
@@ -35,9 +35,15 @@ enum WhereAReplacementSettled: string
     /** A replacement for it does not come from here. */
     case Elsewhere = 'elsewhere';
 
+    /** What it came to, in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.credentials.replace.settled.%s', $this->value);
+        return match ($this) {
+            self::Rehearsed, self::Replaced, self::ReplacedUnproven, self::Unproven, self::Refused, self::Unknown, self::Elsewhere => sprintf('stacks.credentials.replace.settled.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

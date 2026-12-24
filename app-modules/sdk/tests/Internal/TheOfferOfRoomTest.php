@@ -11,6 +11,7 @@ use function iterator_to_array;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\TheRoomGivenBack;
 use Modules\Kernel\Api\TheRoomOnOffer;
+use Modules\Kernel\Api\WhatALineIsAbout;
 use Modules\Sdk\Api\SpaceIsUnreadable;
 use Modules\Sdk\Internal\TheOfferOfRoom;
 
@@ -121,6 +122,18 @@ it('skips a line that costs something without reading the rest of it', function 
     expect(theCategoriesOffered(TheOfferOfRoom::in(aReckoningOffering([['reclaim' => 'by_losing_content']]))))->toBe([]);
 });
 
+it('skips a line whose cost is a word this app has no word for, and reads a category in one as something, offered for nothing', function (): void {
+    $offer = TheOfferOfRoom::in(aReckoningOffering([
+        aLineToGetBack('orphaned', 'free'),
+        aLineToGetBack('cache', 'the_easy_win', 9, 4),
+        aLineToGetBack('orphaned', 'the_easy_win'),
+    ]));
+
+    expect(theCategoriesOffered($offer))->toBe(['something 9/10 4', 'orphaned 30/31 12'])
+        ->and($offer->holds(WhatALineIsAbout::Something))->toBeFalse()
+        ->and($offer->holds(WhatALineIsAbout::Orphaned))->toBeTrue();
+});
+
 it('refuses an offer it cannot read, naming where', function (array $data, string $refused): void {
     expect(fn(): TheRoomOnOffer => TheOfferOfRoom::in($data))->toThrow(SpaceIsUnreadable::class, $refused);
 })->with([
@@ -128,10 +141,8 @@ it('refuses an offer it cannot read, naming where', function (array $data, strin
     'an entry that is not one' => [aReckoningOffering([aLineToGetBack('orphaned', 'the_easy_win'), 'one']), 'Entry 1 of `reclaimable`'],
     'no name' => [[...aReckoningOffering([]), 'agreement' => ' '], 'no readable `agreement`'],
     'no cost' => [aReckoningOffering([['category' => ['of' => 'orphaned']]]), 'no readable `reclaimable[0].reclaim`'],
-    'a cost it has no case for' => [aReckoningOffering([aLineToGetBack('orphaned', 'free')]), '`reclaimable[0].reclaim` is `free`'],
     'no category' => [aReckoningOffering([['reclaim' => 'the_easy_win', 'tally' => []]]), 'no readable `reclaimable[0].category`'],
     'a category with no word' => [aReckoningOffering([['category' => [], 'reclaim' => 'the_easy_win']]), 'no readable `reclaimable[0].category.of`'],
-    'a category it has no case for' => [aReckoningOffering([aLineToGetBack('cache', 'the_easy_win')]), '`reclaimable[0].category.of` is `cache`'],
     'no tally' => [aReckoningOffering([['category' => ['of' => 'orphaned'], 'reclaim' => 'the_easy_win']]), 'no readable `reclaimable[0].tally`'],
     'a physical figure below nothing' => [aReckoningOffering([aLineToGetBack('orphaned', 'the_easy_win', -1)]), 'no readable `reclaimable[0].tally.physical`'],
     'a file count that is not one' => [aReckoningOffering([['category' => ['of' => 'orphaned'], 'reclaim' => 'the_easy_win', 'tally' => ['files' => '12', 'logical' => 1, 'physical' => 1]]]), 'no readable `reclaimable[0].tally.files`'],

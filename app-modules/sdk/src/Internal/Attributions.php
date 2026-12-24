@@ -77,7 +77,7 @@ final readonly class Attributions
     {
         $word = self::text($attributed, WireField::Origin);
 
-        $who = WhoSetIt::tryFrom($word) ?? throw OriginIsUnreadable::nobodyHere($word);
+        $who = TheWord::in(WhoSetIt::tryFrom($word), WhoSetIt::Something);
 
         try {
             return match ($who) {
@@ -87,6 +87,7 @@ final readonly class Attributions
                 WhoSetIt::Unknown => WhoPutItThere::unknown(self::text($attributed, WireField::Why)),
                 WhoSetIt::Overridden => WhoPutItThere::overridden(self::text($attributed, WireField::Named), self::replaced($attributed)),
                 WhoSetIt::Orphaned => WhoPutItThere::orphaned(self::text($attributed, WireField::Named)),
+                WhoSetIt::Something => WhoPutItThere::something(),
             };
         } catch (AnOriginIsUnnamed $why) {
             throw OriginIsUnreadable::namingNobody($why);

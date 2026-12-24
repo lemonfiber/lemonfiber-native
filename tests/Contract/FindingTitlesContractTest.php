@@ -7,15 +7,18 @@ use Modules\Kernel\Api\AFoundTitle;
 use Modules\Kernel\Api\FindingTitles;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowAFoundTitleIsKnown;
+use Modules\Kernel\Api\HowASearchWent;
 use Modules\Kernel\Api\HowTheKindsWent;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\KindOfTitle;
 use Modules\Kernel\Api\Nonce;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\UnitOfTitle;
 use Modules\Kernel\Api\WhatASearchFound;
 use Modules\Kernel\Api\WhatCanBeAskedFor;
@@ -196,12 +199,31 @@ it('a page this app cannot read is an answer it could not read, never a shorter 
     'a title with no id' => [[], [['kind' => 'movies', 'title' => 'Dune', 'stands' => 'askable']]],
     'a title with a blank id' => [[], [['id' => ' ', 'kind' => 'movies', 'title' => 'Dune', 'stands' => 'askable']]],
     'a title with a blank name' => [[], [['id' => '1', 'kind' => 'movies', 'title' => ' ', 'stands' => 'askable']]],
-    'a kind this app has no word for' => [[], [['id' => '1', 'kind' => 'games', 'title' => 'Dune', 'stands' => 'askable']]],
-    'a standing this app has no word for' => [[], [['id' => '1', 'kind' => 'movies', 'title' => 'Dune', 'stands' => 'gone']]],
     'a year that is not a number' => [[], [['id' => '1', 'kind' => 'movies', 'title' => 'Dune', 'year' => '2021', 'stands' => 'askable']]],
     'a token that is not text' => [[], [['id' => '1', 'kind' => 'movies', 'title' => 'Dune', 'stands' => 'askable', 'found' => 7]]],
     'an approximate that is not yes or no' => [[], [['id' => '1', 'kind' => 'movies', 'title' => 'Dune', 'stands' => 'askable', 'approximate' => 'yes']]],
 ]);
+
+it('reads a kind or a standing this app has no word for as such, and every other title on the page beside it', function (): void {
+    expect(howTheSearchWent(aFinderAnswered(MockResponse::make((string) json_encode(whatTheCoreFound([], [
+        ['id' => '1', 'kind' => 'from-a-newer-stack', 'title' => 'Dune', 'stands' => 'askable'],
+        ['id' => '2', 'kind' => 'movies', 'title' => 'Dune: Part Two', 'year' => 2024, 'stands' => 'from-a-newer-stack'],
+        ['id' => '3', 'kind' => 'tv', 'title' => 'Dune: Prophecy', 'stands' => 'partly-here'],
+    ]))))))->toBe(sprintf('What you ask for arrives without waiting for a yes.|page-2|1:%1$s:Dune:-:askable:-:itself,2:movies:Dune: Part Two:2024:%1$s:-:itself,3:tv:Dune: Prophecy:-:partly-here:-:itself', TheWordsForSomethingElse::WORD));
+});
+
+it('searches among no kind or unit this app has no word for, and no request leaves the app for it', function (): void {
+    $finders = aFinderAnswered(MockResponse::make((string) json_encode(whatTheCoreFound())));
+
+    foreach ([WhichTitles::of(KindOfTitle::Something, UnitOfTitle::Album), WhichTitles::of(KindOfTitle::Music, UnitOfTitle::Something)] as $among) {
+        $words = WhatToLookFor::typed('rumours')->among($among);
+
+        expect(static fn(): HowASearchWent => $finders->firstPage(aHouseToSearch(), Session::of('a-session-not-a-secret'), $words))->toThrow(NotAWordToSend::class)
+            ->and(static fn(): HowASearchWent => $finders->pageAfter(aHouseToSearch(), Session::of('a-session-not-a-secret'), $words, WhereTheNextPageBegins::at('page-2')))->toThrow(NotAWordToSend::class);
+    }
+
+    MockClient::global()->assertNothingSent();
+});
 
 it('an answer that is not a page at all is an answer it could not read', function (): void {
     expect(howTheSearchWent(aFinderAnswered(MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'askable', 'data' => 'nothing'])))))
@@ -273,11 +295,19 @@ it('reads a title of music or books with its unit and who made it, and asks with
     expect(whatTheFinderAsked())->toBe(['/api/askable?kind=music&unit=album&term=rumours', '/api/askable?kind=music&unit=album&term=rumours&after=page-2']);
 });
 
-it('a unit this app has no word for, or a maker that is not words, is an answer it could not read', function (array $title): void {
+it('reads a unit this app has no word for as such, beside the rest of the title', function (): void {
+    $finders = aFinderAnswered(MockResponse::make((string) json_encode(whatTheCoreFound(['next' => null], [
+        ['id' => 'mb-1', 'kind' => 'music', 'unit' => 'from-a-newer-stack', 'title' => 'Dreams', 'by' => 'Fleetwood Mac', 'stands' => 'askable'],
+        ['id' => 'mb-2', 'kind' => 'music', 'unit' => 'artist', 'title' => 'Fleetwood Mac', 'by' => null, 'stands' => 'on-its-way'],
+    ]))));
+
+    expect(whoMadeWhatWasFound($finders, WhatToLookFor::typed('dreams')))->toBe(sprintf('mb-1:music/%s:Fleetwood Mac,mb-2:music/artist:-', TheWordsForSomethingElse::WORD));
+});
+
+it('a unit or a maker that is not words is an answer it could not read', function (array $title): void {
     expect(howTheSearchWent(aFinderAnswered(MockResponse::make((string) json_encode(whatTheCoreFound([], [$title]))))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->name);
 })->with([
-    'a unit this app has no word for' => [['id' => '1', 'kind' => 'music', 'unit' => 'single', 'title' => 'Dreams', 'stands' => 'askable']],
     'a unit that is not a word' => [['id' => '1', 'kind' => 'music', 'unit' => 3, 'title' => 'Dreams', 'stands' => 'askable']],
     'a maker that is not words' => [['id' => '1', 'kind' => 'music', 'unit' => 'album', 'title' => 'Dreams', 'by' => 7, 'stands' => 'askable']],
 ]);
@@ -339,11 +369,17 @@ it('comes away with the obstacle where the core would not list what can be asked
     'no table at all' => [MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'askable-kinds', 'data' => 'nothing'])), KindOfObstacle::AnswerCouldNotBeRead],
     'kinds that are not a list' => [MockResponse::make((string) json_encode(whatTheCoreListed('music'))), KindOfObstacle::AnswerCouldNotBeRead],
     'a kind that is not one' => [MockResponse::make((string) json_encode(whatTheCoreListed(['music']))), KindOfObstacle::AnswerCouldNotBeRead],
-    'a kind this app has no word for' => [MockResponse::make((string) json_encode(whatTheCoreListed([['kind' => 'games', 'units' => []]]))), KindOfObstacle::AnswerCouldNotBeRead],
     'a kind with no units' => [MockResponse::make((string) json_encode(whatTheCoreListed([['kind' => 'music']]))), KindOfObstacle::AnswerCouldNotBeRead],
-    'a unit this app has no word for' => [MockResponse::make((string) json_encode(whatTheCoreListed([['kind' => 'music', 'units' => ['single']]]))), KindOfObstacle::AnswerCouldNotBeRead],
     'a unit that is not a word' => [MockResponse::make((string) json_encode(whatTheCoreListed([['kind' => 'music', 'units' => [1]]]))), KindOfObstacle::AnswerCouldNotBeRead],
 ]);
+
+it('reads a kind or a unit this app has no word for as such, beside every other kind listed', function (): void {
+    expect(whatCouldBeAskedFor(aFinderAnswered(MockResponse::make((string) json_encode(whatTheCoreListed([
+        ['kind' => 'movies', 'units' => []],
+        ['kind' => 'from-a-newer-stack', 'units' => ['album']],
+        ['kind' => 'music', 'units' => ['from-a-newer-stack', 'album']],
+    ]))))))->toBe(sprintf('films-and-series,%1$s/album+%1$s/album,music/album+music/%1$s+music/album', TheWordsForSomethingElse::WORD));
+});
 
 it('stands in for a stack with lists of what can be asked for, and pages of music, the contract would accept', function (): void {
     expect(WhatTheContractAccepts::complaintsAbout('AskableKindsEnvelope', whatTheCoreListed()))

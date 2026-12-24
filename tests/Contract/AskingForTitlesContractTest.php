@@ -11,6 +11,7 @@ use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\KindOfTitle;
 use Modules\Kernel\Api\Nonce;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
@@ -231,8 +232,24 @@ it('an answer this app cannot read is an answer it could not read, never a short
     'no sentence' => [['said' => null]],
     'a blank sentence' => [['said' => ' ']],
     'no outcome' => [['outcome' => null]],
-    'an outcome this app has no word for' => [['outcome' => 'declined']],
     'no saying whether it was rehearsed' => [['rehearsed' => 'yes']],
+]);
+
+it('reads an outcome this app has no word for as such, and the rest of the answer beside it', function (): void {
+    expect(askingForIt(anAskerAnswered(MockResponse::make((string) json_encode(whatTheCoreSaidOfTheAsk(['outcome' => 'from-a-newer-stack']))))))
+        ->toBe(sprintf('%s|rehearsed|Asking for Dune waits for a yes, and leaves room for 1 more film this month.', WhatAnAskBecame::Something->value));
+});
+
+it('asks for no title whose kind or unit this app has no word for, and no request leaves the app for it', function (AFoundTitle $title): void {
+    $asking = anAskerAnswered(MockResponse::make((string) json_encode(whatTheCoreSaidOfTheAsk())));
+
+    expect(static fn(): HowAnAskWent => $asking->rehearse(aHouseToAskIn(), Session::of('a-session-not-a-secret'), $title))->toThrow(NotAWordToSend::class)
+        ->and(static fn(): HowAnAskWent => $asking->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), $title, IdempotencyKey::of('an-ask-key')))->toThrow(NotAWordToSend::class);
+
+    MockClient::global()->assertNothingSent();
+})->with([
+    'a kind' => [AFoundTitle::listed('438631', KindOfTitle::Something, 'Dune', WhenItCameOut::in(2021), WhereAFoundTitleStands::Askable)],
+    'a unit' => [AFoundTitle::curated('a-1', KindOfTitle::Music, UnitOfTitle::Something, 'Dreams', 'Fleetwood Mac', WhenItCameOut::in(1977), WhereAFoundTitleStands::Askable)],
 ]);
 
 it('stands in for a stack with payloads the contract would accept', function (): void {

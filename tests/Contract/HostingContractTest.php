@@ -295,16 +295,16 @@ it('tells a session that has ended from a stack that is not answering', function
     }
 });
 
-it('a listing this app cannot read is an obstacle, not a shorter list', function (): void {
-    // The direction of error that matters. A row dropped for being unreadable
-    // is one fewer command shown as not coming back, and an operator reading a
-    // short list concludes the reboot went better than it did.
+it('a listing with a standing this app has no word for keeps the row, read as one, never a shorter list', function (): void {
+    // The direction of error that matters. A row dropped for its word is one
+    // fewer command shown as not coming back, and an operator reading a short
+    // list concludes the reboot went better than it did.
     MockClient::destroyGlobal();
     MockClient::global([MockResponse::make(
         (string) json_encode(whatAHostingMachineSends('a-word-this-app-does-not-read')),
     )]);
 
-    expect(everythingKeptBy(new Keepers(new PinnedClients(), SequencedEntropy::counting())))->toEqual(KindOfObstacle::AnswerCouldNotBeRead->value);
+    expect(everythingKeptBy(new Keepers(new PinnedClients(), SequencedEntropy::counting())))->toEqual('Watching the library/lemonfiber watch --all/hosted | Seeding what you share/lemonfiber seed/something');
 });
 
 it('an unsupported machine with nothing to do instead is an obstacle', function (): void {
@@ -621,7 +621,6 @@ it('an account of an act this app cannot read is an answer it could not read', f
         'files that are not a list' => whatAHandoverSends(['touched' => 'a.service']),
         'a blank file' => whatAHandoverSends(['touched' => ['a.service', ' ']]),
         'a removal that started something' => whatAHandoverSends(['installed' => false, 'started' => true]),
-        'a standing nobody reads' => whatAHandoverSends(row: ['standing' => 'running']),
         'a standing that is not a word' => whatAHandoverSends(row: ['standing' => 7]),
         'somewhere to write that is no path' => whatAHandoverSends(row: ['output' => ' ']),
         'somewhere to write that is not text' => whatAHandoverSends(row: ['output' => 42]),
@@ -630,6 +629,11 @@ it('an account of an act this app cannot read is an answer it could not read', f
     foreach ($spoiled as $which => $body) {
         expect(whatTheAdapterMakesOf($body))->toEqual(KindOfObstacle::AnswerCouldNotBeRead->value, $which);
     }
+});
+
+it('an account of an act whose standing this app has no word for reads it as one, with the rest of the act', function (): void {
+    expect(whatTheAdapterMakesOf(whatAHandoverSends(row: ['standing' => 'running'])))
+        ->toEqual('install watch; rehearsed no; started yes; something; writes to /home/me/.local/state/lemonfiber/hosted/watch.log; touched /home/me/.config/systemd/user/lemonfiber-watch.service');
 });
 
 it('a reading with no account of an act is not taken for one', function (): void {

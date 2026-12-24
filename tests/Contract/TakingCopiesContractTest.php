@@ -198,6 +198,13 @@ it('asking after a copy tells a refused session from a stack that is not answeri
     }
 });
 
+it('a report of a copy whose scope this app has no word for reads the scope as one, with the rest of the report', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackReportsOfACopy(['scope' => ['scope' => 'everything']])))]);
+
+    expect(whatBecameOfTheCopy(new Copiers(new PinnedClients(), SequencedEntropy::counting())))->toEqual('something|pruned lemonfiber-20260901-0300-full,lemonfiber-20260902-0300-full|1200000000 of 629145600 past it|secret|carried_out');
+});
+
 it('a report this app cannot read is an answer it could not read, never a shorter report', function (array $changed): void {
     MockClient::destroyGlobal();
     MockClient::global([MockResponse::make((string) json_encode(whatAStackReportsOfACopy($changed)))]);
@@ -205,7 +212,6 @@ it('a report this app cannot read is an answer it could not read, never a shorte
     expect(whatBecameOfTheCopy(new Copiers(new PinnedClients(), SequencedEntropy::counting())))->toEqual(KindOfObstacle::AnswerCouldNotBeRead->name);
 })->with([
     'no scope' => [['scope' => null]],
-    'a scope with no word this app knows' => [['scope' => ['scope' => 'everything']]],
     'a service with a blank name' => [['scope' => ['scope' => 'service', 'name' => '  ']]],
     'an existing setup with a blank tree' => [['scope' => ['scope' => 'existing', 'project' => 'media', 'trees' => [['host_path' => ' ', 'archive_path' => 'existing/0']]]]],
     'a removed copy with a blank name' => [['pruned' => ['lemonfiber-20260901-0300-full', ' ']]],

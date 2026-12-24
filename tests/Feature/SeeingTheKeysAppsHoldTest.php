@@ -235,7 +235,7 @@ it('says an app key revoke the stack refused in its words, beside the keys as th
     $unread->revoke();
 
     expect($drawn)->toContain(aKeysLine('stacks.keys.not_revoked'), 'No key is called that.', 'There is nothing to revoke.', 'den')
-        ->and($unread->answered?->keys)->toBe([])
+        ->and(array_map(static fn(AKeyAsShown $key): string => $key->name, $unread->answered->keys ?? []))->toBe(array_map(static fn(AKeyAsShown $key): string => $key->name, $screen->answer()->keys))
         ->and($unread->answered?->refused?->said)->toBe('No key is called that.');
 });
 

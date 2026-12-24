@@ -287,6 +287,29 @@ it('asks nothing where the stack offered nothing', function (): void {
         ->and($screen->wouldChange())->toBe(0);
 });
 
+it('says where the services stand in a word this app has no word for, says in place of an update that this app has to be updated to take one, and sends no update when asked anyway', function (): void {
+    $keeping = AStackThatKeepsCurrent::with(Upkeep::reported(
+        AgainstThePins::Something,
+        Releases::these(Release::called('4.1.0', noticeable: true, withdrawn: false, delivers: WhatAReleaseDelivers::said('Adds series search.'))),
+        Services::these(ServiceId::called('jellyfin'), ServiceId::called('sonarr')),
+        Services::none(),
+        TheUpkeepScreenOfTheLoft::whatLastNightCameTo(),
+        HowTheNotesStand::Current,
+        TheStackEdits::none(),
+    ));
+    $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen($keeping);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    $screen->wouldYouLike();
+    $screen->agree();
+
+    expect($screen->answer()->offer)->toBeNull()
+        ->and($drawn->said())->toContain(__('words.something_else'), __('words.update_to_do_it'), 'Adds series search.')
+        ->and($drawn->offers())->not->toContain(trans_choice('updates.take_them', 2))
+        ->and($screen->asking())->toBeNull()
+        ->and($keeping->taken())->toBe([]);
+});
+
 it('sends what was agreed to, and nothing where nothing was', function (): void {
     $keeping = AStackThatKeepsCurrent::with(TheUpkeepScreenOfTheLoft::anEveningWorthSpending());
     $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen($keeping);

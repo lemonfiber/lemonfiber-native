@@ -25,7 +25,7 @@ use function sprintf;
  * {@see Conclusion} uses: the case that means nothing is wrong reads first, so
  * a reader meets the ordinary outcome before the exceptions to it.
  */
-enum WhatBecameOfIt: string
+enum WhatBecameOfIt: string implements AWordFromTheStack
 {
     /** It was put right. */
     case Fixed = 'fixed';
@@ -76,6 +76,9 @@ enum WhatBecameOfIt: string
      */
     case Unmanaged = 'unmanaged';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /**
      * Whether anything was changed on the machine.
      *
@@ -114,6 +117,14 @@ enum WhatBecameOfIt: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.mended.%s', $this->value);
+        return match ($this) {
+            self::Fixed,
+            self::FixFailed,
+            self::Stopped,
+            self::Declined,
+            self::WouldOverwrite,
+            self::Unmanaged => sprintf('health.mended.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

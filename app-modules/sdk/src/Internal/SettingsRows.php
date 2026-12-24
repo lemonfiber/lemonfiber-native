@@ -6,7 +6,6 @@ namespace Modules\Sdk\Internal;
 
 use function array_is_list;
 use function array_key_exists;
-use function array_map;
 use function is_array;
 use function is_string;
 
@@ -99,10 +98,10 @@ final readonly class SettingsRows
         $whose = Required::rows($row, WireField::Whose, SettingsAreUnreadable::missing($where));
         $of = Required::text($whose, WireField::Of, SettingsAreUnreadable::missing(APath::beneath($where, WireField::Of->value)));
 
-        return match (WhichOwner::tryFrom($of)) {
+        return match (TheWord::in(WhichOwner::tryFrom($of), WhichOwner::Something)) {
             WhichOwner::Core => WhoseASettingIs::theCores(),
             WhichOwner::Namespace => WhoseASettingIs::theNamespaces(Required::text($whose, SettingsField::Namespace, SettingsAreUnreadable::missing(APath::beneath($where, SettingsField::Namespace->value)))),
-            null => throw SettingsAreUnreadable::word(APath::beneath($where, WireField::Of->value), $of, ...array_map(static fn(WhichOwner $case): string => $case->value, WhichOwner::cases())),
+            WhichOwner::Something => WhoseASettingIs::unnamed(),
         };
     }
 

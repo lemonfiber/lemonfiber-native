@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * Where the user and group the stack's services run as come from, as the stack says it.
  */
-enum WhereTheServiceUserComesFrom: string
+enum WhereTheServiceUserComesFrom: string implements AWordFromTheStack
 {
     case Set = 'set';
 
@@ -17,9 +17,15 @@ enum WhereTheServiceUserComesFrom: string
 
     case StackOwner = 'stack-owner';
 
+    /** Where they come from, in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for the line saying where they come from. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('settled.runs_as_from.%s', $this->value);
+        return match ($this) {
+            self::Set, self::PartSet, self::StackOwner => sprintf('settled.runs_as_from.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

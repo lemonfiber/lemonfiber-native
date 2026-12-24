@@ -200,7 +200,8 @@ final readonly class Upkeep
      */
     public function hasSomethingToOffer(): bool
     {
-        return $this->pins->hasAnUpdateToTake()
+        return TheActItDecides::isOffered($this->pins)
+            && $this->pins->hasAnUpdateToTake()
             && ! $this->changing->isEmpty()
             && ! $this->runningAWithdrawnRelease();
     }

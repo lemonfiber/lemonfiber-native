@@ -185,6 +185,7 @@ final readonly class HowWhatSetupDecidedReads
         $goes = $setting->whose()->either(
             core: fn(): AsText => AsText::of($this->goes->to(AStacksScreen::OwnSettings)),
             namespace: fn(string $plugin): AsText => AsText::of($this->goes->aPluginsSettings($plugin)),
+            unnamed: static fn(): AsText => AsText::nothing(),
         )->said;
 
         return new ADecisionAsShown($decision->key, $affects, $setting->value()->said(), isSet: $setting->value()->isHeld(), costSaid: $this->cost($decision->cost), how: HowADecisionIsChanged::Here, goes: $goes, command: '', standsSaid: '', setting: $named);

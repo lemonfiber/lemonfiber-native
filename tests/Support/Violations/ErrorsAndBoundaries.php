@@ -404,14 +404,16 @@ final readonly class ErrorsAndBoundaries
                 }
                 PHP, 'D10 — this writes the word of Modules\Kernel\Api\APrivilegedShape into text where it may be Something'),
 
-            // D10's sending half: a port asked an act holding a word that
-            // decides it, which nothing refuses before it is sent.
-            Fixture::suite('D10', 'app-modules/health/src/Fixtures/TakesAShape.php', <<<'PHP'
+            // D10's sending half: a port the sdk module implements, so one
+            // that asks the stack, asked an act holding a word that decides
+            // it, which nothing refuses before it is sent. Its sdk adapter is a
+            // companion.
+            Fixture::suite('D10', 'app-modules/kernel/src/Api/Fixtures/TakesAShape.php', <<<'PHP'
                 <?php
 
                 declare(strict_types=1);
 
-                namespace Modules\Health\Fixtures;
+                namespace Modules\Kernel\Api\Fixtures;
 
                 use Modules\Kernel\Api\AShapeTaken;
 
@@ -419,7 +421,7 @@ final readonly class ErrorsAndBoundaries
                 {
                     public function take(AShapeTaken $taken): void;
                 }
-                PHP, 'has every act a port is asked'),
+                PHP, 'has every act a port asks of the stack'),
         ];
     }
 

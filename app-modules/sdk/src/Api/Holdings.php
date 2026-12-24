@@ -20,6 +20,7 @@ use Modules\Kernel\Api\Shelf;
 use Modules\Kernel\Api\WhatTheyMayWatch;
 use Modules\Kernel\Api\WhenItCameOut;
 use Modules\Sdk\Api\Fields\HeldField;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatEachObstacleSaid;
 use Modules\Sdk\Internal\Wire;
 
@@ -168,10 +169,10 @@ final readonly class Holdings
     /**
      * What kind of thing one holding is.
      *
-     * A medium this build has not heard of is refused by name rather than read
-     * as {@see Medium::Other}. The two are different answers: one is a holding
-     * the core had no better word for, and the other is a stack speaking a
-     * vocabulary this release does not know.
+     * A medium this build has not heard of is read as {@see Medium::Something}
+     * rather than as {@see Medium::Other}. The two are different answers: one
+     * is a holding the core had no better word for, and the other is a stack
+     * speaking a vocabulary this release does not know.
      *
      * @param array<array-key, mixed> $said
      */
@@ -187,7 +188,7 @@ final readonly class Holdings
             throw ShelfIsUnreadable::holding($position);
         }
 
-        return Medium::tryFrom($medium) ?? throw ShelfIsUnreadable::medium($medium);
+        return TheWord::in(Medium::tryFrom($medium), Medium::Something);
     }
 
     /**

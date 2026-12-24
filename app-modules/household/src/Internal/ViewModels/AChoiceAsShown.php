@@ -14,11 +14,13 @@ final readonly class AChoiceAsShown
      * @param string $word   what choosing it hands the screen: the word the choice is kept under
      * @param bool   $chosen whether it is the one chosen now
      * @param string $named  the name the words carry, where they carry one
+     * @param bool   $offered whether it may be chosen: not where it is a word this app has no word for
      */
     public function __construct(
         public string $said,
         public string $word,
         public bool $chosen,
         public string $named = '',
+        public bool $offered = true,
     ) {}
 }

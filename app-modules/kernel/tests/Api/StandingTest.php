@@ -10,11 +10,11 @@ use function it;
 
 use Modules\Kernel\Api\Standing;
 
-it('reads the five the server sends', function (): void {
+it('reads the five the server sends, and a case for a word this app has no word for', function (): void {
     expect(array_map(
         static fn(Standing $standing): string => $standing->value,
         Standing::cases(),
-    ))->toBe(['actionable', 'guided', 'remediable', 'unknown', 'suppressed']);
+    ))->toBe(['actionable', 'guided', 'remediable', 'unknown', 'suppressed', 'something']);
 });
 
 it('offers a button where something here can act', function (): void {
@@ -33,4 +33,8 @@ it('offers no button where the operator has to act elsewhere', function (): void
 it('offers no button where there is no remedy and none where it is silenced', function (): void {
     expect(Standing::Unknown->offersAButton())->toBeFalse()
         ->and(Standing::Suppressed->offersAButton())->toBeFalse();
+});
+
+it('offers no button for a standing this app has no word for', function (): void {
+    expect(Standing::Something->offersAButton())->toBeFalse();
 });

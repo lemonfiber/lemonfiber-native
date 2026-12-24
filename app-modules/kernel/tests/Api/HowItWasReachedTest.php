@@ -14,7 +14,7 @@ it('spells both cases the way the contract spells them', function (): void {
     expect(array_map(
         static fn(HowItWasReached $case): string => $case->value,
         HowItWasReached::cases(),
-    ))->toBe(['asked', 'by-name']);
+    ))->toBe(['asked', 'by-name', 'something']);
 });
 
 it('keeps a capability the core resolved apart from a name somebody gave', function (): void {

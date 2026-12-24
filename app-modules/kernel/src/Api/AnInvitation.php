@@ -89,6 +89,13 @@ final readonly class AnInvitation
         return $this->suspended;
     }
 
+    /** Whether sending what a rehearsal described may be offered: not where a word of it is one this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->linked)
+            && (! $this->granted instanceof WhatWasGranted || $this->granted->isOffered());
+    }
+
     /** Whether this only described the invitation, making nothing. */
     public function wasRehearsed(): bool
     {

@@ -12,7 +12,7 @@ use function sprintf;
  * A declaration rather than anything the stack verified: the listing says so
  * beside it, in the stack's own words.
  */
-enum WhatAKeyIsFor: string
+enum WhatAKeyIsFor: string implements AWordFromTheStack
 {
     case HomeAssistant = 'home-assistant';
 
@@ -20,9 +20,15 @@ enum WhatAKeyIsFor: string
 
     case SomethingElse = 'other';
 
+    /** A purpose this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.keys.purpose.%s', $this->value);
+        return match ($this) {
+            self::HomeAssistant, self::AnAssistant, self::SomethingElse => sprintf('stacks.keys.purpose.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

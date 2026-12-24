@@ -183,10 +183,16 @@ it('refuses a summary missing a field, or holding one that is not what the contr
     expect(whyTheSummaryWasRefused(aDashboardSaying(aHealthSummary(['worst' => 7]))))->toContain('`worst`');
 });
 
-it('refuses a word for how a stack stands that it does not read, naming the words it does', function (): void {
-    expect(whyTheSummaryWasRefused(aDashboardSaying(aHealthSummary(['standing' => 'splendid']))))
-        ->toContain('`splendid`')
-        ->toContain('`healthy`, `stopped`, `unconfigured`, `advisory`, `degraded`, `broken`, `critical`, `unknown`');
+it('reads a word for how a stack stands that it has no word for as such, and the rest as it came', function (): void {
+    $summary = Summaries::in(aDashboardSaying(aHealthSummary(['standing' => 'from-a-newer-stack', 'affected' => [anAffectedRow()], 'wanting_attention' => 1])));
+    $items = iterator_to_array($summary, preserve_keys: false);
+
+    expect($summary->standing())->toBe(HowItStands::Something)
+        ->and($summary->wantingAttention())->toBe(1)
+        ->and($summary->worst())->toBe('The disk is nearly full')
+        ->and($items)->toHaveCount(1)
+        ->and($items[0]->check()->shown())->toBe('disk.space')
+        ->and($items[0]->severity())->toBe(Severity::Warning);
 });
 
 it('refuses an item it cannot read, naming the item rather than always the first', function (): void {
@@ -218,11 +224,16 @@ it('refuses a field of an item that is there and is not text', function (): void
     }
 });
 
-it('refuses a severity it does not read, naming the item and the words it does', function (): void {
-    expect(whyTheSummaryWasRefused(aDashboardSaying(aHealthSummary(['affected' => [anAffectedRow(), anAffectedRow(severity: 'dire')]]))))
-        ->toContain('Affected item 1 ')
-        ->toContain('`dire`')
-        ->toContain('`critical`, `error`, `warning`, `advisory`');
+it('reads a severity it has no word for as such, and the rest of the item and its siblings as they came', function (): void {
+    $items = iterator_to_array(Summaries::in(aDashboardSaying(aHealthSummary(['affected' => [anAffectedRow(), anAffectedRow('vpn.leak', 'from-a-newer-stack')]]))), preserve_keys: false);
+
+    expect($items)->toHaveCount(2)
+        ->and($items[0]->check()->shown())->toBe('disk.space')
+        ->and($items[0]->severity())->toBe(Severity::Warning)
+        ->and($items[1]->check()->shown())->toBe('vpn.leak')
+        ->and($items[1]->severity())->toBe(Severity::Something)
+        ->and($items[1]->summary())->toBe('The disk is nearly full')
+        ->and($items[1]->meaning())->toBe('New downloads will start failing soon');
 });
 
 it('hands a blank check, a blank remedy and a count below nothing to the values that refuse them', function (): void {
@@ -303,6 +314,7 @@ it('names no download where the stack has not said which are moving', function (
 })->with([
     'its source did not answer' => [['panel' => 'unavailable', 'data' => ['reason' => 'The download client did not answer']]],
     'its source is still being read' => [['panel' => 'pending']],
+    'it came back in a way this app has no word for' => [['panel' => 'stale', 'data' => []]],
 ]);
 
 it('refuses a summary whose downloads cannot be read, rather than naming fewer', function (mixed $transfers, string $said): void {
@@ -310,7 +322,7 @@ it('refuses a summary whose downloads cannot be read, rather than naming fewer',
 })->with([
     'no panel at all' => ['moving', '`transfers`'],
     'a panel in no state' => [['data' => []], '`panel`'],
-    'a panel in a state it has no word for' => [['panel' => 'stale', 'data' => []], '`panel`'],
+    'a panel in a state that is not a word' => [['panel' => 4, 'data' => []], '`panel`'],
     'a ready panel with no list' => [['panel' => 'ready', 'data' => 'two'], '`transfers`'],
     'a download that is not a row' => [['panel' => 'ready', 'data' => ['Dune']], '`transfers`'],
     'a download with a blank name' => [['panel' => 'ready', 'data' => [['name' => ' ']]], '`transfers`'],

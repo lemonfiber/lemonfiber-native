@@ -122,6 +122,11 @@
                     tone="tonal"
                     :disabled="$this->answer()->waitsForTheStack"
                 />
+            @elseif ($request->notOffered !== '')
+                {{-- Where it stands is a word this app has no word for, so
+                     nothing here says whether it waits on a decision, and
+                     neither is offered. --}}
+                <x-design::note>{{ __($request->notOffered) }}</x-design::note>
             @endif
         </x-design::card>
     @empty

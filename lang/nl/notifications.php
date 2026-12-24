@@ -28,6 +28,7 @@ return [
         'switch_for' => ':stack: :kind',
         'floor_for' => ':stack: problemen vanaf :floor',
         'raises_nothing' => 'Deze stack stuurt zoals hij is ingesteld geen meldingen.',
+        'still_reaches' => 'Deze komen nog steeds op deze telefoon binnen, en kunnen hier niet worden uitgezet.',
         'not_read' => 'Welke meldingen deze stack stuurt kon niet worden gelezen: :reason',
         'kept_off' => 'Nog steeds uit voor deze stack: :kinds.',
         'kept_floor' => 'Problemen worden gemeld vanaf :floor.',

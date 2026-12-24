@@ -13,7 +13,7 @@ use function sprintf;
  * nobody took up, and they are not the same answer: one was never acted on,
  * and the other was refused by the person it was for.
  */
-enum WhereAMemberStands: string
+enum WhereAMemberStands: string implements AWordFromTheStack
 {
     /** Invited, and the invitation is still open. */
     case Invited = 'invited';
@@ -30,9 +30,15 @@ enum WhereAMemberStands: string
     /** In the household, with the account switched off. */
     case Suspended = 'suspended';
 
+    /** A standing the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.invitation.member.%s', $this->value);
+        return match ($this) {
+            self::Invited, self::Lapsed, self::Declined, self::Active, self::Suspended => sprintf('stacks.invitation.member.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

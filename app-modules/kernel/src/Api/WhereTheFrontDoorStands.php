@@ -13,7 +13,7 @@ use function sprintf;
  * opposite ends: the first by starting the service, the second by giving the
  * machine an address the household can reach.
  */
-enum WhereTheFrontDoorStands: string
+enum WhereTheFrontDoorStands: string implements AWordFromTheStack
 {
     /** The door is where asking begins, and it is running. */
     case Established = 'established';
@@ -30,9 +30,15 @@ enum WhereTheFrontDoorStands: string
     /** Nothing is published to the household at all. */
     case None = 'none';
 
+    /** A standing the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.front_door.standing.%s', $this->value);
+        return match ($this) {
+            self::Established, self::LibraryOnly, self::Unreachable, self::Stranded, self::None => sprintf('stacks.front_door.standing.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

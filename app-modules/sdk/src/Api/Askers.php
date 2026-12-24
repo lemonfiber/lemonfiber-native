@@ -31,7 +31,8 @@ use Override;
  * No `name` is sent, so the core asks as the member the session belongs to.
  * No season is named either, which asks for every season of a series not
  * already here or on its way. Music and books are asked for with their unit. The rehearsal sends nothing and carries a key of its own, since a
- * rehearsal sent twice still changes nothing.
+ * rehearsal sent twice still changes nothing. A title whose kind or unit is a
+ * word this app has no word for is never asked for.
  */
 final readonly class Askers implements AskingForTitles
 {
@@ -51,6 +52,8 @@ final readonly class Askers implements AskingForTitles
 
     private function askFor(AFoundTitle $title): AskAction
     {
+        $title = $title->toBeSent();
+
         return $title->among()->either(
             filmsAndSeries: static fn(): AskAction => new AskAction(id: $title->id(), kind: $title->kind()->value, found: $title->vouched()->vouches() ? $title->vouched()->token() : null),
             of: static fn(KindOfTitle $kind, UnitOfTitle $unit): AskAction => new AskAction(id: $title->id(), kind: $kind->value, unit: $unit->value, found: $title->vouched()->vouches() ? $title->vouched()->token() : null),

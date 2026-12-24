@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * What a service published to the household network is to the people in the house.
  */
-enum WhatItFaces: string
+enum WhatItFaces: string implements AWordFromTheStack
 {
     /** Where asking for something begins. */
     case Asking = 'asking';
@@ -29,9 +29,15 @@ enum WhatItFaces: string
     /** Published to the household, with nothing saying what it is to them. */
     case Unstated = 'unstated';
 
+    /** What it is to the household, in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.front_door.facing.%s', $this->value);
+        return match ($this) {
+            self::Asking, self::Watching, self::Shelf, self::Operators, self::Carriage, self::Unstated => sprintf('stacks.front_door.facing.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

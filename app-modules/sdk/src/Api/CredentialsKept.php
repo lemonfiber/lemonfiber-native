@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -28,6 +27,7 @@ use Modules\Sdk\Internal\CertificateReplacementRead;
 use Modules\Sdk\Internal\CredentialGrantsRead;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -226,8 +226,7 @@ final readonly class CredentialsKept
     {
         $said = self::text($row, WireField::State, $position);
 
-        return WhereACredentialStands::tryFrom($said)
-            ?? throw CredentialsIsUnreadable::word(WireField::State, $said, $position, ...array_map(static fn(WhereACredentialStands $case): string => $case->value, WhereACredentialStands::cases()));
+        return TheWord::in(WhereACredentialStands::tryFrom($said), WhereACredentialStands::Something);
     }
 
     /**
@@ -239,8 +238,7 @@ final readonly class CredentialsKept
     {
         $said = self::text($row, WireField::Origin, $position);
 
-        return WhoMadeACredential::tryFrom($said)
-            ?? throw CredentialsIsUnreadable::word(WireField::Origin, $said, $position, ...array_map(static fn(WhoMadeACredential $case): string => $case->value, WhoMadeACredential::cases()));
+        return TheWord::in(WhoMadeACredential::tryFrom($said), WhoMadeACredential::Something);
     }
 
     /**

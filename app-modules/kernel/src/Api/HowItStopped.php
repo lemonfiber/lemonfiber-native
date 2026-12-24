@@ -20,7 +20,7 @@ use function sprintf;
  * an operator to read past the whole list, so {@see self::wantsAFix()} is what
  * a screen asks before it decides which heading a row goes under.
  */
-enum HowItStopped: string
+enum HowItStopped: string implements AWordFromTheStack
 {
     case RedownloadLoop = 'redownload-loop';
     case RepeatedImportFailure = 'repeated-import-failure';
@@ -29,11 +29,16 @@ enum HowItStopped: string
     case StalledDownload = 'stalled-download';
     case WaitingIndefinitely = 'waiting-indefinitely';
     case Slow = 'slow';
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 
     /** The key for what this kind of stopped means, said plainly. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.stopped.%s', $this->value);
+        return match ($this) {
+            self::RedownloadLoop, self::RepeatedImportFailure, self::CompletedNotImported, self::Orphaned, self::StalledDownload, self::WaitingIndefinitely, self::Slow => sprintf('health.stopped.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /** Whether somebody has to do something, which slow is the one kind that does not ask. */

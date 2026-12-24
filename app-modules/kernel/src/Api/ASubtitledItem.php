@@ -36,6 +36,22 @@ final readonly class ASubtitledItem
         return $this->filedAs;
     }
 
+    /** Whether fetching its subtitles may be offered: not where its kind is one this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->filedAs);
+    }
+
+    /** This item, to be sent: one filed as a kind this app has no word for is refused before anything is asked. */
+    public function toBeSent(): self
+    {
+        if (! $this->isOffered()) {
+            throw NotAWordToSend::for('kind of title');
+        }
+
+        return $this;
+    }
+
     /** The curator's own id for it. */
     public function id(): CuratorId
     {
