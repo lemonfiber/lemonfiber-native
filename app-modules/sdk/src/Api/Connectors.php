@@ -13,6 +13,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\HouseholdHandoffAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\HandingOverADevice;
 use Modules\Kernel\Api\HandoffSaysNothing;
@@ -25,11 +26,10 @@ use Modules\Kernel\Api\SomebodyInTheHousehold;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheDoorSaysNothing;
 use Modules\Kernel\Api\WhatBecameOfTheHandoff;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * The one place this application asks a stack to hand one person's device over, and follows it.
@@ -81,7 +81,7 @@ final readonly class Connectors implements HandingOverADevice
                 stillRunning: static fn(): WhatBecameOfTheHandoff => WhatBecameOfTheHandoff::underway($job),
                 finished: static fn(Envelope $envelope): WhatBecameOfTheHandoff
                     => WhatBecameOfTheHandoff::answered(Handoffs::in($envelope)),
-                ended: static fn(string $why): WhatBecameOfTheHandoff => WhatBecameOfTheHandoff::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): WhatBecameOfTheHandoff => WhatBecameOfTheHandoff::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return WhatBecameOfTheHandoff::noOutcome();

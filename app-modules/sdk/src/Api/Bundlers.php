@@ -13,6 +13,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\SupportAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\ABundleAsked;
 use Modules\Kernel\Api\ABundleFetched;
 use Modules\Kernel\Api\ABundleFile;
@@ -28,10 +29,9 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatFilenamesShow;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * Asking a stack for a support bundle, following it, and fetching it once written, through the SDK.
@@ -146,7 +146,7 @@ final readonly class Bundlers implements AskingForHelp
                 stillRunning: static fn(): HowTheBundleIsGoing => HowTheBundleIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowTheBundleIsGoing
                     => HowTheBundleIsGoing::done(TheBundle::in($envelope)),
-                ended: static fn(string $why): HowTheBundleIsGoing => HowTheBundleIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): HowTheBundleIsGoing => HowTheBundleIsGoing::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return HowTheBundleIsGoing::noOutcome();

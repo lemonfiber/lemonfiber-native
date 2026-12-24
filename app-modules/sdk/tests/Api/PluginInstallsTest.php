@@ -197,8 +197,15 @@ it('reads each adapter writing the files of the service it fronts, and an instal
 });
 
 it('reads a want of a kind this app has no word for as something, with everything else an install would leave held back', function (): void {
-    $wire = [...APluginAsItArrives::aReadingOnTheWire(), 'waiting' => [['service' => 'tdarr', 'wants' => [['kind' => 'beside', 'service' => 'tdarr-server'], ['kind' => 'secret', 'secret' => 'tdarr.key']]]]];
+    $wire = [...APluginAsItArrives::aReadingOnTheWire(), 'waiting' => [['service' => 'tdarr', 'wants' => [['kind' => 'from-a-newer-stack', 'service' => 'tdarr-server'], ['kind' => 'secret', 'secret' => 'tdarr.key']]]]];
     $held = TheServicesWaiting::these(AServiceWaiting::for(ServiceId::called('tdarr'), WhatAServiceWaitsFor::something(), WhatAServiceWaitsFor::aSecret('tdarr.key')));
+
+    expect(PluginInstalls::in(pluginsSaying(APluginAsItArrives::theAnswer($wire, APluginAsItArrives::AGREEMENT)['data'])))->toEqual(APluginAsItArrives::theWaitingReading($held));
+});
+
+it('reads a service waiting on the service of its plugin it runs beside, by that service\'s name', function (): void {
+    $wire = [...APluginAsItArrives::aReadingOnTheWire(), 'waiting' => [['service' => 'tdarr-node', 'wants' => [['kind' => 'beside', 'service' => 'tdarr']]]]];
+    $held = TheServicesWaiting::these(AServiceWaiting::for(ServiceId::called('tdarr-node'), WhatAServiceWaitsFor::aServiceBeside(ServiceId::called('tdarr'))));
 
     expect(PluginInstalls::in(pluginsSaying(APluginAsItArrives::theAnswer($wire, APluginAsItArrives::AGREEMENT)['data'])))->toEqual(APluginAsItArrives::theWaitingReading($held));
 });

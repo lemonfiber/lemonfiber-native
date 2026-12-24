@@ -37,6 +37,9 @@ final readonly class HowAServiceWaitingReads
     /** The catalogue key for the service it runs through. */
     private const string A_SERVICE = 'plugins.waiting.service';
 
+    /** The catalogue key for the service of its plugin it runs beside. */
+    private const string A_SERVICE_BESIDE = 'plugins.waiting.beside';
+
     /**
      * Each one, in the stack's order.
      *
@@ -79,6 +82,7 @@ final readonly class HowAServiceWaitingReads
             ),
             secret: static fn(string $secret): AWantAsShown => new AWantAsShown(new ALineToSay(self::A_SECRET, ['secret' => $secret]), '', $secret),
             service: static fn(ServiceId $service): AWantAsShown => new AWantAsShown(new ALineToSay(self::A_SERVICE, ['service' => $service->named()]), '', ''),
+            beside: static fn(ServiceId $service): AWantAsShown => new AWantAsShown(new ALineToSay(self::A_SERVICE_BESIDE, ['service' => $service->named()]), '', ''),
             something: static fn(): AWantAsShown => new AWantAsShown(new ALineToSay(TheWordsForSomethingElse::SAID, []), '', ''),
         );
     }

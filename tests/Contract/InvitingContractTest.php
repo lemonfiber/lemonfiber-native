@@ -30,6 +30,7 @@ use Modules\Kernel\Api\WhereTheInvitationStands;
 use Modules\Kernel\Api\WhetherTheyCanAsk;
 use Modules\Kernel\Api\WhoWasSwitchedOff;
 use Modules\Kernel\Api\WhoWasTakenBack;
+use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\Ushers;
 use Saloon\Http\Faking\MockClient;
@@ -224,6 +225,26 @@ it('says the stack has no outcome for work it no longer knows', function (): voi
 
     foreach ($ways as $which => $make) {
         expect(everythingTheInvitingSays($make()->whatBecameOf(aStackToInviteSomebodyTo(), Session::of('a-session-not-a-secret'), Job::named('j-1'))))->toBe('ended', $which);
+    }
+});
+
+it('reads why the work ended in a word this app has no word for as something, through the client that hands it on as unrecognised', function (): void {
+    $ended = MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'ended', 'data' => ['job' => 'j-1', 'action' => 'invite', 'ended' => 'from-a-newer-stack']]));
+    $ways = [
+        'the fake' => static fn(): Inviting => AStackThatInvites::answering(WhatBecameOfTheInvitation::ended(WhyTheWorkEnded::Something)),
+        'the adapter' => everyWayOfInviting($ended)['the adapter'],
+    ];
+
+    foreach ($ways as $which => $make) {
+        $why = $make()->whatBecameOf(aStackToInviteSomebodyTo(), Session::of('a-session-not-a-secret'), Job::named('j-1'))->either(
+            underway: static fn(): TheWordCarriedOut => new TheWordCarriedOut('underway'),
+            answered: static fn(): TheWordCarriedOut => new TheWordCarriedOut('answered'),
+            ended: static fn(?WhyTheWorkEnded $why): TheWordCarriedOut => new TheWordCarriedOut($why instanceof WhyTheWorkEnded ? $why->name : 'ended, not said why'),
+            refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut($because),
+            met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
+        )->said;
+
+        expect($why)->toBe(WhyTheWorkEnded::Something->name, $which);
     }
 });
 

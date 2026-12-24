@@ -18,6 +18,7 @@ use Lemonfiber\Sdk\Generated\PullAction;
 use Lemonfiber\Sdk\Generated\RefusalCode;
 use Lemonfiber\Sdk\Generated\RestartAction;
 use Lemonfiber\Sdk\Generated\UpAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\AgreedTo;
 use Modules\Kernel\Api\AStackEditCannotBeShown;
 use Modules\Kernel\Api\Entropy;
@@ -33,11 +34,10 @@ use Modules\Kernel\Api\WhatFormsThereAre;
 use Modules\Kernel\Api\WhatIsRunning;
 use Modules\Kernel\Api\WhatTheVerbCameTo;
 use Modules\Kernel\Api\WhatToDoWithIt;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\Quoted;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * The one place this application asks a stack what it is running, and tells it
@@ -188,7 +188,7 @@ final readonly class Supervisors implements Supervising
                 stillRunning: static fn(): HowAgreedWorkIsGoing => HowAgreedWorkIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowAgreedWorkIsGoing
                     => HowAgreedWorkIsGoing::done(Lifecycles::in($envelope)),
-                ended: static fn(string $why): HowAgreedWorkIsGoing => HowAgreedWorkIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): HowAgreedWorkIsGoing => HowAgreedWorkIsGoing::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return HowAgreedWorkIsGoing::noOutcome();

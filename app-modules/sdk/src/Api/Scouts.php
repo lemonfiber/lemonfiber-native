@@ -17,6 +17,7 @@ use Lemonfiber\Sdk\Generated\MigrateAdoptAction;
 use Lemonfiber\Sdk\Generated\MigrateBesideAction;
 use Lemonfiber\Sdk\Generated\MigrateImportAction;
 use Lemonfiber\Sdk\Generated\MigrateReplaceAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\AMoveAgreed;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\IdempotencyKey;
@@ -29,11 +30,10 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheMoveSaysNothing;
 use Modules\Kernel\Api\WhatBecameOfTheMove;
 use Modules\Kernel\Api\WhatWasFoundAlreadyHere;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * The one place this application asks a stack what is already on its machine, and moves in beside it.
@@ -133,7 +133,7 @@ final readonly class Scouts implements MovingIn
                 stillRunning: static fn(): WhatBecameOfTheMove => WhatBecameOfTheMove::underway($job),
                 finished: static fn(Envelope $envelope): WhatBecameOfTheMove
                     => WhatBecameOfTheMove::answered(WhatMovingInCameTo::in($envelope)),
-                ended: static fn(string $why): WhatBecameOfTheMove => WhatBecameOfTheMove::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): WhatBecameOfTheMove => WhatBecameOfTheMove::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return WhatBecameOfTheMove::noOutcome();

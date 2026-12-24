@@ -277,6 +277,7 @@ return [
         'choice' => 'The setting :setting, one of :choices',
         'secret' => 'The secret :secret',
         'service' => ':service, which is waiting itself',
+        'beside' => ':service, which it runs beside and which is waiting itself',
         'once_installed' => 'Held after install',
         'none_once_installed' => 'Nothing it brings waits for you',
         'nothing_said' => 'The stack does not say what it waits for.',

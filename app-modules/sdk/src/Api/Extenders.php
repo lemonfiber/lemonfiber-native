@@ -18,6 +18,7 @@ use Lemonfiber\Sdk\Generated\PluginProveAction;
 use Lemonfiber\Sdk\Generated\PluginRemoveAction;
 use Lemonfiber\Sdk\Generated\PluginRunAction;
 use Lemonfiber\Sdk\Generated\PluginUpdateAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\APlugin;
 use Modules\Kernel\Api\APluginInstallAgreed;
 use Modules\Kernel\Api\APluginProofAgreed;
@@ -40,12 +41,11 @@ use Modules\Kernel\Api\TheSigners;
 use Modules\Kernel\Api\UndoSaysNothing;
 use Modules\Kernel\Api\WhatWasFoundOfThePluginCatalogue;
 use Modules\Kernel\Api\WhatWasFoundOfThePlugins;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\Quoted;
 use Modules\Sdk\Internal\Signers;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * The one place this application asks a stack about its plugins, and to install, update, remove or prove one, or run one of its demand recipes.
@@ -229,7 +229,7 @@ final readonly class Extenders implements ExtendingTheStack
                 stillRunning: static fn(): HowExtendingItIsGoing => HowExtendingItIsGoing::underway($job),
                 finished: static fn(Envelope $envelope): HowExtendingItIsGoing
                     => HowExtendingItIsGoing::done(PluginInstalls::in($envelope)),
-                ended: static fn(string $why): HowExtendingItIsGoing => HowExtendingItIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): HowExtendingItIsGoing => HowExtendingItIsGoing::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return HowExtendingItIsGoing::noOutcome();

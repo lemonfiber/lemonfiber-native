@@ -13,6 +13,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\CompanionPairAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\FingerprintIsNotAFingerprint;
 use Modules\Kernel\Api\IdempotencyKey;
@@ -23,11 +24,10 @@ use Modules\Kernel\Api\PairingIsNotReadable;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatBecameOfThePairingCode;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * The one place this application asks a stack for a pairing code, and follows it.
@@ -79,7 +79,7 @@ final readonly class Pairers implements MakingPairingCodes
                 stillRunning: static fn(): WhatBecameOfThePairingCode => WhatBecameOfThePairingCode::underway($job),
                 finished: static fn(Envelope $envelope): WhatBecameOfThePairingCode
                     => WhatBecameOfThePairingCode::made(PairingCodes::in($envelope)),
-                ended: static fn(string $why): WhatBecameOfThePairingCode => WhatBecameOfThePairingCode::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): WhatBecameOfThePairingCode => WhatBecameOfThePairingCode::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return WhatBecameOfThePairingCode::noOutcome();

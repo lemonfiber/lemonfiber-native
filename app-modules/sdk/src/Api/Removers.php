@@ -13,6 +13,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\RemoveAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\ARemovalAgreed;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\IdempotencyKey;
@@ -24,11 +25,10 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SomebodyInTheHousehold;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatBecameOfTheRemoval;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * The one place this application asks a stack to take somebody out of the household.
@@ -104,7 +104,7 @@ final readonly class Removers implements RemovingSomebody
                 stillRunning: static fn(): WhatBecameOfTheRemoval => WhatBecameOfTheRemoval::underway($job),
                 finished: static fn(Envelope $envelope): WhatBecameOfTheRemoval
                     => WhatBecameOfTheRemoval::answered(Removals::in($envelope)),
-                ended: static fn(string $why): WhatBecameOfTheRemoval => WhatBecameOfTheRemoval::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): WhatBecameOfTheRemoval => WhatBecameOfTheRemoval::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return WhatBecameOfTheRemoval::noOutcome();

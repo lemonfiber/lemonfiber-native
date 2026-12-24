@@ -13,6 +13,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\UndoAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\ARunAgreedTo;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\HowPuttingARunBackIsGoing;
@@ -23,10 +24,9 @@ use Modules\Kernel\Api\PuttingARunBack;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Underway;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * Telling a stack to put back one run of changes, and following it, through the SDK.
@@ -95,7 +95,7 @@ final readonly class Reversers implements PuttingARunBack
                 stillRunning: static fn(): HowPuttingARunBackIsGoing => HowPuttingARunBackIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowPuttingARunBackIsGoing
                     => HowPuttingARunBackIsGoing::done(TheRunPutBack::in($envelope)),
-                ended: static fn(string $why): HowPuttingARunBackIsGoing => HowPuttingARunBackIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): HowPuttingARunBackIsGoing => HowPuttingARunBackIsGoing::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return HowPuttingARunBackIsGoing::noOutcome();
