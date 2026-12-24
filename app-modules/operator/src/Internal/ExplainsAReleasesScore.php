@@ -10,12 +10,12 @@ use Modules\Kernel\Api\AReleaseToExplain;
 use Modules\Kernel\Api\KindOfTitle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\TheScoreExplained;
+use Modules\Operator\Internal\Presenters\HowAKindOfTitleReads;
 use Modules\Operator\Internal\Presenters\HowTheScoreReads;
 use Modules\Operator\Internal\ViewModels\AKindToExplainAsShown;
 use Modules\Operator\Internal\ViewModels\TheScoreAsShown;
 use Native\Mobile\Edge\NativeComponent;
 
-use function sprintf;
 use function trim;
 
 /**
@@ -85,7 +85,7 @@ trait ExplainsAReleasesScore
         $kinds = [];
 
         foreach (array_filter(KindOfTitle::cases(), AReleaseToExplain::canBe(...)) as $kind) {
-            $kinds[] = new AKindToExplainAsShown($kind->value, sprintf('automations.explain.as.%s', $kind->value), $kind->value === $this->explainedAs);
+            $kinds[] = new AKindToExplainAsShown($kind->value, new HowAKindOfTitleReads('automations.explain.as.%s')->of($kind), $kind->value === $this->explainedAs);
         }
 
         return $kinds;
