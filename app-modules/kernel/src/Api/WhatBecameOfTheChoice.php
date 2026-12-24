@@ -12,8 +12,9 @@ use function sprintf;
  * *Held* and *rehearsed* are the two that write nothing and could be read as
  * if they had: a held choice waits on a confirmation, and a rehearsed one is
  * what a choice would come to. Each has a sentence of its own, and neither is
- * *recorded*'s.
+ * *recorded*'s. It decides whether the yes to a held choice is offered.
  */
+#[DecidesAnAct]
 enum WhatBecameOfTheChoice: string implements AWordFromTheStack
 {
     /** The choice was only shown; nothing was asked to change. */

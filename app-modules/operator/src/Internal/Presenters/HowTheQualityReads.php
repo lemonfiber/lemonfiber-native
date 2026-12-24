@@ -9,6 +9,7 @@ use Modules\Kernel\Api\AFormatInForce;
 use Modules\Kernel\Api\APresetInForce;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheQualityChosen;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatBecameOfTheChoice;
 use Modules\Kernel\Api\WordsToChooseFrom;
 use Modules\Operator\Internal\ViewModels\AFormatAsShown;
@@ -63,6 +64,7 @@ final readonly class HowTheQualityReads
             offeredFormats: $this->words($chosen->offered()->formats()),
             offeredKinds: $this->words($chosen->offered()->kinds()),
             changes: $chosen->changes(),
+            notOffered: $chosen->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
         );
     }
 
@@ -81,6 +83,7 @@ final readonly class HowTheQualityReads
             appliedSaid: $made->applied()->saidOnTheScreen(),
             detail: $made->applied()->detail(),
             changes: $made->changes(),
+            notOffered: $made->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
         );
     }
 
