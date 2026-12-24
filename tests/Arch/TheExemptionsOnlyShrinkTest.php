@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Lemonfiber\Companion\PHPStan\Rules\ClosedSets\OutsideVocabularies;
 use Lemonfiber\Companion\PHPStan\Rules\OneHome\Coincidences;
-use Lemonfiber\Companion\PHPStan\Rules\WordsFromTheStack\NotYetSwept;
 use Lemonfiber\Companion\PHPStan\Rules\WordsFromTheStack\StructuralSets;
 use Tests\Support\Tree;
 
@@ -80,32 +79,6 @@ it('says what each constant it leaves alone means, and whose words each file rea
     expect($unsaid)->toBe([], sprintf(
         "These are left alone without saying why:\n  %s\n\nSay what each means (D8, D9).",
         implode("\n  ", $unsaid),
-    ));
-});
-
-it('lets the list of readers not yet reading every word through TheWord only shrink', function (): void {
-    $ceiling = 0;
-
-    expect(count(NotYetSwept::IN))->toBeLessThanOrEqual($ceiling, sprintf(
-        "D10 leaves %d readers refusing a word they have no word for, and the ceiling is %d.\n"
-        . 'Read the word through TheWord, rather than add a line to NotYetSwept (D10).' . "\n",
-        count(NotYetSwept::IN),
-        $ceiling,
-    ));
-});
-
-it('leaves only readers that are there unswept, each with the area that sweeps it', function (): void {
-    $wrong = [];
-
-    foreach (NotYetSwept::IN as $path => $area) {
-        if (! is_file(Tree::at($path)) || trim($area) === '') {
-            $wrong[] = $path;
-        }
-    }
-
-    expect($wrong)->toBe([], sprintf(
-        "NotYetSwept names readers that are not there, or names no area for them:\n  %s\n\nTake each one off the list, or name its area (D10).",
-        implode("\n  ", $wrong),
     ));
 });
 

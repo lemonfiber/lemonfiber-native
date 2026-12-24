@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Lemonfiber\Companion\PHPStan\Rules;
 
-use function array_any;
 use function array_key_exists;
-use function array_keys;
 use function count;
 use function in_array;
 
-use Lemonfiber\Companion\PHPStan\Rules\WordsFromTheStack\NotYetSwept;
 use Lemonfiber\Companion\PHPStan\Rules\WordsFromTheStack\StructuralSets;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -28,7 +25,6 @@ use PHPStan\Rules\RuleErrorBuilder;
 use function spl_object_id;
 use function sprintf;
 use function str_contains;
-use function str_ends_with;
 use function strtolower;
 
 /**
@@ -43,9 +39,7 @@ use function strtolower;
  * same set's `Something` as the second, and `from` not at all.
  *
  * The sets whose word is the shape of the answer rather than a value in it are
- * {@see StructuralSets}, each with why. The readers not yet swept are
- * {@see NotYetSwept}, a list that only shrinks: a reader on it that reads
- * every word through `TheWord` is reported, so the list cannot go stale.
+ * {@see StructuralSets}, each with why. No reader is exempt.
  *
  * @implements Rule<InClassNode>
  */
@@ -100,19 +94,7 @@ final readonly class WordsFromTheStackRule implements Rule
             }
         }
 
-        if (! $this->isNotYetSwept($scope)) {
-            return $found;
-        }
-
-        return $found === [] ? [$this->stale($node->getClassReflection()->getName())] : [];
-    }
-
-    private function isNotYetSwept(Scope $scope): bool
-    {
-        return array_any(
-            array_keys(NotYetSwept::IN),
-            static fn(string $file): bool => str_ends_with($scope->getFile(), sprintf('/%s', $file)),
-        );
+        return $found;
     }
 
     /**
@@ -166,17 +148,6 @@ final readonly class WordsFromTheStackRule implements Rule
         $class = $this->reflection->getClass($set);
 
         return $class->isBackedEnum() ? $class->getName() : '';
-    }
-
-    private function stale(string $reader): IdentifierRuleError
-    {
-        return RuleErrorBuilder::message(sprintf(
-            'D10 — %s reads every word through TheWord, and NotYetSwept still lists it. Take it off the list (D10).',
-            $reader,
-        ))
-            ->identifier('lemonfiber.wordSwept')
-            ->line(1)
-            ->build();
     }
 
     private function reported(string $set, int $line): IdentifierRuleError
