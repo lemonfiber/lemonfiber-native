@@ -6,6 +6,7 @@ namespace Modules\Operator\View\Components;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
 
@@ -25,6 +26,7 @@ final class WhyItEnded extends Component
             WhyTheWorkEnded::Released => 'stacks.why_it_ended.released',
             WhyTheWorkEnded::LetGo => 'stacks.why_it_ended.let_go',
             WhyTheWorkEnded::Quiet => 'stacks.why_it_ended.quiet',
+            WhyTheWorkEnded::Something => TheWordsForSomethingElse::SAID,
             null => null,
         };
     }

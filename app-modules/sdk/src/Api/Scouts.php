@@ -31,6 +31,7 @@ use Modules\Kernel\Api\WhatBecameOfTheMove;
 use Modules\Kernel\Api\WhatWasFoundAlreadyHere;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
 
@@ -132,7 +133,7 @@ final readonly class Scouts implements MovingIn
                 stillRunning: static fn(): WhatBecameOfTheMove => WhatBecameOfTheMove::underway($job),
                 finished: static fn(Envelope $envelope): WhatBecameOfTheMove
                     => WhatBecameOfTheMove::answered(WhatMovingInCameTo::in($envelope)),
-                ended: static fn(string $why): WhatBecameOfTheMove => WhatBecameOfTheMove::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): WhatBecameOfTheMove => WhatBecameOfTheMove::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return WhatBecameOfTheMove::noOutcome();

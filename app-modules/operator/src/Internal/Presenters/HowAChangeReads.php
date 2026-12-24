@@ -7,6 +7,7 @@ namespace Modules\Operator\Internal\Presenters;
 use Modules\Kernel\Api\HowFarAHolderWasReached;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheHoldersReached;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatAChangeComesTo;
 use Modules\Kernel\Api\WhereTheChangeStands;
 use Modules\Operator\Internal\ViewModels\AHolderAsShown;
@@ -71,11 +72,12 @@ final readonly class HowAChangeReads
             stanceSaid: $stands->stance->saidOnTheScreen(),
             mustBeAgreedFirst: $stands->change->cost->mustBeAgreedFirst(),
             holdsWhatWasAsked: $stands->stance->holdsWhatWasAsked(),
-            canBeAgreedTo: $stands->stance->canBeAgreedTo(),
+            canBeAgreedTo: $stands->stance->canBeAgreedTo() && $stands->change->isOffered(),
             wroteSomething: $stands->stance->wroteSomething(),
             refusalSaid: $stands->why(),
             comesTo: new HowWhatAChangeComesToReads()->in($stands->comesTo),
             consumers: $this->consumers($stands->consumers()),
+            notOffered: $stands->stance->canBeAgreedTo() && ! $stands->change->isOffered() ? TheWordsForSomethingElse::NOT_OFFERED : '',
         );
     }
 

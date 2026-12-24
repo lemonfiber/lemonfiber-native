@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\AWordFromTheStack;
+use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\HowAChannelStands;
 use Modules\Kernel\Api\HowAFetchWent;
 use Modules\Kernel\Api\HowALinkFormed;
@@ -23,6 +24,7 @@ use Modules\Kernel\Api\HowTheTunnelCameBack;
 use Modules\Kernel\Api\HowWellADeviceIsServed;
 use Modules\Kernel\Api\KindOfMonitor;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
+use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\Stream;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatAMatchCameTo;
@@ -41,6 +43,7 @@ use Modules\Kernel\Api\WhetherATargetAnswers;
 use Modules\Kernel\Api\WhetherTheServerKeepsPlays;
 use Modules\Kernel\Api\WhichLimit;
 use Modules\Kernel\Api\WhichWayItLooks;
+use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\HowACredentialWasTaken;
 use Modules\Sdk\Internal\HowAnIndexerAnswered;
 use Modules\Sdk\Internal\HowAReloadWent;
@@ -105,6 +108,9 @@ function everySetOfWordsFromTheStack(): array
         'WhichWayItLooks' => [WhichWayItLooks::cases(), WhichWayItLooks::Something, static fn(string $said): ?AWordFromTheStack => WhichWayItLooks::tryFrom($said)],
         'WhyAMatchIsHeld' => [WhyAMatchIsHeld::cases(), WhyAMatchIsHeld::Something, static fn(string $said): ?AWordFromTheStack => WhyAMatchIsHeld::tryFrom($said)],
         'HowACredentialWasTaken' => [HowACredentialWasTaken::cases(), HowACredentialWasTaken::Something, static fn(string $said): ?AWordFromTheStack => HowACredentialWasTaken::tryFrom($said)],
+        'WhyTheWorkEnded' => [WhyTheWorkEnded::cases(), WhyTheWorkEnded::Something, static fn(string $said): ?AWordFromTheStack => WhyTheWorkEnded::tryFrom($said)],
+        'Cost' => [Cost::cases(), Cost::Something, static fn(string $said): ?AWordFromTheStack => Cost::tryFrom($said)],
+        'Stance' => [Stance::cases(), Stance::Something, static fn(string $said): ?AWordFromTheStack => Stance::tryFrom($said)],
     ];
 }
 

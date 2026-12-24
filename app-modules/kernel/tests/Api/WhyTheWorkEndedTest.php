@@ -100,8 +100,9 @@ it('finds every outcome that can end before it finished', function (): void {
     expect(everyOutcomeThatEnds())->toHaveCount(21);
 });
 
-it('hands every ended arm why the work ended, or nothing where the stack did not say', function (string $class): void {
+it('hands every ended arm why the work ended, a reason this app has no word for as such, or nothing where the stack did not say', function (string $class): void {
     expect(array_values(array_unique(whatEachReadingIsHanded(endedAs($class, WhyTheWorkEnded::LetGo)))))->toBe(['let-go'])
         ->and(array_values(array_unique(whatEachReadingIsHanded(endedAs($class, WhyTheWorkEnded::Released)))))->toBe(['released'])
+        ->and(array_values(array_unique(whatEachReadingIsHanded(endedAs($class, WhyTheWorkEnded::Something)))))->toBe(['something'])
         ->and(array_values(array_unique(whatEachReadingIsHanded(endedAs($class, null)))))->toBe(['unsaid']);
 })->with(everyOutcomeThatEnds(...));

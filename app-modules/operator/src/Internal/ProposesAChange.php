@@ -163,6 +163,10 @@ trait ProposesAChange
             return;
         }
 
+        if ($this->proposed instanceof WhatAChangeTurnedOutToBe && $this->proposed->key === $key && $this->proposed->notOffered !== '') {
+            return;
+        }
+
         if (WhetherToWait::tryFrom($letting) === WhetherToWait::ForTheDownloads) {
             $this->letThemLand($key);
 
