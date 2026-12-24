@@ -17,6 +17,7 @@ use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\TheRecipes;
 use Modules\Kernel\Api\TheSigners;
 use Modules\Kernel\Api\WhatVouchesForAPlugin;
+use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Tests\Support\APluginAsItArrives;
 use Tests\Support\APluginsImagesAsTheyArrive;
 
@@ -66,4 +67,11 @@ it('carries the keys named for a plugin the catalogue did not sign, and refuses 
         ->and(iterator_to_array($agreed->source()->signers(), preserve_keys: false))->toBe([$key])
         ->and(static fn(): APluginUpdateAgreed => APluginUpdateAgreed::after(APluginAsItArrives::theUpdateReading(), APluginAsItArrives::held(), PluginLines::none(), TheSigners::of($key)))
         ->toThrow(KeysAreTheCataloguesToName::class);
+});
+
+it('declines a credential the new version asks for whose standing this app has no word for, never approving it', function (): void {
+    $somehow = APluginUpdateAgreed::after(APluginAsItArrives::theGrantingUpdateReading(WhetherAGrantCrosses::Something), APluginAsItArrives::held(), PluginLines::under('approval', APluginAsItArrives::GRANT_APPROVAL), TheSigners::of());
+
+    expect(iterator_to_array($somehow->approved(), preserve_keys: false))->not->toContain(APluginAsItArrives::GRANT_APPROVAL)
+        ->and(iterator_to_array($somehow->declined(), preserve_keys: false))->toBe([APluginAsItArrives::GRANT_APPROVAL]);
 });

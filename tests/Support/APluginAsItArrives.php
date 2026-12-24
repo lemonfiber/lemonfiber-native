@@ -493,20 +493,13 @@ final readonly class APluginAsItArrives
     /** The reading asking to hand Tdarr Plex's token, standing as that says, as this app holds it. */
     public static function theGrantingReading(WhetherAGrantCrosses $standing = WhetherAGrantCrosses::Granted): ThePlugins
     {
-        return ThePlugins::about(
-            TheInstalledPlugins::these(self::held()),
-            ThePluginSources::these(),
-            self::AGREEMENT,
-            APluginInstall::reported(
-                self::held(),
-                recorded: false,
-                changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(
-                    AGrantAsked::of(ACredentialGrant::of(APluginId::called('tdarr'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds(''))->askedBy(ServiceId::called('tdarr-node'))->standing($standing), self::GRANT_APPROVAL),
-                ), TheUpstreamsWritten::these(), TheServicesWaiting::none())->ending(self::theGrantsEnded()),
-                proofs: TheProofs::these(self::proof(WhatAProofCameTo::notAsked())),
-                checks: WhatTheChecksMade::notAsked(),
-            ),
-        );
+        return ThePlugins::about(TheInstalledPlugins::these(self::held()), ThePluginSources::these(), self::AGREEMENT, self::theGrantingInstall($standing));
+    }
+
+    /** The reading of an update whose new version asks to hand Tdarr Plex's token, standing as that says, as this app holds it. */
+    public static function theGrantingUpdateReading(WhetherAGrantCrosses $standing = WhetherAGrantCrosses::Granted): ThePlugins
+    {
+        return self::anUpdate(self::theGrantingInstall($standing), self::wentBack(WhetherItWasRehearsed::Rehearsed), '', WhatPuttingTheOldVersionBackCameTo::notNeeded());
     }
 
     /**
@@ -744,6 +737,20 @@ final readonly class APluginAsItArrives
             self::held(),
             recorded: false,
             changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(AnAdapterWritingItsUpstream::by('tdarr-adapter', 'tdarr', '/upstream')), TheServicesWaiting::none()),
+            proofs: TheProofs::these(self::proof(WhatAProofCameTo::notAsked())),
+            checks: WhatTheChecksMade::notAsked(),
+        );
+    }
+
+    /** The install read, asking to hand Tdarr Plex's token, standing as that says. */
+    private static function theGrantingInstall(WhetherAGrantCrosses $standing): APluginInstall
+    {
+        return APluginInstall::reported(
+            self::held(),
+            recorded: false,
+            changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(
+                AGrantAsked::of(ACredentialGrant::of(APluginId::called('tdarr'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds(''))->askedBy(ServiceId::called('tdarr-node'))->standing($standing), self::GRANT_APPROVAL),
+            ), TheUpstreamsWritten::these(), TheServicesWaiting::none())->ending(self::theGrantsEnded()),
             proofs: TheProofs::these(self::proof(WhatAProofCameTo::notAsked())),
             checks: WhatTheChecksMade::notAsked(),
         );
