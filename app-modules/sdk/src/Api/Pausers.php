@@ -31,6 +31,7 @@ use Modules\Kernel\Api\WhatPausingWasAsked;
 use Modules\Kernel\Api\WhatToDoWithTheDownloads;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 
 /**
@@ -109,7 +110,7 @@ final readonly class Pausers implements PausingDownloads
             return GatedClient::of($this->clients, $stack, $session)->whatBecameOf($job->shown())->answering(
                 stillRunning: static fn(): HowPausingIsGoing => HowPausingIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowPausingIsGoing => HowPausingIsGoing::answered(WhatPausingCameTo::in($envelope)),
-                ended: static fn(string $why): HowPausingIsGoing => HowPausingIsGoing::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): HowPausingIsGoing => HowPausingIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return HowPausingIsGoing::noOutcome();

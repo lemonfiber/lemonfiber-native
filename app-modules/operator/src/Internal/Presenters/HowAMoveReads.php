@@ -13,6 +13,7 @@ use Modules\Kernel\Api\TheImport;
 use Modules\Kernel\Api\TheRecords;
 use Modules\Kernel\Api\TheReplacement;
 use Modules\Kernel\Api\TheStandingBeside;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatWasNamed;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\ViewModels\ALineOfTheSurvey;
@@ -148,7 +149,7 @@ final readonly class HowAMoveReads
             leftBehindSaid: match ($move->stance()) {
                 Stance::Pending => 'stacks.moving_in.would_leave_behind',
                 Stance::Blocked => '',
-                Stance::Unchanged, Stance::Applied => 'stacks.moving_in.left_behind',
+                Stance::Unchanged, Stance::Applied, Stance::Something => 'stacks.moving_in.left_behind',
             },
             leftBehind: $leftBehind,
             lines: [
@@ -237,6 +238,7 @@ final readonly class HowAMoveReads
             Stance::Pending => 'stacks.moving_in.stance.pending',
             Stance::Blocked => 'stacks.moving_in.stance.blocked',
             Stance::Applied => 'stacks.moving_in.stance.applied',
+            Stance::Something => TheWordsForSomethingElse::SAID,
         };
     }
 

@@ -25,6 +25,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 
 /**
@@ -94,7 +95,7 @@ final readonly class Reversers implements PuttingARunBack
                 stillRunning: static fn(): HowPuttingARunBackIsGoing => HowPuttingARunBackIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowPuttingARunBackIsGoing
                     => HowPuttingARunBackIsGoing::done(TheRunPutBack::in($envelope)),
-                ended: static fn(string $why): HowPuttingARunBackIsGoing => HowPuttingARunBackIsGoing::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): HowPuttingARunBackIsGoing => HowPuttingARunBackIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return HowPuttingARunBackIsGoing::noOutcome();

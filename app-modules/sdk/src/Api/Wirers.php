@@ -25,6 +25,7 @@ use Modules\Kernel\Api\WhatBecameOfTheWiring;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Kernel\Api\WiringTheServices;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
 
@@ -92,7 +93,7 @@ final readonly class Wirers implements WiringTheServices
                 stillRunning: static fn(): WhatBecameOfTheWiring => WhatBecameOfTheWiring::underway($job),
                 finished: static fn(Envelope $envelope): WhatBecameOfTheWiring
                     => WhatBecameOfTheWiring::answered(WhatTheWiringCameTo::in($envelope)),
-                ended: static fn(string $why): WhatBecameOfTheWiring => WhatBecameOfTheWiring::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): WhatBecameOfTheWiring => WhatBecameOfTheWiring::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return WhatBecameOfTheWiring::noOutcome();

@@ -571,9 +571,24 @@ it('says the stack has no outcome for work it no longer knows', function (): voi
     }
 });
 
+it('a move whose stance this app has no word for is read with everything else it says, never as a move that did less', function (): void {
+    $said = [];
+
+    foreach (['pending', 'from-a-newer-stack'] as $stance) {
+        MockClient::destroyGlobal();
+        MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysAdoptingWouldComeTo(stance: $stance)))]);
+
+        $said[] = everythingMovingInSays(new Scouts(new PinnedClients(), SequencedEntropy::counting())->whatBecameOf(aStackToSurvey(), Session::of('a-session-not-a-secret'), Job::named('j-1')));
+    }
+
+    expect($said[0])->toStartWith('adopt|pending|')
+        ->and($said[1])->toBe(str_replace('adopt|pending|', 'adopt|something|', $said[0]));
+});
+
 it('a move this app cannot read is an obstacle, never a move that did less', function (): void {
+    $body = whatAStackSaysAdoptingWouldComeTo();
     MockClient::destroyGlobal();
-    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysAdoptingWouldComeTo(stance: 'mostly')))]);
+    MockClient::global([MockResponse::make((string) json_encode([...$body, 'data' => 'nothing'])) ]);
 
     expect(everythingMovingInSays(new Scouts(new PinnedClients(), SequencedEntropy::counting())->whatBecameOf(aStackToSurvey(), Session::of('a-session-not-a-secret'), Job::named('j-1'))))
         ->toEqual(KindOfObstacle::AnswerCouldNotBeRead->value);

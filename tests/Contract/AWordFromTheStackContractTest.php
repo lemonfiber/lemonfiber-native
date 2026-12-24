@@ -6,6 +6,7 @@ use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\AWordFromTheStack;
 use Modules\Kernel\Api\Category;
 use Modules\Kernel\Api\Conclusion;
+use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\HowDeliveryStands;
 use Modules\Kernel\Api\HowItStands;
 use Modules\Kernel\Api\HowItStopped;
@@ -15,6 +16,7 @@ use Modules\Kernel\Api\KindOfNotification;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
 use Modules\Kernel\Api\Overall;
 use Modules\Kernel\Api\Severity;
+use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\Standing;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatACapDoes;
@@ -24,6 +26,7 @@ use Modules\Kernel\Api\WhatPausingWasAsked;
 use Modules\Kernel\Api\WhereTheLineStands;
 use Modules\Kernel\Api\WhereTheMonthStands;
 use Modules\Kernel\Api\WhichWayItWent;
+use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\HowAClientAnswered;
 use Modules\Sdk\Internal\HowALiftStood;
 use Modules\Sdk\Internal\TheWord;
@@ -65,6 +68,9 @@ function everySetOfWordsFromTheStack(): array
         'WhatPausingWasAsked' => [WhatPausingWasAsked::cases(), WhatPausingWasAsked::Something, static fn(string $said): ?AWordFromTheStack => WhatPausingWasAsked::tryFrom($said)],
         'WhereTheLineStands' => [WhereTheLineStands::cases(), WhereTheLineStands::Something, static fn(string $said): ?AWordFromTheStack => WhereTheLineStands::tryFrom($said)],
         'WhereTheMonthStands' => [WhereTheMonthStands::cases(), WhereTheMonthStands::Something, static fn(string $said): ?AWordFromTheStack => WhereTheMonthStands::tryFrom($said)],
+        'WhyTheWorkEnded' => [WhyTheWorkEnded::cases(), WhyTheWorkEnded::Something, static fn(string $said): ?AWordFromTheStack => WhyTheWorkEnded::tryFrom($said)],
+        'Cost' => [Cost::cases(), Cost::Something, static fn(string $said): ?AWordFromTheStack => Cost::tryFrom($said)],
+        'Stance' => [Stance::cases(), Stance::Something, static fn(string $said): ?AWordFromTheStack => Stance::tryFrom($said)],
     ];
 }
 

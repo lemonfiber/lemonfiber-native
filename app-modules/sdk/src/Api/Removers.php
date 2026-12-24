@@ -26,6 +26,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatBecameOfTheRemoval;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
 
@@ -103,7 +104,7 @@ final readonly class Removers implements RemovingSomebody
                 stillRunning: static fn(): WhatBecameOfTheRemoval => WhatBecameOfTheRemoval::underway($job),
                 finished: static fn(Envelope $envelope): WhatBecameOfTheRemoval
                     => WhatBecameOfTheRemoval::answered(Removals::in($envelope)),
-                ended: static fn(string $why): WhatBecameOfTheRemoval => WhatBecameOfTheRemoval::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): WhatBecameOfTheRemoval => WhatBecameOfTheRemoval::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return WhatBecameOfTheRemoval::noOutcome();

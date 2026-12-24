@@ -25,6 +25,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatBecameOfThePairingCode;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
 
@@ -78,7 +79,7 @@ final readonly class Pairers implements MakingPairingCodes
                 stillRunning: static fn(): WhatBecameOfThePairingCode => WhatBecameOfThePairingCode::underway($job),
                 finished: static fn(Envelope $envelope): WhatBecameOfThePairingCode
                     => WhatBecameOfThePairingCode::made(PairingCodes::in($envelope)),
-                ended: static fn(string $why): WhatBecameOfThePairingCode => WhatBecameOfThePairingCode::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): WhatBecameOfThePairingCode => WhatBecameOfThePairingCode::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return WhatBecameOfThePairingCode::noOutcome();

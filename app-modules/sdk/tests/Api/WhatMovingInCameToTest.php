@@ -16,6 +16,7 @@ use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Modules\Kernel\Api\AMove;
 use Modules\Kernel\Api\EnvelopeIsNotRead;
+use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\TheAdoption;
 use Modules\Kernel\Api\TheImport;
 use Modules\Kernel\Api\TheRecords;
@@ -25,6 +26,7 @@ use Modules\Sdk\Api\MoveIsUnreadable;
 use Modules\Sdk\Api\WhatMovingInCameTo;
 
 use function sprintf;
+use function str_replace;
 use function str_starts_with;
 
 use Tests\Support\TheWordCarriedOut;
@@ -189,13 +191,23 @@ it('reads every stance as given, and a turned-away one with the stack\'s reason'
         ->and(WhatMovingInCameTo::in(aMoveSaying($kind, [...$data, 'refusal' => 'A sentence beside it']))->refusal())->toBe('');
 })->with(['adoption', 'import', 'beside', 'replacement']);
 
-it('refuses a stance it has no word for, or a move turned away without a reason', function (string $kind, string $field, mixed $stance, mixed $refusal): void {
+it('reads a stance it has no word for as one, with everything else the move says as it came', function (string $kind): void {
+    $data = everyMoveWithTwoOfEverything()[$kind];
+    $applied = everythingTheMoveSays(WhatMovingInCameTo::in(aMoveSaying($kind, $data)));
+    $move = WhatMovingInCameTo::in(aMoveSaying($kind, [...$data, 'stance' => 'from-a-newer-stack', 'refusal' => 'A sentence beside it']));
+
+    expect($move->stance())->toBe(Stance::Something)
+        ->and(everythingTheMoveSays($move))->toBe(str_replace('|applied|', '|something|', $applied))
+        ->and($applied)->toContain('|applied|');
+})->with(['adoption', 'import', 'beside', 'replacement']);
+
+it('refuses a stance that is missing or not a word, or a move turned away without a reason', function (string $kind, string $field, mixed $stance, mixed $refusal): void {
     $data = aMoveWith([...everyMoveWithTwoOfEverything()[$kind], 'stance' => $stance], ['refusal'], $refusal);
 
     expect(fn(): AMove => WhatMovingInCameTo::in(aMoveSaying($kind, $data)))
         ->toThrow(MoveIsUnreadable::class, sprintf('The %s envelope has no readable `%s`', $kind, $field));
 })->with([
-    ['adoption', 'stance', 'done', 'absent'], ['import', 'stance', 7, 'absent'], ['beside', 'stance', ' ', 'absent'],
+    ['adoption', 'stance', 7, 'absent'], ['import', 'stance', 7, 'absent'], ['beside', 'stance', ' ', 'absent'],
     ['replacement', 'refusal', 'blocked', 'absent'], ['adoption', 'refusal', 'blocked', ' '], ['import', 'refusal', 'blocked', null],
 ]);
 
