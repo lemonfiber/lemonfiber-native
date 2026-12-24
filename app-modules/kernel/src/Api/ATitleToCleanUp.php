@@ -39,6 +39,12 @@ final readonly class ATitleToCleanUp
         return $this->kind;
     }
 
+    /** Whether removing its files may be agreed to: not where its kind is one this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->kind);
+    }
+
     /** What it is called, as the curator holds it. */
     public function title(): string
     {

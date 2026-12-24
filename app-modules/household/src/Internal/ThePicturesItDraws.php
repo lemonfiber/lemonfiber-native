@@ -51,9 +51,13 @@ final readonly class ThePicturesItDraws
         );
     }
 
-    /** The source of the poster of a title a member's search offered, or null where the phone holds none. */
+    /** The source of the poster of a title a member's search offered, or null where the phone holds none or its kind or unit is a word this app has no word for. */
     public function ofAFoundTitle(Stack $stack, Session $session, AFoundTitle $title): ?string
     {
+        if (! $title->isOffered()) {
+            return null;
+        }
+
         return $this->drawn(
             ArtworkKey::of($stack->id(), WhichPicture::AskablePoster, $title->named()),
             $stack,

@@ -27,6 +27,7 @@ use Modules\Kernel\Api\TheFetches;
 use Modules\Kernel\Api\TheItemsMissingSubtitles;
 use Modules\Kernel\Api\TheSubtitleFinder;
 use Modules\Kernel\Api\TheSubtitleProviders;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatAFetchFound;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatTheProofSays;
@@ -240,6 +241,29 @@ it('fetches for one item the reading lists, and asks nothing for one it does not
     $screen->fetchFor('tv:42');
 
     expect($finding->asked())->toBe(['subtitles', 'fetch tv 42']);
+});
+
+it('draws an item filed as a kind this app has no word for as such, says to update to fetch for it, and fetches nothing for it', function (): void {
+    $finder = TheSubtitleFinder::reported(
+        WhereTheFinderStands::Ready,
+        'bazarr',
+        SubtitleLanguages::these('nl'),
+        TheSubtitleProviders::these(),
+        TheItemsMissingSubtitles::these(
+            AnItemMissingSubtitles::of(ASubtitledItem::whole(KindOfTitle::Something, CuratorId::given(9)), SubtitleLanguages::these('nl')),
+            AnItemMissingSubtitles::of(ASubtitledItem::episode(KindOfTitle::Something, CuratorId::given(10), 1, 3), SubtitleLanguages::these('nl')),
+        ),
+        ItsProof::of(WhatTheProofSays::Working, 'a local item', WhenItSays::unsaid(), ''),
+    );
+    $finding = AStackThatFindsSubtitles::with($finder);
+    $screen = theSubtitlesScreen($finding);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->fetchFor(sprintf('%s:9', KindOfTitle::Something->value));
+
+    expect(array_count_values($drawn->said())[aSubtitlesLine(TheWordsForSomethingElse::SAID)] ?? 0)->toBe(2)
+        ->and(array_count_values($drawn->said())[aSubtitlesLine(TheWordsForSomethingElse::NOT_OFFERED)] ?? 0)->toBe(2)
+        ->and($drawn->offers())->not->toContain(aSubtitlesLine('subtitles.now.fetch_one'))
+        ->and($finding->asked())->toBe(['subtitles']);
 });
 
 it('tells an item known by a number from one known by the text that spells it, and fetches for the one tapped', function (): void {

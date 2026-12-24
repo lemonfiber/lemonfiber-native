@@ -30,6 +30,7 @@ use Modules\Sdk\Api\Fields\TitleField;
 use Modules\Sdk\Internal\Located;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 use function preg_match;
@@ -109,7 +110,7 @@ final readonly class Titles
         return Holding::of(
             HoldingId::called(Required::text($title, WireField::Id, TitleIsUnreadable::missing(WireField::Id))),
             Required::text($title, WireField::Title, TitleIsUnreadable::missing(WireField::Title)),
-            Medium::tryFrom($medium) ?? throw TitleIsUnreadable::missing(WireField::Medium),
+            TheWord::in(Medium::tryFrom($medium), Medium::Something),
             $year === null ? WhenItCameOut::unstated() : WhenItCameOut::in($year),
         );
     }

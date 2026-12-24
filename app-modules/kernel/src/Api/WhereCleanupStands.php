@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * Where library cleanup stands, as the stack answers it.
  */
-enum WhereCleanupStands: string
+enum WhereCleanupStands: string implements AWordFromTheStack
 {
     /** No media server reports what is played, or no curator files video, so cleanup does not run. */
     case Unconfigured = 'unconfigured';
@@ -32,9 +32,15 @@ enum WhereCleanupStands: string
     /** The operator holds cleanup: plans are drawn, none applied. */
     case Held = 'held';
 
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this state, on the cleanup screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('cleanup.state.%s', $this->value);
+        return match ($this) {
+            self::Unconfigured, self::Idle, self::DryRun, self::AwaitingConfirmation, self::Cleaning, self::Degraded, self::Held => sprintf('cleanup.state.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

@@ -17,15 +17,5 @@ final readonly class NotYetSwept
 {
     /** @var array<string, string> by file, relative to the repository, the area that sweeps it */
     public const array IN = [
-        'app-modules/sdk/src/Api/Holdings.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/TheCleanupRead.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/Titles.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/WhatASearchCameTo.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/WhatAnAskCameToRead.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/WhatCanBeAskedForCameTo.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/WhatTheyWatchedRead.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/WhereTheyLeftOff.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Internal/ASubtitledItemRead.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Internal/WhatWasAskedFor.php' => 'alerts, problems and titles',
     ];
 }

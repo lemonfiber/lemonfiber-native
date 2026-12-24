@@ -7,7 +7,7 @@ namespace Modules\Kernel\Api;
 /**
  * What a member's ask for a title came to, as the core answered it.
  */
-enum WhatAnAskBecame: string
+enum WhatAnAskBecame: string implements AWordFromTheStack
 {
     /** It was asked for. */
     case Asked = 'asked';
@@ -17,4 +17,7 @@ enum WhatAnAskBecame: string
 
     /** Somebody already asked for it, it is on its way, and nothing new was made. */
     case OnItsWay = 'on-its-way';
+
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

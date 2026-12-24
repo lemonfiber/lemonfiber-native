@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_key_exists;
 use function array_values;
 use function in_array;
 
@@ -52,14 +53,18 @@ final readonly class WhatCanBeAskedFor
     }
 
     /**
-     * The first choice of each kind, in the core's order.
+     * The first choice of each kind a search may be offered among, or its first where none of it may be, in the core's order.
      */
     public function kinds(): ChoicesOfTitles
     {
         $kinds = [];
 
         foreach ($this->offered as $choice) {
-            $kinds[$choice->kindWord()] ??= $choice;
+            $word = $choice->kindWord();
+
+            if (! array_key_exists($word, $kinds) || (! $kinds[$word]->isOffered() && $choice->isOffered())) {
+                $kinds[$word] = $choice;
+            }
         }
 
         return ChoicesOfTitles::of(...$kinds);

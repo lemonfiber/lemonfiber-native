@@ -20,6 +20,6 @@ final class NotAReleaseToExplain extends InvalidArgumentException
 
     public static function ofAnotherKind(KindOfTitle $kind): self
     {
-        return new self(sprintf('A release is explained as a film or a series, not as `%s`.', $kind->value));
+        return new self(sprintf('A release is explained as a film or a series, not as `%s`.', $kind->namedInAKey()));
     }
 }

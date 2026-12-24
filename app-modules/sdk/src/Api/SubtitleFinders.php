@@ -61,6 +61,8 @@ final readonly class SubtitleFinders implements FindingSubtitles
      */
     public function fetchFor(Stack $stack, Session $session, ASubtitledItem $item): WhatBecameOfTheWork
     {
+        $item = $item->toBeSent();
+
         return $this->work()->sent($stack, $session, new SubtitlesFetchAction(mediaType: $item->filedAs()->value, itemId: $item->id()->asGiven()));
     }
 

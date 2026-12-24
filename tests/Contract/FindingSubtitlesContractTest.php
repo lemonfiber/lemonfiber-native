@@ -19,6 +19,7 @@ use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\KindOfTitle;
 use Modules\Kernel\Api\Nonce;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
@@ -382,6 +383,15 @@ it('fetches for every item missing a language, for one item, and runs the proof,
     }
 
     expect($fake->asked())->toBe(['fetch every missing', 'fetch tv 42', 'fetch movies "7"', 'prove']);
+});
+
+it('sends no fetch for an item of a kind this app has no word for', function (): void {
+    $adapter = subtitleFindersAnswering(aSubtitleJobTakenOn('subtitles-fetch', AStackThatFindsSubtitles::THE_WORK));
+
+    expect(static fn(): WhatBecameOfTheWork => $adapter->fetchFor(aStackFindingSubtitles(), Session::of('a-session-not-a-secret'), ASubtitledItem::whole(KindOfTitle::Something, CuratorId::given(42))))
+        ->toThrow(NotAWordToSend::class);
+
+    MockClient::global()->assertNothingSent();
 });
 
 it('reads what a fetch or a proof came to once its job answers, says one still going is underway, and one the stack no longer has is ended', function (): void {

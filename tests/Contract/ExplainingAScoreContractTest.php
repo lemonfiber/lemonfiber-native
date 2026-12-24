@@ -11,6 +11,7 @@ use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\KindOfTitle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\NotAReleaseToExplain;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
@@ -221,6 +222,10 @@ it('explains only a titled film or series', function (string $title, KindOfTitle
     'a title of spaces' => ['   ', KindOfTitle::Series],
     'neither a film nor a series' => ['Sintel', KindOfTitle::Music],
 ])->throws(NotAReleaseToExplain::class);
+
+it('names no release of a kind this app has no word for, so no explanation of it is asked', function (): void {
+    AReleaseToExplain::of('Sintel', KindOfTitle::Something);
+})->throws(NotAWordToSend::class);
 
 it('stands in for a stack with what the contract accepts', function (array $explained): void {
     /** @var array<string, mixed> $explained */

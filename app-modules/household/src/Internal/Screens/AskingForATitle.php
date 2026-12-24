@@ -176,9 +176,15 @@ final class AskingForATitle extends NativeComponent
         return $this->rehearsal ??= $this->sent(fn(Stack $stack, Session $session, AFoundTitle $title): HowAnAskWent => $this->asking->rehearse($stack, $session, $title));
     }
 
-    /** Ask for the title, under the key held since the first tap. */
+    /** Ask for the title, under the key held since the first tap; nothing is asked for a title whose kind or unit is a word this app has no word for. */
     public function ask(): void
     {
+        $title = $this->title();
+
+        if ($title instanceof AFoundTitle && ! $title->isOffered()) {
+            return;
+        }
+
         $key = $this->key ??= IdempotencyKey::from($this->entropy->nonce())->sent();
         $this->asked = $this->sent(fn(Stack $stack, Session $session, AFoundTitle $title): HowAnAskWent => $this->asking->ask($stack, $session, $title, IdempotencyKey::of($key)));
 

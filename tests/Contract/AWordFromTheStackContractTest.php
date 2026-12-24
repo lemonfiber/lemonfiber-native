@@ -48,6 +48,7 @@ use Modules\Kernel\Api\HowTheCheckAfterAStartEnded;
 use Modules\Kernel\Api\HowTheDoorWasChosen;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
 use Modules\Kernel\Api\HowTheImportLinked;
+use Modules\Kernel\Api\HowTheirHistoryIsKept;
 use Modules\Kernel\Api\HowTheLineWasMeasured;
 use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\HowTheStackIsRunning;
@@ -58,7 +59,10 @@ use Modules\Kernel\Api\HowWellADeviceIsServed;
 use Modules\Kernel\Api\KindOfAlertBackEnd;
 use Modules\Kernel\Api\KindOfMonitor;
 use Modules\Kernel\Api\KindOfNotification;
+use Modules\Kernel\Api\KindOfRequest;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
+use Modules\Kernel\Api\KindOfTitle;
+use Modules\Kernel\Api\Medium;
 use Modules\Kernel\Api\Overall;
 use Modules\Kernel\Api\Severity;
 use Modules\Kernel\Api\Stage;
@@ -66,6 +70,8 @@ use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\Standing;
 use Modules\Kernel\Api\Stream;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
+use Modules\Kernel\Api\UnitOfTitle;
+use Modules\Kernel\Api\Waiting;
 use Modules\Kernel\Api\WalkthroughStep;
 use Modules\Kernel\Api\WhatACapDoes;
 use Modules\Kernel\Api\WhatAChangePuts;
@@ -74,6 +80,7 @@ use Modules\Kernel\Api\WhatAKeyIsFor;
 use Modules\Kernel\Api\WhatALimitCameTo;
 use Modules\Kernel\Api\WhatALineIsAbout;
 use Modules\Kernel\Api\WhatAMatchCameTo;
+use Modules\Kernel\Api\WhatAnAskBecame;
 use Modules\Kernel\Api\WhatAnAutomationRuns;
 use Modules\Kernel\Api\WhatAProofSays;
 use Modules\Kernel\Api\WhatAStepCameTo;
@@ -93,6 +100,7 @@ use Modules\Kernel\Api\WhatItWouldNeed;
 use Modules\Kernel\Api\WhatKeepsItRunning;
 use Modules\Kernel\Api\WhatLemonfiberAsksFor;
 use Modules\Kernel\Api\WhatPausingWasAsked;
+use Modules\Kernel\Api\WhatRemovingAFileCameTo;
 use Modules\Kernel\Api\WhatSortItIs;
 use Modules\Kernel\Api\WhatTheHandoffNeedsNext;
 use Modules\Kernel\Api\WhatTheProofSays;
@@ -102,11 +110,13 @@ use Modules\Kernel\Api\WhereAConnectionStands;
 use Modules\Kernel\Api\WhereACredentialStands;
 use Modules\Kernel\Api\WhereADefaultComesFrom;
 use Modules\Kernel\Api\WhereADownloadStands;
+use Modules\Kernel\Api\WhereAFoundTitleStands;
 use Modules\Kernel\Api\WhereAKeyStands;
 use Modules\Kernel\Api\WhereAMemberStands;
 use Modules\Kernel\Api\WhereAPhoneKeyLives;
 use Modules\Kernel\Api\WhereAReplacementSettled;
 use Modules\Kernel\Api\WhereASyncStands;
+use Modules\Kernel\Api\WhereCleanupStands;
 use Modules\Kernel\Api\WhereCrossSeedingStands;
 use Modules\Kernel\Api\WhereItsSourceStands;
 use Modules\Kernel\Api\WherePlaybackCountingStands;
@@ -140,6 +150,7 @@ use Modules\Kernel\Api\WhoMadeACredential;
 use Modules\Kernel\Api\WhoseCredentialItIs;
 use Modules\Kernel\Api\WhoSetIt;
 use Modules\Kernel\Api\WhoSettledIt;
+use Modules\Kernel\Api\WhyACandidateWasChosen;
 use Modules\Kernel\Api\WhyItIsWedged;
 use Modules\Kernel\Api\WhyTheWalkthroughStopped;
 use Modules\Kernel\Api\WhyTheWorkEnded;
@@ -151,6 +162,7 @@ use Modules\Sdk\Internal\HowALiftStood;
 use Modules\Sdk\Internal\HowAnIndexerAnswered;
 use Modules\Sdk\Internal\HowAPanelCameBack;
 use Modules\Sdk\Internal\HowAReloadWent;
+use Modules\Sdk\Internal\HowFarAPlayCame;
 use Modules\Sdk\Internal\HowThePluginCatalogueStands;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatAReplayHolds;
@@ -214,6 +226,18 @@ function everySetOfWordsFromTheStack(): array
         'WhichWayItLooks' => [WhichWayItLooks::cases(), WhichWayItLooks::Something, static fn(string $said): ?AWordFromTheStack => WhichWayItLooks::tryFrom($said)],
         'WhyAMatchIsHeld' => [WhyAMatchIsHeld::cases(), WhyAMatchIsHeld::Something, static fn(string $said): ?AWordFromTheStack => WhyAMatchIsHeld::tryFrom($said)],
         'HowACredentialWasTaken' => [HowACredentialWasTaken::cases(), HowACredentialWasTaken::Something, static fn(string $said): ?AWordFromTheStack => HowACredentialWasTaken::tryFrom($said)],
+        'KindOfTitle' => [KindOfTitle::cases(), KindOfTitle::Something, static fn(string $said): ?AWordFromTheStack => KindOfTitle::tryFrom($said)],
+        'UnitOfTitle' => [UnitOfTitle::cases(), UnitOfTitle::Something, static fn(string $said): ?AWordFromTheStack => UnitOfTitle::tryFrom($said)],
+        'Waiting' => [Waiting::cases(), Waiting::Something, static fn(string $said): ?AWordFromTheStack => Waiting::tryFrom($said)],
+        'Medium' => [Medium::cases(), Medium::Something, static fn(string $said): ?AWordFromTheStack => Medium::tryFrom($said)],
+        'WhereAFoundTitleStands' => [WhereAFoundTitleStands::cases(), WhereAFoundTitleStands::Something, static fn(string $said): ?AWordFromTheStack => WhereAFoundTitleStands::tryFrom($said)],
+        'WhatAnAskBecame' => [WhatAnAskBecame::cases(), WhatAnAskBecame::Something, static fn(string $said): ?AWordFromTheStack => WhatAnAskBecame::tryFrom($said)],
+        'KindOfRequest' => [KindOfRequest::cases(), KindOfRequest::Something, static fn(string $said): ?AWordFromTheStack => KindOfRequest::tryFrom($said)],
+        'HowTheirHistoryIsKept' => [HowTheirHistoryIsKept::cases(), HowTheirHistoryIsKept::Something, static fn(string $said): ?AWordFromTheStack => HowTheirHistoryIsKept::tryFrom($said)],
+        'WhereCleanupStands' => [WhereCleanupStands::cases(), WhereCleanupStands::Something, static fn(string $said): ?AWordFromTheStack => WhereCleanupStands::tryFrom($said)],
+        'WhyACandidateWasChosen' => [WhyACandidateWasChosen::cases(), WhyACandidateWasChosen::Something, static fn(string $said): ?AWordFromTheStack => WhyACandidateWasChosen::tryFrom($said)],
+        'WhatRemovingAFileCameTo' => [WhatRemovingAFileCameTo::cases(), WhatRemovingAFileCameTo::Something, static fn(string $said): ?AWordFromTheStack => WhatRemovingAFileCameTo::tryFrom($said)],
+        'HowFarAPlayCame' => [HowFarAPlayCame::cases(), HowFarAPlayCame::Something, static fn(string $said): ?AWordFromTheStack => HowFarAPlayCame::tryFrom($said)],
         'AMembersAct' => [AMembersAct::cases(), AMembersAct::Something, static fn(string $said): ?AWordFromTheStack => AMembersAct::tryFrom($said)],
         'Availability' => [Availability::cases(), Availability::Something, static fn(string $said): ?AWordFromTheStack => Availability::tryFrom($said)],
         'HowAKeyIsScoped' => [HowAKeyIsScoped::cases(), HowAKeyIsScoped::Something, static fn(string $said): ?AWordFromTheStack => HowAKeyIsScoped::tryFrom($said)],

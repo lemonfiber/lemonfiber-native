@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 use function is_bool;
 use function is_int;
@@ -25,6 +24,7 @@ use Modules\Kernel\Api\WhereTheNextPageBegins;
 use Modules\Sdk\Api\Fields\AskableField;
 use Modules\Sdk\Internal\APath;
 use Modules\Sdk\Internal\Optional;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -136,8 +136,7 @@ final readonly class WhatASearchCameTo
             return null;
         }
 
-        return UnitOfTitle::tryFrom($said)
-            ?? throw SearchIsUnreadable::word(AskableField::Unit->value, $said, ...array_map(static fn(UnitOfTitle $case): string => $case->value, UnitOfTitle::cases()));
+        return TheWord::in(UnitOfTitle::tryFrom($said), UnitOfTitle::Something);
     }
 
     /** @param array<mixed> $row */
@@ -145,8 +144,7 @@ final readonly class WhatASearchCameTo
     {
         $said = self::text($row, APath::beneath($where, WireField::Kind->value), WireField::Kind);
 
-        return KindOfTitle::tryFrom($said)
-            ?? throw SearchIsUnreadable::word(WireField::Kind->value, $said, ...array_map(static fn(KindOfTitle $case): string => $case->value, KindOfTitle::cases()));
+        return TheWord::in(KindOfTitle::tryFrom($said), KindOfTitle::Something);
     }
 
     /** @param array<mixed> $row */
@@ -154,8 +152,7 @@ final readonly class WhatASearchCameTo
     {
         $said = self::text($row, APath::beneath($where, WireField::Stands->value), WireField::Stands);
 
-        return WhereAFoundTitleStands::tryFrom($said)
-            ?? throw SearchIsUnreadable::word(WireField::Stands->value, $said, ...array_map(static fn(WhereAFoundTitleStands $case): string => $case->value, WhereAFoundTitleStands::cases()));
+        return TheWord::in(WhereAFoundTitleStands::tryFrom($said), WhereAFoundTitleStands::Something);
     }
 
     /** @param array<mixed> $row */

@@ -12,6 +12,7 @@ use Modules\Kernel\Api\HowArtworkCame;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\KindOfTitle;
 use Modules\Kernel\Api\Nonce;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\RequestId;
 use Modules\Kernel\Api\Session;
@@ -137,6 +138,18 @@ it('asks a held title\'s pictures as the member, the household\'s defaults for t
         '/api/requests/music%203%2Fb/poster?',
     ]);
 });
+
+it('asks for no poster of a found title of a kind or unit this app has no word for', function (AFoundTitle $title): void {
+    $pictures = picturesAnswered(MockResponse::make('poster bytes', 200, ['Content-Type' => 'image/jpeg']));
+
+    expect(static fn(): HowArtworkCame => $pictures->posterOfAFoundTitle(aHouseWithPosters(), aSessionPostersAreDrawnFor(), $title))
+        ->toThrow(NotAWordToSend::class);
+
+    MockClient::global()->assertNothingSent();
+})->with([
+    'a kind' => [AFoundTitle::listed('438631', KindOfTitle::Something, 'Dune', WhenItCameOut::in(2021), WhereAFoundTitleStands::Askable)],
+    'a unit' => [AFoundTitle::curated('mb-1', KindOfTitle::Music, UnitOfTitle::Something, 'Rumours', 'Fleetwood Mac', WhenItCameOut::in(1977), WhereAFoundTitleStands::Askable)],
+]);
 
 it('says a title with no poster, a refused session and a picture it cannot read as what stood in the way', function (): void {
     $table = [
