@@ -65,6 +65,7 @@ function everythingTheChangeSays(TheLineAsChanged $report): string
         $clients[] = sprintf('%s(%s):%s', $client->client(), $client->pulling()->value, $client->either(
             answered: static fn(ADirectionHeld $down, ADirectionHeld $up): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s|%s', aDirectionSaid($down), aDirectionSaid($up))),
             silent: static fn(string $said): TheWordCarriedOut => new TheWordCarriedOut(sprintf('silent %s', $said)),
+            somethingElse: static fn(): TheWordCarriedOut => new TheWordCarriedOut('answered in a word this app has no word for'),
         )->said);
     }
 
@@ -76,6 +77,7 @@ function everythingTheChangeSays(TheLineAsChanged $report): string
             none: static fn(): TheWordCarriedOut => new TheWordCarriedOut('no lift'),
             inForce: static fn(int $seconds): TheWordCarriedOut => new TheWordCarriedOut(sprintf('lifted %d', $seconds)),
             expired: static fn(int $seconds): TheWordCarriedOut => new TheWordCarriedOut(sprintf('ran out %d', $seconds)),
+            somethingElse: static fn(): TheWordCarriedOut => new TheWordCarriedOut('a lift standing this app has no word for'),
         )->said,
         $report->lift()->says(),
         implode(',', $clients),
@@ -110,6 +112,20 @@ it('reads a change that was applied, with a lift in force or run out, and figure
     'run out' => [['standing' => 'expired', 'seconds' => 30], 'ran out 30'],
 ]);
 
+it('reads a word it has no word for as one it has no word for, beside everything else', function (): void {
+    $newer = [
+        ...aRehearsedChangeToTheLine(),
+        'respite' => ['standing' => 'from-a-newer-stack'],
+        'respite_says' => 'Held by a rule',
+        'clients' => [
+            ['client' => 'qbittorrent', 'pulling' => 'from-a-newer-stack', 'answer' => ['answered' => 'from-a-newer-stack']],
+            ['client' => 'sabnzbd', 'pulling' => 'fetching', 'answer' => ['answered' => 'held', 'down' => ['verdict' => 'from-a-newer-stack'], 'up' => ['verdict' => 'holding']]],
+        ],
+    ];
+
+    expect(everythingTheChangeSays(theChangeReadFrom($newer)))->toBe('rehearsed|The stack would take half the line|a lift standing this app has no word for|Held by a rule|qbittorrent(something):answered in a word this app has no word for,sabnzbd(fetching):something []|holding []');
+});
+
 it('reads a run that wrote nothing as a reading', function (): void {
     expect(theChangeReadFrom([...aRehearsedChangeToTheLine(), 'rehearsed' => false, 'clients' => []])->did()->value)->toBe('only-read');
 });
@@ -123,21 +139,17 @@ it('refuses a report it cannot read, naming where', function (array $changed, st
     'a client named nothing' => [['clients' => [['client' => ' ', 'answer' => ['answered' => 'silent', 'said' => 'no']]]], 'clients.0.client'],
     'a client with no answer' => [['clients' => [['client' => 'qbittorrent']]], 'clients.0.answer'],
     'an answer of no shape' => [['clients' => [['client' => 'qbittorrent', 'answer' => []]]], 'clients.0.answer.answered'],
-    'an answer of a shape it does not read' => [['clients' => [['client' => 'qbittorrent', 'answer' => ['answered' => 'shrugged']]]], 'clients.0.answer.answered'],
     'a silence saying nothing' => [['clients' => [['client' => 'qbittorrent', 'answer' => ['answered' => 'silent', 'said' => ' ']]]], 'clients.0.answer.said'],
     'a direction missing' => [['clients' => [['client' => 'qbittorrent', 'answer' => ['answered' => 'held', 'down' => ['verdict' => 'holding']]]]], 'clients.0.answer.up'],
     'a verdict missing' => [['clients' => [['client' => 'qbittorrent', 'answer' => ['answered' => 'held', 'down' => [], 'up' => ['verdict' => 'holding']]]]], 'clients.0.answer.down.verdict'],
-    'a verdict it does not read' => [['clients' => [['client' => 'qbittorrent', 'answer' => ['answered' => 'held', 'down' => ['verdict' => 'sulking'], 'up' => ['verdict' => 'holding']]]]], 'clients.0.answer.down.verdict'],
     'a figure that is not a count' => [['clients' => [['client' => 'qbittorrent', 'answer' => ['answered' => 'held', 'down' => ['verdict' => 'holding', 'asked' => '1'], 'up' => ['verdict' => 'holding']]]]], 'clients.0.answer.down.asked'],
     'an accepted figure that is not a count' => [['clients' => [['client' => 'qbittorrent', 'answer' => ['answered' => 'held', 'down' => ['verdict' => 'holding', 'accepted' => true], 'up' => ['verdict' => 'holding']]]]], 'clients.0.answer.down.accepted'],
     'a moving figure that is not a count' => [['clients' => [['client' => 'qbittorrent', 'answer' => ['answered' => 'held', 'down' => ['verdict' => 'holding', 'moving' => 'fast'], 'up' => ['verdict' => 'holding']]]]], 'clients.0.answer.down.moving'],
-    'pulling it does not read' => [['clients' => [['client' => 'qbittorrent', 'pulling' => 'seeding', 'answer' => ['answered' => 'silent', 'said' => 'no']]]], 'clients.0.pulling'],
     'pulling that is not words' => [['clients' => [['client' => 'qbittorrent', 'pulling' => 1, 'answer' => ['answered' => 'silent', 'said' => 'no']]]], 'clients.0.pulling'],
     'no rehearsed flag' => [['rehearsed' => 'yes'], 'rehearsed'],
     'no applied flag' => [['applied' => null], 'applied'],
     'no respite' => [['respite' => null], 'respite'],
     'a respite of no standing' => [['respite' => []], 'respite.standing'],
-    'a respite standing it does not read' => [['respite' => ['standing' => 'forever']], 'respite.standing'],
     'a lift with no seconds' => [['respite' => ['standing' => 'in-force']], 'respite.seconds'],
     'words for a lift that are not words' => [['respite_says' => 4], 'respite_says'],
 ]);

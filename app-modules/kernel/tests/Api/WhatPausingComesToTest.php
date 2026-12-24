@@ -10,9 +10,11 @@ use function it;
 use function iterator_to_array;
 
 use Modules\Kernel\Api\ADownloadClientAsked;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\PausingSaysNothing;
 use Modules\Kernel\Api\WhatADownloadClientSaid;
 use Modules\Kernel\Api\WhatPausingComesTo;
+use Modules\Kernel\Api\WhatPausingWasAsked;
 use Modules\Kernel\Api\WhatToDoWithTheDownloads;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 
@@ -20,7 +22,7 @@ use function sprintf;
 
 it('carries what was asked, whether it was rehearsed, its offer, its caution and every client in order', function (): void {
     $report = WhatPausingComesTo::said(
-        WhatToDoWithTheDownloads::Resume,
+        WhatPausingWasAsked::Resume,
         WhetherItWasRehearsed::CarriedOut,
         'an-offer',
         '  The cap stops them again  ',
@@ -29,7 +31,7 @@ it('carries what was asked, whether it was rehearsed, its offer, its caution and
     );
     $clients = iterator_to_array($report, preserve_keys: false);
 
-    expect($report->asked())->toBe(WhatToDoWithTheDownloads::Resume)
+    expect($report->asked())->toBe(WhatPausingWasAsked::Resume)
         ->and($report->wasRehearsed())->toBe(WhetherItWasRehearsed::CarriedOut)
         ->and($report->agreement())->toBe('an-offer')
         ->and($report->caution())->toBe('The cap stops them again')
@@ -45,13 +47,13 @@ it('carries what was asked, whether it was rehearsed, its offer, its caution and
 });
 
 it('says a stack running no download client has none', function (): void {
-    expect(WhatPausingComesTo::said(WhatToDoWithTheDownloads::Pause, WhetherItWasRehearsed::Rehearsed, 'an-offer', '')->hasClients())->toBeFalse();
+    expect(WhatPausingComesTo::said(WhatPausingWasAsked::Pause, WhetherItWasRehearsed::Rehearsed, 'an-offer', '')->hasClients())->toBeFalse();
 });
 
 it('refuses an offer with no name, and a client with no name, whichever way it was reached', function (callable $made, string $field): void {
     expect($made)->toThrow(PausingSaysNothing::class, sprintf('`%s` blank', $field));
 })->with([
-    'a blank offer' => [static fn(): WhatPausingComesTo => WhatPausingComesTo::said(WhatToDoWithTheDownloads::Pause, WhetherItWasRehearsed::Rehearsed, ' ', ''), 'offer'],
+    'a blank offer' => [static fn(): WhatPausingComesTo => WhatPausingComesTo::said(WhatPausingWasAsked::Pause, WhetherItWasRehearsed::Rehearsed, ' ', ''), 'offer'],
     'a reached client named nothing' => [static fn(): ADownloadClientAsked => ADownloadClientAsked::reached(' ', WhatADownloadClientSaid::Fetching, WhatADownloadClientSaid::Stopped), 'client'],
     'an unreached client named nothing' => [static fn(): ADownloadClientAsked => ADownloadClientAsked::unreached('', WhatADownloadClientSaid::Fetching, 'gone'), 'client'],
 ]);
@@ -59,4 +61,13 @@ it('refuses an offer with no name, and a client with no name, whichever way it w
 it('names lemonfiber\'s action for each way', function (): void {
     expect(WhatToDoWithTheDownloads::Pause->asked())->toBe('downloads-pause')
         ->and(WhatToDoWithTheDownloads::Resume->asked())->toBe('downloads-resume');
+});
+
+it('carries out a pause or a resume as asked, and refuses what this app has no word for before anything is asked', function (): void {
+    $offer = static fn(WhatPausingWasAsked $asked): WhatPausingComesTo => WhatPausingComesTo::said($asked, WhetherItWasRehearsed::Rehearsed, 'an-offer', '');
+
+    expect($offer(WhatPausingWasAsked::Pause)->toCarryOut())->toBe(WhatToDoWithTheDownloads::Pause)
+        ->and($offer(WhatPausingWasAsked::Resume)->toCarryOut())->toBe(WhatToDoWithTheDownloads::Resume)
+        ->and(static fn(): WhatToDoWithTheDownloads => $offer(WhatPausingWasAsked::Something)->toCarryOut())
+        ->toThrow(NotAWordToSend::class, 'A what pausing was asked to do this app has no word for was about to be asked for');
 });

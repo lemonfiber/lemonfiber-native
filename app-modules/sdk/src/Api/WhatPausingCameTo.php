@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 use function is_bool;
 use function is_string;
@@ -15,11 +14,12 @@ use Lemonfiber\Sdk\Generated\PausingEnvelope;
 use Modules\Kernel\Api\ADownloadClientAsked;
 use Modules\Kernel\Api\WhatADownloadClientSaid;
 use Modules\Kernel\Api\WhatPausingComesTo;
-use Modules\Kernel\Api\WhatToDoWithTheDownloads;
+use Modules\Kernel\Api\WhatPausingWasAsked;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Sdk\Api\Fields\PausingField;
 use Modules\Sdk\Internal\APath;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -80,12 +80,9 @@ final readonly class WhatPausingCameTo
     }
 
     /** @param array<mixed> $data */
-    private static function asked(array $data): WhatToDoWithTheDownloads
+    private static function asked(array $data): WhatPausingWasAsked
     {
-        $said = self::text($data, WireField::Asked->value, WireField::Asked);
-
-        return WhatToDoWithTheDownloads::tryFrom($said)
-            ?? throw PausingIsUnreadable::word(WireField::Asked->value, $said, ...array_map(static fn(WhatToDoWithTheDownloads $case): string => $case->value, WhatToDoWithTheDownloads::cases()));
+        return TheWord::in(WhatPausingWasAsked::tryFrom(self::text($data, WireField::Asked->value, WireField::Asked)), WhatPausingWasAsked::Something);
     }
 
     /**
@@ -145,10 +142,10 @@ final readonly class WhatPausingCameTo
             throw PausingIsUnreadable::missing($where);
         }
 
-        return match (WhatADownloadClientSaid::tryFrom($said)) {
+        return match (TheWord::in(WhatADownloadClientSaid::tryFrom($said), WhatADownloadClientSaid::Something)) {
             WhatADownloadClientSaid::Fetching => WhatADownloadClientSaid::Fetching,
             WhatADownloadClientSaid::Stopped => WhatADownloadClientSaid::Stopped,
-            WhatADownloadClientSaid::Unsaid, null => throw PausingIsUnreadable::word($where, $said, WhatADownloadClientSaid::Fetching->value, WhatADownloadClientSaid::Stopped->value),
+            WhatADownloadClientSaid::Unsaid, WhatADownloadClientSaid::Something => WhatADownloadClientSaid::Something,
         };
     }
 

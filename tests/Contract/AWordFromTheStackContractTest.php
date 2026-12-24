@@ -22,6 +22,7 @@ use Modules\Kernel\Api\HowItStands;
 use Modules\Kernel\Api\HowItStopped;
 use Modules\Kernel\Api\HowMuchItMatters;
 use Modules\Kernel\Api\HowSureTheTraceIs;
+use Modules\Kernel\Api\HowTheLineWasMeasured;
 use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\HowToUndoIt;
@@ -34,7 +35,10 @@ use Modules\Kernel\Api\Stage;
 use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\Standing;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
+use Modules\Kernel\Api\WhatACapDoes;
 use Modules\Kernel\Api\WhatAChangePuts;
+use Modules\Kernel\Api\WhatADownloadClientSaid;
+use Modules\Kernel\Api\WhatALimitCameTo;
 use Modules\Kernel\Api\WhatALineIsAbout;
 use Modules\Kernel\Api\WhatAnAutomationRuns;
 use Modules\Kernel\Api\WhatAProofSays;
@@ -49,12 +53,15 @@ use Modules\Kernel\Api\WhatIsCopied;
 use Modules\Kernel\Api\WhatIsLeftAlone;
 use Modules\Kernel\Api\WhatItWouldNeed;
 use Modules\Kernel\Api\WhatLemonfiberAsksFor;
+use Modules\Kernel\Api\WhatPausingWasAsked;
 use Modules\Kernel\Api\WhatSortItIs;
 use Modules\Kernel\Api\WhatTheProofSays;
 use Modules\Kernel\Api\WhenARecipeRuns;
 use Modules\Kernel\Api\WhereADefaultComesFrom;
 use Modules\Kernel\Api\WhereADownloadStands;
 use Modules\Kernel\Api\WhereItsSourceStands;
+use Modules\Kernel\Api\WhereTheLineStands;
+use Modules\Kernel\Api\WhereTheMonthStands;
 use Modules\Kernel\Api\WhereTheRoomStands;
 use Modules\Kernel\Api\WhereTheUninstallStands;
 use Modules\Kernel\Api\WhetherAGrantCrosses;
@@ -64,8 +71,10 @@ use Modules\Kernel\Api\WhichWayItWent;
 use Modules\Kernel\Api\WhoseCredentialItIs;
 use Modules\Kernel\Api\WhyItIsWedged;
 use Modules\Kernel\Api\WhyTheWorkEnded;
+use Modules\Sdk\Internal\HowAClientAnswered;
 use Modules\Sdk\Internal\HowACopyIsGoing;
 use Modules\Sdk\Internal\HowADisturbanceIsBound;
+use Modules\Sdk\Internal\HowALiftStood;
 use Modules\Sdk\Internal\HowAPanelCameBack;
 use Modules\Sdk\Internal\HowThePluginCatalogueStands;
 use Modules\Sdk\Internal\TheWord;
@@ -98,6 +107,15 @@ function everySetOfWordsFromTheStack(): array
         'Severity' => [Severity::cases(), Severity::Something, static fn(string $said): ?AWordFromTheStack => Severity::tryFrom($said)],
         'Standing' => [Standing::cases(), Standing::Something, static fn(string $said): ?AWordFromTheStack => Standing::tryFrom($said)],
         'WhichWayItWent' => [WhichWayItWent::cases(), WhichWayItWent::Something, static fn(string $said): ?AWordFromTheStack => WhichWayItWent::tryFrom($said)],
+        'HowAClientAnswered' => [HowAClientAnswered::cases(), HowAClientAnswered::Something, static fn(string $said): ?AWordFromTheStack => HowAClientAnswered::tryFrom($said)],
+        'HowALiftStood' => [HowALiftStood::cases(), HowALiftStood::Something, static fn(string $said): ?AWordFromTheStack => HowALiftStood::tryFrom($said)],
+        'HowTheLineWasMeasured' => [HowTheLineWasMeasured::cases(), HowTheLineWasMeasured::Something, static fn(string $said): ?AWordFromTheStack => HowTheLineWasMeasured::tryFrom($said)],
+        'WhatACapDoes' => [WhatACapDoes::cases(), WhatACapDoes::Something, static fn(string $said): ?AWordFromTheStack => WhatACapDoes::tryFrom($said)],
+        'WhatADownloadClientSaid' => [WhatADownloadClientSaid::cases(), WhatADownloadClientSaid::Something, static fn(string $said): ?AWordFromTheStack => WhatADownloadClientSaid::tryFrom($said)],
+        'WhatALimitCameTo' => [WhatALimitCameTo::cases(), WhatALimitCameTo::Something, static fn(string $said): ?AWordFromTheStack => WhatALimitCameTo::tryFrom($said)],
+        'WhatPausingWasAsked' => [WhatPausingWasAsked::cases(), WhatPausingWasAsked::Something, static fn(string $said): ?AWordFromTheStack => WhatPausingWasAsked::tryFrom($said)],
+        'WhereTheLineStands' => [WhereTheLineStands::cases(), WhereTheLineStands::Something, static fn(string $said): ?AWordFromTheStack => WhereTheLineStands::tryFrom($said)],
+        'WhereTheMonthStands' => [WhereTheMonthStands::cases(), WhereTheMonthStands::Something, static fn(string $said): ?AWordFromTheStack => WhereTheMonthStands::tryFrom($said)],
         'APlaceholderForm' => [APlaceholderForm::cases(), APlaceholderForm::Something, static fn(string $said): ?AWordFromTheStack => APlaceholderForm::tryFrom($said)],
         'HowAServiceRuns' => [HowAServiceRuns::cases(), HowAServiceRuns::Something, static fn(string $said): ?AWordFromTheStack => HowAServiceRuns::tryFrom($said)],
         'HowAnImageIsVouchedFor' => [HowAnImageIsVouchedFor::cases(), HowAnImageIsVouchedFor::Something, static fn(string $said): ?AWordFromTheStack => HowAnImageIsVouchedFor::tryFrom($said)],
