@@ -367,7 +367,6 @@ it('a grant going back touched that this app cannot read is an answer it could n
     'given that is not a list' => [['given' => 'all of them']],
     'a given grant that is not a row' => [['given' => ['plex.token']]],
     'a given grant to no plugin' => [['given' => [['credential' => 'plex.token', 'owner' => 'service', 'of' => 'plex', 'for' => 'library-scan', 'state' => 'granted']]]],
-    'a given grant standing as nothing it names' => [['given' => [['plugin' => 'tdarr', 'credential' => 'plex.token', 'owner' => 'service', 'of' => 'plex', 'for' => 'library-scan', 'state' => 'lent']]]],
 ]);
 
 it('a reversal doing something this app has no word for is read as something, never left off a shorter report', function (): void {
@@ -500,4 +499,11 @@ it('stands in for a stack with payloads the contract would accept', function ():
     foreach (everyProblemARunStopsOn() as $case => [$body]) {
         expect(WhatTheContractAccepts::complaintsAbout('ErrorEnvelope', $body))->toBe([], $case);
     }
+});
+
+it('reads a grant going back standing in a word this app has no word for as something, never as an answer it could not read', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfPuttingARunBack(['given' => [['plugin' => 'tdarr', 'credential' => 'plex.token', 'owner' => 'service', 'of' => 'plex', 'for' => 'library-scan', 'state' => 'lent']]])))]);
+
+    expect(theGrantsPuttingARunBackTouched(new Reversers(new PinnedClients(), SequencedEntropy::counting())))->not->toEqual(KindOfObstacle::AnswerCouldNotBeRead->name);
 });

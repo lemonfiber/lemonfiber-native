@@ -106,7 +106,7 @@ final readonly class WhatWasLeftOut
         return AServiceLeftOut::needing(
             ServiceId::called($id),
             $name,
-            WhatItWouldNeed::tryFrom($needs) ?? throw $refused(),
+            TheWord::in(WhatItWouldNeed::tryFrom($needs), WhatItWouldNeed::Something),
             self::forms($row[WireField::Forms->value], $refused),
         );
     }

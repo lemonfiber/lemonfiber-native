@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_all;
 use function array_values;
 
 use ArrayIterator;
@@ -39,5 +40,11 @@ final readonly class TheFilesReshipped implements Countable, IteratorAggregate
     public function count(): int
     {
         return count($this->files);
+    }
+
+    /** Whether a yes may be given beside them: every file's placeholders, before and after, are in forms this app has a word for. */
+    public function areOffered(): bool
+    {
+        return array_all($this->files, static fn(AFileReshipped $file): bool => $file->isOffered());
     }
 }

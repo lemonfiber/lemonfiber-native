@@ -24,7 +24,7 @@ use function sprintf;
  * **Declared worst first**, which is the contract's order and the order a
  * screen reads in. The position is meaning, as it is on {@see HowAServiceRuns}.
  */
-enum HowMuchItMatters: string
+enum HowMuchItMatters: string implements AWordFromTheStack
 {
     /** Its failure has consequences beyond the stack. */
     case Critical = 'critical';
@@ -41,6 +41,9 @@ enum HowMuchItMatters: string
     /** Off unless the operator asked for it. */
     case Optional = 'optional';
 
+    /** A word the stack sends that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /**
      * What this is called on a screen, as a key.
      *
@@ -49,7 +52,10 @@ enum HowMuchItMatters: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.matters.%s', $this->value);
+        return match ($this) {
+            self::Critical, self::Core, self::Important, self::Enhancing, self::Optional => sprintf('health.matters.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /**
@@ -69,7 +75,7 @@ enum HowMuchItMatters: string
     public function stoppingItDisturbsTheHouse(): bool
     {
         return match ($this) {
-            self::Critical, self::Core => true,
+            self::Critical, self::Core, self::Something => true,
             self::Important, self::Enhancing, self::Optional => false,
         };
     }

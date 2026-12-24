@@ -15,6 +15,7 @@ use Modules\Sdk\Api\Fields\AutomationsField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\ItsProofRead;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -43,8 +44,7 @@ final readonly class TheAutomationsRead
             }
 
             $found[] = AnAutomation::runs(
-                WhatAnAutomationRuns::tryFrom(Required::text($row, WireField::Kind, AutomationsAreUnreadable::entry(WireField::Kind, $position)))
-                    ?? throw AutomationsAreUnreadable::entry(WireField::Kind, $position),
+                TheWord::in(WhatAnAutomationRuns::tryFrom(Required::text($row, WireField::Kind, AutomationsAreUnreadable::entry(WireField::Kind, $position))), WhatAnAutomationRuns::Something),
                 Required::text($row, WireField::Name, AutomationsAreUnreadable::entry(WireField::Name, $position)),
                 ItsProofRead::on($row, AutomationsAreUnreadable::entry(WireField::Proof, $position)),
             );

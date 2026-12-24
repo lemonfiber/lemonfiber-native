@@ -34,7 +34,7 @@ final readonly class ItsProofRead
         $proof = $row[WireField::Proof->value];
 
         return ItsProof::of(
-            WhatTheProofSays::tryFrom(Required::text($proof, WireField::State, $refused)) ?? throw $refused,
+            TheWord::in(WhatTheProofSays::tryFrom(Required::text($proof, WireField::State, $refused)), WhatTheProofSays::Something),
             Required::text($proof, WireField::Against, $refused),
             Optional::instant($proof, WireMoment::Checked, $refused),
             Optional::text($proof, WireField::Why, $refused),

@@ -122,6 +122,14 @@ services:
         tags:
             - phpstan.rules.rule
 
+    # D10 — a word from the stack is written into text only where it cannot be
+    # Something, so no screen draws a raw catalogue key for a word this app has
+    # no word for.
+    -
+        class: Lemonfiber\Companion\PHPStan\Rules\WordSaidAsAKeyRule
+        tags:
+            - phpstan.rules.rule
+
     # D9 — one value has one home. The collector gathers every constant and
     # backed enum case; the rule reports a value two classes declare. The
     # constants whose value only matches another's are Coincidences, a list

@@ -314,7 +314,6 @@ it('refuses metrics it cannot read, rather than drawing a target it was not told
     'no projected_bytes' => [[], ['projected_bytes']],
     'no rehearsed' => [[], ['rehearsed']],
     'no proof' => [[], ['proof']],
-    'a proof state it has no case for' => [['proof' => ['state' => 'maybe', 'against' => 'the store']], []],
     'no dashboards' => [[], ['dashboards']],
     'a dashboard that is not an object' => [['dashboards' => ['stack']], []],
     'a dashboard with no name' => [['dashboards' => [['title' => 'The stack', 'drifted' => false]]], []],
@@ -370,4 +369,9 @@ it('reads what writing them again or a proof came to once its job answers, says 
 it('stands in for a stack with what the contract accepts', function (): void {
     expect(WhatTheContractAccepts::complaintsAbout('MetricsEnvelope', whatAStackSaysOfItsMetrics()))
         ->toBe([], "The payload this suite stands in for a stack with is not one a stack would send.\n");
+});
+
+it('reads a proof standing in a word this app has no word for as something, never as an answer it could not read', function (): void {
+    expect(everythingTheMetricsSay(metricsPipelinesAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfItsMetrics(['proof' => ['state' => 'maybe', 'against' => 'the store']], []))))->metrics(aStackGatheringMetrics(), Session::of('a-session-not-a-secret'))))
+        ->toContain('something');
 });

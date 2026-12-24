@@ -34,7 +34,7 @@ final readonly class GrantChangers implements ChangingACredentialGrant
      */
     public function read(Stack $stack, Session $session, ChangingAGrant $how, ACredentialGrant $grant): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, $this->asking($how, $grant, null));
+        return $this->work()->sent($stack, $session, $this->asking($how, $grant->toBeChanged(), null));
     }
 
     /**

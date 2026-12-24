@@ -8,6 +8,7 @@ use function expect;
 use function it;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
+use Modules\Kernel\Api\HowMuchItMatters;
 use Modules\Kernel\Api\TheCatalogue;
 use Modules\Sdk\Api\CatalogueIsUnreadable;
 use Modules\Sdk\Api\Catalogues;
@@ -22,11 +23,6 @@ it('names the list a catalogue left out', function (): void {
 it('names the list, the row and the field of an entry it could not read', function (): void {
     expect(CatalogueIsUnreadable::entry(WireField::Services, WireField::WithoutIt, 3)->getMessage())
         ->toBe('Row 3 of `services` in the catalogue envelope has no readable `without_it`. It is refused rather than dropped: a catalogue one row short says the stack does not carry something it does.');
-});
-
-it('names every word for how much a service matters when refusing one it does not read', function (): void {
-    expect(CatalogueIsUnreadable::matters('vital', 0)->getMessage())
-        ->toBe('Row 0 of `services` in the catalogue envelope says it matters `vital`, and this app reads `critical`, `core`, `important`, `enhancing`, `optional`.');
 });
 
 /**
@@ -61,12 +57,17 @@ it('names the row the reader stopped at, counted from nought in the stack\'s ord
         ['id' => 'sonarr', 'name' => 'Sonarr', 'describes' => 'Finds and fetches television', 'without_it' => 'New episodes stop arriving', 'criticality' => 'important'],
         ['id' => 'bazarr', 'name' => ' ', 'describes' => 'Finds subtitles', 'without_it' => 'Nothing has subtitles', 'criticality' => 'optional'],
     ]], 'Row 1 of `services` in the catalogue envelope has no readable `name`'],
-    [['services' => [
-        ['id' => 'sonarr', 'name' => 'Sonarr', 'describes' => 'Finds and fetches television', 'without_it' => 'New episodes stop arriving', 'criticality' => 'important'],
-        ['id' => 'bazarr', 'name' => 'Bazarr', 'describes' => 'Finds subtitles', 'without_it' => 'Nothing has subtitles', 'criticality' => 'vital'],
-    ]], 'Row 1 of `services` in the catalogue envelope says it matters `vital`'],
     [['removed' => [
         ['id' => 'ombi', 'removed_in' => '0.8.0', 'reason' => 'Requests moved into the household app', 'replaced_by' => 'jellyseerr'],
         ['id' => 'lidarr', 'removed_in' => '0.9.0', 'reason' => ' ', 'replaced_by' => null],
     ]], 'Row 1 of `removed` in the catalogue envelope has no readable `reason`'],
 ]);
+
+it('reads a service mattering in a word this app has no word for as something, which disturbs the house to stop', function (): void {
+    $read = Catalogues::in(new Envelope(1, 'catalogue', aCatalogueOfTwoRows(['services' => [
+        ['id' => 'bazarr', 'name' => 'Bazarr', 'describes' => 'Finds subtitles', 'without_it' => 'Nothing has subtitles', 'criticality' => 'vital'],
+    ]])['data']));
+
+    expect([...$read->services()][0]->matters())->toBe(HowMuchItMatters::Something)
+        ->and([...$read->services()][0]->matters()->stoppingItDisturbsTheHouse())->toBeTrue();
+});

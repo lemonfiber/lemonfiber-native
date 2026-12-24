@@ -33,7 +33,8 @@ use function sprintf;
  * under a healthy one, and the operator scrolls past the row they opened the
  * app for.
  */
-enum HowAServiceRuns: string
+#[DecidesAnAct]
+enum HowAServiceRuns: string implements AWordFromTheStack
 {
     /** It fell over. */
     case Failed = 'failed';
@@ -62,6 +63,9 @@ enum HowAServiceRuns: string
     /** The host runs it, so this stack does not start or stop it. */
     case HostManaged = 'host-managed';
 
+    /** A word the stack sends that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /**
      * What this is called on a screen, as a key.
      *
@@ -72,7 +76,10 @@ enum HowAServiceRuns: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.service.%s', $this->value);
+        return match ($this) {
+            self::Failed, self::CrashLooping, self::Unhealthy, self::Absent, self::Stopped, self::Starting, self::Running, self::Healthy, self::HostManaged => sprintf('health.service.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /**
@@ -131,7 +138,7 @@ enum HowAServiceRuns: string
     {
         return match ($this) {
             self::Running, self::Healthy, self::HostManaged => true,
-            self::Failed, self::CrashLooping, self::Unhealthy, self::Absent, self::Stopped, self::Starting => false,
+            self::Failed, self::CrashLooping, self::Unhealthy, self::Absent, self::Stopped, self::Starting, self::Something => false,
         };
     }
 
@@ -175,7 +182,7 @@ enum HowAServiceRuns: string
     private function whatMayBeDoneToIt(): array
     {
         return match ($this) {
-            self::HostManaged => [],
+            self::HostManaged, self::Something => [],
 
             self::Failed, self::Absent, self::Stopped => [WhatToDoWithIt::Start],
 
