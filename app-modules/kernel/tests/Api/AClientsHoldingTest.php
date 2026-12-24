@@ -23,6 +23,7 @@ function whichArmTheClientTook(AClientsHolding $client): string
     return $client->either(
         answered: static fn(ADirectionHeld $down, ADirectionHeld $up): TheWordCarriedOut => new TheWordCarriedOut(sprintf('answered:%s/%s', $down->verdict()->value, $up->verdict()->value)),
         silent: static fn(string $said): TheWordCarriedOut => new TheWordCarriedOut(sprintf('silent:%s', $said)),
+        somethingElse: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something else'),
     )->said;
 }
 
@@ -31,6 +32,13 @@ it('carries a client that answered for both directions, by name, with whether it
 
     expect([$client->client(), $client->pulling(), whichArmTheClientTook($client)])
         ->toBe(['qbittorrent', WhatADownloadClientSaid::Fetching, 'answered:holding/unasked']);
+});
+
+it('carries a client whose answer is a word this app has no word for, by name, with whether it is fetching', function (): void {
+    $client = AClientsHolding::somethingElse(' qbittorrent ', WhatADownloadClientSaid::Something);
+
+    expect([$client->client(), $client->pulling(), whichArmTheClientTook($client)])
+        ->toBe(['qbittorrent', WhatADownloadClientSaid::Something, 'something else']);
 });
 
 it('carries a client that did not answer with what it said instead', function (): void {

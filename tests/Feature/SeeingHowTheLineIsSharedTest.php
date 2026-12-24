@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Design\View\Tone;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AMonthlyCap;
 use Modules\Kernel\Api\Fingerprint;
@@ -23,6 +24,7 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheHouseholdsHours;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatACapDoes;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatTheLineCarries;
@@ -128,6 +130,18 @@ it('the cap says its allowance, what reaching it does, and where the month stand
 
     expect($cap)->not->toBeNull()
         ->and([$cap?->figure, $cap?->doesSaid, $cap?->standingSaid])->toBe([1, WhatACapDoes::Pause->saidOnTheScreen(), WhereTheMonthStands::Warning->saidOnTheScreen()]);
+});
+
+it('shows where the line stands, how it was measured, what the cap does and where the month stands in words it has no word for as ones it has no word for', function (): void {
+    $newer = HowTheLineIsShared::standing(WhereTheLineStands::Something, 'Held by a rule', 'Half of 100 Mbit/s', 'No limit', Remarks::of(), Remarks::of())
+        ->measuredAt(WhatTheLineCarries::measured(12_500_000, 2_500_000, HowTheLineWasMeasured::Something, Instant::atEpochSeconds(THE_LINE_IS_READ_AT - 7_200), WhetherItGoesThroughTheTunnel::Through))
+        ->cappedAt(AMonthlyCap::of(1_000_000_000_000, WhatACapDoes::Something)->standing(WhereTheMonthStands::Something));
+    $screen = theLineScreen(AStackThatRationsItsLine::with($newer));
+    $answer = $screen->answer();
+
+    expect([$answer->standsSaid, $answer->tone, $answer->measured?->measuredSaid, $answer->cap?->doesSaid, $answer->cap?->standingSaid])
+        ->toBe([TheWordsForSomethingElse::SAID, Tone::Unknown->value, TheWordsForSomethingElse::SAID, TheWordsForSomethingElse::SAID, TheWordsForSomethingElse::SAID])
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__(TheWordsForSomethingElse::SAID), 'Held by a rule');
 });
 
 it('no cap declared is not a cap of nought, and a line nobody measured is not a line of nothing', function (): void {

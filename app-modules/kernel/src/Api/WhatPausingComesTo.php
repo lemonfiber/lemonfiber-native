@@ -30,7 +30,7 @@ final readonly class WhatPausingComesTo implements IteratorAggregate
 {
     /** @param list<ADownloadClientAsked> $clients */
     private function __construct(
-        private WhatToDoWithTheDownloads $asked,
+        private WhatPausingWasAsked $asked,
         private WhetherItWasRehearsed $rehearsed,
         private string $offer,
         private string $caution,
@@ -39,7 +39,7 @@ final readonly class WhatPausingComesTo implements IteratorAggregate
 
     /** The stack's report, the caution empty where it gave none. */
     public static function said(
-        WhatToDoWithTheDownloads $asked,
+        WhatPausingWasAsked $asked,
         WhetherItWasRehearsed $rehearsed,
         string $offer,
         string $caution,
@@ -53,9 +53,25 @@ final readonly class WhatPausingComesTo implements IteratorAggregate
     }
 
     /** Which of the two was asked for. */
-    public function asked(): WhatToDoWithTheDownloads
+    public function asked(): WhatPausingWasAsked
     {
         return $this->asked;
+    }
+
+    /** Whether its yes may be offered: not where what was asked is a word this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->asked);
+    }
+
+    /** What carrying this offer out asks every client to do; what this app has no word for is refused before anything is asked. */
+    public function toCarryOut(): WhatToDoWithTheDownloads
+    {
+        return match ($this->asked) {
+            WhatPausingWasAsked::Pause => WhatToDoWithTheDownloads::Pause,
+            WhatPausingWasAsked::Resume => WhatToDoWithTheDownloads::Resume,
+            WhatPausingWasAsked::Something => throw NotAWordToSend::for('what pausing was asked to do'),
+        };
     }
 
     /** Whether it was a rehearsal, which asked no client anything. */

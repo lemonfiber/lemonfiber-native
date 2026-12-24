@@ -55,7 +55,7 @@ final readonly class Pausers implements PausingDownloads
 
     public function carryOut(Stack $stack, Session $session, WhatPausingComesTo $offer): Underway
     {
-        return $this->underway($stack, $session, $this->action($offer->asked(), $offer->agreement()));
+        return $this->underway($stack, $session, $this->action($offer->toCarryOut(), $offer->agreement()));
     }
 
     public function whatBecameOf(Stack $stack, Session $session, Job $job): HowPausingIsGoing

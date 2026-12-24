@@ -9,7 +9,7 @@ use Closure;
 use function trim;
 
 /**
- * One download client, and what became of the limits it was given: its answer in both directions, or what it said instead.
+ * One download client, and what became of the limits it was given: its answer in both directions, what it said instead, or an answer this app has no word for.
  *
  * A client that did not answer is its own case rather than one with no
  * limits: its limits are unknown, and drawing them as none would read
@@ -20,7 +20,7 @@ final readonly class AClientsHolding
     private function __construct(
         private string $client,
         private WhatADownloadClientSaid $pulling,
-        private BothDirectionsHeld|string $answer,
+        private BothDirectionsHeld|string|null $answer,
     ) {}
 
     /** A client that answered for both directions. */
@@ -33,6 +33,12 @@ final readonly class AClientsHolding
     public static function silent(string $client, WhatADownloadClientSaid $pulling, string $said): self
     {
         return new self(self::named($client), $pulling, trim($said));
+    }
+
+    /** A client whose answer the stack names in a word this app has no word for. */
+    public static function somethingElse(string $client, WhatADownloadClientSaid $pulling): self
+    {
+        return new self(self::named($client), $pulling, null);
     }
 
     /** The client, by the name the stack knows it under. */
@@ -52,15 +58,21 @@ final readonly class AClientsHolding
      *
      * @template TAnswered of object
      * @template TSilent of object
+     * @template TSomethingElse of object
      *
      * @param Closure(ADirectionHeld, ADirectionHeld): TAnswered $answered
      * @param Closure(string): TSilent                           $silent
+     * @param Closure(): TSomethingElse                          $somethingElse
      *
-     * @return TAnswered|TSilent
+     * @return TAnswered|TSilent|TSomethingElse
      */
-    public function either(Closure $answered, Closure $silent): object
+    public function either(Closure $answered, Closure $silent, Closure $somethingElse): object
     {
         $answer = $this->answer;
+
+        if ($answer === null) {
+            return $somethingElse();
+        }
 
         return $answer instanceof BothDirectionsHeld ? $answered($answer->down(), $answer->up()) : $silent($answer);
     }

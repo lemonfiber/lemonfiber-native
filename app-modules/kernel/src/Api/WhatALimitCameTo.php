@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * What became of one limit, in one direction, on one download client.
  */
-enum WhatALimitCameTo: string
+enum WhatALimitCameTo: string implements AWordFromTheStack
 {
     case Unasked = 'unasked';
 
@@ -21,6 +21,9 @@ enum WhatALimitCameTo: string
 
     case Overrunning = 'overrunning';
 
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** Whether this is the client not keeping to what it was given, which a screen marks. */
     public function isAMiss(): bool
     {
@@ -30,6 +33,9 @@ enum WhatALimitCameTo: string
     /** The catalogue key a screen says it with. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.line_change.verdict.%s', $this->value);
+        return match ($this) {
+            self::Unasked, self::NothingToLimit, self::Holding, self::Ignored, self::Overrunning => sprintf('stacks.line_change.verdict.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

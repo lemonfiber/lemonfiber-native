@@ -14,8 +14,10 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatADownloadClientSaid;
 use Modules\Kernel\Api\WhatPausingComesTo;
+use Modules\Kernel\Api\WhatPausingWasAsked;
 use Modules\Kernel\Api\WhatToDoWithTheDownloads;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Kernel\Api\Whose;
@@ -74,7 +76,7 @@ function thePausingScreen(AStackThatPausesDownloads $pausing, ?AKeychainInMemory
 function aRehearsedPause(WhatToDoWithTheDownloads $asked = WhatToDoWithTheDownloads::Pause, string $caution = ''): WhatPausingComesTo
 {
     return WhatPausingComesTo::said(
-        $asked,
+        WhatPausingWasAsked::from($asked->value),
         WhetherItWasRehearsed::Rehearsed,
         'pause-qbittorrent-fetching',
         $caution,
@@ -88,7 +90,7 @@ function aRehearsedPause(WhatToDoWithTheDownloads $asked = WhatToDoWithTheDownlo
 function aPauseCarriedOut(): WhatPausingComesTo
 {
     return WhatPausingComesTo::said(
-        WhatToDoWithTheDownloads::Pause,
+        WhatPausingWasAsked::Pause,
         WhetherItWasRehearsed::CarriedOut,
         'pause-qbittorrent-fetching',
         '',
@@ -143,13 +145,32 @@ it('rehearses a resume as a resume, with the caution a spent cap carries', funct
 });
 
 it('offers nothing to agree to where the stack runs no download client', function (): void {
-    $none = WhatPausingComesTo::said(WhatToDoWithTheDownloads::Pause, WhetherItWasRehearsed::Rehearsed, 'pause-nothing', '');
+    $none = WhatPausingComesTo::said(WhatPausingWasAsked::Pause, WhetherItWasRehearsed::Rehearsed, 'pause-nothing', '');
     $pausing = aStackRehearsingAPause(HowPausingIsGoing::stillRunning(), $none);
     $screen = thePausingScreen($pausing);
     $drawn = WhatTheDeviceWouldDraw::by($screen);
     $screen->agree();
 
     expect($drawn->said())->toContain(__('stacks.pausing.no_clients'))
+        ->and($drawn->offers())->toBe([__('health.ask_again')])
+        ->and($pausing->agreed())->toBe([]);
+});
+
+it('shows a rehearsal of a pausing it has no word for as such, says the app has to be updated to agree to it, and sends no yes', function (): void {
+    $newer = WhatPausingComesTo::said(
+        WhatPausingWasAsked::Something,
+        WhetherItWasRehearsed::Rehearsed,
+        'pause-qbittorrent-fetching',
+        '',
+        ADownloadClientAsked::reached('qbittorrent', WhatADownloadClientSaid::Something, WhatADownloadClientSaid::Unsaid),
+    );
+    $pausing = aStackRehearsingAPause(HowPausingIsGoing::stillRunning(), $newer);
+    $screen = thePausingScreen($pausing);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->agree();
+
+    expect(everyClientAsShown($screen->answer()->said->clients ?? []))->toBe([['qbittorrent', TheWordsForSomethingElse::SAID, '', true, '']])
+        ->and($drawn->said())->toContain(__(TheWordsForSomethingElse::SAID), __(TheWordsForSomethingElse::NOT_OFFERED), 'qbittorrent')
         ->and($drawn->offers())->toBe([__('health.ask_again')])
         ->and($pausing->agreed())->toBe([]);
 });

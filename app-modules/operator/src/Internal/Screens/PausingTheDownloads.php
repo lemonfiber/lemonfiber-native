@@ -126,13 +126,14 @@ final class PausingTheDownloads extends NativeComponent implements AwaitsAnOutco
      * Carry out what the rehearsal offered.
      *
      * Silent where no rehearsal is held, which is a frame that has not read one
-     * or a stack that would not rehearse: there is nothing to agree to.
+     * or a stack that would not rehearse: there is nothing to agree to. Silent
+     * too where the rehearsal's yes is not offered.
      */
     public function agree(): void
     {
         $offer = $this->offered;
 
-        if (! $offer instanceof WhatPausingComesTo || ! $offer->hasClients()) {
+        if (! $offer instanceof WhatPausingComesTo || ! $offer->hasClients() || ! $offer->isOffered()) {
             return;
         }
 
