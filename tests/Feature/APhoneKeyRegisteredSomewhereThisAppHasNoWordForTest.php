@@ -28,6 +28,7 @@ use Tests\Support\Fakes\APhoneKeyInMemory;
 use Tests\Support\Fakes\AStackThatInvites;
 use Tests\Support\Fakes\AStackThatMintsKeys;
 use Tests\Support\Fakes\PhoneKeysNamesKeptInMemory;
+use Tests\Support\WhatTheContractAccepts;
 
 afterEach(function (): void {
     MockClient::destroyGlobal();
@@ -60,11 +61,31 @@ function aPhoneKeyRegisteredLivingIn(string $backing): array
     ]];
 }
 
+/**
+ * A stack answering the challenge a mint signs.
+ *
+ * @return array<string, mixed>
+ */
+function aChallengeToMintWith(): array
+{
+    return ['api_version' => 1, 'kind' => 'device-challenge', 'data' => ['challenge' => AStackThatMintsKeys::CHALLENGE, 'expires' => 1_791_925_260]];
+}
+
+/**
+ * A stack answering the mint with the claim it made.
+ *
+ * @return array<string, mixed>
+ */
+function aKeyClaimMinted(): array
+{
+    return ['api_version' => 1, 'kind' => 'key-claim', 'data' => ['name' => 'Home Assistant', 'scope' => 'read', 'purpose' => 'home-assistant', 'link' => AStackThatMintsKeys::LINK, 'lapses' => AStackThatMintsKeys::LAPSES]];
+}
+
 it('makes no key with a phone key the stack registered somewhere this app has no word for, says to update instead, and keeps nothing of it', function (): void {
     MockClient::destroyGlobal();
     $sent = MockClient::global([
         MockResponse::make(aPhoneKeyRegisteredLivingIn('software')),
-        MockResponse::make(['api_version' => 1, 'kind' => 'device-challenge', 'data' => ['challenge' => AStackThatMintsKeys::CHALLENGE, 'expires' => 1_791_925_260]]),
+        MockResponse::make(aChallengeToMintWith()),
     ]);
     $phone = APhoneKeyInMemory::onAnAndroidPhone();
     $names = PhoneKeysNamesKeptInMemory::working();
@@ -92,8 +113,8 @@ it('goes on to make the key with a phone key the stack registered on this phone'
     MockClient::destroyGlobal();
     $sent = MockClient::global([
         MockResponse::make(aPhoneKeyRegisteredLivingIn('tee')),
-        MockResponse::make(['api_version' => 1, 'kind' => 'device-challenge', 'data' => ['challenge' => AStackThatMintsKeys::CHALLENGE, 'expires' => 1_791_925_260]]),
-        MockResponse::make(['api_version' => 1, 'kind' => 'key-claim', 'data' => ['name' => 'Home Assistant', 'scope' => 'read', 'purpose' => 'home-assistant', 'link' => AStackThatMintsKeys::LINK, 'lapses' => AStackThatMintsKeys::LAPSES]]),
+        MockResponse::make(aChallengeToMintWith()),
+        MockResponse::make(aKeyClaimMinted()),
     ]);
     $phone = APhoneKeyInMemory::onAnAndroidPhone();
     $names = PhoneKeysNamesKeptInMemory::working();
@@ -114,4 +135,10 @@ it('goes on to make the key with a phone key the stack registered on this phone'
         ->and($sent->getRecordedResponses())->toHaveCount(3)
         ->and($phone->keepsAnythingOf($stack->id()))->toBeTrue()
         ->and($minting->thisPhonesKey($stack->id())?->shown())->toBe('Galaxy A51 · 7f3a');
+});
+
+it('stands in for a stack with payloads the contract would accept', function (): void {
+    expect(WhatTheContractAccepts::complaintsAbout('DeviceKeyEnvelope', aPhoneKeyRegisteredLivingIn('tee')))->toBe([])
+        ->and(WhatTheContractAccepts::complaintsAbout('DeviceChallengeEnvelope', aChallengeToMintWith()))->toBe([])
+        ->and(WhatTheContractAccepts::complaintsAbout('KeyClaimEnvelope', aKeyClaimMinted()))->toBe([]);
 });
