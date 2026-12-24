@@ -38,7 +38,7 @@ final readonly class AnInvitationAgreed
         }
 
         if (! $offered->isOffered()) {
-            throw InvitationWasNotOffered::becauseAWordIsUnnamed();
+            throw NotAWordToSend::for('rule in what the invitation would grant');
         }
 
         return new self($asked);

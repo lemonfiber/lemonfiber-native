@@ -78,7 +78,7 @@ it('refuses to agree to a rehearsal it would not offer, and to ask with a word i
     $asked = AnInvitationAskedFor::for('anna', TheLibraries::of('Films'));
 
     expect(static fn(): AnInvitationAgreed => AnInvitationAgreed::after($asked, aRehearsalAgreedTo(WhatBecomesOfUnrated::Something, WhetherTheyCanAsk::NotTried, WhetherTheyCanAsk::NotTried)))
-        ->toThrow(InvitationWasNotOffered::class)
+        ->toThrow(NotAWordToSend::class, 'rule in what the invitation would grant')
         ->and(static fn(): AnInvitationAskedFor => $asked->withUnrated(WhatBecomesOfUnrated::Something))->toThrow(NotAWordToSend::class, 'rule for unrated material')
         ->and(static fn(): string => WhatBecomesOfUnrated::Something->asked())->toThrow(NotAWordToSend::class, 'rule for unrated material')
         ->and(static fn(): AnAllowanceChange => AnAllowanceChange::ofPolicy(WhoAnAllowanceIsFor::everybody(), HowTheHouseholdAsks::Something))->toThrow(NotAWordToSend::class, 'policy')

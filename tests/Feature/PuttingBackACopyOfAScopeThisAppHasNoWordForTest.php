@@ -9,18 +9,23 @@ use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowPuttingItBackIsGoing;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Nonce;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\ScopeOfACopy;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
+use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatACopyHolds;
 use Modules\Kernel\Api\WhatPuttingItBackWouldDo;
 use Modules\Kernel\Api\WhatWroteACopy;
 use Modules\Kernel\Api\WhereTheDataGoes;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\PuttingACopyBack;
+use Modules\Sdk\Api\PinnedClients;
+use Modules\Sdk\Api\Restorers;
+use Saloon\Http\Faking\MockClient;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\ACaptureInMemory;
 use Tests\Support\Fakes\AJobThatSays;
@@ -29,6 +34,7 @@ use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatCopies;
 use Tests\Support\Fakes\AStackThatPutsCopiesBack;
 use Tests\Support\Fakes\FrozenClock;
+use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
 
@@ -90,4 +96,21 @@ it('puts back a copy of a scope it reads, from the same screen', function (): vo
     $screen->agree();
 
     expect($puttingBack->agreed())->toHaveCount(1);
+});
+
+it('sends no yes to a listing of a scope this app has no word for, however the adapter is asked', function (): void {
+    MockClient::destroyGlobal();
+    $sent = MockClient::global([]);
+    $stack = Stack::of(
+        StackId::of(Nonce::of(str_repeat('r', Nonce::SHORTEST))),
+        StackName::of('The loft'),
+        Address::of('https://192.168.1.42:8443'),
+        Fingerprint::of(str_repeat('c', Fingerprint::CHARACTERS)),
+    );
+
+    expect(static fn(): Underway => new Restorers(new PinnedClients(), SequencedEntropy::counting())->putBack($stack, Session::of('a-session-not-a-secret'), aListingOfACopyScoped(ScopeOfACopy::something())))
+        ->toThrow(NotAWordToSend::class, 'scope')
+        ->and($sent->getRecordedResponses())->toBe([]);
+
+    MockClient::destroyGlobal();
 });
