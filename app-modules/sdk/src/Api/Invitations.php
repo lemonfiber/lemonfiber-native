@@ -60,7 +60,7 @@ final readonly class Invitations
 
         $toHand = AnInvitationToHand::to(self::text($data, WireField::Name), self::address($data), self::hours($data));
         $standing = self::standing($data);
-        $linked = self::linked(self::text($data, InvitationField::Linked), InvitationField::Linked);
+        $linked = self::linked(self::text($data, InvitationField::Linked));
         $withdrawn = WhoWasTakenBack::of(...self::names($data, WireField::Withdrawn));
         $suspended = WhoWasSwitchedOff::of(...self::names($data, InvitationField::Suspended));
 
@@ -166,7 +166,7 @@ final readonly class Invitations
     }
 
     /** Whether the request service knows about them, from the word the stack wrote under that field. */
-    private static function linked(string $said, NamesAWireField $field): WhetherTheyCanAsk
+    private static function linked(string $said): WhetherTheyCanAsk
     {
         return TheWord::in(WhetherTheyCanAsk::tryFrom($said), WhetherTheyCanAsk::Something);
     }
@@ -188,7 +188,7 @@ final readonly class Invitations
         $granted = WhatWasGranted::granted(
             TheLibraries::of(...self::libraries($applied)),
             TheWord::in(WhatBecomesOfUnrated::tryFrom($unrated), WhatBecomesOfUnrated::Something),
-            self::linked(self::under($applied, InvitationField::Requesting), InvitationField::Requesting),
+            self::linked(self::under($applied, InvitationField::Requesting)),
             self::under($applied, InvitationField::Filtering),
             $limit,
         );

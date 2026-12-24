@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Screens;
 
+use function array_any;
+
 use Closure;
 use Illuminate\View\View;
 use Modules\Connection\Api\LetsGoOfARefusedSession;
@@ -28,6 +30,7 @@ use Modules\Operator\Internal\MintsAKeyAsAClaim;
 use Modules\Operator\Internal\MintsFromThisPhone;
 use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\HowTheKeysRead;
+use Modules\Operator\Internal\ViewModels\AKeyAsShown;
 use Modules\Operator\Internal\ViewModels\TheKeysTurnedOutToBe;
 use Modules\Wayfinding\Api\Screens\AsksTheStackAgain;
 use Modules\Wayfinding\Api\Screens\ReadsAStackOnceAFrame;
@@ -147,13 +150,7 @@ final class TheKeysAppsHold extends NativeComponent
     /** Whether the key of that name is listed, and revoking it is offered. */
     private function mayRevoke(string $name): bool
     {
-        foreach ($this->answer()->keys as $key) {
-            if ($key->name === $name && $key->mayBeRevoked) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->answer()->keys, fn(AKeyAsShown $key): bool => $key->name === $name && $key->mayBeRevoked);
     }
 
     /**

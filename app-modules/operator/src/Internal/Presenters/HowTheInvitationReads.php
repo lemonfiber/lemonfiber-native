@@ -99,9 +99,9 @@ final readonly class HowTheInvitationReads
                     these: $this->granted(...),
                     nothing: WhatWasGrantedAsShown::nothing(...),
                 ),
-                withdrawn: self::listed($invitation->withdrawn()),
+                withdrawn: $this->listed($invitation->withdrawn()),
                 withdrawnSaid: $invitation->wasRehearsed() ? 'stacks.invitation.would_withdraw' : 'stacks.invitation.withdrew',
-                suspended: self::listed($invitation->suspended()),
+                suspended: $this->listed($invitation->suspended()),
                 suspendedSaid: $invitation->wasRehearsed() ? 'stacks.invitation.would_switch_off' : 'stacks.invitation.switched_off',
             ),
         );
@@ -191,7 +191,7 @@ final readonly class HowTheInvitationReads
      *
      * @return list<string>
      */
-    private static function listed(iterable $names): array
+    private function listed(iterable $names): array
     {
         $listed = [];
 

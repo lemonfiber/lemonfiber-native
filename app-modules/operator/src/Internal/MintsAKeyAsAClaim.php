@@ -94,7 +94,7 @@ trait MintsAKeyAsAClaim
     {
         return array_values(array_map(
             static fn(HowAKeyIsScoped $scope): string => $scope->value,
-            array_filter(HowAKeyIsScoped::cases(), static fn(HowAKeyIsScoped $scope): bool => TheActItDecides::isOffered($scope)),
+            array_filter(HowAKeyIsScoped::cases(), TheActItDecides::isOffered(...)),
         ));
     }
 
