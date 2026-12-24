@@ -20,10 +20,14 @@ namespace Modules\Operator\Internal\ViewModels;
  */
 final readonly class WhatOneServiceTookItSays
 {
+    /**
+     * @param string $undoNotOffered the catalogue key said in place of the way back where undoing it cannot be offered, or empty
+     */
     public function __construct(
         public string $service,
         public string $endingSaid,
         public string $undoSaid,
         public bool $undoCarriesTheDataWithIt,
+        public string $undoNotOffered = '',
     ) {}
 }

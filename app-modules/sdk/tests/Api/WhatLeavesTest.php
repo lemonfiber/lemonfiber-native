@@ -216,9 +216,14 @@ it('refuses a word that is there but blank or not text, in either list', functio
         ->toThrow(OutboundIsUnreadable::class, 'Entry 0 of `theirs` in the outbound envelope has no readable `service`');
 })->with([['  '], [null], [3]]);
 
-it('refuses a request lemonfiber has no word for, naming what it does read', function (): void {
-    expect(fn(): WhatLeavesThisMachine => WhatLeaves::in(whatLeavesAs([[...oneOfOurRequests(), 'reach' => 'telemetry']], [])))
-        ->toThrow(OutboundIsUnreadable::class, '`telemetry`, and this app reads `registry`');
+it('reads a request lemonfiber makes in a word this app has no word for as something, with where it goes, why, what it sends and how to switch it off as they came', function (): void {
+    $request = theFirstOfOurs(WhatLeaves::in(whatLeavesAs([[...oneOfOurRequests(), 'reach' => 'telemetry']], [oneOfTheirRequests()])));
+
+    expect($request->asksFor())->toBe(WhatLemonfiberAsksFor::Something)
+        ->and(iterator_to_array($request->destinations(), preserve_keys: false))->toBe(['api.github.com'])
+        ->and([$request->purpose(), $request->sends(), $request->allowed(), $request->switch(), $request->cost()])->toBe([
+            'To say when a newer lemonfiber is out', 'Nothing but the request itself', WhetherItIsAllowed::Allowed, 'updates.check', 'Nobody hears that a version came out',
+        ]);
 });
 
 it('refuses a destination list holding something that is not a destination', function (mixed $one): void {

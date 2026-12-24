@@ -32,6 +32,12 @@ final readonly class ACategoryOffered
         return $this->about;
     }
 
+    /** Whether giving it back may be offered: not where what it is about is a word this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->about);
+    }
+
     /** What it occupies. */
     public function occupies(): WhatItOccupies
     {

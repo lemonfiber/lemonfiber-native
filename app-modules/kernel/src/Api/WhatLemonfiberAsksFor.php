@@ -13,11 +13,11 @@ use function sprintf;
  * somebody makes by adding it and answering what it sends, where it goes, what
  * switches it off and what that costs — not one that happens because somebody
  * built a request. Read as a closed set here for {@see HowFarItGoesBack}'s
- * reason: a request this app has no word for is refused at the reading rather
+ * reason: a request this app has no word for is read as `Something` rather
  * than drawn under the nearest name, and the nearest name to an unknown
  * connection is a claim about where somebody's data goes.
  */
-enum WhatLemonfiberAsksFor: string
+enum WhatLemonfiberAsksFor: string implements AWordFromTheStack
 {
     /** Fetching the service images the stack runs. */
     case Registry = 'registry';
@@ -64,9 +64,29 @@ enum WhatLemonfiberAsksFor: string
     /** Delivering an alert to an Apprise API. */
     case Apprise = 'apprise';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this request's name, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.outbound.asks_for.%s', $this->value);
+        return match ($this) {
+            self::Registry,
+            self::Guides,
+            self::Echo,
+            self::Indexer,
+            self::Usenet,
+            self::Household,
+            self::Updates,
+            self::PluginSource,
+            self::Catalogue,
+            self::Posters,
+            self::Waking,
+            self::Ntfy,
+            self::Gotify,
+            self::Webhook,
+            self::Apprise => sprintf('stacks.outbound.asks_for.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

@@ -25,7 +25,13 @@ final readonly class APluginInstallAgreed
             throw APluginActWasNotRehearsed::before(ExtendingIt::Install);
         }
 
-        return new self($source, $reading->agreement(), $approved->alsoIn($reading->approvals()), $reading->grantApprovals()->apartFrom($approved));
+        if (! $reading->isOffered()) {
+            throw NotAWordToSend::for('change, image or placeholder');
+        }
+
+        $given = $approved->alsoIn($reading->approvals());
+
+        return new self($source, $reading->agreement(), $given, $reading->grantApprovals()->apartFrom($given));
     }
 
     /** Where the plugin comes from, as the reading was asked about it. */

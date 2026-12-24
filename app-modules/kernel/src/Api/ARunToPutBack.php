@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_any;
+
 use ArrayIterator;
 use Closure;
 
@@ -97,18 +99,25 @@ final readonly class ARunToPutBack implements Countable, IteratorAggregate
     /**
      * Whether the stack would put this run back, on the record's own word.
      *
-     * Not where the record holds nothing under the stamp, and not where any
-     * change of it says it cannot be put back at all.
+     * Not where the record holds nothing under the stamp, not where any
+     * change of it says it cannot be put back at all, and not where any says
+     * how far it goes back in a word this app has no word for.
      */
     public function goesBack(): bool
     {
         foreach ($this->changes as $change) {
-            if ($change->reversal() === HowFarItGoesBack::None) {
+            if ($change->reversal() === HowFarItGoesBack::None || ! $change->isOffered()) {
                 return false;
             }
         }
 
         return $this->changes !== [];
+    }
+
+    /** Whether any change of it says how far it goes back in a word this app has no word for, so putting it back is not offered. */
+    public function needsAnUpdate(): bool
+    {
+        return array_any($this->changes, fn(Change $change): bool => ! $change->isOffered());
     }
 
     /** @return Traversable<int, Change> */

@@ -18,7 +18,7 @@ final readonly class AnUninstallAgreed
 {
     private function __construct(private WhichRemoval $tier, private string $agreement, private WhetherToWait $waiting) {}
 
-    /** Agreed against that reading; an answer that was not a reading, or a volume nobody acknowledged, is refused. */
+    /** Agreed against that reading; an answer that was not a reading, a removal this app has no word for, or a volume nobody acknowledged, is refused. */
     public static function after(AnUninstall $surveyed, WhetherToWait $waiting, bool $acknowledgedTheVolume): self
     {
         if (! $surveyed->removal()->isAReading()) {
@@ -26,6 +26,10 @@ final readonly class AnUninstallAgreed
         }
 
         $manifest = $surveyed->manifest();
+
+        if (! TheActItDecides::isOffered($manifest->tier())) {
+            throw NotAWordToSend::for('removal');
+        }
 
         if ($manifest->volume() !== '' && ! $acknowledgedTheVolume) {
             throw UninstallWasNotSurveyed::becauseTheVolumeWasNotAcknowledged();

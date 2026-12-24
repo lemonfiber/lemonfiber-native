@@ -114,10 +114,20 @@ it('refuses a row that never said how it ended', function (): void {
         ->toThrow(UpkeepIsUnreadable::class, 'Service 1');
 });
 
-it('refuses an ending this app has no case for', function (): void {
-    expect(fn(): object => Endings::in(whatAStackReportsItApplied([
-        howOneServiceTookIt(['ending' => 'mostly']),
-    ])))->toThrow(UpkeepIsUnreadable::class, 'Service 1');
+it('reads an ending and a way back this app has no word for as something, the service and the rows beside it as they came, and offers no undo for it', function (): void {
+    $rows = [];
+
+    foreach (Endings::in(whatAStackReportsItApplied([
+        howOneServiceTookIt(['service' => 'jellyfin', 'ending' => 'mostly', 'reversal' => 'reinstall']),
+        howOneServiceTookIt(['service' => 'sonarr', 'ending' => 'not-started', 'reversal' => 'restore']),
+    ])) as $took) {
+        $rows[] = [$took->service()->named(), $took->ending(), $took->undo(), $took->isOffered()];
+    }
+
+    expect($rows)->toBe([
+        ['jellyfin', HowItEnded::Something, HowToUndoIt::Something, false],
+        ['sonarr', HowItEnded::NotStarted, HowToUndoIt::Restore, true],
+    ]);
 });
 
 it('refuses a row that never named a way back', function (): void {
@@ -129,12 +139,6 @@ it('refuses a row that never named a way back', function (): void {
     // this case is about is the one the reader is handed.
     expect(fn(): object => Endings::in(whatAStackReportsItApplied([['service' => 'jellyfin', 'ending' => 'updated']])))
         ->toThrow(UpkeepIsUnreadable::class, 'Service 1');
-});
-
-it('refuses a way back this app has no case for', function (): void {
-    expect(fn(): object => Endings::in(whatAStackReportsItApplied([
-        howOneServiceTookIt(['reversal' => 'reinstall']),
-    ])))->toThrow(UpkeepIsUnreadable::class, 'Service 1');
 });
 
 it('refuses an ending that is not a word', function (): void {

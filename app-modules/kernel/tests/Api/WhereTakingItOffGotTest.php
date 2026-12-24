@@ -14,6 +14,7 @@ use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\NamedOnTheManifest;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TakingItOff;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\UninstallSaysNothing;
 use Modules\Kernel\Api\WhatBecameOfTheUninstall;
 use Modules\Kernel\Api\WhatGoesAndWhatStays;
@@ -42,6 +43,7 @@ function theArmTakingItOffGotTo(WhereTakingItOffGot $got): string
         rehearsed: static fn(): TheWordCarriedOut => new TheWordCarriedOut('rehearsed'),
         complete: static fn(NamedOnTheManifest $gone, NamedOnTheManifest $credentials): TheWordCarriedOut => new TheWordCarriedOut(sprintf('complete %d/%d', $gone->count(), $credentials->count())),
         partial: static fn(NamedOnTheManifest $gone, NamedOnTheManifest $credentials, WhatWasLeftBehind $left): TheWordCarriedOut => new TheWordCarriedOut(sprintf('partial %d/%d/%d', $gone->count(), $credentials->count(), $left->count())),
+        something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said;
 }
 
@@ -106,8 +108,8 @@ it('says which removal takes what admits this app, and which takes the library',
     foreach (WhichRemoval::cases() as $tier) {
         expect($tier->takesWhatAdmitsThisApp())->toBe($tier === WhichRemoval::Configuration, $tier->value)
             ->and($tier->takesTheLibrary())->toBe($tier === WhichRemoval::Media, $tier->value)
-            ->and($tier->saidOnTheScreen())->toBe(sprintf('uninstall.tier.%s', $tier->value))
-            ->and($tier->agreedToAs())->toBe(sprintf('uninstall.agree.%s', $tier->value));
+            ->and($tier->saidOnTheScreen())->toBe($tier === WhichRemoval::Something ? TheWordsForSomethingElse::SAID : sprintf('uninstall.tier.%s', $tier->value))
+            ->and($tier->agreedToAs())->toBe($tier === WhichRemoval::Something ? TheWordsForSomethingElse::SAID : sprintf('uninstall.agree.%s', $tier->value));
     }
 });
 

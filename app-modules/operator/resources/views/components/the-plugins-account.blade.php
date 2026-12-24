@@ -79,6 +79,8 @@
             @endif
             @if ($asked->switch !== null && $install->agreeable)
                 <x-design::toggle :label="__($asked->carries->yours ? 'plugins.granting.approve_yours' : 'plugins.granting.approve', ['credential' => $asked->carries->called, 'plugin' => $install->plugin->name])" :on="$asked->switch->on" :tap="$tapping('approve', $asked->switch->place)" />
+            @elseif ($asked->notOffered !== '' && $install->isAReading)
+                <x-operator::note>{{ __($asked->notOffered) }}</x-operator::note>
             @endif
         </x-operator::entry>
     @empty

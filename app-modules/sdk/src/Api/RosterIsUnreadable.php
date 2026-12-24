@@ -4,12 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_column;
-
 use InvalidArgumentException;
-use Modules\Kernel\Api\HowAServiceRuns;
-use Modules\Kernel\Api\HowMuchItMatters;
-use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Sdk\Api\Fields\StatusField;
 use Modules\Sdk\Internal\TheWordsItReads;
 
@@ -107,35 +102,6 @@ final class RosterIsUnreadable extends InvalidArgumentException
             'Service %d in the status envelope carries an `%s` that is neither absent, empty, nor a number. It is refused rather than read as still running, which is the reading that turns a service that died into one nobody looks at.',
             $position,
             WireNumber::Exit->value,
-        ));
-    }
-
-    public static function condition(string $said): self
-    {
-        return new self(sprintf(
-            'The status envelope says the stack is `%s`, and this app reads %s. A word this build has not heard of means the contract moved, and the nearest guess would be the reassuring one.',
-            $said,
-            TheWordsItReads::quoted(...array_column(HowTheStackIsRunning::cases(), 'value')),
-        ));
-    }
-
-    public static function running(string $said, int $position): self
-    {
-        return new self(sprintf(
-            'Service %d in the status envelope says it is `%s`, and this app reads %s. Guessing which was meant is how a service that is crash-looping gets drawn as one that is running.',
-            $position,
-            $said,
-            TheWordsItReads::quoted(...array_column(HowAServiceRuns::cases(), 'value')),
-        ));
-    }
-
-    public static function matters(string $said, int $position): self
-    {
-        return new self(sprintf(
-            'Service %d in the status envelope says it is `%s`, and this app reads %s. How much a service matters is what decides how loudly a stop is asked about, so an unrecognised word must not become the quietest one.',
-            $position,
-            $said,
-            TheWordsItReads::quoted(...array_column(HowMuchItMatters::cases(), 'value')),
         ));
     }
 }

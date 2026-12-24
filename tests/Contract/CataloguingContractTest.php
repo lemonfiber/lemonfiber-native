@@ -219,7 +219,6 @@ it('a catalogue this app cannot read is an answer it could not read, never a sho
     'a service with nothing said of the house without it' => [['services' => [['id' => 'sonarr', 'name' => 'Sonarr', 'describes' => 'Finds television', 'without_it' => ' ', 'criticality' => 'core']]]],
     'a service with no description' => [['services' => [['id' => 'sonarr', 'name' => 'Sonarr', 'without_it' => 'No television', 'criticality' => 'core']]]],
     'a service whose name is not text' => [['services' => [['id' => 'sonarr', 'name' => 42, 'describes' => 'Finds television', 'without_it' => 'No television', 'criticality' => 'core']]]],
-    'a service mattering in a way this app has no word for' => [['services' => [['id' => 'sonarr', 'name' => 'Sonarr', 'describes' => 'Finds television', 'without_it' => 'No television', 'criticality' => 'vital']]]],
     'a dropped service that is not a row' => [['removed' => ['ombi']]],
     'a dropped service with no reason' => [['removed' => [['id' => 'ombi', 'removed_in' => '0.8.0', 'reason' => ' ']]]],
     'a dropped service with no version' => [['removed' => [['id' => 'ombi', 'reason' => 'It went']]]],
@@ -299,4 +298,11 @@ it('stands in for a stack with a payload the contract would accept', function ()
     foreach (array_keys(everyManifestTheStackCannotRead()) as $which) {
         expect(WhatTheContractAccepts::complaintsAbout('ErrorEnvelope', aManifestTheStackCannotRead($which)))->toBe([], $which);
     }
+});
+
+it('reads a service mattering in a word this app has no word for as something, not as an answer it could not read', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfItsCatalogue(['services' => [['id' => 'sonarr', 'name' => 'Sonarr', 'describes' => 'Finds television', 'without_it' => 'No television', 'criticality' => 'vital']], 'removed' => []])))]);
+
+    expect(whatTheStacksCatalogueComesTo(new Cataloguers(new PinnedClients())))->toBe('Sonarr (sonarr): Finds television; without it No television; something');
 });

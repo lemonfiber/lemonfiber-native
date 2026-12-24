@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\HowAServiceTookIt;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Operator\Internal\ViewModels\WhatOneServiceTookItSays;
 
 /**
@@ -23,6 +24,7 @@ final readonly class HowATakenUpdateReads
             endingSaid: $took->ending()->saidOnTheScreen(),
             undoSaid: $took->undo()->saidOnTheScreen(),
             undoCarriesTheDataWithIt: $took->undo()->carriesTheDataWithIt(),
+            undoNotOffered: $took->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
         );
     }
 }

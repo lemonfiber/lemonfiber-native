@@ -100,12 +100,12 @@ final readonly class ThePlugins
         };
     }
 
-    /** Every line a credential the reading would hand over is approved or declined by, as the stack spells each. */
+    /** Every line a credential the reading would hand over is approved or declined by, as the stack spells each; one whose owner or standing this app has no word for is among them, to be declined. */
     public function grantApprovals(): PluginLines
     {
         return match (true) {
-            $this->about instanceof APluginInstall => $this->about->granting()->approvals(),
-            $this->about instanceof AnUpdate => $this->about->install()->granting()->approvals(),
+            $this->about instanceof APluginInstall => $this->about->granting()->everyApproval(),
+            $this->about instanceof AnUpdate => $this->about->install()->granting()->everyApproval(),
             default => PluginLines::none(),
         };
     }
@@ -116,6 +116,17 @@ final readonly class ThePlugins
         return $this->installed->declinedTheOperatorsOwn() || match (true) {
             $this->about instanceof APluginInstall, $this->about instanceof AnUpdate, $this->about instanceof APluginRemoval => $this->about->namesTheOperatorsOwn(),
             default => false,
+        };
+    }
+
+    /** Whether a yes may be given to the act it is about: what that act would do is said in words this app has. */
+    public function isOffered(): bool
+    {
+        return match (true) {
+            $this->about instanceof APluginInstall => AYesBesideAnInstall::isOffered($this->about),
+            $this->about instanceof AnUpdate => AYesBesideAnInstall::isOffered($this->about->install(), ...$this->about->reshipped()),
+            $this->about instanceof ARecipeRun => $this->about->recipe()->isOffered(),
+            default => true,
         };
     }
 

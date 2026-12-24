@@ -13,6 +13,11 @@ use Modules\Kernel\Api\ADownloadOnDisk;
 use Modules\Kernel\Api\AnAmountOfRoom;
 use Modules\Kernel\Api\ARatio;
 use Modules\Kernel\Api\Instant;
+use Modules\Kernel\Api\WhatALineIsAbout;
+use Modules\Kernel\Api\WhatAVolumeHolds;
+use Modules\Kernel\Api\WhatGettingItBackCosts;
+use Modules\Kernel\Api\WhereADownloadStands;
+use Modules\Kernel\Api\WhereTheRoomStands;
 use Modules\Kernel\Api\WhereTheRoomWent;
 use Modules\Sdk\Api\SpaceIsUnreadable;
 use Modules\Sdk\Api\WhereTheRoomIs;
@@ -99,6 +104,7 @@ function theVolumeRead(array $data): string
         $said = sprintf('%s|%s|%s|%s', $volume->point(), roomFigure($volume->room()->free()), roomFigure($volume->room()->projected()), $volume->reading()->either(
             live: static fn(): TheWordCarriedOut => new TheWordCarriedOut('live'),
             asOf: static fn(Instant $at): TheWordCarriedOut => new TheWordCarriedOut((string) $at->epochSeconds()),
+            something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
         )->said);
     }
 
@@ -218,18 +224,33 @@ it('names an entry past the first by its own position', function (string $list, 
     'a download' => ['candidates', aDownloadSaying()],
 ]);
 
-it('refuses a word it has no case for, naming the path and every word it reads', function (array $data, string $where, string $accepts): void {
-    expect(fn(): WhereTheRoomWent => WhereTheRoomIs::in(spaceSaying($data)))->toThrow(SpaceIsUnreadable::class, sprintf('`%s` is', $where))
-        ->and(fn(): WhereTheRoomWent => WhereTheRoomIs::in(spaceSaying($data)))->toThrow(SpaceIsUnreadable::class, $accepts);
-})->with([
-    'the level' => [[...aMachineWithRoom(), 'level' => 'roomy'], 'level', '`unknown`, `ample`, `advisory`, `warning`, `critical`, `exhausted`.'],
-    'a volume\'s level' => [withTheFirst('volumes', [...aVolumeSaying(), 'level' => 'roomy']), 'volumes[0].level', '`unknown`, `ample`'],
-    'a role' => [withTheFirst('volumes', [...aVolumeSaying(), 'role' => 'cache']), 'volumes[0].role', '`data`, `services`, `images`.'],
-    'a reading' => [withTheFirst('volumes', [...aVolumeSaying(), 'reading' => ['as' => 'guessed']]), 'volumes[0].reading.as', '`live`, `as_of`.'],
-    'a category' => [withTheFirst('consumption', ['category' => ['of' => 'cache'], 'reclaim' => 'marginally', 'tally' => ['logical' => 1, 'physical' => 1]]), 'consumption[0].category.of', '`tree`, `landing`'],
-    'a cost' => [withTheFirst('consumption', ['category' => ['of' => 'landing'], 'reclaim' => 'free', 'tally' => ['logical' => 1, 'physical' => 1]]), 'consumption[0].reclaim', '`by_losing_content`'],
-    'a standing' => [withTheFirst('candidates', [...aDownloadSaying(), 'standing' => ['standing' => 'gone']]), 'candidates[0].standing.standing', '`never_imported`, `seeding`, `left_alone`.'],
-]);
+it('reads every word this app has no word for as something, with the figures, names and lines beside it as they came', function (): void {
+    $room = WhereTheRoomIs::in(spaceSaying([
+        ...aMachineWithRoom(),
+        'level' => 'roomy',
+        'volumes' => [[...aVolumeSaying(), 'role' => 'cache', 'level' => 'roomy', 'reading' => ['as' => 'guessed']]],
+        'consumption' => [['category' => ['of' => 'cache'], 'reclaim' => 'free', 'tally' => ['files' => 2, 'logical' => 7, 'physical' => 6, 'shared' => 0]]],
+        'candidates' => [[...aDownloadSaying(), 'standing' => ['standing' => 'gone']]],
+    ]));
+    $volumes = [];
+    $lines = [];
+
+    foreach ($room->volumes() as $volume) {
+        $volumes[] = [$volume->holds(), $volume->stands(), $volume->point()];
+    }
+
+    foreach ($room->account() as $line) {
+        $lines[] = [$line->about(), $line->costs(), $line->occupies()->physical(), $line->occupies()->logical(), $line->isOffered()];
+    }
+
+    $download = theDownloadRead(withTheFirst('candidates', [...aDownloadSaying(), 'standing' => ['standing' => 'gone']]));
+
+    expect($room->stands())->toBe(WhereTheRoomStands::Something)
+        ->and($volumes)->toBe([[WhatAVolumeHolds::Something, WhereTheRoomStands::Something, '/srv']])
+        ->and(theVolumeRead(withTheFirst('volumes', [...aVolumeSaying(), 'reading' => ['as' => 'guessed']])))->toBe('/srv|100|90|something')
+        ->and($lines)->toBe([[WhatALineIsAbout::Something, WhatGettingItBackCosts::Something, 6, 7, false]])
+        ->and([$download->name(), $download->bytes(), $download->stands(), theRatioRead($download), $download->consequence()])->toBe(['Some.Film', 5, WhereADownloadStands::Something, '-', 'Your ratio stops growing']);
+});
 
 it('refuses a field that is missing or not what the contract says, naming its path', function (array $data, string $where): void {
     expect(fn(): WhereTheRoomWent => WhereTheRoomIs::in(spaceSaying($data)))->toThrow(SpaceIsUnreadable::class, sprintf('no readable `%s`', $where));

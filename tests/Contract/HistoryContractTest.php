@@ -220,13 +220,16 @@ it('tells a session that has ended from a stack that is not answering', function
     }
 });
 
-it('a record this app cannot read is an obstacle, not a shorter record', function (): void {
+it('a reversal this app has no word for is read as something, never as a shorter record', function (): void {
     // The direction of error that matters. A row dropped for being unreadable
     // is a change the screen says did not happen.
     MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackKeepingARecordSends('none')))]);
+    $known = everythingTheRecordSays(new Recorders(new PinnedClients()));
+    MockClient::destroyGlobal();
     MockClient::global([MockResponse::make((string) json_encode(whatAStackKeepingARecordSends('mostly')))]);
 
-    expect(everythingTheRecordSays(new Recorders(new PinnedClients())))->toEqual(KindOfObstacle::AnswerCouldNotBeRead->value);
+    expect(everythingTheRecordSays(new Recorders(new PinnedClients())))->toBe(str_replace('/1790142840/none/', '/1790142840/something/', $known));
 });
 
 it('stands in for a stack with a payload the contract would accept', function (): void {

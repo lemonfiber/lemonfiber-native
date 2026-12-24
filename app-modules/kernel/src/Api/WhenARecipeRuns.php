@@ -7,7 +7,8 @@ namespace Modules\Kernel\Api;
 /**
  * When a plugin's recipe runs: inside an install and an update, only when asked for by name, or once the part its plugin claims is lemonfiber's.
  */
-enum WhenARecipeRuns: string
+#[DecidesAnAct]
+enum WhenARecipeRuns: string implements AWordFromTheStack
 {
     /** As part of installing or updating the plugin. */
     case Install = 'install';
@@ -17,4 +18,7 @@ enum WhenARecipeRuns: string
 
     /** Once the part its plugin claims is lemonfiber's, under the approvals of the plugin's last install or update, until it has held once. */
     case Claim = 'claim';
+
+    /** A word the stack sends that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

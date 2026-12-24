@@ -23,30 +23,37 @@ final readonly class ACredentialGrant
         private AMomentAsWritten $approved,
         private Services $asks,
         private WhetherAGrantCrosses $state,
+        private WhoseCredentialItIs $whose,
     ) {}
 
     /** A grant to that plugin of the credential held under that setting, for that capability; a blank setting or capability is refused. */
     public static function of(APluginId $plugin, string $credential, ServiceId $of, string $fills, AMomentAsWritten $approved): self
     {
-        return self::carrying($plugin, $credential, Services::these($of), $fills, $approved);
+        return self::carrying($plugin, $credential, Services::these($of), $fills, $approved, WhoseCredentialItIs::AServices);
     }
 
     /** A grant to that plugin of the operator's own credential held under that setting, for that capability; a blank setting or capability is refused. */
     public static function ofTheOperators(APluginId $plugin, string $credential, string $fills, AMomentAsWritten $approved): self
     {
-        return self::carrying($plugin, $credential, Services::none(), $fills, $approved);
+        return self::carrying($plugin, $credential, Services::none(), $fills, $approved, WhoseCredentialItIs::TheOperators);
+    }
+
+    /** A grant to that plugin of a credential whose owner the stack names in a word this app has no word for, of the service it names if any; a blank setting or capability is refused. */
+    public static function ofSomeoneElse(APluginId $plugin, string $credential, Services $of, string $fills, AMomentAsWritten $approved): self
+    {
+        return self::carrying($plugin, $credential, $of, $fills, $approved, WhoseCredentialItIs::Something);
     }
 
     /** The same grant, carried for an ask of that service of the plugin's. */
     public function askedBy(ServiceId $asks): self
     {
-        return new self($this->plugin, $this->credential, $this->of, $this->fills, $this->approved, Services::these($asks), $this->state);
+        return new self($this->plugin, $this->credential, $this->of, $this->fills, $this->approved, Services::these($asks), $this->state, $this->whose);
     }
 
     /** The same grant, standing as that says: granted, or waiting for the operator to grant it. */
     public function standing(WhetherAGrantCrosses $state): self
     {
-        return new self($this->plugin, $this->credential, $this->of, $this->fills, $this->approved, $this->asks, $state);
+        return new self($this->plugin, $this->credential, $this->of, $this->fills, $this->approved, $this->asks, $state, $this->whose);
     }
 
     /** The plugin's service whose ask a connection carries it for, or which fills the capability the operator's own is handed for; none on a grant a secret asks. */
@@ -73,10 +80,26 @@ final readonly class ACredentialGrant
         return $this->credential;
     }
 
-    /** Whose credential it is: a service's, or the operator's own. */
+    /** Whose credential it is: a service's, the operator's own, or one this app has no word for. */
     public function whose(): WhoseCredentialItIs
     {
-        return $this->of->isEmpty() ? WhoseCredentialItIs::TheOperators : WhoseCredentialItIs::AServices;
+        return $this->whose;
+    }
+
+    /** Whether it may be approved, ended or given: its owner and how it stands are both words this app has. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->whose, $this->state);
+    }
+
+    /** The same grant, to be asked to end or be given; one whose owner or standing this app has no word for is refused. */
+    public function toBeChanged(): self
+    {
+        if (! $this->isOffered()) {
+            throw NotAWordToSend::for('grant');
+        }
+
+        return $this;
     }
 
     /** The service whose credential it is; none on the operator's own. */
@@ -104,7 +127,7 @@ final readonly class ACredentialGrant
     }
 
     /** The grant of that service's credential, or of the operator's own where none is named. */
-    private static function carrying(APluginId $plugin, string $credential, Services $of, string $fills, AMomentAsWritten $approved): self
+    private static function carrying(APluginId $plugin, string $credential, Services $of, string $fills, AMomentAsWritten $approved, WhoseCredentialItIs $whose): self
     {
         foreach (['credential' => $credential, 'for' => $fills] as $field => $said) {
             if (trim($said) === '') {
@@ -112,6 +135,6 @@ final readonly class ACredentialGrant
             }
         }
 
-        return new self($plugin, $credential, $of, $fills, $approved, Services::none(), WhetherAGrantCrosses::Granted);
+        return new self($plugin, $credential, $of, $fills, $approved, Services::none(), WhetherAGrantCrosses::Granted, $whose);
     }
 }

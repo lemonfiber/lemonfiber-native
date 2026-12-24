@@ -24,7 +24,13 @@ final readonly class APluginUpdateAgreed
             throw APluginActWasNotRehearsed::before(ExtendingIt::Update);
         }
 
-        return new self($plugin->id(), APluginSource::toUpdate($plugin)->signedBy($signers), $reading->agreement(), $approved->alsoIn($reading->approvals()), $reading->grantApprovals()->apartFrom($approved));
+        if (! $reading->isOffered()) {
+            throw NotAWordToSend::for('change, image or placeholder');
+        }
+
+        $given = $approved->alsoIn($reading->approvals());
+
+        return new self($plugin->id(), APluginSource::toUpdate($plugin)->signedBy($signers), $reading->agreement(), $given, $reading->grantApprovals()->apartFrom($given));
     }
 
     /** The plugin, by its id. */

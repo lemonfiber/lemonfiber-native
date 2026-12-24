@@ -107,7 +107,7 @@ final readonly class PluginInstallReports
 
             $found[] = APluginChange::at(
                 self::text($row, WireField::Changes, WireField::Path, $position),
-                WhatAChangePuts::tryFrom($puts) ?? throw PluginsAreUnreadable::said(PluginsField::Puts, $puts),
+                TheWord::in(WhatAChangePuts::tryFrom($puts), WhatAChangePuts::Something),
             )->naming(PlaceholderRows::ofAChange($row, $position));
         }
 

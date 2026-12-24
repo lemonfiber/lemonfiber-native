@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_column;
-
 use InvalidArgumentException;
-use Modules\Kernel\Api\WhatGoingBackDoes;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -41,14 +37,4 @@ final class UndoIsUnreadable extends InvalidArgumentException
         ));
     }
 
-    /** A reversal said it does something this app has no word for. */
-    public static function does(string $said, int $position): self
-    {
-        return new self(sprintf(
-            'Row %d of `reversed` in the undo envelope says it does `%s`, and this app reads %s.',
-            $position,
-            $said,
-            TheWordsItReads::quoted(...array_column(WhatGoingBackDoes::cases(), 'value')),
-        ));
-    }
 }

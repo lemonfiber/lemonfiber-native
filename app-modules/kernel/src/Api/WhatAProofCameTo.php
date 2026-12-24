@@ -54,7 +54,13 @@ final readonly class WhatAProofCameTo
         return new self(WhatAProofSays::Open, PluginLines::under('why', trim($why)));
     }
 
-    /** Which of the six it is. */
+    /** The stack said what it came to in a word this app has no word for. */
+    public static function something(): self
+    {
+        return new self(WhatAProofSays::Something, PluginLines::none());
+    }
+
+    /** Which it is. */
     public function says(): WhatAProofSays
     {
         return $this->says;

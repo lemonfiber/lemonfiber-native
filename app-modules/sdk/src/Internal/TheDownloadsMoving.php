@@ -18,8 +18,9 @@ use function trim;
 /**
  * Reads the dashboard's `transfers` panel into the downloads moving, each by its name.
  *
- * A panel whose source could not be reached, or has not answered yet, names
- * none, which is what the stack could say about them. Anything the contract
+ * A panel whose source could not be reached, or has not answered yet, or
+ * that says how it came back in a word this app has no word for, names none,
+ * which is what the stack could say about them. Anything else the contract
  * would not send refuses the summary, for {@see StoppedRows}' reason.
  */
 final readonly class TheDownloadsMoving
@@ -32,14 +33,15 @@ final readonly class TheDownloadsMoving
         }
 
         $panel = $data[DashboardField::Transfers->value];
-        $came = array_key_exists(DashboardField::Panel->value, $panel) && is_string($panel[DashboardField::Panel->value])
-            ? HowAPanelCameBack::tryFrom($panel[DashboardField::Panel->value])
-            : null;
+        if (! array_key_exists(DashboardField::Panel->value, $panel) || ! is_string($panel[DashboardField::Panel->value])) {
+            throw SummaryIsUnreadable::missing(DashboardField::Panel);
+        }
 
-        return match ($came) {
+        $said = $panel[DashboardField::Panel->value];
+
+        return match (TheWord::in(HowAPanelCameBack::tryFrom($said), HowAPanelCameBack::Something)) {
             HowAPanelCameBack::Ready => DownloadsMoving::these(...self::names($panel)),
-            HowAPanelCameBack::Unavailable, HowAPanelCameBack::Pending => DownloadsMoving::these(),
-            null => throw SummaryIsUnreadable::missing(DashboardField::Panel),
+            HowAPanelCameBack::Unavailable, HowAPanelCameBack::Pending, HowAPanelCameBack::Something => DownloadsMoving::these(),
         };
     }
 

@@ -67,7 +67,16 @@ it('refuses images that are not a list, and an image missing a part or naming a 
     'no service' => [['images' => [anImageOnTheWire(['service' => null])]]],
     'no image' => [['images' => [anImageOnTheWire(['image' => ''])]]],
     'no digest' => [['images' => [anImageOnTheWire(['digest' => null])]]],
-    'a standing it has no case for' => [['images' => [anImageOnTheWire(['provenance' => 'trusted'])]]],
     'signed by nobody' => [['images' => [anImageOnTheWire(['by' => null])]]],
     'unproven for no reason' => [['images' => [anImageOnTheWire(['provenance' => 'unproven', 'by' => null])]]],
 ]);
+
+it('reads a standing this app has no word for as something, with the stack\'s reason where it gives one', function (): void {
+    expect(theImagesRead(['images' => [
+        anImageOnTheWire(['provenance' => 'trusted', 'by' => null, 'why' => 'A key the stack pinned']),
+        anImageOnTheWire(['provenance' => 'trusted', 'by' => null, 'why' => null]),
+    ]]))->toBe([
+        'tdarr ghcr.io/haveagitgat/tdarr:2.1.0 sha256:5e6f something: A key the stack pinned',
+        'tdarr ghcr.io/haveagitgat/tdarr:2.1.0 sha256:5e6f something: ',
+    ]);
+});

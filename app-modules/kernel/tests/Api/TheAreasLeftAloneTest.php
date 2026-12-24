@@ -16,6 +16,7 @@ use Modules\Kernel\Api\AThingLeftAlone;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheAreasLeftAlone;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatAnAreaCovers;
 use Modules\Kernel\Api\WhatIsLeftAlone;
 use Modules\Kernel\Api\WhatIsLeftAloneMakesNoSense;
@@ -70,7 +71,7 @@ it('lists every area in the order declared, with how many more were left unliste
 });
 
 it('says each kind on the screen by its own key', function (WhatIsLeftAlone $kind): void {
-    expect($kind->saidOnTheScreen())->toBe(sprintf('stacks.left_alone.kind.%s', $kind->value));
+    expect($kind->saidOnTheScreen())->toBe($kind === WhatIsLeftAlone::Something ? TheWordsForSomethingElse::SAID : sprintf('stacks.left_alone.kind.%s', $kind->value));
 })->with(WhatIsLeftAlone::cases());
 
 it('folds each answer into its own arm', function (): void {

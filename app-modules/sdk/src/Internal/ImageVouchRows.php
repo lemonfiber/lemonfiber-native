@@ -49,8 +49,7 @@ final readonly class ImageVouchRows
     /** @param array<mixed> $image */
     private static function one(array $image, int $at): AnImageVouchedFor
     {
-        $standing = HowAnImageIsVouchedFor::tryFrom(self::text($image, PluginsField::Provenance, $at))
-            ?? throw PluginsAreUnreadable::entry(PluginsField::Images, PluginsField::Provenance, $at);
+        $standing = TheWord::in(HowAnImageIsVouchedFor::tryFrom(self::text($image, PluginsField::Provenance, $at)), HowAnImageIsVouchedFor::Something);
 
         return AnImageVouchedFor::of(
             ServiceId::called(self::text($image, WireField::Service, $at)),
@@ -60,6 +59,7 @@ final readonly class ImageVouchRows
             match ($standing) {
                 HowAnImageIsVouchedFor::Signed => self::text($image, WireField::By, $at),
                 HowAnImageIsVouchedFor::Unproven, HowAnImageIsVouchedFor::Refused => self::text($image, WireField::Why, $at),
+                HowAnImageIsVouchedFor::Something => Optional::text($image, WireField::Why, PluginsAreUnreadable::entry(PluginsField::Images, WireField::Why, $at)),
             },
         );
     }

@@ -285,12 +285,10 @@ it('refuses an automation it cannot read, rather than drawing an unproven one as
     expect(everythingTheAutomationsSay(automatorsAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfItsAutomations($automations))))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a kind it has no case for' => [[['kind' => 'juggling', 'name' => 'a', 'proof' => ['state' => 'working', 'against' => 'x']]]],
     'no kind' => [[['name' => 'a', 'proof' => ['state' => 'working', 'against' => 'x']]]],
     'no name' => [[['kind' => 'metrics', 'proof' => ['state' => 'working', 'against' => 'x']]]],
     'no proof' => [[['kind' => 'metrics', 'name' => 'a']]],
     'a proof that is not an object' => [[['kind' => 'metrics', 'name' => 'a', 'proof' => 'working']]],
-    'a proof state it has no case for' => [[['kind' => 'metrics', 'name' => 'a', 'proof' => ['state' => 'running', 'against' => 'x']]]],
     'a proof against nothing' => [[['kind' => 'metrics', 'name' => 'a', 'proof' => ['state' => 'working']]]],
     'a check that is not a moment' => [[['kind' => 'metrics', 'name' => 'a', 'proof' => ['state' => 'working', 'against' => 'x', 'checked' => 'today']]]],
     'a check before the epoch' => [[['kind' => 'metrics', 'name' => 'a', 'proof' => ['state' => 'working', 'against' => 'x', 'checked' => -1]]]],
@@ -386,3 +384,12 @@ it('stands in for a stack with what the contract accepts', function (): void {
         ->and(WhatTheContractAccepts::complaintsAbout('QualityEnvelope', whatAStackSaysOfItsSync(['state' => 'in-sync', 'applied' => ['outcome' => 'written'], 'proof' => ['state' => 'working', 'against' => 'sonarr', 'checked' => WHEN_THE_PROOF_RAN]], rehearsed: false)))
         ->toBe([], "The payload this suite stands in for a stack with is not one a stack would send.\n");
 });
+
+it('reads an automation of a kind, or proved in a word, this app has no word for as something, never as an answer it could not read', function (array $automations): void {
+    /** @var list<mixed> $automations */
+    expect(everythingTheAutomationsSay(automatorsAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfItsAutomations($automations))))))
+        ->toContain('something');
+})->with([
+    'a kind it has no case for' => [[['kind' => 'juggling', 'name' => 'a', 'proof' => ['state' => 'working', 'against' => 'x']]]],
+    'a proof state it has no case for' => [[['kind' => 'metrics', 'name' => 'a', 'proof' => ['state' => 'running', 'against' => 'x']]]],
+]);
