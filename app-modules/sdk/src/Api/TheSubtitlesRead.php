@@ -21,6 +21,7 @@ use Modules\Sdk\Internal\ItsProofRead;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\SubtitleProvidersRead;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatEachFetchCameTo;
 use Modules\Sdk\Internal\Wire;
 
@@ -45,8 +46,7 @@ final readonly class TheSubtitlesRead
         $finder = Optional::text($data, SubtitlesField::Finder, SubtitlesAreUnreadable::missing(SubtitlesField::Finder));
 
         return TheSubtitleFinder::reported(
-            WhereTheFinderStands::tryFrom(Required::text($data, WireField::State, SubtitlesAreUnreadable::missing(WireField::State)))
-                ?? throw SubtitlesAreUnreadable::missing(WireField::State),
+            TheWord::in(WhereTheFinderStands::tryFrom(Required::text($data, WireField::State, SubtitlesAreUnreadable::missing(WireField::State))), WhereTheFinderStands::Something),
             $finder,
             self::languages($data, SubtitlesAreUnreadable::missing(WireField::Languages)),
             SubtitleProvidersRead::in($data),

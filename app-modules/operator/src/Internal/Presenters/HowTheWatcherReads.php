@@ -124,6 +124,7 @@ final readonly class HowTheWatcherReads
             HowAMonitorStands::Down => Tone::Trouble,
             HowAMonitorStands::Pending, HowAMonitorStands::NotReporting => Tone::Unknown,
             HowAMonitorStands::Paused, HowAMonitorStands::ExpectedDown => Tone::Quiet,
+            HowAMonitorStands::Something => Tone::Unknown,
         };
 
         return $tone->value;

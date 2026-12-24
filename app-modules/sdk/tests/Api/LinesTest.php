@@ -7,6 +7,7 @@ namespace Modules\Sdk\Tests\Api;
 use function expect;
 use function implode;
 use function it;
+use function iterator_to_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Logs;
@@ -14,6 +15,7 @@ use Lemonfiber\Sdk\LogWindow;
 use Modules\Kernel\Api\EnvelopeIsNotRead;
 use Modules\Kernel\Api\HowSeriousALineIs;
 use Modules\Kernel\Api\Scrollback;
+use Modules\Kernel\Api\Stream;
 use Modules\Sdk\Api\LineIsUnreadable;
 use Modules\Sdk\Api\Lines;
 
@@ -161,14 +163,22 @@ it('names the position of the line it refused rather than always the first', fun
     // counter going up from one that never moved.
     expect(fn(): Scrollback => Lines::in(aWindowOf('gluetun', 10, [
         aLogRow('tunnel up', 'gluetun', 'stdout'),
-        aLogRow('down', 'gluetun', 'shouting'),
+        aLogRow('down', '   ', 'stdout'),
     ])))->toThrow(LineIsUnreadable::class, 'Line 1');
 });
 
-it('a stream this app does not recognise names what it does read', function (): void {
-    expect(fn(): Scrollback => Lines::in(aWindowOf('gluetun', 10, [
-        aLogRow('down', 'gluetun', 'shouting'),
-    ])))->toThrow(LineIsUnreadable::class, '`stdout`');
+it('reads a stream this app has no word for as something, with the line and the lines beside it as they came', function (): void {
+    $window = Lines::in(aWindowOf('gluetun', 10, [
+        aLogRow('tunnel up', 'gluetun', 'stdout'),
+        [...aLogRow('down', 'gluetun', 'from-a-newer-stack', '2026-09-14T04:00:00Z'), 'level' => 'error'],
+    ]));
+    $lines = iterator_to_array($window, preserve_keys: false);
+
+    expect(everyLineFolded($window))->toBe('stdout/tunnel up | something/down')
+        ->and($lines[1]->stream())->toBe(Stream::Something)
+        ->and($lines[1]->stream()->worthNoticing())->toBeFalse()
+        ->and($lines[1]->service()->named())->toBe('gluetun')
+        ->and(everyLevelFolded($window))->toBe('- error');
 });
 
 it('a moment stated as nothing is refused rather than treated as unstated', function (): void {
@@ -269,10 +279,14 @@ it('reads the severity each line declared, and a line with none as unclassified'
     expect(everyLevelFolded($window))->toBe('error warn - - fatal');
 });
 
-it('refuses a severity this app does not know, naming the ones it reads', function (): void {
-    expect(fn(): Scrollback => Lines::in(aWindowOf('gluetun', 10, [
-        [...aLogRow('hm', 'gluetun', 'stdout'), 'level' => 'shouting'],
-    ])))->toThrow(LineIsUnreadable::class, '`shouting`, and this app reads `trace`, `debug`, `info`, `warn`, `error`, `fatal`');
+it('reads a severity this app has no word for as something, with the rest of the line as it came', function (): void {
+    $window = Lines::in(aWindowOf('gluetun', 10, [
+        [...aLogRow('hm', 'gluetun', 'stderr'), 'level' => 'from-a-newer-stack'],
+        [...aLogRow('gone', 'gluetun', 'stderr'), 'level' => 'fatal'],
+    ]));
+
+    expect(everyLevelFolded($window))->toBe('something fatal')
+        ->and(everyLineFolded($window))->toBe('stderr/hm | stderr/gone');
 });
 
 it('refuses a severity that is not a word', function (): void {

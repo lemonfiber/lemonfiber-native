@@ -72,3 +72,12 @@ it('draws a run at once as its health and, where it failed, its exit and its lin
         ->and($reads->ranNow(WhatRunningItNowCameTo::held('the stack is not running'), 'Configarr', $now))
         ->toEqual(new WhatRanNowAsShown('Configarr', '', 'attention', ALastRunAsShown::none(), 'the stack is not running'));
 });
+
+it('draws a run whose health is a word this app has no word for in the unknown tone', function (): void {
+    $ran = ItsLastRun::exited(Instant::atEpochSeconds(1_789_999_000), Instant::atEpochSeconds(1_789_999_900), 0, TheLastLines::these());
+    $shown = new HowTheScheduleReads()->these(TheScheduledServices::these(
+        ARunAndExit::lastRan(ServiceId::called('a'), 'A', HowItsLastRunWent::Something, $ran, running: false, fired: true, skipped: 0),
+    ), Instant::atEpochSeconds(1_790_000_000));
+
+    expect($shown->services[0]->tone)->toBe('unknown');
+});

@@ -243,6 +243,13 @@ it('reads one start it failed to come back after as failing, and none as not fai
         ->and(everythingTheRestartSays(new Restarts(new PinnedClients())))->toEndWith('; not failing');
 });
 
+it('reads an outcome and a tunnel this app has no word for as something, with the rest of the check as the stack gave it', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfItsLastStart(['verified' => ['at' => WHEN_IT_LAST_STARTED + 60, 'outcome' => 'from-a-newer-stack', 'not_back' => ['sonarr'], 'tunnel' => ['state' => 'from-a-newer-stack', 'said' => 'it is new']]])))]);
+
+    expect(everythingTheRestartSays(new Restarts(new PinnedClients())))->toContain(sprintf('since it at %d: something, not back [sonarr], tunnel something (), port none taken by all yes, said ""', WHEN_IT_LAST_STARTED + 60));
+});
+
 // `boot` is stood in for and not judged: each case is a payload the contract does not describe, which no stack sends.
 it('refuses what it cannot read, rather than drawing a check that did not pass as one that did', function (array $changed): void {
     MockClient::destroyGlobal();
@@ -250,9 +257,8 @@ it('refuses what it cannot read, rather than drawing a check that did not pass a
 
     expect(everythingTheRestartSays(new Restarts(new PinnedClients())))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'an outcome it has no case for' => [['verified' => ['at' => 1, 'outcome' => 'fine', 'tunnel' => ['state' => 'held']]]],
-    'a tunnel it has no case for' => [['verified' => ['at' => 1, 'outcome' => 'passed', 'tunnel' => ['state' => 'sideways']]]],
     'a tunnel that failed with no words' => [['verified' => ['at' => 1, 'outcome' => 'failed', 'tunnel' => ['state' => 'not-established', 'said' => ' ']]]],
+    'an outcome that is not a word' => [['verified' => ['at' => 1, 'outcome' => 3, 'tunnel' => ['state' => 'held']]]],
     'a check with no time' => [['verified' => ['outcome' => 'passed', 'tunnel' => ['state' => 'held']]]],
     'a check against the latest start from a machine that will not say when it started' => [['booted_at' => null]],
     'a service not back that is not a name' => [['verified' => ['at' => 1, 'outcome' => 'failed', 'not_back' => [7], 'tunnel' => ['state' => 'held']]]],

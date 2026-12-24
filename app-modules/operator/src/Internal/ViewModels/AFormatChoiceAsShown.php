@@ -14,6 +14,7 @@ final readonly class AFormatChoiceAsShown
      * @param string $appliedSaid the catalogue key for what became of asking the music service
      * @param string $detail      the service's own account of why it refused, or empty
      * @param string $changes     what the choice changes, in the stack's words
+     * @param string $notOffered  the catalogue key saying the app has to be updated to give the yes, or empty where it may be given
      */
     public function __construct(
         public AFormatAsShown $format,
@@ -21,5 +22,6 @@ final readonly class AFormatChoiceAsShown
         public string $appliedSaid,
         public string $detail,
         public string $changes,
+        public string $notOffered = '',
     ) {}
 }

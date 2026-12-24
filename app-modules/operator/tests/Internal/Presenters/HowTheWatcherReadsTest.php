@@ -53,3 +53,10 @@ it('draws a monitor that covers nothing it names, waits for no heartbeat and was
         disagree: false,
     )]);
 });
+
+it('draws a monitor standing in a word this app has no word for in the unknown tone', function (): void {
+    $now = Instant::atEpochSeconds(1_790_000_000);
+    $sees = WhatTheWatcherSees::answering('uptime-kuma', $now, WhatNoMonitorCovers::these(), AMonitor::named('Ping', KindOfMonitor::Ping, HowAMonitorStands::Something, $now, WhenItSays::unsaid()));
+
+    expect(new HowTheWatcherReads()->this($sees, $now, null)->monitors[0]->tone)->toBe('unknown');
+});

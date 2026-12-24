@@ -119,7 +119,12 @@
             </x-design::notice>
         @elseif ($this->howForgettingIsGoing()->wouldGo !== null)
             <x-design::notice>
-                <x-design::strong>{{ __('stacks.forget.would_go') }}</x-design::strong>
+                @if ($this->howForgettingIsGoing()->something !== '')
+                    <x-design::strong>{{ __($this->howForgettingIsGoing()->something) }}</x-design::strong>
+                    <x-design::body>{{ __($this->howForgettingIsGoing()->notOffered) }}</x-design::body>
+                @else
+                    <x-design::strong>{{ __('stacks.forget.would_go') }}</x-design::strong>
+                @endif
             </x-design::notice>
             <x-design::section :label="__('stacks.keeps.roots')">
                 @forelse ($this->howForgettingIsGoing()->wouldGo->roots as $root)

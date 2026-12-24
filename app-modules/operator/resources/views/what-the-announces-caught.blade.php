@@ -103,7 +103,9 @@
 
     <x-design::section :label="__('announces.destinations')">
         @forelse ($this->answer()->destinations as $destination)
-            @if ($destination->taken)
+            @if ($destination->something !== '')
+                <x-design::row :headline="$destination->name" :supporting="__($destination->something)" />
+            @elseif ($destination->taken)
                 <x-design::row :headline="$destination->name" :supporting="__('announces.credential.taken')" />
             @else
                 <x-design::notice tone="trouble">

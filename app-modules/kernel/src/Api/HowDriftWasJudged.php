@@ -11,11 +11,14 @@ namespace Modules\Kernel\Api;
  * lemonfiber last wrote was there and could not be read, so nothing this run
  * says about drift was judged against it.
  */
-enum HowDriftWasJudged: string
+enum HowDriftWasJudged: string implements AWordFromTheStack
 {
     /** Each connection was judged against the record of what lemonfiber last wrote. */
     case Assessed = 'assessed';
 
     /** The record could not be read, so drift could not be judged this run. */
     case Unassessable = 'unassessable';
+
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

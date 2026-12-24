@@ -171,7 +171,7 @@ it('shows the watcher, its state and proof, each channel and filter, each held m
 
 it('says each state the watcher can be in as itself', function (WhereTheAnnouncesStand $stands): void {
     expect(WhatTheDeviceWouldDraw::by(theAnnouncesScreen(AStackThatWatchesAnnounces::with(announcesHeard($stands))))->said())
-        ->toContain(anAnnouncesLine(sprintf('announces.state.%s', $stands->value)));
+        ->toContain(anAnnouncesLine($stands->saidOnTheScreen()));
 })->with(WhereTheAnnouncesStand::cases());
 
 it('says a replayed line the watcher could not read, could not decide without grabbing, or did not decide', function (WhatTheReplayCameTo $replayed, string $key, array $with): void {

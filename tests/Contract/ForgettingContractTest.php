@@ -12,6 +12,7 @@ use Modules\Kernel\Api\ForgettingWasNotShown;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SomethingKept;
@@ -128,6 +129,7 @@ function whatForgettingCameTo(WhatBecameOfTheWork $became): string
 
                 return new TheWordCarriedOut(sprintf('gone: %s; left: %s', implode(', ', $went), implode(', ', array_map(static fn(APathLeft $one): string => sprintf('%s (%s)', $one->where(), $one->why()), $left))));
             },
+            something: static fn(): TheWordCarriedOut => new TheWordCarriedOut(sprintf('something, %s: %d kept', $forgetting->got()->isOffered() ? 'offered' : 'not offered', count($forgetting->listed()->kept()))),
         ),
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
         refused: static fn(ARefusalInItsWords $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused: %s / %s', $why->summary(), $why->remedy())),
@@ -153,6 +155,7 @@ it('reads the listing of what would go, and what went once it was agreed to', fu
 })->with([
     'the listing' => [['state' => 'unconfirmed'], WhereForgettingGot::unconfirmed(), 'would go: 1 kept'],
     'nothing asked' => [['state' => 'not-asked'], WhereForgettingGot::notAsked(), 'not asked'],
+    'a word this app has no word for, its listing beside it and the yes withheld' => [['state' => 'from-a-newer-stack'], WhereForgettingGot::something(), 'something, not offered: 1 kept'],
     'removed' => [
         ['state' => 'done', 'gone' => ['/home/op/.config/lemonfiber'], 'left' => [['at' => '/home/op/.local/share/lemonfiber', 'why' => 'permission denied']]],
         WhereForgettingGot::done(ThePlacesGone::of('/home/op/.config/lemonfiber'), APathLeft::at('/home/op/.local/share/lemonfiber', 'permission denied')),
@@ -192,7 +195,7 @@ it('reads a removal it cannot read as an answer it could not read, never a short
     expect(whatForgettingCameTo(aForgetterAnswered($finished)->whatBecameOf(aStackThatForgetsWhatItKeeps(), Session::of('a-session-not-a-secret'), Job::named('a-job'))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->name);
 })->with([
-    'a state this app does not read' => [['state' => 'halfway']],
+    'a state that is not a word' => [['state' => 3]],
     'a place gone that is blank' => [['state' => 'done', 'gone' => [' '], 'left' => []]],
     'a place left that is not a row' => [['state' => 'done', 'gone' => [], 'left' => ['permission denied']]],
     'a place left with no reason' => [['state' => 'done', 'gone' => [], 'left' => [['at' => '/srv/lemonfiber']]]],
@@ -230,7 +233,8 @@ it('asks without the yes first, and sends the yes only against the listing', fun
 
     expect($asking)->toMatchArray(['to' => '/api/actions/forget', 'confirm' => false])
         ->and($yes)->toMatchArray(['to' => '/api/actions/forget', 'confirm' => true])
-        ->and(static fn(): ForgettingAgreed => ForgettingAgreed::after(TheForgetting::said(whatTheLoftListsToForget(), WhereForgettingGot::notAsked())))->toThrow(ForgettingWasNotShown::class);
+        ->and(static fn(): ForgettingAgreed => ForgettingAgreed::after(TheForgetting::said(whatTheLoftListsToForget(), WhereForgettingGot::notAsked())))->toThrow(ForgettingWasNotShown::class)
+        ->and(static fn(): ForgettingAgreed => ForgettingAgreed::after(TheForgetting::said(whatTheLoftListsToForget(), WhereForgettingGot::something())))->toThrow(NotAWordToSend::class, 'A state of forgetting this app has no word for was about to be asked for');
 });
 
 it('the fake remembers each asking and each yes', function (): void {

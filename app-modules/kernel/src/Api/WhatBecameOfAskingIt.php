@@ -27,7 +27,7 @@ final readonly class WhatBecameOfAskingIt
         return new self(self::NOT_ASKED, '');
     }
 
-    /** The service was asked, and it started or was not ready. */
+    /** The service was asked, and it started, was not ready, or the stack says what came of it in a word this app has no word for. */
     public static function asked(WhereTheAskingStands $stands): self
     {
         if ($stands === WhereTheAskingStands::Failed) {
@@ -50,7 +50,7 @@ final readonly class WhatBecameOfAskingIt
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('quality.asked.%s', $this->word);
+        return $this->word === TheWordsForSomethingElse::WORD ? TheWordsForSomethingElse::SAID : sprintf('quality.asked.%s', $this->word);
     }
 
     /** The service's own account of why it failed, or empty. */

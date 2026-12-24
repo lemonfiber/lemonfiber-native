@@ -133,12 +133,16 @@ it('comes away with the obstacle, in the core\'s words where it gave any, where 
     }
 });
 
+it('reads what came of the flag in a word this app has no word for as something, never as a flag taken', function (): void {
+    expect(flaggingTheSubtitle(aFlaggerAnswered(MockResponse::make((string) json_encode(whatTheCoreSaidOfTheFlag(['flagged' => 'from-a-newer-stack']))))))
+        ->toBe(WhatCameOfTheFlag::Something->value);
+});
+
 it('an answer this app cannot read is an answer it could not read, never a flag taken', function (array $changed): void {
     expect(flaggingTheSubtitle(aFlaggerAnswered(MockResponse::make((string) json_encode(whatTheCoreSaidOfTheFlag($changed))))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->name);
 })->with([
     'no saying what came of it' => [['flagged' => null]],
-    'a word the contract does not have' => [['flagged' => 'maybe']],
     'a yes where a word belongs' => [['flagged' => true]],
 ]);
 

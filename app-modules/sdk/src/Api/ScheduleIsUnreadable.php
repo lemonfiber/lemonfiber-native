@@ -6,7 +6,6 @@ namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
 use Lemonfiber\Sdk\Generated\Kind;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -40,17 +39,6 @@ final class ScheduleIsUnreadable extends InvalidArgumentException
             'The %s envelope has a run-and-exit service\'s run with no readable `%s`. This answer did not come from a lemonfiber of a version this app can read.',
             $kind->value,
             $field->value,
-        ));
-    }
-
-    /** A word it has no case for. */
-    public static function word(NamesAWireField $field, string $said, string ...$accepted): self
-    {
-        return new self(sprintf(
-            'The status envelope says a run-and-exit service\'s `%s` is `%s`, and this app reads %s.',
-            $field->value,
-            $said,
-            TheWordsItReads::quoted(...$accepted),
         ));
     }
 }

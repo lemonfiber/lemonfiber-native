@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * Where the metrics pipeline stands, as the stack answers it.
  */
-enum WhereTheMetricsStand: string
+enum WhereTheMetricsStand: string implements AWordFromTheStack
 {
     /** No service in the stack declares an exporter, so nothing is scraped. */
     case Unconfigured = 'unconfigured';
@@ -26,15 +26,24 @@ enum WhereTheMetricsStand: string
     /** The store cannot be written, so nothing scraped is kept. */
     case UnconfiguredStore = 'unconfigured-store';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this state, on the metrics screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('metrics.state.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Unconfigured, self::Healthy, self::Partial, self::Stale, self::UnconfiguredStore => sprintf('metrics.state.%s', $this->value),
+        };
     }
 
     /** The key for what the operator can do about this state, on the metrics screen. */
     public function remedyOnTheScreen(): string
     {
-        return sprintf('metrics.remedy.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Unconfigured, self::Healthy, self::Partial, self::Stale, self::UnconfiguredStore => sprintf('metrics.remedy.%s', $this->value),
+        };
     }
 }

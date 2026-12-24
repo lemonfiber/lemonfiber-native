@@ -188,3 +188,19 @@ it('draws a refusal in the stack\'s own words, an outcome the stack no longer ha
         ->and(WhatTheDeviceWouldDraw::by($ended)->said())->toContain(__('stacks.forget.no_outcome'))
         ->and(WhatTheDeviceWouldDraw::by($met)->said())->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });
+
+it('says a removal the stack names in a word this app has no word for, beside what it keeps, and withholds the yes it would decide', function (): void {
+    $forgetting = AStackThatForgets::answering(
+        WhatBecameOfTheWork::answered(TheForgetting::said(whatWouldGoFromTheLoft(), WhereForgettingGot::something())),
+        WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::CredentialWasRefused)),
+    );
+    $screen = theListShownToForget($forgetting);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->forgetEverything();
+
+    expect($drawn->said())->toContain(__('words.something_else'), __('words.update_to_do_it'), 'Everything the stack writes', 'The VPN credentials')
+        ->and($drawn->said())->not->toContain(__('stacks.forget.would_go'))
+        ->and($drawn->offers())->not->toContain(__('stacks.forget.forget_it'))
+        ->and($screen->shownToForget)->toBeNull()
+        ->and($forgetting->agreed())->toBe([]);
+});

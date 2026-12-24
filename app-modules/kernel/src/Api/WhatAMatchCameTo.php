@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * What a cross-seed pass decided for one match, by the wire's word.
  */
-enum WhatAMatchCameTo: string
+enum WhatAMatchCameTo: string implements AWordFromTheStack
 {
     /** Added, seeding from the files on disk. */
     case Added = 'added';
@@ -29,9 +29,15 @@ enum WhatAMatchCameTo: string
     /** Refused, because the source and the link are not on one filesystem. */
     case Refused = 'refused';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this decision's group, on the cross-seeding screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('cross_seeding.decision.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Added, self::WouldAdd, self::NearMiss, self::Partial, self::Skipped, self::Refused => sprintf('cross_seeding.decision.%s', $this->value),
+        };
     }
 }

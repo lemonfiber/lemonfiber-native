@@ -218,6 +218,21 @@ it('reads a stack that has heard nothing, keeps no day and was never backfilled'
         ->toBe('unconfigured not hosted | proof unproven against the play recorded last why its proof has not run | backfill not asked not done unasked from never to never | kept 365 days, last heard never, stale | rehearsed');
 });
 
+it('reads a state and a server answer this app has no word for as something, with the rest of the counting as the stack gave it', function (): void {
+    $answered = whatAStackSaysOfCountingPlayback(['state' => 'from-a-newer-stack', 'backfill' => ['asked' => true, 'done' => true, 'reporting' => 'from-a-newer-stack']]);
+
+    expect(everythingPlaybackCountingSays(playbackCountersAnswering(MockResponse::make((string) json_encode($answered)))->counted(aStackCountingPlayback(), Session::of('a-session-not-a-secret'))))
+        ->toBe(implode(' | ', [
+            'something hosted',
+            'proof working against the play recorded last why ',
+            'backfill asked done something from never to never',
+            sprintf('kept 365 days, last heard %d', WHEN_PLAYBACK_WAS_LAST_HEARD),
+            '2026-12-14: 3 plays, 7200 seconds',
+            '2026-12-15: 1 plays, 1500 seconds',
+            'done',
+        ]));
+});
+
 it('tells a session that has ended from a stack that is not answering', function (): void {
     $table = [
         [MockResponse::make('{"error":"no"}', 401), Obstacle::of(KindOfObstacle::CredentialWasRefused)],
@@ -238,13 +253,12 @@ it('refuses counting it cannot read, rather than drawing a figure it was not tol
     expect(everythingPlaybackCountingSays(playbackCountersAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfCountingPlayback($with, $leftOut))))->counted(aStackCountingPlayback(), Session::of('a-session-not-a-secret'))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a state it has no case for' => [['state' => 'sleeping'], []],
+    'a state that is not a word' => [['state' => 3], []],
     'no hosted' => [[], ['hosted']],
     'no proof' => [[], ['proof']],
     'no backfill' => [[], ['backfill']],
     'a backfill not saying whether it was asked' => [['backfill' => ['done' => false, 'reporting' => 'kept']], []],
     'a backfill not saying whether it is done' => [['backfill' => ['asked' => false, 'reporting' => 'kept']], []],
-    'a server answer it has no case for' => [['backfill' => ['asked' => false, 'done' => false, 'reporting' => 'maybe']], []],
     'a horizon that is not a moment' => [['backfill' => ['asked' => false, 'done' => false, 'reporting' => 'kept', 'horizon' => 'long ago']], []],
     'no keep_days' => [[], ['keep_days']],
     'a last heard that is not a moment' => [['last_heard' => 'yesterday'], []],
@@ -275,7 +289,7 @@ it('asks a backfill and reads the answer given at once, and the proof as a job',
 });
 
 it('reads a backfill answered with something it cannot read as an answer it could not read', function (): void {
-    expect(whatThePlaybackWorkCameTo(playbackCountersAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfCountingPlayback(['state' => 'sleeping']))))->backfill(aStackCountingPlayback(), Session::of('a-session-not-a-secret'))))
+    expect(whatThePlaybackWorkCameTo(playbackCountersAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfCountingPlayback(['state' => 3]))))->backfill(aStackCountingPlayback(), Session::of('a-session-not-a-secret'))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 });
 
@@ -285,7 +299,7 @@ it('reads what a proof came to once its job answers, says one still going is und
     expect($follow(MockResponse::make((string) json_encode(whatAStackSaysOfCountingPlayback()))))->toBe(aPlaybackCountedSaid(theSamePlaybackCounted()))
         ->and($follow(MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'job', 'data' => ['action' => 'playback-stats-prove', 'job' => 'a-job', 'state' => 'running']]), 202)))->toBe('following a-job')
         ->and($follow(MockResponse::make('{"error":"no such job"}', 404)))->toBe('ended')
-        ->and($follow(MockResponse::make((string) json_encode(whatAStackSaysOfCountingPlayback(['state' => 'sleeping'])))))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
+        ->and($follow(MockResponse::make((string) json_encode(whatAStackSaysOfCountingPlayback(['state' => 3])))))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 });
 
 it('stands in for a stack with what the contract accepts', function (): void {

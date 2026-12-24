@@ -24,6 +24,10 @@
             @endforelse
         </x-design::notice>
         <x-operator::offered-action :label="__('quality.confirm')" tap="confirm()" :offer="$this->offered(WhatToDoAboutQuality::Choose)" />
+    @elseif ($this->answer()->notOffered !== '')
+        {{-- Where what became of the choice is a word this app has no word
+             for, no yes is offered, and the app says it has to be updated. --}}
+        <x-design::note>{{ __($this->answer()->notOffered) }}</x-design::note>
     @endif
 
     {{-- A hand-edit is respected, and putting the preset back over it is not
@@ -80,6 +84,9 @@
             <x-design::body>{{ $this->music->changes }}</x-design::body>
             @if ($this->music->detail !== '')
                 <x-design::note>{{ $this->music->detail }}</x-design::note>
+            @endif
+            @if ($this->music->notOffered !== '')
+                <x-design::note>{{ __($this->music->notOffered) }}</x-design::note>
             @endif
         </x-design::card>
     @endif

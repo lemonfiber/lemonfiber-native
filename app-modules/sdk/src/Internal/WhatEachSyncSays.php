@@ -47,8 +47,7 @@ final readonly class WhatEachSyncSays
             $found[] = ACuratorsSync::of(
                 Required::text($row, WireField::Curator, self::refused(WireField::Curator, $position)),
                 Required::text($row, WireField::MediaType, self::refused(WireField::MediaType, $position)),
-                WhereASyncStands::tryFrom(Required::text($row, WireField::State, self::refused(WireField::State, $position)))
-                    ?? throw self::refused(WireField::State, $position),
+                TheWord::in(WhereASyncStands::tryFrom(Required::text($row, WireField::State, self::refused(WireField::State, $position))), WhereASyncStands::Something),
                 self::diff($row, $position),
                 TheNamesASyncWrites::these(...self::texts($row, QualityField::Differences, $position)),
                 ItsProofRead::on($row, self::refused(WireField::Proof, $position)),
@@ -85,8 +84,7 @@ final readonly class WhatEachSyncSays
             $limit = is_array($limit) ? $limit : throw self::refused(QualityField::LimitsChanged, $position);
             $limits[] = ALimitChange::of(
                 Required::text($limit, QualityField::Profile, self::refused(QualityField::LimitsChanged, $position)),
-                WhichLimit::tryFrom(Required::text($limit, WireField::Limit, self::refused(QualityField::LimitsChanged, $position)))
-                    ?? throw self::refused(QualityField::LimitsChanged, $position),
+                TheWord::in(WhichLimit::tryFrom(Required::text($limit, WireField::Limit, self::refused(QualityField::LimitsChanged, $position))), WhichLimit::Something),
                 Required::number($limit, WireField::From, self::refused(QualityField::LimitsChanged, $position)),
                 Required::number($limit, WireField::To, self::refused(QualityField::LimitsChanged, $position)),
             );
@@ -114,13 +112,12 @@ final readonly class WhatEachSyncSays
             throw self::refused(WireField::Applied, $position);
         }
 
-        $went = HowTheSyncWent::tryFrom(Required::text($applied, WireField::Outcome, self::refused(WireField::Applied, $position)));
+        $went = TheWord::in(HowTheSyncWent::tryFrom(Required::text($applied, WireField::Outcome, self::refused(WireField::Applied, $position))), HowTheSyncWent::Something);
 
         return match ($went) {
-            HowTheSyncWent::Written, HowTheSyncWent::Rehearsed, HowTheSyncWent::Unchanged => WhatTheSyncWrote::plainly($went),
+            HowTheSyncWent::Written, HowTheSyncWent::Rehearsed, HowTheSyncWent::Unchanged, HowTheSyncWent::Something => WhatTheSyncWrote::plainly($went),
             HowTheSyncWent::Kept => WhatTheSyncWrote::kept(Required::text($applied, WireField::Path, self::refused(WireField::Applied, $position))),
             HowTheSyncWent::Refused => WhatTheSyncWrote::refused(Required::text($applied, WireField::Why, self::refused(WireField::Applied, $position))),
-            null => throw self::refused(WireField::Applied, $position),
         };
     }
 

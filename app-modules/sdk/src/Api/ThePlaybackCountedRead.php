@@ -20,6 +20,7 @@ use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\ItsProofRead;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -41,8 +42,7 @@ final readonly class ThePlaybackCountedRead
         }
 
         return ThePlaybackCounted::reported(
-            WherePlaybackCountingStands::tryFrom(Required::text($data, WireField::State, PlaybackCountingIsUnreadable::missing(WireField::State)))
-                ?? throw PlaybackCountingIsUnreadable::missing(WireField::State),
+            TheWord::in(WherePlaybackCountingStands::tryFrom(Required::text($data, WireField::State, PlaybackCountingIsUnreadable::missing(WireField::State))), WherePlaybackCountingStands::Something),
             ItsProofRead::on($data, PlaybackCountingIsUnreadable::missing(WireField::Proof)),
             HowTheRecorderIsHeard::of(
                 Required::flag($data, WireField::Hosted, PlaybackCountingIsUnreadable::missing(WireField::Hosted)),
@@ -65,7 +65,7 @@ final readonly class ThePlaybackCountedRead
         return HowFarTheBackfillCame::of(
             Required::flag($backfill, WireField::Asked, $refused),
             Required::flag($backfill, WireField::Done, $refused),
-            WhetherTheServerKeepsPlays::tryFrom(Required::text($backfill, PlaybackStatsField::Reporting, $refused)) ?? throw $refused,
+            TheWord::in(WhetherTheServerKeepsPlays::tryFrom(Required::text($backfill, PlaybackStatsField::Reporting, $refused)), WhetherTheServerKeepsPlays::Something),
             Optional::instant($backfill, WireField::Horizon, $refused),
             Optional::instant($backfill, WireField::Reached, $refused),
         );

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -46,15 +45,6 @@ final class StoredIsUnreadable extends InvalidArgumentException
             $position,
             $list->value,
             $field->value,
-        ));
-    }
-
-    public static function removal(string $said, string ...$accepted): self
-    {
-        return new self(sprintf(
-            'The stored envelope says removing everything went `%s`, and this app reads %s. Guessing which was meant is how a removal nobody agreed to gets reported as one they did.',
-            $said,
-            TheWordsItReads::quoted(...$accepted),
         ));
     }
 }

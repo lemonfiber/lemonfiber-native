@@ -216,6 +216,17 @@ it('tells a session that has ended from a stack that is not answering', function
     }
 });
 
+it('reads a health this app has no word for as something, with the rest of the service and its siblings as the stack gave them', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfItsSchedule([
+        ['id' => 'a', 'name' => 'A', 'health' => 'from-a-newer-stack', 'running' => true, 'fired' => true, 'skipped' => 1, 'last' => ['started' => 1, 'ended' => 4, 'exit' => 0, 'log' => ['synced']]],
+        ['id' => 'b', 'name' => 'B', 'health' => 'not-run', 'running' => false, 'fired' => false, 'skipped' => 0],
+    ])))]);
+
+    expect(everythingTheScheduleSays(new Schedulers(new PinnedClients(), SequencedEntropy::counting())))
+        ->toBe('a (A) something running fired skipped 1 last 1-4 exit 0 [synced] | b (B) not-run skipped 0 last never');
+});
+
 it('refuses what it cannot read, rather than drawing a failed run as one that went well', function (array $scheduled): void {
     /** @var list<mixed> $scheduled */
     MockClient::destroyGlobal();
@@ -223,7 +234,7 @@ it('refuses what it cannot read, rather than drawing a failed run as one that we
 
     expect(everythingTheScheduleSays(new Schedulers(new PinnedClients(), SequencedEntropy::counting())))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a health it has no case for' => [[['id' => 'a', 'name' => 'A', 'health' => 'sulking', 'running' => false, 'fired' => true, 'skipped' => 0]]],
+    'a health that is not a word' => [[['id' => 'a', 'name' => 'A', 'health' => 3, 'running' => false, 'fired' => true, 'skipped' => 0]]],
     'no health' => [[['id' => 'a', 'name' => 'A', 'running' => false, 'fired' => true, 'skipped' => 0]]],
     'no name' => [[['id' => 'a', 'health' => 'not-run', 'running' => false, 'fired' => true, 'skipped' => 0]]],
     'a blank id' => [[['id' => ' ', 'name' => 'A', 'health' => 'not-run', 'running' => false, 'fired' => true, 'skipped' => 0]]],

@@ -46,6 +46,12 @@ final readonly class WhatTheReplayCameTo
         return new self(HowAReplayWent::Unanswered, why: trim($why));
     }
 
+    /** The watcher decided it in a word this app has no word for. */
+    public static function something(): self
+    {
+        return new self(HowAReplayWent::Something);
+    }
+
     /** No replay was asked for with this answer. */
     public static function notAsked(): self
     {
@@ -61,6 +67,7 @@ final readonly class WhatTheReplayCameTo
      * @template TUnsupported of object
      * @template TUnanswered of object
      * @template TNotAsked of object
+     * @template TSomething of object
      *
      * @param  Closure(string): TCaught                  $caught      the filter that caught it
      * @param  Closure(AFilterPassedOver ...): TUncaught $uncaught    each filter that did not, with why
@@ -68,9 +75,10 @@ final readonly class WhatTheReplayCameTo
      * @param  Closure(string): TUnsupported             $unsupported why the watcher cannot decide a line without grabbing it
      * @param  Closure(string): TUnanswered              $unanswered  why the watcher did not decide it
      * @param  Closure(): TNotAsked                      $notAsked
-     * @return TCaught|TUncaught|TUnparsed|TUnsupported|TUnanswered|TNotAsked
+     * @param  Closure(): TSomething                     $something   the watcher decided it in a word this app has no word for
+     * @return TCaught|TUncaught|TUnparsed|TUnsupported|TUnanswered|TNotAsked|TSomething
      */
-    public function either(Closure $caught, Closure $uncaught, Closure $unparsed, Closure $unsupported, Closure $unanswered, Closure $notAsked): object
+    public function either(Closure $caught, Closure $uncaught, Closure $unparsed, Closure $unsupported, Closure $unanswered, Closure $notAsked, Closure $something): object
     {
         return match ($this->went) {
             HowAReplayWent::Caught => $caught($this->filter),
@@ -78,6 +86,7 @@ final readonly class WhatTheReplayCameTo
             HowAReplayWent::Unparsed => $unparsed(),
             HowAReplayWent::Unsupported => $unsupported($this->why),
             HowAReplayWent::Unanswered => $unanswered($this->why),
+            HowAReplayWent::Something => $something(),
             null => $notAsked(),
         };
     }

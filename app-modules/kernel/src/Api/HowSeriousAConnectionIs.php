@@ -11,11 +11,14 @@ namespace Modules\Kernel\Api;
  * warning is a connection that breaks the stack, and it always carries what
  * breaks and what would put it right ({@see WhatItWouldBreak}).
  */
-enum HowSeriousAConnectionIs: string
+enum HowSeriousAConnectionIs: string implements AWordFromTheStack
 {
     /** Nothing is broken. */
     case Informational = 'informational';
 
     /** The connection breaks the stack. */
     case Warning = 'warning';
+
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

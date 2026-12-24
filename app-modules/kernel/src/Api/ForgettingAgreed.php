@@ -11,9 +11,13 @@ final readonly class ForgettingAgreed
 {
     private function __construct(private TheForgetting $shown) {}
 
-    /** The yes to this listing; a listing that is not awaiting a yes is refused. */
+    /** The yes to this listing; a listing that is not awaiting a yes, or that stands in a word this app has no word for, is refused. */
     public static function after(TheForgetting $shown): self
     {
+        if (! $shown->got()->isOffered()) {
+            throw NotAWordToSend::for('state of forgetting');
+        }
+
         if (! $shown->got()->awaitsTheYes()) {
             throw ForgettingWasNotShown::first();
         }

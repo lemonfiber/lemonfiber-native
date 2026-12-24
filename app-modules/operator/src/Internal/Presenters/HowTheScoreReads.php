@@ -65,6 +65,7 @@ final readonly class HowTheScoreReads
             HowAScoreStands::Taken, HowAScoreStands::AtCutoff => Tone::Fine,
             HowAScoreStands::BelowMinimum, HowAScoreStands::Unprofiled => Tone::Attention,
             HowAScoreStands::Unknown => Tone::Unknown,
+            HowAScoreStands::Something => Tone::Unknown,
         };
     }
 

@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * Where counting what is played stands, as the stack answers it.
  */
-enum WherePlaybackCountingStands: string
+enum WherePlaybackCountingStands: string implements AWordFromTheStack
 {
     /** No media server answers what is played on it. */
     case Unconfigured = 'unconfigured';
@@ -29,9 +29,15 @@ enum WherePlaybackCountingStands: string
     /** The media server does not answer; the figures are the last known. */
     case Degraded = 'degraded';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this state, on the playback screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('playback.state.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Unconfigured, self::Verifying, self::Ingesting, self::Backfilled, self::ForwardOnly, self::Degraded => sprintf('playback.state.%s', $this->value),
+        };
     }
 }

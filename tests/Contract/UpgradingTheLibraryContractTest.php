@@ -208,6 +208,11 @@ it('upgrades with the yes, and reads what each service was asked', function (): 
         );
 });
 
+it('reads how asking went in a word this app has no word for as the shared wording, with the rest of the kind as the stack gave it', function (): void {
+    expect(anUpgradeDescribedWith(whatAStackSaysOfAnUpgrade(media: [aKindUpgradedWith(['state' => 'from-a-newer-stack'])])))
+        ->toBe('described:movies/Maximum/64000000000 bytes/words.something_else/');
+});
+
 it('refuses an upgrade answer it cannot read rather than drawing part of one', function (mixed $body): void {
     expect(anUpgradeDescribedWith($body))->toBe('refused:answer_unreadable');
 })->with([
@@ -220,7 +225,6 @@ it('refuses an upgrade answer it cannot read rather than drawing part of one', f
     'a kind with no total' => [whatAStackSaysOfAnUpgrade(media: [array_diff_key(aKindUpgradedWith(null), ['total' => true])])],
     'a total of neither arm' => [whatAStackSaysOfAnUpgrade(media: [[...aKindUpgradedWith(null), 'total' => ['size_per_hour' => '~15 GB']]])],
     'an outcome that is not a table' => [whatAStackSaysOfAnUpgrade(media: [aKindUpgradedWith('started')])],
-    'an outcome the contract has not got' => [whatAStackSaysOfAnUpgrade(media: [aKindUpgradedWith(['state' => 'mostly'])])],
     'a failure with no reason' => [whatAStackSaysOfAnUpgrade(media: [aKindUpgradedWith(['state' => 'failed', 'detail' => ''])])],
     'an answer of another kind' => [['api_version' => 1, 'kind' => 'quality', 'data' => []]],
 ]);

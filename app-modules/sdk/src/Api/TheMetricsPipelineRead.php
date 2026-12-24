@@ -27,6 +27,7 @@ use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\ItsProofRead;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 use function trim;
@@ -50,8 +51,7 @@ final readonly class TheMetricsPipelineRead
         }
 
         return TheMetricsPipeline::reported(
-            WhereTheMetricsStand::tryFrom(Required::text($data, WireField::State, TheMetricsAreUnreadable::missing(WireField::State)))
-                ?? throw TheMetricsAreUnreadable::missing(WireField::State),
+            TheWord::in(WhereTheMetricsStand::tryFrom(Required::text($data, WireField::State, TheMetricsAreUnreadable::missing(WireField::State))), WhereTheMetricsStand::Something),
             ItsProofRead::on($data, TheMetricsAreUnreadable::missing(WireField::Proof)),
             Required::flag($data, WireField::Hosted, TheMetricsAreUnreadable::missing(WireField::Hosted)),
             self::targets($data),
@@ -75,7 +75,7 @@ final readonly class TheMetricsPipelineRead
             $row = is_array($row) ? $row : throw $entry;
             $targets[] = AMetricsTarget::scraped(
                 Required::text($row, WireField::Service, $entry),
-                WhetherATargetAnswers::tryFrom(Required::text($row, WireField::State, $entry)) ?? throw $entry,
+                TheWord::in(WhetherATargetAnswers::tryFrom(Required::text($row, WireField::State, $entry)), WhetherATargetAnswers::Something),
                 Optional::instant($row, MetricsField::LastScrape, $entry),
                 TheSeriesMissing::of(...Optional::texts($row, WireField::Missing, $entry)),
                 Required::count($row, MetricsField::Dropped, $entry),

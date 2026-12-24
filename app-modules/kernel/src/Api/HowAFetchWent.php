@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * What one item's fetch came to, by the wire's word.
  */
-enum HowAFetchWent: string
+enum HowAFetchWent: string implements AWordFromTheStack
 {
     /** The finder answered: what it placed and what it did not find. */
     case Fetched = 'fetched';
@@ -20,9 +20,15 @@ enum HowAFetchWent: string
     /** The finder did not answer. */
     case Unanswered = 'unanswered';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this outcome, on the subtitle finder's screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('subtitles.fetch.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Fetched, self::Rehearsed, self::Unanswered => sprintf('subtitles.fetch.%s', $this->value),
+        };
     }
 }
