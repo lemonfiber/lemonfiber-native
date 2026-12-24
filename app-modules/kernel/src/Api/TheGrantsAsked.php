@@ -48,6 +48,18 @@ final readonly class TheGrantsAsked implements Countable, IteratorAggregate
         return PluginLines::under('approval', ...$approvals);
     }
 
+    /** Every line their approvals are given or declined by, as the stack spells each, whether or not this app has a word for the grant's owner and standing. */
+    public function everyApproval(): PluginLines
+    {
+        $approvals = [];
+
+        foreach ($this->asked as $asked) {
+            $approvals[] = $asked->approval();
+        }
+
+        return PluginLines::under('approval', ...$approvals);
+    }
+
     /** Whether any of these carries the operator's own credential, rather than a service's. */
     public function includeTheOperatorsOwn(): bool
     {
