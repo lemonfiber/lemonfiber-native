@@ -75,7 +75,7 @@ final readonly class HowThisCopyReads
         return match ($stands) {
             WhereThisCopyStands::Current, WhereThisCopyStands::ManagedExternally => Tone::Fine->value,
             WhereThisCopyStands::UpdateAvailable => Tone::Attention->value,
-            WhereThisCopyStands::CheckFailed => Tone::Unknown->value,
+            WhereThisCopyStands::CheckFailed, WhereThisCopyStands::Something => Tone::Unknown->value,
         };
     }
 

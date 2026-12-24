@@ -13,6 +13,7 @@ use Modules\Kernel\Api\AnExistingSetup;
 use Modules\Kernel\Api\ScopeOfACopy;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\WhatACopyHolds;
+use Modules\Kernel\Api\WhichScope;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\ScopeIsUnreadable;
 use Modules\Sdk\Api\WireField;
@@ -21,8 +22,9 @@ use Modules\Sdk\Api\WireField;
  * A copy's `scope`, read the same way wherever a copy is described.
  *
  * A copy taken and a copy put back both say what they cover, in one shape,
- * so one reader reads it for both. Every field is required, and a scope word
- * this app has no case for is refused rather than read as the whole stack.
+ * so one reader reads it for both. Every field its word names is required, and
+ * a scope word this app has no word for is read as one, never as the whole
+ * stack.
  * A blank name is the kernel's to refuse, and the adapter that asked catches
  * it.
  */
@@ -36,8 +38,7 @@ final readonly class Scopes
     public static function in(array $data): ScopeOfACopy
     {
         $scope = self::table($data, WireField::Scope);
-        $which = WhichScope::tryFrom(self::text($scope, WireField::Scope))
-            ?? throw ScopeIsUnreadable::missing(WireField::Scope);
+        $which = TheWord::in(WhichScope::tryFrom(self::text($scope, WireField::Scope)), WhichScope::Something);
 
         return match ($which) {
             WhichScope::WholeStack => ScopeOfACopy::theWholeStack(),
@@ -45,6 +46,7 @@ final readonly class Scopes
             WhichScope::Existing => ScopeOfACopy::anExistingSetup(
                 AnExistingSetup::of(self::text($scope, WireField::Project), self::trees($scope)),
             ),
+            WhichScope::Something => ScopeOfACopy::something(),
         };
     }
 

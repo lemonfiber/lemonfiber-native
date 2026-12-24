@@ -28,7 +28,7 @@ namespace Modules\Kernel\Api;
  * are written out here rather than derived from it for {@see Severity}'s
  * reason: this module may not read a file and may not know the SDK exists.
  */
-enum HowItSettled: string
+enum HowItSettled: string implements AWordFromTheStack
 {
     /** One service claimed it and nothing else did. */
     case Outright = 'outright';
@@ -46,4 +46,7 @@ enum HowItSettled: string
     case Unfilled = 'unfilled';
     /** The operator chose that nothing fills it; the arm says what it was chosen over. */
     case Declined = 'declined';
+
+    /** How it settled, in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

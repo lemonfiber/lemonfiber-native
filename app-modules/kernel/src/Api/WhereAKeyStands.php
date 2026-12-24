@@ -13,7 +13,7 @@ use function sprintf;
  * and an orphaned one belongs to somebody no longer in the household: three
  * keys that do not work, for three different reasons.
  */
-enum WhereAKeyStands: string
+enum WhereAKeyStands: string implements AWordFromTheStack
 {
     /** Admitted within its scope. */
     case Active = 'active';
@@ -30,10 +30,16 @@ enum WhereAKeyStands: string
     /** A member's key whose account the media server could not be asked about just now. */
     case Unconfirmed = 'unconfirmed';
 
+    /** A standing the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.keys.state.%s', $this->value);
+        return match ($this) {
+            self::Active, self::Waiting, self::Revoked, self::Orphaned, self::Unconfirmed => sprintf('stacks.keys.state.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /** Whether a key standing here can still be revoked. */

@@ -29,6 +29,7 @@ use Modules\Sdk\Api\Fields\WiringField;
 use Modules\Sdk\Internal\Attributions;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -106,7 +107,7 @@ final readonly class Links
     {
         $said = self::text($reaches, WiringField::Wired, WiringField::How, $position);
 
-        return match (HowItWasReached::tryFrom($said) ?? throw LinksAreUnreadable::unnamed(WiringField::How, $said, $position)) {
+        return match (TheWord::in(HowItWasReached::tryFrom($said), HowItWasReached::Something)) {
             HowItWasReached::ByName => HowItReaches::byName(ServiceId::called(self::text($reaches, WiringField::Wired, WireField::Service, $position)), self::text($reaches, WiringField::Wired, WireField::Why, $position)),
             HowItWasReached::Asked => HowItReaches::asked(
                 Capability::called(self::text($reaches, WiringField::Wired, WireField::Capability, $position)),
@@ -114,6 +115,7 @@ final readonly class Links
                 self::settled($reaches, $position),
                 self::claimants($reaches, $position),
             ),
+            HowItWasReached::Something => HowItReaches::something(),
         };
     }
 
@@ -127,13 +129,14 @@ final readonly class Links
         $settled = self::table($reaches, WireField::Settled, $position);
         $said = self::text($settled, WiringField::Wired, WireField::Settled, $position);
 
-        return match (HowItSettled::tryFrom($said) ?? throw LinksAreUnreadable::unnamed(WireField::Settled, $said, $position)) {
+        return match (TheWord::in(HowItSettled::tryFrom($said), HowItSettled::Something)) {
             HowItSettled::Outright => WhatSettledIt::outright(),
             HowItSettled::Each => WhatSettledIt::each(),
             HowItSettled::Contested => WhatSettledIt::contested(self::services($settled, WireField::Claimants, $position)),
             HowItSettled::Chosen => self::chosen($settled, $position),
             HowItSettled::Unfilled => WhatSettledIt::unfilled(),
             HowItSettled::Declined => WhatSettledIt::declined(self::services($settled, WiringField::Over, $position)),
+            HowItSettled::Something => WhatSettledIt::something(),
         };
     }
 
@@ -145,7 +148,7 @@ final readonly class Links
     private static function chosen(array $settled, int $position): WhatSettledIt
     {
         $said = self::text($settled, WiringField::Wired, WireField::Whose, $position);
-        $whose = WhoSettledIt::tryFrom($said) ?? throw LinksAreUnreadable::unnamed(WireField::Whose, $said, $position);
+        $whose = TheWord::in(WhoSettledIt::tryFrom($said), WhoSettledIt::Something);
         $why = ! array_key_exists(WireField::Why->value, $settled) || $settled[WireField::Why->value] === null
             ? WhyItWasChosen::unstated()
             : WhyItWasChosen::stated(self::text($settled, WiringField::Wired, WireField::Why, $position));

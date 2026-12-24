@@ -34,14 +34,4 @@ final class HandoffIsUnreadable extends InvalidArgumentException
             $list->value,
         ));
     }
-
-    /** A word a closed set names, which this app has no case for. */
-    public static function unnamed(NamesAWireField $field, string $said): self
-    {
-        return new self(sprintf(
-            'The handoff envelope says `%s` for `%s`, which this app has no case for. Drawing it as the nearest one would be a guess.',
-            $said,
-            $field->value,
-        ));
-    }
 }

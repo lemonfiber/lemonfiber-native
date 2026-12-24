@@ -145,3 +145,26 @@ it('says each word on the screen by a key of its own', function (): void {
         ->and(WhetherTheyCanAsk::NotYet->saidOnTheScreen())->toBe('stacks.invitation.asking.not-yet')
         ->and(WhatBecomesOfUnrated::HeldBack->saidOnTheScreen())->toBe('stacks.invitation.unrated.held-back');
 });
+
+/** A rehearsed invitation granting as given. */
+function aRehearsalGranting(WhatBecomesOfUnrated $unrated, WhetherTheyCanAsk $linked, WhetherTheyCanAsk $requesting): AnInvitation
+{
+    return AnInvitation::rehearsed(
+        AnInvitationToHand::to('anna', AnAddressToHand::at('http://192.168.1.42:8096', 'It can change'), 72),
+        WhereTheInvitationStands::Made,
+        $linked,
+        WhoWasTakenBack::of(),
+        WhoWasSwitchedOff::of(),
+    )->granting(WhatWasGranted::granted(TheLibraries::of('Films'), $unrated, $requesting, 'A limit holds back what is rated above it', 'PG-13'));
+}
+
+it('offers sending a rehearsal only where every word that decides it is one it reads', function (WhatBecomesOfUnrated $unrated, WhetherTheyCanAsk $linked, WhetherTheyCanAsk $requesting, bool $offered): void {
+    $rehearsal = aRehearsalGranting($unrated, $linked, $requesting);
+
+    expect($rehearsal->isOffered())->toBe($offered);
+})->with([
+    'every word read' => [WhatBecomesOfUnrated::HeldBack, WhetherTheyCanAsk::NotTried, WhetherTheyCanAsk::NotTried, true],
+    'what becomes of unrated material' => [WhatBecomesOfUnrated::Something, WhetherTheyCanAsk::NotTried, WhetherTheyCanAsk::NotTried, false],
+    'whether they can ask, as linked' => [WhatBecomesOfUnrated::HeldBack, WhetherTheyCanAsk::Something, WhetherTheyCanAsk::NotTried, false],
+    'whether they can ask, as granted' => [WhatBecomesOfUnrated::HeldBack, WhetherTheyCanAsk::NotTried, WhetherTheyCanAsk::Something, false],
+]);

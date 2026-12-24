@@ -27,5 +27,5 @@ it('refuses an act the core wrote nothing of', function (): void {
 
 it('names each act by the word the core names it with', function (): void {
     expect(array_map(static fn(AMembersAct $act): string => $act->value, AMembersAct::cases()))
-        ->toBe(['play', 'ask', 'live-tv', 'sign-in']);
+        ->toBe(['play', 'ask', 'live-tv', 'sign-in', 'something']);
 });

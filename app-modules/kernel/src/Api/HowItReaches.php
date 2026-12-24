@@ -83,18 +83,38 @@ final readonly class HowItReaches
         );
     }
 
+    /** It was reached in a way the stack names in a word this app has no word for. */
+    public static function something(): self
+    {
+        return new self(
+            arm: HowItWasReached::Something,
+            capability: null,
+            services: Services::none(),
+            settled: null,
+            claimants: TheClaimants::none(),
+            named: null,
+            why: null,
+        );
+    }
+
     /**
-     * Say what happens in both cases, and get back what you built.
+     * Say what happens in all three cases, and get back what you built.
      *
      * @template TAsked of object
      * @template TByName of object
+     * @template TSomething of object
      *
      * @param  Closure(Capability, Services, WhatSettledIt, TheClaimants): TAsked  $asked  given the capability, what answers it, how that was settled, and every claimant
      * @param  Closure(ServiceId, string): TByName  $byName  given the service named and the reason it was
-     * @return TAsked|TByName
+     * @param  Closure(): TSomething  $something  where it was reached in a word this app has no word for
+     * @return TAsked|TByName|TSomething
      */
-    public function whichever(Closure $asked, Closure $byName): object
+    public function whichever(Closure $asked, Closure $byName, Closure $something): object
     {
+        if ($this->arm === HowItWasReached::Something) {
+            return $something();
+        }
+
         if ($this->arm === HowItWasReached::ByName) {
             // A service by construction: `byName()` requires one and is the
             // only way to reach this arm.

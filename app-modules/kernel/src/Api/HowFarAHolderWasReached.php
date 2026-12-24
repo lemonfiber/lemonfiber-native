@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * How far a replacement reached one service that holds the credential.
  */
-enum HowFarAHolderWasReached: string
+enum HowFarAHolderWasReached: string implements AWordFromTheStack
 {
     /** It holds the replacement. */
     case Updated = 'updated';
@@ -20,9 +20,15 @@ enum HowFarAHolderWasReached: string
     /** It could not be reached, and still holds what it held. */
     case Failed = 'failed';
 
+    /** How far it reached, in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.credentials.replace.reach.%s', $this->value);
+        return match ($this) {
+            self::Updated, self::Pending, self::Failed => sprintf('stacks.credentials.replace.reach.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

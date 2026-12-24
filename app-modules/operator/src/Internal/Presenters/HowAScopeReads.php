@@ -7,6 +7,7 @@ namespace Modules\Operator\Internal\Presenters;
 use Modules\Kernel\Api\AnExistingSetup;
 use Modules\Kernel\Api\ScopeOfACopy;
 use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Operator\Internal\ViewModels\AScopeAsShown;
 
 /**
@@ -34,6 +35,11 @@ final readonly class HowAScopeReads
                 said: 'stacks.copy.scope.existing',
                 with: ['name' => $setup->project()],
                 trees: [...$setup->trees()],
+            ),
+            something: static fn(): AScopeAsShown => new AScopeAsShown(
+                said: TheWordsForSomethingElse::SAID,
+                with: [],
+                trees: [],
             ),
         );
     }

@@ -7,8 +7,9 @@ namespace Modules\Kernel\Api;
 /**
  * Whether a stack offers one action, as a screen draws its button.
  *
- * Five answers, and each is a different sentence beside the button. Four come
- * from what the stack declares it can do, and the fifth is not knowing: a
+ * Six answers, and each is a different sentence beside the button. Five come
+ * from what the stack declares it can do, one of them a declaration in a word
+ * this app has no word for, and the sixth is not knowing: a
  * stack that could not be asked keeps its actions offered, and tapping one
  * reports that it could not be reached rather than the button being taken
  * away before anybody tried.
@@ -35,6 +36,9 @@ enum WhetherItIsOffered: string
     /** The stack could not be asked what it offers, so it is offered and the asking reports why. */
     case NotKnown = 'not_known';
 
+    /** The stack said of it a word this app has no word for, so this app has to be updated to offer it. */
+    case NeedsANewerApp = 'needs_a_newer_app';
+
     /**
      * Whether its button can be pressed.
      *
@@ -49,7 +53,7 @@ enum WhetherItIsOffered: string
     {
         return match ($this) {
             self::Offered, self::NotSetUp, self::NotKnown => true,
-            self::NotTheirs, self::NeedsANewerLemonfiber => false,
+            self::NotTheirs, self::NeedsANewerLemonfiber, self::NeedsANewerApp => false,
         };
     }
 

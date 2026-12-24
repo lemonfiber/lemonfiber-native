@@ -23,7 +23,7 @@ final readonly class AHolderReached
             throw CredentialSaysNothing::about('consumer');
         }
 
-        if ($reach !== HowFarAHolderWasReached::Updated && trim($detail) === '') {
+        if (($reach === HowFarAHolderWasReached::Pending || $reach === HowFarAHolderWasReached::Failed) && trim($detail) === '') {
             throw CredentialSaysNothing::about('detail');
         }
 

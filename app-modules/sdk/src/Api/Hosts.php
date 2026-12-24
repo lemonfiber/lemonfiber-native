@@ -17,6 +17,7 @@ use Modules\Kernel\Api\WhatRunsUnattended;
 use Modules\Sdk\Api\Fields\HostingField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -53,9 +54,9 @@ final readonly class Hosts
         $keeper = self::keeper($data);
         $commands = self::commands($data);
 
-        return $keeper->configuresAnything()
-            ? self::kept($data, $keeper, ...$commands)
-            : WhatRunsUnattended::unsupported(self::instruction($data), ...$commands);
+        return $keeper === WhatKeepsItRunning::Unsupported
+            ? WhatRunsUnattended::unsupported(self::instruction($data), ...$commands)
+            : self::kept($data, $keeper, ...$commands);
     }
 
     /**
@@ -95,8 +96,9 @@ final readonly class Hosts
     /**
      * What keeps this machine's commands running.
      *
-     * Refused rather than defaulted where it is absent or a word this app does
-     * not read. The contract's own default is `unsupported` and it says why —
+     * Refused rather than defaulted where it is absent, and read as a word this
+     * app has no word for where it is one. The contract's own default is
+     * `unsupported` and it says why —
      * a machine nobody has told is a machine nothing is known about — but that
      * is the *stack's* default to apply, and this app applying it too would
      * turn a field that failed to arrive into a platform claim.
@@ -115,7 +117,7 @@ final readonly class Hosts
             throw HostingIsUnreadable::missing(HostingField::Manager);
         }
 
-        return WhatKeepsItRunning::tryFrom($said) ?? throw HostingIsUnreadable::manager($said);
+        return TheWord::in(WhatKeepsItRunning::tryFrom($said), WhatKeepsItRunning::Something);
     }
 
     /**
@@ -226,7 +228,7 @@ final readonly class Hosts
     {
         $said = self::text($row, WireField::Standing, $position);
 
-        return HowItIsHosted::tryFrom($said) ?? throw HostingIsUnreadable::standing($said, $position);
+        return TheWord::in(HowItIsHosted::tryFrom($said), HowItIsHosted::Something);
     }
 
     /**

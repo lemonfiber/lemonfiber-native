@@ -25,6 +25,7 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatMintingCameTo;
 use Modules\Kernel\Api\WhereAPhoneKeyLives;
 use Modules\Kernel\Api\WhyTheKeySignedNothing;
@@ -113,15 +114,25 @@ final readonly class MintsFromThisPhone
 
         return $this->phone->madeFor($stack->id())->either(
             made: fn(WhereAPhoneKeyLives $where, string $publicKey, AnAttestation $attestation): WhatMintingShows => $this->minting->registeredOn($stack, $asked->session, APhoneKeyToRegister::of($name, $publicKey, $attestation), $password)->either(
-                answered: fn(APhoneKey $registered): WhatMintingShows => $this->kept($stack, $registered->name())
-                    ? $this->proved($asked, $registered->name())
-                    : $this->forgotten($stack, self::said('stacks.mint.failed')),
+                answered: fn(APhoneKey $registered): WhatMintingShows => $this->registeredAs($asked, $registered),
                 unregistered: fn(): WhatMintingShows => $this->forgotten($stack, self::said('stacks.mint.failed')),
                 refused: fn(ARefusalInItsWords $why): WhatMintingShows => $this->forgotten($stack, $this->refused($why)),
                 met: fn(Obstacle $why): WhatMintingShows => $this->forgotten($stack, ($asked->met)($why)),
             ),
             not: static fn(WhyThisPhoneHoldsNoKey $why): WhatMintingShows => self::said(self::cannot($why)),
         );
+    }
+
+    /** Make the key with the phone key the stack registered, or throw it away where this app may not use it or could not keep its name. */
+    private function registeredAs(AMintAsked $asked, APhoneKey $registered): WhatMintingShows
+    {
+        if (! $registered->isOffered()) {
+            return $this->forgotten($asked->stack, self::said(TheWordsForSomethingElse::NOT_OFFERED));
+        }
+
+        return $this->kept($asked->stack, $registered->name())
+            ? $this->proved($asked, $registered->name())
+            : $this->forgotten($asked->stack, self::said('stacks.mint.failed'));
     }
 
     /** Ask for a challenge, sign it behind face or fingerprint, and make the key as a claim. */

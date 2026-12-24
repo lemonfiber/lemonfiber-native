@@ -6,7 +6,6 @@ namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
 use Modules\Kernel\Api\FingerprintIsNotAFingerprint;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -68,19 +67,6 @@ final class CredentialsIsUnreadable extends InvalidArgumentException
             $field->value,
         ));
     }
-
-    /** A word from a closed set this app has no case for. */
-    public static function word(NamesAWireField $field, string $said, int $position, string ...$accepted): self
-    {
-        return new self(sprintf(
-            'Entry %d of `held` in the credentials envelope says `%s` is `%s`, and this app reads %s. Drawing it as the nearest one would be a guess about whether it works.',
-            $position,
-            $field->value,
-            $said,
-            TheWordsItReads::quoted(...$accepted),
-        ));
-    }
-
     /** What a replacement came to was not readable, named by the field. */
     public static function replacement(NamesAWireField $field): self
     {
@@ -89,18 +75,6 @@ final class CredentialsIsUnreadable extends InvalidArgumentException
             $field->value,
         ));
     }
-
-    /** What a replacement came to says a word this app has no case for. */
-    public static function replacementSaid(NamesAWireField $field, string $said, string ...$accepted): self
-    {
-        return new self(sprintf(
-            '`rotated` in the credentials envelope says `%s` is `%s`, and this app reads %s. Drawing it as the nearest one would be a guess about whether it landed.',
-            $field->value,
-            $said,
-            TheWordsItReads::quoted(...$accepted),
-        ));
-    }
-
     /** The internal certificate's SHA-256 is not one, which is refused rather than drawn as a certificate in force. */
     public static function fingerprint(int $position, FingerprintIsNotAFingerprint $why): self
     {

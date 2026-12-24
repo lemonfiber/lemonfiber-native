@@ -111,7 +111,7 @@ function everythingTheKeysSay(WhatWasFoundOfTheKeys $found): string
                 $lines[] = sprintf(
                     '%s|%s|%s|%s|%s|%s|%s',
                     $key->name()->shown(),
-                    $key->admits()->either(reading: static fn(): TheWordCarriedOut => new TheWordCarriedOut('read'), acting: static fn(): TheWordCarriedOut => new TheWordCarriedOut('act'), member: static fn(string $member): TheWordCarriedOut => new TheWordCarriedOut(sprintf('member:%s', $member)))->said,
+                    $key->admits()->either(reading: static fn(): TheWordCarriedOut => new TheWordCarriedOut('read'), acting: static fn(): TheWordCarriedOut => new TheWordCarriedOut('act'), member: static fn(string $member): TheWordCarriedOut => new TheWordCarriedOut(sprintf('member:%s', $member)), something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'))->said,
                     $key->isFor()->value,
                     $key->stands()->value,
                     $key->minted()->read(read: static fn(Instant $at): TheWordCarriedOut => new TheWordCarriedOut((string) $at->epochSeconds()), unreadable: static fn(): TheWordCarriedOut => new TheWordCarriedOut('-'))->said,
@@ -160,12 +160,20 @@ it('sends a revoke as a DELETE for the key it names, and a listing to the keys e
         ->and($revoked?->getMethod())->toBe(Method::DELETE);
 });
 
+it('lists a key whose standing or scope this app has no word for as one, beside the others', function (string $denStands, string $denScope, string $said): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make(whatAStackSaysOfItsKeys($denStands, $denScope))]);
+
+    expect(everythingTheKeysSay(new KeyKeepers(new PinnedClients())->listedOn(aStackKeepingKeys(), Session::of('a-session-not-a-secret'))))->toBe($said);
+})->with([
+    'a standing' => ['expired', 'act', "A purpose is what whoever minted the key said; this machine cannot check it.\nden|act|home-assistant|something|1790845200|1791707400|by the operator\nsanne-assistant|member:Sanne|mcp|waiting|1791709200|never|by a member"],
+    'a scope' => ['active', 'admin', "A purpose is what whoever minted the key said; this machine cannot check it.\nden|something|home-assistant|active|1790845200|1791707400|by the operator\nsanne-assistant|member:Sanne|mcp|waiting|1791709200|never|by a member"],
+]);
+
 it('tells a session that has ended from a stack that is not answering, and a key it cannot read from either', function (): void {
     $table = [
         [MockResponse::make('{"error":"no"}', 401), Obstacle::of(KindOfObstacle::CredentialWasRefused)],
         [MockResponse::make('{"error":"gone"}', 500), Obstacle::of(KindOfObstacle::StackDidNotAnswer)],
-        [MockResponse::make(whatAStackSaysOfItsKeys('expired')), Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead)],
-        [MockResponse::make(whatAStackSaysOfItsKeys(denScope: 'admin')), Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead)],
         [MockResponse::make(whatAStackSaysOfItsKeys(denScope: 'member: ')), Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead)],
         [MockResponse::make(whatAStackSaysOfItsKeys(denByAMember: 'no')), Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead)],
     ];

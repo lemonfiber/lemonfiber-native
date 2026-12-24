@@ -13,10 +13,10 @@ final readonly class TheScopeAsWritten
 {
     private function __construct(private string $said) {}
 
-    /** `read`, `act` or `member:<account>`. */
+    /** `read`, `act` or `member:<account>`; a scope this app has no word for is never written. */
     public static function of(WhatAKeyAdmits $admits): string
     {
-        return $admits->either(
+        return $admits->asked(
             reading: static fn(): self => new self('read'),
             acting: static fn(): self => new self('act'),
             member: static fn(string $member): self => new self(sprintf('member:%s', $member)),

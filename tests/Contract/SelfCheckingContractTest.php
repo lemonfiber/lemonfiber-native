@@ -154,11 +154,11 @@ it('tells a session that has ended from a stack that is not answering', function
     }
 });
 
-it('an installation this app cannot read is an obstacle, never one lemonfiber can replace', function (): void {
+it('an installation this app has no word for is read as one, with the standing and the rest of the copy as the stack said', function (): void {
     MockClient::destroyGlobal();
     MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfItself('snap')))]);
 
-    expect(everythingTheCopySays(new Inspectors(new PinnedClients())))->toEqual(KindOfObstacle::AnswerCouldNotBeRead->value);
+    expect(everythingTheCopySays(new Inspectors(new PinnedClients())))->toEqual('0.15.0|something|brew|managed-externally|0.16.0||run brew upgrade lemonfiber|The program, and the stack definition it ships with|Your settings and library are left alone; the stack restarts');
 });
 
 it('asks the update endpoint about the running copy, and nothing else', function (): void {

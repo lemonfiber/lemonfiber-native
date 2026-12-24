@@ -716,6 +716,7 @@ function whoPutTheCheckThere(Finding $finding): string
         unknown: static fn(string $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('unknown:%s', $why)),
         overridden: static fn(string $named): TheWordCarriedOut => new TheWordCarriedOut(sprintf('overridden:%s', $named)),
         orphaned: static fn(string $named): TheWordCarriedOut => new TheWordCarriedOut(sprintf('orphaned:%s', $named)),
+        something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said;
 }
 
@@ -737,11 +738,11 @@ it('refuses a finding that cannot say who put its check there, naming which', fu
     // second, so a refusal that dropped the position fails.
     $data = aRun('broken', [
         aFinding('storage.one-filesystem', 'storage', 'Disk', ['outcome' => 'pass']),
-        [...aFinding('plex.reachable', 'services', 'Plex answers', ['outcome' => 'pass']), 'origin' => ['origin' => 'inherited']],
+        [...aFinding('plex.reachable', 'services', 'Plex answers', ['outcome' => 'pass']), 'origin' => ['named' => 'plex']],
     ]);
 
     expect(fn(): Report => Reports::in(doctorSaying($data)))
-        ->toThrow(ReportIsUnreadable::class, 'Finding 1 cannot say where its check came from. It attributes this to `inherited`');
+        ->toThrow(ReportIsUnreadable::class, 'Finding 1 cannot say where its check came from.');
 });
 
 it('refuses a finding whose plugin is named in blanks as the report\'s own refusal', function (): void {

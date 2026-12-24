@@ -39,6 +39,7 @@ final readonly class WhatKeepsRunningTurnedOutToBe
      * @param string $caveat     what the stack says is worth knowing about the manager, or empty
      * @param int    $missing    how many are installed and not running
      * @param bool   $handsOver  whether installing and removing are offered
+     * @param string $notOffered the catalogue key said in place of installing and removing where the manager is one this app has no word for, or empty
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -48,5 +49,6 @@ final readonly class WhatKeepsRunningTurnedOutToBe
         public string $caveat,
         public int $missing,
         public bool $handsOver,
+        public string $notOffered = '',
     ) {}
 }

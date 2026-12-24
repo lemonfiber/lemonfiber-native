@@ -16,6 +16,7 @@ use Modules\Kernel\Api\ThePhoneKeys;
 use Modules\Kernel\Api\WhereAPhoneKeyLives;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -86,7 +87,7 @@ final readonly class PhoneKeysListed
 
         $name = APhoneKeysName::of(Required::text($row, WireField::Name, PhoneKeysAreUnreadable::entry(WireField::Name, $position)));
         $backing = Required::text($row, WireField::Backing, PhoneKeysAreUnreadable::entry(WireField::Backing, $position));
-        $lives = WhereAPhoneKeyLives::tryFrom($backing) ?? throw PhoneKeysAreUnreadable::backing($backing, $position);
+        $lives = TheWord::in(WhereAPhoneKeyLives::tryFrom($backing), WhereAPhoneKeyLives::Something);
         $registered = AMomentAsWritten::byTheStack(Required::number($row, WireMoment::Registered, PhoneKeysAreUnreadable::entry(WireMoment::Registered, $position)));
         $used = Optional::moment($row, WireMoment::Used, PhoneKeysAreUnreadable::entry(WireMoment::Used, $position));
         $revoked = Optional::number($row, WireField::Revoked, PhoneKeysAreUnreadable::entry(WireField::Revoked, $position));

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -22,6 +21,7 @@ use Modules\Kernel\Api\WhereTheHouseholdBegins;
 use Modules\Sdk\Api\Fields\FrontDoorField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -82,8 +82,7 @@ final readonly class WhereTheDoorIs
     {
         $said = self::text($data, WireField::Standing);
 
-        return WhereTheFrontDoorStands::tryFrom($said)
-            ?? throw FrontDoorIsUnreadable::word(WireField::Standing, $said, ...array_map(static fn(WhereTheFrontDoorStands $case): string => $case->value, WhereTheFrontDoorStands::cases()));
+        return TheWord::in(WhereTheFrontDoorStands::tryFrom($said), WhereTheFrontDoorStands::Something);
     }
 
     /**
@@ -103,13 +102,13 @@ final readonly class WhereTheDoorIs
 
         $chosen = $data[FrontDoorField::Chosen->value];
         $said = self::text($chosen, FrontDoorField::Chosen);
-        $how = HowTheDoorWasChosen::tryFrom($said)
-            ?? throw FrontDoorIsUnreadable::word(FrontDoorField::Chosen, $said, ...array_map(static fn(HowTheDoorWasChosen $case): string => $case->value, HowTheDoorWasChosen::cases()));
+        $how = TheWord::in(HowTheDoorWasChosen::tryFrom($said), HowTheDoorWasChosen::Something);
 
         return match ($how) {
             HowTheDoorWasChosen::Derived => HowTheDoorCameToBe::derived(),
             HowTheDoorWasChosen::Named => HowTheDoorCameToBe::byTheOperator(self::text($chosen, WireField::Door)),
             HowTheDoorWasChosen::Refused => self::refused($chosen),
+            HowTheDoorWasChosen::Something => HowTheDoorCameToBe::something(),
         };
     }
 
@@ -186,8 +185,7 @@ final readonly class WhereTheDoorIs
     /** What a service is to the household, from the word the stack wrote. */
     private static function faces(string $said): WhatItFaces
     {
-        return WhatItFaces::tryFrom($said)
-            ?? throw FrontDoorIsUnreadable::word(FrontDoorField::Facing, $said, ...array_map(static fn(WhatItFaces $case): string => $case->value, WhatItFaces::cases()));
+        return TheWord::in(WhatItFaces::tryFrom($said), WhatItFaces::Something);
     }
 
     /**

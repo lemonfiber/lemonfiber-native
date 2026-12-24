@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Internal;
 
-use function array_map;
-
 use Closure;
 use InvalidArgumentException;
 
@@ -21,19 +19,19 @@ use Modules\Sdk\Api\WireField;
 /**
  * Each service a handed-on credential reached, and how far, read from the `consumers` a replacement or a changed login carries.
  *
- * A reach this app has no case for is refused rather than drawn as the
- * nearest one, which would be a guess about whether the service holds it. The
- * reader whose envelope it is builds the refusal, because only it knows where
+ * A reach this app has no word for is read as one, never as the nearest one,
+ * which would be a guess about whether the service holds it; what it says
+ * beside it is read where it says anything. The reader whose envelope it is
+ * builds the refusal of a field that is missing, because only it knows where
  * the list sat.
  */
 final readonly class TheHoldersRead
 {
     /**
-     * @param array<mixed>                                                    $rows    the `consumers` list, as it arrived
-     * @param Closure(NamesAWireField): InvalidArgumentException              $refused a field that is absent or not what the contract says
-     * @param Closure(NamesAWireField, string, string...): InvalidArgumentException $unknown a word this app has no case for
+     * @param array<mixed>                                       $rows    the `consumers` list, as it arrived
+     * @param Closure(NamesAWireField): InvalidArgumentException $refused a field that is absent or not what the contract says
      */
-    public static function in(array $rows, Closure $refused, Closure $unknown): TheHoldersReached
+    public static function in(array $rows, Closure $refused): TheHoldersReached
     {
         $found = [];
 
@@ -44,13 +42,16 @@ final readonly class TheHoldersRead
 
             $reach = Required::rows($row, WireField::Reach, $refused(WireField::Reach));
             $said = Required::text($reach, WireField::Reach, $refused(WireField::Reach));
-            $how = HowFarAHolderWasReached::tryFrom($said)
-                ?? throw $unknown(WireField::Reach, $said, ...array_map(static fn(HowFarAHolderWasReached $case): string => $case->value, HowFarAHolderWasReached::cases()));
+            $how = TheWord::in(HowFarAHolderWasReached::tryFrom($said), HowFarAHolderWasReached::Something);
 
             $found[] = AHolderReached::said(
                 Required::text($row, HandedOnWireField::Consumer, $refused(HandedOnWireField::Consumer)),
                 $how,
-                $how === HowFarAHolderWasReached::Updated ? '' : Required::text($reach, WireField::Detail, $refused(WireField::Detail)),
+                match ($how) {
+                    HowFarAHolderWasReached::Updated => '',
+                    HowFarAHolderWasReached::Pending, HowFarAHolderWasReached::Failed => Required::text($reach, WireField::Detail, $refused(WireField::Detail)),
+                    HowFarAHolderWasReached::Something => Optional::text($reach, WireField::Detail, $refused(WireField::Detail)),
+                },
             );
         }
 

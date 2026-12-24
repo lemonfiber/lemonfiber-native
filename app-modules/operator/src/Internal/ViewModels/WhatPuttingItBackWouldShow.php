@@ -24,6 +24,7 @@ final readonly class WhatPuttingItBackWouldShow
      * @param bool                $isOlder    whether it comes from an older major version
      * @param ?ARelocationAsShown $relocation where its data would go instead of where it came from, and nothing where it goes back
      * @param ?ARefusalAsShown    $refused    why the stack would not list it, in its words, and nothing unless it refused
+     * @param string              $notOffered the catalogue key said in place of the yes where its scope is one this app has no word for, or empty
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -35,5 +36,6 @@ final readonly class WhatPuttingItBackWouldShow
         public bool $isOlder,
         public ?ARelocationAsShown $relocation,
         public ?ARefusalAsShown $refused,
+        public string $notOffered = '',
     ) {}
 }

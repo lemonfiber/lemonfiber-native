@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -19,6 +18,7 @@ use Modules\Kernel\Api\WhereTheServiceUserComesFrom;
 use Modules\Sdk\Api\Fields\SettledField;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -31,7 +31,7 @@ final readonly class TheSettledRead
     {
         $said = Required::text($data, SettledField::Setup, SettledIsUnreadable::missing(SettledField::Setup));
 
-        return HowFarSetupGot::tryFrom($said) ?? throw SettledIsUnreadable::word(SettledField::Setup, $said, ...array_map(static fn(HowFarSetupGot $one): string => $one->value, HowFarSetupGot::cases()));
+        return TheWord::in(HowFarSetupGot::tryFrom($said), HowFarSetupGot::Something);
     }
     /**
      * How far setup got, where the library is kept, how it downloads and who its services run as.
@@ -81,7 +81,7 @@ final readonly class TheSettledRead
     {
         $said = Required::text($user, WireField::From, SettledIsUnreadable::missing(WireField::From));
 
-        return WhereTheServiceUserComesFrom::tryFrom($said) ?? throw SettledIsUnreadable::word(WireField::From, $said, ...array_map(static fn(WhereTheServiceUserComesFrom $one): string => $one->value, WhereTheServiceUserComesFrom::cases()));
+        return TheWord::in(WhereTheServiceUserComesFrom::tryFrom($said), WhereTheServiceUserComesFrom::Something);
     }
 
     /**

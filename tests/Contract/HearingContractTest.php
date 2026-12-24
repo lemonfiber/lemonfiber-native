@@ -800,6 +800,7 @@ function whatWasWiredAsAWord(WhatWasHeard $heard): string
                         implode('+', array_map(static fn(ServiceId $service): string => $service->named(), iterator_to_array($services, preserve_keys: false))),
                     )),
                     byName: static fn(ServiceId $service): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s by name to %s', $link->by()->named(), $service->named())),
+                    something: static fn(): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s reached in a word this app has no word for', $link->by()->named())),
                 )->said;
             }
 

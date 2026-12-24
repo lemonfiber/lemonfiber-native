@@ -446,14 +446,20 @@ it('refuses an origin that is not a table, and one whose word is not text', func
         ->toBe('refused:answer_unreadable');
 });
 
-it('refuses an origin naming a word this app has not been taught, and quotes it', function (): void {
-    // The one refusal here that points somewhere other than a broken stack.
-    // A word this app does not know means the contract gained an arm and this
-    // app has not taken it, so the message names the word — it is the only
-    // thing that finds the release that added it.
-    expect(static fn(): Settings => Dials::in(
-        new Envelope(1, 'config', aStackAttributingASettingTo(['origin' => 'inherited'])),
-    ))->toThrow(SettingIsUnreadable::class, 'inherited');
+it('reads an origin naming a word this app has not been taught as one, never as the nearest one', function (): void {
+    $read = iterator_to_array(Dials::in(new Envelope(1, 'config', aStackAttributingASettingTo(['origin' => 'inherited']))), preserve_keys: false);
+
+    expect($read)->toHaveCount(1)
+        ->and($read[0]->key)->toBe('LIBRARY_PATH')
+        ->and($read[0]->from->whichever(
+            bundled: static fn(): TheWordCarriedOut => new TheWordCarriedOut('bundled'),
+            operator: static fn(): TheWordCarriedOut => new TheWordCarriedOut('operator'),
+            plugin: static fn(string $named): TheWordCarriedOut => new TheWordCarriedOut($named),
+            unknown: static fn(string $why): TheWordCarriedOut => new TheWordCarriedOut($why),
+            overridden: static fn(string $named): TheWordCarriedOut => new TheWordCarriedOut($named),
+            orphaned: static fn(string $named): TheWordCarriedOut => new TheWordCarriedOut($named),
+            something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
+        )->said)->toBe('something');
 });
 
 it('refuses a plugin attribution with no plugin in it', function (): void {
@@ -502,6 +508,7 @@ it('reads all four attributions, and hands each arm what it was given', function
         unknown: static fn(string $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('unknown:%s', $why)),
         overridden: static fn(string $named): TheWordCarriedOut => new TheWordCarriedOut(sprintf('overridden:%s', $named)),
         orphaned: static fn(string $named): TheWordCarriedOut => new TheWordCarriedOut(sprintf('orphaned:%s', $named)),
+        something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said;
 
     // Read off the wire rather than built here, so the arm proven is the one

@@ -39,6 +39,6 @@ it('the two managers this product sets up are both configured', function (): voi
 it('every manager names a line, built from the case', function (): void {
     foreach (WhatKeepsItRunning::cases() as $manager) {
         expect($manager->saidOnTheScreen())
-            ->toBe(sprintf('stacks.keeps-running.%s', $manager->value), $manager->name);
+            ->toBe($manager === WhatKeepsItRunning::Something ? 'words.something_else' : sprintf('stacks.keeps-running.%s', $manager->value), $manager->name);
     }
 });
