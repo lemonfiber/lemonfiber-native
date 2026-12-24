@@ -33,6 +33,7 @@ use Modules\Kernel\Api\WhatTheProofSays;
 use Modules\Kernel\Api\WhenItSays;
 use Modules\Kernel\Api\WhereTheFinderStands;
 use Modules\Kernel\Api\Whose;
+use Modules\Operator\Internal\Presenters\HowTheSubtitlesRead;
 use Modules\Operator\Internal\Screens\WhereTheSubtitlesStand;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
@@ -329,4 +330,8 @@ it('says before any fetch that the stack gives no bound for it, and that the pro
         ->and($missing)->toContain(aSubtitlesLine('subtitles.now.the_proof_is_one_fetch'))
         ->and($noneMissing)->not->toContain(aSubtitlesLine('subtitles.now.fetching_has_no_bound'))
         ->and($noneMissing)->toContain(aSubtitlesLine('subtitles.now.the_proof_is_one_fetch'));
+});
+
+it('draws a finder standing in a word this app has no word for in the unknown tone', function (): void {
+    expect(new HowTheSubtitlesRead()->these(aFinderMissingTwo(WhereTheFinderStands::Something), Instant::atEpochSeconds(WHEN_THE_SUBTITLES_ARE_READ))->tone)->toBe('unknown');
 });
