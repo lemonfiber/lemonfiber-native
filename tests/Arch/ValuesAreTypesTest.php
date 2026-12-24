@@ -29,8 +29,8 @@ it('a closed set is an enum, and not a literal compared against', function (): v
         "These compare a value against a string literal:\n  %s\n\n"
         . 'A literal beside `===` is a vocabulary with no type, no name and no second '
         . "reader — and the second reader always arrives.\nEvery adapter in this "
-        . 'repository already does the other thing: `Overall::tryFrom($said) ?? throw '
-        . 'ReportIsUnreadable::overall($said)`. Declare the set as an enum in '
+        . 'repository already does the other thing: `TheWord::in(Overall::tryFrom($said), '
+        . 'Overall::Something)`. Declare the set as an enum in '
         . '`Modules\Kernel\Api`, put the decision on the enum so it is answered once, '
         . "and convert at the boundary (D4).\nIf the string genuinely is not a set — a "
         . 'sentinel with one member and no sibling it could grow — it is still a '

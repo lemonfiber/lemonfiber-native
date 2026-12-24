@@ -19,6 +19,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheReadingWaitsAFrame;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatMayReachThePhone;
 use Modules\Kernel\Api\WhatTheAlertsWere;
 use Modules\Kernel\Api\WhatTheOperatorIsTold;
@@ -181,6 +182,25 @@ it('draws a section for each stack, in the operator\'s order, with a switch on f
         ->and(theSwitchesOf($page, 0))->toBe(['problem' => true, 'backup' => true, 'member' => true])
         ->and(theSwitchesOf($page, 1))->toBe(['update' => true])
         ->and(array_map(static fn(AKindOfNotificationAsShown $kind): string => $kind->said, $page->sections()[1]->kinds))->toBe(['notifications.kind.update']);
+});
+
+it('draws a kind this app has no word for as one that still reaches the phone, with no switch, saying the app has to be updated to switch it off', function (): void {
+    $loft = aStackThatMayTell('a', 'The loft');
+    $choosing = theChoicesForEachStack();
+    $page = theNotificationPage([$loft], AStackThatSaysWhatItTells::eachAs(static fn(): WhatTheAlertsWere => aStackRaising(KindOfNotification::Problem, KindOfNotification::Something)), $choosing);
+    $drawn = WhatTheDeviceWouldDraw::by($page);
+    $kinds = $page->sections()[0]->kinds;
+
+    expect(array_map(static fn(AKindOfNotificationAsShown $kind): array => [$kind->kind, $kind->said, $kind->isOn, $kind->notOffered], $kinds))->toBe([
+        ['problem', 'notifications.kind.problem', true, ''],
+        ['something', TheWordsForSomethingElse::SAID, true, TheWordsForSomethingElse::NOT_OFFERED],
+    ])
+        ->and($drawn->said())->toContain(__(TheWordsForSomethingElse::SAID), __('notifications.page.still_reaches'), __(TheWordsForSomethingElse::NOT_OFFERED))
+        ->and((string) json_encode(WhatTheDeviceWouldDraw::tree($page)))->not->toContain(Catalogue::words()->for('notifications.page.switch_for', ['stack' => 'The loft', 'kind' => Catalogue::words()->for(TheWordsForSomethingElse::SAID)]));
+
+    $page->kindTurned($loft->id()->stored(), KindOfNotification::Something->value, on: false);
+
+    expect(iterator_to_array($choosing->forTheStack($loft->id())->switchedOff(), preserve_keys: false))->toBe([]);
 });
 
 it('reads one stack a frame, asking for the next at once, and draws each read so far', function (): void {
@@ -359,6 +379,8 @@ it('ignores a choice for a kind, a severity or a stack it did not draw', functio
 
     $page->kindTurned($loft->id()->stored(), 'gossip', on: false);
     $page->problemsFrom($loft->id()->stored(), 'mild');
+    $page->kindTurned($loft->id()->stored(), 'something', on: false);
+    $page->problemsFrom($loft->id()->stored(), 'something');
     $page->kindTurned(aStackThatMayTell('b', 'The shed')->id()->stored(), 'problem', on: false);
 
     expect(iterator_to_array($choosing->forTheStack($loft->id())->switchedOff(), preserve_keys: false))->toBe([])

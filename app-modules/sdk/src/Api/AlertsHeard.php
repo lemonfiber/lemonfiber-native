@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_map;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\EnvelopeReader;
@@ -27,6 +26,7 @@ use Modules\Kernel\Api\WhichWayItWent;
 use Modules\Sdk\Api\Fields\AlertField;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 use Psr\Log\LoggerInterface;
 
@@ -75,8 +75,7 @@ final readonly class AlertsHeard
 
         $moment = Required::text($data, AlertField::Moment, AlertIsUnreadable::missing(AlertField::Moment->value));
         $kind = WhatTheCoreDecided::toSay(Required::text($data, WireField::Kind, AlertIsUnreadable::missing(WireField::Kind->value)));
-        $way = WhichWayItWent::tryFrom($moment)
-            ?? throw AlertIsUnreadable::word(AlertField::Moment->value, $moment, ...array_map(static fn(WhichWayItWent $way): string => $way->value, WhichWayItWent::cases()));
+        $way = TheWord::in(WhichWayItWent::tryFrom($moment), WhichWayItWent::Something);
         $named = trim(Optional::text($data, WireField::Id, AlertIsUnreadable::missing(WireField::Id->value)));
         $sort = AnAlertsSort::of(self::notification($data), self::severity($data));
 
@@ -96,8 +95,7 @@ final readonly class AlertsHeard
             return KindOfNotification::Problem;
         }
 
-        return KindOfNotification::tryFrom($said)
-            ?? throw AlertIsUnreadable::sorted(AlertField::Notification->value, $said, ...array_map(static fn(KindOfNotification $kind): string => $kind->value, KindOfNotification::cases()));
+        return TheWord::in(KindOfNotification::tryFrom($said), KindOfNotification::Something);
     }
 
     /**
@@ -109,7 +107,6 @@ final readonly class AlertsHeard
     {
         $said = Required::text($data, WireField::Severity, AlertIsUnreadable::missing(WireField::Severity->value));
 
-        return Severity::tryFrom($said)
-            ?? throw AlertIsUnreadable::sorted(WireField::Severity->value, $said, ...array_map(static fn(Severity $severity): string => $severity->value, Severity::cases()));
+        return TheWord::in(Severity::tryFrom($said), Severity::Something);
     }
 }

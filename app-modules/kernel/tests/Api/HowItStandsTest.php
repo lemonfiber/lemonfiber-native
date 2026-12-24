@@ -8,8 +8,9 @@ use function expect;
 use function it;
 
 use Modules\Kernel\Api\HowItStands;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 
-it('has the eight words the core has for how a stack stands, each its own line', function (): void {
+it('has the eight words the core has for how a stack stands, each its own line, and the words for one this app has no word for', function (): void {
     $said = [];
 
     foreach (HowItStands::cases() as $standing) {
@@ -25,6 +26,7 @@ it('has the eight words the core has for how a stack stands, each its own line',
         'broken' => 'health.standing.broken',
         'critical' => 'health.standing.critical',
         'unknown' => 'health.standing.unknown',
+        'something' => TheWordsForSomethingElse::SAID,
     ]);
 });
 
@@ -44,5 +46,6 @@ it('has a single word for each of them, for a line with no room for a sentence',
         'broken' => 'health.standing_short.broken',
         'critical' => 'health.standing_short.critical',
         'unknown' => 'health.standing_short.unknown',
+        'something' => TheWordsForSomethingElse::SAID,
     ]);
 });

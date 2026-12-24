@@ -33,7 +33,7 @@ final readonly class WhatMayReachThePhone
     /** Whether an alert of this sort may be notified. */
     public function lets(AnAlertsSort $sort): bool
     {
-        return $this->isOn($sort->kind())
+        return (! $sort->isOffered() || $this->isOn($sort->kind()))
             && ($sort->kind() !== KindOfNotification::Problem || ! $this->floor->isWorseThan($sort->severity()));
     }
 
@@ -55,9 +55,13 @@ final readonly class WhatMayReachThePhone
         return $this->off;
     }
 
-    /** The same, with this kind switched off. */
+    /** The same, with this kind switched off; a kind this app has no word for is not switched off. */
     public function withOff(KindOfNotification $kind): self
     {
+        if (! TheActItDecides::isOffered($kind)) {
+            return $this;
+        }
+
         return new self($this->off->with($kind), $this->floor, $this->toldSomeMayBeMissing);
     }
 

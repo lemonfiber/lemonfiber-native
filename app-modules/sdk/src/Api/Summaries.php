@@ -23,6 +23,7 @@ use Modules\Sdk\Api\Fields\DashboardField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\StoppedRows;
 use Modules\Sdk\Internal\TheDownloadsMoving;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -103,7 +104,7 @@ final readonly class Summaries
 
     private static function standing(string $said): HowItStands
     {
-        return HowItStands::tryFrom($said) ?? throw SummaryIsUnreadable::standing($said);
+        return TheWord::in(HowItStands::tryFrom($said), HowItStands::Something);
     }
 
     /** @param array<mixed> $health */
@@ -183,7 +184,7 @@ final readonly class Summaries
     private static function item(array $row, int $position): AnAffectedItem
     {
         $check = Check::of(self::saidIn($row, WireField::Check, $position));
-        $severity = self::severity(self::saidIn($row, WireField::Severity, $position), $position);
+        $severity = self::severity(self::saidIn($row, WireField::Severity, $position));
         $summary = self::saidIn($row, WireField::Summary, $position);
         $meaning = self::saidIn($row, WireField::Meaning, $position);
         $remedies = Remedies::of(...self::remedies($row, $position));
@@ -235,9 +236,9 @@ final readonly class Summaries
         return $said;
     }
 
-    private static function severity(string $said, int $position): Severity
+    private static function severity(string $said): Severity
     {
-        return Severity::tryFrom($said) ?? throw SummaryIsUnreadable::severity($said, $position);
+        return TheWord::in(Severity::tryFrom($said), Severity::Something);
     }
 
     /**

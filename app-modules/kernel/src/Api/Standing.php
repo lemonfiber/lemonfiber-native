@@ -16,7 +16,7 @@ namespace Modules\Kernel\Api;
  * puts instructions on it, and a screen that confuses them offers to do
  * something it cannot do.
  */
-enum Standing: string
+enum Standing: string implements AWordFromTheStack
 {
     /** A remedy is available here. */
     case Actionable = 'actionable';
@@ -33,6 +33,9 @@ enum Standing: string
     /** Acknowledged, and not re-shown until it recurs. */
     case Suppressed = 'suppressed';
 
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /**
      * Whether a screen may offer to act on this itself.
      *
@@ -45,7 +48,7 @@ enum Standing: string
     {
         return match ($this) {
             self::Actionable, self::Remediable => true,
-            self::Guided, self::Unknown, self::Suppressed => false,
+            self::Guided, self::Unknown, self::Suppressed, self::Something => false,
         };
     }
 }
