@@ -20,12 +20,14 @@ use Modules\Kernel\Api\HowPausingIsGoing;
 use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\JobHasNoName;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\PausingDownloads;
 use Modules\Kernel\Api\PausingSaysNothing;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatPausingComesTo;
+use Modules\Kernel\Api\WhatPausingWasAsked;
 use Modules\Kernel\Api\WhatToDoWithTheDownloads;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
@@ -54,7 +56,13 @@ final readonly class Pausers implements PausingDownloads
 
     public function carryOut(Stack $stack, Session $session, WhatPausingComesTo $offer): Underway
     {
-        return $this->underway($stack, $session, $this->action($offer->asked(), $offer->agreement()));
+        $asked = match ($offer->asked()) {
+            WhatPausingWasAsked::Pause => WhatToDoWithTheDownloads::Pause,
+            WhatPausingWasAsked::Resume => WhatToDoWithTheDownloads::Resume,
+            WhatPausingWasAsked::Something => throw NotAWordToSend::for('what pausing was asked to do'),
+        };
+
+        return $this->underway($stack, $session, $this->action($asked, $offer->agreement()));
     }
 
     public function whatBecameOf(Stack $stack, Session $session, Job $job): HowPausingIsGoing

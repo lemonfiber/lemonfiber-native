@@ -13,7 +13,7 @@ use function sprintf;
  * cap on a declared figure is deciding on a guess — so which it is travels with
  * the figure everywhere it is shown.
  */
-enum HowTheLineWasMeasured: string
+enum HowTheLineWasMeasured: string implements AWordFromTheStack
 {
     /** The operator gave it, presumably off the plan they pay for. */
     case Declared = 'declared';
@@ -21,9 +21,15 @@ enum HowTheLineWasMeasured: string
     /** The fastest the stack has been seen to move. */
     case Observed = 'observed';
 
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.line.measured.%s', $this->value);
+        return match ($this) {
+            self::Declared, self::Observed => sprintf('stacks.line.measured.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

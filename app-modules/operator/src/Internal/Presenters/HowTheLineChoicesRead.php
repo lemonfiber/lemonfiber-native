@@ -31,7 +31,9 @@ final readonly class HowTheLineChoicesRead
         $offered = [];
 
         foreach (WhatACapDoes::cases() as $case) {
-            $offered[] = new AChoiceOfASettingAsShown(said: sprintf(self::AT_THE_CAP, $case->value), word: $case->value, chosen: $case === $chosen);
+            if ($case->mayBeChosen()) {
+                $offered[] = new AChoiceOfASettingAsShown(said: sprintf(self::AT_THE_CAP, $case->value), word: $case->value, chosen: $case === $chosen);
+            }
         }
 
         $offered[] = new AChoiceOfASettingAsShown(said: self::LEFT_AS_IT_IS, word: '', chosen: ! $chosen instanceof WhatACapDoes);

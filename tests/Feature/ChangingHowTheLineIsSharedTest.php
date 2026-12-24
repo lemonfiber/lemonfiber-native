@@ -24,6 +24,7 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheHouseholdsHours;
 use Modules\Kernel\Api\TheLineAsChanged;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatACapDoes;
 use Modules\Kernel\Api\WhatADownloadClientSaid;
 use Modules\Kernel\Api\WhatALimitCameTo;
@@ -367,6 +368,27 @@ it('draws a lift in force and one that ran out, with the stack\'s words for it',
     'run out' => [WhereALiftStands::expired(300, 'No limits until 21:10'), 'stacks.line_change.lift.expired.minutes', 5],
 ]);
 
+it('draws a lift, a client\'s answer, what it was doing and a verdict it has no word for as ones it has no word for, beside everything else', function (): void {
+    $newer = TheLineAsChanged::said(
+        theLineAfterTheChange(),
+        WhatTheLineRunDid::Rehearsed,
+        WhereALiftStands::somethingElse('Held by a rule'),
+        AClientsHolding::somethingElse('qbittorrent', WhatADownloadClientSaid::Something),
+        AClientsHolding::answered('sabnzbd', WhatADownloadClientSaid::Fetching, ADirectionHeld::said(WhatALimitCameTo::Something), ADirectionHeld::said(WhatALimitCameTo::Holding)),
+    );
+    $screen = aRehearsedHalfOfTheLine(aStackThatChangesItsLine(rehearsal: WhatBecameOfTheWork::answered($newer)));
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect(array_map(static fn(AClientHoldingAsShown $client): array => [$client->name, $client->pullingSaid, $client->answeredSaid], $screen->howItIsGoing()->change->clients ?? []))
+        ->toBe([['qbittorrent', TheWordsForSomethingElse::SAID, TheWordsForSomethingElse::SAID], ['sabnzbd', 'stacks.pausing.said.fetching', '']])
+        ->and($drawn->said())->toContain(
+            __(TheWordsForSomethingElse::SAID),
+            'Held by a rule',
+            'qbittorrent',
+            __('stacks.line_change.direction.down', ['verdict' => aLineOfTheLineChange(TheWordsForSomethingElse::SAID)]),
+        );
+});
+
 it('says the stack runs no download client where it runs none', function (): void {
     $none = TheLineAsChanged::said(theLineAfterTheChange(), WhatTheLineRunDid::Rehearsed, WhereALiftStands::none());
     $drawn = WhatTheDeviceWouldDraw::by(aRehearsedHalfOfTheLine(aStackThatChangesItsLine(rehearsal: WhatBecameOfTheWork::answered($none))));
@@ -389,8 +411,18 @@ it('marks the chips chosen, and leaves a part as it is on its own chip', functio
     $screen->liftFor('7');
 
     expect(theChipsChosen($screen->exceededChoice()->offered))->toBe([''])
+        ->and($screen->exceeded)->toBe('')
         ->and(theChipsChosen($screen->liftChoice()))->toBe([''])
         ->and($screen->lift)->toBe('');
+});
+
+it('offers no chip for a way the cap goes that it has no word for, and takes none for its word', function (): void {
+    $screen = theLineChangeScreen(aStackThatChangesItsLine());
+    $screen->exceededIs(WhatACapDoes::Something->value);
+
+    expect(array_map(static fn(AChoiceOfASettingAsShown $chip): string => $chip->word, $screen->exceededChoice()->offered))->toBe(['pause', 'throttle', 'continue', ''])
+        ->and(theChipsChosen($screen->exceededChoice()->offered))->toBe([''])
+        ->and($screen->exceeded)->toBe('');
 });
 
 it('a refused credential signs this device out and lets the session go', function (): void {

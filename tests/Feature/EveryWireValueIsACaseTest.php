@@ -65,6 +65,7 @@ use Modules\Kernel\Api\WhatItFaces;
 use Modules\Kernel\Api\WhatItWouldNeed;
 use Modules\Kernel\Api\WhatKeepsItRunning;
 use Modules\Kernel\Api\WhatLemonfiberAsksFor;
+use Modules\Kernel\Api\WhatPausingWasAsked;
 use Modules\Kernel\Api\WhatSortItIs;
 use Modules\Kernel\Api\WhatTheHandoffNeedsNext;
 use Modules\Kernel\Api\WhatToDoWithTheDownloads;
@@ -746,16 +747,17 @@ it('every remedy a hand-off can name has a case, beside the one for naming none'
     expect(TheWireUnions::valuesOf($named))->toBe($words);
 });
 
-it('everything the downloads can be asked to do has a case', function (): void {
+it('everything the downloads can be asked to do has a case, as the app asks it and as the stack reads it back', function (): void {
     $words = TheWireUnions::unionIn(TheGeneratedEnvelopes::theGeneratedEnvelope('PausingEnvelope'), 'asked');
 
     expect($words)->not->toBe([], 'no asked union was found in the generated envelope');
-    expect(TheWireUnions::valuesOf(WhatToDoWithTheDownloads::cases()))->toBe($words);
+    expect(TheWireUnions::valuesOf(WhatToDoWithTheDownloads::cases()))->toBe($words)
+        ->and(TheWireUnions::valuesOf(WhatPausingWasAsked::cases()))->toBe($words);
 });
 
 it('everything a download client can say it was doing has a case, beside the one for saying neither', function (): void {
     $words = TheWireUnions::unionIn(TheGeneratedEnvelopes::theGeneratedEnvelope('PausingEnvelope'), 'was');
-    $said = array_filter(WhatADownloadClientSaid::cases(), static fn(WhatADownloadClientSaid $word): bool => $word !== WhatADownloadClientSaid::Unsaid);
+    $said = array_values(array_filter(WhatADownloadClientSaid::cases(), static fn(WhatADownloadClientSaid $word): bool => $word !== WhatADownloadClientSaid::Unsaid));
 
     expect($words)->not->toBe([], 'no was union was found in the generated envelope');
     expect(TheWireUnions::valuesOf($said))->toBe($words);

@@ -9,6 +9,7 @@ use Modules\Kernel\Api\Conclusion;
 use Modules\Kernel\Api\HowDeliveryStands;
 use Modules\Kernel\Api\HowItStands;
 use Modules\Kernel\Api\HowItStopped;
+use Modules\Kernel\Api\HowTheLineWasMeasured;
 use Modules\Kernel\Api\KindOfAlertBackEnd;
 use Modules\Kernel\Api\KindOfNotification;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
@@ -16,7 +17,15 @@ use Modules\Kernel\Api\Overall;
 use Modules\Kernel\Api\Severity;
 use Modules\Kernel\Api\Standing;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
+use Modules\Kernel\Api\WhatACapDoes;
+use Modules\Kernel\Api\WhatADownloadClientSaid;
+use Modules\Kernel\Api\WhatALimitCameTo;
+use Modules\Kernel\Api\WhatPausingWasAsked;
+use Modules\Kernel\Api\WhereTheLineStands;
+use Modules\Kernel\Api\WhereTheMonthStands;
 use Modules\Kernel\Api\WhichWayItWent;
+use Modules\Sdk\Internal\HowAClientAnswered;
+use Modules\Sdk\Internal\HowALiftStood;
 use Modules\Sdk\Internal\TheWord;
 
 // The AWordFromTheStack contract, run against every set an answer's word is
@@ -47,6 +56,15 @@ function everySetOfWordsFromTheStack(): array
         'Severity' => [Severity::cases(), Severity::Something, static fn(string $said): ?AWordFromTheStack => Severity::tryFrom($said)],
         'Standing' => [Standing::cases(), Standing::Something, static fn(string $said): ?AWordFromTheStack => Standing::tryFrom($said)],
         'WhichWayItWent' => [WhichWayItWent::cases(), WhichWayItWent::Something, static fn(string $said): ?AWordFromTheStack => WhichWayItWent::tryFrom($said)],
+        'HowAClientAnswered' => [HowAClientAnswered::cases(), HowAClientAnswered::Something, static fn(string $said): ?AWordFromTheStack => HowAClientAnswered::tryFrom($said)],
+        'HowALiftStood' => [HowALiftStood::cases(), HowALiftStood::Something, static fn(string $said): ?AWordFromTheStack => HowALiftStood::tryFrom($said)],
+        'HowTheLineWasMeasured' => [HowTheLineWasMeasured::cases(), HowTheLineWasMeasured::Something, static fn(string $said): ?AWordFromTheStack => HowTheLineWasMeasured::tryFrom($said)],
+        'WhatACapDoes' => [WhatACapDoes::cases(), WhatACapDoes::Something, static fn(string $said): ?AWordFromTheStack => WhatACapDoes::tryFrom($said)],
+        'WhatADownloadClientSaid' => [WhatADownloadClientSaid::cases(), WhatADownloadClientSaid::Something, static fn(string $said): ?AWordFromTheStack => WhatADownloadClientSaid::tryFrom($said)],
+        'WhatALimitCameTo' => [WhatALimitCameTo::cases(), WhatALimitCameTo::Something, static fn(string $said): ?AWordFromTheStack => WhatALimitCameTo::tryFrom($said)],
+        'WhatPausingWasAsked' => [WhatPausingWasAsked::cases(), WhatPausingWasAsked::Something, static fn(string $said): ?AWordFromTheStack => WhatPausingWasAsked::tryFrom($said)],
+        'WhereTheLineStands' => [WhereTheLineStands::cases(), WhereTheLineStands::Something, static fn(string $said): ?AWordFromTheStack => WhereTheLineStands::tryFrom($said)],
+        'WhereTheMonthStands' => [WhereTheMonthStands::cases(), WhereTheMonthStands::Something, static fn(string $said): ?AWordFromTheStack => WhereTheMonthStands::tryFrom($said)],
     ];
 }
 

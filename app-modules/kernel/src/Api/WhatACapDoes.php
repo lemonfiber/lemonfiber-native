@@ -12,7 +12,7 @@ use function sprintf;
  * Three, and they are three different evenings: *you have reached your cap*
  * without which one is not an answer.
  */
-enum WhatACapDoes: string
+enum WhatACapDoes: string implements AWordFromTheStack
 {
     /** Stop fetching until the month turns over. */
     case Pause = 'pause';
@@ -23,9 +23,24 @@ enum WhatACapDoes: string
     /** Carry on; some caps cost money and some only cost speed. */
     case Continue = 'continue';
 
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
+    /** Whether an operator may choose it for what reaching the cap does: every way the stack names. */
+    public function mayBeChosen(): bool
+    {
+        return match ($this) {
+            self::Pause, self::Throttle, self::Continue => true,
+            self::Something => false,
+        };
+    }
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.line.cap.%s', $this->value);
+        return match ($this) {
+            self::Pause, self::Throttle, self::Continue => sprintf('stacks.line.cap.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

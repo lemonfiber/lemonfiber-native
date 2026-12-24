@@ -9,14 +9,17 @@ use Modules\Kernel\Api\HowPausingIsGoing;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\PausingDownloads;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatADownloadClientSaid;
 use Modules\Kernel\Api\WhatPausingComesTo;
+use Modules\Kernel\Api\WhatPausingWasAsked;
 use Modules\Kernel\Api\WhatToDoWithTheDownloads;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Sdk\Api\Pausers;
@@ -71,7 +74,7 @@ function whatAStackSaysOfPausing(array $changed = [], ?array $clients = null): a
 function theSameRehearsalOfAPause(): WhatPausingComesTo
 {
     return WhatPausingComesTo::said(
-        WhatToDoWithTheDownloads::Pause,
+        WhatPausingWasAsked::Pause,
         WhetherItWasRehearsed::Rehearsed,
         'pause-qbittorrent-fetching-sabnzbd-stopped',
         '',
@@ -240,18 +243,36 @@ it('a rehearsal this app cannot read is an answer it could not read, never a sho
     'a blank offer' => [['offer' => ' '], null],
     'no offer' => [['offer' => null], null],
     'no word for what was asked' => [['asked' => null], null],
-    'a word for what was asked this app does not know' => [['asked' => 'throttle'], null],
     'no saying whether it was rehearsed' => [['rehearsed' => null], null],
     'a caution that is not words' => [['caution' => 7], null],
     'clients that are not a list' => [['clients' => 'qbittorrent'], null],
     'a client that is not one' => [[], ['qbittorrent']],
     'a client named nothing' => [[], [['client' => ' ', 'was' => 'fetching']]],
     'a client with no name' => [[], [['was' => 'fetching']]],
-    'a state this app has no word for' => [[], [['client' => 'qbittorrent', 'was' => 'seeding']]],
-    'a state said as unsaid' => [[], [['client' => 'qbittorrent', 'was' => 'unsaid']]],
     'a state that is not words' => [[], [['client' => 'qbittorrent', 'now' => true]]],
     'a reason that is not words' => [[], [['client' => 'qbittorrent', 'unreached' => 3]]],
 ]);
+
+it('reads what was asked and each state in a word it has no word for as one it has no word for, beside everything else', function (): void {
+    $newer = MockResponse::make((string) json_encode(whatAStackSaysOfPausing(
+        ['asked' => 'from-a-newer-stack'],
+        [['client' => 'qbittorrent', 'was' => 'from-a-newer-stack', 'now' => 'unsaid'], ['client' => 'sabnzbd', 'was' => 'stopped']],
+    )));
+
+    expect(whatBecameOfPausing(aPauserAnswered($newer)))
+        ->toBe('something|rehearsed|pause-qbittorrent-fetching-sabnzbd-stopped||qbittorrent:something>something,sabnzbd:stopped>unsaid');
+});
+
+it('sends no yes to an offer of a pausing this app has no word for, which no request leaves the app for', function (): void {
+    $pausers = aPauserAnswered(aPauseTakenOn(AStackThatPausesDownloads::THE_JOB));
+    $offer = WhatPausingComesTo::said(WhatPausingWasAsked::Something, WhetherItWasRehearsed::Rehearsed, 'the-offer-named', '', ADownloadClientAsked::reached('qbittorrent', WhatADownloadClientSaid::Fetching, WhatADownloadClientSaid::Unsaid));
+
+    expect($offer->isOffered())->toBeFalse()
+        ->and(static fn(): Underway => $pausers->carryOut(aStackThatFetches(), Session::of('a-session-not-a-secret'), $offer))
+        ->toThrow(NotAWordToSend::class);
+
+    MockClient::global()->assertNothingSent();
+});
 
 it('an answer that is not a rehearsal at all is an answer it could not read', function (): void {
     expect(whatBecameOfPausing(aPauserAnswered(MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'pausing', 'data' => 'nothing'])))))
@@ -311,7 +332,7 @@ it('sends the yes as the action that was rehearsed, carrying the offer, and the 
     MockClient::destroyGlobal();
     MockClient::global([aPauseTakenOn('a'), aPauseTakenOn('b')]);
     $pausers = new Pausers(new PinnedClients(), SequencedEntropy::counting());
-    $offer = WhatPausingComesTo::said($asked, WhetherItWasRehearsed::Rehearsed, 'the-offer-named', '', ADownloadClientAsked::reached('qbittorrent', WhatADownloadClientSaid::Fetching, WhatADownloadClientSaid::Unsaid));
+    $offer = WhatPausingComesTo::said(WhatPausingWasAsked::from($asked->value), WhetherItWasRehearsed::Rehearsed, 'the-offer-named', '', ADownloadClientAsked::reached('qbittorrent', WhatADownloadClientSaid::Fetching, WhatADownloadClientSaid::Unsaid));
 
     $pausers->rehearse(aStackThatFetches(), Session::of('a-session-not-a-secret'), $asked);
     $pausers->carryOut(aStackThatFetches(), Session::of('a-session-not-a-secret'), $offer);

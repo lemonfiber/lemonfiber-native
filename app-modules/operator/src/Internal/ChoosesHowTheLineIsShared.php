@@ -45,7 +45,7 @@ trait ChoosesHowTheLineIsShared
     /** Say what reaching the cap does: `pause`, `throttle`, `continue`, or anything else to leave it. */
     public function exceededIs(string $word): void
     {
-        $this->exceeded = WhatACapDoes::tryFrom($word)->value ?? '';
+        $this->exceeded = $this->chosen($word)->value ?? '';
     }
 
     /** Lift the limits for one of the offered lengths, by its minutes, or for none where they name none. */
@@ -58,7 +58,7 @@ trait ChoosesHowTheLineIsShared
     /** What reaching the cap does as chosen here, and every way it can go. */
     public function exceededChoice(): TheChipsAsShown
     {
-        return new HowTheLineChoicesRead()->exceeded(WhatACapDoes::tryFrom($this->exceeded));
+        return new HowTheLineChoicesRead()->exceeded($this->chosen($this->exceeded));
     }
 
     /**
@@ -69,5 +69,13 @@ trait ChoosesHowTheLineIsShared
     public function liftChoice(): array
     {
         return new HowTheLineChoicesRead()->lift($this->lift);
+    }
+
+    /** The way reaching the cap goes that a word names, where it is one an operator may choose. */
+    private function chosen(string $word): ?WhatACapDoes
+    {
+        $does = WhatACapDoes::tryFrom($word);
+
+        return $does instanceof WhatACapDoes && $does->mayBeChosen() ? $does : null;
     }
 }

@@ -162,9 +162,17 @@ it('tells a session that has ended from a stack that is not answering', function
 
 it('a line this app cannot read is an obstacle, never an unlimited line', function (): void {
     MockClient::destroyGlobal();
-    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfItsLine('throttled')))]);
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfItsLine(' ')))]);
 
     expect(everythingTheReadingSays(new Quartermasters(new PinnedClients())))->toEqual(KindOfObstacle::AnswerCouldNotBeRead->value);
+});
+
+it('a line standing in a word this app has no word for is read as one it has no word for, never an unlimited line', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfItsLine('from-a-newer-stack')))]);
+
+    expect(everythingTheReadingSays(new Quartermasters(new PinnedClients())))
+        ->toBe('something|Close to the month\'s cap|Half of 100 Mbit/s|No limit|12500000/2500000 declared beside|1000000000000 pause warning|Seeding back at a quarter slows the ratio');
 });
 
 it('stands in for a stack with a payload the contract would accept', function (): void {
