@@ -458,6 +458,19 @@ it('offers neither ending nor giving a grant whose owner or standing this app ha
         ->and($changing->asked())->toBe([]);
 });
 
+it('shows a grant whose crossing this app has no word for as such, offers neither ending nor giving it, says the app has to be updated, and asks nothing on a tap', function (): void {
+    $changing = AStackThatChangesGrants::untouched();
+    $screen = theGrantingScreen($changing, thePasswordsWithTheirGrants(plexsTokenGrantedToTdarr()->standing(WhetherAGrantCrosses::Something)));
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->revoke(0);
+    $screen->give(0);
+
+    expect($drawn->said())->toContain(aLineAboutGrants(TheWordsForSomethingElse::SAID), aLineAboutGrants(TheWordsForSomethingElse::NOT_OFFERED))
+        ->and($drawn->offers())->not->toContain(aLineAboutGrants('stacks.credentials.grants.revoke'))
+        ->and($drawn->offers())->not->toContain(aLineAboutGrants('stacks.credentials.grants.give'))
+        ->and($changing->asked())->toBe([]);
+});
+
 it('offers no yes to a reading that names the grant in a word this app has no word for, though the listed grant had one, and sends nothing on a tap', function (): void {
     $theirs = ACredentialGrant::ofSomeoneElse(APluginId::called('tdarr'), 'plex.token', Services::these(ServiceId::called('plex')), 'library-scan', AMomentAsWritten::inSeconds((string) WHEN_THE_GRANT_WAS_APPROVED));
     $read = WhatAGrantChangeCameTo::of(AGrantChange::read(ChangingAGrant::Revoke, THE_REVOKE_READ, $theirs, Services::none(), whatEndingTheTokenLeaves()), thePasswordsWithTheirGrants(plexsTokenGrantedToTdarr()));
