@@ -29,7 +29,9 @@ final readonly class APluginInstallAgreed
             throw NotAWordToSend::for('change, image or placeholder');
         }
 
-        return new self($source, $reading->agreement(), $approved->alsoIn($reading->approvals()), $reading->grantApprovals()->apartFrom($approved));
+        $given = $approved->alsoIn($reading->approvals());
+
+        return new self($source, $reading->agreement(), $given, $reading->grantApprovals()->apartFrom($given));
     }
 
     /** Where the plugin comes from, as the reading was asked about it. */
