@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * What an automation the stack runs beside its services does, by the wire's word.
  */
-enum WhatAnAutomationRuns: string
+enum WhatAnAutomationRuns: string implements AWordFromTheStack
 {
     /** Seeding what is already here on other trackers. */
     case CrossSeed = 'cross-seed';
@@ -29,9 +29,15 @@ enum WhatAnAutomationRuns: string
     /** Collecting the stack's metrics. */
     case Metrics = 'metrics';
 
+    /** A word the stack sends that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this kind, on the automations screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('automations.kind.%s', $this->value);
+        return match ($this) {
+            self::CrossSeed, self::Announce, self::QualitySync, self::Cleanup, self::PlaybackStats, self::Metrics => sprintf('automations.kind.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

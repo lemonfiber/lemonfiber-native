@@ -14,6 +14,10 @@ use Modules\Kernel\Api\ThePluginCatalogueIsUnreadable;
 use Modules\Sdk\Api\PluginCatalogueIsUnreadable;
 use Modules\Sdk\Api\ThePluginCatalogueRead;
 
+use function sprintf;
+
+use Tests\Support\TheWordCarriedOut;
+
 /**
  * A `plugin-catalogue` envelope holding whatever the case under test is about.
  *
@@ -56,7 +60,6 @@ it('names the field it could not read, where it sits', function (mixed $data, st
 })->with([
     'no payload' => [null, 'The plugin-catalogue envelope has no readable `data`. This answer did not come from a lemonfiber of a version this app can read.'],
     'no state' => [['entries' => []], 'no readable `state`'],
-    'a state it has no case for' => [['state' => 'paused', 'entries' => []], 'The plugin-catalogue envelope says its `state` is `paused`, and this app reads `listed`, `off`, `failed`.'],
     'no date' => [['state' => 'listed', 'serial' => 1, 'unreadable' => 0, 'entries' => []], 'no readable `published`'],
     'no serial' => [['state' => 'listed', 'published' => 1, 'unreadable' => 0, 'entries' => []], 'no readable `serial`'],
     'a serial below nought' => [['state' => 'listed', 'published' => 1, 'serial' => -1, 'unreadable' => 0, 'entries' => []], 'no readable `serial`'],
@@ -93,4 +96,12 @@ it('reads an entry whose installed version is null as not installed', function (
         switchedOff: static fn(): ArrayObject => new ArrayObject(['off']),
         unreached: static fn(): ArrayObject => new ArrayObject(['failed']),
     )->getArrayCopy())->toBe(['', false]);
+});
+
+it('reads a state this app has no word for as a catalogue it could not reach, naming the word', function (): void {
+    expect(ThePluginCatalogueRead::in(aPluginCatalogueEnvelope(['state' => 'paused', 'entries' => []]))->either(
+        listed: static fn(): TheWordCarriedOut => new TheWordCarriedOut('listed'),
+        switchedOff: static fn(): TheWordCarriedOut => new TheWordCarriedOut('off'),
+        unreached: static fn(string $code, string $summary): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s: %s', $code, $summary)),
+    )->said)->toBe('something: paused');
 });

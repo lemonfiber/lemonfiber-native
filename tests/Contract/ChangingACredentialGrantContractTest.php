@@ -265,7 +265,6 @@ it('reads work that came back unreadable as an answer it could not read', functi
     'no word on whether it ended' => [['ended' => 'perhaps']],
     'no word on whether a copy is held' => [['held' => null]],
     'a grant of nothing' => [['grant' => [...thePlexTokensGrantOnTheWire('granted'), 'credential' => ' ']]],
-    'a grant standing nowhere' => [['grant' => [...thePlexTokensGrantOnTheWire('granted'), 'state' => 'perhaps']]],
     'a restart named blank' => [['restarts' => [' ']]],
     'no word of the grant at all' => [['agreement' => null]],
 ]);
@@ -286,4 +285,11 @@ it('stands in for a stack with payloads the contract would accept', function ():
         ->and(WhatTheContractAccepts::complaintsAbout('CredentialsEnvelope', whatAStackSaysOfGivingAGrant()))->toBe([])
         ->and(WhatTheContractAccepts::complaintsAbout('CredentialsEnvelope', whatAStackSaysOfGivingAGrant(['given' => true])))->toBe([])
         ->and(WhatTheContractAccepts::complaintsAbout('ErrorEnvelope', aGrantThatIsNotHeld()))->toBe([]);
+});
+
+it('reads work whose grant stands in a word this app has no word for as read, its grant standing as something', function (): void {
+    $finished = MockResponse::make((string) json_encode(whatAStackSaysOfEndingAGrant(['grant' => [...thePlexTokensGrantOnTheWire('granted'), 'state' => 'perhaps']])));
+
+    expect(whatEndingTheGrantCameTo(anEnderAnswered($finished)->whatBecameOf(aStackWhoseGrantIsEnded(), theSessionAGrantIsEndedWith(), Job::named('a'), ChangingAGrant::Revoke)))
+        ->not->toBe(KindOfObstacle::AnswerCouldNotBeRead->name);
 });

@@ -19,15 +19,16 @@ use Modules\Sdk\Internal\APath;
 use Modules\Sdk\Internal\HowACopyIsGoing;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\Scopes;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
  * Reads a `copying` envelope: the backup or restore running now, or that none is.
  *
  * Every field the screen draws is required, its `scope` read as every copy's
- * is, and a `state` this app has no word for is refused rather than drawn as
- * working: the stack's reading is the only one shown, and a guess at it would
- * be this side's reckoning.
+ * is, and a `state` this app has no word for is read as one it has no word for
+ * rather than drawn as working: the stack's reading is the only one shown, and
+ * a guess at it would be this side's reckoning.
  */
 final readonly class WhatTheCopyingSaid
 {
@@ -63,8 +64,7 @@ final readonly class WhatTheCopyingSaid
     private static function running(array $running): ACopyRunning
     {
         return new ACopyRunning(
-            what: WhatIsCopied::tryFrom(Required::text($running, WireField::What, self::missing(WireField::What)))
-                ?? throw self::missing(WireField::What),
+            what: TheWord::in(WhatIsCopied::tryFrom(Required::text($running, WireField::What, self::missing(WireField::What))), WhatIsCopied::Something),
             scope: Scopes::in($running),
             started: Instant::atEpochSeconds(Required::number($running, WireField::Started, self::missing(WireField::Started))),
             written: Required::count($running, WireField::Written, self::missing(WireField::Written)),
@@ -77,13 +77,13 @@ final readonly class WhatTheCopyingSaid
     /** @param array<mixed> $running */
     private static function moves(array $running): HowTheCopyMoves
     {
-        $state = HowACopyIsGoing::tryFrom(Required::text($running, WireField::State, self::missing(WireField::State)))
-            ?? throw self::missing(WireField::State);
+        $state = TheWord::in(HowACopyIsGoing::tryFrom(Required::text($running, WireField::State, self::missing(WireField::State))), HowACopyIsGoing::Something);
 
         return match ($state) {
             HowACopyIsGoing::Working => HowTheCopyMoves::working(),
             HowACopyIsGoing::Paced => HowTheCopyMoves::paced(Required::count($running, WireField::Limit, self::missing(WireField::Limit))),
             HowACopyIsGoing::Stalled => HowTheCopyMoves::stalled(Instant::atEpochSeconds(Required::number($running, WireField::Wrote, self::missing(WireField::Wrote)))),
+            HowACopyIsGoing::Something => HowTheCopyMoves::unsaid(),
         };
     }
 

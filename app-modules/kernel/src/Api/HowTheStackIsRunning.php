@@ -26,7 +26,7 @@ use function sprintf;
  * Declared worst first, which is the contract's order and the order a screen
  * reads in.
  */
-enum HowTheStackIsRunning: string
+enum HowTheStackIsRunning: string implements AWordFromTheStack
 {
     /** Nothing is running. */
     case Inactive = 'inactive';
@@ -40,6 +40,9 @@ enum HowTheStackIsRunning: string
     /** All of it, as it should be. */
     case Active = 'active';
 
+    /** A word the stack sends that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /**
      * What this is called on a screen, as a key.
      *
@@ -48,7 +51,10 @@ enum HowTheStackIsRunning: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.running.%s', $this->value);
+        return match ($this) {
+            self::Inactive, self::Degraded, self::Partial, self::Active => sprintf('health.running.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /**

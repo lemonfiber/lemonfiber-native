@@ -21,7 +21,11 @@ final class NothingToTake extends LogicException
     {
         return new self(sprintf(
             'The stack said its services are `%s` and offered nothing to take, so no update can be agreed to.',
-            $pins->value,
+            match ($pins) {
+                AgainstThePins::Current, AgainstThePins::UpdatesAvailable, AgainstThePins::Updated,
+                AgainstThePins::Partial, AgainstThePins::Failed => $pins->value,
+                AgainstThePins::Something => TheWordsForSomethingElse::WORD,
+            },
         ));
     }
 }

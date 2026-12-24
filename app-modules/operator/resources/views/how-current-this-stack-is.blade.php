@@ -114,6 +114,9 @@
     @else
         <x-design::heading>{{ __($this->answer()->pinsSaid) }}</x-design::heading>
         <x-design::note>{{ __('updates.running_on', ['version' => $this->answer()->running]) }}</x-design::note>
+        @if ($this->answer()->notOffered !== '')
+            <x-design::note>{{ __($this->answer()->notOffered) }}</x-design::note>
+        @endif
     @endif
 
     @if ($this->answer()->runningWasWithdrawn)
@@ -181,7 +184,9 @@
              versions screen says it, rather than drawn as what it changed. --}}
         <x-design::card>
             <x-design::strong>{{ __($this->answer()->notesWithheld->said) }}</x-design::strong>
-            <x-design::body>{{ __($this->answer()->notesWithheld->meansSaid) }}</x-design::body>
+            @if ($this->answer()->notesWithheld->meansSaid !== '')
+                <x-design::body>{{ __($this->answer()->notesWithheld->meansSaid) }}</x-design::body>
+            @endif
         </x-design::card>
     @endif
 
@@ -295,6 +300,10 @@
                     {{-- The difference worth knowing before agreeing: a
                          restore undoes more than the update did. --}}
                     <x-design::note>{{ __('updates.undo_carries_data') }}</x-design::note>
+                @endif
+
+                @if ($took->undoNotOffered !== '')
+                    <x-design::note>{{ __($took->undoNotOffered) }}</x-design::note>
                 @endif
             </x-design::card>
         @empty

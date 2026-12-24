@@ -39,6 +39,7 @@ final readonly class WhatTheUpkeepTurnedOutToBe
      * @param ?TakingAnUpdate                $offer      the update to take, where the stack offered one
      * @param HowTheReadingWent              $askedNow   what this frame's asking met, which stands beside a kept reading where the stack did not answer
      * @param ?AgoAsShown                    $keptAgo    how long ago the reading drawn was read, where it is one the phone kept, so nothing on it can be acted on yet
+     * @param string                         $notOffered the key saying this app has to be updated to take an update, where the stack said where the services stand in a word this app has no word for, or empty
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -52,5 +53,6 @@ final readonly class WhatTheUpkeepTurnedOutToBe
         public ?TakingAnUpdate $offer,
         public HowTheReadingWent $askedNow,
         public ?AgoAsShown $keptAgo = null,
+        public string $notOffered = '',
     ) {}
 }

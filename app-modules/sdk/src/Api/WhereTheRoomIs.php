@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function implode;
 use function is_array;
 use function is_bool;
@@ -36,6 +35,7 @@ use Modules\Sdk\Api\Fields\SpaceField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheOfferOfRoom;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 use function sprintf;
@@ -43,8 +43,9 @@ use function sprintf;
 /**
  * Reads the `space` envelope into what the kernel knows about how full a machine is.
  *
- * Every figure is required to be a count, every word to be one this app has a
- * case for, and every list entry to be an entry; anything else is refused with
+ * Every figure is required to be a count, every word is read through its set
+ * with a word this app has no word for read as `Something`, and every list
+ * entry is required to be an entry; anything else is refused with
  * {@see SpaceIsUnreadable}, never defaulted. A figure the stack could not read
  * arrives as `null` and becomes {@see AnAmountOfRoom::unread()}, never nought.
  *
@@ -122,7 +123,7 @@ final readonly class WhereTheRoomIs
             $holds = self::text($row, self::path($where, SpaceField::Role), SpaceField::Role);
 
             $found[] = AVolume::measured(
-                WhatAVolumeHolds::tryFrom($holds) ?? throw SpaceIsUnreadable::word(self::path($where, SpaceField::Role), $holds, ...array_map(static fn(WhatAVolumeHolds $case): string => $case->value, WhatAVolumeHolds::cases())),
+                TheWord::in(WhatAVolumeHolds::tryFrom($holds), WhatAVolumeHolds::Something),
                 self::point($row, $where),
                 HowMuchRoomAVolumeHas::counted(self::amount($row, $where, SpaceField::Free), self::amount($row, $where, WireField::Limit), self::count($row, self::path($where, SpaceField::Committed), SpaceField::Committed), self::amount($row, $where, SpaceField::Projected)),
                 self::level($row, self::path($where, WireField::Level)),
@@ -177,10 +178,10 @@ final readonly class WhereTheRoomIs
         $reading = $row[SpaceField::Reading->value];
         $as = self::text($reading, self::path($path, SpaceField::As), SpaceField::As);
 
-        return match (HowAVolumeWasRead::tryFrom($as)) {
+        return match (TheWord::in(HowAVolumeWasRead::tryFrom($as), HowAVolumeWasRead::Something)) {
             HowAVolumeWasRead::Live => HowFreshAReadingIs::live(),
             HowAVolumeWasRead::AsOf => HowFreshAReadingIs::asOf(Instant::atEpochSeconds(self::count($reading, self::path($path, WireMoment::At), WireMoment::At))),
-            null => throw SpaceIsUnreadable::word(self::path($path, SpaceField::As), $as, ...array_map(static fn(HowAVolumeWasRead $case): string => $case->value, HowAVolumeWasRead::cases())),
+            HowAVolumeWasRead::Something => HowFreshAReadingIs::unsaid(),
         };
     }
 
@@ -214,14 +215,14 @@ final readonly class WhereTheRoomIs
     {
         $category = self::object($row, self::path($where, WireField::Category), WireField::Category);
         $of = self::text($category, self::path($where, WireField::Category, WireField::Of), WireField::Of);
-        $about = WhatALineIsAbout::tryFrom($of) ?? throw SpaceIsUnreadable::word(self::path($where, WireField::Category, WireField::Of), $of, ...array_map(static fn(WhatALineIsAbout $case): string => $case->value, WhatALineIsAbout::cases()));
+        $about = TheWord::in(WhatALineIsAbout::tryFrom($of), WhatALineIsAbout::Something);
         $tally = self::object($row, self::path($where, SpaceField::Tally), SpaceField::Tally);
         $occupies = WhatItOccupies::counted(
             self::count($tally, self::path($where, SpaceField::Tally, SpaceField::Logical), SpaceField::Logical),
             self::count($tally, self::path($where, SpaceField::Tally, SpaceField::Physical), SpaceField::Physical),
         );
         $said = self::text($row, self::path($where, SpaceField::Reclaim), SpaceField::Reclaim);
-        $costs = WhatGettingItBackCosts::tryFrom($said) ?? throw SpaceIsUnreadable::word(self::path($where, SpaceField::Reclaim), $said, ...array_map(static fn(WhatGettingItBackCosts $case): string => $case->value, WhatGettingItBackCosts::cases()));
+        $costs = TheWord::in(WhatGettingItBackCosts::tryFrom($said), WhatGettingItBackCosts::Something);
 
         return $about === WhatALineIsAbout::Tree
             ? ALineOfTheAccount::forTheTree(self::text($category, self::path($where, WireField::Category, WireField::Name), WireField::Name), $occupies, $costs)
@@ -290,11 +291,11 @@ final readonly class WhereTheRoomIs
         $standing = self::object($row, $path, WireField::Standing);
         $said = self::text($standing, self::path($path, WireField::Standing), WireField::Standing);
 
-        return match (WhereADownloadStands::tryFrom($said)) {
+        return match (TheWord::in(WhereADownloadStands::tryFrom($said), WhereADownloadStands::Something)) {
             WhereADownloadStands::NeverImported => ADownloadOnDisk::neverImported($name, $bytes, $consequence),
             WhereADownloadStands::Seeding => ADownloadOnDisk::seeding($name, $bytes, self::ratio(self::count($standing, self::path($path, WireField::Ratio), WireField::Ratio)), $consequence),
             WhereADownloadStands::LeftAlone => ADownloadOnDisk::leftAlone($name, $bytes, $consequence),
-            null => throw SpaceIsUnreadable::word(self::path($path, WireField::Standing), $said, ...array_map(static fn(WhereADownloadStands $case): string => $case->value, WhereADownloadStands::cases())),
+            WhereADownloadStands::Something => ADownloadOnDisk::standingUnnamed($name, $bytes, $consequence),
         };
     }
 
@@ -313,7 +314,7 @@ final readonly class WhereTheRoomIs
     {
         $said = self::text($data, $where, WireField::Level);
 
-        return WhereTheRoomStands::tryFrom($said) ?? throw SpaceIsUnreadable::word($where, $said, ...array_map(static fn(WhereTheRoomStands $case): string => $case->value, WhereTheRoomStands::cases()));
+        return TheWord::in(WhereTheRoomStands::tryFrom($said), WhereTheRoomStands::Something);
     }
 
     /**

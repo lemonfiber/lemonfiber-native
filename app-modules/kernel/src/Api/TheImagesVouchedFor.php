@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_all;
 use function array_values;
 
 use ArrayIterator;
@@ -41,5 +42,11 @@ final readonly class TheImagesVouchedFor implements Countable, IteratorAggregate
     public function count(): int
     {
         return count($this->images);
+    }
+
+    /** Whether a yes may be given beside them: how each is vouched for is a word this app has. */
+    public function areOffered(): bool
+    {
+        return array_all($this->images, static fn(AnImageVouchedFor $image): bool => $image->isOffered());
     }
 }

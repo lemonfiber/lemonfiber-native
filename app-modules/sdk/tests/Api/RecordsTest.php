@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Tests\Api;
 
-use function array_map;
 use function expect;
-use function implode;
 use function it;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -257,14 +255,13 @@ it('refuses a when that arrives as text rather than as the integer the contract 
     }
 });
 
-it('a reversal this app does not read names what it does read', function (): void {
-    expect(fn(): TheRecord => Records::in(aRecordOf([[...aRecordedChange(), 'reversal' => 'mostly']])))->toThrow(
-        HistoryIsUnreadable::class,
-        implode(', ', array_map(
-            static fn(HowFarItGoesBack $reversal): string => sprintf('`%s`', $reversal->value),
-            HowFarItGoesBack::cases(),
-        )),
-    );
+it('reads a reversal this app has no word for as something, offers putting it back for nothing, and reads the rest of the change as it came', function (): void {
+    $change = theFirstChangeIn(Records::in(aRecordOf([[...aRecordedChange(), 'reversal' => 'mostly']])));
+
+    expect($change->reversal())->toBe(HowFarItGoesBack::Something)
+        ->and($change->isOffered())->toBeFalse()
+        ->and([$change->did(), $change->operation(), $change->target(), $change->alongside()])->toBe(['Pointed Sonarr at the new library', 'reconfigure', 'sonarr', 1])
+        ->and(theFirstChangeIn(Records::in(aRecordOf([aRecordedChange()])))->isOffered())->toBeTrue();
 });
 
 it('refuses a count of what came with a change that cannot be true', function (): void {

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -27,14 +26,4 @@ final class RemovalIsUnreadable extends InvalidArgumentException
         ));
     }
 
-    /** A word from a closed set this app has no case for. */
-    public static function word(NamesAWireField $field, string $said, string ...$accepted): self
-    {
-        return new self(sprintf(
-            'The removal envelope says `%s` is `%s`, and this app reads %s. Drawing it as the nearest one would be a guess about whether somebody is still in the household.',
-            $field->value,
-            $said,
-            TheWordsItReads::quoted(...$accepted),
-        ));
-    }
 }

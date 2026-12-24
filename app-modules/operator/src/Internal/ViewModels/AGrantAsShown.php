@@ -21,6 +21,8 @@ final readonly class AGrantAsShown
      * @param AgoAsShown                $approved how long ago the operator approved it, or nothing where the stack does not say
      * @param bool                      $waiting  whether it waits for the operator to grant it, rather than being granted
      * @param string                    $named    the name the stack gives it, `<setting>@<plugin>`, which opens giving it
+     * @param bool                      $somehow  whether it stands in a word this app has no word for, so it is said to be neither granted nor waiting
+     * @param string                    $notOffered the catalogue key saying ending or giving it is not offered for a word this app has no word for, or empty
      */
     public function __construct(
         public ?int $which,
@@ -30,5 +32,7 @@ final readonly class AGrantAsShown
         public AgoAsShown $approved,
         public bool $waiting,
         public string $named,
+        public bool $somehow = false,
+        public string $notOffered = '',
     ) {}
 }

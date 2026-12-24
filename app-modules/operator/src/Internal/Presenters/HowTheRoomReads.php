@@ -14,6 +14,7 @@ use Modules\Kernel\Api\AVolume;
 use Modules\Kernel\Api\HowBig;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhereTheRoomStands;
 use Modules\Kernel\Api\WhereTheRoomWent;
 use Modules\Operator\Internal\AsText;
@@ -115,10 +116,11 @@ final readonly class HowTheRoomReads
     public function category(ACategoryOffered $category): ACategoryAsShown
     {
         return new ACategoryAsShown(
-            about: $category->about(),
+            about: $category->isOffered() ? $category->about() : null,
             aboutSaid: $category->about()->saidOnTheScreen(),
             size: $this->size($category->occupies()->physical()),
             files: $category->files(),
+            notOffered: $category->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
         );
     }
 
@@ -137,7 +139,7 @@ final readonly class HowTheRoomReads
     private function toneOf(WhereTheRoomStands $stands): string
     {
         return match ($stands) {
-            WhereTheRoomStands::Unknown => Tone::Unknown->value,
+            WhereTheRoomStands::Unknown, WhereTheRoomStands::Something => Tone::Unknown->value,
             WhereTheRoomStands::Ample => Tone::Fine->value,
             WhereTheRoomStands::Advisory, WhereTheRoomStands::Warning => Tone::Attention->value,
             WhereTheRoomStands::Critical, WhereTheRoomStands::Exhausted => Tone::Trouble->value,
@@ -150,6 +152,12 @@ final readonly class HowTheRoomReads
         $ago = $volume->reading()->either(
             live: AgoAsShown::saysNothing(...),
             asOf: static fn(Instant $taken): AgoAsShown => AgoAsShown::since($taken, $now),
+            something: AgoAsShown::saysNothing(...),
+        );
+        $readSaid = $volume->reading()->either(
+            live: AsText::nothing(...),
+            asOf: static fn(): AsText => AsText::nothing(),
+            something: static fn(): AsText => AsText::of(TheWordsForSomethingElse::SAID),
         );
 
         return new AVolumeAsShown(
@@ -162,6 +170,7 @@ final readonly class HowTheRoomReads
             projected: $this->amount($volume->room()->projected()),
             agoSaid: $ago->said,
             agoCount: $ago->count,
+            readSaid: $readSaid->said,
         );
     }
 

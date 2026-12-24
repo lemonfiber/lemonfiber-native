@@ -12,7 +12,7 @@ use function sprintf;
  * Each is reported whether or not they are one drive, because any of them
  * filling stops the stack, and in different ways.
  */
-enum WhatAVolumeHolds: string
+enum WhatAVolumeHolds: string implements AWordFromTheStack
 {
     /** Where the media and the downloads live. */
     case Data = 'data';
@@ -23,9 +23,15 @@ enum WhatAVolumeHolds: string
     /** Where the container engine keeps the images it pulls. */
     case Images = 'images';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.room.holds.%s', $this->value);
+        return match ($this) {
+            self::Data, self::Services, self::Images => sprintf('stacks.room.holds.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

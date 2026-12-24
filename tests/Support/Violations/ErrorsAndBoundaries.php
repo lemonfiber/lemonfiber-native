@@ -383,6 +383,45 @@ final readonly class ErrorsAndBoundaries
                     }
                 }
                 PHP, 'D10 — Modules\Kernel\Api\KindOfThingWaitedFor is read here outside TheWord'),
+
+            // D10's other half: a word's value written into a catalogue key
+            // where it may be Something, which draws the raw key.
+            Fixture::analyserInPlace('D10', 'app-modules/health/src/Fixtures/SaysAShapeAsAKey.php', <<<'PHP'
+                <?php
+
+                declare(strict_types=1);
+
+                namespace Modules\Health\Fixtures;
+
+                use Modules\Kernel\Api\APrivilegedShape;
+
+                final readonly class SaysAShapeAsAKey
+                {
+                    public function key(APrivilegedShape $shape): string
+                    {
+                        return sprintf('plugins.shape.%s', $shape->value);
+                    }
+                }
+                PHP, 'D10 — this writes the word of Modules\Kernel\Api\APrivilegedShape into text where it may be Something'),
+
+            // D10's sending half: a port the sdk module implements, so one
+            // that asks the stack, asked an act holding a word that decides
+            // it, which nothing refuses before it is sent. Its sdk adapter is a
+            // companion.
+            Fixture::suite('D10', 'app-modules/kernel/src/Api/Fixtures/TakesAShape.php', <<<'PHP'
+                <?php
+
+                declare(strict_types=1);
+
+                namespace Modules\Kernel\Api\Fixtures;
+
+                use Modules\Kernel\Api\AShapeTaken;
+
+                interface TakesAShape
+                {
+                    public function take(AShapeTaken $taken): void;
+                }
+                PHP, 'has every act a port asks of the stack'),
         ];
     }
 

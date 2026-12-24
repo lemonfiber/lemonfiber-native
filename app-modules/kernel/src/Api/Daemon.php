@@ -124,6 +124,12 @@ final readonly class Daemon
         return $this->name;
     }
 
+    /** Whether a verb may be offered for it: where it stands is a word this app has. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->runs);
+    }
+
     /** Where it stands right now. */
     public function runs(): HowAServiceRuns
     {

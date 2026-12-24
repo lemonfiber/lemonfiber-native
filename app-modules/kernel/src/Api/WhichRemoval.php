@@ -13,7 +13,8 @@ use function sprintf;
  * never taken along with another: stopping, the services, the configuration,
  * and the library with the downloads. Each is read, and agreed to, on its own.
  */
-enum WhichRemoval: string
+#[DecidesAnAct]
+enum WhichRemoval: string implements AWordFromTheStack
 {
     /** Nothing removed: the services are stopped and everything stays where it is. */
     case Stop = 'stop';
@@ -26,6 +27,9 @@ enum WhichRemoval: string
 
     /** The library and the downloads. */
     case Media = 'media';
+
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 
     /**
      * Whether this removal takes what admits this app to the stack.
@@ -48,12 +52,18 @@ enum WhichRemoval: string
     /** The catalogue key for this removal, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('uninstall.tier.%s', $this->value);
+        return match ($this) {
+            self::Stop, self::Services, self::Configuration, self::Media => sprintf('uninstall.tier.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /** The catalogue key for the yes to this removal; the library's names how much data goes. */
     public function agreedToAs(): string
     {
-        return sprintf('uninstall.agree.%s', $this->value);
+        return match ($this) {
+            self::Stop, self::Services, self::Configuration, self::Media => sprintf('uninstall.agree.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

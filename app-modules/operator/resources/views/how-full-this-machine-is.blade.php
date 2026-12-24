@@ -45,6 +45,9 @@
             @if ($volume->agoSaid !== '')
                 <x-design::note>{{ __('stacks.room.as_of', ['ago' => trans_choice($volume->agoSaid, $volume->agoCount)]) }}</x-design::note>
             @endif
+            @if ($volume->readSaid !== '')
+                <x-design::note>{{ __($volume->readSaid) }}</x-design::note>
+            @endif
         </x-design::card>
     @empty
         <x-design::body>{{ __('stacks.room.no_volumes') }}</x-design::body>
@@ -75,12 +78,16 @@
                 :headline="__($category->aboutSaid)"
                 :trailing="__('stacks.room.occupies', ['figure' => $category->size->figure, 'unit' => __($category->size->unit)])"
             />
-            <x-design::action
-                :label="__('stacks.room.give_back')"
-                :answers-to="__('stacks.room.give_back_that', ['category' => __($category->aboutSaid)])"
-                :goes="$this->goes()->about(AStacksScreen::GiveBack, $category->about)"
-                tone="tonal"
-            />
+            @if ($category->about !== null)
+                <x-design::action
+                    :label="__('stacks.room.give_back')"
+                    :answers-to="__('stacks.room.give_back_that', ['category' => __($category->aboutSaid)])"
+                    :goes="$this->goes()->about(AStacksScreen::GiveBack, $category->about)"
+                    tone="tonal"
+                />
+            @else
+                <x-operator::note>{{ __($category->notOffered) }}</x-operator::note>
+            @endif
         @empty
             <x-design::row :headline="__('stacks.room.nothing_costs_nothing')" />
         @endforelse

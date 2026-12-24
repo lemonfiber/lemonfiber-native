@@ -490,8 +490,8 @@ final readonly class APluginAsItArrives
         );
     }
 
-    /** The reading asking to hand Tdarr Plex's token, as this app holds it. */
-    public static function theGrantingReading(): ThePlugins
+    /** The reading asking to hand Tdarr Plex's token, standing as that says, as this app holds it. */
+    public static function theGrantingReading(WhetherAGrantCrosses $standing = WhetherAGrantCrosses::Granted): ThePlugins
     {
         return ThePlugins::about(
             TheInstalledPlugins::these(self::held()),
@@ -501,7 +501,7 @@ final readonly class APluginAsItArrives
                 self::held(),
                 recorded: false,
                 changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(
-                    AGrantAsked::of(ACredentialGrant::of(APluginId::called('tdarr'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds(''))->askedBy(ServiceId::called('tdarr-node')), self::GRANT_APPROVAL),
+                    AGrantAsked::of(ACredentialGrant::of(APluginId::called('tdarr'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds(''))->askedBy(ServiceId::called('tdarr-node'))->standing($standing), self::GRANT_APPROVAL),
                 ), TheUpstreamsWritten::these(), TheServicesWaiting::none())->ending(self::theGrantsEnded()),
                 proofs: TheProofs::these(self::proof(WhatAProofCameTo::notAsked())),
                 checks: WhatTheChecksMade::notAsked(),
@@ -559,8 +559,8 @@ final readonly class APluginAsItArrives
         );
     }
 
-    /** The update's reading, naming a starting file whose placeholders the new version changes, as this app holds it. */
-    public static function theReshippedUpdateReading(): ThePlugins
+    /** The update's reading, naming a starting file whose placeholder, of that form, the new version changes, as this app holds it. */
+    public static function theReshippedUpdateReading(APlaceholderForm $form = APlaceholderForm::Plain): ThePlugins
     {
         return ThePlugins::about(
             TheInstalledPlugins::these(self::held()),
@@ -569,7 +569,7 @@ final readonly class APluginAsItArrives
             AnUpdate::reported('tdarr', TheVersionsItMovesBetween::of('2.1.0', '2.2.0'), PluginLines::under('interrupts', 'tdarr'), self::theSharingInstall(), self::wentBack(WhetherItWasRehearsed::Rehearsed), '', WhatPuttingTheOldVersionBackCameTo::notNeeded())
                 ->reshipping(TheFilesReshipped::these(AFileReshipped::at(
                     '/srv/lemonfiber/config.xml',
-                    ThePlaceholders::these(APlaceholder::naming('api_key', APlaceholderForm::Plain)),
+                    ThePlaceholders::these(APlaceholder::naming('api_key', $form)),
                     ThePlaceholders::these(),
                 ))),
         );

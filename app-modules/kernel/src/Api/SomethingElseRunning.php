@@ -43,4 +43,10 @@ final readonly class SomethingElseRunning
     {
         return new self($id, $describes, $runs);
     }
+
+    /** Whether what it is running is a word this app has; no verb is offered against it either way. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->runs);
+    }
 }

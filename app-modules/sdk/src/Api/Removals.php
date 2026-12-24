@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 use function is_bool;
 use function is_int;
@@ -18,6 +17,7 @@ use Modules\Kernel\Api\SomebodyInTheHousehold;
 use Modules\Kernel\Api\WhatTheRemovalFound;
 use Modules\Sdk\Api\Fields\RemovalField;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -95,8 +95,7 @@ final readonly class Removals
     {
         $said = self::text($data, WireField::Revoked);
 
-        return HowFarTheRemovalReached::tryFrom($said)
-            ?? throw RemovalIsUnreadable::word(WireField::Revoked, $said, ...array_map(static fn(HowFarTheRemovalReached $case): string => $case->value, HowFarTheRemovalReached::cases()));
+        return TheWord::in(HowFarTheRemovalReached::tryFrom($said), HowFarTheRemovalReached::Something);
     }
 
     /**

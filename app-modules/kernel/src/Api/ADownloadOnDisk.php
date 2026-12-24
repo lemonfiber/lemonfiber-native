@@ -49,6 +49,12 @@ final readonly class ADownloadOnDisk
         return self::made($name, $bytes, WhereADownloadStands::LeftAlone, null, $consequence);
     }
 
+    /** Standing somewhere the stack names in a word this app has no word for, with no ratio. */
+    public static function standingUnnamed(string $name, int $bytes, string $consequence = ''): self
+    {
+        return self::made($name, $bytes, WhereADownloadStands::Something, null, $consequence);
+    }
+
     /** What both the client and the services call it. */
     public function name(): string
     {

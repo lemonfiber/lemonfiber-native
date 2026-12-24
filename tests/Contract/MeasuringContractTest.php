@@ -172,6 +172,7 @@ function everythingTheRoomSays(Measuring $measuring): string
                     $volume->reading()->either(
                         live: static fn(): TheWordCarriedOut => new TheWordCarriedOut('live'),
                         asOf: static fn(Instant $at): TheWordCarriedOut => new TheWordCarriedOut(sprintf('as of %d', $at->epochSeconds())),
+                        something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
                     )->said,
                 );
             }
@@ -241,11 +242,14 @@ it('tells a session that has ended from a stack that is not answering', function
     }
 });
 
-it('a level this app cannot read is an obstacle, never a comfortable disk', function (): void {
+it('a level this app has no word for is read as something, never as a comfortable disk, with the rest as it came', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfItsRoom()))]);
+    $known = everythingTheRoomSays(new Surveyors(new PinnedClients()));
     MockClient::destroyGlobal();
     MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfItsRoom('roomy')))]);
 
-    expect(everythingTheRoomSays(new Surveyors(new PinnedClients())))->toEqual(KindOfObstacle::AnswerCouldNotBeRead->value);
+    expect(everythingTheRoomSays(new Surveyors(new PinnedClients())))->toBe(preg_replace('/^warning /', 'something ', $known));
 });
 
 it('stands in for a stack with a payload the contract would accept', function (): void {

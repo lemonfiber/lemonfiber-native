@@ -32,4 +32,10 @@ final readonly class APlaceholder
     {
         return $this->form;
     }
+
+    /** Whether a yes may be given beside it: its form is a word this app has. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->form);
+    }
 }

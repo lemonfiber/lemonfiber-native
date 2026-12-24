@@ -38,6 +38,7 @@ use Modules\Sdk\Api\Fields\TraceField;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheSearchThatSettles;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -129,8 +130,7 @@ final readonly class Traces
     {
         $said = self::text($data, WireField::Confidence);
 
-        return HowSureTheTraceIs::tryFrom($said)
-            ?? throw TraceIsUnreadable::word(WireField::Confidence, $said, ...array_map(static fn(HowSureTheTraceIs $case): string => $case->value, HowSureTheTraceIs::cases()));
+        return TheWord::in(HowSureTheTraceIs::tryFrom($said), HowSureTheTraceIs::Something);
     }
 
     /** @param array<array-key, mixed> $row */
@@ -138,8 +138,7 @@ final readonly class Traces
     {
         $said = self::text($row, $field);
 
-        return Stage::tryFrom($said)
-            ?? throw TraceIsUnreadable::word($field, $said, ...array_map(static fn(Stage $case): string => $case->value, Stage::cases()));
+        return TheWord::in(Stage::tryFrom($said), Stage::Something);
     }
 
     /** @param array<array-key, mixed> $data */
@@ -166,8 +165,7 @@ final readonly class Traces
         foreach (self::rows($data, TraceField::History) as $row) {
             $moment = self::table($row, TraceField::History);
             $said = self::text($moment, WireField::Outcome);
-            $happened = WhatHappenedToIt::tryFrom($said)
-                ?? throw TraceIsUnreadable::word(WireField::Outcome, $said, ...array_map(static fn(WhatHappenedToIt $case): string => $case->value, WhatHappenedToIt::cases()));
+            $happened = TheWord::in(WhatHappenedToIt::tryFrom($said), WhatHappenedToIt::Something);
 
             $moments[] = AMomentInItsHistory::recorded($happened, self::when($moment));
         }

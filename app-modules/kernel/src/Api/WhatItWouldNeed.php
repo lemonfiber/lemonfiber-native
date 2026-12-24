@@ -14,13 +14,16 @@ use function sprintf;
  * credentials leaves the torrent profiles out on purpose. Said, it is the
  * feature working; unsaid, it is a silence an operator goes looking into.
  */
-enum WhatItWouldNeed: string
+enum WhatItWouldNeed: string implements AWordFromTheStack
 {
     /** Credentials for a Usenet provider, which the stack does not have. */
     case Usenet = 'usenet';
 
     /** Credentials for torrenting, which the stack does not have. */
     case Torrent = 'torrent';
+
+    /** A word the stack sends that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 
     /**
      * What this is called on a screen, as a key.
@@ -30,6 +33,9 @@ enum WhatItWouldNeed: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.rehearsal.needs.%s', $this->value);
+        return match ($this) {
+            self::Usenet, self::Torrent => sprintf('health.rehearsal.needs.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

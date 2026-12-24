@@ -374,7 +374,9 @@
     @empty
         {{-- Said rather than left blank: a thing this stack runs and offers
              nothing for reads as a frame whose buttons failed to draw. --}}
-        @if ($this->thing()->service?->isOurs === false)
+        @if (($this->thing()->service?->notOffered ?? '') !== '')
+            <x-design::note>{{ __($this->thing()->service->notOffered) }}</x-design::note>
+        @elseif ($this->thing()->service?->isOurs === false)
             {{-- The reason, where there is one worth giving. A verb about
                  something the host runs would be refused by the machine, and
                  *nothing to do with it* alone reads as the app having run out
