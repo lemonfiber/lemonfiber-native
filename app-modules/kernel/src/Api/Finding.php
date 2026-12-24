@@ -166,6 +166,12 @@ final readonly class Finding
         return $this->category;
     }
 
+    /** Whether its family's checks may be run on their own: not where the family is one this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->category);
+    }
+
     /** The one-line summary of what was checked. */
     public function title(): string
     {

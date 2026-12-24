@@ -20,6 +20,7 @@ use Modules\Kernel\Api\Remedies;
 use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\Severity;
 use Modules\Kernel\Api\TheHealthSummary;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatFollowedFromIt;
 use Modules\Kernel\Api\WhatStoppedMoving;
 use Modules\Kernel\Api\WhatWasHeard;
@@ -138,6 +139,7 @@ it('says each word in its own sentence and as a single word, and counts the way 
         'broken' => ['health.standing.broken', 'health.standing_short.broken', 'health.summary.wanting'],
         'critical' => ['health.standing.critical', 'health.standing_short.critical', 'health.summary.wanting'],
         'unknown' => ['health.standing.unknown', 'health.standing_short.unknown', 'health.summary.reported'],
+        'something' => [TheWordsForSomethingElse::SAID, TheWordsForSomethingElse::SAID, 'health.summary.reported'],
     ]);
 });
 
@@ -281,6 +283,17 @@ it('draws a row standing for several items once, naming the cause and the servic
         heldCount: 3,
         follows: '',
     )]);
+});
+
+it('draws a standing and a row stopped in a way this app has no word for in the words for one, the row as stopped, the standing as unknown', function (): void {
+    $line = theLineAfter(minutesIn(0), WhatWasHeard::said(TheHealthSummary::of(HowItStands::Something, 0, '', WhatStoppedMoving::of(
+        AStoppage::of(HowItStopped::Something, 'Permission denied', 20, 'Access to the path is denied.', 10_800),
+    ))));
+
+    expect($line->said)->toBe(TheWordsForSomethingElse::SAID)
+        ->and($line->tone)->toBe('unknown')
+        ->and(theNamesOn($line->stopped))->toBe(['Permission denied'])
+        ->and($line->stopped[0]->kindSaid)->toBe(TheWordsForSomethingElse::SAID);
 });
 
 it('gives a row standing for one item that item to follow, and says how long in the unit it fills', function (): void {

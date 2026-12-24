@@ -110,6 +110,7 @@ final readonly class HowWhereAlertsGoReads
             HowDeliveryStands::Degraded => Tone::Attention,
             HowDeliveryStands::Unreachable => Tone::Trouble,
             HowDeliveryStands::Unconfigured => Tone::Quiet,
+            HowDeliveryStands::Something => Tone::Unknown,
         };
     }
 

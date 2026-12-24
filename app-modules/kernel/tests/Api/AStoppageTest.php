@@ -61,7 +61,7 @@ it('walks what stopped moving in the order it was given, by position', function 
         ->and(iterator_to_array(WhatStoppedMoving::nothing(), preserve_keys: false))->toBe([]);
 });
 
-it('says which kinds want a fix, which is every kind but slow', function (): void {
+it('says which kinds want a fix, which is every kind but slow, one this app has no word for among them', function (): void {
     $wanting = [];
 
     foreach (HowItStopped::cases() as $how) {
@@ -76,6 +76,7 @@ it('says which kinds want a fix, which is every kind but slow', function (): voi
         'stalled-download' => true,
         'waiting-indefinitely' => true,
         'slow' => false,
+        'something' => true,
     ]);
 });
 

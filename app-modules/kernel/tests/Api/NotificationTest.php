@@ -186,6 +186,11 @@ it('files a notification of the core\'s decision under that decision, as an onse
         ->and($notification->worded())->toBe(HowItIsWorded::Onset);
 });
 
+it('words an alert that went a way this app has no word for as an onset, which claims nothing resolved', function (): void {
+    expect(HowItIsWorded::forAnAlert(WhichWayItWent::Something))->toBe(HowItIsWorded::Onset)
+        ->and(HowItIsWorded::forAnAlert(WhichWayItWent::Resolved))->toBe(HowItIsWorded::Resolved);
+});
+
 it('files a notification of an alert under the alert\'s name, which way it went, locked or not', function (WhichWayItWent $way): void {
     $notification = Notification::ofAnAlert(aStackItTells('the-loft'), AnAlert::raised(WhatTheCoreDecided::toSay('vpn.down'), $way, AnAlertsName::of('vpn.tunnel#2'), AnAlertsSort::of(KindOfNotification::Problem, Severity::Warning)), aTapLeading());
 

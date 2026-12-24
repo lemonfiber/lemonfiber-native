@@ -33,6 +33,7 @@ use Modules\Sdk\Api\Fields\NotifyField;
 use Modules\Sdk\Internal\APath;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatTheNotifyWordsAre;
 use Modules\Sdk\Internal\Wire;
 
@@ -51,7 +52,7 @@ final readonly class HowWhereAlertsGoRead
         $state = Required::text($data, WireField::State, WhereAlertsGoIsUnreadable::missing(WireField::State->value));
 
         return WhereAlertsGo::read(
-            HowDeliveryStands::tryFrom($state) ?? throw WhereAlertsGoIsUnreadable::missing(WireField::State->value),
+            TheWord::in(HowDeliveryStands::tryFrom($state), HowDeliveryStands::Something),
             AlertBackEnds::these(...self::backEnds($data)),
             UnreadBackEnds::these(...self::unread($data)),
         );
@@ -106,7 +107,7 @@ final readonly class HowWhereAlertsGoRead
 
         return AnAlertBackEnd::configured(
             AlertBackEndId::called(self::text($table, WireField::Id, $where)),
-            KindOfAlertBackEnd::tryFrom($kind) ?? throw WhereAlertsGoIsUnreadable::missing(APath::beneath($where, WireField::Kind->value)),
+            TheWord::in(KindOfAlertBackEnd::tryFrom($kind), KindOfAlertBackEnd::Something),
             self::text($table, NotifyField::Where, $where),
             self::chosenBy($table, APath::beneath($where, NotifyField::ChosenBy->value)),
             self::hosted($table, APath::beneath($where, WireField::Hosted->value)),
@@ -190,7 +191,7 @@ final readonly class HowWhereAlertsGoRead
 
         return new ADelivery(
             Instant::atEpochSeconds(self::number($table, WireMoment::At, $where)),
-            KindOfNotification::tryFrom($kind) ?? throw WhereAlertsGoIsUnreadable::missing(APath::beneath($where, WireField::Kind->value)),
+            TheWord::in(KindOfNotification::tryFrom($kind), KindOfNotification::Something),
             self::outcome($table, APath::beneath($where, WireField::Outcome->value)),
         );
     }

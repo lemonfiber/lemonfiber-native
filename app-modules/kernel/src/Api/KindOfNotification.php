@@ -14,8 +14,12 @@ use function sprintf;
  * the app's. Declared in the contract's order, which is the order the page
  * draws them in. The value is the wire's word and what a kept choice names the
  * kind by.
+ *
+ * It decides what switching a kind off silences, so a kind this app has no
+ * word for is shown, still reaches the phone, and is not offered a switch.
  */
-enum KindOfNotification: string
+#[DecidesAnAct]
+enum KindOfNotification: string implements AWordFromTheStack
 {
     /** A condition at warning or worse, at its onset and its resolution. */
     case Problem = 'problem';
@@ -38,9 +42,15 @@ enum KindOfNotification: string
     /** Something a member asked for has arrived: the one kind a member is told. */
     case Ready = 'ready';
 
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for what the kind is called on the notification page. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('notifications.kind.%s', $this->value);
+        return match ($this) {
+            self::Problem, self::Completion, self::Update, self::Backup, self::Request, self::Member, self::Ready => sprintf('notifications.kind.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

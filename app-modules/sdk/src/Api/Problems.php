@@ -17,6 +17,7 @@ use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\Severity;
 use Modules\Kernel\Api\Standing;
 use Modules\Sdk\Internal\InTheOrderSent;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -115,12 +116,12 @@ final readonly class Problems
 
     private static function severity(string $said): Severity
     {
-        return Severity::tryFrom($said) ?? throw ProblemIsUnreadable::severity($said);
+        return TheWord::in(Severity::tryFrom($said), Severity::Something);
     }
 
     private static function standing(string $said): Standing
     {
-        return Standing::tryFrom($said) ?? throw ProblemIsUnreadable::standing($said);
+        return TheWord::in(Standing::tryFrom($said), Standing::Something);
     }
 
     /**

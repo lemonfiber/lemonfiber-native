@@ -26,8 +26,15 @@ use function sprintf;
  * the adapter that maps the wire into them, which cannot compile against a case
  * that is missing.
  */
-enum Severity: string
+enum Severity: string implements AWordFromTheStack
 {
+    /**
+     * Something the stack names in a word this app has no word for.
+     *
+     * Declared first, so it is ranked as the worst: what it means is not known here.
+     */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** Consequences outside the machine, or data at risk. */
     case Critical = 'critical';
 
@@ -39,6 +46,15 @@ enum Severity: string
 
     /** Informational; nothing is required. */
     case Advisory = 'advisory';
+
+    /** Whether an operator may choose it as the floor of what reaches the phone: every severity the stack sends. */
+    public function mayBeAFloor(): bool
+    {
+        return match ($this) {
+            self::Critical, self::Error, self::Warning, self::Advisory => true,
+            self::Something => false,
+        };
+    }
 
     /**
      * Whether this matters more than another, by the order the cases are in.
@@ -72,7 +88,10 @@ enum Severity: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.severity.%s', $this->value);
+        return match ($this) {
+            self::Critical, self::Error, self::Warning, self::Advisory => sprintf('health.severity.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /**
@@ -86,7 +105,7 @@ enum Severity: string
     {
         return match ($this) {
             self::Advisory, self::Warning => false,
-            self::Error, self::Critical => true,
+            self::Error, self::Critical, self::Something => true,
         };
     }
 }

@@ -196,17 +196,33 @@ it('reads a machine with nothing set up as not set up', function (): void {
         ->and(HowWhereAlertsGoRead::in(notifySaying(aNotifyReport([], state: 'unreachable')))->isNotSetUp())->toBeFalse();
 });
 
+it('reads a state, a kind of back-end and a kind of delivery it has no word for as such, and the rest as it came', function (): void {
+    $read = HowWhereAlertsGoRead::in(notifySaying(aNotifyReport([
+        aBackEndRow(['kind' => 'from-a-newer-stack', 'last' => ['at' => 1, 'kind' => 'from-a-newer-stack', 'outcome' => 'sent']]),
+        aBackEndRow(['id' => 'gotify-away', 'kind' => 'gotify']),
+    ], state: 'from-a-newer-stack')));
+    $backEnds = [];
+
+    foreach ($read->backEnds as $backEnd) {
+        $backEnds[] = whatIsReadOfTheBackEnd($backEnd);
+    }
+
+    expect($read->stands)->toBe(HowDeliveryStands::Something)
+        ->and($backEnds)->toBe([
+            'ntfy-home | something | ntfy.home.example/alerts | operator | not hosted | unproven | last 1 something sent | 0 failed | no retry',
+            'gotify-away | gotify | ntfy.home.example/alerts | operator | not hosted | unproven | no delivery | 0 failed | no retry',
+        ]);
+});
+
 it('refuses an answer short of what the contract carries, naming where', function (mixed $data, string $where): void {
     expect(static fn(): WhereAlertsGo => HowWhereAlertsGoRead::in(new Envelope(1, 'notify', $data)))
         ->toThrow(WhereAlertsGoIsUnreadable::class, sprintf('`%s`', $where));
 })->with([
     'no payload' => ['not a payload', 'data'],
     'no state' => [['backends' => [], 'unread' => []], 'state'],
-    'a state nobody reads' => [aNotifyReport([], state: 'sleeping'), 'state'],
     'no back-ends' => [['state' => 'ready', 'unread' => []], 'backends'],
     'no unread list' => [['state' => 'ready', 'backends' => []], 'unread'],
     'a back-end that is not a record' => [aNotifyReport(['ntfy']), 'backends.0'],
-    'a kind nobody reads' => [aNotifyReport([aBackEndRow(['kind' => 'pigeon'])]), 'backends.0.kind'],
     'no id' => [aNotifyReport([aBackEndRow(['id' => 7])]), 'backends.0.id'],
     'no where' => [aNotifyReport([aBackEndRow(['where' => null])]), 'backends.0.where'],
     'a chooser that is neither' => [aNotifyReport([aBackEndRow(['chosen_by' => 'somebody'])]), 'backends.0.chosen_by'],
@@ -218,7 +234,6 @@ it('refuses an answer short of what the contract carries, naming where', functio
     'a hosted back-end with no host' => [aNotifyReport([aBackEndRow(['hosted' => ['leaves' => []]])]), 'backends.0.hosted.host'],
     'no failures' => [aNotifyReport([array_merge(aBackEndRow(), ['failures' => 'none'])]), 'backends.0.failures'],
     'a delivery at no time' => [aNotifyReport([aBackEndRow(['last' => ['kind' => 'problem', 'outcome' => 'sent']])]), 'backends.0.last.at'],
-    'a delivery of a kind nobody reads' => [aNotifyReport([aBackEndRow(['last' => ['at' => 1, 'kind' => 'gossip', 'outcome' => 'sent']])]), 'backends.0.last.kind'],
     'an outcome that is neither' => [aNotifyReport([aBackEndRow(['failures' => [['at' => 1, 'kind' => 'problem', 'outcome' => 'lost']]])]), 'backends.0.failures.0.outcome'],
     'a failure with no reason' => [aNotifyReport([aBackEndRow(['failures' => [['at' => 1, 'kind' => 'problem', 'outcome' => ['failed' => 5]]]])]), 'backends.0.failures.0.outcome.failed'],
     'a retry that is not a record' => [aNotifyReport([aBackEndRow(['retry' => 'soon'])]), 'backends.0.retry'],

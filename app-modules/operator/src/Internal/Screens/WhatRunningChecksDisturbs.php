@@ -118,7 +118,7 @@ final class WhatRunningChecksDisturbs extends NativeComponent implements AwaitsA
         $this->answered = $this->answer()->withWhatTheRunFound(new HowARunOfChecksReads()->after($report, $this->covers() ?? WhatARunCovers::everyCheck()));
     }
 
-    /** What the route's word covers: every check, a family's, or nothing this app knows. */
+    /** What the route's word covers: every check, a family's, or nothing this app knows or may run. */
     private function covers(): ?WhatARunCovers
     {
         $word = $this->around->aboutOn($this);
@@ -128,7 +128,8 @@ final class WhatRunningChecksDisturbs extends NativeComponent implements AwaitsA
         }
 
         $family = Category::tryFrom($word);
+        $covers = $family instanceof Category ? WhatARunCovers::theFamily($family) : null;
 
-        return $family instanceof Category ? WhatARunCovers::theFamily($family) : null;
+        return $covers?->isOffered() === true ? $covers : null;
     }
 }

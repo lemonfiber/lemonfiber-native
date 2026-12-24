@@ -14,14 +14,14 @@ use Modules\Kernel\Api\Conclusion;
 
 use function sprintf;
 
-it('reads the five the server sends', function (): void {
+it('reads the five the server sends, and a case for a word this app has no word for', function (): void {
     // The values are the wire's. A rename here would make every finding
     // unparsable, and the parse is in an adapter where nothing else is looking
     // at these strings.
     expect(array_map(
         static fn(Conclusion $conclusion): string => $conclusion->value,
         Conclusion::cases(),
-    ))->toBe(['fail', 'unverified', 'warn', 'pass', 'skipped']);
+    ))->toBe(['something', 'fail', 'unverified', 'warn', 'pass', 'skipped']);
 });
 
 it('is declared worst first, which is what the ranking reads', function (): void {
@@ -30,6 +30,7 @@ it('is declared worst first, which is what the ranking reads', function (): void
     // compile, every match would still be exhaustive, and the list would
     // quietly reorder itself.
     expect(Conclusion::cases())->toBe([
+        Conclusion::Something,
         Conclusion::Failed,
         Conclusion::Unverified,
         Conclusion::Warned,
@@ -57,7 +58,7 @@ it('is not worse than itself', function (): void {
 });
 
 it('ranks every pair one way or the other, and never both', function (): void {
-    // Over all twenty-five pairs, so that a case added tomorrow is covered on
+    // Over all thirty-six pairs, so that a case added tomorrow is covered on
     // the day. Two cases that were each worse than the other would make the
     // sort order depend on which was compared first.
     $contradictions = [];

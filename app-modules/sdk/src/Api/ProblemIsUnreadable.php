@@ -4,12 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_map;
-
 use InvalidArgumentException;
-use Modules\Kernel\Api\Severity;
-use Modules\Kernel\Api\Standing;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -41,21 +36,7 @@ final class ProblemIsUnreadable extends InvalidArgumentException
         ));
     }
 
-    public static function severity(string $said): self
-    {
-        return self::word(WireField::Severity->value, $said, array_map(
-            static fn(Severity $severity): string => $severity->value,
-            Severity::cases(),
-        ));
-    }
 
-    public static function standing(string $said): self
-    {
-        return self::word(WireField::State->value, $said, array_map(
-            static fn(Standing $standing): string => $standing->value,
-            Standing::cases(),
-        ));
-    }
 
     public static function remedy(int $position): self
     {
@@ -65,14 +46,4 @@ final class ProblemIsUnreadable extends InvalidArgumentException
         ));
     }
 
-    /** @param list<string> $read the words this app does know, so the gap is visible */
-    private static function word(string $field, string $said, array $read): self
-    {
-        return new self(sprintf(
-            'The error envelope says its %s is `%s`, and this app reads %s. Guessing which of them was meant is how a critical failure gets shown as an advisory.',
-            $field,
-            $said,
-            TheWordsItReads::quoted(...$read),
-        ));
-    }
 }
