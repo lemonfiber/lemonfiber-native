@@ -18,6 +18,7 @@ final readonly class APluginInstallAsShown
      * @param APluginAsShown              $plugin     the plugin, as the install settles it
      * @param bool                        $isAReading whether nothing was written, so this is what it would do
      * @param bool                        $agreeable  whether it is a reading with a name a yes can quote, so Install and the switches are offered
+     * @param string                      $notOffered the catalogue key saying the yes is not offered because the reading is said in a word this app has no word for, or empty
      * @param ?string                      $headline   the catalogue key for how it ended, or empty on a reading
      * @param list<APluginChangeAsShown>  $changes    every change, in order
      * @param list<AProofAsShown>         $proofs     every proof, with what asking it came to
@@ -38,6 +39,7 @@ final readonly class APluginInstallAsShown
         public APluginAsShown $plugin,
         public bool $isAReading,
         public bool $agreeable,
+        public string $notOffered,
         public ?string $headline,
         public array $changes,
         public array $proofs,

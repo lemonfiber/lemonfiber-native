@@ -51,7 +51,9 @@
         </x-design::card>
     @else
         <x-design::heading>{{ __($this->answer()->read->notes->said) }}</x-design::heading>
-        <x-design::note>{{ __($this->answer()->read->notes->meansSaid) }}</x-design::note>
+        @if ($this->answer()->read->notes->meansSaid !== '')
+            <x-design::note>{{ __($this->answer()->read->notes->meansSaid) }}</x-design::note>
+        @endif
     @endif
 
     <x-design::action :label="__('health.ask_again')" tap="askAgain()" tone="tonal" />

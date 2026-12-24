@@ -375,11 +375,19 @@ it('refuses a record that is not a record of a repair', function (): void {
     }
 });
 
-it('refuses an outcome word this app does not read', function (): void {
-    // Guessing is how a repair that overwrote nothing gets shown as one that
-    // worked.
-    expect(fn(): object => Offers::mendedIn(repairSaying(aRunOf(anOutcomeOf(['outcome' => 'mostly'])))))
-        ->toThrow(OfferIsUnreadable::class, 'mostly');
+it('reads an outcome word this app has no word for as something, the repair it is about as it came, and as nothing worth another go', function (): void {
+    $run = Offers::mendedIn(repairSaying(aRunOf(anOutcomeOf(['outcome' => 'mostly']))));
+    $read = [];
+
+    foreach ($run as $one) {
+        $read[] = $one->said(
+            static fn(Repair $repair, WhatBecameOfIt $became): TheWordCarriedOut
+                => new TheWordCarriedOut(sprintf('%s/%s/%s/%s', $became->value, $became->worthAnotherGo() ? 'again' : 'not again', $repair->answers()->shown(), $repair->stated(static fn(string $does): TheWordCarriedOut => new TheWordCarriedOut($does))->said)),
+        )->said;
+    }
+
+    expect($read)->toBe(['something/not again/storage.one-filesystem/Move the library onto the larger disk'])
+        ->and($run->changed())->toBe(0);
 });
 
 it('names which record it could not read, rather than the envelope', function (): void {

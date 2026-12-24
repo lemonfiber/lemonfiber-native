@@ -92,4 +92,20 @@ final readonly class ARecipe
 
         return PluginLines::under('approval', ...array_values($approvals));
     }
+
+    /** Whether its run may be offered: when it runs is a word this app has. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->runs);
+    }
+
+    /** Its id, to ask a run of it by; one run at a time this app has no word for is refused. */
+    public function toRun(): string
+    {
+        if (! $this->isOffered()) {
+            throw NotAWordToSend::for('trigger');
+        }
+
+        return $this->id;
+    }
 }

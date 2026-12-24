@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_all;
 use function array_values;
 
 use ArrayIterator;
@@ -30,5 +31,11 @@ final readonly class ThePluginChanges implements IteratorAggregate
     public function getIterator(): Traversable
     {
         return new ArrayIterator($this->changes);
+    }
+
+    /** Whether a yes may be given beside them: each is said in words this app has. */
+    public function areOffered(): bool
+    {
+        return array_all($this->changes, static fn(APluginChange $change): bool => $change->isOffered());
     }
 }

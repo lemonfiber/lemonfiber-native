@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_column;
-
 use InvalidArgumentException;
-use Modules\Kernel\Api\HowFarItGoesBack;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -53,15 +49,6 @@ final class HistoryIsUnreadable extends InvalidArgumentException
         ));
     }
 
-    public static function reversal(string $said, int $position): self
-    {
-        return new self(sprintf(
-            'Change %d in the history envelope says it goes back `%s`, and this app reads %s. Guessing which was meant is how a change that cannot be undone gets shown as one that can.',
-            $position,
-            $said,
-            TheWordsItReads::quoted(...array_column(HowFarItGoesBack::cases(), 'value')),
-        ));
-    }
 
     /**
      * When a change was made did not arrive as the stack writes it.

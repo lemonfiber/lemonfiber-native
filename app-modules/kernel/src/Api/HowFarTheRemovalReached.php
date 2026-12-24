@@ -15,7 +15,7 @@ use function sprintf;
  * which the next removal takes. *Nothing* is what a reading nobody agreed to
  * says: nobody was taken out.
  */
-enum HowFarTheRemovalReached: string
+enum HowFarTheRemovalReached: string implements AWordFromTheStack
 {
     /** Gone from the media server and the request service, which is what removal means. */
     case Everywhere = 'everywhere';
@@ -25,6 +25,9 @@ enum HowFarTheRemovalReached: string
 
     /** Nobody was taken out, because nothing was agreed to. */
     case Nothing = 'nothing';
+
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 
     /**
      * Whether this is somebody fully out of the household.
@@ -41,6 +44,9 @@ enum HowFarTheRemovalReached: string
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.removal.revoked.%s', $this->value);
+        return match ($this) {
+            self::Everywhere, self::MediaServerOnly, self::Nothing => sprintf('stacks.removal.revoked.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

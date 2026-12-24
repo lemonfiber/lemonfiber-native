@@ -25,6 +25,10 @@ final readonly class APluginInstallAgreed
             throw APluginActWasNotRehearsed::before(ExtendingIt::Install);
         }
 
+        if (! $reading->isOffered()) {
+            throw NotAWordToSend::for('change, image or placeholder');
+        }
+
         return new self($source, $reading->agreement(), $approved->alsoIn($reading->approvals()), $reading->grantApprovals()->apartFrom($approved));
     }
 

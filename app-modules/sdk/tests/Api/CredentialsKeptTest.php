@@ -20,6 +20,7 @@ use Modules\Kernel\Api\TheCredentialsHeld;
 use Modules\Kernel\Api\WhatAGrantChangeCameTo;
 use Modules\Kernel\Api\WhereACredentialStands;
 use Modules\Kernel\Api\WhoMadeACredential;
+use Modules\Kernel\Api\WhoseCredentialItIs;
 use Modules\Sdk\Api\CredentialsIsUnreadable;
 use Modules\Sdk\Api\CredentialsKept;
 
@@ -294,11 +295,9 @@ it('refuses grants or a revoke that are missing or not what the contract says', 
     'a grant to nobody' => [['grants' => [[...aGrantOnTheCredentialsRead(), 'plugin' => ' ']]], 'Entry 0 of `grants` in the credentials envelope has no readable `plugin`'],
     'a grant of nothing' => [['grants' => [aGrantOnTheCredentialsRead(), [...aGrantOnTheCredentialsRead(), 'credential' => '']]], 'Entry 1 of `grants` in the credentials envelope has no readable `credential`'],
     'a grant of nobody\'s' => [['grants' => [array_diff_key(aGrantOnTheCredentialsRead(), ['of' => true])]], 'no readable `of`'],
-    'a grant of an owner with no case' => [['grants' => [[...aGrantOnTheCredentialsRead(), 'owner' => 'household']]], 'no readable `owner`'],
     'a grant of the operator\'s own naming a service' => [['grants' => [[...aGrantOnTheCredentialsRead(), 'owner' => 'operator']]], 'no readable `of`'],
     'a grant for nothing' => [['grants' => [[...aGrantOnTheCredentialsRead(), 'for' => 7]]], 'no readable `for`'],
     'a grant standing nowhere said' => [['grants' => [array_diff_key(aGrantOnTheCredentialsRead(), ['state' => true])]], 'no readable `state`'],
-    'a grant standing in a word with no case' => [['grants' => [[...aGrantOnTheCredentialsRead(), 'state' => 'pending']]], 'no readable `state`'],
     'a grant asked by a blank' => [['grants' => [[...aGrantOnTheCredentialsRead(), 'asks' => ' ']]], 'no readable `asks`'],
     'no revoke' => [['revoked' => null], 'no readable `revoked`'],
     'a revoke not a revoke' => [['revoked' => 'yes'], 'no readable `revoked`'],
@@ -365,4 +364,18 @@ it('reads a grant of the operator\'s own credential as theirs, granted or waitin
 
     expect(WhatTheContractAccepts::complaintsAbout('CredentialsEnvelope', ['api_version' => 1, 'kind' => 'credentials', 'data' => $data]))->toBe([])
         ->and(theGrantsRead($data))->toBe("tdarr|USENET_PASS|the operator|usenet|unsaid|waiting|tdarr-node\ntdarr|USENET_PASS|the operator|usenet|1761321600|granted|tdarr-node");
+});
+
+it('reads a grant whose owner or standing this app has no word for as something, which cannot be approved', function (): void {
+    $household = [...aPayloadHolding([]), 'grants' => [[...aGrantOnTheCredentialsRead(), 'owner' => 'household']]];
+    $alone = [...aPayloadHolding([]), 'grants' => [array_diff_key([...aGrantOnTheCredentialsRead(), 'owner' => 'household'], ['of' => true])]];
+    $pending = [...aPayloadHolding([]), 'grants' => [[...aGrantOnTheCredentialsRead(), 'state' => 'pending']]];
+
+    expect(theGrantsRead($household))->toBe('tdarr|plex.token|plex|library-scan|1761321600|granted|')
+        ->and(theGrantsRead($alone))->toBe('tdarr|plex.token||library-scan|1761321600|granted|')
+        ->and(theGrantsRead($pending))->toBe('tdarr|plex.token|plex|library-scan|1761321600|something|')
+        ->and([...CredentialsKept::in(credentialsSaying($household))->grants()][0]->whose())->toBe(WhoseCredentialItIs::Something)
+        ->and([...CredentialsKept::in(credentialsSaying($household))->grants()][0]->isOffered())->toBeFalse()
+        ->and([...CredentialsKept::in(credentialsSaying($pending))->grants()][0]->isOffered())->toBeFalse()
+        ->and([...CredentialsKept::in(credentialsSaying([...aPayloadHolding([]), 'grants' => [aGrantOnTheCredentialsRead()]]))->grants()][0]->isOffered())->toBeTrue();
 });

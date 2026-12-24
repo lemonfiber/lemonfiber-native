@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * What one step of a recipe came to when it ran, as the stack words it.
  */
-enum WhatAStepCameTo: string
+enum WhatAStepCameTo: string implements AWordFromTheStack
 {
     /** The call was made and answered as it should be. */
     case Answered = 'answered';
@@ -41,9 +41,15 @@ enum WhatAStepCameTo: string
     /** Its answer was larger than a recipe may read. */
     case Oversized = 'oversized';
 
+    /** A word the stack sends that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key a screen says it with. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('plugins.run.came.%s', $this->value);
+        return match ($this) {
+            self::Answered, self::Skipped, self::NotReached, self::Unreachable, self::Refused, self::Withheld, self::Declined, self::Unexpected, self::Uncaptured, self::Oversized => sprintf('plugins.run.came.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

@@ -236,6 +236,14 @@ it('reads an offer that leaves the cost out altogether as saying nothing', funct
         ->toBe('Show.Season1|4000|seeding at 0.80||The copy in the downloads tree goes with it|stop-seeding-show-season1-4000');
 });
 
+it('a standing this app has no word for is read as something, with the rest of the offer as it came', function (): void {
+    $known = whatTheOfferToLetGoSaid(aReleaserAnswered(MockResponse::make((string) json_encode(whatAStackSaysOfLettingItGo()))));
+    $unknown = whatTheOfferToLetGoSaid(aReleaserAnswered(MockResponse::make((string) json_encode(whatAStackSaysOfLettingItGo(['standing' => ['standing' => 'cross_seeded']])))));
+
+    expect($unknown)->toBe(str_replace('seeding at 0.80', 'something', $known))
+        ->and($known)->toContain('seeding at 0.80');
+});
+
 it('an offer this app cannot read is an answer it could not read, never a shorter offer', function (array $download, array $changed): void {
     expect(whatTheOfferToLetGoSaid(aReleaserAnswered(MockResponse::make((string) json_encode(whatAStackSaysOfLettingItGo($download, $changed))))))
         ->toEqual(KindOfObstacle::AnswerCouldNotBeRead->name);
@@ -249,7 +257,6 @@ it('an offer this app cannot read is an answer it could not read, never a shorte
     'a download below nothing' => [['bytes' => -1], []],
     'a blank cost' => [['consequence' => ' '], []],
     'a standing that is not one' => [['standing' => 'seeding'], []],
-    'a standing this app has no word for' => [['standing' => ['standing' => 'cross_seeded']], []],
     'a seeding download with no ratio' => [['standing' => ['standing' => 'seeding']], []],
 ]);
 

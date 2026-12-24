@@ -197,13 +197,13 @@ it('reads where the notes stand off the record\'s own state', function (string $
     'current' => ['current', HowTheNotesStand::Current],
     'pending' => ['pending', HowTheNotesStand::Pending],
     'stale' => ['stale', HowTheNotesStand::Stale],
+    'a word this app has no word for' => ['withdrawn', HowTheNotesStand::Something],
 ]);
 
-it('refuses a standing the contract does not have, or none at all', function (array $changelog, string $says): void {
+it('refuses a standing that is not a word, or none at all', function (array $changelog, string $says): void {
     expect(fn(): HowTheNotesStand => Changelogs::standing($changelog))
         ->toThrow(ChangelogIsUnreadable::class, $says);
 })->with([
-    'a word it does not have' => [['state' => 'withdrawn', 'releases' => []], '`withdrawn`'],
     'not a word' => [['state' => 3, 'releases' => []], '`state`'],
     'no state' => [['releases' => []], '`state`'],
 ]);

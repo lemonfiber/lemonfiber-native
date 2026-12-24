@@ -37,6 +37,12 @@ final readonly class WhatASettingFallsBackTo
         return new self(WhereADefaultComesFrom::Nowhere, ASettingValue::nothing(), TheServicesReadingIt::these());
     }
 
+    /** From somewhere the stack names in a word this app has no word for, with no value this app reads. */
+    public static function something(): self
+    {
+        return new self(WhereADefaultComesFrom::Something, ASettingValue::nothing(), TheServicesReadingIt::these());
+    }
+
     /** Where it comes from. */
     public function from(): WhereADefaultComesFrom
     {

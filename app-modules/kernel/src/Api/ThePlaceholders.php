@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_all;
 use function array_values;
 
 use ArrayIterator;
@@ -39,5 +40,11 @@ final readonly class ThePlaceholders implements Countable, IteratorAggregate
     public function count(): int
     {
         return count($this->placeholders);
+    }
+
+    /** Whether a yes may be given beside them: every form is a word this app has. */
+    public function areOffered(): bool
+    {
+        return array_all($this->placeholders, static fn(APlaceholder $placeholder): bool => $placeholder->isOffered());
     }
 }

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Design\View\Tone;
 use Modules\Kernel\Api\ACategoryOffered;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\ADownloadOnDisk;
@@ -29,8 +30,10 @@ use Modules\Kernel\Api\TheDownloadsOnDisk;
 use Modules\Kernel\Api\TheGlossary;
 use Modules\Kernel\Api\TheRoomOnOffer;
 use Modules\Kernel\Api\TheVolumes;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\TheWordsOnAScreen;
 use Modules\Kernel\Api\WhatALineIsAbout;
+use Modules\Kernel\Api\WhatAScreenIsAbout;
 use Modules\Kernel\Api\WhatAVolumeHolds;
 use Modules\Kernel\Api\WhatGettingItBackCosts;
 use Modules\Kernel\Api\WhatItOccupies;
@@ -283,12 +286,51 @@ it('lists each category the stack offers as costing nothing with its size, each 
         ->and($drawn->said())->toContain(roomSize('stacks.room.occupies', 5_000_000_000))
         ->and($drawn->said())->not->toContain(roomWords('stacks.room.nothing_costs_nothing'))
         ->and($drawn->offers())->toBe([roomWords('stacks.room.give_back'), roomWords('stacks.room.give_back'), roomWords('health.ask_again')])
-        ->and(array_map(static fn(ACategoryAsShown $category): string => $screen->goes()->about(AStacksScreen::GiveBack, $category->about), $screen->answer()->offered))
+        ->and(array_map(static fn(WhatAScreenIsAbout $about): string => $screen->goes()->about(AStacksScreen::GiveBack, $about), array_values(array_filter(array_map(static fn(ACategoryAsShown $category): ?WhatAScreenIsAbout => $category->about, $screen->answer()->offered)))))
         ->toBe([
             sprintf('/stacks/%s/give-back/orphaned', theStackWhoseRoomIsRead()->id()->stored()),
             sprintf('/stacks/%s/give-back/extracted', theStackWhoseRoomIsRead()->id()->stored()),
         ])
         ->and(array_map(static fn(ACategoryAsShown $category): int => $category->files, $screen->answer()->offered))->toBe([12, 3]);
+});
+
+it('says each word the stack has that this app has no word for beside the rest, and offers giving back no category it cannot name', function (): void {
+    $room = WhereTheRoomWent::measured(
+        TheVolumes::of(
+            AVolume::measured(WhatAVolumeHolds::Something, '/mnt/new', HowMuchRoomAVolumeHas::counted(AnAmountOfRoom::of(40_000_000_000, 'free'), AnAmountOfRoom::unread(), 0, AnAmountOfRoom::unread()), WhereTheRoomStands::Something, HowFreshAReadingIs::unsaid()),
+        ),
+        WhereTheRoomStands::Something,
+        TheAccount::of(
+            ALineOfTheAccount::for(WhatALineIsAbout::Something, WhatItOccupies::counted(7_000_000_000, 7_000_000_000), WhatGettingItBackCosts::Something),
+        ),
+        TheDownloadsOnDisk::of(
+            ADownloadOnDisk::standingUnnamed('A.Newer.Kind.Of.Download', 3_000_000_000, 'Something the stack says it costs'),
+        ),
+        TheRoomOnOffer::named(
+            'space-3f9a',
+            ACategoryOffered::holding(WhatALineIsAbout::Something, WhatItOccupies::counted(9_000_000_000, 9_000_000_000), 4),
+            ACategoryOffered::holding(WhatALineIsAbout::Orphaned, WhatItOccupies::counted(5_000_000_000, 5_000_000_000), 3),
+        ),
+        halted: false,
+    );
+    $screen = theRoomScreen(AStackThatMeasuresItsRoom::with($room));
+    $answer = $screen->answer();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($answer->tone)->toBe(Tone::Unknown->value)
+        ->and(array_map(static fn(AVolumeAsShown $v): array => [$v->holdsSaid, $v->standsSaid, $v->agoSaid, $v->readSaid, $v->point], $answer->volumes))->toBe([
+            [TheWordsForSomethingElse::SAID, TheWordsForSomethingElse::SAID, '', TheWordsForSomethingElse::SAID, '/mnt/new'],
+        ])
+        ->and(array_map(static fn(ACategoryAsShown $category): array => [$category->about, $category->aboutSaid, $category->notOffered], $answer->offered))->toBe([
+            [null, TheWordsForSomethingElse::SAID, TheWordsForSomethingElse::NOT_OFFERED],
+            [WhatALineIsAbout::Orphaned, 'stacks.room.about.orphaned', ''],
+        ])
+        ->and($drawn->said())->toContain(roomWords('words.something_else'))
+        ->and($drawn->said())->toContain(roomWords('words.update_to_do_it'))
+        ->and($drawn->said())->toContain('A.Newer.Kind.Of.Download')
+        ->and($drawn->said())->toContain('Something the stack says it costs')
+        ->and($drawn->said())->toContain(roomSize('stacks.room.occupies', 9_000_000_000))
+        ->and(array_values(array_filter($drawn->offers(), static fn(string $offer): bool => $offer === roomWords('stacks.room.give_back'))))->toBe([roomWords('stacks.room.give_back')]);
 });
 
 it('says so where nothing costs nothing to give back, and draws no control for it', function (): void {

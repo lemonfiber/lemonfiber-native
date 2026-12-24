@@ -22,6 +22,7 @@ final readonly class WhatPuttingARunBackWouldShow
      * @param int                             $whenCount     how many of that unit, where there is a unit
      * @param int                             $alongside     how many changes go with the run, as the record's row says
      * @param list<WhatOneRecordedChangeSays> $changes       every change the record holds under the stamp, in its order
+     * @param string                          $notOffered    the catalogue key said in place of the yes where a row says how far it goes back in a word this app has no word for, or empty
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -32,5 +33,6 @@ final readonly class WhatPuttingARunBackWouldShow
         public int $whenCount,
         public int $alongside,
         public array $changes,
+        public string $notOffered = '',
     ) {}
 }

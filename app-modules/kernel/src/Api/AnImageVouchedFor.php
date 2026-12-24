@@ -57,4 +57,10 @@ final readonly class AnImageVouchedFor
     {
         return $this->said;
     }
+
+    /** Whether a yes may be given beside it: how it is vouched for is a word this app has. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->standing);
+    }
 }

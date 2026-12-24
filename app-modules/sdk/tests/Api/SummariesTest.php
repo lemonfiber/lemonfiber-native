@@ -303,6 +303,7 @@ it('names no download where the stack has not said which are moving', function (
 })->with([
     'its source did not answer' => [['panel' => 'unavailable', 'data' => ['reason' => 'The download client did not answer']]],
     'its source is still being read' => [['panel' => 'pending']],
+    'it came back in a way this app has no word for' => [['panel' => 'stale', 'data' => []]],
 ]);
 
 it('refuses a summary whose downloads cannot be read, rather than naming fewer', function (mixed $transfers, string $said): void {
@@ -310,7 +311,7 @@ it('refuses a summary whose downloads cannot be read, rather than naming fewer',
 })->with([
     'no panel at all' => ['moving', '`transfers`'],
     'a panel in no state' => [['data' => []], '`panel`'],
-    'a panel in a state it has no word for' => [['panel' => 'stale', 'data' => []], '`panel`'],
+    'a panel in a state that is not a word' => [['panel' => 4, 'data' => []], '`panel`'],
     'a ready panel with no list' => [['panel' => 'ready', 'data' => 'two'], '`transfers`'],
     'a download that is not a row' => [['panel' => 'ready', 'data' => ['Dune']], '`transfers`'],
     'a download with a blank name' => [['panel' => 'ready', 'data' => [['name' => ' ']]], '`transfers`'],

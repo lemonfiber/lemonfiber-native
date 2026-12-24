@@ -345,13 +345,13 @@ it('refuses a standing that is not a word', function (): void {
         ->toThrow(UpkeepIsUnreadable::class, 'state');
 });
 
-it('refuses a standing this app has no case for', function (): void {
-    // `pending` is a word of the changelog's, and not one the pins are
-    // described in. Read here, it is a stack speaking a vocabulary this side
-    // does not know, and rendering the word itself would put lemonfiber's
-    // vocabulary on a screen in place of a sentence somebody wrote.
-    expect(fn(): object => theUpkeepIn(whatAStackSaysAboutItsUpkeep(differently: ['state' => 'pending'])))
-        ->toThrow(UpkeepIsUnreadable::class, 'pending');
+it('reads a standing this app has no word for as something, with the changelog and the release in use as they came', function (): void {
+    $upkeep = theUpkeepIn(whatAStackSaysAboutItsUpkeep(differently: ['state' => 'pending']));
+    $same = theUpkeepIn(whatAStackSaysAboutItsUpkeep());
+
+    expect($upkeep->againstThePins())->toBe(AgainstThePins::Something)
+        ->and(whatItIsOn($upkeep))->toBe(whatItIsOn($same))
+        ->and($upkeep->notes())->toBe($same->notes());
 });
 
 it('refuses a reading with nothing about what an update would change', function (): void {

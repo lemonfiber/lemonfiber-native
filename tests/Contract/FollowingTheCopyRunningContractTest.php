@@ -128,6 +128,7 @@ function whatIsBeingCopiedAsAWord(WhatIsBeingCopied $copying): string
                 working: static fn(): TheWordCarriedOut => new TheWordCarriedOut('working'),
                 paced: static fn(int $limit): TheWordCarriedOut => new TheWordCarriedOut(sprintf('paced to %d', $limit)),
                 stalled: static fn(Instant $wrote): TheWordCarriedOut => new TheWordCarriedOut(sprintf('stalled since %d', $wrote->epochSeconds())),
+                something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
             )->said,
         )),
     )->said;
@@ -236,13 +237,11 @@ it('hears a sign of life in a heartbeat, and closes when let go of', function ()
 
 it('says a refused session as refused, and a reading it cannot read as an answer it could not read', function (): void {
     $unreadable = [
-        ['what' => 'archive'],
         ['what' => null],
         ['started' => 'yesterday'],
         ['written' => -1],
         ['whole' => '2 GB'],
         ['part' => ' '],
-        ['state' => 'resting'],
         ['state' => null],
         ['state' => 'paced'],
         ['state' => 'stalled'],
@@ -272,6 +271,17 @@ it('reads a copy running over a scope this app has no word for as one, with the 
         ->toBe('backup of something since 1795563600: 734003200 of 2147483648, sonarr database, working');
 });
 
+it('reads what is copied and how it is going in a word this app has no word for as something, with the rest of the copy as it came', function (): void {
+    foreach ([[['what' => 'archive'], 'something of whole since'], [['state' => 'resting'], 'sonarr database, something']] as [$changed, $read]) {
+        MockClient::destroyGlobal();
+        MockClient::global([MockResponse::make(whatTheCoreSaysIsBeingCopied($changed))]);
+        $said = howTheCopyWasReadAsAWord(new CopyWatchers(new PinnedClients())->now(aHouseThatCopies(), theOperatorsSessionWhileCopying()));
+
+        expect($said)->toContain($read)
+            ->and($said)->toContain('734003200 of 2147483648');
+    }
+});
+
 it('stands in for a stack with payloads the contract would accept', function (): void {
     foreach ([whatTheCoreSaysIsBeingCopied(), whatTheCoreSaysIsBeingCopied(['state' => 'paced', 'limit' => 52_428_800]), whatTheCoreSaysIsBeingCopied(['what' => 'restore', 'state' => 'stalled', 'wrote' => 1_795_563_900]), whatTheCoreSaysIsBeingCopied(['scope' => ['scope' => 'service', 'name' => 'sonarr']]), whatTheCoreSaysIsBeingCopied(['scope' => ['scope' => 'existing', 'project' => 'media', 'trees' => [['host_path' => '/srv/arr', 'archive_path' => 'trees/0']]]]), nothingTheCoreIsCopying()] as $payload) {
         expect(WhatTheContractAccepts::complaintsAbout('CopyingEnvelope', $payload))
@@ -282,7 +292,7 @@ it('stands in for a stack with payloads the contract would accept', function ():
 it('opens the stream again on the next wake after one that said what it could not read, from past it, rather than saying it closed', function (): void {
     MockClient::destroyGlobal();
     $stack = MockClient::global([
-        MockResponse::make(aCopyingEvent(whatTheCoreSaysIsBeingCopied(['state' => 'resting']))),
+        MockResponse::make(aCopyingEvent(whatTheCoreSaysIsBeingCopied(['state' => null]))),
         MockResponse::make(aCopyingEvent(whatTheCoreSaysIsBeingCopied())),
     ]);
     $following = new CopyWatchers(new PinnedClients());

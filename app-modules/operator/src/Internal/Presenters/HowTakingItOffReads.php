@@ -9,6 +9,7 @@ use Modules\Kernel\Api\AnUninstall;
 use Modules\Kernel\Api\HowBig;
 use Modules\Kernel\Api\NamedOnTheManifest;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatItReaches;
 use Modules\Kernel\Api\WhatTakingItOffComesTo;
 use Modules\Kernel\Api\WhatWasLeftBehind;
@@ -95,6 +96,7 @@ final readonly class HowTakingItOffReads
                 => new WhatTakingItOffDidAsShown('uninstall.did.complete', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: []),
             partial: fn(NamedOnTheManifest $gone, NamedOnTheManifest $credentials, WhatWasLeftBehind $left): WhatTakingItOffDidAsShown
                 => new WhatTakingItOffDidAsShown('uninstall.did.partial', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: $this->left($left)),
+            something: static fn(): WhatTakingItOffDidAsShown => new WhatTakingItOffDidAsShown(TheWordsForSomethingElse::SAID, isFinished: false, gone: [], credentials: [], left: []),
         );
 
         $did = $did instanceof WhatTakingItOffDidAsShown ? $did : null;
@@ -159,6 +161,7 @@ final readonly class HowTakingItOffReads
             outside: $outside,
             volume: $manifest->volume(),
             copyFirst: $manifest->copyFirst(),
+            notOffered: $manifest->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
         );
     }
 

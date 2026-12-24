@@ -43,10 +43,10 @@ final readonly class TheRoomOnOffer implements Countable, IteratorAggregate
         return $this->agreement;
     }
 
-    /** Whether the offer holds a category about this. */
+    /** Whether the offer holds a category about this that giving back may be offered for. */
     public function holds(WhatALineIsAbout $about): bool
     {
-        return array_any($this->categories, fn(ACategoryOffered $category): bool => $category->about() === $about);
+        return array_any($this->categories, fn(ACategoryOffered $category): bool => $category->isOffered() && $category->about() === $about);
     }
 
     /** @return Traversable<int, ACategoryOffered> */

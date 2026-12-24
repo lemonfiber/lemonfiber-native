@@ -303,6 +303,27 @@ it('sends nothing for a category the offer it holds does not hold, once the scre
         ->and($screen->wasAgreedTo())->toBeFalse();
 });
 
+it('sends nothing for a category the stack offers in a word this app has no word for, opened on that word or agreed to after another', function (): void {
+    $somethingElse = ACategoryOffered::holding(WhatALineIsAbout::Something, WhatItOccupies::counted(9_000_000_000, 9_000_000_000), 4);
+    $measuring = AStackThatMeasuresItsRoom::with(aRoomOffering($somethingElse, theOrphansOnOffer()));
+    $givingBack = AStackThatGivesBackRoom::untouched();
+    $opened = theGivingBackScreen($measuring, $givingBack, category: WhatALineIsAbout::Something->value);
+
+    expect($opened->answer()->namesACategory)->toBeFalse()
+        ->and($measuring->askings())->toBe(0);
+
+    $opened->agree();
+
+    $screen = theGivingBackScreen($measuring, $givingBack);
+    $screen->answer();
+    $screen->setParams(['stack' => theStackRoomIsGivenBackOn()->id()->stored(), 'about' => WhatALineIsAbout::Something->value]);
+    $screen->agree();
+
+    expect($givingBack->asked())->toBe([])
+        ->and($opened->wasAgreedTo())->toBeFalse()
+        ->and($screen->wasAgreedTo())->toBeFalse();
+});
+
 it('names no category where it was opened on none the stack gives, and asks the stack nothing', function (mixed $category): void {
     $measuring = AStackThatMeasuresItsRoom::with(aRoomOffering(theOrphansOnOffer()));
     $screen = theGivingBackScreen($measuring, AStackThatGivesBackRoom::untouched(), category: $category);

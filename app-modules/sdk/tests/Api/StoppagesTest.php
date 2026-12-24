@@ -136,7 +136,7 @@ it('names the position of the row it refused rather than always the first', func
         'a row with no title' => ['service' => 'radarr', 'stage' => 'searching'],
         'a row with a blank title' => aStalledRow('   ', 'radarr', 'searching'),
         'a row with no service' => ['title' => 'A film', 'stage' => 'searching'],
-        'a row at a stage this app does not read' => aStalledRow('A film', 'radarr', 'transmuting'),
+        'a row with no stage' => ['title' => 'A film', 'service' => 'radarr'],
     ];
 
     foreach ($each as $second => $row) {
@@ -147,14 +147,11 @@ it('names the position of the row it refused rather than always the first', func
     }
 });
 
-it('a stage this app does not recognise names what it does read', function (): void {
-    // The accepted list comes from the enum rather than a sentence written in
-    // the message, so a case added to the contract cannot leave the refusal
-    // describing the old vocabulary.
-    expect(fn(): Stalled => Stoppages::in(stuckSaying([
+it('reads a stage this app has no word for as something, with its title, its service and the rows beside it as they came', function (): void {
+    expect(everyRowIn(Stoppages::in(stuckSaying([
         'incomplete' => false,
-        'items' => [aStalledRow('A film', 'radarr', 'transmuting')],
-    ])))->toThrow(StuckIsUnreadable::class, '`not-monitored`');
+        'items' => [aStalledRow('A film', 'radarr', 'transmuting'), aStalledRow('A series', 'sonarr', 'downloaded')],
+    ]))))->toBe('A film/radarr/something | A series/sonarr/downloaded');
 });
 
 it('stands in for a stack with a payload the contract would accept', function (): void {

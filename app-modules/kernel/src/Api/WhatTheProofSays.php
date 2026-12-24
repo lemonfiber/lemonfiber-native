@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * Whether an automation's proof held against real data, by the wire's word.
  */
-enum WhatTheProofSays: string
+enum WhatTheProofSays: string implements AWordFromTheStack
 {
     /** The proof held against real data. */
     case Working = 'working';
@@ -20,9 +20,15 @@ enum WhatTheProofSays: string
     /** The stack could not tell. */
     case Unknown = 'unknown';
 
+    /** A word the stack sends that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this answer, on the automations screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('automations.proof.%s', $this->value);
+        return match ($this) {
+            self::Working, self::Unproven, self::Unknown => sprintf('automations.proof.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

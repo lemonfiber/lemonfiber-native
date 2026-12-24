@@ -146,8 +146,14 @@ it('refuses what it cannot read, naming where it sits', function (array $data, s
     'a failure with no faults' => [aStatusWithMarks(['marked' => [['service' => 'sonarr', 'stands' => ['is' => 'stopped'], 'proofs' => [aProofTheMarkNames(['came_to' => ['outcome' => 'failed']])]]]]), 'marked.0.proofs.0.came_to.faults'],
 ]);
 
-it('names every word a mark may stand by, and every outcome, when it meets one it does not', function (): void {
+it('names every word a mark may stand by when it meets one it does not, and every outcome a proof asked comes to when one says it was not asked', function (): void {
+    $notAsked = whyTheMarksWereRefused(aStatusWithMarks(['marked' => [['service' => 'sonarr', 'stands' => ['is' => 'stopped'], 'proofs' => [aProofTheMarkNames(['came_to' => ['outcome' => 'not_asked']])]]]]));
+
     expect(whyTheMarksWereRefused(aStatusWithMarks(['marked' => [['service' => 'sonarr', 'stands' => ['is' => 'paused']]]])))->toContain('`paused`', '`stopped`', '`running`')
-        ->and(whyTheMarksWereRefused(aStatusWithMarks(['marked' => [['service' => 'sonarr', 'stands' => ['is' => 'stopped'], 'proofs' => [aProofTheMarkNames(['came_to' => ['outcome' => 'maybe']])]]]])))->toContain('`maybe`', 'passed')
-        ->and(whyTheMarksWereRefused(aStatusWithMarks(['marked' => [['service' => 'sonarr', 'stands' => ['is' => 'stopped'], 'proofs' => [aProofTheMarkNames(['came_to' => ['outcome' => 'maybe']])]]]])))->not->toContain('not_asked');
+        ->and($notAsked)->toContain('`not_asked`', '`passed`')
+        ->and($notAsked)->not->toContain('`something`');
+});
+
+it('reads a proof that came to a word this app has no word for as something', function (): void {
+    expect(whyTheMarksWereRefused(aStatusWithMarks(['marked' => [['service' => 'sonarr', 'stands' => ['is' => 'stopped'], 'proofs' => [aProofTheMarkNames(['came_to' => ['outcome' => 'maybe']])]]]])))->toBe('read');
 });

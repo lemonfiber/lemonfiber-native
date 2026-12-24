@@ -66,6 +66,7 @@ final readonly class HowAServiceReads
             )),
             runsFor: $runsFor,
             isInstalled: $isInstalled,
+            notOffered: WhetherAYesIsOffered::where(agreeable: true, saidInWordsThisAppHas: $daemon->isOffered())->notOffered,
         );
     }
 
@@ -84,6 +85,7 @@ final readonly class HowAServiceReads
             HowAServiceRuns::Starting => Tone::Working->value,
             HowAServiceRuns::Stopped, HowAServiceRuns::Absent => Tone::Attention->value,
             HowAServiceRuns::Failed, HowAServiceRuns::CrashLooping, HowAServiceRuns::Unhealthy => Tone::Trouble->value,
+            HowAServiceRuns::Something => Tone::Unknown->value,
         };
     }
 

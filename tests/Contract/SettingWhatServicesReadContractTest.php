@@ -634,6 +634,13 @@ it('comes away with the obstacle where the stack could not be asked or its work 
     'an answer that is not one' => [MockResponse::make('not json at all'), KindOfObstacle::AnswerCouldNotBeRead],
 ]);
 
+it('reads a default from somewhere this app has no word for as something, with the rest of the change as it came', function (): void {
+    $finished = MockResponse::make((string) json_encode(whatAStackSaysOfAChangeToASetting(['settings' => [['setting' => 'vpn.countries', 'value' => 'Germany', 'default' => ['of' => 'plugin', 'value' => 'Germany']]]], [])));
+
+    expect(whatTheSettingChangeCameTo(aTunerAnswered($finished)->whatBecameOf(aStackWhoseSettingsAreRead(), theSessionTheSettingsAreReadWith(), Job::named('a-job'))))
+        ->toBe('rehearsed|vpn.countries:default>Germany(something)|regenerates gluetun|restarts gluetun,qbittorrent|starts |waiting |settings-set:vpn.countries:7||3 settings');
+});
+
 it('reads work that came back unreadable as an answer it could not read', function (array $change, array $changed): void {
     $finished = MockResponse::make((string) json_encode(whatAStackSaysOfAChangeToASetting($change, $changed)));
 
@@ -651,7 +658,6 @@ it('reads work that came back unreadable as an answer it could not read', functi
     'a move whose cost is not text' => [['settings' => [['setting' => 'vpn.countries', 'value' => 'Germany', 'default' => ['of' => 'none'], 'consequence' => 7]]], []],
     'a move with no default' => [['settings' => [['setting' => 'vpn.countries', 'value' => 'Germany']]], []],
     'a default that is a word' => [['settings' => [[...['setting' => 'vpn.countries', 'value' => 'Germany', 'default' => 'none']]]], []],
-    'a default from nowhere this app knows' => [['settings' => [[...['setting' => 'vpn.countries', 'value' => 'Germany', 'default' => ['of' => 'plugin', 'value' => 'Germany']]]]], []],
     'a default with no word for where it comes from' => [['settings' => [[...['setting' => 'vpn.countries', 'value' => 'Germany', 'default' => ['value' => 'Germany']]]]], []],
     'the core\'s default with no value' => [['settings' => [[...['setting' => 'vpn.countries', 'value' => 'Germany', 'default' => ['of' => 'core']]]]], []],
     'a declared default whose value is not text' => [['settings' => [[...['setting' => 'vpn.countries', 'value' => 'Germany', 'default' => ['of' => 'declared', 'value' => 3]]]]], []],
