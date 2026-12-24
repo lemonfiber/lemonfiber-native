@@ -17,15 +17,9 @@ final readonly class NotYetSwept
 {
     /** @var array<string, string> by file, relative to the repository, the area that sweeps it */
     public const array IN = [
-        'app-modules/sdk/src/Api/AlertsHeard.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/Fillers.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/Holdings.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/HowTheLineIs.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/HowWhereAlertsGoRead.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/Lines.php' => 'services',
-        'app-modules/sdk/src/Api/Problems.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/Reports.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/Summaries.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/TheAnnouncesRead.php' => 'services',
         'app-modules/sdk/src/Api/TheCleanupRead.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/TheCrossSeedingRead.php' => 'services',
@@ -39,7 +33,6 @@ final readonly class NotYetSwept
         'app-modules/sdk/src/Api/WhatCanBeAskedForCameTo.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/WhatFlaggingCameTo.php' => 'services',
         'app-modules/sdk/src/Api/WhatForgettingCameTo.php' => 'services',
-        'app-modules/sdk/src/Api/WhatIsTold.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/WhatPausingCameTo.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/WhatTheLineCameTo.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/WhatTheStartCameTo.php' => 'services',
@@ -51,7 +44,6 @@ final readonly class NotYetSwept
         'app-modules/sdk/src/Internal/ACredentialRead.php' => 'credentials, household and setup',
         'app-modules/sdk/src/Internal/ASubtitledItemRead.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Internal/HowAScoreIsExplained.php' => 'services',
-        'app-modules/sdk/src/Internal/StoppedRows.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Internal/SubtitleProvidersRead.php' => 'services',
         'app-modules/sdk/src/Internal/TheMarksRead.php' => 'services',
         'app-modules/sdk/src/Internal/WhatAQualityAnswerCarries.php' => 'services',

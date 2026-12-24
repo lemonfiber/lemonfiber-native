@@ -112,19 +112,15 @@ it('skips an alert it cannot read, notes why without what the stack sent, and st
         ->toEqual([AnAlert::raised(WhatTheCoreDecided::toSay('vpn.down'), WhichWayItWent::Onset, AnAlertsName::of('vpn.tunnel#2'), AnAlertsSort::of(KindOfNotification::Problem, Severity::Critical))])
         ->and($notes->noted())->toHaveCount(1)
         ->and($notes->noted()[0])->toStartWith('alert: skipped one this app cannot read')
-        ->and($notes->noted()[0])->not->toContain('Click here')
-        ->and($notes->noted()[0])->not->toContain('sideways');
+        ->and($notes->noted()[0])->not->toContain('Click here');
 })->with([
     'no kind' => [['kind' => ' ']],
     'a kind that is a sentence' => [['kind' => 'Click here to restore your files']],
     'a kind in capitals' => [['kind' => 'VPN.Down']],
     'no way it went' => [['moment' => null]],
-    'a way this app does not read' => [['moment' => 'sideways']],
     'a name that is not words' => [['id' => 7]],
     'no payload' => [['kind' => null, 'moment' => null]],
-    'a kind of notification this app does not read' => [['notification' => 'sideways']],
     'no severity' => [['severity' => null]],
-    'a severity this app does not read' => [['severity' => 'sideways']],
 ]);
 
 it('hears the kind of notification and the severity each alert carried, and a problem where it carried no kind', function (): void {
@@ -135,6 +131,20 @@ it('hears the kind of notification and the severity each alert carried, and a pr
 
     expect(array_map(static fn(AnAlert $alert): AnAlertsSort => $alert->sort(), iterator_to_array($heard->theAlerts(), preserve_keys: false)))
         ->toEqual([AnAlertsSort::of(KindOfNotification::Backup, Severity::Advisory), AnAlertsSort::of(KindOfNotification::Problem, Severity::Error)]);
+});
+
+it('hears an alert whose way, kind of notification and severity it has no word for, as such, beside the rest', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make(sprintf('%s%s', anAlertEvent(['moment' => 'from-a-newer-stack', 'notification' => 'from-a-newer-stack', 'severity' => 'from-a-newer-stack']), anAlertEvent()))]);
+    $notes = new NotesKeptInMemory();
+
+    $heard = new Listeners(new PinnedClients(), $notes, WhereHearingLeftOffInMemory::nowhere())->howItIs(TheStreamListenedTo::aStack(), TheStreamListenedTo::theSession());
+
+    expect(iterator_to_array($heard->theAlerts(), preserve_keys: false))->toEqual([
+        AnAlert::raised(WhatTheCoreDecided::toSay('vpn.down'), WhichWayItWent::Something, AnAlertsName::of('vpn.tunnel#2'), AnAlertsSort::of(KindOfNotification::Something, Severity::Something)),
+        AnAlert::raised(WhatTheCoreDecided::toSay('vpn.down'), WhichWayItWent::Onset, AnAlertsName::of('vpn.tunnel#2'), AnAlertsSort::of(KindOfNotification::Problem, Severity::Critical)),
+    ])
+        ->and($notes->noted())->toBe([]);
 });
 
 it('stands in for a stack with an alert the contract would accept', function (): void {

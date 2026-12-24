@@ -8,6 +8,7 @@ use Modules\Connection\Api\WhereTheCodeGot;
 use Modules\Kernel\Api\Category;
 use Modules\Kernel\Api\Conclusion;
 use Modules\Kernel\Api\HowItWasRead;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhyNothingWasScanned;
 use Modules\Operator\Internal\WhereTheFirstRunIs;
 use Tests\Support\Catalogue;
@@ -107,14 +108,15 @@ it('a case value is the catalogue stem, so the two cannot drift apart', function
         expect($got->saidUnderTheField())->toBe(sprintf('connection.the_code_is_%s', $got->value), $got->name);
     }
 
+    // A set's case for a word this app has no word for is said in the words every such case shares.
     foreach (Conclusion::cases() as $conclusion) {
         expect($conclusion->saidOnTheScreen())
-            ->toBe(sprintf('health.conclusion.%s', $conclusion->value), $conclusion->name);
+            ->toBe($conclusion === Conclusion::Something ? TheWordsForSomethingElse::SAID : sprintf('health.conclusion.%s', $conclusion->value), $conclusion->name);
     }
 
     foreach (Category::cases() as $category) {
         expect($category->saidOnTheScreen())
-            ->toBe(sprintf('health.category.%s', $category->value), $category->name);
+            ->toBe($category === Category::Something ? TheWordsForSomethingElse::SAID : sprintf('health.category.%s', $category->value), $category->name);
     }
 
     foreach (WhyNothingWasScanned::cases() as $why) {

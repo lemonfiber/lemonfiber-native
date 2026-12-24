@@ -10,11 +10,14 @@ use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\Availability;
 use Modules\Kernel\Api\Awaiting;
 use Modules\Kernel\Api\AWordFromTheStack;
+use Modules\Kernel\Api\Category;
+use Modules\Kernel\Api\Conclusion;
 use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\HowAKeyIsScoped;
 use Modules\Kernel\Api\HowAnImageIsVouchedFor;
 use Modules\Kernel\Api\HowAServiceRuns;
 use Modules\Kernel\Api\HowAVolumeWasRead;
+use Modules\Kernel\Api\HowDeliveryStands;
 use Modules\Kernel\Api\HowFarAHolderWasReached;
 use Modules\Kernel\Api\HowFarItGoesBack;
 use Modules\Kernel\Api\HowFarSetupGot;
@@ -22,6 +25,8 @@ use Modules\Kernel\Api\HowFarTheRemovalReached;
 use Modules\Kernel\Api\HowItEnded;
 use Modules\Kernel\Api\HowItIsHosted;
 use Modules\Kernel\Api\HowItSettled;
+use Modules\Kernel\Api\HowItStands;
+use Modules\Kernel\Api\HowItStopped;
 use Modules\Kernel\Api\HowItWasReached;
 use Modules\Kernel\Api\HowLemonfiberWasInstalled;
 use Modules\Kernel\Api\HowMuchItMatters;
@@ -32,9 +37,14 @@ use Modules\Kernel\Api\HowTheImportLinked;
 use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\HowToUndoIt;
+use Modules\Kernel\Api\KindOfAlertBackEnd;
+use Modules\Kernel\Api\KindOfNotification;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
+use Modules\Kernel\Api\Overall;
+use Modules\Kernel\Api\Severity;
 use Modules\Kernel\Api\Stage;
 use Modules\Kernel\Api\Stance;
+use Modules\Kernel\Api\Standing;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WalkthroughStep;
 use Modules\Kernel\Api\WhatAChangePuts;
@@ -83,6 +93,7 @@ use Modules\Kernel\Api\WhetherTheyCanAsk;
 use Modules\Kernel\Api\WhichRemoval;
 use Modules\Kernel\Api\WhichScope;
 use Modules\Kernel\Api\WhichWalk;
+use Modules\Kernel\Api\WhichWayItWent;
 use Modules\Kernel\Api\WhoMadeACredential;
 use Modules\Kernel\Api\WhoseCredentialItIs;
 use Modules\Kernel\Api\WhoSetIt;
@@ -152,6 +163,17 @@ function everySetOfWordsFromTheStack(): array
         'WhoSetIt' => [WhoSetIt::cases(), WhoSetIt::Something, static fn(string $said): ?AWordFromTheStack => WhoSetIt::tryFrom($said)],
         'WhoSettledIt' => [WhoSettledIt::cases(), WhoSettledIt::Something, static fn(string $said): ?AWordFromTheStack => WhoSettledIt::tryFrom($said)],
         'WhyTheWalkthroughStopped' => [WhyTheWalkthroughStopped::cases(), WhyTheWalkthroughStopped::Something, static fn(string $said): ?AWordFromTheStack => WhyTheWalkthroughStopped::tryFrom($said)],
+        'Category' => [Category::cases(), Category::Something, static fn(string $said): ?AWordFromTheStack => Category::tryFrom($said)],
+        'Conclusion' => [Conclusion::cases(), Conclusion::Something, static fn(string $said): ?AWordFromTheStack => Conclusion::tryFrom($said)],
+        'HowDeliveryStands' => [HowDeliveryStands::cases(), HowDeliveryStands::Something, static fn(string $said): ?AWordFromTheStack => HowDeliveryStands::tryFrom($said)],
+        'HowItStands' => [HowItStands::cases(), HowItStands::Something, static fn(string $said): ?AWordFromTheStack => HowItStands::tryFrom($said)],
+        'HowItStopped' => [HowItStopped::cases(), HowItStopped::Something, static fn(string $said): ?AWordFromTheStack => HowItStopped::tryFrom($said)],
+        'KindOfAlertBackEnd' => [KindOfAlertBackEnd::cases(), KindOfAlertBackEnd::Something, static fn(string $said): ?AWordFromTheStack => KindOfAlertBackEnd::tryFrom($said)],
+        'KindOfNotification' => [KindOfNotification::cases(), KindOfNotification::Something, static fn(string $said): ?AWordFromTheStack => KindOfNotification::tryFrom($said)],
+        'Overall' => [Overall::cases(), Overall::Something, static fn(string $said): ?AWordFromTheStack => Overall::tryFrom($said)],
+        'Severity' => [Severity::cases(), Severity::Something, static fn(string $said): ?AWordFromTheStack => Severity::tryFrom($said)],
+        'Standing' => [Standing::cases(), Standing::Something, static fn(string $said): ?AWordFromTheStack => Standing::tryFrom($said)],
+        'WhichWayItWent' => [WhichWayItWent::cases(), WhichWayItWent::Something, static fn(string $said): ?AWordFromTheStack => WhichWayItWent::tryFrom($said)],
         'APlaceholderForm' => [APlaceholderForm::cases(), APlaceholderForm::Something, static fn(string $said): ?AWordFromTheStack => APlaceholderForm::tryFrom($said)],
         'HowAServiceRuns' => [HowAServiceRuns::cases(), HowAServiceRuns::Something, static fn(string $said): ?AWordFromTheStack => HowAServiceRuns::tryFrom($said)],
         'HowAnImageIsVouchedFor' => [HowAnImageIsVouchedFor::cases(), HowAnImageIsVouchedFor::Something, static fn(string $said): ?AWordFromTheStack => HowAnImageIsVouchedFor::tryFrom($said)],

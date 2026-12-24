@@ -11,6 +11,7 @@ use Modules\Kernel\Api\Category;
 use Modules\Kernel\Api\Check;
 use Modules\Kernel\Api\Conclusion;
 use Modules\Kernel\Api\Finding;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\WhatARunCovers;
 use Modules\Kernel\Api\WhatTheCheckSaid;
 use Modules\Kernel\Api\WhoPutItThere;
@@ -36,4 +37,22 @@ it('takes the arm it was made on, handing a family its family', function (): voi
 
     expect($said(WhatARunCovers::everyCheck()))->toBe('every')
         ->and($said(WhatARunCovers::theFamily(Category::Network)))->toBe('network');
+});
+
+it('offers every run but one of a family this app has no word for, and so does a finding of that family', function (): void {
+    expect(WhatARunCovers::everyCheck()->isOffered())->toBeTrue()
+        ->and(WhatARunCovers::theFamily(Category::Vpn)->isOffered())->toBeTrue()
+        ->and(WhatARunCovers::theFamily(Category::Something)->isOffered())->toBeFalse()
+        ->and(aFindingAbout(Category::Vpn)->isOffered())->toBeTrue()
+        ->and(aFindingAbout(Category::Something)->isOffered())->toBeFalse();
+});
+
+it('is sent for every check or a family it names, and refuses a family this app has no word for before anything is asked', function (): void {
+    $every = WhatARunCovers::everyCheck();
+    $vpn = WhatARunCovers::theFamily(Category::Vpn);
+
+    expect($every->toBeSent())->toBe($every)
+        ->and($vpn->toBeSent())->toBe($vpn)
+        ->and(static fn(): WhatARunCovers => WhatARunCovers::theFamily(Category::Something)->toBeSent())
+        ->toThrow(NotAWordToSend::class, 'A family of checks this app has no word for was about to be asked for');
 });

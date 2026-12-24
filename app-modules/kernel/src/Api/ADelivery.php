@@ -12,4 +12,10 @@ final readonly class ADelivery
         public KindOfNotification $kind,
         public HowADeliveryEnded $ended,
     ) {}
+
+    /** Whether its kind may be switched off: not where the kind is one this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->kind);
+    }
 }

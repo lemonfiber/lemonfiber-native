@@ -17,11 +17,11 @@ enum HowItIsWorded: string
 
     case SomeMayBeMissing = 'missing';
 
-    /** The words for an alert that went this way. */
+    /** The words for an alert that went this way: an onset's where the way is one this app has no word for. */
     public static function forAnAlert(WhichWayItWent $way): self
     {
         return match ($way) {
-            WhichWayItWent::Onset => self::Onset,
+            WhichWayItWent::Onset, WhichWayItWent::Something => self::Onset,
             WhichWayItWent::Resolved => self::Resolved,
         };
     }

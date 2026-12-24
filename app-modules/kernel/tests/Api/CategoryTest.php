@@ -10,7 +10,7 @@ use function it;
 
 use Modules\Kernel\Api\Category;
 
-it('reads the nine the server recognises', function (): void {
+it('reads the nine the server recognises, and a case for a word this app has no word for', function (): void {
     expect(array_map(
         static fn(Category $category): string => $category->value,
         Category::cases(),
@@ -24,5 +24,6 @@ it('reads the nine the server recognises', function (): void {
         'providers',
         'queue',
         'config',
+        'something',
     ]);
 });

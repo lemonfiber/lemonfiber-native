@@ -4,14 +4,19 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Tests\Api;
 
+use function array_filter;
 use function expect;
 use function it;
 use function iterator_to_array;
 
+use Modules\Kernel\Api\ADelivery;
 use Modules\Kernel\Api\AnAlertsSort;
+use Modules\Kernel\Api\HowADeliveryEnded;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\KindOfNotification;
 use Modules\Kernel\Api\KindsOfNotification;
 use Modules\Kernel\Api\Severity;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatMayReachThePhone;
 
 use function sprintf;
@@ -87,7 +92,26 @@ it('carries the kind and the severity it was sorted by', function (): void {
 
 it('names each kind for the notification page by its wire word', function (KindOfNotification $kind): void {
     expect($kind->saidOnTheScreen())->toBe(sprintf('notifications.kind.%s', $kind->value));
-})->with(KindOfNotification::cases());
+})->with(array_filter(KindOfNotification::cases(), static fn(KindOfNotification $kind): bool => $kind !== KindOfNotification::Something));
+
+it('tells a problem of a severity this app has no word for at every floor, so it reaches the phone first of all', function (Severity $floor): void {
+    expect(WhatMayReachThePhone::everything()->lets(AnAlertsSort::of(KindOfNotification::Problem, Severity::Something)))->toBeTrue()
+        ->and(WhatMayReachThePhone::everything()->withFloor($floor)->lets(AnAlertsSort::of(KindOfNotification::Problem, Severity::Something)))->toBeTrue();
+})->with(array_filter(Severity::cases(), static fn(Severity $floor): bool => $floor->mayBeAFloor()));
+
+it('never switches off a kind this app has no word for, which always reaches the phone', function (): void {
+    $chosen = WhatMayReachThePhone::everything()->withOff(KindOfNotification::Something);
+    $sort = AnAlertsSort::of(KindOfNotification::Something, Severity::Advisory);
+
+    expect(iterator_to_array($chosen->switchedOff(), preserve_keys: false))->toBe([])
+        ->and($chosen->lets($sort))->toBeTrue()
+        ->and(WhatMayReachThePhone::from(Severity::Advisory, KindOfNotification::Something)->lets($sort))->toBeTrue()
+        ->and($sort->isOffered())->toBeFalse()
+        ->and(AnAlertsSort::of(KindOfNotification::Backup, Severity::Advisory)->isOffered())->toBeTrue()
+        ->and(new ADelivery(Instant::atEpochSeconds(1), KindOfNotification::Something, HowADeliveryEnded::sent())->isOffered())->toBeFalse()
+        ->and(new ADelivery(Instant::atEpochSeconds(1), KindOfNotification::Backup, HowADeliveryEnded::sent())->isOffered())->toBeTrue()
+        ->and(KindOfNotification::Something->saidOnTheScreen())->toBe(TheWordsForSomethingElse::SAID);
+});
 
 it('tells that some alerts may be missing until the operator turns it off, kept through every other choice', function (): void {
     $off = WhatMayReachThePhone::everything()->tellingWhenSomeMayBeMissing(told: false);

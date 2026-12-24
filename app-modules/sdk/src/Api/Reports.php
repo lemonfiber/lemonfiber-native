@@ -32,6 +32,7 @@ use Modules\Sdk\Api\Fields\DoctorField;
 use Modules\Sdk\Internal\Attributions;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\TheCheckThatDisturbs;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -139,7 +140,7 @@ final readonly class Reports
 
     private static function overall(string $said): Overall
     {
-        return Overall::tryFrom($said) ?? throw ReportIsUnreadable::overall($said);
+        return TheWord::in(Overall::tryFrom($said), Overall::Something);
     }
 
     /**
@@ -271,7 +272,7 @@ final readonly class Reports
 
     private static function category(string $said): Category
     {
-        return Category::tryFrom($said) ?? throw ReportIsUnreadable::category($said);
+        return TheWord::in(Category::tryFrom($said), Category::Something);
     }
 
     /**
@@ -318,6 +319,7 @@ final readonly class Reports
                 self::saidIn($verdict, WireField::Reason, $position),
                 self::remedy($verdict, $position),
             ),
+            Conclusion::Something => WhatTheCheckSaid::somethingElse(),
         };
     }
 
@@ -380,31 +382,23 @@ final readonly class Reports
     /**
      * How much a problem matters, as the engine judged it.
      *
-     * Refused rather than defaulted where the word is not one this app knows: a
-     * verdict whose severity reads as advisory because it could not be parsed
-     * is a fault shown quietly, and quiet is the one thing a critical finding
-     * must not be. {@see self::category()} makes the same argument about a
-     * check's family.
-     *
-     * @throws ReportIsUnreadable
+     * A word this app has no word for is read as {@see Severity::Something},
+     * which ranks as the worst, so it is never shown quietly.
      */
     private static function severity(string $said): Severity
     {
-        return Severity::tryFrom($said) ?? throw ReportIsUnreadable::severity($said);
+        return TheWord::in(Severity::tryFrom($said), Severity::Something);
     }
 
     /**
      * Where a problem stands with respect to being fixed.
      *
-     * Refused the same way and for a sharper reason: the distinction between
-     * `Actionable` and `Guided` decides whether a screen offers a button, so a
-     * word this app cannot read must not become the arm that offers one.
-     *
-     * @throws ReportIsUnreadable
+     * A word this app has no word for is read as {@see Standing::Something},
+     * which offers no button.
      */
     private static function standing(string $said): Standing
     {
-        return Standing::tryFrom($said) ?? throw ReportIsUnreadable::standing($said);
+        return TheWord::in(Standing::tryFrom($said), Standing::Something);
     }
 
     /**
@@ -485,6 +479,6 @@ final readonly class Reports
     {
         $said = self::saidIn($verdict, WireField::Outcome, $position);
 
-        return Conclusion::tryFrom($said) ?? throw ReportIsUnreadable::outcome($said);
+        return TheWord::in(Conclusion::tryFrom($said), Conclusion::Something);
     }
 }

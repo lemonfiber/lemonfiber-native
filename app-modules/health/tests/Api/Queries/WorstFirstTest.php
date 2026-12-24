@@ -210,3 +210,14 @@ it('leaves the findings it was given alone', function (): void {
 
     expect(checksIn($findings))->toBe(['passed.one', 'failed.one']);
 });
+
+it('puts a problem of a severity this app has no word for first of all, and a verdict it has no word for above every graded one', function (): void {
+    $ordered = new WorstFirst()->over(Findings::of(
+        costing('critical.one', Severity::Critical),
+        costing('advisory.one', Severity::Advisory),
+        Finding::of(Check::of('unnamed.verdict'), Category::Vpn, 'A check that ran', Conclusion::Something, WhatTheCheckSaid::somethingElse(), WhoPutItThere::bundled()),
+        costing('unnamed.severity', Severity::Something),
+    ));
+
+    expect(checksIn($ordered))->toBe(['unnamed.verdict', 'unnamed.severity', 'critical.one', 'advisory.one']);
+});

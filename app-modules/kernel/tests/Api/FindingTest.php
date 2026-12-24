@@ -126,6 +126,7 @@ it('a finding carries the code, the meaning and the remedy the core produced', f
         couldNotSay: static fn(string $reason, Remedies $remedies): Code => Code::of(
             sprintf('could-not-say|%s|%d', $reason, $remedies->count()),
         ),
+        somethingElse: static fn(): Code => Code::of('something-else'),
     );
 
     expect($shown->shown())->toBe(
@@ -155,6 +156,7 @@ it('a check that passed carries none of it, and says so in its own arm', functio
         couldNotSay: static fn(string $reason, Remedies $remedies): Code => Code::of(
             sprintf('could-not-say|%s|%d', $reason, $remedies->count()),
         ),
+        somethingElse: static fn(): Code => Code::of('something-else'),
     );
 
     expect($shown->shown())->toBe('nothing-wrong');

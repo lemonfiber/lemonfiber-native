@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Connection\Tests\Internal;
 
+use function array_filter;
 use function expect;
 use function it;
 use function iterator_to_array;
@@ -22,7 +23,7 @@ it('reads back the kinds switched off, the floor and whether some missing alerts
     expect(iterator_to_array($read->switchedOff(), preserve_keys: false))->toBe([KindOfNotification::Backup, KindOfNotification::Member])
         ->and($read->floor())->toBe($floor)
         ->and($read->tellsWhenSomeMayBeMissing())->toBe($told);
-})->with(Severity::cases())->with([true, false]);
+})->with(array_filter(Severity::cases(), static fn(Severity $floor): bool => $floor->mayBeAFloor()))->with([true, false]);
 
 it('writes the kinds and the floor by their wire words', function (): void {
     expect(TheChoicesAsKept::written(WhatMayReachThePhone::everything()->withOff(KindOfNotification::Update)->withFloor(Severity::Error))->inTheClear())
@@ -41,6 +42,7 @@ it('reads what it cannot make out toward telling more', function (string $writte
     'not a choice at all' => ['"off"'],
     'nothing written' => ['{}'],
     'a kind and a floor this build has no word for' => ['{"kinds_off":["gossip",7],"problems_from":"mild"}'],
+    'a kind and a floor in the word for one this app has no word for' => ['{"kinds_off":["something"],"problems_from":"something"}'],
     'the wrong shapes' => ['{"kinds_off":"update","problems_from":3,"some_may_be_missing":"no"}'],
     'a choice written before missing alerts were told' => ['{"kinds_off":[],"problems_from":"advisory"}'],
     'not json' => ['{'],

@@ -128,7 +128,7 @@ it('comes away with the obstacle where the core refused, or said what this app c
     'refused' => [MockResponse::make('{"error":"no"}', 401), KindOfObstacle::CredentialWasRefused],
     'not json at all' => [MockResponse::make('not json at all'), KindOfObstacle::AnswerCouldNotBeRead],
     'another envelope' => [MockResponse::make((string) json_encode([...whatTheCoreSaidOfAlerts(), 'kind' => 'notify-mine'])), KindOfObstacle::AnswerCouldNotBeRead],
-    'a back-end of a kind nobody reads' => [MockResponse::make((string) json_encode(whatTheCoreSaidOfAlerts(['backends' => [['id' => 'x', 'kind' => 'pigeon']]]))), KindOfObstacle::AnswerCouldNotBeRead],
+    'a back-end saying nothing of where it delivers' => [MockResponse::make((string) json_encode(whatTheCoreSaidOfAlerts(['backends' => [['id' => 'x', 'kind' => 'ntfy']]]))), KindOfObstacle::AnswerCouldNotBeRead],
     'no unread list' => [MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'notify', 'data' => ['state' => 'ready', 'backends' => []]])), KindOfObstacle::AnswerCouldNotBeRead],
 ]);
 

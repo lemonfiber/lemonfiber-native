@@ -152,6 +152,22 @@ final readonly class HowAFindingReads
                 accepting: null,
                 runnable: $runnable,
             ),
+            somethingElse: static fn(): WhatOneFindingSays => new WhatOneFindingSays(
+                title: $finding->title(),
+                about: $finding->category()->saidOnTheScreen(),
+                verdict: $finding->conclusion()->saidOnTheScreen(),
+                code: '',
+                meaning: '',
+                service: $service,
+                called: $called,
+                because: $because,
+                remedies: Remedies::none(),
+                underneath: '',
+                from: $from,
+                exited: $exited,
+                accepting: null,
+                runnable: $runnable,
+            ),
         );
     }
 
