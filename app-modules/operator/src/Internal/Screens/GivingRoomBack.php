@@ -17,6 +17,7 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
+use Modules\Kernel\Api\TheActItDecides;
 use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\TheRoomGivenBack;
 use Modules\Kernel\Api\TheRoomOnOffer;
@@ -145,7 +146,7 @@ final class GivingRoomBack extends NativeComponent implements AwaitsAnOutcome
         $offer = $this->offered;
         $category = WhatALineIsAbout::tryFrom($this->categoryNamed());
 
-        if (! $offer instanceof TheRoomOnOffer || ! $category instanceof WhatALineIsAbout || ! $offer->holds($category)) {
+        if (! $offer instanceof TheRoomOnOffer || ! $category instanceof WhatALineIsAbout || ! TheActItDecides::isOffered($category) || ! $offer->holds($category)) {
             return;
         }
 
@@ -201,7 +202,7 @@ final class GivingRoomBack extends NativeComponent implements AwaitsAnOutcome
     {
         $category = WhatALineIsAbout::tryFrom($this->categoryNamed());
 
-        if (! $category instanceof WhatALineIsAbout) {
+        if (! $category instanceof WhatALineIsAbout || ! TheActItDecides::isOffered($category)) {
             return new HowGivingRoomBackReads()->namesNoCategory();
         }
 

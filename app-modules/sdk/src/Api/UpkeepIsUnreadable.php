@@ -22,10 +22,6 @@ final class UpkeepIsUnreadable extends InvalidArgumentException
         return new self(sprintf('An update reading arrived without its `%s`.', $field->value));
     }
 
-    public static function state(string $said): self
-    {
-        return new self(sprintf('An update reading called the services `%s`, which is not a state.', $said));
-    }
 
     /** One of the changes an update would make, named by where it sat. */
     public static function change(int $position): self

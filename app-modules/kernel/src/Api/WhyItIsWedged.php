@@ -11,7 +11,7 @@ use function sprintf;
  *
  * The value is the wire's word.
  */
-enum WhyItIsWedged: string
+enum WhyItIsWedged: string implements AWordFromTheStack
 {
     /** Connected, with nothing moving and no source to move it. */
     case Stalled = 'stalled';
@@ -28,9 +28,15 @@ enum WhyItIsWedged: string
     /** In a client under a curator's category, and in no curator's queue. */
     case Orphaned = 'orphaned';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this class, on the queue screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('queue.class.%s', $this->value);
+        return match ($this) {
+            self::Stalled, self::Slow, self::Failed, self::StuckOnMetadata, self::Orphaned => sprintf('queue.class.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

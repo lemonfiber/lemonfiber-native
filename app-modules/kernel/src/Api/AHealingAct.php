@@ -11,7 +11,7 @@ use function sprintf;
  *
  * The value is the wire's word.
  */
-enum AHealingAct: string
+enum AHealingAct: string implements AWordFromTheStack
 {
     /** Drop the download from its client. */
     case Remove = 'remove';
@@ -22,9 +22,15 @@ enum AHealingAct: string
     /** Search for the title again. */
     case Search = 'search';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this act, on the queue screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('queue.act.%s', $this->value);
+        return match ($this) {
+            self::Remove, self::Blocklist, self::Search => sprintf('queue.act.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

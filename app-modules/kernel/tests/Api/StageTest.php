@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Modules\Kernel\Api\Stage;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 
 it('says which of the ten a stalled item is at, as a key', function (): void {
     // The key is built from the case rather than written out, so a stage added
@@ -29,7 +30,7 @@ it('the hyphen in a wire value is carried into the key rather than smoothed out'
     // A second spelling rule for the same wire shape is the thing that drifts,
     // so this is asserted rather than left to look accidental.
     foreach (Stage::cases() as $stage) {
-        expect($stage->saidOnTheScreen())->toBe(sprintf('health.stage.%s', $stage->value));
+        expect($stage->saidOnTheScreen())->toBe($stage === Stage::Something ? TheWordsForSomethingElse::SAID : sprintf('health.stage.%s', $stage->value));
     }
 });
 
@@ -57,6 +58,7 @@ it('everything between the two ends is work that has stalled part-way', function
         'downloaded',
         'importing',
         'imported',
+        'something',
     ]);
 });
 
@@ -76,5 +78,6 @@ it('the order is the order the work happens in', function (): void {
         'importing',
         'imported',
         'available',
+        'something',
     ]);
 });

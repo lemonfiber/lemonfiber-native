@@ -23,6 +23,7 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\TheGrantsEnded;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\UndoSaysNothing;
 use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Kernel\Api\WhatGoingBackDoes;
@@ -136,6 +137,6 @@ it('follows a run going back to each of its five arms', function (): void {
 
 it('says each kind of reversal by its own line', function (): void {
     foreach (WhatGoingBackDoes::cases() as $does) {
-        expect($does->saidOnTheScreen())->toBe(sprintf('stacks.run_back.does.%s', $does->value));
+        expect($does->saidOnTheScreen())->toBe($does === WhatGoingBackDoes::Something ? TheWordsForSomethingElse::SAID : sprintf('stacks.run_back.does.%s', $does->value));
     }
 });

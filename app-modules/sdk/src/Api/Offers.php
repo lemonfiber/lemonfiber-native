@@ -24,6 +24,7 @@ use Modules\Kernel\Api\WhatWasMended;
 use Modules\Sdk\Api\Fields\RepairField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 use function trim;
@@ -146,9 +147,9 @@ final readonly class Offers
      *
      * The word is nested under its own key on the wire — `outcome.outcome` —
      * because the shape carries `leaving` beside it for the one case that has
-     * something to leave. Refused rather than defaulted where it is a word this
-     * app does not know: guessing is how a repair that overwrote nothing gets
-     * shown as one that worked.
+     * something to leave. Read as `Something` where it is a word this app does
+     * not know, rather than as the nearest one: guessing is how a repair that
+     * overwrote nothing gets shown as one that worked.
      *
      * @param array<mixed> $outcome
      */
@@ -160,7 +161,7 @@ final readonly class Offers
             throw OfferIsUnreadable::outcome($position);
         }
 
-        return WhatBecameOfIt::tryFrom($said) ?? throw OfferIsUnreadable::word($said);
+        return TheWord::in(WhatBecameOfIt::tryFrom($said), WhatBecameOfIt::Something);
     }
 
     /**

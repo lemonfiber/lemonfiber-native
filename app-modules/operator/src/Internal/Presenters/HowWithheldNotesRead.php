@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\HowTheNotesStand;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Operator\Internal\ViewModels\WhatWithheldNotesSay;
 
 /**
@@ -23,11 +24,13 @@ final readonly class HowWithheldNotesRead
         return $notes === HowTheNotesStand::Current ? null : $this->notWrittenForThisCopy($notes);
     }
 
-    /** Why notes not written for this copy are not shown: stale where the stack says so, and still to come otherwise. */
+    /** Why notes not written for this copy are not shown: stale where the stack says so, still to come where it says that, and in neither's words where it says it in a word this app has no word for. */
     public function notWrittenForThisCopy(HowTheNotesStand $notes): WhatWithheldNotesSay
     {
-        return $notes === HowTheNotesStand::Stale
-            ? new WhatWithheldNotesSay('stacks.versions.notes_stale', 'stacks.versions.notes_stale_means')
-            : new WhatWithheldNotesSay('stacks.versions.notes_pending', 'stacks.versions.notes_pending_means');
+        return match ($notes) {
+            HowTheNotesStand::Stale => new WhatWithheldNotesSay('stacks.versions.notes_stale', 'stacks.versions.notes_stale_means'),
+            HowTheNotesStand::Current, HowTheNotesStand::Pending => new WhatWithheldNotesSay('stacks.versions.notes_pending', 'stacks.versions.notes_pending_means'),
+            HowTheNotesStand::Something => new WhatWithheldNotesSay(TheWordsForSomethingElse::SAID, ''),
+        };
     }
 }

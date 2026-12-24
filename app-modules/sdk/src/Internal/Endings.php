@@ -76,10 +76,8 @@ final readonly class Endings
     {
         return HowAServiceTookIt::of(
             ServiceId::called(self::word($said, WireField::Service, $position)),
-            HowItEnded::tryFrom(self::word($said, UpdateField::Ending, $position))
-                ?? throw UpkeepIsUnreadable::applied($position),
-            HowToUndoIt::tryFrom(self::word($said, WireField::Reversal, $position))
-                ?? throw UpkeepIsUnreadable::applied($position),
+            TheWord::in(HowItEnded::tryFrom(self::word($said, UpdateField::Ending, $position)), HowItEnded::Something),
+            TheWord::in(HowToUndoIt::tryFrom(self::word($said, WireField::Reversal, $position)), HowToUndoIt::Something),
         );
     }
 

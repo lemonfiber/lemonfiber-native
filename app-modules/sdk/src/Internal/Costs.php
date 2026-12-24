@@ -80,11 +80,16 @@ final readonly class Costs
         }
 
         $tag = $one[StatusField::Bound->value];
-        $shape = is_string($tag) ? HowADisturbanceIsBound::tryFrom($tag) : null;
 
-        return $shape === HowADisturbanceIsBound::Bounded
-            ? WhatItTakesAway::atMost(self::forHowLong($one, $verb))
-            : WhatItTakesAway::until(self::waitingFor($one, $verb));
+        if (! is_string($tag)) {
+            throw RosterIsUnreadable::missing(StatusField::Bound);
+        }
+
+        return match (TheWord::in(HowADisturbanceIsBound::tryFrom($tag), HowADisturbanceIsBound::Something)) {
+            HowADisturbanceIsBound::Bounded => WhatItTakesAway::atMost(self::forHowLong($one, $verb)),
+            HowADisturbanceIsBound::OpenEnded => WhatItTakesAway::until(self::waitingFor($one, $verb)),
+            HowADisturbanceIsBound::Something => WhatItTakesAway::until(Awaiting::Something),
+        };
     }
 
     /**
@@ -120,6 +125,6 @@ final readonly class Costs
             throw RosterIsUnreadable::missing($verb);
         }
 
-        return Awaiting::tryFrom($until) ?? throw RosterIsUnreadable::missing($verb);
+        return TheWord::in(Awaiting::tryFrom($until), Awaiting::Something);
     }
 }

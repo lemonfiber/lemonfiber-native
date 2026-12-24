@@ -16,10 +16,12 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheMovesInPlace;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\Upkeep;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
+use Modules\Operator\Internal\ViewModels\WhatOneServiceTookItSays;
 use Tests\Support\APluginAsItArrives;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AStackThatKeepsCurrent;
@@ -64,6 +66,23 @@ it('says which way back, and whether it brings the data with it', function (): v
         ->and($applied[0]->undoCarriesTheDataWithIt)->toBeTrue()
         ->and($applied[1]->undoSaid)->toBe(HowToUndoIt::Rollback->saidOnTheScreen())
         ->and($applied[1]->undoCarriesTheDataWithIt)->toBeFalse();
+});
+
+it('says a way back named in a word this app has no word for, and in place of undoing it that this app has to be updated to do it', function (): void {
+    $keeping = AStackThatKeepsCurrent::whichTook(TheUpkeepScreenOfTheLoft::anEveningWorthSpending(), TheUpkeepScreenOfTheLoft::aReportSaying(HowServicesTookIt::these(
+        HowAServiceTookIt::of(ServiceId::called('jellyfin'), HowItEnded::Something, HowToUndoIt::Something),
+        HowAServiceTookIt::of(ServiceId::called('sonarr'), HowItEnded::Updated, HowToUndoIt::Rollback),
+    )));
+    $screen = TheUpkeepScreenOfTheLoft::aScreenThatTookTheUpdate($keeping);
+    $applied = $screen->lastUpdate()->took->applied ?? [];
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($applied)->toHaveCount(2)
+        ->and(array_map(static fn(WhatOneServiceTookItSays $took): array => [$took->service, $took->endingSaid, $took->undoSaid, $took->undoNotOffered], $applied))->toEqualCanonicalizing([
+            ['jellyfin', TheWordsForSomethingElse::SAID, TheWordsForSomethingElse::SAID, TheWordsForSomethingElse::NOT_OFFERED],
+            ['sonarr', HowItEnded::Updated->saidOnTheScreen(), HowToUndoIt::Rollback->saidOnTheScreen(), ''],
+        ])
+        ->and($drawn)->toContain(__('words.something_else'), __('words.update_to_do_it'), __(HowToUndoIt::Rollback->saidOnTheScreen()));
 });
 
 it('says the way back under every service the update moved, the one that arrived included', function (): void {

@@ -325,6 +325,26 @@ it('offers nothing where a change of the run says it cannot go back, and sends n
         ->and($screen->wasAgreedTo())->toBeFalse();
 });
 
+it('says a change that goes back as far as a word this app has no word for, offers no yes in its place, and sends none when asked anyway', function (): void {
+    $puttingBack = AStackThatPutsRunsBack::saying(HowPuttingARunBackIsGoing::stillRunning());
+    $screen = thePuttingARunBackScreen(AStackThatKeepsARecord::with(aRecordHoldingTheRun(HowFarItGoesBack::Something)), $puttingBack);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($screen->answer()->goesBack)->toBeFalse()
+        ->and($screen->answer()->isOnTheRecord)->toBeTrue()
+        ->and($drawn->said())->toContain(__('words.something_else'))
+        ->and($drawn->said())->toContain(__('words.update_to_do_it'))
+        ->and($drawn->said())->toContain('Made the library directory')
+        ->and($drawn->said())->toContain('Pointed Sonarr at the new library')
+        ->and($drawn->said())->not->toContain(__('stacks.run_back.cannot_go_back'))
+        ->and($drawn->offers())->not->toContain(__('stacks.run_back.put_it_back'));
+
+    $screen->agree();
+
+    expect($puttingBack->agreed())->toBe([])
+        ->and($screen->wasAgreedTo())->toBeFalse();
+});
+
 it('offers nothing for a stamp the record holds nothing under, and says why that can be', function (): void {
     $puttingBack = AStackThatPutsRunsBack::saying(HowPuttingARunBackIsGoing::stillRunning());
     $screen = thePuttingARunBackScreen(AStackThatKeepsARecord::with(aRecordHoldingTheRun()), $puttingBack, stamp: '1790000000');

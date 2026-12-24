@@ -7,12 +7,14 @@ namespace Modules\Operator\Tests\Internal\Presenters;
 use function expect;
 use function it;
 
+use Modules\Design\View\Tone;
 use Modules\Health\Api\WhatAStreamSaidSoFar;
 use Modules\Kernel\Api\ACopyRunning;
 use Modules\Kernel\Api\HowTheCopyMoves;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\ScopeOfACopy;
 use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatAStreamSaid;
 use Modules\Kernel\Api\WhatIsBeingCopied;
 use Modules\Kernel\Api\WhatIsCopied;
@@ -49,6 +51,14 @@ it('carries what the copy is of and how long ago it started, in the unit that is
         ->and($read->scope?->with)->toBe(['name' => 'sonarr'])
         ->and($read->started)->toBe('stacks.copy.running.started.hours')
         ->and($read->since)->toBe(2);
+});
+
+it('says a copy of something, going in a way, this app has no word for in the words every set shares, with how far it has got as it came', function (): void {
+    $now = Instant::atEpochSeconds(1_790_000_000);
+    $running = new ACopyRunning(WhatIsCopied::Something, ScopeOfACopy::oneService(ServiceId::called('sonarr')), Instant::atEpochSeconds(1_790_000_000 - 7_200), 1, 2, 'sonarr database', HowTheCopyMoves::unsaid());
+    $read = new HowTheCopyRunningReads()->of(WhatAStreamSaidSoFar::nothingYet()->after(WhatAStreamSaid::said(WhatIsBeingCopied::running($running)), $now), $now);
+
+    expect([$read->said, $read->moves, $read->tone, $read->part, $read->percent])->toBe([TheWordsForSomethingElse::SAID, TheWordsForSomethingElse::SAID, Tone::Unknown->value, 'sonarr database', 50]);
 });
 
 it('carries none of it where no copy runs or the app cannot tell', function (): void {

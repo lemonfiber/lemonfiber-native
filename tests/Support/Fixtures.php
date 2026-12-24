@@ -84,6 +84,71 @@ final readonly class Fixtures
 
                 final readonly class Hidden {}
                 PHP,
+            // D10's sending half reads the ports the sdk module implements, so
+            // the port that asks the stack has its sdk adapter beside it, and
+            // the port to the device has only a device one.
+            'app-modules/sdk/src/Api/Fixtures/AsksTheStackToTakeAShape.php' => <<<'PHP'
+                <?php
+
+                declare(strict_types=1);
+
+                namespace Modules\Sdk\Api\Fixtures;
+
+                use Modules\Kernel\Api\AShapeTaken;
+                use Modules\Kernel\Api\Fixtures\TakesAShape;
+
+                final readonly class AsksTheStackToTakeAShape implements TakesAShape
+                {
+                    public function take(AShapeTaken $taken): void {}
+                }
+                PHP,
+            'app-modules/device/src/Api/Fixtures/ShowsAShapeOnThePhone.php' => <<<'PHP'
+                <?php
+
+                declare(strict_types=1);
+
+                namespace Modules\Device\Api\Fixtures;
+
+                use Modules\Kernel\Api\AShapeTaken;
+                use Modules\Kernel\Api\Fixtures\ShowsAShape;
+
+                final readonly class ShowsAShapeOnThePhone implements ShowsAShape
+                {
+                    public function show(AShapeTaken $taken): void {}
+                }
+                PHP,
+        ];
+    }
+
+    /**
+     * What a rule's scope leaves out, planted beside what the rule refuses.
+     *
+     * The test its marker names must not name its evidence. Each is paired
+     * with a fixture in {@see self::all()} that the same test refuses, so the
+     * test has run and failed when this is read, and staying silent about this
+     * one is the scope rather than a test that checked nothing.
+     *
+     * @return list<Fixture>
+     */
+    public static function spared(): array
+    {
+        return [
+            // D10's sending half: a port only the device implements draws on
+            // the phone and asks the stack nothing, whatever word it carries.
+            Fixture::suite('D10', 'app-modules/kernel/src/Api/Fixtures/ShowsAShape.php', <<<'PHP'
+                <?php
+
+                declare(strict_types=1);
+
+                namespace Modules\Kernel\Api\Fixtures;
+
+                use Modules\Kernel\Api\AShapeTaken;
+
+                interface ShowsAShape
+                {
+                    public function show(AShapeTaken $taken): void;
+                }
+                PHP, 'has every act a port asks of the stack'),
         ];
     }
 

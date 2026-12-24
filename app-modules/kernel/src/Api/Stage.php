@@ -18,7 +18,8 @@ use function sprintf;
  *
  * **An enum, because this set is closed by the contract** rather than by this
  * app — `stuck.items[].stage` lists exactly these ten, and a stage this build
- * has not heard of is a contract change rather than a value to pass through.
+ * has not heard of is read as `Something`: shown as such, and never called one
+ * of the two ends.
  * That is the opposite of {@see Ability}, where the stack declares the set at
  * runtime and an enum would be this build's guess at what exists.
  *
@@ -28,7 +29,7 @@ use function sprintf;
  * and a screen sorting them alphabetically would put *available* above
  * *searching* and tell somebody the finished one needs attention first.
  */
-enum Stage: string
+enum Stage: string implements AWordFromTheStack
 {
     /** Nothing is watching for it, so nothing will ever fetch it. */
     case NotMonitored = 'not-monitored';
@@ -60,6 +61,9 @@ enum Stage: string
     /** There, and playable. */
     case Available = 'available';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /**
      * The stack's own word for this stage, spelled as the stack spells it.
      *
@@ -87,7 +91,19 @@ enum Stage: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.stage.%s', $this->value);
+        return match ($this) {
+            self::NotMonitored,
+            self::Monitored,
+            self::Searching,
+            self::Found,
+            self::Grabbed,
+            self::Downloading,
+            self::Downloaded,
+            self::Importing,
+            self::Imported,
+            self::Available => sprintf('health.stage.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /**
@@ -108,7 +124,7 @@ enum Stage: string
         return match ($this) {
             self::NotMonitored, self::Available => false,
             self::Monitored, self::Searching, self::Found, self::Grabbed,
-            self::Downloading, self::Downloaded, self::Importing, self::Imported => true,
+            self::Downloading, self::Downloaded, self::Importing, self::Imported, self::Something => true,
         };
     }
 }

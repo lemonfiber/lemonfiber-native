@@ -85,6 +85,8 @@
     @if ($this->answer()->goesBack)
         <x-design::body>{{ __('stacks.run_back.whole_or_nothing') }}</x-design::body>
         <x-operator::offered-action :label="__('stacks.run_back.put_it_back')" tap="agree()" :offer="$this->offered(WhatToDoWithARun::PutBack)" />
+    @elseif ($this->answer()->notOffered !== '')
+        <x-operator::emphasis>{{ __($this->answer()->notOffered) }}</x-operator::emphasis>
     @else
         {{-- A row says it cannot go back, and the stack judges every change
              before touching any, so it would put none of the run back. --}}
