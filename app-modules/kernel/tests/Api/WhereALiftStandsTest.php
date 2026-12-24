@@ -21,6 +21,7 @@ function whichArmTheLiftTook(WhereALiftStands $lift): string
         none: static fn(): TheWordCarriedOut => new TheWordCarriedOut('none'),
         inForce: static fn(int $seconds): TheWordCarriedOut => new TheWordCarriedOut(sprintf('in force:%d', $seconds)),
         expired: static fn(int $seconds): TheWordCarriedOut => new TheWordCarriedOut(sprintf('expired:%d', $seconds)),
+        somethingElse: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something else'),
     )->said;
 }
 
@@ -28,7 +29,8 @@ it('takes the arm for each standing, with the seconds and the stack\'s words', f
     expect([whichArmTheLiftTook(WhereALiftStands::none()), WhereALiftStands::none()->says()])->toBe(['none', ''])
         ->and([whichArmTheLiftTook(WhereALiftStands::inForce(600, ' Lifted until 21:10 ')), WhereALiftStands::inForce(600, ' Lifted until 21:10 ')->says()])->toBe(['in force:600', 'Lifted until 21:10'])
         ->and(whichArmTheLiftTook(WhereALiftStands::expired(0, '')))->toBe('expired:0')
-        ->and(WhereALiftStands::expired(60, ' Lapsed a minute ago ')->says())->toBe('Lapsed a minute ago');
+        ->and(WhereALiftStands::expired(60, ' Lapsed a minute ago ')->says())->toBe('Lapsed a minute ago')
+        ->and([whichArmTheLiftTook(WhereALiftStands::somethingElse(' Held by a rule ')), WhereALiftStands::somethingElse(' Held by a rule ')->says()])->toBe(['something else', 'Held by a rule']);
 });
 
 it('refuses seconds below nothing', function (): void {

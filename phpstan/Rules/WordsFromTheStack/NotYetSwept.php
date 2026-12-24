@@ -18,7 +18,6 @@ final readonly class NotYetSwept
     /** @var array<string, string> by file, relative to the repository, the area that sweeps it */
     public const array IN = [
         'app-modules/sdk/src/Api/Holdings.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/HowTheLineIs.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/Lines.php' => 'services',
         'app-modules/sdk/src/Api/TheAnnouncesRead.php' => 'services',
         'app-modules/sdk/src/Api/TheCleanupRead.php' => 'alerts, problems and titles',
@@ -33,8 +32,6 @@ final readonly class NotYetSwept
         'app-modules/sdk/src/Api/WhatCanBeAskedForCameTo.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/WhatFlaggingCameTo.php' => 'services',
         'app-modules/sdk/src/Api/WhatForgettingCameTo.php' => 'services',
-        'app-modules/sdk/src/Api/WhatPausingCameTo.php' => 'alerts, problems and titles',
-        'app-modules/sdk/src/Api/WhatTheLineCameTo.php' => 'alerts, problems and titles',
         'app-modules/sdk/src/Api/WhatTheStartCameTo.php' => 'services',
         'app-modules/sdk/src/Api/WhatTheWatcherSaw.php' => 'services',
         'app-modules/sdk/src/Api/WhatTheWiringCameTo.php' => 'services',

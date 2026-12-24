@@ -88,7 +88,10 @@
         <x-operator::emphasis>{{ $this->answer()->said->caution }}</x-operator::emphasis>
     @endif
 
-    @if ($this->answer()->said->clients !== [])
+    @if ($this->answer()->said->notOffered !== '')
+        <x-design::body>{{ __(\Modules\Kernel\Api\TheWordsForSomethingElse::SAID) }}</x-design::body>
+        <x-design::body>{{ __($this->answer()->said->notOffered) }}</x-design::body>
+    @elseif ($this->answer()->said->clients !== [])
         <x-operator::offered-action :label="__($this->says()->agree)" tap="agree()" :offer="$this->offered($this->whatWasAsked())" />
     @endif
     <x-operator::quiet-action :label="__('health.ask_again')" tap="askAgain()" />

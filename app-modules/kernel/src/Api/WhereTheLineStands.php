@@ -14,7 +14,7 @@ use function sprintf;
  * the nearest one, and the nearest one to an unknown state of somebody's line
  * is a claim about whether the house is being held back.
  */
-enum WhereTheLineStands: string
+enum WhereTheLineStands: string implements AWordFromTheStack
 {
     /** Nothing is configured. */
     case Unlimited = 'unlimited';
@@ -37,9 +37,15 @@ enum WhereTheLineStands: string
     /** The cap has been reached and the declared behaviour applies. */
     case CapExceeded = 'cap-exceeded';
 
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.line.restraint.%s', $this->value);
+        return match ($this) {
+            self::Unlimited, self::Limited, self::ScheduledActive, self::ScheduledQuiet, self::Overridden, self::CapWarning, self::CapExceeded => sprintf('stacks.line.restraint.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

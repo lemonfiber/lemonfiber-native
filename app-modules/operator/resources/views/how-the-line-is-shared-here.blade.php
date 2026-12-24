@@ -102,7 +102,9 @@
             <x-design::section :label="__('stacks.line_change.clients')">
                 @forelse ($this->howItIsGoing()->change->clients as $client)
                     <x-design::row :headline="$client->name" :supporting="$client->pullingSaid === null ? '' : __($client->pullingSaid)" />
-                    @if ($client->said === null)
+                    @if ($client->answeredSaid !== '')
+                        <x-design::note>{{ __($client->answeredSaid) }}</x-design::note>
+                    @elseif ($client->said === null)
                         @forelse ($client->directions as $held)
                             <x-design::row
                                 :headline="__($held->said, ['verdict' => __($held->verdictSaid)])"
