@@ -23,11 +23,13 @@ use Modules\Kernel\Api\WhereItsSourceStands;
 use Modules\Sdk\Api\Fields\PluginsField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\MovesInPlaceSent;
+use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\PluginInstallReports;
 use Modules\Sdk\Internal\PluginRecipeRuns;
 use Modules\Sdk\Internal\PluginRecords;
 use Modules\Sdk\Internal\PluginUpdatesAndRemovals;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatAProofsVerdictWas;
 use Modules\Sdk\Internal\Wire;
 
@@ -221,11 +223,12 @@ final readonly class PluginInstalls
     {
         $said = self::text($standing, PluginsField::Sources, WireField::Standing, $position);
 
-        return match (WhereItsSourceStands::tryFrom($said)) {
+        return match (TheWord::in(WhereItsSourceStands::tryFrom($said), WhereItsSourceStands::Something)) {
             WhereItsSourceStands::Reachable => HowItsSourceStands::reachable(),
             WhereItsSourceStands::Unreachable => HowItsSourceStands::unreachable(self::text($standing, PluginsField::Sources, WireField::Why, $position)),
             WhereItsSourceStands::Unasked => HowItsSourceStands::unasked(self::text($standing, PluginsField::Sources, WireField::Why, $position)),
-            WhereItsSourceStands::NotSaid, null => throw PluginsAreUnreadable::said(WireField::Standing, $said),
+            WhereItsSourceStands::Something => HowItsSourceStands::something(Optional::text($standing, WireField::Why, PluginsAreUnreadable::entry(PluginsField::Sources, WireField::Why, $position))),
+            WhereItsSourceStands::NotSaid => throw PluginsAreUnreadable::said(WireField::Standing, $said),
         };
     }
 

@@ -454,7 +454,7 @@ it('everything putting one change back can do has a case', function (): void {
 });
 
 it('every form a starting file\'s placeholder writes a value in has a case', function (): void {
-    $forms = array_map(static fn(APlaceholderForm $form): string => sprintf("'%s'", $form->value), APlaceholderForm::cases());
+    $forms = array_map(static fn(APlaceholderForm $form): string => sprintf("'%s'", $form->value), array_filter(APlaceholderForm::cases(), static fn(APlaceholderForm $form): bool => $form !== APlaceholderForm::Something));
 
     expect(TheGeneratedEnvelopes::theGeneratedEnvelope('PluginsEnvelope'))->toContain(sprintf('form: %s', implode('|', $forms)));
 });

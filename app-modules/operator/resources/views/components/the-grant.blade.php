@@ -7,6 +7,8 @@
     @if ($grant->carries->yours)
         <x-design::note>{{ __('stacks.credentials.grants.why_yours', ['plugin' => $grant->plugin]) }}</x-design::note>
     @endif
+@elseif ($grant->somehow)
+    <x-design::body>{{ __('words.something_else') }}</x-design::body>
 @else
     <x-design::body>{{ __('stacks.credentials.grants.granted', ['plugin' => $grant->plugin, 'fills' => $grant->fills]) }}</x-design::body>
 @endif
@@ -16,7 +18,9 @@
 @if ($grant->approved->said !== '')
     <x-design::note>{{ __('stacks.credentials.grants.approved', ['when' => trans_choice($grant->approved->said, $grant->approved->count)]) }}</x-design::note>
 @endif
-@if ($offer !== null && $grant->waiting)
+@if ($grant->notOffered !== '')
+    <x-operator::note>{{ __($grant->notOffered) }}</x-operator::note>
+@elseif ($offer !== null && $grant->waiting)
     <x-operator::offered-action
         :label="__('stacks.credentials.grants.give')"
         :answers-to="__('stacks.credentials.grants.give_it', ['credential' => $grant->carries->called, 'plugin' => $grant->plugin])"

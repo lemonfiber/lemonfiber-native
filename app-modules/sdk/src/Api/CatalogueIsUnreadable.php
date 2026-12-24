@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_column;
-
 use InvalidArgumentException;
-use Modules\Kernel\Api\HowMuchItMatters;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -37,17 +33,6 @@ final class CatalogueIsUnreadable extends InvalidArgumentException
             $position,
             $list->value,
             $field->value,
-        ));
-    }
-
-    /** A service said it matters in a way this app has no word for. */
-    public static function matters(string $said, int $position): self
-    {
-        return new self(sprintf(
-            'Row %d of `services` in the catalogue envelope says it matters `%s`, and this app reads %s.',
-            $position,
-            $said,
-            TheWordsItReads::quoted(...array_column(HowMuchItMatters::cases(), 'value')),
         ));
     }
 }

@@ -16,6 +16,7 @@ use Modules\Kernel\Api\AGrantAsked;
 use Modules\Kernel\Api\AGrantEnded;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\TheGrantsEnded;
 use Modules\Kernel\Api\WhatAnEndLeaves;
@@ -57,6 +58,7 @@ final readonly class GrantRows
         $grant = match (self::whose($row, $unreadable)) {
             WhoseCredentialItIs::AServices => ACredentialGrant::of($plugin, $credential, ServiceId::called(self::text($row, WireField::Of, $unreadable)), $fills, $approved),
             WhoseCredentialItIs::TheOperators => self::says($row, WireField::Of) ? throw $unreadable(WireField::Of) : ACredentialGrant::ofTheOperators($plugin, $credential, $fills, $approved),
+            WhoseCredentialItIs::Something => ACredentialGrant::ofSomeoneElse($plugin, $credential, self::says($row, WireField::Of) ? Services::these(ServiceId::called(self::text($row, WireField::Of, $unreadable))) : Services::none(), $fills, $approved),
         };
 
         if (! self::says($row, WireField::Asks)) {
@@ -74,7 +76,7 @@ final readonly class GrantRows
      */
     public static function standing(array $row, Closure $unreadable): ACredentialGrant
     {
-        $state = WhetherAGrantCrosses::tryFrom(self::text($row, WireField::State, $unreadable)) ?? throw $unreadable(WireField::State);
+        $state = TheWord::in(WhetherAGrantCrosses::tryFrom(self::text($row, WireField::State, $unreadable)), WhetherAGrantCrosses::Something);
 
         return self::one($row, self::plugin($row, $unreadable), $unreadable)->standing($state);
     }
@@ -229,7 +231,7 @@ final readonly class GrantRows
     private static function whose(array $row, Closure $unreadable): WhoseCredentialItIs
     {
         return self::says($row, WhoseWireField::Owner)
-            ? WhoseCredentialItIs::tryFrom(self::text($row, WhoseWireField::Owner, $unreadable)) ?? throw $unreadable(WhoseWireField::Owner)
+            ? TheWord::in(WhoseCredentialItIs::tryFrom(self::text($row, WhoseWireField::Owner, $unreadable)), WhoseCredentialItIs::Something)
             : WhoseCredentialItIs::AServices;
     }
 

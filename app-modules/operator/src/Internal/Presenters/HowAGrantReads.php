@@ -44,6 +44,8 @@ final readonly class HowAGrantReads
             approved: $approved,
             waiting: $grant->state() === WhetherAGrantCrosses::Waiting,
             named: AGrantNamed::of($grant)->namedInAPath(),
+            somehow: $grant->state() === WhetherAGrantCrosses::Something,
+            notOffered: WhetherAYesIsOffered::where(agreeable: true, saidInWordsThisAppHas: $grant->isOffered())->notOffered,
         );
     }
 }
