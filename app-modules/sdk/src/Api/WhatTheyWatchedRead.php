@@ -21,6 +21,7 @@ use Modules\Sdk\Internal\HowFarAPlayCame;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -29,7 +30,7 @@ use Modules\Sdk\Internal\Wire;
 final readonly class WhatTheyWatchedRead
 {
     /**
-     * Their viewing history as the stack answered it; anything unreadable, an unknown state or completion included, is refused.
+     * Their viewing history as the stack answered it; anything unreadable is refused, and a state, medium or completion this app has no word for is read as such.
      *
      * @param Envelope<mixed> $envelope the `viewing-history` envelope, as the client returned it
      */
@@ -42,8 +43,7 @@ final readonly class WhatTheyWatchedRead
         }
 
         return WhatTheyWatched::answered(
-            HowTheirHistoryIsKept::tryFrom(Required::text($data, WireField::State, ViewingHistoryIsUnreadable::missing(WireField::State)))
-                ?? throw ViewingHistoryIsUnreadable::missing(WireField::State),
+            TheWord::in(HowTheirHistoryIsKept::tryFrom(Required::text($data, WireField::State, ViewingHistoryIsUnreadable::missing(WireField::State))), HowTheirHistoryIsKept::Something),
             Optional::instant($data, ViewingHistoryField::Begins, ViewingHistoryIsUnreadable::missing(ViewingHistoryField::Begins)),
             self::plays($data),
             Required::flag($data, WireField::Rehearsed, ViewingHistoryIsUnreadable::missing(WireField::Rehearsed)),
@@ -67,7 +67,7 @@ final readonly class WhatTheyWatchedRead
     private static function play(array $play, ViewingHistoryIsUnreadable $refused): APlayTheyWatched
     {
         $title = Required::text($play, WireField::Title, $refused);
-        $medium = Medium::tryFrom(Required::text($play, WireField::Medium, $refused)) ?? throw $refused;
+        $medium = TheWord::in(Medium::tryFrom(Required::text($play, WireField::Medium, $refused)), Medium::Something);
         $watched = Instant::atEpochSeconds(Required::number($play, ViewingHistoryField::Watched, $refused));
         $got = self::got(Required::rows($play, ViewingHistoryField::Completion, $refused), $refused);
         $series = Optional::text($play, WireField::Series, $refused);
@@ -107,11 +107,10 @@ final readonly class WhatTheyWatchedRead
     /** @param array<mixed> $completion */
     private static function got(array $completion, ViewingHistoryIsUnreadable $refused): HowFarTheyGot
     {
-        return match (HowFarAPlayCame::tryFrom(Required::text($completion, WireField::State, $refused))) {
+        return match (TheWord::in(HowFarAPlayCame::tryFrom(Required::text($completion, WireField::State, $refused)), HowFarAPlayCame::Something)) {
             HowFarAPlayCame::Finished => HowFarTheyGot::finished(),
             HowFarAPlayCame::Partly => HowFarTheyGot::partly(Required::number($completion, ViewingHistoryField::Percent, $refused)),
-            HowFarAPlayCame::Unknown => HowFarTheyGot::unknown(),
-            null => throw $refused,
+            HowFarAPlayCame::Unknown, HowFarAPlayCame::Something => HowFarTheyGot::unknown(),
         };
     }
 

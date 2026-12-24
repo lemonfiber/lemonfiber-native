@@ -189,20 +189,21 @@ final class LookingForATitle extends NativeComponent
     /**
      * What the search looks among now: what the member chose, or the first of the kind they chose, or the first offered.
      *
-     * A choice made before the list changed never searches what the core no longer lists.
+     * A choice made before the list changed never searches what the core no longer lists,
+     * and a kind or unit this app has no word for is never searched among.
      */
     private function which(): WhichTitles
     {
         $askable = $this->askable();
 
         foreach ($askable->offered() as $choice) {
-            if ($choice->word() === $this->among) {
+            if ($choice->word() === $this->among && $choice->isOffered()) {
                 return $choice;
             }
         }
 
         foreach ($askable->kinds() as $choice) {
-            if ($choice->kindWord() === $this->among) {
+            if ($choice->kindWord() === $this->among && $choice->isOffered()) {
                 return $choice;
             }
         }

@@ -27,9 +27,9 @@ final readonly class ASubtitledItemRead
     public static function on(array $row, SubtitlesAreUnreadable $refused): ASubtitledItem
     {
         $item = array_key_exists(WireField::Item->value, $row) && is_array($row[WireField::Item->value]) ? $row[WireField::Item->value] : throw $refused;
-        $filedAs = KindOfTitle::tryFrom(Required::text($item, SubtitlesField::Which, $refused));
+        $filedAs = TheWord::in(KindOfTitle::tryFrom(Required::text($item, SubtitlesField::Which, $refused)), KindOfTitle::Something);
 
-        if ($filedAs !== KindOfTitle::Film && $filedAs !== KindOfTitle::Series) {
+        if ($filedAs !== KindOfTitle::Film && $filedAs !== KindOfTitle::Series && $filedAs !== KindOfTitle::Something) {
             throw $refused;
         }
 

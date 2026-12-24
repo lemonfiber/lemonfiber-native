@@ -14,6 +14,7 @@ use Modules\Kernel\Api\AFoundTitle;
 use Modules\Kernel\Api\KindOfTitle;
 use Modules\Kernel\Api\Medium;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\UnitOfTitle;
 use Modules\Kernel\Api\Waiting;
 use Modules\Kernel\Api\WhatAnAskBecame;
@@ -111,6 +112,7 @@ final readonly class HowAFoundTitleReads
             KindOfTitle::Comics => self::COMICS,
             KindOfTitle::Audiobooks => self::AUDIOBOOKS,
             KindOfTitle::Podcasts => self::PODCASTS,
+            KindOfTitle::Something => TheWordsForSomethingElse::SAID,
         };
     }
 
@@ -122,6 +124,7 @@ final readonly class HowAFoundTitleReads
             WhereAFoundTitleStands::PartlyHere => Waiting::PartlyHere->saidToTheMember(),
             WhereAFoundTitleStands::OnItsWay => Waiting::Getting->saidToTheMember(),
             WhereAFoundTitleStands::Askable => self::ASKABLE,
+            WhereAFoundTitleStands::Something => TheWordsForSomethingElse::SAID,
         };
     }
 
@@ -153,6 +156,7 @@ final readonly class HowAFoundTitleReads
                 WhatAFoundTitleIsOpenedWith::Vouched->value => $title->vouched()->token(),
                 WhatAFoundTitleIsOpenedWith::Known->value => $title->known()->value,
             ],
+            notOffered: $title->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
         );
     }
 
@@ -168,6 +172,9 @@ final readonly class HowAFoundTitleReads
 
     private function became(WhatAnAskBecame $became): string
     {
-        return sprintf(self::BECAME, $became->value);
+        return match ($became) {
+            WhatAnAskBecame::Asked, WhatAnAskBecame::Waiting, WhatAnAskBecame::OnItsWay => sprintf(self::BECAME, $became->value),
+            WhatAnAskBecame::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

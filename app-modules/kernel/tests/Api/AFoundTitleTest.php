@@ -57,7 +57,7 @@ it('refuses a found title with no id or no name, naming which', function (string
 
 it('lets only a title nobody has asked for be asked for', function (): void {
     expect(array_map(static fn(WhereAFoundTitleStands $stands): bool => $stands->mayBeAskedFor(), WhereAFoundTitleStands::cases()))
-        ->toBe([false, false, false, true]);
+        ->toBe([false, false, false, true, false]);
 });
 
 it('trims the words searched for, and holds fewer than the core searches for as not enough', function (): void {

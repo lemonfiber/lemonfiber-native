@@ -88,6 +88,12 @@ final readonly class AFoundTitle implements WhatAScreenIsAbout
         return $this->among;
     }
 
+    /** Whether asking for it may be offered: not where its kind or unit is a word this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->kind) && $this->among->isOffered();
+    }
+
     /**
      * Say who made it, where the core named somebody.
      *

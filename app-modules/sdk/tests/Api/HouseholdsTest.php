@@ -298,7 +298,7 @@ it('reads what kind of thing a named request is by the media word, and something
         ['id' => 'books-1', 'state' => 'declined', 'media' => 'book series', 'title' => 'Discworld', 'refused' => ['reason' => 'Not now.']],
         ['id' => '7', 'state' => 'here', 'media' => 'film', 'title' => 'Dune'],
         ['id' => '8', 'state' => 'here', 'media' => 'audiobook', 'title' => 'Dune'],
-        ['id' => '9', 'state' => 'here', 'media' => 9, 'title' => 'Dune'],
+        ['id' => '9', 'state' => 'here', 'media' => null, 'title' => 'Dune'],
         aRequest('10', 'Dune', 'here'),
     ])]];
 
@@ -312,6 +312,13 @@ it('reads what kind of thing a named request is by the media word, and something
         KindOfRequest::Something,
         KindOfRequest::Something,
     ]);
+});
+
+it('refuses a media word that is not a word at all', function (): void {
+    $data = ['members' => [aMember('Robin', [['id' => '9', 'state' => 'here', 'media' => 9, 'title' => 'Dune']])]];
+
+    expect(static fn(): Requested => Households::in(householdSaying($data)))
+        ->toThrow(HouseholdIsUnreadable::class, 'Request 0 belonging to `Robin`');
 });
 
 it('reads a declined request no service named, with its reason', function (): void {
@@ -342,14 +349,17 @@ it('reads a request with no state as one whose standing nobody named', function 
         ->and(theStandingRead($wanted[0]))->toBe('nobody named it');
 });
 
-it('refuses a state word it does not know, and names the ones it reads', function (): void {
-    // Guessing which was meant is how something already in the house gets
-    // offered for approval. The accepted list comes from the enum, so a case
-    // added to the contract cannot leave the message describing the old one.
-    $data = ['members' => [aMember('Robin', [aRequest('1', 'A film', 'pondering')])]];
+it('reads a state word this app has no word for as such, waiting on nobody, and every other request beside it', function (): void {
+    $data = ['members' => [aMember('Robin', [aRequest('1', 'A film', 'from-a-newer-stack'), aRequest('2', 'A season', 'waiting-for-approval')])]];
 
-    expect(fn(): Requested => Households::in(householdSaying($data)))
-        ->toThrow(HouseholdIsUnreadable::class, 'pondering');
+    $wanted = Households::in(householdSaying($data));
+    $read = iterator_to_array($wanted, preserve_keys: false);
+
+    expect(array_map(theStandingRead(...), $read))->toBe([Waiting::Something->value, Waiting::ForApproval->value])
+        ->and($read[0]->standing()->wantsADecision())->toBeFalse()
+        ->and($read[0]->standing()->isOffered())->toBeFalse()
+        ->and($read[1]->standing()->isOffered())->toBeTrue()
+        ->and($wanted->waiting())->toBe(1);
 });
 
 it('a request nobody has sized is answered rather than refused', function (): void {
@@ -687,29 +697,18 @@ it('a standing nobody named wants no decision, and is not a decline', function (
 
 it('a standing that is not a word at all is refused, not read as absent', function (): void {
     // The third case, and it sits between the other two. Absent is an answer;
-    // a word this app does not know is drift between the contract and the
-    // enum; a number is neither — it is a payload the contract does not permit
-    // in the first place, and reading it as *nobody named it* would turn a
-    // malformed row into an ordinary one.
+    // a word this app has no word for is read as such; a number is neither —
+    // it is a payload the contract does not permit in the first place, and
+    // reading it as *nobody named it* would turn a malformed row into an
+    // ordinary one.
     $data = aHouseholdOf([aMember('Robin', [['id' => '1', 'title' => 'A film', 'state' => 7]])]);
 
     expect(static fn(): Requested => Households::in(householdSaying($data)))
         ->toThrow(HouseholdIsUnreadable::class);
 });
 
-it('a standing spelled out and unrecognised is still refused', function (): void {
-    // The other half of the same decision, and the one that stays a fault. The
-    // contract's union and `Waiting` are generated from one source, so a word
-    // that reaches here and is not a case means the two have drifted — which is
-    // about this app rather than about the household.
-    $data = aHouseholdOf([aMember('Robin', [aRequest('1', 'A film', 'mislaid')])]);
-
-    expect(static fn(): Requested => Households::in(householdSaying($data)))
-        ->toThrow(HouseholdIsUnreadable::class);
-});
-
 it('stands in for a household the contract would accept, with a state left out', function (): void {
-    // The claim the three cases above rest on: a request with no `state` is a
+    // The claim the cases above rest on: a request with no `state` is a
     // payload a stack may really send, not one invented to make a point.
     $data = aHouseholdOf([aMember('Robin', [['id' => '1', 'title' => 'A film']])]);
 

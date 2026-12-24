@@ -14,6 +14,7 @@ final readonly class TheCleanupAsShown
      * @param list<ATitleToCleanUpAsShown> $titles   each title the plan holds candidates of
      * @param list<AFileCleanedAsShown>    $cleaned  each file the last apply asked to be removed
      * @param string                       $refused  why the last plan asked for was refused, in the stack's words; empty where it was not
+     * @param string                       $notOffered the key said in place of confirming the plan, where a title it holds is of a kind this app has no word for; empty where it is not
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -31,5 +32,6 @@ final readonly class TheCleanupAsShown
         public AgoAsShown $applied,
         public array $cleaned,
         public string $refused,
+        public string $notOffered = '',
     ) {}
 }

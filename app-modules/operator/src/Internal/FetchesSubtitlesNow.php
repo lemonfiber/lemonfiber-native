@@ -40,13 +40,16 @@ trait FetchesSubtitlesNow
         $this->sending(FetchingSubtitles::Fetch, fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->finding->fetchEveryMissing($stack, $session));
     }
 
-    /** Fetch now for one item the reading lists, by its key; one it does not list asks nothing. */
+    /** Fetch now for one item the reading lists, by its key; one it does not list, or one filed as a kind this app has no word for, asks nothing. */
     public function fetchFor(string $item): void
     {
         foreach ($this->answer()->missing as $missing) {
             if ($missing->item->key === $item) {
-                $kind = KindOfTitle::from($missing->item->filedAs);
-                $this->sending(FetchingSubtitles::Fetch, fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->finding->fetchFor($stack, $session, ASubtitledItem::whole($kind, CuratorId::given($missing->item->id))));
+                $subtitled = ASubtitledItem::whole(KindOfTitle::from($missing->item->filedAs), CuratorId::given($missing->item->id));
+
+                if ($subtitled->isOffered()) {
+                    $this->sending(FetchingSubtitles::Fetch, fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->finding->fetchFor($stack, $session, $subtitled));
+                }
 
                 return;
             }

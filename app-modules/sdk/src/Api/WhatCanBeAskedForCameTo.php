@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_map;
 use function is_array;
 use function is_string;
 
@@ -17,6 +16,7 @@ use Modules\Sdk\Api\Fields\AskableKindsField;
 use Modules\Sdk\Internal\APath;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -66,8 +66,7 @@ final readonly class WhatCanBeAskedForCameTo
     {
         $said = Required::text($row, WireField::Kind, SearchIsUnreadable::missing(APath::beneath($where, WireField::Kind->value)));
 
-        return KindOfTitle::tryFrom($said)
-            ?? throw SearchIsUnreadable::word(WireField::Kind->value, $said, ...array_map(static fn(KindOfTitle $case): string => $case->value, KindOfTitle::cases()));
+        return TheWord::in(KindOfTitle::tryFrom($said), KindOfTitle::Something);
     }
 
     /**
@@ -80,8 +79,9 @@ final readonly class WhatCanBeAskedForCameTo
         $beneath = APath::beneath($where, AskableKindsField::Units->value);
 
         foreach (InTheOrderSent::rows(Required::rows($row, AskableKindsField::Units, SearchIsUnreadable::missing($beneath))) as $said) {
-            $units[] = (is_string($said) ? UnitOfTitle::tryFrom($said) : null)
-                ?? throw SearchIsUnreadable::word(AskableKindsField::Units->value, is_string($said) ? $said : '', ...array_map(static fn(UnitOfTitle $case): string => $case->value, UnitOfTitle::cases()));
+            $units[] = is_string($said)
+                ? TheWord::in(UnitOfTitle::tryFrom($said), UnitOfTitle::Something)
+                : throw SearchIsUnreadable::missing($beneath);
         }
 
         return $units;

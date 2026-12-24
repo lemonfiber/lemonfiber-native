@@ -35,10 +35,4 @@ final class ShelfIsUnreadable extends InvalidArgumentException
     {
         return new self(sprintf('The holding at position %d could not be read.', $position));
     }
-
-    /** A medium arrived that this build does not recognise. */
-    public static function medium(string $said): self
-    {
-        return new self(sprintf('`%s` is not a medium this build knows.', $said));
-    }
 }

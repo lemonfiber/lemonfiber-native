@@ -19,6 +19,7 @@ use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\FindingSubtitles;
 use Modules\Kernel\Api\InstantIsBeforeTheEpoch;
 use Modules\Kernel\Api\Job;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheSubtitleFinder;
@@ -61,6 +62,10 @@ final readonly class SubtitleFinders implements FindingSubtitles
      */
     public function fetchFor(Stack $stack, Session $session, ASubtitledItem $item): WhatBecameOfTheWork
     {
+        if (! $item->isOffered()) {
+            throw NotAWordToSend::for('kind of title');
+        }
+
         return $this->work()->sent($stack, $session, new SubtitlesFetchAction(mediaType: $item->filedAs()->value, itemId: $item->id()->asGiven()));
     }
 

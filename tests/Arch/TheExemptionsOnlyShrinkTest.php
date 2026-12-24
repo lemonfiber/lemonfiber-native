@@ -84,7 +84,7 @@ it('says what each constant it leaves alone means, and whose words each file rea
 });
 
 it('lets the list of readers not yet reading every word through TheWord only shrink', function (): void {
-    $ceiling = 123;
+    $ceiling = 113;
 
     expect(count(NotYetSwept::IN))->toBeLessThanOrEqual($ceiling, sprintf(
         "D10 leaves %d readers refusing a word they have no word for, and the ceiling is %d.\n"

@@ -1,3 +1,4 @@
+@use('Modules\Kernel\Api\TheWordsForSomethingElse')
 @use('Modules\Operator\Api\HowTheColumnScrolls')
 <x-operator::screen-opens :title="__('household.watched.title')" :back="$this->hasAWayBack()" :signed-in="$this->maySignOut()" />
 
@@ -36,10 +37,15 @@
         @if ($this->mayHide())
             <x-design::action :label="__('household.watched.show_again')" tap="showAgain()" />
         @endif
-    @else
+    @elseif ($this->answer()->isOff())
         <x-design::card>
             <x-design::strong>{{ __('household.watched.off') }}</x-design::strong>
             <x-design::body>{{ __('household.watched.off_says') }}</x-design::body>
+        </x-design::card>
+    @else
+        {{-- How it is kept is a word this app has no word for. --}}
+        <x-design::card>
+            <x-design::strong>{{ __(TheWordsForSomethingElse::SAID) }}</x-design::strong>
         </x-design::card>
     @endif
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -23,17 +22,6 @@ final class SearchIsUnreadable extends InvalidArgumentException
         return new self(sprintf(
             'The search or ask answer has no readable `%s`. This answer did not come from a lemonfiber of a version this app can read.',
             $where,
-        ));
-    }
-
-    /** A word from a closed set this app has no case for, with the words it reads. */
-    public static function word(string $where, string $said, string ...$accepted): self
-    {
-        return new self(sprintf(
-            'The search or ask answer says `%s` is `%s`, and this app reads %s. Drawing it as the nearest one would be a guess about the title.',
-            $where,
-            $said,
-            TheWordsItReads::quoted(...$accepted),
         ));
     }
 }

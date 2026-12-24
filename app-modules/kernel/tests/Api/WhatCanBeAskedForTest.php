@@ -14,6 +14,7 @@ use Modules\Kernel\Api\HowTheKindsWent;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\KindOfTitle;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\UnitOfTitle;
 use Modules\Kernel\Api\WhatCanBeAskedFor;
 use Modules\Kernel\Api\WhatToLookFor;
@@ -65,6 +66,19 @@ it('starts on the first choice offered, and on films and series where nothing is
         ->and(theWords(WhatCanBeAskedFor::filmsAndSeriesAlone()->offered()))->toBe(['films-and-series']);
 });
 
+it('starts on the first choice a search may be offered among, and keeps for each kind its first such choice, passing over a kind or unit this app has no word for', function (): void {
+    $listed = WhatCanBeAskedFor::listing()
+        ->and(KindOfTitle::Something, UnitOfTitle::Album)
+        ->and(KindOfTitle::Music, UnitOfTitle::Something, UnitOfTitle::Artist)
+        ->and(KindOfTitle::Books, UnitOfTitle::Something);
+
+    expect($listed->offered()->first()->word())->toBe('music/artist')
+        ->and(theWords($listed->kinds()))->toBe(['something/album', 'music/artist', 'books/something'])
+        ->and(array_map(static fn(WhichTitles $choice): bool => $choice->isOffered(), [...$listed->kinds()]))->toBe([false, true, false])
+        ->and(WhatCanBeAskedFor::listing()->and(KindOfTitle::Something, UnitOfTitle::Album)->offered()->first()->word())->toBe('films-and-series')
+        ->and(WhichTitles::filmsAndSeries()->isOffered())->toBeTrue();
+});
+
 it('tells films and series from a unit of music or books, and one choice from another', function (): void {
     $album = WhichTitles::of(KindOfTitle::Music, UnitOfTitle::Album);
 
@@ -111,5 +125,5 @@ it('takes the arm asking what can be asked for went down, and carries what each 
 
 it('says each unit to a member by a key of its own', function (): void {
     expect(array_map(static fn(UnitOfTitle $unit): string => $unit->saidToTheMember(), UnitOfTitle::cases()))
-        ->toBe(['household.unit.album', 'household.unit.artist', 'household.unit.book', 'household.unit.author', 'household.unit.series']);
+        ->toBe(['household.unit.album', 'household.unit.artist', 'household.unit.book', 'household.unit.author', 'household.unit.series', TheWordsForSomethingElse::SAID]);
 });

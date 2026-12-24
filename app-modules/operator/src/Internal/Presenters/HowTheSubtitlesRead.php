@@ -15,6 +15,7 @@ use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\SubtitleLanguages;
 use Modules\Kernel\Api\TheSubtitleFinder;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhereTheFinderStands;
 use Modules\Operator\Internal\ViewModels\AFetchAsShown;
 use Modules\Operator\Internal\ViewModels\ALanguageFetchedAsShown;
@@ -177,10 +178,12 @@ final readonly class HowTheSubtitlesRead
     private function item(ASubtitledItem $item): AnItemAsShown
     {
         $key = $this->keyOf($item);
+        $offered = $item->isOffered();
+        $notOffered = $offered ? '' : TheWordsForSomethingElse::NOT_OFFERED;
 
         return $item->either(
-            whole: static fn(): AnItemAsShown => new AnItemAsShown($key, sprintf('subtitles.item.%s', $item->filedAs()->value), $item->filedAs()->value, $item->id()->asGiven(), 0, 0),
-            episode: static fn(int $season, int $episode): AnItemAsShown => new AnItemAsShown($key, sprintf('subtitles.item.%s_episode', $item->filedAs()->value), $item->filedAs()->value, $item->id()->asGiven(), $season, $episode),
+            whole: static fn(): AnItemAsShown => new AnItemAsShown($key, $offered ? sprintf('subtitles.item.%s', $item->filedAs()->value) : TheWordsForSomethingElse::SAID, $item->filedAs()->value, $item->id()->asGiven(), 0, 0, $notOffered),
+            episode: static fn(int $season, int $episode): AnItemAsShown => new AnItemAsShown($key, $offered ? sprintf('subtitles.item.%s_episode', $item->filedAs()->value) : TheWordsForSomethingElse::SAID, $item->filedAs()->value, $item->id()->asGiven(), $season, $episode, $notOffered),
         );
     }
 }

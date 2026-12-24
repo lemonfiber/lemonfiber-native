@@ -34,10 +34,16 @@ final readonly class ChoicesOfTitles implements IteratorAggregate
         return count($this->choices);
     }
 
-    /** The first of them, or films and series where there is none. */
+    /** The first of them a search may be offered among, or films and series where there is none. */
     public function first(): WhichTitles
     {
-        return $this->choices === [] ? WhichTitles::filmsAndSeries() : $this->choices[0];
+        foreach ($this->choices as $choice) {
+            if ($choice->isOffered()) {
+                return $choice;
+            }
+        }
+
+        return WhichTitles::filmsAndSeries();
     }
 
     /** @return Traversable<int, WhichTitles> */

@@ -18,6 +18,7 @@ use Modules\Kernel\Api\FoundTitleSaysNothing;
 use Modules\Kernel\Api\HowAnAskWent;
 use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\KindOfTitle;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\UnitOfTitle;
@@ -31,7 +32,8 @@ use Override;
  * No `name` is sent, so the core asks as the member the session belongs to.
  * No season is named either, which asks for every season of a series not
  * already here or on its way. Music and books are asked for with their unit. The rehearsal sends nothing and carries a key of its own, since a
- * rehearsal sent twice still changes nothing.
+ * rehearsal sent twice still changes nothing. A title whose kind or unit is a
+ * word this app has no word for is never asked for.
  */
 final readonly class Askers implements AskingForTitles
 {
@@ -51,6 +53,10 @@ final readonly class Askers implements AskingForTitles
 
     private function askFor(AFoundTitle $title): AskAction
     {
+        if (! $title->isOffered()) {
+            throw NotAWordToSend::for('kind of title');
+        }
+
         return $title->among()->either(
             filmsAndSeries: static fn(): AskAction => new AskAction(id: $title->id(), kind: $title->kind()->value, found: $title->vouched()->vouches() ? $title->vouched()->token() : null),
             of: static fn(KindOfTitle $kind, UnitOfTitle $unit): AskAction => new AskAction(id: $title->id(), kind: $kind->value, unit: $unit->value, found: $title->vouched()->vouches() ? $title->vouched()->token() : null),

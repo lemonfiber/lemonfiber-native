@@ -4,8 +4,20 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\AWordFromTheStack;
+use Modules\Kernel\Api\HowTheirHistoryIsKept;
+use Modules\Kernel\Api\KindOfRequest;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
+use Modules\Kernel\Api\KindOfTitle;
+use Modules\Kernel\Api\Medium;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
+use Modules\Kernel\Api\UnitOfTitle;
+use Modules\Kernel\Api\Waiting;
+use Modules\Kernel\Api\WhatAnAskBecame;
+use Modules\Kernel\Api\WhatRemovingAFileCameTo;
+use Modules\Kernel\Api\WhereAFoundTitleStands;
+use Modules\Kernel\Api\WhereCleanupStands;
+use Modules\Kernel\Api\WhyACandidateWasChosen;
+use Modules\Sdk\Internal\HowFarAPlayCame;
 use Modules\Sdk\Internal\TheWord;
 
 // The AWordFromTheStack contract, run against every set an answer's word is
@@ -25,6 +37,18 @@ function everySetOfWordsFromTheStack(): array
     return [
         'KindOfThingWaitedFor' => [KindOfThingWaitedFor::cases(), KindOfThingWaitedFor::Something, static fn(string $said): ?AWordFromTheStack => KindOfThingWaitedFor::tryFrom($said)],
         'APrivilegedShape' => [APrivilegedShape::cases(), APrivilegedShape::Something, static fn(string $said): ?AWordFromTheStack => APrivilegedShape::tryFrom($said)],
+        'KindOfTitle' => [KindOfTitle::cases(), KindOfTitle::Something, static fn(string $said): ?AWordFromTheStack => KindOfTitle::tryFrom($said)],
+        'UnitOfTitle' => [UnitOfTitle::cases(), UnitOfTitle::Something, static fn(string $said): ?AWordFromTheStack => UnitOfTitle::tryFrom($said)],
+        'Waiting' => [Waiting::cases(), Waiting::Something, static fn(string $said): ?AWordFromTheStack => Waiting::tryFrom($said)],
+        'Medium' => [Medium::cases(), Medium::Something, static fn(string $said): ?AWordFromTheStack => Medium::tryFrom($said)],
+        'WhereAFoundTitleStands' => [WhereAFoundTitleStands::cases(), WhereAFoundTitleStands::Something, static fn(string $said): ?AWordFromTheStack => WhereAFoundTitleStands::tryFrom($said)],
+        'WhatAnAskBecame' => [WhatAnAskBecame::cases(), WhatAnAskBecame::Something, static fn(string $said): ?AWordFromTheStack => WhatAnAskBecame::tryFrom($said)],
+        'KindOfRequest' => [KindOfRequest::cases(), KindOfRequest::Something, static fn(string $said): ?AWordFromTheStack => KindOfRequest::tryFrom($said)],
+        'HowTheirHistoryIsKept' => [HowTheirHistoryIsKept::cases(), HowTheirHistoryIsKept::Something, static fn(string $said): ?AWordFromTheStack => HowTheirHistoryIsKept::tryFrom($said)],
+        'WhereCleanupStands' => [WhereCleanupStands::cases(), WhereCleanupStands::Something, static fn(string $said): ?AWordFromTheStack => WhereCleanupStands::tryFrom($said)],
+        'WhyACandidateWasChosen' => [WhyACandidateWasChosen::cases(), WhyACandidateWasChosen::Something, static fn(string $said): ?AWordFromTheStack => WhyACandidateWasChosen::tryFrom($said)],
+        'WhatRemovingAFileCameTo' => [WhatRemovingAFileCameTo::cases(), WhatRemovingAFileCameTo::Something, static fn(string $said): ?AWordFromTheStack => WhatRemovingAFileCameTo::tryFrom($said)],
+        'HowFarAPlayCame' => [HowFarAPlayCame::cases(), HowFarAPlayCame::Something, static fn(string $said): ?AWordFromTheStack => HowFarAPlayCame::tryFrom($said)],
     ];
 }
 

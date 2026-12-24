@@ -36,6 +36,12 @@ final readonly class ASubtitledItem
         return $this->filedAs;
     }
 
+    /** Whether fetching its subtitles may be offered: not where its kind is one this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->filedAs);
+    }
+
     /** The curator's own id for it. */
     public function id(): CuratorId
     {
