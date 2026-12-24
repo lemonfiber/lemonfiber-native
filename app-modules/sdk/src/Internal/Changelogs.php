@@ -102,7 +102,7 @@ final readonly class Changelogs
 
         $said = $changelog[WireField::State->value];
 
-        return HowTheNotesStand::tryFrom($said) ?? throw ChangelogIsUnreadable::standing($said);
+        return TheWord::in(HowTheNotesStand::tryFrom($said), HowTheNotesStand::Something);
     }
 
     /**

@@ -2,25 +2,36 @@
 
 declare(strict_types=1);
 
+use Modules\Kernel\Api\AgainstThePins;
+use Modules\Kernel\Api\AHealingAct;
 use Modules\Kernel\Api\APlaceholderForm;
 use Modules\Kernel\Api\APrivilegedShape;
+use Modules\Kernel\Api\Awaiting;
 use Modules\Kernel\Api\AWordFromTheStack;
 use Modules\Kernel\Api\Category;
 use Modules\Kernel\Api\Conclusion;
 use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\HowAnImageIsVouchedFor;
 use Modules\Kernel\Api\HowAServiceRuns;
+use Modules\Kernel\Api\HowAVolumeWasRead;
 use Modules\Kernel\Api\HowDeliveryStands;
+use Modules\Kernel\Api\HowFarItGoesBack;
+use Modules\Kernel\Api\HowFarTheRemovalReached;
+use Modules\Kernel\Api\HowItEnded;
 use Modules\Kernel\Api\HowItStands;
 use Modules\Kernel\Api\HowItStopped;
 use Modules\Kernel\Api\HowMuchItMatters;
+use Modules\Kernel\Api\HowSureTheTraceIs;
 use Modules\Kernel\Api\HowTheLineWasMeasured;
+use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\HowTheStackIsRunning;
+use Modules\Kernel\Api\HowToUndoIt;
 use Modules\Kernel\Api\KindOfAlertBackEnd;
 use Modules\Kernel\Api\KindOfNotification;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
 use Modules\Kernel\Api\Overall;
 use Modules\Kernel\Api\Severity;
+use Modules\Kernel\Api\Stage;
 use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\Standing;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
@@ -28,22 +39,43 @@ use Modules\Kernel\Api\WhatACapDoes;
 use Modules\Kernel\Api\WhatAChangePuts;
 use Modules\Kernel\Api\WhatADownloadClientSaid;
 use Modules\Kernel\Api\WhatALimitCameTo;
+use Modules\Kernel\Api\WhatALineIsAbout;
 use Modules\Kernel\Api\WhatAnAutomationRuns;
 use Modules\Kernel\Api\WhatAProofSays;
 use Modules\Kernel\Api\WhatAStepCameTo;
+use Modules\Kernel\Api\WhatAVolumeHolds;
+use Modules\Kernel\Api\WhatBecameOfAnAct;
+use Modules\Kernel\Api\WhatBecameOfIt;
+use Modules\Kernel\Api\WhatGettingItBackCosts;
+use Modules\Kernel\Api\WhatGoingBackDoes;
+use Modules\Kernel\Api\WhatHappenedToIt;
+use Modules\Kernel\Api\WhatIsCopied;
+use Modules\Kernel\Api\WhatIsLeftAlone;
 use Modules\Kernel\Api\WhatItWouldNeed;
+use Modules\Kernel\Api\WhatLemonfiberAsksFor;
 use Modules\Kernel\Api\WhatPausingWasAsked;
+use Modules\Kernel\Api\WhatSortItIs;
 use Modules\Kernel\Api\WhatTheProofSays;
 use Modules\Kernel\Api\WhenARecipeRuns;
+use Modules\Kernel\Api\WhereADefaultComesFrom;
+use Modules\Kernel\Api\WhereADownloadStands;
 use Modules\Kernel\Api\WhereItsSourceStands;
 use Modules\Kernel\Api\WhereTheLineStands;
 use Modules\Kernel\Api\WhereTheMonthStands;
+use Modules\Kernel\Api\WhereTheRoomStands;
+use Modules\Kernel\Api\WhereTheUninstallStands;
 use Modules\Kernel\Api\WhetherAGrantCrosses;
+use Modules\Kernel\Api\WhetherHealingActs;
+use Modules\Kernel\Api\WhichRemoval;
 use Modules\Kernel\Api\WhichWayItWent;
 use Modules\Kernel\Api\WhoseCredentialItIs;
+use Modules\Kernel\Api\WhyItIsWedged;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\HowAClientAnswered;
+use Modules\Sdk\Internal\HowACopyIsGoing;
+use Modules\Sdk\Internal\HowADisturbanceIsBound;
 use Modules\Sdk\Internal\HowALiftStood;
+use Modules\Sdk\Internal\HowAPanelCameBack;
 use Modules\Sdk\Internal\HowThePluginCatalogueStands;
 use Modules\Sdk\Internal\TheWord;
 
@@ -103,6 +135,38 @@ function everySetOfWordsFromTheStack(): array
         'WhyTheWorkEnded' => [WhyTheWorkEnded::cases(), WhyTheWorkEnded::Something, static fn(string $said): ?AWordFromTheStack => WhyTheWorkEnded::tryFrom($said)],
         'Cost' => [Cost::cases(), Cost::Something, static fn(string $said): ?AWordFromTheStack => Cost::tryFrom($said)],
         'Stance' => [Stance::cases(), Stance::Something, static fn(string $said): ?AWordFromTheStack => Stance::tryFrom($said)],
+        'AHealingAct' => [AHealingAct::cases(), AHealingAct::Something, static fn(string $said): ?AWordFromTheStack => AHealingAct::tryFrom($said)],
+        'AgainstThePins' => [AgainstThePins::cases(), AgainstThePins::Something, static fn(string $said): ?AWordFromTheStack => AgainstThePins::tryFrom($said)],
+        'Awaiting' => [Awaiting::cases(), Awaiting::Something, static fn(string $said): ?AWordFromTheStack => Awaiting::tryFrom($said)],
+        'HowACopyIsGoing' => [HowACopyIsGoing::cases(), HowACopyIsGoing::Something, static fn(string $said): ?AWordFromTheStack => HowACopyIsGoing::tryFrom($said)],
+        'HowADisturbanceIsBound' => [HowADisturbanceIsBound::cases(), HowADisturbanceIsBound::Something, static fn(string $said): ?AWordFromTheStack => HowADisturbanceIsBound::tryFrom($said)],
+        'HowAPanelCameBack' => [HowAPanelCameBack::cases(), HowAPanelCameBack::Something, static fn(string $said): ?AWordFromTheStack => HowAPanelCameBack::tryFrom($said)],
+        'HowAVolumeWasRead' => [HowAVolumeWasRead::cases(), HowAVolumeWasRead::Something, static fn(string $said): ?AWordFromTheStack => HowAVolumeWasRead::tryFrom($said)],
+        'HowFarItGoesBack' => [HowFarItGoesBack::cases(), HowFarItGoesBack::Something, static fn(string $said): ?AWordFromTheStack => HowFarItGoesBack::tryFrom($said)],
+        'HowFarTheRemovalReached' => [HowFarTheRemovalReached::cases(), HowFarTheRemovalReached::Something, static fn(string $said): ?AWordFromTheStack => HowFarTheRemovalReached::tryFrom($said)],
+        'HowItEnded' => [HowItEnded::cases(), HowItEnded::Something, static fn(string $said): ?AWordFromTheStack => HowItEnded::tryFrom($said)],
+        'HowSureTheTraceIs' => [HowSureTheTraceIs::cases(), HowSureTheTraceIs::Something, static fn(string $said): ?AWordFromTheStack => HowSureTheTraceIs::tryFrom($said)],
+        'HowTheNotesStand' => [HowTheNotesStand::cases(), HowTheNotesStand::Something, static fn(string $said): ?AWordFromTheStack => HowTheNotesStand::tryFrom($said)],
+        'HowToUndoIt' => [HowToUndoIt::cases(), HowToUndoIt::Something, static fn(string $said): ?AWordFromTheStack => HowToUndoIt::tryFrom($said)],
+        'Stage' => [Stage::cases(), Stage::Something, static fn(string $said): ?AWordFromTheStack => Stage::tryFrom($said)],
+        'WhatALineIsAbout' => [WhatALineIsAbout::cases(), WhatALineIsAbout::Something, static fn(string $said): ?AWordFromTheStack => WhatALineIsAbout::tryFrom($said)],
+        'WhatAVolumeHolds' => [WhatAVolumeHolds::cases(), WhatAVolumeHolds::Something, static fn(string $said): ?AWordFromTheStack => WhatAVolumeHolds::tryFrom($said)],
+        'WhatBecameOfAnAct' => [WhatBecameOfAnAct::cases(), WhatBecameOfAnAct::Something, static fn(string $said): ?AWordFromTheStack => WhatBecameOfAnAct::tryFrom($said)],
+        'WhatBecameOfIt' => [WhatBecameOfIt::cases(), WhatBecameOfIt::Something, static fn(string $said): ?AWordFromTheStack => WhatBecameOfIt::tryFrom($said)],
+        'WhatGettingItBackCosts' => [WhatGettingItBackCosts::cases(), WhatGettingItBackCosts::Something, static fn(string $said): ?AWordFromTheStack => WhatGettingItBackCosts::tryFrom($said)],
+        'WhatGoingBackDoes' => [WhatGoingBackDoes::cases(), WhatGoingBackDoes::Something, static fn(string $said): ?AWordFromTheStack => WhatGoingBackDoes::tryFrom($said)],
+        'WhatHappenedToIt' => [WhatHappenedToIt::cases(), WhatHappenedToIt::Something, static fn(string $said): ?AWordFromTheStack => WhatHappenedToIt::tryFrom($said)],
+        'WhatIsCopied' => [WhatIsCopied::cases(), WhatIsCopied::Something, static fn(string $said): ?AWordFromTheStack => WhatIsCopied::tryFrom($said)],
+        'WhatIsLeftAlone' => [WhatIsLeftAlone::cases(), WhatIsLeftAlone::Something, static fn(string $said): ?AWordFromTheStack => WhatIsLeftAlone::tryFrom($said)],
+        'WhatLemonfiberAsksFor' => [WhatLemonfiberAsksFor::cases(), WhatLemonfiberAsksFor::Something, static fn(string $said): ?AWordFromTheStack => WhatLemonfiberAsksFor::tryFrom($said)],
+        'WhatSortItIs' => [WhatSortItIs::cases(), WhatSortItIs::Something, static fn(string $said): ?AWordFromTheStack => WhatSortItIs::tryFrom($said)],
+        'WhereADefaultComesFrom' => [WhereADefaultComesFrom::cases(), WhereADefaultComesFrom::Something, static fn(string $said): ?AWordFromTheStack => WhereADefaultComesFrom::tryFrom($said)],
+        'WhereADownloadStands' => [WhereADownloadStands::cases(), WhereADownloadStands::Something, static fn(string $said): ?AWordFromTheStack => WhereADownloadStands::tryFrom($said)],
+        'WhereTheRoomStands' => [WhereTheRoomStands::cases(), WhereTheRoomStands::Something, static fn(string $said): ?AWordFromTheStack => WhereTheRoomStands::tryFrom($said)],
+        'WhereTheUninstallStands' => [WhereTheUninstallStands::cases(), WhereTheUninstallStands::Something, static fn(string $said): ?AWordFromTheStack => WhereTheUninstallStands::tryFrom($said)],
+        'WhetherHealingActs' => [WhetherHealingActs::cases(), WhetherHealingActs::Something, static fn(string $said): ?AWordFromTheStack => WhetherHealingActs::tryFrom($said)],
+        'WhichRemoval' => [WhichRemoval::cases(), WhichRemoval::Something, static fn(string $said): ?AWordFromTheStack => WhichRemoval::tryFrom($said)],
+        'WhyItIsWedged' => [WhyItIsWedged::cases(), WhyItIsWedged::Something, static fn(string $said): ?AWordFromTheStack => WhyItIsWedged::tryFrom($said)],
     ];
 }
 

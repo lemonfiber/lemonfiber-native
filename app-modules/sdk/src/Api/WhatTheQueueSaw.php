@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_map;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -26,6 +25,7 @@ use Modules\Kernel\Api\WhyItIsWedged;
 use Modules\Sdk\Api\Fields\QueueField;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -50,7 +50,7 @@ final readonly class WhatTheQueueSaw
 
         $healing = Required::text($data, QueueField::Healing, QueueIsUnreadable::missing(QueueField::Healing));
         $queue = HowTheQueueHeals::switched(
-            WhetherHealingActs::tryFrom($healing) ?? throw QueueIsUnreadable::word(QueueField::Healing, $healing, ...array_map(static fn(WhetherHealingActs $one): string => $one->value, WhetherHealingActs::cases())),
+            TheWord::in(WhetherHealingActs::tryFrom($healing), WhetherHealingActs::Something),
             Required::count($data, QueueField::StrikesNeeded, QueueIsUnreadable::missing(QueueField::StrikesNeeded)),
             HowLong::ofSeconds(Required::number($data, WireNumber::GraceS, QueueIsUnreadable::missing(WireNumber::GraceS))),
             Optional::instant($data, QueueField::ClassifiedAt, QueueIsUnreadable::missing(QueueField::ClassifiedAt)),
@@ -99,7 +99,7 @@ final readonly class WhatTheQueueSaw
         $class = Required::text($table, QueueField::Classification, QueueIsUnreadable::missing(QueueField::Classification));
         $item = AWedgedItem::flagged(
             self::download($table),
-            WhyItIsWedged::tryFrom($class) ?? throw QueueIsUnreadable::word(QueueField::Classification, $class, ...array_map(static fn(WhyItIsWedged $one): string => $one->value, WhyItIsWedged::cases())),
+            TheWord::in(WhyItIsWedged::tryFrom($class), WhyItIsWedged::Something),
             Required::text($table, WireField::Why, QueueIsUnreadable::missing(WireField::Why)),
             Required::count($table, QueueField::Strikes, QueueIsUnreadable::missing(QueueField::Strikes)),
         );
@@ -148,7 +148,7 @@ final readonly class WhatTheQueueSaw
         $outcome = Required::text($table, WireField::Outcome, QueueIsUnreadable::missing(WireField::Outcome));
         $taken = AnActTaken::took(
             self::act(Required::text($table, ActWireField::Act, QueueIsUnreadable::missing(ActWireField::Act)), ActWireField::Act),
-            WhatBecameOfAnAct::tryFrom($outcome) ?? throw QueueIsUnreadable::word(WireField::Outcome, $outcome, ...array_map(static fn(WhatBecameOfAnAct $one): string => $one->value, WhatBecameOfAnAct::cases())),
+            TheWord::in(WhatBecameOfAnAct::tryFrom($outcome), WhatBecameOfAnAct::Something),
             Optional::text($table, WireField::Why, QueueIsUnreadable::missing(WireField::Why)),
         );
         $instead = Optional::text($table, WireField::Instead, QueueIsUnreadable::missing(WireField::Instead));
@@ -188,7 +188,7 @@ final readonly class WhatTheQueueSaw
             throw QueueIsUnreadable::missing($field);
         }
 
-        return AHealingAct::tryFrom($said) ?? throw QueueIsUnreadable::word($field, $said, ...array_map(static fn(AHealingAct $one): string => $one->value, AHealingAct::cases()));
+        return TheWord::in(AHealingAct::tryFrom($said), AHealingAct::Something);
     }
 
     /**

@@ -15,7 +15,7 @@ namespace Modules\Kernel\Api;
  * **Not the update envelope's top-level `state`**, which is {@see AgainstThePins}
  * and says whether any service would move.
  */
-enum HowTheNotesStand: string
+enum HowTheNotesStand: string implements AWordFromTheStack
 {
     /** The notes hold the running release and claim nothing later. */
     case Current = 'current';
@@ -23,4 +23,7 @@ enum HowTheNotesStand: string
     case Pending = 'pending';
     /** The notes and what this build could have shipped disagree. */
     case Stale = 'stale';
+
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

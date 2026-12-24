@@ -6,7 +6,6 @@ namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
 use Modules\Kernel\Api\TheTraceSaysNothing;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -26,16 +25,6 @@ final class TraceIsUnreadable extends InvalidArgumentException
         ));
     }
 
-    /** A word from a closed set this app has no case for. */
-    public static function word(NamesAWireField $field, string $said, string ...$accepted): self
-    {
-        return new self(sprintf(
-            'The trace envelope says `%s` is `%s`, and this app reads %s.',
-            $field->value,
-            $said,
-            TheWordsItReads::quoted(...$accepted),
-        ));
-    }
 
     /** Something the kernel refuses: a blank sentence, or a count that cannot be. */
     public static function because(TheTraceSaysNothing $why): self

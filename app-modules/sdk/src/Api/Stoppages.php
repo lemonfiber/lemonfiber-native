@@ -15,6 +15,7 @@ use Modules\Kernel\Api\Stalled;
 use Modules\Kernel\Api\Stuck;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -164,10 +165,8 @@ final readonly class Stoppages
     /**
      * How far one row got, as a case rather than as the word it arrived as.
      *
-     * A stage this app does not recognise is refused rather than passed
-     * through, which is the contract's own distinction applied to a closed set: a
-     * word this build has not heard of means the contract moved, and rendering
-     * it raw would put a field value on somebody's screen.
+     * A stage this app does not recognise is read as `Something` rather than
+     * as the nearest one, and the rest of the row is read as it came.
      *
      * @param array<mixed> $row
      */
@@ -175,6 +174,6 @@ final readonly class Stoppages
     {
         $said = self::text($row, WireField::Stage, $position);
 
-        return Stage::tryFrom($said) ?? throw StuckIsUnreadable::stage($said, $position);
+        return TheWord::in(Stage::tryFrom($said), Stage::Something);
     }
 }

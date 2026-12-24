@@ -6,7 +6,6 @@ namespace Modules\Sdk\Api;
 
 use function array_is_list;
 use function array_key_exists;
-use function array_map;
 use function is_array;
 use function is_bool;
 use function is_int;
@@ -37,6 +36,7 @@ use Modules\Kernel\Api\WhereTheUninstallStands;
 use Modules\Kernel\Api\WhichRemoval;
 use Modules\Sdk\Api\Fields\UninstallField;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -108,8 +108,7 @@ final readonly class Uninstalls
         $tier = self::text($manifest, UninstallField::Tier);
 
         return WhatTakingItOffComesTo::read(
-            WhichRemoval::tryFrom($tier)
-                ?? throw UninstallIsUnreadable::word(UninstallField::Tier, $tier, ...array_map(static fn(WhichRemoval $case): string => $case->value, WhichRemoval::cases())),
+            TheWord::in(WhichRemoval::tryFrom($tier), WhichRemoval::Something),
             WhatGoesAndWhatStays::said(
                 self::text($manifest, UninstallField::Removes),
                 self::text($manifest, WireField::Keeps),
@@ -143,8 +142,7 @@ final readonly class Uninstalls
             $sort = self::text($item, UninstallField::Sort);
             $said = [
                 self::text($item, WireField::Name),
-                WhatSortItIs::tryFrom($sort)
-                    ?? throw UninstallIsUnreadable::word(UninstallField::Sort, $sort, ...array_map(static fn(WhatSortItIs $case): string => $case->value, WhatSortItIs::cases())),
+                TheWord::in(WhatSortItIs::tryFrom($sort), WhatSortItIs::Something),
                 self::text($item, WireField::What),
                 self::flag($item, WireField::Secret),
                 self::size($item),
@@ -262,8 +260,7 @@ final readonly class Uninstalls
     private static function removal(array $removal): WhereTakingItOffGot
     {
         $said = self::text($removal, WireField::State);
-        $state = WhereTheUninstallStands::tryFrom($said)
-            ?? throw UninstallIsUnreadable::word(WireField::State, $said, ...array_map(static fn(WhereTheUninstallStands $case): string => $case->value, WhereTheUninstallStands::cases()));
+        $state = TheWord::in(WhereTheUninstallStands::tryFrom($said), WhereTheUninstallStands::Something);
 
         return match ($state) {
             WhereTheUninstallStands::Surveyed => WhereTakingItOffGot::surveyed(),
@@ -277,6 +274,7 @@ final readonly class Uninstalls
                 NamedOnTheManifest::under(UninstallField::Credentials->value, ...self::names($removal, UninstallField::Credentials)),
                 WhatWasLeftBehind::of(...self::left($removal)),
             ),
+            WhereTheUninstallStands::Something => WhereTakingItOffGot::unsaid(),
         };
     }
 

@@ -15,7 +15,7 @@ use function sprintf;
  * which on a phone at eleven at night is the difference between a fix and a
  * morning.
  */
-enum HowItEnded: string
+enum HowItEnded: string implements AWordFromTheStack
 {
     /** It took the new version and came back. */
     case Updated = 'updated';
@@ -26,6 +26,9 @@ enum HowItEnded: string
     /** It started and never answered, so what it is doing is unknown. */
     case NotReached = 'not-reached';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /**
      * What a screen says this is.
      *
@@ -34,7 +37,10 @@ enum HowItEnded: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('updates.ended.%s', $this->value);
+        return match ($this) {
+            self::Updated, self::NotFetched, self::NotStarted, self::NotReached => sprintf('updates.ended.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /**

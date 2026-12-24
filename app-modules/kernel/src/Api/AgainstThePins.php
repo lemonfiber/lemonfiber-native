@@ -18,14 +18,16 @@ use function sprintf;
  *
  * Five cases because the wire has five. A reading that nothing was applied in
  * answers only `current` or `updates-available`; the other three describe a
- * run that was agreed to, and are here so a stack sending one is read rather
- * than refused.
+ * run that was agreed to, and are here so a stack sending one is read by its
+ * own name. A word beyond the five is read as `Something`: it decides whether
+ * an update is offered, so a reading holding one offers none.
  *
  * **Not the changelog's `state`.** That one says whether the release record
  * matches the build that is running, and a record with no notes yet for this
  * build says `pending` there whether or not any service would move.
  */
-enum AgainstThePins: string
+#[DecidesAnAct]
+enum AgainstThePins: string implements AWordFromTheStack
 {
     /** Every service is on the version pinned for it. */
     case Current = 'current';
@@ -38,6 +40,9 @@ enum AgainstThePins: string
     /** No service took the update, and the run stopped where it did. */
     case Failed = 'failed';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /**
      * What a screen says this is.
      *
@@ -46,7 +51,10 @@ enum AgainstThePins: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('updates.pins.%s', $this->value);
+        return match ($this) {
+            self::Current, self::UpdatesAvailable, self::Updated, self::Partial, self::Failed => sprintf('updates.pins.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /** Whether the stack said there is an update to take. */

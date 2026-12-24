@@ -7,7 +7,7 @@ namespace Modules\Kernel\Api;
 /**
  * Where what a setting falls back to comes from, by the stack's word for it.
  */
-enum WhereADefaultComesFrom: string
+enum WhereADefaultComesFrom: string implements AWordFromTheStack
 {
     /** One of the core's own settings, with what the core reads while none is recorded. */
     case TheCore = 'core';
@@ -17,4 +17,7 @@ enum WhereADefaultComesFrom: string
     case EachReader = 'per-reader';
     /** Nothing declares one, so nothing is written for it. */
     case Nowhere = 'none';
+
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

@@ -120,13 +120,22 @@ it('refuses a length that is not a number', function (): void {
     ])))->toThrow(RosterIsUnreadable::class, 'stopping');
 });
 
-it('refuses a wait for something this app has no case for', function (): void {
-    // A word this side does not know is not a wait it can describe, and
-    // rendering the word itself would put lemonfiber's vocabulary on a screen
-    // in place of a sentence somebody wrote.
-    expect(fn(): object => Costs::in(whatAStackReportsItsVerbsCost([
+it('reads a wait for, or a bound in, a word this app has no word for as waiting for something, the other verbs as they came', function (): void {
+    $disturbs = Costs::in(whatAStackReportsItsVerbsCost([
         'stopping' => ['bound' => 'open-ended', 'until' => 'the-weather'],
-    ])))->toThrow(RosterIsUnreadable::class, 'stopping');
+        'restarting' => ['bound' => 'within-reason', 'seconds' => 45],
+    ]));
+
+    expect(whatItCosts($disturbs, WhatToDoWithIt::Stop))->toEqual(new WhatItTurnedOutToCost(seconds: -1, said: Awaiting::Something->value))
+        ->and(whatItCosts($disturbs, WhatToDoWithIt::Restart))->toEqual(new WhatItTurnedOutToCost(seconds: -1, said: Awaiting::Something->value))
+        ->and(howLong($disturbs, WhatToDoWithIt::Start))->toBe(180)
+        ->and(howLong($disturbs, WhatToDoWithIt::Pull))->toBe(1800);
+});
+
+it('refuses a tag that is not a word', function (): void {
+    expect(fn(): object => Costs::in(whatAStackReportsItsVerbsCost([
+        'stopping' => ['bound' => 7, 'seconds' => 10],
+    ])))->toThrow(RosterIsUnreadable::class, 'bound');
 });
 
 it('refuses a listing whose lengths are not a shape at all', function (): void {

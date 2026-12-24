@@ -10,11 +10,12 @@ use function sprintf;
  * What putting one change back does, in the stack's word for it.
  *
  * The contract closes the set, held to the wire by
- * `EveryWireValueIsACaseTest`. A word this app has no case for is refused at
- * the reading rather than drawn as the nearest one, for
- * {@see HowFarItGoesBack}'s reason.
+ * `EveryWireValueIsACaseTest`. A word this app has no case for is read as
+ * `Something` rather than drawn as the nearest one, for
+ * {@see HowFarItGoesBack}'s reason. It is said in a report of what going back
+ * came to, after the act, and decides no act this app offers.
  */
-enum WhatGoingBackDoes: string
+enum WhatGoingBackDoes: string implements AWordFromTheStack
 {
     /** A resource the change created is removed. */
     case Remove = 'remove';
@@ -109,9 +110,45 @@ enum WhatGoingBackDoes: string
     /** The certificate paired phones pin is left as it is; a phone paired against the one replaced is paired again instead. */
     case Unrepinned = 'unrepinned';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.run_back.does.%s', $this->value);
+        return match ($this) {
+            self::Remove,
+            self::Restore,
+            self::Delete,
+            self::Withdraw,
+            self::Rewind,
+            self::MoveBack,
+            self::RenameBack,
+            self::KeepCopy,
+            self::Repin,
+            self::Reconfigure,
+            self::Revoke,
+            self::Reinstate,
+            self::RevokeDevice,
+            self::ReinstateDevice,
+            self::Resettle,
+            self::Rehold,
+            self::Reseed,
+            self::Regrant,
+            self::Unreplaced,
+            self::Unmoved,
+            self::Run,
+            self::Unrouted,
+            self::Leave,
+            self::LeaveCleaned,
+            self::PushEndpoint,
+            self::Regrab,
+            self::Unask,
+            self::Unsynced,
+            self::LetIn,
+            self::KeepMetadata,
+            self::Unrepinned => sprintf('stacks.run_back.does.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

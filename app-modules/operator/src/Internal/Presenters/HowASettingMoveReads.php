@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\ASettingMove;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatASettingFallsBackTo;
 use Modules\Kernel\Api\WhereADefaultComesFrom;
 use Modules\Operator\Internal\ViewModels\ALineToSay;
@@ -47,6 +48,7 @@ final readonly class HowASettingMoveReads
                 : new ALineToSay('plugins.settings.moves_to_default', ['setting' => $setting, 'default' => $default->value()->said()]),
             WhereADefaultComesFrom::EachReader => new ALineToSay('plugins.settings.moves_to_each_readers_own', ['setting' => $setting]),
             WhereADefaultComesFrom::Nowhere => new ALineToSay('plugins.settings.moves_to_nothing', ['setting' => $setting]),
+            WhereADefaultComesFrom::Something => new ALineToSay(TheWordsForSomethingElse::SAID, []),
         };
     }
 
@@ -58,6 +60,7 @@ final readonly class HowASettingMoveReads
                 : new ALineToSay('plugins.settings.was_default', ['default' => $default->value()->said()]),
             WhereADefaultComesFrom::EachReader => new ALineToSay('plugins.settings.was_each_readers_own', []),
             WhereADefaultComesFrom::Nowhere => new ALineToSay('plugins.settings.was_nothing', []),
+            WhereADefaultComesFrom::Something => new ALineToSay(TheWordsForSomethingElse::SAID, []),
         };
     }
 

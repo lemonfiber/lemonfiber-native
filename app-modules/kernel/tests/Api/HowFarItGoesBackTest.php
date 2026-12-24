@@ -9,21 +9,22 @@ use function expect;
 use function it;
 
 use Modules\Kernel\Api\HowFarItGoesBack;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 
 use function sprintf;
 
 it('names the three the contract names, spelled as it spells them', function (): void {
     // The contract names them in the sentence describing the field rather than
     // in a closed type, so nothing generated pins them. This does: a word the
-    // stack sends that has no case here is refused at the reading, and that
-    // refusal is only as good as these three being the right three.
+    // stack sends that has no case here is read as `Something`, and putting
+    // the run back is offered only for these three.
     $said = [];
 
     foreach (HowFarItGoesBack::cases() as $reversal) {
         $said[] = $reversal->value;
     }
 
-    expect($said)->toBe(['whole', 'partial', 'none']);
+    expect($said)->toBe(['whole', 'partial', 'none', 'something']);
 });
 
 it('says cannot be put back in a word of its own, not by leaving one out', function (): void {
@@ -36,13 +37,15 @@ it('says cannot be put back in a word of its own, not by leaving one out', funct
         $keys[] = $reversal->saidOnTheScreen();
     }
 
-    expect(array_unique($keys))->toHaveCount(3);
+    expect(array_unique($keys))->toHaveCount(4);
 });
 
 // L7 — every catalogue key the application names is a key the catalogue holds
 it('every reversal names a line, built from the case', function (): void {
-    foreach (HowFarItGoesBack::cases() as $reversal) {
+    foreach ([HowFarItGoesBack::Whole, HowFarItGoesBack::Partial, HowFarItGoesBack::None] as $reversal) {
         expect($reversal->saidOnTheScreen())
             ->toBe(sprintf('stacks.reversal.%s', $reversal->value), $reversal->name);
     }
+
+    expect(HowFarItGoesBack::Something->saidOnTheScreen())->toBe(TheWordsForSomethingElse::SAID);
 });

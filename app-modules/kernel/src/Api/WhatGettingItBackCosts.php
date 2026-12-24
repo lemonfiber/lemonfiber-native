@@ -12,7 +12,7 @@ use function sprintf;
  * A property of what the line is about, decided by the stack. This app shows
  * it beside the line and offers none of it.
  */
-enum WhatGettingItBackCosts: string
+enum WhatGettingItBackCosts: string implements AWordFromTheStack
 {
     /** Only by losing something somebody chose to keep. */
     case ByLosingContent = 'by_losing_content';
@@ -35,6 +35,9 @@ enum WhatGettingItBackCosts: string
     /** Not at all, because the operator said so. */
     case YouSaidNot = 'you_said_not';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** Whether the stack offers this line back as costing nothing. */
     public function costsNothing(): bool
     {
@@ -44,6 +47,15 @@ enum WhatGettingItBackCosts: string
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.room.reclaim.%s', $this->value);
+        return match ($this) {
+            self::ByLosingContent,
+            self::InProgress,
+            self::AtTheCostOfRatio,
+            self::TheEasyWin,
+            self::AlreadyHaveIt,
+            self::Marginally,
+            self::YouSaidNot => sprintf('stacks.room.reclaim.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

@@ -16,10 +16,12 @@ use Modules\Kernel\Api\NamedOnTheManifest;
 use Modules\Kernel\Api\UninstallSaysNothing;
 use Modules\Kernel\Api\WhatTakingItOffComesTo;
 use Modules\Kernel\Api\WhatWasLeftBehind;
+use Modules\Kernel\Api\WhichRemoval;
 use Modules\Sdk\Api\UninstallIsUnreadable;
 use Modules\Sdk\Api\Uninstalls;
 
 use function sprintf;
+use function str_replace;
 
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheContractAccepts;
@@ -163,6 +165,7 @@ function whereTheUninstallGot(array $removal): string
 
             return new TheWordCarriedOut(sprintf('partial %s / %s / %s', implode(',', iterator_to_array($gone, preserve_keys: false)), implode(',', iterator_to_array($credentials, preserve_keys: false)), implode(',', $things)));
         },
+        something: static fn(): TheWordCarriedOut => new TheWordCarriedOut('something'),
     )->said;
 }
 
@@ -333,13 +336,15 @@ it('refuses a removal with a field missing or wrongly typed, naming it', functio
         ->and(fn(): string => whereTheUninstallGot(['state' => 'complete', 'gone' => []]))->toThrow(UninstallIsUnreadable::class, 'no readable `credentials`');
 });
 
-it('refuses a tier, a sort or a state it has no case for, never reading the nearest one', function (): void {
-    expect(fn(): string => everythingTheManifestCarries([...aPlainManifest(), 'tier' => 'everything']))
-        ->toThrow(UninstallIsUnreadable::class, 'says `tier` is `everything`, and this app reads `stop`, `services`, `configuration`, `media`')
-        ->and(fn(): string => everythingTheManifestCarries([...aPlainManifest(), 'items' => [[...aLineThatGoes(), 'sort' => 'volume']]]))
-        ->toThrow(UninstallIsUnreadable::class, 'says `sort` is `volume`, and this app reads `container`, `network`, `image`, `path`')
-        ->and(fn(): string => whereTheUninstallGot(['state' => 'gone']))
-        ->toThrow(UninstallIsUnreadable::class, 'says `state` is `gone`, and this app reads `surveyed`, `confirmed`, `complete`, `partial`');
+it('reads a tier, a sort or a state this app has no word for as something, with the rest of the reading as it came, and offers no yes for a tier it cannot name', function (): void {
+    $plain = everythingTheManifestCarries(aPlainManifest());
+    $unnamed = Uninstalls::in(uninstallSaying(anUninstallPayload([...aPlainManifest(), 'tier' => 'everything'])))->manifest();
+
+    expect(everythingTheManifestCarries([...aPlainManifest(), 'tier' => 'everything']))->toBe(str_replace("\nservices|", "\nsomething|", $plain))
+        ->and($unnamed->tier())->toBe(WhichRemoval::Something)
+        ->and($unnamed->isOffered())->toBeFalse()
+        ->and(everythingTheManifestCarries([...aPlainManifest(), 'items' => [[...aLineThatGoes(), 'sort' => 'volume']]]))->toBe(str_replace('/container/', '/something/', $plain))
+        ->and(whereTheUninstallGot(['state' => 'gone']))->toBe('something');
 });
 
 it('refuses figures below none, and a download further along than finished, as the kernel would', function (): void {

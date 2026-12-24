@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Internal;
 
 use function array_key_exists;
-use function array_map;
 use function count;
 use function is_array;
 
@@ -114,7 +113,7 @@ final readonly class TheOfferOfRoom
     private static function offered(array $row, string $where): ?ACategoryOffered
     {
         $said = Required::text($row, SpaceField::Reclaim, SpaceIsUnreadable::missing(APath::beneath($where, SpaceField::Reclaim->value)));
-        $costs = WhatGettingItBackCosts::tryFrom($said) ?? throw SpaceIsUnreadable::word(APath::beneath($where, SpaceField::Reclaim->value), $said, ...array_map(static fn(WhatGettingItBackCosts $case): string => $case->value, WhatGettingItBackCosts::cases()));
+        $costs = TheWord::in(WhatGettingItBackCosts::tryFrom($said), WhatGettingItBackCosts::Something);
 
         if (! $costs->costsNothing()) {
             return null;
@@ -122,7 +121,7 @@ final readonly class TheOfferOfRoom
 
         $at = APath::beneath($where, WireField::Category->value);
         $of = Required::text(self::table($row, $at, WireField::Category), WireField::Of, SpaceIsUnreadable::missing(APath::beneath($at, WireField::Of->value)));
-        $about = WhatALineIsAbout::tryFrom($of) ?? throw SpaceIsUnreadable::word(APath::beneath($at, WireField::Of->value), $of, ...array_map(static fn(WhatALineIsAbout $case): string => $case->value, WhatALineIsAbout::cases()));
+        $about = TheWord::in(WhatALineIsAbout::tryFrom($of), WhatALineIsAbout::Something);
         $tally = APath::beneath($where, SpaceField::Tally->value);
         $counted = self::table($row, $tally, SpaceField::Tally);
         $physical = self::figure($counted, APath::beneath($tally, SpaceField::Physical->value), SpaceField::Physical);
