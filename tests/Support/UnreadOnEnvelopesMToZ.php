@@ -176,6 +176,10 @@ final readonly class UnreadOnEnvelopesMToZ
             'because' => 'Where the container engine keeps what the run pulled, as measured before the pull, or that it could not be measured. A store too full to pull into refuses the update before anything is pulled, and no requirement asks the app to show the measurement (`N1-R17`).',
         ],
         [
+            'path' => 'UpdateEnvelope.held',
+            'because' => 'Each service a change moves that the stack holds back, so the run moved none of them: each stays a change the next update offers. No `N` requirement asks what an update came to to name them (`N1-R17`).',
+        ],
+        [
             'path' => 'UpdateEnvelope.rehearsed',
             'because' => WhatThisAppDoesNotRead::NEVER_ASKED_FOR_A_REHEARSAL,
         ],
@@ -900,6 +904,14 @@ final readonly class UnreadOnEnvelopesMToZ
         [
             'path' => 'SettingsEnvelope.entered.proved[].came_to.declared[].place',
             'because' => 'As `PluginsEnvelope.install.proofs[].came_to.declared[].place`: a proof owed a service an act started is read by the reader of a proof an install asks.',
+        ],
+        [
+            'path' => 'SettingsEnvelope.change.deferred',
+            'because' => 'Each service held back that a setting change releases while no running form holds it, which the next start of a form holding it starts. `N25-R44` asks what the act came to for each service it started, which is read; a service it releases and does not start is not one, and no `N` requirement asks for it (`N1-R17`).',
+        ],
+        [
+            'path' => 'SettingsEnvelope.entered.deferred',
+            'because' => 'As `SettingsEnvelope.change.deferred`, for a secret entered: `N25-R44` asks for each service the act started, and a service it releases and does not start is not one (`N1-R17`).',
         ],
         [
             'path' => 'SettingsEnvelope.settings[].readers[].met',
