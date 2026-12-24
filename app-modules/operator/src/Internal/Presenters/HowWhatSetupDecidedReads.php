@@ -22,6 +22,7 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Setting;
 use Modules\Kernel\Api\TheCredentialsHeld;
 use Modules\Kernel\Api\TheServicesSettings;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatKeepsRunning;
 use Modules\Kernel\Api\WhatRunsUnattended;
 use Modules\Kernel\Api\WhatSetupDecided;
@@ -227,7 +228,11 @@ final readonly class HowWhatSetupDecidedReads
 
     private function cost(?Cost $cost): string
     {
-        return $cost instanceof Cost ? sprintf(self::COST, $cost->value) : '';
+        return match ($cost) {
+            Cost::Cheap, Cost::Consequential => sprintf(self::COST, $cost->value),
+            Cost::Something => TheWordsForSomethingElse::SAID,
+            null => '',
+        };
     }
 
     private function autostartIn(WhatRunsUnattended $running): AsText

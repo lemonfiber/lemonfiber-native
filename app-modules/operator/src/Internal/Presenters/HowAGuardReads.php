@@ -8,6 +8,7 @@ use function in_array;
 
 use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatTheGuardSaw;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\Listed;
@@ -97,6 +98,7 @@ final readonly class HowAGuardReads
             WhyTheWorkEnded::Released => 'stacks.guard.released',
             WhyTheWorkEnded::LetGo => 'stacks.guard.let_go',
             WhyTheWorkEnded::Quiet => 'stacks.guard.quiet',
+            WhyTheWorkEnded::Something => TheWordsForSomethingElse::SAID,
             null => 'stacks.guard.ended',
         }));
     }

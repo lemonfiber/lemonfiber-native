@@ -72,11 +72,12 @@ final readonly class HowAChangeReads
             stanceSaid: $stands->stance->saidOnTheScreen(),
             mustBeAgreedFirst: $stands->change->cost->mustBeAgreedFirst(),
             holdsWhatWasAsked: $stands->stance->holdsWhatWasAsked(),
-            canBeAgreedTo: $stands->stance->canBeAgreedTo(),
+            canBeAgreedTo: $stands->stance->canBeAgreedTo() && $stands->change->isOffered(),
             wroteSomething: $stands->stance->wroteSomething(),
             refusalSaid: $stands->why(),
             comesTo: new HowWhatAChangeComesToReads()->in($stands->comesTo),
             consumers: $this->consumers($stands->consumers()),
+            notOffered: $stands->stance->canBeAgreedTo() && ! $stands->change->isOffered() ? TheWordsForSomethingElse::NOT_OFFERED : '',
         );
     }
 

@@ -6,6 +6,7 @@ use Modules\Kernel\Api\AMembersAct;
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\Availability;
 use Modules\Kernel\Api\AWordFromTheStack;
+use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\HowAKeyIsScoped;
 use Modules\Kernel\Api\HowFarAHolderWasReached;
 use Modules\Kernel\Api\HowFarSetupGot;
@@ -17,6 +18,7 @@ use Modules\Kernel\Api\HowTheDoorWasChosen;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
 use Modules\Kernel\Api\HowTheImportLinked;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
+use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WalkthroughStep;
 use Modules\Kernel\Api\WhatAKeyIsFor;
@@ -43,6 +45,7 @@ use Modules\Kernel\Api\WhoMadeACredential;
 use Modules\Kernel\Api\WhoSetIt;
 use Modules\Kernel\Api\WhoSettledIt;
 use Modules\Kernel\Api\WhyTheWalkthroughStopped;
+use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhichOwner;
 
@@ -101,6 +104,9 @@ function everySetOfWordsFromTheStack(): array
         'WhoSetIt' => [WhoSetIt::cases(), WhoSetIt::Something, static fn(string $said): ?AWordFromTheStack => WhoSetIt::tryFrom($said)],
         'WhoSettledIt' => [WhoSettledIt::cases(), WhoSettledIt::Something, static fn(string $said): ?AWordFromTheStack => WhoSettledIt::tryFrom($said)],
         'WhyTheWalkthroughStopped' => [WhyTheWalkthroughStopped::cases(), WhyTheWalkthroughStopped::Something, static fn(string $said): ?AWordFromTheStack => WhyTheWalkthroughStopped::tryFrom($said)],
+        'WhyTheWorkEnded' => [WhyTheWorkEnded::cases(), WhyTheWorkEnded::Something, static fn(string $said): ?AWordFromTheStack => WhyTheWorkEnded::tryFrom($said)],
+        'Cost' => [Cost::cases(), Cost::Something, static fn(string $said): ?AWordFromTheStack => Cost::tryFrom($said)],
+        'Stance' => [Stance::cases(), Stance::Something, static fn(string $said): ?AWordFromTheStack => Stance::tryFrom($said)],
     ];
 }
 
