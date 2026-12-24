@@ -304,7 +304,7 @@ it('follows the work by its name to the invitation, and says when it is still go
         [MockResponse::make('{"error":"no such job"}', 404), 'ended'],
         [aRefusalAt(404, 'Nobody is called bob here'), 'refused:Nobody is called bob here'],
         [aRefusalAt(401, 'Who are you'), 'met:CredentialWasRefused'],
-        [MockResponse::make((string) json_encode(thePasswordTakenOffAnna(['standing' => 'declined']))), 'met:AnswerCouldNotBeRead'],
+        [MockResponse::make((string) json_encode(thePasswordTakenOffAnna(['standing' => 'declined']))), 'answered:anna:something'],
         [MockResponse::make((string) json_encode(thePasswordTakenOffAnna(['hours' => -1]))), 'met:AnswerCouldNotBeRead'],
         [MockResponse::make((string) json_encode([...thePasswordTakenOffAnna(), 'kind' => 'repair'])), 'met:AnswerCouldNotBeRead'],
         [MockResponse::make('not json at all'), 'met:AnswerCouldNotBeRead'],

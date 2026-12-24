@@ -19,7 +19,8 @@ it('lets a button be pressed where the stack has it, set up or not, and where it
 
 it('draws and explains a button the account may not use and one the stack is too old for, and presses neither', function (): void {
     expect(WhetherItIsOffered::NotTheirs->offersAnAction())->toBeFalse()
-        ->and(WhetherItIsOffered::NeedsANewerLemonfiber->offersAnAction())->toBeFalse();
+        ->and(WhetherItIsOffered::NeedsANewerLemonfiber->offersAnAction())->toBeFalse()
+        ->and(WhetherItIsOffered::NeedsANewerApp->offersAnAction())->toBeFalse();
 });
 
 it('names an update as what provides only what the stack is too old for', function (): void {
@@ -34,12 +35,13 @@ it('names an update as what provides only what the stack is too old for', functi
     expect($provided)->toBe([WhetherItIsOffered::NeedsANewerLemonfiber]);
 });
 
-it('is the five answers a button can give', function (): void {
+it('is the six answers a button can give', function (): void {
     expect(WhetherItIsOffered::cases())->toBe([
         WhetherItIsOffered::Offered,
         WhetherItIsOffered::NotSetUp,
         WhetherItIsOffered::NotTheirs,
         WhetherItIsOffered::NeedsANewerLemonfiber,
         WhetherItIsOffered::NotKnown,
+        WhetherItIsOffered::NeedsANewerApp,
     ]);
 });

@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_column;
-
 use InvalidArgumentException;
-use Modules\Kernel\Api\WhereAMemberStands;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -60,17 +56,6 @@ final class HouseholdIsUnreadable extends InvalidArgumentException
             $position,
         ));
     }
-
-    public static function memberStanding(string $said, int $position): self
-    {
-        return new self(sprintf(
-            'Member %d in the household envelope stands `%s`, and this app reads %s. An invitation that lapsed and one that was turned down are different answers, so a standing this app cannot place is refused rather than guessed at.',
-            $position,
-            $said,
-            TheWordsItReads::quoted(...array_column(WhereAMemberStands::cases(), 'value')),
-        ));
-    }
-
     public static function request(string $by, int $position): self
     {
         return new self(sprintf(

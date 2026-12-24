@@ -31,6 +31,12 @@ final readonly class APhoneKey
         return new self($name, $lives, $registered, $used, $when);
     }
 
+    /** Whether this app may make a key with it: not where it lives somewhere this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->lives);
+    }
+
     /** The name it was registered under, which revoking it names. */
     public function name(): APhoneKeysName
     {

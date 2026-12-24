@@ -9,6 +9,7 @@ use Closure;
 use function explode;
 
 use Modules\Kernel\Api\AnInvitationAskedFor;
+use Modules\Kernel\Api\TheActItDecides;
 use Modules\Kernel\Api\TheLibraries;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
 
@@ -50,7 +51,7 @@ final readonly class WhatTheInvitationIsAskedWith
             : AnInvitationAskedFor::heldToAge((int) $years, $named, $open);
         $choice = WhatBecomesOfUnrated::tryFrom($unrated);
 
-        return new self($choice instanceof WhatBecomesOfUnrated ? $asked->withUnrated($choice) : $asked);
+        return new self($choice instanceof WhatBecomesOfUnrated && TheActItDecides::isOffered($choice) ? $asked->withUnrated($choice) : $asked);
     }
 
     /**

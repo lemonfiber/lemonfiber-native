@@ -8,6 +8,7 @@ use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationToHand;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatWasGranted;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\TheCodesDrawn;
@@ -81,17 +82,6 @@ final readonly class HowTheInvitationReads
         $toHand = $invitation->toHand();
         $somethingToHand = $invitation->standing()->leavesSomethingToHandOver();
         $handsOver = ! $invitation->wasRehearsed() && $somethingToHand;
-        $withdrawn = [];
-
-        foreach ($invitation->withdrawn() as $name) {
-            $withdrawn[] = $name;
-        }
-
-        $suspended = [];
-
-        foreach ($invitation->suspended() as $name) {
-            $suspended[] = $name;
-        }
 
         return new TheInvitationTurnedOutToBe(
             stands: WhereTheWorkStands::answered(),
@@ -100,7 +90,8 @@ final readonly class HowTheInvitationReads
             notAskable: '',
             invitation: new AnInvitationAsShown(
                 rehearsed: $invitation->wasRehearsed(),
-                mayBeSent: $invitation->wasRehearsed() && $somethingToHand,
+                mayBeSent: $invitation->wasRehearsed() && $somethingToHand && $invitation->isOffered(),
+                notOffered: $invitation->wasRehearsed() && ! $invitation->isOffered() ? TheWordsForSomethingElse::NOT_OFFERED : '',
                 standingSaid: $invitation->standing()->saidOnTheScreen(),
                 askingSaid: $invitation->linked()->saidOnTheScreen(),
                 toHand: $handsOver ? $this->handedOver($toHand, $drawn) : $this->notHandedOver($toHand, $somethingToHand),
@@ -108,9 +99,9 @@ final readonly class HowTheInvitationReads
                     these: $this->granted(...),
                     nothing: WhatWasGrantedAsShown::nothing(...),
                 ),
-                withdrawn: $withdrawn,
+                withdrawn: $this->listed($invitation->withdrawn()),
                 withdrawnSaid: $invitation->wasRehearsed() ? 'stacks.invitation.would_withdraw' : 'stacks.invitation.withdrew',
-                suspended: $suspended,
+                suspended: $this->listed($invitation->suspended()),
                 suspendedSaid: $invitation->wasRehearsed() ? 'stacks.invitation.would_switch_off' : 'stacks.invitation.switched_off',
             ),
         );
@@ -169,6 +160,7 @@ final readonly class HowTheInvitationReads
                     HowTheHouseholdAsks::Trusted => 'stacks.invitation.held_to.trusted',
                     HowTheHouseholdAsks::WithinALimit => 'stacks.invitation.held_to.within-a-limit',
                     HowTheHouseholdAsks::EverythingWaits => 'stacks.invitation.held_to.everything-waits',
+                    HowTheHouseholdAsks::Something => TheWordsForSomethingElse::SAID,
                 }, []),
                 untold: static fn(): ALineToSay => new ALineToSay('stacks.invitation.held_to.untold', []),
             )->key,
@@ -190,5 +182,23 @@ final readonly class HowTheInvitationReads
             notAskable: $notAskable,
             invitation: null,
         );
+    }
+
+    /**
+     * Each name, in the order the stack gave them.
+     *
+     * @param iterable<string> $names
+     *
+     * @return list<string>
+     */
+    private function listed(iterable $names): array
+    {
+        $listed = [];
+
+        foreach ($names as $name) {
+            $listed[] = $name;
+        }
+
+        return $listed;
     }
 }

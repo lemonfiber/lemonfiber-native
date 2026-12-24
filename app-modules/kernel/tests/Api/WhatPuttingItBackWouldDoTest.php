@@ -12,6 +12,7 @@ use Modules\Kernel\Api\ACopy;
 use Modules\Kernel\Api\AMomentAsWritten;
 use Modules\Kernel\Api\ARelocation;
 use Modules\Kernel\Api\KeepingSaysNothing;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\ScopeOfACopy;
 use Modules\Kernel\Api\WhatACopyHolds;
 use Modules\Kernel\Api\WhatPuttingItBackWouldDo;
@@ -57,3 +58,18 @@ it('refuses a listing missing a word it needs, naming which', function (string $
     'the agreement' => [' ', '0.9.0', '`agreement`'],
     'the version' => ['restore-0f3a', ' ', '`product_version`'],
 ]);
+
+it('names its agreement when a yes is sent, and refuses to where the copy covers a scope this app has no word for', function (): void {
+    $listed = static fn(ScopeOfACopy $scope): WhatPuttingItBackWouldDo => WhatPuttingItBackWouldDo::listed(
+        ACopy::named('lemonfiber-20260924-0300-full'),
+        'restore-the-whole-stack',
+        $scope,
+        WhatWroteACopy::of('0.9.0', AMomentAsWritten::byTheStack(1_790_218_800)),
+        WhatACopyHolds::these('lemonfiber configuration'),
+        older: false,
+        data: WhereTheDataGoes::whereItWas(),
+    );
+
+    expect($listed(ScopeOfACopy::theWholeStack())->agreedTo())->toBe('restore-the-whole-stack')
+        ->and(static fn(): string => $listed(ScopeOfACopy::something())->agreedTo())->toThrow(NotAWordToSend::class, 'scope');
+});

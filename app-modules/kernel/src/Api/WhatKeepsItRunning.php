@@ -20,8 +20,12 @@ use function sprintf;
  * screen reading the manager off the rows would have to infer *this platform*
  * from *every row on it* — which is the same answer until the day one row is
  * different, and then it is a platform claim made from a single service.
+ *
+ * It decides what handing a command over does, so a manager this app has no
+ * word for is shown and handing over is not offered.
  */
-enum WhatKeepsItRunning: string
+#[DecidesAnAct]
+enum WhatKeepsItRunning: string implements AWordFromTheStack
 {
     /** macOS, through a launch agent in the operator's own login session. */
     case Launchd = 'launchd';
@@ -35,6 +39,9 @@ enum WhatKeepsItRunning: string
     /** A platform lemonfiber does not configure. */
     case Unsupported = 'unsupported';
 
+    /** A service manager the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /**
      * Whether this machine has a manager the product sets up.
      *
@@ -45,7 +52,10 @@ enum WhatKeepsItRunning: string
      */
     public function configuresAnything(): bool
     {
-        return $this !== self::Unsupported;
+        return match ($this) {
+            self::Launchd, self::Systemd, self::TaskScheduler => true,
+            self::Unsupported, self::Something => false,
+        };
     }
 
     /**
@@ -56,6 +66,9 @@ enum WhatKeepsItRunning: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.keeps-running.%s', $this->value);
+        return match ($this) {
+            self::Launchd, self::Systemd, self::TaskScheduler, self::Unsupported => sprintf('stacks.keeps-running.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

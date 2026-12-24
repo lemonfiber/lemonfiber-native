@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_map;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -14,6 +13,7 @@ use Modules\Kernel\Api\WhichWalk;
 use Modules\Kernel\Api\WhyTheWalkthroughStopped;
 use Modules\Sdk\Api\Fields\WalkthroughOfferField;
 use Modules\Sdk\Internal\Optional;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -52,13 +52,11 @@ final readonly class TheWalkOnOfferRead
 
     private static function walk(string $said): WhichWalk
     {
-        return WhichWalk::tryFrom($said)
-            ?? throw WalkOnOfferIsUnreadable::word(WireField::Offer, $said, ...array_map(static fn(WhichWalk $case): string => $case->value, WhichWalk::cases()));
+        return TheWord::in(WhichWalk::tryFrom($said), WhichWalk::Something);
     }
 
     private static function reason(string $said): WhyTheWalkthroughStopped
     {
-        return WhyTheWalkthroughStopped::tryFrom($said)
-            ?? throw WalkOnOfferIsUnreadable::word(WalkthroughOfferField::Not, $said, ...array_map(static fn(WhyTheWalkthroughStopped $case): string => $case->value, WhyTheWalkthroughStopped::cases()));
+        return TheWord::in(WhyTheWalkthroughStopped::tryFrom($said), WhyTheWalkthroughStopped::Something);
     }
 }

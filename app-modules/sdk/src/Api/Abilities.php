@@ -21,6 +21,7 @@ use Modules\Kernel\Api\TheActsNotWorking;
 use Modules\Kernel\Api\WhatTheHouseholdWasTold;
 use Modules\Sdk\Api\Fields\CapabilitiesField;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -94,7 +95,7 @@ final readonly class Abilities
             throw $unreadable;
         }
 
-        $act = AMembersAct::tryFrom(Required::text($row, ActWireField::Act, $unreadable)) ?? throw $unreadable;
+        $act = TheWord::in(AMembersAct::tryFrom(Required::text($row, ActWireField::Act, $unreadable)), AMembersAct::Something);
         if (! array_key_exists(CapabilitiesField::Obstacle->value, $row) || ! is_array($row[CapabilitiesField::Obstacle->value])) {
             throw CapabilitiesAreUnreadable::missing(CapabilitiesField::Obstacle);
         }
@@ -141,11 +142,9 @@ final readonly class Abilities
         return $listed;
     }
 
-    /** What the stack said of one path, in one of the contract's three words. */
+    /** What the stack said of one path, as one of the contract's three words or a word this app has no word for; anything but text is refused. */
     private static function availability(mixed $said, string $path): Availability
     {
-        $availability = is_string($said) ? Availability::tryFrom($said) : null;
-
-        return $availability ?? throw CapabilitiesAreUnreadable::state($path);
+        return is_string($said) ? TheWord::in(Availability::tryFrom($said), Availability::Something) : throw CapabilitiesAreUnreadable::state($path);
     }
 }

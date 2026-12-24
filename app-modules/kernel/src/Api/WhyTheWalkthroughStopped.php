@@ -14,7 +14,7 @@ use function sprintf;
  * cleanly and matched nothing are entirely different problems, and the second
  * is the one most often mistaken for the first.
  */
-enum WhyTheWalkthroughStopped: string
+enum WhyTheWalkthroughStopped: string implements AWordFromTheStack
 {
     /** No indexer is configured, so there is nothing to search. */
     case NoIndexers = 'no-indexers';
@@ -46,9 +46,15 @@ enum WhyTheWalkthroughStopped: string
     /** It was imported, the media server was told, and it still cannot be found there. */
     case NotVisible = 'not-visible';
 
+    /** A reason the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for the sentence drawn for it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.walkthrough.stopped.%s', $this->value);
+        return match ($this) {
+            self::NoIndexers, self::IndexersFailed, self::NothingMatched, self::NoneMetThePreset, self::TunnelDown, self::NotGrabbed, self::Stalled, self::ImportFailed, self::NoMediaServer, self::NotVisible => sprintf('health.walkthrough.stopped.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

@@ -9,6 +9,7 @@ use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ARelocation;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatPuttingItBackWouldDo;
 use Modules\Kernel\Api\WhereTheDataGoes;
 use Modules\Kernel\Api\WhyTheWorkEnded;
@@ -42,6 +43,7 @@ final readonly class HowPuttingItBackReads
             isOlder: $listing->isOlder(),
             relocation: $this->relocation($listing->whereTheDataGoes()),
             refused: null,
+            notOffered: $listing->scope()->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
         );
     }
 

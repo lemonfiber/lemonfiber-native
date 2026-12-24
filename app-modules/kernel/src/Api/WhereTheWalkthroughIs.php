@@ -7,7 +7,7 @@ namespace Modules\Kernel\Api;
 use function sprintf;
 
 /** What has become of a walkthrough, as the stack reports it. */
-enum WhereTheWalkthroughIs: string
+enum WhereTheWalkthroughIs: string implements AWordFromTheStack
 {
     /** Presented at the end of setup, not yet answered. */
     case Offered = 'offered';
@@ -36,9 +36,15 @@ enum WhereTheWalkthroughIs: string
     /** The operator left part-way, and whatever was in flight stays in flight. */
     case Abandoned = 'abandoned';
 
+    /** A state the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for the sentence drawn for it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.walkthrough.state.%s', $this->value);
+        return match ($this) {
+            self::Offered, self::Skipped, self::Searching, self::Grabbing, self::Downloading, self::Importing, self::Complete, self::Failed, self::Abandoned => sprintf('health.walkthrough.state.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

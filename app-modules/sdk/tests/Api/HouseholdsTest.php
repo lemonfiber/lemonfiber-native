@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Sdk\Tests\Api;
 
 use function array_diff_key;
+use function array_filter;
 use function array_map;
 use function expect;
 use function implode;
@@ -193,7 +194,9 @@ it('refuses a member row it cannot read, and says which one', function (): void 
 it('reads where each member stands, a lapsed invitation apart from a declined one', function (): void {
     $members = [];
 
-    foreach (WhereAMemberStands::cases() as $stands) {
+    $named = array_filter(WhereAMemberStands::cases(), static fn(WhereAMemberStands $stands): bool => $stands !== WhereAMemberStands::Something);
+
+    foreach ($named as $stands) {
         $members[] = [...aMember($stands->name, []), 'claimed' => false, 'standing' => $stands->value];
     }
 
@@ -202,18 +205,24 @@ it('reads where each member stands, a lapsed invitation apart from a declined on
         iterator_to_array(Households::whoIsIn(householdSaying(aHouseholdOf($members))), preserve_keys: false),
     );
 
-    expect($read)->toBe(WhereAMemberStands::cases())
+    expect($read)->toBe($named)
         ->and(WhatTheContractAccepts::complaintsAbout('HouseholdEnvelope', ['kind' => 'household', 'data' => aHouseholdOf($members)]))->toBe([]);
 });
 
-it('refuses a member whose standing is missing or one it does not know, and names the ones it reads', function (): void {
+it('refuses a member whose standing is missing', function (): void {
     $missing = array_diff_key(aMember('Robin', []), ['standing' => true]);
-    $unknown = [...aMember('Robin', []), 'standing' => 'banished'];
 
     expect(fn(): TheMembers => Households::whoIsIn(householdSaying(aHouseholdOf([$missing]))))
-        ->toThrow(HouseholdIsUnreadable::class, 'Member 0')
-        ->and(fn(): TheMembers => Households::whoIsIn(householdSaying(aHouseholdOf([$unknown]))))
-        ->toThrow(HouseholdIsUnreadable::class, '`banished`, and this app reads `invited`, `expired`, `declined`, `active`, `suspended`');
+        ->toThrow(HouseholdIsUnreadable::class, 'Member 0');
+});
+
+it('reads a member standing in a word this app has no word for as one, beside who they are', function (): void {
+    $members = iterator_to_array(Households::whoIsIn(householdSaying(aHouseholdOf([[...aMember('Robin', []), 'standing' => 'banished'], aMember('Sanne', [])]))), preserve_keys: false);
+
+    expect($members)->toHaveCount(2)
+        ->and($members[0]->stands())->toBe(WhereAMemberStands::Something)
+        ->and($members[0]->name())->toBe('Robin')
+        ->and($members[1]->name())->toBe('Sanne');
 });
 
 it('refuses a member with no name rather than showing requests nobody owns', function (): void {

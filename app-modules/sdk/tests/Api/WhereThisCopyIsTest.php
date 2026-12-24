@@ -103,12 +103,12 @@ it('refuses a payload with no data', function (): void {
     expect(fn(): ThisCopyOfLemonfiber => WhereThisCopyIs::in(selfUpdateSaying('nothing')))->toThrow(SelfUpdateIsUnreadable::class, '`data`');
 });
 
-it('refuses a word it has no case for, naming the field and every word it reads', function (string $field, string $said, string $accepts): void {
-    expect(fn(): ThisCopyOfLemonfiber => WhereThisCopyIs::in(selfUpdateSaying([...aPlainCopy(), $field => $said])))
-        ->toThrow(SelfUpdateIsUnreadable::class, sprintf('`%s` is `%s`, and this app reads %s', $field, $said, $accepts));
+it('reads a word it has no word for as one, with the rest of the copy as it came', function (string $field, string $said): void {
+    expect(theCopyRead([...aPlainCopy(), $field => $said]))->toContain('|something|')
+        ->and(theCopyRead([...aPlainCopy(), $field => $said]))->toContain('0.15.0');
 })->with([
-    ['installed', 'snap', '`homebrew`, `scoop`, `winget`, `cargo`, `distribution`, `installer`, `image`, `elsewhere`, `untellable`.'],
-    ['standing', 'fine', '`current`, `update-available`, `managed-externally`, `check-failed`.'],
+    ['installed', 'snap'],
+    ['standing', 'fine'],
 ]);
 
 it('refuses a required sentence that is missing, blank or not text, and an optional one that is blank or not text', function (string $field, mixed $said): void {

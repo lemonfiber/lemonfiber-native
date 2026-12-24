@@ -29,7 +29,11 @@ final readonly class HowTheUnratedChoiceReads
         $offered = [];
 
         foreach (WhatBecomesOfUnrated::cases() as $case) {
-            $offered[] = new AnUnratedChoiceAsShown(said: $this->offering($case), word: $case->value, chosen: $case === $chosen);
+            $said = $this->offering($case);
+
+            if ($said !== '') {
+                $offered[] = new AnUnratedChoiceAsShown(said: $said, word: $case->value, chosen: $case === $chosen);
+            }
         }
 
         $offered[] = new AnUnratedChoiceAsShown(said: self::LEAVE_IT, word: '', chosen: !$chosen instanceof WhatBecomesOfUnrated);
@@ -40,12 +44,13 @@ final readonly class HowTheUnratedChoiceReads
         );
     }
 
-    /** The catalogue key for the words that offer this case. */
+    /** The catalogue key for the words that offer this case, or empty for one this app has no word for, which is never offered. */
     private function offering(WhatBecomesOfUnrated $case): string
     {
         return match ($case) {
             WhatBecomesOfUnrated::HeldBack => 'stacks.invitation.hold_unrated_back',
             WhatBecomesOfUnrated::LetThrough => 'stacks.invitation.let_unrated_through',
+            WhatBecomesOfUnrated::Something => '',
         };
     }
 }

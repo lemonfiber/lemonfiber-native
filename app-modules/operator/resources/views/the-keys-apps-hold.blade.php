@@ -29,6 +29,10 @@
                 <x-design::note>{{ __('stacks.keys.never_used') }}</x-design::note>
             @endif
 
+            @if ($key->notOffered !== '')
+                <x-design::note>{{ __($key->notOffered) }}</x-design::note>
+            @endif
+
             @if ($key->mayBeRevoked && $this->revoking === $key->name)
                 <x-design::body>{{ __('stacks.keys.revoke_confirm', ['name' => $key->name]) }}</x-design::body>
                 <x-design::action :label="__('stacks.keys.revoke')" :answers-to="__('stacks.keys.revoke_named', ['name' => $key->name])" tap="revoke()" />

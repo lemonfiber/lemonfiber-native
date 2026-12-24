@@ -26,6 +26,7 @@ use Modules\Kernel\Api\WhatToHandThem;
 use Modules\Kernel\Api\WhereTheHandoffStands;
 use Modules\Sdk\Api\Fields\HandoffField;
 use Modules\Sdk\Internal\Optional;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -76,7 +77,7 @@ final readonly class Handoffs
     {
         $said = self::text($data, WireField::State);
 
-        return WhereTheHandoffStands::tryFrom($said) ?? throw HandoffIsUnreadable::unnamed(WireField::State, $said);
+        return TheWord::in(WhereTheHandoffStands::tryFrom($said), WhereTheHandoffStands::Something);
     }
 
     /**
@@ -88,7 +89,7 @@ final readonly class Handoffs
     {
         $said = self::optional($data, WireField::Remedy);
 
-        return WhatTheHandoffNeedsNext::tryFrom($said) ?? throw HandoffIsUnreadable::unnamed(WireField::Remedy, $said);
+        return TheWord::in(WhatTheHandoffNeedsNext::tryFrom($said), WhatTheHandoffNeedsNext::Something);
     }
 
     /**

@@ -27,6 +27,7 @@ it('reads each of the three scopes, and what each names', function (mixed $scope
         'existing:media:/srv/arr,/srv/plex',
     ],
     'an existing setup with no trees' => [['scope' => 'existing', 'project' => 'media', 'trees' => []], 'existing:media:'],
+    'a scope this app has no word for' => [['scope' => 'everything', 'project' => 'media'], 'something'],
 ]);
 
 it('refuses a scope it cannot read, naming the field, rather than reading it as the whole stack', function (array $data, string $named): void {
@@ -36,7 +37,6 @@ it('refuses a scope it cannot read, naming the field, rather than reading it as 
     'a scope that is not a table' => [['scope' => 'whole_stack'], '`scope`'],
     'no word' => [['scope' => []], '`scope`'],
     'a word that is not text' => [['scope' => ['scope' => 3]], '`scope`'],
-    'a word this app has no case for' => [['scope' => ['scope' => 'everything']], '`scope`'],
     'a service with no name' => [['scope' => ['scope' => 'service']], '`name`'],
     'a service whose name is not text' => [['scope' => ['scope' => 'service', 'name' => 7]], '`name`'],
     'a setup with no project' => [['scope' => ['scope' => 'existing', 'trees' => []]], '`project`'],

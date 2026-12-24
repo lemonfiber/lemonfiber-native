@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Screens;
 
+use function array_any;
+
 use Closure;
 use Illuminate\View\View;
 use Modules\Connection\Api\LetsGoOfARefusedSession;
@@ -28,6 +30,7 @@ use Modules\Operator\Internal\MintsAKeyAsAClaim;
 use Modules\Operator\Internal\MintsFromThisPhone;
 use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\HowTheKeysRead;
+use Modules\Operator\Internal\ViewModels\AKeyAsShown;
 use Modules\Operator\Internal\ViewModels\TheKeysTurnedOutToBe;
 use Modules\Wayfinding\Api\Screens\AsksTheStackAgain;
 use Modules\Wayfinding\Api\Screens\ReadsAStackOnceAFrame;
@@ -131,17 +134,23 @@ final class TheKeysAppsHold extends NativeComponent
         $this->revoking = null;
     }
 
-    /** The operator confirmed: revoke the key, and show the listing the stack answers with. */
+    /** The operator confirmed: revoke the key, and show the listing the stack answers with; a key whose revoking is not offered is not revoked. */
     public function revoke(): void
     {
         $name = $this->revoking;
         $this->revoking = null;
 
-        if ($name === null) {
+        if ($name === null || ! $this->mayRevoke($name)) {
             return;
         }
 
         $this->answered = $this->sent(fn(Stack $stack, Session $session): WhatWasFoundOfTheKeys => $this->keeping->revokedOn($stack, $session, AKeysName::of($name)));
+    }
+
+    /** Whether the key of that name is listed, and revoking it is offered. */
+    private function mayRevoke(string $name): bool
+    {
+        return array_any($this->answer()->keys, fn(AKeyAsShown $key): bool => $key->name === $name && $key->mayBeRevoked);
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal;
 
 use Modules\Kernel\Api\HowTheHouseholdAsks;
+use Modules\Kernel\Api\TheActItDecides;
 use Modules\Operator\Internal\Presenters\HowTheAllowanceChoicesRead;
 use Modules\Operator\Internal\ViewModels\TheChipsAsShown;
 use Native\Mobile\Edge\NativeComponent;
@@ -48,7 +49,9 @@ trait ChoosesWhatIsAllowed
     /** Choose a policy by its word, or anything else to leave it. */
     public function policyIs(string $word): void
     {
-        $this->policy = HowTheHouseholdAsks::tryFrom($word)->value ?? '';
+        $chosen = HowTheHouseholdAsks::tryFrom($word);
+
+        $this->policy = $chosen instanceof HowTheHouseholdAsks && TheActItDecides::isOffered($chosen) ? $chosen->value : '';
     }
 
     /** The policy as chosen here, and every one offered. */

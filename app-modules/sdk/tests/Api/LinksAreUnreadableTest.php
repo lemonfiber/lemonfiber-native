@@ -24,13 +24,8 @@ it('names the list, the row and the field of an entry it could not read', functi
         ->toBe('Row 2 of `wired` in the wiring envelope has no readable `by`. It is refused rather than dropped: a wiring one row short says the stack does not have a link it has.');
 });
 
-it('names the field and the word it has no case for', function (): void {
-    expect(LinksAreUnreadable::unnamed(WireField::Settled, 'first-installed', 1)->getMessage())
-        ->toBe('Row 1 of `wired` in the wiring envelope says `settled` is `first-installed`, which this app has no word for.');
-});
-
 it('carries why a claimant\'s origin would not read', function (): void {
-    $why = OriginIsUnreadable::nobodyHere('elsewhere');
+    $why = OriginIsUnreadable::missing(WireField::Origin);
     $refused = LinksAreUnreadable::origin(0, $why);
 
     expect($refused->getMessage())->toBe(sprintf('Row 0 of `wired` in the wiring envelope names a claimant whose origin cannot be read: %s', $why->getMessage()))

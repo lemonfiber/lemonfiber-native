@@ -9,11 +9,11 @@ use Closure;
 use function trim;
 
 /**
- * Whose a setting or a secret is: the core's, or a namespace's.
+ * Whose a setting or a secret is: the core's, a namespace's, or an owner this app has no word for.
  */
 final readonly class WhoseASettingIs
 {
-    private function __construct(private string $namespace) {}
+    private function __construct(private string $namespace, private bool $named = true) {}
 
     /** The core's own. */
     public static function theCores(): self
@@ -31,10 +31,16 @@ final readonly class WhoseASettingIs
         return new self(trim($namespace));
     }
 
-    /** Whether this is the same owner as that one. */
+    /** An owner the stack names in a word this app has no word for. */
+    public static function unnamed(): self
+    {
+        return new self('', named: false);
+    }
+
+    /** Whether this is the same owner as that one; an owner this app has no word for is the same as none. */
     public function is(self $other): bool
     {
-        return $this->namespace === $other->namespace;
+        return $this->named && $other->named && $this->namespace === $other->namespace;
     }
 
     /**
@@ -44,11 +50,16 @@ final readonly class WhoseASettingIs
      *
      * @param Closure(): T       $core
      * @param Closure(string): T $namespace
+     * @param Closure(): T       $unnamed
      *
      * @return T
      */
-    public function either(Closure $core, Closure $namespace): object
+    public function either(Closure $core, Closure $namespace, Closure $unnamed): object
     {
-        return $this->namespace === '' ? $core() : $namespace($this->namespace);
+        return match (true) {
+            ! $this->named => $unnamed(),
+            $this->namespace === '' => $core(),
+            default => $namespace($this->namespace),
+        };
     }
 }

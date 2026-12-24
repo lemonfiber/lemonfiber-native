@@ -267,7 +267,6 @@ it('tells a session the stack refused from a stack that could not be heard', fun
 it('cannot hear a step it cannot read, and says so as an answer it could not read', function (): void {
     foreach ([
         anEventOnTheWalk('step', 'not json at all'),
-        aStepEvent(aStepTheWalkSays('dawdling', 'Doing nothing much', '')),
         aStepEvent(aStepTheWalkSays('searching', '  ', '')),
         aStepEvent(aStepTheWalkSays('searching', 'Searching the indexers for Sintel', '   ')),
         aStepEvent('searching'),
@@ -280,6 +279,13 @@ it('cannot hear a step it cannot read, and says so as an answer it could not rea
             expect(whatWakesOfTheWalkHear($make(), 1))->toBe([KindOfObstacle::AnswerCouldNotBeRead->value], $which);
         }
     }
+});
+
+it('hears a step this app has no word for as one, with what the walk said of it', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make(aStepEvent(aStepTheWalkSays('dawdling', 'Doing nothing much', '')))]);
+
+    expect(whatWakesOfTheWalkHear(new Narrators(new PinnedClients()), 1))->toBe(['something: Doing nothing much (nothing particular)']);
 });
 
 it('closes when let go of, and opens again the next time it is asked', function (): void {
@@ -347,7 +353,7 @@ it('opens again straight after a stream that ended having said nothing', functio
 it('holds nothing after a step it could not read, so the next wake opens again', function (): void {
     MockClient::destroyGlobal();
     $stack = MockClient::global([
-        MockResponse::make(aStepEvent(aStepTheWalkSays('dawdling', 'Doing nothing much', ''))),
+        MockResponse::make(aStepEvent(aStepTheWalkSays('searching', '  ', ''))),
         MockResponse::make(aStepEvent(aDownloadingStep())),
     ]);
 

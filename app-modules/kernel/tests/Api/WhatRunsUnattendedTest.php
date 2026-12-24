@@ -239,3 +239,11 @@ it('what did not come back survives named arguments without gaining string keys'
 
     expect(array_keys(iterator_to_array($missing, preserve_keys: true)))->toBe([0, 1]);
 });
+
+it('offers handing commands over only to a manager it reads that configures something', function (): void {
+    expect(WhatRunsUnattended::keptBy(WhatKeepsItRunning::Launchd)->isOffered())->toBeTrue()
+        ->and(WhatRunsUnattended::keptBy(WhatKeepsItRunning::Something)->isOffered())->toBeFalse()
+        ->and(WhatKeepsItRunning::Something->configuresAnything())->toBeFalse()
+        ->and(WhatKeepsItRunning::Unsupported->configuresAnything())->toBeFalse()
+        ->and(WhatKeepsItRunning::Systemd->configuresAnything())->toBeTrue();
+});

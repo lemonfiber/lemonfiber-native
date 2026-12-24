@@ -14,10 +14,10 @@ final readonly class AScopeAsWritten
 {
     private function __construct(private string $said) {}
 
-    /** The scope a mint asks for. */
+    /** The scope a mint asks for; one this app has no word for is never asked. */
     public static function of(WhatAKeyAdmits $admits): string
     {
-        return $admits->either(
+        return $admits->asked(
             reading: static fn(): self => new self(HowAKeyIsScoped::Reading->value),
             acting: static fn(): self => new self(HowAKeyIsScoped::Acting->value),
             member: static fn(string $member): self => new self(sprintf('%s:%s', HowAKeyIsScoped::AMembersOwn->value, $member)),

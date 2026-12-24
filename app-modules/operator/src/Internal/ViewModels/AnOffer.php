@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\ViewModels;
 
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhetherItIsOffered;
 
 /**
@@ -33,6 +34,7 @@ final readonly class AnOffer
                 WhetherItIsOffered::NotSetUp => 'connection.not_set_up',
                 WhetherItIsOffered::NotTheirs => 'connection.not_for_this_account',
                 WhetherItIsOffered::NeedsANewerLemonfiber => 'connection.not_on_this_stack',
+                WhetherItIsOffered::NeedsANewerApp => TheWordsForSomethingElse::NOT_OFFERED,
             },
             updatesAt: $whether->isProvidedByAnUpdate() ? $updatesAt : '',
         );

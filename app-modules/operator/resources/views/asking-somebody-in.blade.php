@@ -101,6 +101,10 @@
                 </x-design::notice>
             @endif
 
+            @if ($this->howItIsGoing()->invitation->notOffered !== '')
+                <x-design::note>{{ __($this->howItIsGoing()->invitation->notOffered) }}</x-design::note>
+            @endif
+
             @if ($this->howItIsGoing()->invitation->mayBeSent)
                 <x-operator::offered-action :label="__('stacks.invitation.send', ['name' => $this->howItIsGoing()->invitation->toHand->name])" tap="send()" :offer="$this->offered(AskingThemIn::Invite)" />
             @endif

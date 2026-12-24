@@ -54,6 +54,12 @@ final readonly class HowTheDoorCameToBe
         return new self(HowTheDoorWasChosen::Refused, $named, $because);
     }
 
+    /** Chosen in a way the stack names in a word this app has no word for. */
+    public static function something(): self
+    {
+        return new self(HowTheDoorWasChosen::Something, '', '');
+    }
+
     /**
      * Which of the three it was, or that it went untold.
      *

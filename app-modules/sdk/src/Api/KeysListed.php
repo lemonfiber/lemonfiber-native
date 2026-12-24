@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function explode;
 use function is_array;
 use function is_bool;
@@ -24,6 +23,7 @@ use Modules\Sdk\Api\Fields\KeysField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 use function trim;
@@ -94,17 +94,20 @@ final readonly class KeysListed
         );
     }
 
-    /** What a key admits, from the scope the stack wrote: `read`, `act` or `member:<name>`. */
+    /**
+     * What a key admits, from the scope the stack wrote: `read`, `act`, `member:<name>`, or a kind this app has no word for.
+     *
+     * A kind this app has a word for, written in a shape that kind is not, is refused.
+     */
     private static function scope(string $written, int $position): WhatAKeyAdmits
     {
         [$kind, $member] = [...explode(':', $written, 2), ''];
-        $scoped = HowAKeyIsScoped::tryFrom($kind);
 
-        return match (true) {
-            $scoped === HowAKeyIsScoped::Reading && $written === $kind => WhatAKeyAdmits::reading(),
-            $scoped === HowAKeyIsScoped::Acting && $written === $kind => WhatAKeyAdmits::acting(),
-            $scoped === HowAKeyIsScoped::AMembersOwn && trim($member) !== '' => WhatAKeyAdmits::aMembersOwn($member),
-            default => throw KeysAreUnreadable::said(WireField::Scope, $position),
+        return match (TheWord::in(HowAKeyIsScoped::tryFrom($kind), HowAKeyIsScoped::Something)) {
+            HowAKeyIsScoped::Reading => $written === $kind ? WhatAKeyAdmits::reading() : throw KeysAreUnreadable::said(WireField::Scope, $position),
+            HowAKeyIsScoped::Acting => $written === $kind ? WhatAKeyAdmits::acting() : throw KeysAreUnreadable::said(WireField::Scope, $position),
+            HowAKeyIsScoped::AMembersOwn => trim($member) !== '' ? WhatAKeyAdmits::aMembersOwn($member) : throw KeysAreUnreadable::said(WireField::Scope, $position),
+            HowAKeyIsScoped::Something => WhatAKeyAdmits::something(),
         };
     }
 
@@ -119,8 +122,7 @@ final readonly class KeysListed
     {
         $said = self::text($row, WireField::Purpose, $position);
 
-        return WhatAKeyIsFor::tryFrom($said)
-            ?? throw KeysAreUnreadable::word(WireField::Purpose, $said, $position, ...array_map(static fn(WhatAKeyIsFor $case): string => $case->value, WhatAKeyIsFor::cases()));
+        return TheWord::in(WhatAKeyIsFor::tryFrom($said), WhatAKeyIsFor::Something);
     }
 
     /** @param array<mixed> $row */
@@ -128,8 +130,7 @@ final readonly class KeysListed
     {
         $said = self::text($row, WireField::State, $position);
 
-        return WhereAKeyStands::tryFrom($said)
-            ?? throw KeysAreUnreadable::word(WireField::State, $said, $position, ...array_map(static fn(WhereAKeyStands $case): string => $case->value, WhereAKeyStands::cases()));
+        return TheWord::in(WhereAKeyStands::tryFrom($said), WhereAKeyStands::Something);
     }
 
     /** @param array<mixed> $row */

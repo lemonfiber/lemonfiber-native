@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\HowTheHouseholdAsks;
+use Modules\Kernel\Api\TheActItDecides;
 use Modules\Kernel\Api\TheMembers;
 use Modules\Operator\Internal\ViewModels\AChoiceOfASettingAsShown;
 use Modules\Operator\Internal\ViewModels\TheChipsAsShown;
@@ -18,13 +19,15 @@ final readonly class HowTheAllowanceChoicesRead
     /** What leaving the policy as it is says, on a chip and as the choice. */
     private const string LEFT_AS_IT_IS = 'stacks.allowance_change.policy.left_as_it_is';
 
-    /** Each policy the stack offers, the one chosen marked, and leaving it. */
+    /** Each policy the stack offers, the one chosen marked, and leaving it; never a policy this app has no word for. */
     public function policy(?HowTheHouseholdAsks $chosen): TheChipsAsShown
     {
         $offered = [];
 
         foreach (HowTheHouseholdAsks::cases() as $case) {
-            $offered[] = new AChoiceOfASettingAsShown(said: $case->saidOnTheScreen(), word: $case->value, chosen: $case === $chosen);
+            if (TheActItDecides::isOffered($case)) {
+                $offered[] = new AChoiceOfASettingAsShown(said: $case->saidOnTheScreen(), word: $case->value, chosen: $case === $chosen);
+            }
         }
 
         $offered[] = new AChoiceOfASettingAsShown(said: self::LEFT_AS_IT_IS, word: '', chosen: ! $chosen instanceof HowTheHouseholdAsks);

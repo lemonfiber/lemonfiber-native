@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -43,17 +42,6 @@ final class FrontDoorIsUnreadable extends InvalidArgumentException
             'Entry %d of `beside` in the front-door envelope has no readable `%s`. It is refused rather than dropped: a list one row short hides a service the household can reach.',
             $position,
             $field->value,
-        ));
-    }
-
-    /** A word from a closed set this app has no case for. */
-    public static function word(NamesAWireField $field, string $said, string ...$accepted): self
-    {
-        return new self(sprintf(
-            'The front-door envelope says `%s` is `%s`, and this app reads %s. Drawing it as the nearest one would be a guess about where the household comes in.',
-            $field->value,
-            $said,
-            TheWordsItReads::quoted(...$accepted),
         ));
     }
 }
