@@ -31,7 +31,10 @@ final class TheWiringSaysNothing extends InvalidArgumentException
     {
         return new self(sprintf(
             'A connection standing `%s` was built through a constructor that does not carry what that state says.',
-            $state->value,
+            match ($state) {
+                WhereAConnectionStands::Wired, WhereAConnectionStands::Restarted, WhereAConnectionStands::AlreadyWired, WhereAConnectionStands::Drifted, WhereAConnectionStands::Stale, WhereAConnectionStands::Conflicted, WhereAConnectionStands::Adopted, WhereAConnectionStands::Unmanaged, WhereAConnectionStands::WouldWire, WhereAConnectionStands::WouldAdopt, WhereAConnectionStands::Observed, WhereAConnectionStands::Unmatched, WhereAConnectionStands::Skipped, WhereAConnectionStands::Failed, WhereAConnectionStands::Refused, WhereAConnectionStands::Kept, WhereAConnectionStands::TakenBack, WhereAConnectionStands::WouldTakeBack, WhereAConnectionStands::NotGranted => $state->value,
+                WhereAConnectionStands::Something => TheWordsForSomethingElse::WORD,
+            },
         ));
     }
 }
