@@ -211,7 +211,6 @@ it('refuses a payload that is not a table, or a part that is absent or not what 
     [[...aRestartInFull(), 'plan' => array_diff_key(aPlanInFull(), ['filtered' => true])], 'filtered'],
     [[...aRestartInFull(), 'plan' => aPlanInFull(['filtered' => 'qbittorrent'])], 'filtered'],
     [[...aRestartInFull(), 'port_conflicts' => 'media'], 'port_conflicts'],
-    [[...aRestartInFull(), 'condition' => 'fine'], 'condition'],
     [[...aRestartInFull(), 'condition' => 7], 'condition'],
     [[...aRestartInFull(), 'condition' => ''], 'condition'],
     [[...aRestartInFull(), 'held' => '  '], 'held'],
@@ -228,7 +227,6 @@ it('refuses an entry that is not what the contract says, naming its list and pos
     [[...aRestartInFull(), 'services' => [aServiceItWaitedFor(), 'radarr']], 'services'],
     [[...aRestartInFull(), 'services' => [aServiceItWaitedFor(), aServiceItWaitedFor(['name' => ' '])]], 'services'],
     [[...aRestartInFull(), 'services' => [aServiceItWaitedFor(), array_diff_key(aServiceItWaitedFor(), ['name' => true])]], 'services'],
-    [[...aRestartInFull(), 'services' => [aServiceItWaitedFor(), aServiceItWaitedFor(['state' => 'resting'])]], 'services'],
     [[...aRestartInFull(), 'services' => [aServiceItWaitedFor(), array_diff_key(aServiceItWaitedFor(), ['state' => true])]], 'services'],
     [[...aRestartInFull(), 'plan' => aPlanInFull(['filtered' => [aServiceThePlanLeftOut(), ['id' => 'nzbget']]])], 'filtered'],
     [[...aRestartInFull(), 'port_conflicts' => [aPortTheRestartFoundHeld(), 8096]], 'port_conflicts'],
@@ -444,3 +442,12 @@ it('refuses a shape taken or an approval it cannot read, naming the list it came
     'a blank approval' => ['installing', ['plugin' => 'plugin-gluetun', 'approvals' => [' ']], '`installing`'],
     'a move\'s approval that is not text' => ['moves', ['service' => 'gluetun', 'plugin' => 'plugin-gluetun', 'approvals' => [3]], '`moves`'],
 ]);
+
+it('reads a condition, a state and a need this app has no word for as something, the service as not back', function (): void {
+    expect(theRestartRead([
+        ...aRestartInFull(),
+        'condition' => 'fine',
+        'services' => [aServiceItWaitedFor(['state' => 'resting'])],
+        'plan' => aPlanInFull(['filtered' => [[...aServiceThePlanLeftOut(), 'needs' => 'money']]]),
+    ]))->toContain(' / something / not back Sonarr:something / left out qBittorrent:something / ');
+});

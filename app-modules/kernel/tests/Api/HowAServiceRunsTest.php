@@ -3,11 +3,12 @@
 declare(strict_types=1);
 
 use Modules\Kernel\Api\HowAServiceRuns;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatToDoWithIt;
 
 it('says where a service stands, as a key', function (): void {
     foreach (HowAServiceRuns::cases() as $runs) {
-        expect($runs->saidOnTheScreen())->toBe(sprintf('health.service.%s', $runs->value));
+        expect($runs->saidOnTheScreen())->toBe($runs === HowAServiceRuns::Something ? TheWordsForSomethingElse::SAID : sprintf('health.service.%s', $runs->value));
     }
 });
 
@@ -58,6 +59,7 @@ it('the order is the contract\'s, worst first', function (): void {
             'running',
             'healthy',
             'host-managed',
+            'something',
         ]);
 });
 
@@ -117,6 +119,8 @@ it('a state takes only the verbs that mean something to it', function (): void {
         'healthy' => ['stop', 'restart'],
         // The host's, so none of them.
         'host-managed' => [],
+        // A state this app has no word for, so none of them.
+        'something' => [],
     ]);
 });
 
@@ -126,6 +130,10 @@ it('nothing this stack does not run can be told to do anything', function (): vo
     // offers at least one. A row that is ours and offers nothing would draw an
     // empty group of controls, which reads as buttons that failed to appear.
     foreach (HowAServiceRuns::cases() as $runs) {
+        if ($runs === HowAServiceRuns::Something) {
+            continue;
+        }
+
         $any = false;
 
         foreach (WhatToDoWithIt::cases() as $verb) {
@@ -195,5 +203,6 @@ it('counts a service as back only where it is up, or where the host runs it', fu
         'healthy' => true,
         // The host's to bring back, not this stack's.
         'host-managed' => true,
+        'something' => false,
     ]);
 });

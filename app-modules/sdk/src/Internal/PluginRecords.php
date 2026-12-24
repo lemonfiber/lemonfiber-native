@@ -197,7 +197,7 @@ final readonly class PluginRecords
 
         $said = $recipe[PluginsField::On->value];
 
-        return (is_string($said) ? WhenARecipeRuns::tryFrom($said) : null) ?? throw $unreadable(PluginsField::On);
+        return is_string($said) ? TheWord::in(WhenARecipeRuns::tryFrom($said), WhenARecipeRuns::Something) : throw $unreadable(PluginsField::On);
     }
 
     /**

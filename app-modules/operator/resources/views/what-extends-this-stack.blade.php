@@ -117,6 +117,8 @@
         <x-operator::note>{{ __('plugins.approvals_apart') }}</x-operator::note>
         <x-operator::offered-action :label="__('plugins.install')" tap="agree()" :offer="$this->offered(ExtendingIt::Install)" />
         <x-operator::note>{{ __('plugins.inputs_elsewhere') }}</x-operator::note>
+    @elseif ($this->answer()->install->notOffered !== '')
+        <x-operator::note>{{ __($this->answer()->install->notOffered) }}</x-operator::note>
     @endif
 
     <x-operator::quiet-action :label="__('plugins.back')" tap="backToThePlugins()" />
@@ -163,6 +165,8 @@
         <x-operator::note>{{ __('plugins.approvals_apart') }}</x-operator::note>
         <x-operator::offered-action :label="__('plugins.update')" tap="agree()" :offer="$this->offered(ExtendingIt::Update)" />
         <x-operator::note>{{ __('plugins.inputs_elsewhere') }}</x-operator::note>
+    @elseif ($this->answer()->update->install->notOffered !== '')
+        <x-operator::note>{{ __($this->answer()->update->install->notOffered) }}</x-operator::note>
     @endif
 
     <x-operator::quiet-action :label="__('plugins.back')" tap="backToThePlugins()" />
@@ -294,6 +298,11 @@
                     @if ($recipe->asks !== [])
                         <x-operator::note>{{ __('plugins.run.elsewhere') }}</x-operator::note>
                     @endif
+                </x-operator::entry>
+            @elseif ($recipe->notOffered !== '')
+                <x-operator::entry>
+                    <x-operator::emphasis>{{ $recipe->title }}</x-operator::emphasis>
+                    <x-operator::note>{{ __($recipe->notOffered) }}</x-operator::note>
                 </x-operator::entry>
             @endif
         @empty

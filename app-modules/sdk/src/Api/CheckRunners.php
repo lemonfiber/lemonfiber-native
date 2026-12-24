@@ -16,7 +16,6 @@ use Modules\Kernel\Api\CodeIsBlank;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\FindingHasNoTitle;
 use Modules\Kernel\Api\Job;
-use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\RemedySaysNothing;
 use Modules\Kernel\Api\Report;
 use Modules\Kernel\Api\RunningACheck;
@@ -47,11 +46,7 @@ final readonly class CheckRunners implements RunningACheck
      */
     public function runEvery(Stack $stack, Session $session, WhatARunCovers $covers): WhatBecameOfTheWork
     {
-        if (! $covers->isOffered()) {
-            throw NotAWordToSend::for('family of checks');
-        }
-
-        return $this->work()->sent($stack, $session, $covers->either(
+        return $this->work()->sent($stack, $session, $covers->toBeSent()->either(
             every: static fn(): DiagnoseAction => new DiagnoseAction(disruptive: true),
             family: static fn(Category $family): DiagnoseAction => new DiagnoseAction(disruptive: true, only: $family->value),
         ));

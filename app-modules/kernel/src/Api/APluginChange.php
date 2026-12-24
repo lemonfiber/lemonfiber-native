@@ -44,4 +44,10 @@ final readonly class APluginChange
     {
         return $this->placeholders;
     }
+
+    /** Whether a yes may be given beside it: what it puts, and the form of each placeholder it names, are words this app has. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->puts) && $this->placeholders->areOffered();
+    }
 }

@@ -34,13 +34,15 @@ final readonly class TheGrantsAsked implements Countable, IteratorAggregate
         return new self(array_values($asked));
     }
 
-    /** Every line their approvals are given by, as the stack spells each. */
+    /** Every line their approvals are given by, as the stack spells each; none for a grant whose owner or standing this app has no word for. */
     public function approvals(): PluginLines
     {
         $approvals = [];
 
         foreach ($this->asked as $asked) {
-            $approvals[] = $asked->approval();
+            if ($asked->grant()->isOffered()) {
+                $approvals[] = $asked->approval();
+            }
         }
 
         return PluginLines::under('approval', ...$approvals);

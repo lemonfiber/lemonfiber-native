@@ -38,4 +38,10 @@ final readonly class AFileReshipped
     {
         return $this->becomes;
     }
+
+    /** Whether a yes may be given beside it: every placeholder it had and every one it gets is in a form this app has a word for. */
+    public function isOffered(): bool
+    {
+        return $this->was->areOffered() && $this->becomes->areOffered();
+    }
 }

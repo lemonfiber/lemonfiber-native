@@ -164,7 +164,10 @@ it('refuses an entry that is not what the contract says, naming its list and pos
     [[...aRehearsalInFull(), 'filtered' => [aServiceItWouldLeaveOut(), aServiceItWouldLeaveOut(['name' => ' '])]], 'filtered'],
     [[...aRehearsalInFull(), 'filtered' => [aServiceItWouldLeaveOut(), aServiceItWouldLeaveOut(['id' => ''])]], 'filtered'],
     [[...aRehearsalInFull(), 'filtered' => [aServiceItWouldLeaveOut(), aServiceItWouldLeaveOut(['id' => ' '])]], 'filtered'],
-    [[...aRehearsalInFull(), 'filtered' => [aServiceItWouldLeaveOut(), aServiceItWouldLeaveOut(['needs' => 'money'])]], 'filtered'],
     [[...aRehearsalInFull(), 'filtered' => [aServiceItWouldLeaveOut(), aServiceItWouldLeaveOut(['needs' => 7])]], 'filtered'],
     [[...aRehearsalInFull(), 'filtered' => [aServiceItWouldLeaveOut(), aServiceItWouldLeaveOut(['forms' => [' ']])]], 'filtered'],
 ]);
+
+it('reads a service left out needing something this app has no word for as needing something', function (): void {
+    expect(theRehearsalRead([...aRehearsalInFull(), 'filtered' => [aServiceItWouldLeaveOut(['needs' => 'money'])]]))->toContain('qBittorrent:something:qbittorrent');
+});

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -14,9 +13,11 @@ use Modules\Kernel\Api\ACatalogueEntry;
 use Modules\Kernel\Api\ASettingThatReaches;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\ThePluginCatalogue;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Sdk\Api\Fields\PluginCatalogueField;
 use Modules\Sdk\Internal\HowThePluginCatalogueStands;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -38,7 +39,9 @@ final readonly class ThePluginCatalogueRead
             throw PluginCatalogueIsUnreadable::missing(WireField::Data->value);
         }
 
-        return match (self::state($data)) {
+        $state = self::state($data);
+
+        return match ($state) {
             HowThePluginCatalogueStands::Listed => ThePluginCatalogue::listed(
                 Instant::atEpochSeconds(Required::number($data, PluginCatalogueField::Published, PluginCatalogueIsUnreadable::missing(PluginCatalogueField::Published->value))),
                 Required::count($data, PluginCatalogueField::Serial, PluginCatalogueIsUnreadable::missing(PluginCatalogueField::Serial->value)),
@@ -47,6 +50,7 @@ final readonly class ThePluginCatalogueRead
             ),
             HowThePluginCatalogueStands::Off => ThePluginCatalogue::switchedOff(self::setting(self::table($data, WireField::Setting, WireField::Setting->value))),
             HowThePluginCatalogueStands::Failed => self::failure(self::table($data, PluginCatalogueField::Failure, PluginCatalogueField::Failure->value)),
+            HowThePluginCatalogueStands::Something => ThePluginCatalogue::unreached(TheWordsForSomethingElse::WORD, Required::text($data, WireField::State, PluginCatalogueIsUnreadable::missing(WireField::State->value))),
         };
     }
 
@@ -61,7 +65,7 @@ final readonly class ThePluginCatalogueRead
     {
         $said = Required::text($data, WireField::State, PluginCatalogueIsUnreadable::missing(WireField::State->value));
 
-        return HowThePluginCatalogueStands::tryFrom($said) ?? throw PluginCatalogueIsUnreadable::word(WireField::State, $said, ...array_map(static fn(HowThePluginCatalogueStands $one): string => $one->value, HowThePluginCatalogueStands::cases()));
+        return TheWord::in(HowThePluginCatalogueStands::tryFrom($said), HowThePluginCatalogueStands::Something);
     }
 
     /**

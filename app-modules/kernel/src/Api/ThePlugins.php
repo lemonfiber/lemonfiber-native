@@ -119,6 +119,17 @@ final readonly class ThePlugins
         };
     }
 
+    /** Whether a yes may be given to the act it is about: what that act would do is said in words this app has. */
+    public function isOffered(): bool
+    {
+        return match (true) {
+            $this->about instanceof APluginInstall => AYesBesideAnInstall::isOffered($this->about),
+            $this->about instanceof AnUpdate => AYesBesideAnInstall::isOffered($this->about->install(), ...$this->about->reshipped()),
+            $this->about instanceof ARecipeRun => $this->about->recipe()->isOffered(),
+            default => true,
+        };
+    }
+
     /** Whether this is a reading of an install, which a yes to installing may quote. */
     public function readsAnInstall(): bool
     {

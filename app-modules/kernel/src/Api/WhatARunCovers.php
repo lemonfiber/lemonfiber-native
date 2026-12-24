@@ -43,6 +43,16 @@ final readonly class WhatARunCovers implements WhatAScreenIsAbout
         return ! $this->family instanceof Category || TheActItDecides::isOffered($this->family);
     }
 
+    /** This run, to be sent: a family this app has no word for is refused before anything is asked. */
+    public function toBeSent(): self
+    {
+        if (! $this->isOffered()) {
+            throw NotAWordToSend::for('family of checks');
+        }
+
+        return $this;
+    }
+
     /** Whether a finding is one this run would check again. */
     public function covers(Finding $finding): bool
     {

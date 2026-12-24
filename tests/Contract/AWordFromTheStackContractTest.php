@@ -2,15 +2,20 @@
 
 declare(strict_types=1);
 
+use Modules\Kernel\Api\APlaceholderForm;
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\AWordFromTheStack;
 use Modules\Kernel\Api\Category;
 use Modules\Kernel\Api\Conclusion;
 use Modules\Kernel\Api\Cost;
+use Modules\Kernel\Api\HowAnImageIsVouchedFor;
+use Modules\Kernel\Api\HowAServiceRuns;
 use Modules\Kernel\Api\HowDeliveryStands;
 use Modules\Kernel\Api\HowItStands;
 use Modules\Kernel\Api\HowItStopped;
+use Modules\Kernel\Api\HowMuchItMatters;
 use Modules\Kernel\Api\HowTheLineWasMeasured;
+use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\KindOfAlertBackEnd;
 use Modules\Kernel\Api\KindOfNotification;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
@@ -20,15 +25,26 @@ use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\Standing;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatACapDoes;
+use Modules\Kernel\Api\WhatAChangePuts;
 use Modules\Kernel\Api\WhatADownloadClientSaid;
 use Modules\Kernel\Api\WhatALimitCameTo;
+use Modules\Kernel\Api\WhatAnAutomationRuns;
+use Modules\Kernel\Api\WhatAProofSays;
+use Modules\Kernel\Api\WhatAStepCameTo;
+use Modules\Kernel\Api\WhatItWouldNeed;
 use Modules\Kernel\Api\WhatPausingWasAsked;
+use Modules\Kernel\Api\WhatTheProofSays;
+use Modules\Kernel\Api\WhenARecipeRuns;
+use Modules\Kernel\Api\WhereItsSourceStands;
 use Modules\Kernel\Api\WhereTheLineStands;
 use Modules\Kernel\Api\WhereTheMonthStands;
+use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Modules\Kernel\Api\WhichWayItWent;
+use Modules\Kernel\Api\WhoseCredentialItIs;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\HowAClientAnswered;
 use Modules\Sdk\Internal\HowALiftStood;
+use Modules\Sdk\Internal\HowThePluginCatalogueStands;
 use Modules\Sdk\Internal\TheWord;
 
 // The AWordFromTheStack contract, run against every set an answer's word is
@@ -68,6 +84,22 @@ function everySetOfWordsFromTheStack(): array
         'WhatPausingWasAsked' => [WhatPausingWasAsked::cases(), WhatPausingWasAsked::Something, static fn(string $said): ?AWordFromTheStack => WhatPausingWasAsked::tryFrom($said)],
         'WhereTheLineStands' => [WhereTheLineStands::cases(), WhereTheLineStands::Something, static fn(string $said): ?AWordFromTheStack => WhereTheLineStands::tryFrom($said)],
         'WhereTheMonthStands' => [WhereTheMonthStands::cases(), WhereTheMonthStands::Something, static fn(string $said): ?AWordFromTheStack => WhereTheMonthStands::tryFrom($said)],
+        'APlaceholderForm' => [APlaceholderForm::cases(), APlaceholderForm::Something, static fn(string $said): ?AWordFromTheStack => APlaceholderForm::tryFrom($said)],
+        'HowAServiceRuns' => [HowAServiceRuns::cases(), HowAServiceRuns::Something, static fn(string $said): ?AWordFromTheStack => HowAServiceRuns::tryFrom($said)],
+        'HowAnImageIsVouchedFor' => [HowAnImageIsVouchedFor::cases(), HowAnImageIsVouchedFor::Something, static fn(string $said): ?AWordFromTheStack => HowAnImageIsVouchedFor::tryFrom($said)],
+        'HowMuchItMatters' => [HowMuchItMatters::cases(), HowMuchItMatters::Something, static fn(string $said): ?AWordFromTheStack => HowMuchItMatters::tryFrom($said)],
+        'HowThePluginCatalogueStands' => [HowThePluginCatalogueStands::cases(), HowThePluginCatalogueStands::Something, static fn(string $said): ?AWordFromTheStack => HowThePluginCatalogueStands::tryFrom($said)],
+        'HowTheStackIsRunning' => [HowTheStackIsRunning::cases(), HowTheStackIsRunning::Something, static fn(string $said): ?AWordFromTheStack => HowTheStackIsRunning::tryFrom($said)],
+        'WhatAChangePuts' => [WhatAChangePuts::cases(), WhatAChangePuts::Something, static fn(string $said): ?AWordFromTheStack => WhatAChangePuts::tryFrom($said)],
+        'WhatAProofSays' => [WhatAProofSays::cases(), WhatAProofSays::Something, static fn(string $said): ?AWordFromTheStack => WhatAProofSays::tryFrom($said)],
+        'WhatAStepCameTo' => [WhatAStepCameTo::cases(), WhatAStepCameTo::Something, static fn(string $said): ?AWordFromTheStack => WhatAStepCameTo::tryFrom($said)],
+        'WhatAnAutomationRuns' => [WhatAnAutomationRuns::cases(), WhatAnAutomationRuns::Something, static fn(string $said): ?AWordFromTheStack => WhatAnAutomationRuns::tryFrom($said)],
+        'WhatItWouldNeed' => [WhatItWouldNeed::cases(), WhatItWouldNeed::Something, static fn(string $said): ?AWordFromTheStack => WhatItWouldNeed::tryFrom($said)],
+        'WhatTheProofSays' => [WhatTheProofSays::cases(), WhatTheProofSays::Something, static fn(string $said): ?AWordFromTheStack => WhatTheProofSays::tryFrom($said)],
+        'WhenARecipeRuns' => [WhenARecipeRuns::cases(), WhenARecipeRuns::Something, static fn(string $said): ?AWordFromTheStack => WhenARecipeRuns::tryFrom($said)],
+        'WhereItsSourceStands' => [WhereItsSourceStands::cases(), WhereItsSourceStands::Something, static fn(string $said): ?AWordFromTheStack => WhereItsSourceStands::tryFrom($said)],
+        'WhetherAGrantCrosses' => [WhetherAGrantCrosses::cases(), WhetherAGrantCrosses::Something, static fn(string $said): ?AWordFromTheStack => WhetherAGrantCrosses::tryFrom($said)],
+        'WhoseCredentialItIs' => [WhoseCredentialItIs::cases(), WhoseCredentialItIs::Something, static fn(string $said): ?AWordFromTheStack => WhoseCredentialItIs::tryFrom($said)],
         'WhyTheWorkEnded' => [WhyTheWorkEnded::cases(), WhyTheWorkEnded::Something, static fn(string $said): ?AWordFromTheStack => WhyTheWorkEnded::tryFrom($said)],
         'Cost' => [Cost::cases(), Cost::Something, static fn(string $said): ?AWordFromTheStack => Cost::tryFrom($said)],
         'Stance' => [Stance::cases(), Stance::Something, static fn(string $said): ?AWordFromTheStack => Stance::tryFrom($said)],

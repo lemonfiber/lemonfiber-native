@@ -19,6 +19,7 @@ use Modules\Kernel\Api\WhatWasDropped;
 use Modules\Sdk\Api\Fields\CatalogueField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -101,7 +102,7 @@ final readonly class Catalogues
     {
         $said = self::text($row, WireField::Services, WireField::Criticality, $position);
 
-        return HowMuchItMatters::tryFrom($said) ?? throw CatalogueIsUnreadable::matters($said, $position);
+        return TheWord::in(HowMuchItMatters::tryFrom($said), HowMuchItMatters::Something);
     }
 
     /**

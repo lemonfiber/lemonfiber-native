@@ -29,6 +29,7 @@ use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheMarksRead;
 use Modules\Sdk\Internal\TheWaitingRead;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatWasLeftOut;
 use Modules\Sdk\Internal\Wire;
 use Throwable;
@@ -193,7 +194,7 @@ final readonly class Rosters
             throw RosterIsUnreadable::missing(WireField::Condition);
         }
 
-        return HowTheStackIsRunning::tryFrom($said) ?? throw RosterIsUnreadable::condition($said);
+        return TheWord::in(HowTheStackIsRunning::tryFrom($said), HowTheStackIsRunning::Something);
     }
 
     /**
@@ -324,7 +325,7 @@ final readonly class Rosters
     {
         $said = self::text($row, WireField::State, $position);
 
-        return HowAServiceRuns::tryFrom($said) ?? throw RosterIsUnreadable::running($said, $position);
+        return TheWord::in(HowAServiceRuns::tryFrom($said), HowAServiceRuns::Something);
     }
 
     /**
@@ -336,7 +337,7 @@ final readonly class Rosters
     {
         $said = self::text($row, WireField::Criticality, $position);
 
-        return HowMuchItMatters::tryFrom($said) ?? throw RosterIsUnreadable::matters($said, $position);
+        return TheWord::in(HowMuchItMatters::tryFrom($said), HowMuchItMatters::Something);
     }
 
     /**

@@ -419,7 +419,7 @@ final class WhatToDoWithThis extends NativeComponent implements AwaitsAnOutcome
         $thing = $this->thing();
 
         if ($thing->service instanceof WhatOneServiceSays) {
-            return $doing->reachesAService() ? AgreedTo::theService($doing, ServiceId::called($thing->named)) : null;
+            return $doing->reachesAService() && $thing->service->notOffered === '' ? AgreedTo::theService($doing, ServiceId::called($thing->named)) : null;
         }
 
         return $thing->isAForm ? AgreedTo::theForm($doing, Form::called($thing->named)) : null;

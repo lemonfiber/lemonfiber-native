@@ -1,5 +1,6 @@
 {{-- What ending or giving one grant would do, labelled as nothing changed
-     yet, or what it came to; the yes is offered on the reading alone. --}}
+     yet, or what it came to; the yes is offered on the reading alone, and not
+     where the reading names the grant in a word this app has no word for. --}}
 <x-design::notice>
     <x-design::strong>{{ __($change->wasDone ? $change->says->done : $change->says->reading) }}</x-design::strong>
 </x-design::notice>
@@ -17,6 +18,8 @@
 @endif
 <x-design::note>{{ __($change->says->stays, ['plugin' => $change->grant->plugin, 'fills' => $change->grant->fills]) }}</x-design::note>
 <x-operator::what-an-end-leaves :leaves="$change->leaves" />
-@unless ($change->wasDone)
+@if (! $change->wasDone && $change->grant->notOffered !== '')
+    <x-operator::note>{{ __($change->grant->notOffered) }}</x-operator::note>
+@elseif (! $change->wasDone)
     <x-operator::offered-action :label="__($change->says->agree)" tap="agree()" :offer="$offer" />
-@endunless
+@endif
