@@ -15,7 +15,7 @@ use function sprintf;
  * about a setting that already held the value would go looking for a restart
  * that never happened.
  */
-enum Stance: string
+enum Stance: string implements AWordFromTheStack
 {
     /**
      * The setting already holds what was asked for.
@@ -40,9 +40,15 @@ enum Stance: string
     /** Written. */
     case Applied = 'applied';
 
+    /** A stance the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     public function saidOnTheScreen(): string
     {
-        return sprintf('config.stance.%s', $this->value);
+        return match ($this) {
+            self::Unchanged, self::Pending, self::Blocked, self::Applied => sprintf('config.stance.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /**
@@ -56,7 +62,7 @@ enum Stance: string
     {
         return match ($this) {
             self::Unchanged, self::Applied => true,
-            self::Pending, self::Blocked => false,
+            self::Pending, self::Blocked, self::Something => false,
         };
     }
 
@@ -85,7 +91,7 @@ enum Stance: string
     {
         return match ($this) {
             self::Applied => true,
-            self::Unchanged, self::Pending, self::Blocked => false,
+            self::Unchanged, self::Pending, self::Blocked, self::Something => false,
         };
     }
 }

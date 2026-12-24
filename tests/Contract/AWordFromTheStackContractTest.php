@@ -7,6 +7,7 @@ use Modules\Kernel\Api\AHealingAct;
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\Awaiting;
 use Modules\Kernel\Api\AWordFromTheStack;
+use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\HowAVolumeWasRead;
 use Modules\Kernel\Api\HowFarItGoesBack;
 use Modules\Kernel\Api\HowFarTheRemovalReached;
@@ -16,6 +17,7 @@ use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\HowToUndoIt;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
 use Modules\Kernel\Api\Stage;
+use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatALineIsAbout;
 use Modules\Kernel\Api\WhatAVolumeHolds;
@@ -35,6 +37,7 @@ use Modules\Kernel\Api\WhereTheUninstallStands;
 use Modules\Kernel\Api\WhetherHealingActs;
 use Modules\Kernel\Api\WhichRemoval;
 use Modules\Kernel\Api\WhyItIsWedged;
+use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\HowACopyIsGoing;
 use Modules\Sdk\Internal\HowADisturbanceIsBound;
 use Modules\Sdk\Internal\HowAPanelCameBack;
@@ -57,6 +60,9 @@ function everySetOfWordsFromTheStack(): array
     return [
         'KindOfThingWaitedFor' => [KindOfThingWaitedFor::cases(), KindOfThingWaitedFor::Something, static fn(string $said): ?AWordFromTheStack => KindOfThingWaitedFor::tryFrom($said)],
         'APrivilegedShape' => [APrivilegedShape::cases(), APrivilegedShape::Something, static fn(string $said): ?AWordFromTheStack => APrivilegedShape::tryFrom($said)],
+        'WhyTheWorkEnded' => [WhyTheWorkEnded::cases(), WhyTheWorkEnded::Something, static fn(string $said): ?AWordFromTheStack => WhyTheWorkEnded::tryFrom($said)],
+        'Cost' => [Cost::cases(), Cost::Something, static fn(string $said): ?AWordFromTheStack => Cost::tryFrom($said)],
+        'Stance' => [Stance::cases(), Stance::Something, static fn(string $said): ?AWordFromTheStack => Stance::tryFrom($said)],
         'AHealingAct' => [AHealingAct::cases(), AHealingAct::Something, static fn(string $said): ?AWordFromTheStack => AHealingAct::tryFrom($said)],
         'AgainstThePins' => [AgainstThePins::cases(), AgainstThePins::Something, static fn(string $said): ?AWordFromTheStack => AgainstThePins::tryFrom($said)],
         'Awaiting' => [Awaiting::cases(), Awaiting::Something, static fn(string $said): ?AWordFromTheStack => Awaiting::tryFrom($said)],

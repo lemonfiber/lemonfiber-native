@@ -26,6 +26,7 @@ use Modules\Sdk\Internal\Attributions;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheHoldersRead;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatTheReviewFound;
 use Modules\Sdk\Internal\Wire;
 
@@ -187,50 +188,23 @@ final readonly class Dials
     }
 
     /**
-     * Where the change stands, as one of the four words the contract has.
-     *
-     * Spelled out rather than shared with {@see Cost()} through a class name
-     * in a variable. One generic reader would be shorter and the module
-     * boundary rules could not see through it — they work by reading the
-     * names a file writes down, and a member reached through a variable is a
-     * name nothing here wrote.
-     *
-     * A word outside the set is refused rather than mapped to a default. It
-     * is an answer from a lemonfiber this app cannot read, and telling an
-     * operator so is truer than guessing which stance was meant — a guess of
-     * `applied` would be the worst of the four to be wrong about.
+     * Where the change stands, as one of the four words the contract has, or as one this app has no word for.
      *
      * @param array<mixed> $review
      */
     private static function stance(array $review): Stance
     {
-        $said = Stance::tryFrom(self::text($review, WireField::Stance));
-
-        if ($said === null) {
-            throw SettingIsUnreadable::missing(WireField::Stance);
-        }
-
-        return $said;
+        return TheWord::in(Stance::tryFrom(self::text($review, WireField::Stance)), Stance::Something);
     }
 
     /**
-     * What applying it costs, as one of the two words the contract has.
-     *
-     * Refused rather than defaulted, and this is the one where a default
-     * would be dangerous in a particular direction: reading an unknown word
-     * as `cheap` would apply a consequential change without asking anybody.
+     * What applying it costs, as one of the two words the contract has, or as one this app has no word for.
      *
      * @param array<mixed> $change
      */
     private static function cost(array $change): Cost
     {
-        $said = Cost::tryFrom(self::text($change, WireField::Cost));
-
-        if ($said === null) {
-            throw SettingIsUnreadable::missing(WireField::Cost);
-        }
-
-        return $said;
+        return TheWord::in(Cost::tryFrom(self::text($change, WireField::Cost)), Cost::Something);
     }
 
     /**

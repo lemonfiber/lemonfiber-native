@@ -30,6 +30,7 @@ use Modules\Kernel\Api\WhichRemoval;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Api\Fields\UninstallField;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
 
@@ -114,7 +115,7 @@ final readonly class Dismantlers implements TakingLemonfiberOff
                 stillRunning: static fn(): WhatBecameOfTheUninstall => WhatBecameOfTheUninstall::underway($job),
                 finished: static fn(Envelope $envelope): WhatBecameOfTheUninstall
                     => WhatBecameOfTheUninstall::answered(Uninstalls::in($envelope)),
-                ended: static fn(string $why): WhatBecameOfTheUninstall => WhatBecameOfTheUninstall::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): WhatBecameOfTheUninstall => WhatBecameOfTheUninstall::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return WhatBecameOfTheUninstall::noOutcome();

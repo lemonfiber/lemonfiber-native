@@ -28,6 +28,7 @@ use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatLettingItGoCosts;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 
 /**
@@ -114,7 +115,7 @@ final readonly class Releasers implements StoppingSeeding
                 stillRunning: static fn(): HowTheOfferToLetGoIsGoing => HowTheOfferToLetGoIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowTheOfferToLetGoIsGoing
                     => HowTheOfferToLetGoIsGoing::offering(WhatLettingItGoComesTo::offerIn($envelope)),
-                ended: static fn(string $why): HowTheOfferToLetGoIsGoing => HowTheOfferToLetGoIsGoing::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): HowTheOfferToLetGoIsGoing => HowTheOfferToLetGoIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return HowTheOfferToLetGoIsGoing::noOutcome();
@@ -132,7 +133,7 @@ final readonly class Releasers implements StoppingSeeding
                 stillRunning: static fn(): HowLettingItGoIsGoing => HowLettingItGoIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowLettingItGoIsGoing
                     => HowLettingItGoIsGoing::done(WhatLettingItGoComesTo::goneIn($envelope)),
-                ended: static fn(string $why): HowLettingItGoIsGoing => HowLettingItGoIsGoing::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): HowLettingItGoIsGoing => HowLettingItGoIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return HowLettingItGoIsGoing::noOutcome();

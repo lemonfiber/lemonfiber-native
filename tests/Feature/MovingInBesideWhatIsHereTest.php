@@ -335,6 +335,29 @@ it('draws each stance as given, and only applied as done', function (Stance $sta
     [Stance::Pending, 'stacks.moving_in.stance.pending', true],
     [Stance::Blocked, 'stacks.moving_in.stance.blocked', false],
     [Stance::Applied, 'stacks.moving_in.stance.applied', false],
+    [Stance::Something, 'words.something_else', false],
+]);
+
+it('draws a move whose stance this app has no word for with what it came to, and sends no yes for it', function (string $mode, AMove $move, string $agree): void {
+    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheMove::answered($move));
+    $screen = theScreenAfterAsking($mode, $movingIn);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect(theMoveDrawn($screen)->stanceSaid)->toBe('words.something_else')
+        ->and(theMoveDrawn($screen)->lines)->not->toBe([])
+        ->and(theMoveDrawn($screen)->agreeSaid)->toBe('')
+        ->and(theMoveDrawn($screen)->copyFirst)->toBe([])
+        ->and($drawn->said())->toContain(__('words.something_else'))
+        ->and($drawn->offers())->not->toContain(__($agree))
+        ->and($screen->staged)->toBeNull();
+
+    $screen->moveIn();
+
+    expect($movingIn->acts())->toBe([sprintf('would:%s', $mode), 'after:j-1']);
+})->with([
+    'adopting' => ['adopt', anAdoptionAt(Stance::Something), 'stacks.moving_in.agree.adopt'],
+    'importing' => ['import', anImportAt(Stance::Something, ARecord::of('sonarr', 'root folders', '/tv')), 'stacks.moving_in.agree.import'],
+    'replacing' => ['replace', aReplacementAt(Stance::Something), 'stacks.moving_in.agree.replace'],
 ]);
 
 it('says what replacing would stop, or what would not stop ahead of what it stopped', function (): void {

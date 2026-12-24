@@ -29,6 +29,7 @@ use Modules\Kernel\Api\WhatPuttingItBackWouldDo;
 use Modules\Kernel\Api\WhatTheRestoreRehearsalFound;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 
 /**
@@ -135,7 +136,7 @@ final readonly class Restorers implements PuttingBack
                 stillRunning: static fn(): HowPuttingItBackIsGoing => HowPuttingItBackIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowPuttingItBackIsGoing
                     => HowPuttingItBackIsGoing::done(TheRestore::doneIn($envelope)),
-                ended: static fn(string $why): HowPuttingItBackIsGoing => HowPuttingItBackIsGoing::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): HowPuttingItBackIsGoing => HowPuttingItBackIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return HowPuttingItBackIsGoing::noOutcome();
