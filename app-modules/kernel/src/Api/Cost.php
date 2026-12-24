@@ -13,8 +13,12 @@ use function sprintf;
  * itself which settings are consequential would hold a second copy of a
  * judgement the core already makes — and would be wrong about a setting the
  * core learned something new about, silently, until somebody lost a library.
+ *
+ * A cost this app has no word for is said as such, and agreeing to a change
+ * that carries one is not offered.
  */
-enum Cost: string
+#[DecidesAnAct]
+enum Cost: string implements AWordFromTheStack
 {
     /**
      * A restart of the services it affects, and nothing else moves.
@@ -27,9 +31,15 @@ enum Cost: string
      */
     case Consequential = 'consequential';
 
+    /** A cost the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     public function saidOnTheScreen(): string
     {
-        return sprintf('config.cost.%s', $this->value);
+        return match ($this) {
+            self::Cheap, self::Consequential => sprintf('config.cost.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /**
@@ -44,7 +54,7 @@ enum Cost: string
     {
         return match ($this) {
             self::Cheap => false,
-            self::Consequential => true,
+            self::Consequential, self::Something => true,
         };
     }
 }

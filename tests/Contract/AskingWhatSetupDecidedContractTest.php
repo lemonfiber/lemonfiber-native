@@ -110,10 +110,25 @@ it('the fake and the adapter both refuse rather than answer with nothing', funct
         ->and(howTheDecisionsReadAsText(AStackThatSaysWhatSetupDecided::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))))->toBe('met:no_answer');
 });
 
+it('reads a cost it has no word for as one, with every other decision and part of it as it came', function (): void {
+    $decisions = whatAStackSendsAboutItsDecisions([
+        ['key' => 'DATA_ROOT', 'cost' => 'consequential', 'affects' => 'where every download lives', 'held' => true, 'credential' => false],
+        ['key' => 'USENET_PASS', 'cost' => 'from-a-newer-stack', 'affects' => 'the password the account is reached with', 'held' => false, 'credential' => true, 'setting' => null],
+        ['key' => 'VPN_PROVIDER', 'cost' => 'consequential', 'affects' => 'which provider carries the torrents', 'held' => true, 'credential' => false, 'setting' => 'gluetun:provider'],
+    ]);
+
+    expect(howTheDecisionsReadAsText(theDecisionsAdapterAnswering($decisions)))->toBe(
+        'found:DATA_ROOT/consequential/where every download lives/held/shown/config-set,'
+        . 'USENET_PASS/something/the password the account is reached with/unheld/credential/config-set,'
+        . 'VPN_PROVIDER/consequential/which provider carries the torrents/held/shown/gluetun:provider,'
+        . 'DATA_ROOT=/srv/media',
+    );
+});
+
 it('refuses a decision it cannot read rather than leaving it off the list', function (mixed $decision): void {
     expect(howTheDecisionsReadAsText(theDecisionsAdapterAnswering(whatAStackSendsAboutItsDecisions([$decision]))))->toBe('met:answer_unreadable');
 })->with([
-    'a cost outside the contract' => [['key' => 'DATA_ROOT', 'cost' => 'free', 'affects' => 'x', 'held' => true, 'credential' => false]],
+    'a cost that is not a word' => [['key' => 'DATA_ROOT', 'cost' => 7, 'affects' => 'x', 'held' => true, 'credential' => false]],
     'no affects' => [['key' => 'DATA_ROOT', 'cost' => 'cheap', 'held' => true, 'credential' => false]],
     'held as text' => [['key' => 'DATA_ROOT', 'cost' => 'cheap', 'affects' => 'x', 'held' => 'true', 'credential' => false]],
     'no credential' => [['key' => 'DATA_ROOT', 'cost' => 'cheap', 'affects' => 'x', 'held' => true]],
@@ -127,6 +142,12 @@ it('refuses an answer with no decisions at all rather than reading it as none', 
 
     expect(howTheDecisionsReadAsText(theDecisionsAdapterAnswering($body)))->toBe('met:answer_unreadable')
         ->and(howTheDecisionsReadAsText(theDecisionsAdapterAnswering(whatAStackSendsAboutItsDecisions([]))))->toBe('found:DATA_ROOT=/srv/media');
+});
+
+it('offers changing a decision only where its cost is one this app has a word for', function (): void {
+    expect(ADecision::inTheConfiguration('DATA_ROOT', Cost::Consequential, 'x', held: true, credential: false)->isOffered())->toBeTrue()
+        ->and(ADecision::inTheConfiguration('DATA_ROOT', Cost::Cheap, 'x', held: true, credential: false)->isOffered())->toBeTrue()
+        ->and(ADecision::inTheSettings('TZ', Cost::Something, 'x', held: false, credential: false, setting: 'house:zone')->isOffered())->toBeFalse();
 });
 
 it('a decision with an empty part is refused where it is made', function (string $key, string $affects, string $setting): void {

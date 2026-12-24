@@ -42,7 +42,7 @@ final readonly class WhatAMoveCarries
     public static function came(array $data, string $kind, TheAdoption|TheImport|TheStandingBeside|TheReplacement $came): AMove
     {
         $said = Required::text($data, WireField::Stance, MoveIsUnreadable::missing($kind, WireField::Stance));
-        $stance = Stance::tryFrom($said) ?? throw MoveIsUnreadable::missing($kind, WireField::Stance);
+        $stance = TheWord::in(Stance::tryFrom($said), Stance::Something);
 
         return $stance === Stance::Blocked
             ? AMove::blocked(Required::text($data, WireField::Refusal, MoveIsUnreadable::missing($kind, WireField::Refusal)), $came)

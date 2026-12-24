@@ -18,6 +18,8 @@ namespace Modules\Operator\Internal\ViewModels;
  *
  * `canBeAgreedTo` is a third: a blocked change neither holds what was asked
  * nor waits on a yes, and the yes is drawn only where one could write it.
+ * A staged change whose cost this app has no word for is not offered a yes,
+ * and `notOffered` is the catalogue key said in its place.
  *
  * `comesTo` is what the change would disturb, drawn before the yes.
  *
@@ -42,5 +44,6 @@ final readonly class WhatAChangeTurnedOutToBe
         public WhatAChangeComesToAsShown $comesTo,
         /** @var list<AHolderAsShown> */
         public array $consumers,
+        public string $notOffered = '',
     ) {}
 }

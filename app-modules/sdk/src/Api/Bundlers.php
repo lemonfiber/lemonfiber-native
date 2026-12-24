@@ -30,6 +30,7 @@ use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatFilenamesShow;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 
 /**
@@ -145,7 +146,7 @@ final readonly class Bundlers implements AskingForHelp
                 stillRunning: static fn(): HowTheBundleIsGoing => HowTheBundleIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowTheBundleIsGoing
                     => HowTheBundleIsGoing::done(TheBundle::in($envelope)),
-                ended: static fn(string $why): HowTheBundleIsGoing => HowTheBundleIsGoing::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): HowTheBundleIsGoing => HowTheBundleIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return HowTheBundleIsGoing::noOutcome();

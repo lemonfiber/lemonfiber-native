@@ -42,10 +42,10 @@ it('carries the offer a replacement named as its yes, and none for a way agreed 
         ->and(AMoveAgreed::after($beside)->offer())->toBe('');
 });
 
-it('has nothing to agree to where the stack turned it away, found nothing to do, or already did it', function (): void {
+it('has nothing to agree to where the stack turned it away, found nothing to do, already did it, or stands where this app has no word for', function (): void {
     $came = TheAdoption::of('media', WhatWasNamed::of('back_up'), '');
 
-    foreach ([AMove::at(Stance::Unchanged, $came), AMove::at(Stance::Applied, $came), AMove::blocked('Nothing to take over', $came)] as $move) {
+    foreach ([AMove::at(Stance::Unchanged, $came), AMove::at(Stance::Applied, $came), AMove::at(Stance::Something, $came), AMove::blocked('Nothing to take over', $came)] as $move) {
         expect(static fn(): AMoveAgreed => AMoveAgreed::after($move))
             ->toThrow(ThereIsNothingToAgreeTo::class, sprintf('`%s`', $move->stance()->value));
     }

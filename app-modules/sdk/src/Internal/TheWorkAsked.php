@@ -118,7 +118,7 @@ final readonly class TheWorkAsked
             return GatedClient::of($this->clients, $stack, $session)->whatBecameOf($job->shown())->answering(
                 stillRunning: static fn(): WhatBecameOfTheWork => WhatBecameOfTheWork::underway($job),
                 finished: static fn(Envelope $envelope): WhatBecameOfTheWork => WhatBecameOfTheWork::answered($read($envelope)),
-                ended: static fn(string $why): WhatBecameOfTheWork => WhatBecameOfTheWork::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): WhatBecameOfTheWork => WhatBecameOfTheWork::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return WhatBecameOfTheWork::noOutcome();
