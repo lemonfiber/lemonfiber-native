@@ -14,6 +14,7 @@ use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\RefusalCode;
 use Lemonfiber\Sdk\Repair as Asking;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\Confirmed;
 use Modules\Kernel\Api\EffectSaysNothing;
 use Modules\Kernel\Api\Entropy;
@@ -28,10 +29,9 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatWasMended;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * The one place this application asks a stack what it would put right.
@@ -169,7 +169,7 @@ final readonly class Menders implements Mending
                 stillRunning: static fn(): HowAgreedWorkIsGoing => HowAgreedWorkIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowAgreedWorkIsGoing
                     => HowAgreedWorkIsGoing::done(Offers::mendedIn($envelope)),
-                ended: static fn(string $why): HowAgreedWorkIsGoing => HowAgreedWorkIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): HowAgreedWorkIsGoing => HowAgreedWorkIsGoing::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return HowAgreedWorkIsGoing::noOutcome();
@@ -188,7 +188,7 @@ final readonly class Menders implements Mending
             stillRunning: static fn(): HowTheOfferIsGoing => HowTheOfferIsGoing::stillRunning(),
             finished: static fn(Envelope $envelope): HowTheOfferIsGoing
                 => HowTheOfferIsGoing::offering(Offers::offerIn($envelope)),
-            ended: static fn(string $why): HowTheOfferIsGoing => HowTheOfferIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+            ended: static fn(string|UnrecognisedWord $why): HowTheOfferIsGoing => HowTheOfferIsGoing::ended(WhyItEnded::of($why)),
         );
     }
 }

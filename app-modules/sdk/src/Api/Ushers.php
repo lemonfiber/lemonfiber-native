@@ -15,6 +15,7 @@ use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\InviteAction;
 use Lemonfiber\Sdk\Generated\ReissueAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\AnInvitationAgreed;
 use Modules\Kernel\Api\AnInvitationAskedFor;
 use Modules\Kernel\Api\Entropy;
@@ -29,12 +30,11 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatBecameOfTheInvitation;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Kernel\Api\WhatWasFoundOfTheMembers;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatStoodInTheWayOfTheHousehold;
 use Modules\Sdk\Internal\WhatTheReachMet;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * The one place this application asks a stack to let somebody in, and who is in already.
@@ -181,7 +181,7 @@ final readonly class Ushers implements Inviting
                 stillRunning: static fn(): WhatBecameOfTheInvitation => WhatBecameOfTheInvitation::underway($job),
                 finished: static fn(Envelope $envelope): WhatBecameOfTheInvitation
                     => WhatBecameOfTheInvitation::answered(Invitations::in($envelope)),
-                ended: static fn(string $why): WhatBecameOfTheInvitation => WhatBecameOfTheInvitation::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): WhatBecameOfTheInvitation => WhatBecameOfTheInvitation::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return WhatBecameOfTheInvitation::noOutcome();

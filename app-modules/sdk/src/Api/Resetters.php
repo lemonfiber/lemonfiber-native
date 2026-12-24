@@ -13,6 +13,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\ResetAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\AResetAgreed;
 use Modules\Kernel\Api\ARevertCannotBeShown;
 use Modules\Kernel\Api\AStackEditCannotBeShown;
@@ -25,10 +26,9 @@ use Modules\Kernel\Api\ResettingTheConfiguration;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Underway;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * Asking a stack what putting its configuration back would revert, telling it
@@ -117,7 +117,7 @@ final readonly class Resetters implements ResettingTheConfiguration
                 stillRunning: static fn(): HowTheResetIsGoing => HowTheResetIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowTheResetIsGoing
                     => HowTheResetIsGoing::done(WhatAResetReverts::in($envelope)),
-                ended: static fn(string $why): HowTheResetIsGoing => HowTheResetIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): HowTheResetIsGoing => HowTheResetIsGoing::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return HowTheResetIsGoing::noOutcome();

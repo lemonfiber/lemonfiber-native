@@ -517,6 +517,16 @@ function whatTheMachineHoldsBack(): TheServicesWaiting
     );
 }
 
+it('draws a service held back beside another of its plugin by the name of the one it runs beside', function (): void {
+    $beside = TheServicesWaiting::these(AServiceWaiting::for(ServiceId::called('tdarr-node'), WhatAServiceWaitsFor::aServiceBeside(ServiceId::called('tdarr'))));
+    $said = WhatTheDeviceWouldDraw::by(theServicesScreen(AStackThatSupervises::holdingBack(WhatAMachineRuns::twoThings(), $beside)))->said();
+
+    expect($said)->toContain(
+        __('plugins.waiting.held_back', ['service' => 'tdarr-node']),
+        __('plugins.waiting.beside', ['service' => 'tdarr']),
+    );
+});
+
 it('draws each service the stack holds back apart from the services, with everything it waits for and the way to give it', function (): void {
     $screen = theServicesScreen(AStackThatSupervises::holdingBack(WhatAMachineRuns::twoThings(), whatTheMachineHoldsBack()));
     $drawn = WhatTheDeviceWouldDraw::by($screen);

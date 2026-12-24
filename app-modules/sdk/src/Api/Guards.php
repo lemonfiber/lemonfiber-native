@@ -14,6 +14,7 @@ use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\WatchAction;
 use Lemonfiber\Sdk\JobStanding;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\AGuardAskedFor;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\Guarding;
@@ -25,10 +26,9 @@ use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Underway;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * Asking a stack to guard its data location, following the guard, and letting it go, through the SDK.
@@ -110,7 +110,7 @@ final readonly class Guards implements Guarding
         return $standing->answering(
             stillRunning: static fn(): HowTheGuardIsGoing => HowTheGuardIsGoing::stillGuarding(),
             finished: static fn(Envelope $envelope): HowTheGuardIsGoing => HowTheGuardIsGoing::sawItGo(Vigils::in($envelope)),
-            ended: static fn(string $why): HowTheGuardIsGoing => HowTheGuardIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+            ended: static fn(string|UnrecognisedWord $why): HowTheGuardIsGoing => HowTheGuardIsGoing::ended(WhyItEnded::of($why)),
         );
     }
 

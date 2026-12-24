@@ -14,6 +14,7 @@ use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\AdoptAction;
 use Lemonfiber\Sdk\Generated\SeedAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\Job;
@@ -22,12 +23,11 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheWiringSaysNothing;
 use Modules\Kernel\Api\WhatBecameOfTheWiring;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Kernel\Api\WiringTheServices;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * {@see WiringTheServices}, answered by asking the stack.
@@ -93,7 +93,7 @@ final readonly class Wirers implements WiringTheServices
                 stillRunning: static fn(): WhatBecameOfTheWiring => WhatBecameOfTheWiring::underway($job),
                 finished: static fn(Envelope $envelope): WhatBecameOfTheWiring
                     => WhatBecameOfTheWiring::answered(WhatTheWiringCameTo::in($envelope)),
-                ended: static fn(string $why): WhatBecameOfTheWiring => WhatBecameOfTheWiring::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): WhatBecameOfTheWiring => WhatBecameOfTheWiring::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return WhatBecameOfTheWiring::noOutcome();

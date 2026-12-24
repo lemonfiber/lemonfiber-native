@@ -13,6 +13,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\StopSeedingAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\ADownloadHeld;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\HowLettingItGoIsGoing;
@@ -26,10 +27,9 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StoppingSeeding;
 use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatLettingItGoCosts;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * Asking a stack what stopping seeding one download would cost, telling it to,
@@ -115,7 +115,7 @@ final readonly class Releasers implements StoppingSeeding
                 stillRunning: static fn(): HowTheOfferToLetGoIsGoing => HowTheOfferToLetGoIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowTheOfferToLetGoIsGoing
                     => HowTheOfferToLetGoIsGoing::offering(WhatLettingItGoComesTo::offerIn($envelope)),
-                ended: static fn(string $why): HowTheOfferToLetGoIsGoing => HowTheOfferToLetGoIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): HowTheOfferToLetGoIsGoing => HowTheOfferToLetGoIsGoing::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return HowTheOfferToLetGoIsGoing::noOutcome();
@@ -133,7 +133,7 @@ final readonly class Releasers implements StoppingSeeding
                 stillRunning: static fn(): HowLettingItGoIsGoing => HowLettingItGoIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowLettingItGoIsGoing
                     => HowLettingItGoIsGoing::done(WhatLettingItGoComesTo::goneIn($envelope)),
-                ended: static fn(string $why): HowLettingItGoIsGoing => HowLettingItGoIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): HowLettingItGoIsGoing => HowLettingItGoIsGoing::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return HowLettingItGoIsGoing::noOutcome();

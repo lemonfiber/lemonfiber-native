@@ -15,6 +15,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\RefusalCode;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\IdempotencyKey;
@@ -24,7 +25,6 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Api\Clients;
 use Modules\Sdk\Api\HandleIsUnreadable;
 use Modules\Sdk\Api\Handles;
@@ -118,7 +118,7 @@ final readonly class TheWorkAsked
             return GatedClient::of($this->clients, $stack, $session)->whatBecameOf($job->shown())->answering(
                 stillRunning: static fn(): WhatBecameOfTheWork => WhatBecameOfTheWork::underway($job),
                 finished: static fn(Envelope $envelope): WhatBecameOfTheWork => WhatBecameOfTheWork::answered($read($envelope)),
-                ended: static fn(string $why): WhatBecameOfTheWork => WhatBecameOfTheWork::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): WhatBecameOfTheWork => WhatBecameOfTheWork::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return WhatBecameOfTheWork::noOutcome();

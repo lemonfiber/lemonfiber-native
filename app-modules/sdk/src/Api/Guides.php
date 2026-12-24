@@ -14,6 +14,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\WalkthroughAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\HowTheWalkthroughIsGoing;
 use Modules\Kernel\Api\IdempotencyKey;
@@ -25,10 +26,9 @@ use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WalkingThrough;
 use Modules\Kernel\Api\WhatTheStackWouldWalk;
 use Modules\Kernel\Api\WhatToWalk;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * The one place this application asks a stack to walk through fetching one thing.
@@ -101,7 +101,7 @@ final readonly class Guides implements WalkingThrough
                 stillRunning: static fn(): HowTheWalkthroughIsGoing => HowTheWalkthroughIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowTheWalkthroughIsGoing
                     => HowTheWalkthroughIsGoing::done(Walkthroughs::in($envelope)),
-                ended: static fn(string $why): HowTheWalkthroughIsGoing => HowTheWalkthroughIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): HowTheWalkthroughIsGoing => HowTheWalkthroughIsGoing::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return HowTheWalkthroughIsGoing::noOutcome();

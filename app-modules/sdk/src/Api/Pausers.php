@@ -15,6 +15,7 @@ use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\DownloadsPauseAction;
 use Lemonfiber\Sdk\Generated\DownloadsResumeAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\HowPausingIsGoing;
 use Modules\Kernel\Api\IdempotencyKey;
@@ -27,10 +28,9 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatPausingComesTo;
 use Modules\Kernel\Api\WhatToDoWithTheDownloads;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * Rehearsing a pause or a resume of every download client, carrying it out, and following each, through the SDK.
@@ -102,7 +102,7 @@ final readonly class Pausers implements PausingDownloads
             return GatedClient::of($this->clients, $stack, $session)->whatBecameOf($job->shown())->answering(
                 stillRunning: static fn(): HowPausingIsGoing => HowPausingIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowPausingIsGoing => HowPausingIsGoing::answered(WhatPausingCameTo::in($envelope)),
-                ended: static fn(string $why): HowPausingIsGoing => HowPausingIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): HowPausingIsGoing => HowPausingIsGoing::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return HowPausingIsGoing::noOutcome();

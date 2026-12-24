@@ -13,6 +13,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\RestoreAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\ACopy;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\HowPuttingItBackIsGoing;
@@ -27,10 +28,9 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatPuttingItBackWouldDo;
 use Modules\Kernel\Api\WhatTheRestoreRehearsalFound;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * Asking a stack what putting a copy back would do, telling it to, and
@@ -136,7 +136,7 @@ final readonly class Restorers implements PuttingBack
                 stillRunning: static fn(): HowPuttingItBackIsGoing => HowPuttingItBackIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowPuttingItBackIsGoing
                     => HowPuttingItBackIsGoing::done(TheRestore::doneIn($envelope)),
-                ended: static fn(string $why): HowPuttingItBackIsGoing => HowPuttingItBackIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): HowPuttingItBackIsGoing => HowPuttingItBackIsGoing::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return HowPuttingItBackIsGoing::noOutcome();

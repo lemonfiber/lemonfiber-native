@@ -66,6 +66,7 @@ final readonly class TheWaitingRead
                 ->describedAs(WhatItIsFor::said(Optional::text($want, WireField::Description, $refused))),
             KindOfThingWaitedFor::Secret => WhatAServiceWaitsFor::aSecret(Required::text($want, WireField::Secret, $refused)),
             KindOfThingWaitedFor::Service => WhatAServiceWaitsFor::aService(ServiceId::called(Required::text($want, WireField::Service, $refused))),
+            KindOfThingWaitedFor::Beside => WhatAServiceWaitsFor::aServiceBeside(ServiceId::called(Required::text($want, WireField::Service, $refused))),
             KindOfThingWaitedFor::Something => WhatAServiceWaitsFor::something(),
         };
     }

@@ -13,6 +13,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\BackupAction;
+use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\ACopyAsked;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\HowTheCopyIsGoing;
@@ -25,10 +26,9 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TakingCopies;
 use Modules\Kernel\Api\Underway;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
-use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * Telling a stack to take a copy of itself, and following it, through the SDK.
@@ -101,7 +101,7 @@ final readonly class Copiers implements TakingCopies
                 stillRunning: static fn(): HowTheCopyIsGoing => HowTheCopyIsGoing::stillRunning(),
                 finished: static fn(Envelope $envelope): HowTheCopyIsGoing
                     => HowTheCopyIsGoing::done(TheCopyTaken::in($envelope)),
-                ended: static fn(string $why): HowTheCopyIsGoing => HowTheCopyIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
+                ended: static fn(string|UnrecognisedWord $why): HowTheCopyIsGoing => HowTheCopyIsGoing::ended(WhyItEnded::of($why)),
             );
         } catch (NoSuchJob) {
             return HowTheCopyIsGoing::noOutcome();

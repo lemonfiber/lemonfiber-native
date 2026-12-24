@@ -20,6 +20,9 @@ enum KindOfThingWaitedFor: string implements AWordFromTheStack
     /** The service it runs through, held back itself. */
     case Service = 'service';
 
+    /** The service of its plugin it runs beside, held back itself. */
+    case Beside = 'beside';
+
     /** Something the stack names in a word this app has no word for. */
     case Something = TheWordsForSomethingElse::WORD;
 }
