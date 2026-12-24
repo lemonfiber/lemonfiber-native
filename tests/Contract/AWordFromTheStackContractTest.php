@@ -13,11 +13,21 @@ use Modules\Kernel\Api\AWordFromTheStack;
 use Modules\Kernel\Api\Category;
 use Modules\Kernel\Api\Conclusion;
 use Modules\Kernel\Api\Cost;
+use Modules\Kernel\Api\HowAChannelStands;
+use Modules\Kernel\Api\HowAFetchWent;
 use Modules\Kernel\Api\HowAKeyIsScoped;
+use Modules\Kernel\Api\HowALinkFormed;
+use Modules\Kernel\Api\HowAMarkedServiceStands;
+use Modules\Kernel\Api\HowAMonitorStands;
 use Modules\Kernel\Api\HowAnImageIsVouchedFor;
+use Modules\Kernel\Api\HowAProviderStands;
+use Modules\Kernel\Api\HowAReplayWent;
+use Modules\Kernel\Api\HowAScoreStands;
+use Modules\Kernel\Api\HowASearchWasTaken;
 use Modules\Kernel\Api\HowAServiceRuns;
 use Modules\Kernel\Api\HowAVolumeWasRead;
 use Modules\Kernel\Api\HowDeliveryStands;
+use Modules\Kernel\Api\HowDriftWasJudged;
 use Modules\Kernel\Api\HowFarAHolderWasReached;
 use Modules\Kernel\Api\HowFarItGoesBack;
 use Modules\Kernel\Api\HowFarSetupGot;
@@ -25,12 +35,16 @@ use Modules\Kernel\Api\HowFarTheRemovalReached;
 use Modules\Kernel\Api\HowItEnded;
 use Modules\Kernel\Api\HowItIsHosted;
 use Modules\Kernel\Api\HowItSettled;
+use Modules\Kernel\Api\HowItsLastRunWent;
 use Modules\Kernel\Api\HowItStands;
 use Modules\Kernel\Api\HowItStopped;
 use Modules\Kernel\Api\HowItWasReached;
 use Modules\Kernel\Api\HowLemonfiberWasInstalled;
 use Modules\Kernel\Api\HowMuchItMatters;
+use Modules\Kernel\Api\HowSeriousAConnectionIs;
+use Modules\Kernel\Api\HowSeriousALineIs;
 use Modules\Kernel\Api\HowSureTheTraceIs;
+use Modules\Kernel\Api\HowTheCheckAfterAStartEnded;
 use Modules\Kernel\Api\HowTheDoorWasChosen;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
 use Modules\Kernel\Api\HowTheImportLinked;
@@ -38,8 +52,12 @@ use Modules\Kernel\Api\HowTheirHistoryIsKept;
 use Modules\Kernel\Api\HowTheLineWasMeasured;
 use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\HowTheStackIsRunning;
+use Modules\Kernel\Api\HowTheSyncWent;
+use Modules\Kernel\Api\HowTheTunnelCameBack;
 use Modules\Kernel\Api\HowToUndoIt;
+use Modules\Kernel\Api\HowWellADeviceIsServed;
 use Modules\Kernel\Api\KindOfAlertBackEnd;
+use Modules\Kernel\Api\KindOfMonitor;
 use Modules\Kernel\Api\KindOfNotification;
 use Modules\Kernel\Api\KindOfRequest;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
@@ -50,6 +68,7 @@ use Modules\Kernel\Api\Severity;
 use Modules\Kernel\Api\Stage;
 use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\Standing;
+use Modules\Kernel\Api\Stream;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\UnitOfTitle;
 use Modules\Kernel\Api\Waiting;
@@ -60,6 +79,7 @@ use Modules\Kernel\Api\WhatADownloadClientSaid;
 use Modules\Kernel\Api\WhatAKeyIsFor;
 use Modules\Kernel\Api\WhatALimitCameTo;
 use Modules\Kernel\Api\WhatALineIsAbout;
+use Modules\Kernel\Api\WhatAMatchCameTo;
 use Modules\Kernel\Api\WhatAnAskBecame;
 use Modules\Kernel\Api\WhatAnAutomationRuns;
 use Modules\Kernel\Api\WhatAProofSays;
@@ -67,7 +87,9 @@ use Modules\Kernel\Api\WhatAStepCameTo;
 use Modules\Kernel\Api\WhatAVolumeHolds;
 use Modules\Kernel\Api\WhatBecameOfAnAct;
 use Modules\Kernel\Api\WhatBecameOfIt;
+use Modules\Kernel\Api\WhatBecameOfTheChoice;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
+use Modules\Kernel\Api\WhatCameOfTheFlag;
 use Modules\Kernel\Api\WhatGettingItBackCosts;
 use Modules\Kernel\Api\WhatGoingBackDoes;
 use Modules\Kernel\Api\WhatHappenedToIt;
@@ -84,6 +106,7 @@ use Modules\Kernel\Api\WhatTheHandoffNeedsNext;
 use Modules\Kernel\Api\WhatTheProofSays;
 use Modules\Kernel\Api\WhatToDoNext;
 use Modules\Kernel\Api\WhenARecipeRuns;
+use Modules\Kernel\Api\WhereAConnectionStands;
 use Modules\Kernel\Api\WhereACredentialStands;
 use Modules\Kernel\Api\WhereADefaultComesFrom;
 use Modules\Kernel\Api\WhereADownloadStands;
@@ -92,12 +115,20 @@ use Modules\Kernel\Api\WhereAKeyStands;
 use Modules\Kernel\Api\WhereAMemberStands;
 use Modules\Kernel\Api\WhereAPhoneKeyLives;
 use Modules\Kernel\Api\WhereAReplacementSettled;
+use Modules\Kernel\Api\WhereASyncStands;
 use Modules\Kernel\Api\WhereCleanupStands;
+use Modules\Kernel\Api\WhereCrossSeedingStands;
 use Modules\Kernel\Api\WhereItsSourceStands;
+use Modules\Kernel\Api\WherePlaybackCountingStands;
+use Modules\Kernel\Api\WhereTheAnnouncesStand;
+use Modules\Kernel\Api\WhereTheAskingStands;
+use Modules\Kernel\Api\WhereTheFinderStands;
+use Modules\Kernel\Api\WhereTheForgettingStands;
 use Modules\Kernel\Api\WhereTheFrontDoorStands;
 use Modules\Kernel\Api\WhereTheHandoffStands;
 use Modules\Kernel\Api\WhereTheInvitationStands;
 use Modules\Kernel\Api\WhereTheLineStands;
+use Modules\Kernel\Api\WhereTheMetricsStand;
 use Modules\Kernel\Api\WhereTheMonthStands;
 use Modules\Kernel\Api\WhereTheRoomStands;
 use Modules\Kernel\Api\WhereTheServiceUserComesFrom;
@@ -105,11 +136,15 @@ use Modules\Kernel\Api\WhereTheUninstallStands;
 use Modules\Kernel\Api\WhereTheWalkthroughIs;
 use Modules\Kernel\Api\WhereThisCopyStands;
 use Modules\Kernel\Api\WhetherAGrantCrosses;
+use Modules\Kernel\Api\WhetherATargetAnswers;
 use Modules\Kernel\Api\WhetherHealingActs;
+use Modules\Kernel\Api\WhetherTheServerKeepsPlays;
 use Modules\Kernel\Api\WhetherTheyCanAsk;
+use Modules\Kernel\Api\WhichLimit;
 use Modules\Kernel\Api\WhichRemoval;
 use Modules\Kernel\Api\WhichScope;
 use Modules\Kernel\Api\WhichWalk;
+use Modules\Kernel\Api\WhichWayItLooks;
 use Modules\Kernel\Api\WhichWayItWent;
 use Modules\Kernel\Api\WhoMadeACredential;
 use Modules\Kernel\Api\WhoseCredentialItIs;
@@ -121,13 +156,18 @@ use Modules\Kernel\Api\WhyTheWalkthroughStopped;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\HowAClientAnswered;
 use Modules\Sdk\Internal\HowACopyIsGoing;
+use Modules\Sdk\Internal\HowACredentialWasTaken;
 use Modules\Sdk\Internal\HowADisturbanceIsBound;
 use Modules\Sdk\Internal\HowALiftStood;
+use Modules\Sdk\Internal\HowAnIndexerAnswered;
 use Modules\Sdk\Internal\HowAPanelCameBack;
+use Modules\Sdk\Internal\HowAReloadWent;
 use Modules\Sdk\Internal\HowFarAPlayCame;
 use Modules\Sdk\Internal\HowThePluginCatalogueStands;
 use Modules\Sdk\Internal\TheWord;
+use Modules\Sdk\Internal\WhatAReplayHolds;
 use Modules\Sdk\Internal\WhichOwner;
+use Modules\Sdk\Internal\WhyAMatchIsHeld;
 
 // The AWordFromTheStack contract, run against every set an answer's word is
 // read into.
@@ -146,6 +186,46 @@ function everySetOfWordsFromTheStack(): array
     return [
         'KindOfThingWaitedFor' => [KindOfThingWaitedFor::cases(), KindOfThingWaitedFor::Something, static fn(string $said): ?AWordFromTheStack => KindOfThingWaitedFor::tryFrom($said)],
         'APrivilegedShape' => [APrivilegedShape::cases(), APrivilegedShape::Something, static fn(string $said): ?AWordFromTheStack => APrivilegedShape::tryFrom($said)],
+        'HowAChannelStands' => [HowAChannelStands::cases(), HowAChannelStands::Something, static fn(string $said): ?AWordFromTheStack => HowAChannelStands::tryFrom($said)],
+        'HowAFetchWent' => [HowAFetchWent::cases(), HowAFetchWent::Something, static fn(string $said): ?AWordFromTheStack => HowAFetchWent::tryFrom($said)],
+        'HowALinkFormed' => [HowALinkFormed::cases(), HowALinkFormed::Something, static fn(string $said): ?AWordFromTheStack => HowALinkFormed::tryFrom($said)],
+        'HowAMarkedServiceStands' => [HowAMarkedServiceStands::cases(), HowAMarkedServiceStands::Something, static fn(string $said): ?AWordFromTheStack => HowAMarkedServiceStands::tryFrom($said)],
+        'HowAMonitorStands' => [HowAMonitorStands::cases(), HowAMonitorStands::Something, static fn(string $said): ?AWordFromTheStack => HowAMonitorStands::tryFrom($said)],
+        'HowAProviderStands' => [HowAProviderStands::cases(), HowAProviderStands::Something, static fn(string $said): ?AWordFromTheStack => HowAProviderStands::tryFrom($said)],
+        'HowAReloadWent' => [HowAReloadWent::cases(), HowAReloadWent::Something, static fn(string $said): ?AWordFromTheStack => HowAReloadWent::tryFrom($said)],
+        'HowAReplayWent' => [HowAReplayWent::cases(), HowAReplayWent::Something, static fn(string $said): ?AWordFromTheStack => HowAReplayWent::tryFrom($said)],
+        'HowAScoreStands' => [HowAScoreStands::cases(), HowAScoreStands::Something, static fn(string $said): ?AWordFromTheStack => HowAScoreStands::tryFrom($said)],
+        'HowASearchWasTaken' => [HowASearchWasTaken::cases(), HowASearchWasTaken::Something, static fn(string $said): ?AWordFromTheStack => HowASearchWasTaken::tryFrom($said)],
+        'HowAnIndexerAnswered' => [HowAnIndexerAnswered::cases(), HowAnIndexerAnswered::Something, static fn(string $said): ?AWordFromTheStack => HowAnIndexerAnswered::tryFrom($said)],
+        'HowDriftWasJudged' => [HowDriftWasJudged::cases(), HowDriftWasJudged::Something, static fn(string $said): ?AWordFromTheStack => HowDriftWasJudged::tryFrom($said)],
+        'HowItsLastRunWent' => [HowItsLastRunWent::cases(), HowItsLastRunWent::Something, static fn(string $said): ?AWordFromTheStack => HowItsLastRunWent::tryFrom($said)],
+        'HowSeriousAConnectionIs' => [HowSeriousAConnectionIs::cases(), HowSeriousAConnectionIs::Something, static fn(string $said): ?AWordFromTheStack => HowSeriousAConnectionIs::tryFrom($said)],
+        'HowSeriousALineIs' => [HowSeriousALineIs::cases(), HowSeriousALineIs::Something, static fn(string $said): ?AWordFromTheStack => HowSeriousALineIs::tryFrom($said)],
+        'HowTheCheckAfterAStartEnded' => [HowTheCheckAfterAStartEnded::cases(), HowTheCheckAfterAStartEnded::Something, static fn(string $said): ?AWordFromTheStack => HowTheCheckAfterAStartEnded::tryFrom($said)],
+        'HowTheSyncWent' => [HowTheSyncWent::cases(), HowTheSyncWent::Something, static fn(string $said): ?AWordFromTheStack => HowTheSyncWent::tryFrom($said)],
+        'HowTheTunnelCameBack' => [HowTheTunnelCameBack::cases(), HowTheTunnelCameBack::Something, static fn(string $said): ?AWordFromTheStack => HowTheTunnelCameBack::tryFrom($said)],
+        'HowWellADeviceIsServed' => [HowWellADeviceIsServed::cases(), HowWellADeviceIsServed::Something, static fn(string $said): ?AWordFromTheStack => HowWellADeviceIsServed::tryFrom($said)],
+        'KindOfMonitor' => [KindOfMonitor::cases(), KindOfMonitor::Something, static fn(string $said): ?AWordFromTheStack => KindOfMonitor::tryFrom($said)],
+        'Stream' => [Stream::cases(), Stream::Something, static fn(string $said): ?AWordFromTheStack => Stream::tryFrom($said)],
+        'WhatAMatchCameTo' => [WhatAMatchCameTo::cases(), WhatAMatchCameTo::Something, static fn(string $said): ?AWordFromTheStack => WhatAMatchCameTo::tryFrom($said)],
+        'WhatAReplayHolds' => [WhatAReplayHolds::cases(), WhatAReplayHolds::Something, static fn(string $said): ?AWordFromTheStack => WhatAReplayHolds::tryFrom($said)],
+        'WhatBecameOfTheChoice' => [WhatBecameOfTheChoice::cases(), WhatBecameOfTheChoice::Something, static fn(string $said): ?AWordFromTheStack => WhatBecameOfTheChoice::tryFrom($said)],
+        'WhatCameOfTheFlag' => [WhatCameOfTheFlag::cases(), WhatCameOfTheFlag::Something, static fn(string $said): ?AWordFromTheStack => WhatCameOfTheFlag::tryFrom($said)],
+        'WhereAConnectionStands' => [WhereAConnectionStands::cases(), WhereAConnectionStands::Something, static fn(string $said): ?AWordFromTheStack => WhereAConnectionStands::tryFrom($said)],
+        'WhereASyncStands' => [WhereASyncStands::cases(), WhereASyncStands::Something, static fn(string $said): ?AWordFromTheStack => WhereASyncStands::tryFrom($said)],
+        'WhereCrossSeedingStands' => [WhereCrossSeedingStands::cases(), WhereCrossSeedingStands::Something, static fn(string $said): ?AWordFromTheStack => WhereCrossSeedingStands::tryFrom($said)],
+        'WherePlaybackCountingStands' => [WherePlaybackCountingStands::cases(), WherePlaybackCountingStands::Something, static fn(string $said): ?AWordFromTheStack => WherePlaybackCountingStands::tryFrom($said)],
+        'WhereTheAnnouncesStand' => [WhereTheAnnouncesStand::cases(), WhereTheAnnouncesStand::Something, static fn(string $said): ?AWordFromTheStack => WhereTheAnnouncesStand::tryFrom($said)],
+        'WhereTheAskingStands' => [WhereTheAskingStands::cases(), WhereTheAskingStands::Something, static fn(string $said): ?AWordFromTheStack => WhereTheAskingStands::tryFrom($said)],
+        'WhereTheFinderStands' => [WhereTheFinderStands::cases(), WhereTheFinderStands::Something, static fn(string $said): ?AWordFromTheStack => WhereTheFinderStands::tryFrom($said)],
+        'WhereTheForgettingStands' => [WhereTheForgettingStands::cases(), WhereTheForgettingStands::Something, static fn(string $said): ?AWordFromTheStack => WhereTheForgettingStands::tryFrom($said)],
+        'WhereTheMetricsStand' => [WhereTheMetricsStand::cases(), WhereTheMetricsStand::Something, static fn(string $said): ?AWordFromTheStack => WhereTheMetricsStand::tryFrom($said)],
+        'WhetherATargetAnswers' => [WhetherATargetAnswers::cases(), WhetherATargetAnswers::Something, static fn(string $said): ?AWordFromTheStack => WhetherATargetAnswers::tryFrom($said)],
+        'WhetherTheServerKeepsPlays' => [WhetherTheServerKeepsPlays::cases(), WhetherTheServerKeepsPlays::Something, static fn(string $said): ?AWordFromTheStack => WhetherTheServerKeepsPlays::tryFrom($said)],
+        'WhichLimit' => [WhichLimit::cases(), WhichLimit::Something, static fn(string $said): ?AWordFromTheStack => WhichLimit::tryFrom($said)],
+        'WhichWayItLooks' => [WhichWayItLooks::cases(), WhichWayItLooks::Something, static fn(string $said): ?AWordFromTheStack => WhichWayItLooks::tryFrom($said)],
+        'WhyAMatchIsHeld' => [WhyAMatchIsHeld::cases(), WhyAMatchIsHeld::Something, static fn(string $said): ?AWordFromTheStack => WhyAMatchIsHeld::tryFrom($said)],
+        'HowACredentialWasTaken' => [HowACredentialWasTaken::cases(), HowACredentialWasTaken::Something, static fn(string $said): ?AWordFromTheStack => HowACredentialWasTaken::tryFrom($said)],
         'KindOfTitle' => [KindOfTitle::cases(), KindOfTitle::Something, static fn(string $said): ?AWordFromTheStack => KindOfTitle::tryFrom($said)],
         'UnitOfTitle' => [UnitOfTitle::cases(), UnitOfTitle::Something, static fn(string $said): ?AWordFromTheStack => UnitOfTitle::tryFrom($said)],
         'Waiting' => [Waiting::cases(), Waiting::Something, static fn(string $said): ?AWordFromTheStack => Waiting::tryFrom($said)],

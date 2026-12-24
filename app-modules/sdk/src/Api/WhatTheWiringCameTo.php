@@ -19,6 +19,7 @@ use Modules\Kernel\Api\WhereAConnectionStands;
 use Modules\Sdk\Api\Fields\SeedField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -48,7 +49,7 @@ final readonly class WhatTheWiringCameTo
         }
 
         $said = Required::text($data, SeedField::Assessment, SeedIsUnreadable::missing(SeedField::Assessment));
-        $judged = HowDriftWasJudged::tryFrom($said) ?? throw SeedIsUnreadable::missing(SeedField::Assessment);
+        $judged = TheWord::in(HowDriftWasJudged::tryFrom($said), HowDriftWasJudged::Something);
         $rehearsed = Required::flag($data, WireField::Rehearsed, SeedIsUnreadable::missing(WireField::Rehearsed));
         $connections = self::wirings($data);
 
@@ -102,10 +103,10 @@ final readonly class WhatTheWiringCameTo
     private static function breaks(array $severity, int $position): WhatItWouldBreak
     {
         $refused = SeedIsUnreadable::entry(SeedField::Wirings, $position, WireField::Severity);
-        $said = HowSeriousAConnectionIs::tryFrom(Required::text($severity, WireField::Severity, $refused)) ?? throw $refused;
+        $said = TheWord::in(HowSeriousAConnectionIs::tryFrom(Required::text($severity, WireField::Severity, $refused)), HowSeriousAConnectionIs::Something);
 
         return match ($said) {
-            HowSeriousAConnectionIs::Informational => WhatItWouldBreak::nothing(),
+            HowSeriousAConnectionIs::Informational, HowSeriousAConnectionIs::Something => WhatItWouldBreak::nothing(),
             HowSeriousAConnectionIs::Warning => WhatItWouldBreak::warning(
                 Required::text($severity, SeedField::Breakage, SeedIsUnreadable::entry(SeedField::Wirings, $position, SeedField::Breakage)),
                 Required::text($severity, SeedField::Remediation, SeedIsUnreadable::entry(SeedField::Wirings, $position, SeedField::Remediation)),
@@ -121,7 +122,7 @@ final readonly class WhatTheWiringCameTo
     private static function ended(array $state, int $position): HowAConnectionEnded
     {
         $refused = SeedIsUnreadable::entry(SeedField::Wirings, $position, WireField::State);
-        $said = WhereAConnectionStands::tryFrom(Required::text($state, WireField::State, $refused)) ?? throw $refused;
+        $said = TheWord::in(WhereAConnectionStands::tryFrom(Required::text($state, WireField::State, $refused)), WhereAConnectionStands::Something);
 
         return match ($said) {
             WhereAConnectionStands::Conflicted => HowAConnectionEnded::conflicted(
@@ -156,7 +157,8 @@ final readonly class WhatTheWiringCameTo
             WhereAConnectionStands::WouldAdopt,
             WhereAConnectionStands::Kept,
             WhereAConnectionStands::TakenBack,
-            WhereAConnectionStands::WouldTakeBack => HowAConnectionEnded::plainly($said),
+            WhereAConnectionStands::WouldTakeBack,
+            WhereAConnectionStands::Something => HowAConnectionEnded::plainly($said),
         };
     }
 

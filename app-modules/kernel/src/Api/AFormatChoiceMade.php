@@ -50,6 +50,12 @@ final readonly class AFormatChoiceMade
         return $this->became;
     }
 
+    /** Whether the yes this decides may be offered: not where the stack names what became of the choice in a word this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->became);
+    }
+
     /** What became of applying it to the music service. */
     public function applied(): WhatBecameOfAskingIt
     {

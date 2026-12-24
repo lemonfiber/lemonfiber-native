@@ -249,6 +249,18 @@ it('reads a heartbeat that never arrived as missing from no moment', function ()
     expect(everythingTheWatcherSays(new Watchers(new PinnedClients())))->toEndWith('heartbeat 60/0 last unsaid missing from unsaid unconfigured no');
 });
 
+it('reads a state, a kind and a path this app has no word for as something, with the rest of the monitor and its siblings as they came', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysItsWatcherSees(['monitors' => [
+        ['name' => 'A', 'kind' => 'from-a-newer-stack', 'state' => 'from-a-newer-stack', 'since' => 1, 'active' => true, 'covers' => ['service' => 'sonarr'], 'path' => 'from-a-newer-stack'],
+        ['name' => 'B', 'kind' => 'http', 'state' => 'up', 'since' => 2, 'active' => false],
+    ]])))]);
+
+    expect(everythingTheWatcherSays(new Watchers(new PinnedClients())))->toEndWith(
+        'A something something since 1 on read unsaid covers service:sonarr by something heartbeat none unconfigured no; B http up since 2 off read unsaid covers nothing by unsaid heartbeat none unconfigured no',
+    );
+});
+
 // `watcher` is stood in for and not judged: each case is a payload the contract does not describe, which no stack sends.
 it('refuses what it cannot read, rather than drawing a monitor that stopped reporting as a service that is down', function (array $changed): void {
     MockClient::destroyGlobal();
@@ -256,14 +268,12 @@ it('refuses what it cannot read, rather than drawing a monitor that stopped repo
 
     expect(everythingTheWatcherSays(new Watchers(new PinnedClients())))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a state it has no case for' => [['monitors' => [['name' => 'A', 'kind' => 'http', 'state' => 'sideways', 'since' => 1, 'active' => true]]]],
-    'a kind it has no case for' => [['monitors' => [['name' => 'A', 'kind' => 'smoke', 'state' => 'up', 'since' => 1, 'active' => true]]]],
-    'a path it has no case for' => [['monitors' => [['name' => 'A', 'kind' => 'http', 'state' => 'up', 'since' => 1, 'active' => true, 'covers' => ['service' => 'sonarr'], 'path' => 'sideways']]]],
     'a cover under no key it reads' => [['monitors' => [['name' => 'A', 'kind' => 'http', 'state' => 'up', 'since' => 1, 'active' => true, 'covers' => ['host' => 'nas']]]]],
     'a cover that is not a name' => [['uncovered' => [['service' => 7]]]],
     'a cover that is not an object' => [['uncovered' => ['sonarr']]],
     'a monitor that is not an object' => [['monitors' => ['Sonarr']]],
     'a heartbeat below nothing' => [['monitors' => [['name' => 'A', 'kind' => 'heartbeat', 'state' => 'up', 'since' => 1, 'active' => true, 'heartbeat' => ['every_s' => -1, 'grace_s' => 0]]]]],
+    'a state that is not a word' => [['monitors' => [['name' => 'A', 'kind' => 'http', 'state' => 7, 'since' => 1, 'active' => true]]]],
     'a monitor with no time' => [['monitors' => [['name' => 'A', 'kind' => 'http', 'state' => 'up', 'active' => true]]]],
     'a moment before the epoch' => [['read_at' => -1]],
     'a blind watcher with no reason' => [['reachable' => false]],

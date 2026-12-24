@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Internal;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 use function is_string;
 
@@ -44,8 +43,7 @@ final readonly class WhatAQualityAnswerCarries
 
         $said = $data[WireField::Disposition->value];
 
-        return WhatBecameOfTheChoice::tryFrom($said)
-            ?? throw QualityIsUnreadable::word($kind, WireField::Disposition, $said, ...array_map(static fn(WhatBecameOfTheChoice $case): string => $case->value, WhatBecameOfTheChoice::cases()));
+        return TheWord::in(WhatBecameOfTheChoice::tryFrom($said), WhatBecameOfTheChoice::Something);
     }
 
     /**
@@ -86,8 +84,7 @@ final readonly class WhatAQualityAnswerCarries
         }
 
         $said = self::under($outcome, $kind, WireField::Outcome, WireField::State);
-        $stands = WhereTheAskingStands::tryFrom($said)
-            ?? throw QualityIsUnreadable::word($kind, WireField::State, $said, ...array_map(static fn(WhereTheAskingStands $case): string => $case->value, WhereTheAskingStands::cases()));
+        $stands = TheWord::in(WhereTheAskingStands::tryFrom($said), WhereTheAskingStands::Something);
 
         return $stands === WhereTheAskingStands::Failed
             ? WhatBecameOfAskingIt::failed(self::under($outcome, $kind, WireField::Outcome, WireField::Detail))

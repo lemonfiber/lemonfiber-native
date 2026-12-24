@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Internal;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 
 use Modules\Kernel\Api\AProof;
@@ -66,13 +65,13 @@ final readonly class TheMarksRead
         $standing = $row[WireField::Stands->value];
         $is = Required::text($standing, StatusField::Is, RosterIsUnreadable::at(APath::beneath($stands, StatusField::Is->value)));
         $proofs = self::proofs($row, APath::beneath($where, PluginWireField::Proofs->value));
-        $mark = match (HowAMarkedServiceStands::tryFrom($is)) {
+        $mark = match (TheWord::in(HowAMarkedServiceStands::tryFrom($is), HowAMarkedServiceStands::Something)) {
             HowAMarkedServiceStands::StoppedAgain => AServiceMark::stoppedAgain($service),
             HowAMarkedServiceStands::LeftRunning => AServiceMark::leftRunning(
                 $service,
                 trim(Optional::text($standing, WireField::Because, RosterIsUnreadable::at(APath::beneath($stands, WireField::Because->value)))),
             ),
-            null => throw RosterIsUnreadable::word(APath::beneath($stands, StatusField::Is->value), $is, ...array_map(static fn(HowAMarkedServiceStands $stands): string => $stands->value, HowAMarkedServiceStands::cases())),
+            HowAMarkedServiceStands::Something => AServiceMark::inSomethingElse($service),
         };
 
         return $proofs instanceof TheProofs ? $mark->naming($proofs) : $mark;

@@ -7,9 +7,11 @@ namespace Modules\Kernel\Api;
 /**
  * The word a stack answers where removing everything lemonfiber keeps got to on one run.
  *
- * The wire's three tags, each deciding which of {@see WhereForgettingGot}'s constructors a reading answers with.
+ * The wire's three tags, each deciding which of {@see WhereForgettingGot}'s constructors a reading answers with, and
+ * whether the yes to removing it is offered.
  */
-enum WhereTheForgettingStands: string
+#[DecidesAnAct]
+enum WhereTheForgettingStands: string implements AWordFromTheStack
 {
     /** Only the listing was asked for. */
     case NotAsked = 'not-asked';
@@ -19,4 +21,7 @@ enum WhereTheForgettingStands: string
 
     /** It was removed. */
     case Done = 'done';
+
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

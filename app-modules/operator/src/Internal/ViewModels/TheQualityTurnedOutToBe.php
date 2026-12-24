@@ -18,6 +18,7 @@ final readonly class TheQualityTurnedOutToBe
      * @param list<string>         $offeredFormats every format music may take, in the stack's words
      * @param list<string>         $offeredKinds   every kind of media a choice may be set apart for, in the stack's words
      * @param string               $changes        what the choice changes, in the stack's words, or empty where nothing was chosen
+     * @param string               $notOffered     the catalogue key saying the app has to be updated to give the yes, or empty where it may be given
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -30,5 +31,6 @@ final readonly class TheQualityTurnedOutToBe
         public array $offeredFormats,
         public array $offeredKinds,
         public string $changes,
+        public string $notOffered = '',
     ) {}
 }

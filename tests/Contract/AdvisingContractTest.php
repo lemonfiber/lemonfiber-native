@@ -170,11 +170,18 @@ it('tells a session that has ended from a stack that is not answering', function
     }
 });
 
-it('a rating this app cannot read is an obstacle, never the nearest rating', function (): void {
+it('a rating this app has no word for is something, never the nearest rating, with the rest of the advice as the stack gave it', function (): void {
     MockClient::destroyGlobal();
-    MockClient::global([MockResponse::make((string) json_encode(whatAStackAdvises('excellent')))]);
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackAdvises('from-a-newer-stack')))]);
 
-    expect(everythingTheAdviceSays(new Advisers(new PinnedClients())))->toEqual(KindOfObstacle::AnswerCouldNotBeRead->value);
+    expect(everythingTheAdviceSays(new Advisers(new PinnedClients())))->toBe(implode("\n", [
+        'Every one of these works on the home network only',
+        "Nothing is installed on anybody's device for them",
+        'Archival|This machine cannot transcode 4K in hardware|Choose the Balanced preset',
+        'An iPhone|Jellyfin for iOS|good|open||',
+        'An older smart TV|The TV browser|something|closed|Subtitles may lag|A streaming stick',
+        'It keeps buffering|The Wi-Fi is weak|Only far from the router|Move closer',
+    ]));
 });
 
 it('an app that does not say whether it is open source is an obstacle, never a guess', function (): void {

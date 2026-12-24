@@ -172,7 +172,11 @@ function crossSeedersAnswering(MockResponse ...$answered): CrossSeeders
 
 function aCredentialSaid(HowACredentialStands $stands): string
 {
-    return $stands->isTaken() ? 'taken' : sprintf('refused: %s', $stands->why());
+    return match (true) {
+        $stands->isSaidInSomethingElse() => 'something',
+        $stands->isTaken() => 'taken',
+        default => sprintf('refused: %s', $stands->why()),
+    };
 }
 
 function aCrossSeedMatchSaid(ACrossSeedMatch $match): string
@@ -184,6 +188,7 @@ function aCrossSeedMatchSaid(ACrossSeedMatch $match): string
         partial: static fn(string ...$missing): ArrayObject => new ArrayObject(['missing', ...$missing]),
         skipped: static fn(string $why): ArrayObject => new ArrayObject(['why', $why]),
         refused: static fn(string $source, string $link): ArrayObject => new ArrayObject(['source', $source, 'link', $link]),
+        something: static fn(): ArrayObject => new ArrayObject(['as it came']),
     );
 
     return sprintf('%s on %s %s', $match->cameTo()->value, $match->tracker(), implode(' ', $detail->getArrayCopy()));
@@ -194,7 +199,11 @@ function aCrossSeedPassSaid(ACrossSeedPass $pass): string
     $asked = [];
 
     foreach ($pass->indexers() as $indexer) {
-        $asked[] = $indexer->failedThePass() ? sprintf('%s failed: %s', $indexer->name(), $indexer->why()) : sprintf('%s answered', $indexer->name());
+        $asked[] = match (true) {
+            $indexer->isSaidInSomethingElse() => sprintf('%s something', $indexer->name()),
+            $indexer->failedThePass() => sprintf('%s failed: %s', $indexer->name(), $indexer->why()),
+            default => sprintf('%s answered', $indexer->name()),
+        };
     }
 
     return sprintf(
@@ -307,6 +316,34 @@ it('reads a search the tool did not start, with the reason it gave', function ()
         ->toContain('searched unanswered why the tool is restarting');
 });
 
+it('reads every word this app has no word for as something, with the rest of cross-seeding as the stack gave it', function (): void {
+    $answered = whatAStackSaysOfItsCrossSeeding([
+        'state' => 'from-a-newer-stack',
+        'client' => ['state' => 'from-a-newer-stack'],
+        'indexers' => [['name' => 'ipt', 'credential' => ['state' => 'from-a-newer-stack']], ['name' => 'tl', 'credential' => ['state' => 'halted', 'why' => 'x']]],
+        'pass' => ['started' => WHEN_THE_PASS_STARTED, 'ended' => WHEN_THE_PASS_ENDED, 'dry_run' => false, 'indexers' => [['name' => 'ipt', 'answered' => ['state' => 'from-a-newer-stack']]]],
+        'items' => [['item' => 'Sintel (2010)', 'matches' => [
+            ['tracker' => 'ipt', 'decision' => ['state' => 'added', 'link' => '/data/cross/Sintel', 'kind' => 'from-a-newer-stack']],
+            ['tracker' => 'tl', 'decision' => ['state' => 'from-a-newer-stack']],
+        ]]],
+        'searched' => ['state' => 'from-a-newer-stack'],
+    ]);
+
+    expect(everythingCrossSeedingSays(crossSeedersAnswering(MockResponse::make((string) json_encode($answered)))->crossSeeding(aStackCrossSeeding(), Session::of('a-session-not-a-secret'))))
+        ->toBe(implode(' | ', [
+            'something by cross-seed',
+            'proof unproven against a held item why no test search has matched yet',
+            'client something',
+            'indexer ipt something',
+            'indexer tl something',
+            sprintf('pass %d to %d [ipt something]', WHEN_THE_PASS_STARTED, WHEN_THE_PASS_ENDED),
+            'Sintel (2010): added on ipt link /data/cross/Sintel formed something',
+            'Sintel (2010): something on tl as it came',
+            'searched something why ',
+            'done',
+        ]));
+});
+
 it('reads a tool with no pass, no match and nothing searched, its client taking the credential', function (): void {
     $answered = whatAStackSaysOfItsCrossSeeding(['state' => 'ready', 'client' => ['state' => 'accepted'], 'indexers' => [], 'items' => [], 'pass' => null], leftOut: ['searched']);
 
@@ -334,33 +371,27 @@ it('refuses cross-seeding it cannot read, rather than drawing a match it was not
     expect(everythingCrossSeedingSays(crossSeedersAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfItsCrossSeeding($with, $leftOut))))->crossSeeding(aStackCrossSeeding(), Session::of('a-session-not-a-secret'))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a state it has no case for' => [['state' => 'sleeping'], []],
+    'a state that is not a word' => [['state' => 3], []],
     'no tool' => [[], ['tool']],
     'no proof' => [[], ['proof']],
     'no client' => [[], ['client']],
-    'a client refused rather than halted' => [['client' => ['state' => 'refused', 'why' => 'x']], []],
     'a halted client with no why' => [['client' => ['state' => 'halted']], []],
     'no indexers' => [[], ['indexers']],
     'an indexer that is not an object' => [['indexers' => ['ipt']], []],
     'an indexer with no credential' => [['indexers' => [['name' => 'ipt']]], []],
-    'an indexer halted rather than refused' => [['indexers' => [['name' => 'ipt', 'credential' => ['state' => 'halted', 'why' => 'x']]]], []],
     'no items' => [[], ['items']],
     'no rehearsed' => [[], ['rehearsed']],
     'a pass that is not an object' => [['pass' => 'yesterday'], []],
     'a pass with no start' => [['pass' => ['dry_run' => true, 'indexers' => []]], []],
     'a pass not saying whether it was a dry run' => [['pass' => ['started' => 1, 'indexers' => []]], []],
     'a pass indexer with no answer' => [['pass' => ['started' => 1, 'dry_run' => true, 'indexers' => [['name' => 'ipt']]]], []],
-    'a pass indexer answered in a way it has no case for' => [['pass' => ['started' => 1, 'dry_run' => true, 'indexers' => [['name' => 'ipt', 'answered' => ['state' => 'lost']]]]], []],
     'a failed pass indexer with no why' => [['pass' => ['started' => 1, 'dry_run' => true, 'indexers' => [['name' => 'ipt', 'answered' => ['state' => 'failed']]]]], []],
     'an item that is not an object' => [['items' => ['Sintel']], []],
     'an item with no matches' => [['items' => [['item' => 'Sintel']]], []],
     'a match with no tracker' => [['items' => [['item' => 'Sintel', 'matches' => [['decision' => ['state' => 'would-add']]]]]], []],
-    'a decision it has no case for' => [['items' => [['item' => 'Sintel', 'matches' => [['tracker' => 'ipt', 'decision' => ['state' => 'maybe']]]]]], []],
     'an addition with no link' => [['items' => [['item' => 'Sintel', 'matches' => [['tracker' => 'ipt', 'decision' => ['state' => 'added', 'kind' => 'hardlink']]]]]], []],
-    'an addition linked in a way it has no case for' => [['items' => [['item' => 'Sintel', 'matches' => [['tracker' => 'ipt', 'decision' => ['state' => 'added', 'link' => '/x', 'kind' => 'copy']]]]]], []],
     'a partial match missing a piece that is not text' => [['items' => [['item' => 'Sintel', 'matches' => [['tracker' => 'ipt', 'decision' => ['state' => 'partial', 'missing' => [7]]]]]]], []],
     'a refusal with no source' => [['items' => [['item' => 'Sintel', 'matches' => [['tracker' => 'ipt', 'decision' => ['state' => 'refused', 'link' => '/x']]]]]], []],
-    'a search taken in a way it has no case for' => [['searched' => ['state' => 'queued']], []],
     'an unanswered search with no why' => [['searched' => ['state' => 'unanswered']], []],
 ]);
 
@@ -392,7 +423,7 @@ it('asks a dry run and a pass that adds through the search, reading the answer g
 });
 
 it('reads a search answered with something other than cross-seeding as an answer it could not read', function (): void {
-    expect(whatTheCrossSeedWorkCameTo(crossSeedersAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfItsCrossSeeding(['state' => 'sleeping']))))->look(aStackCrossSeeding(), Session::of('a-session-not-a-secret'))))
+    expect(whatTheCrossSeedWorkCameTo(crossSeedersAnswering(MockResponse::make((string) json_encode(whatAStackSaysOfItsCrossSeeding(['state' => 3]))))->look(aStackCrossSeeding(), Session::of('a-session-not-a-secret'))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value)
         ->and(whatTheCrossSeedWorkCameTo(crossSeedersAnswering(MockResponse::make('{"error":"gone"}', 500))->searchAndAdd(aStackCrossSeeding(), Session::of('a-session-not-a-secret'))))
         ->toBe(KindOfObstacle::StackDidNotAnswer->value);
@@ -404,7 +435,7 @@ it('reads what a proof came to once its job answers, says one still going is und
     expect($follow(MockResponse::make((string) json_encode(whatAStackSaysOfItsCrossSeeding()))))->toBe(aCrossSeedingSaid(theSameCrossSeeding()))
         ->and($follow(MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'job', 'data' => ['action' => 'cross-seed-prove', 'job' => 'a-job', 'state' => 'running']]), 202)))->toBe('following a-job')
         ->and($follow(MockResponse::make('{"error":"no such job"}', 404)))->toBe('ended')
-        ->and($follow(MockResponse::make((string) json_encode(whatAStackSaysOfItsCrossSeeding(['state' => 'sleeping'])))))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
+        ->and($follow(MockResponse::make((string) json_encode(whatAStackSaysOfItsCrossSeeding(['state' => 3])))))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 });
 
 it('reads a refusal of a search as the stack\'s own sentence', function (): void {

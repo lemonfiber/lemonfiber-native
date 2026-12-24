@@ -31,6 +31,12 @@ final readonly class AFetch
         return new self($item, HowAFetchWent::Unanswered, WhatAFetchFound::these(), $why);
     }
 
+    /** The stack names what the item's fetch came to in a word this app has no word for. */
+    public static function something(ASubtitledItem $item): self
+    {
+        return new self($item, HowAFetchWent::Something, WhatAFetchFound::these(), '');
+    }
+
     public function item(): ASubtitledItem
     {
         return $this->item;

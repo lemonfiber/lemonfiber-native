@@ -188,7 +188,7 @@ it('groups each match under its decision, counting the added, listing item, trac
 
 it('says each state the tool can be in as itself', function (WhereCrossSeedingStands $stands): void {
     expect(WhatTheDeviceWouldDraw::by(theCrossSeedingScreen(AStackThatCrossSeeds::with(crossSeedingThatFound(stands: $stands))))->said())
-        ->toContain(aCrossSeedingLine(sprintf('cross_seeding.state.%s', $stands->value)));
+        ->toContain(aCrossSeedingLine($stands->saidOnTheScreen()));
 })->with(WhereCrossSeedingStands::cases());
 
 it('says so where no pass has run, nothing matched and the tool names no indexer', function (): void {
@@ -219,6 +219,35 @@ it('says additions are halted and why the client refused, offers no search that 
         ->and($drawn->said())->not->toContain(aCrossSeedingLine('cross_seeding.now.adding_reuses_the_files'))
         ->and($drawn->offers())->toContain(aCrossSeedingLine('cross_seeding.now.look'))
         ->and($seeding->asked())->toBe(['cross-seeding']);
+});
+
+it('says a client credential in a word this app has no word for, withholds the search that adds and sends none, and still offers looking', function (): void {
+    $seeding = AStackThatCrossSeeds::with(crossSeedingThatFound(HowACredentialStands::something(), WhereCrossSeedingStands::Something));
+    $screen = theCrossSeedingScreen($seeding);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->searchAndSeed();
+
+    expect($drawn->said())->toContain(__('words.something_else'), __('words.update_to_do_it'), 'the key expired', 'Sintel (2010)')
+        ->and($drawn->said())->not->toContain(aCrossSeedingLine('cross_seeding.client.halted'), aCrossSeedingLine('cross_seeding.client.taken'))
+        ->and($drawn->offers())->not->toContain(aCrossSeedingLine('cross_seeding.now.add'))
+        ->and($drawn->offers())->toContain(aCrossSeedingLine('cross_seeding.now.look'))
+        ->and($seeding->asked())->toBe(['cross-seeding']);
+});
+
+it('draws a match, a link, an indexer and a search the stack names in words this app has no word for, beside the rest', function (): void {
+    $seeding = AStackThatCrossSeeds::with(TheCrossSeeding::reported(
+        WhereCrossSeedingStands::Ready,
+        'cross-seed',
+        ItsProof::of(WhatTheProofSays::Working, 'a held item', WhenItSays::unsaid(), ''),
+        HowACredentialStands::taken(),
+        TheNamedCredentials::these(ANamedCredential::of('ipt', HowACredentialStands::something())),
+        TheLastPass::ran(ACrossSeedPass::adding(Instant::atEpochSeconds(WHEN_CROSS_SEEDING_IS_READ - 7_200), WhenItSays::unsaid(), AnIndexerAsked::inSomethingElse('tl'))),
+        TheMatchedItems::these(AMatchedItem::of('Sintel (2010)', ACrossSeedMatch::something('ipt'), ACrossSeedMatch::added('tl', '/data/cross/Sintel', HowALinkFormed::Something))),
+    )->asked(ASearchAsked::something(), rehearsed: false));
+    $said = WhatTheDeviceWouldDraw::by(theCrossSeedingScreen($seeding))->said();
+
+    expect($said)->toContain(__('words.something_else'), 'Sintel (2010)', 'ipt', 'tl', aMatchLine('ipt', 'words.something_else', []), aMatchLine('tl', 'words.something_else', []))
+        ->and($said)->not->toContain('cross_seeding.');
 });
 
 it('says before any pass that the stack gives no bound for it, that adding reuses the files on disk, and that the proof is one search', function (): void {

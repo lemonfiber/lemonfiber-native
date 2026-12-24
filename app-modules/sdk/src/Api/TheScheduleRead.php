@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_map;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -16,6 +15,7 @@ use Modules\Kernel\Api\TheScheduledServices;
 use Modules\Sdk\Api\Fields\StatusField;
 use Modules\Sdk\Internal\ARunRead;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -73,7 +73,7 @@ final readonly class TheScheduleRead
     {
         $said = Required::text($table, WireField::Health, ScheduleIsUnreadable::missing(WireField::Health));
 
-        return HowItsLastRunWent::tryFrom($said) ?? throw ScheduleIsUnreadable::word(WireField::Health, $said, ...array_map(static fn(HowItsLastRunWent $one): string => $one->value, HowItsLastRunWent::cases()));
+        return TheWord::in(HowItsLastRunWent::tryFrom($said), HowItsLastRunWent::Something);
     }
 
     /** @return array<mixed> */

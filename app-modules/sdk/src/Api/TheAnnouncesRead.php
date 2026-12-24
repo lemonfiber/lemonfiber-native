@@ -33,6 +33,7 @@ use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\ItsProofRead;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhyAMatchIsHeld;
 use Modules\Sdk\Internal\Wire;
 
@@ -42,7 +43,7 @@ use Modules\Sdk\Internal\Wire;
 final readonly class TheAnnouncesRead
 {
     /**
-     * Announce-driven grabbing as the stack answered it; anything unreadable, an unknown state included, is refused.
+     * Announce-driven grabbing as the stack answered it; a word this app has no word for is read as something, and anything else unreadable is refused.
      *
      * @param Envelope<mixed> $envelope the `announce` envelope, as the client returned it
      */
@@ -55,8 +56,7 @@ final readonly class TheAnnouncesRead
         }
 
         return TheAnnounces::reported(
-            WhereTheAnnouncesStand::tryFrom(Required::text($data, WireField::State, AnnouncesAreUnreadable::missing(WireField::State)))
-                ?? throw AnnouncesAreUnreadable::missing(WireField::State),
+            TheWord::in(WhereTheAnnouncesStand::tryFrom(Required::text($data, WireField::State, AnnouncesAreUnreadable::missing(WireField::State))), WhereTheAnnouncesStand::Something),
             Required::text($data, WireField::Watcher, AnnouncesAreUnreadable::missing(WireField::Watcher)),
             ItsProofRead::on($data, AnnouncesAreUnreadable::missing(WireField::Proof)),
             TheAnnounceChannels::these(...self::channels($data)),
@@ -94,7 +94,7 @@ final readonly class TheAnnouncesRead
                 Required::text($row, WireField::Network, $refused),
                 Required::text($row, WireField::Name, $refused),
                 Required::text($row, WireField::Tracker, $refused),
-                HowAChannelStands::tryFrom(Required::text($row, WireField::State, $refused)) ?? throw $refused,
+                TheWord::in(HowAChannelStands::tryFrom(Required::text($row, WireField::State, $refused)), HowAChannelStands::Something),
                 Optional::instant($row, AnnounceField::LastLine, $refused),
             );
         }
@@ -158,7 +158,7 @@ final readonly class TheAnnouncesRead
             $filter = Required::text($row, AnnounceField::Filter, $refused);
             $release = Required::text($row, WireField::Release, $refused);
             $because = Required::rows($row, WireField::Because, $refused);
-            $held[] = match (WhyAMatchIsHeld::tryFrom(Required::text($because, WireField::State, $refused))) {
+            $held[] = match (TheWord::in(WhyAMatchIsHeld::tryFrom(Required::text($because, WireField::State, $refused)), WhyAMatchIsHeld::Something)) {
                 WhyAMatchIsHeld::Capped => AHeldMatch::capped($filter, $release),
                 WhyAMatchIsHeld::Unanswered => AHeldMatch::unanswered(
                     $filter,
@@ -166,7 +166,7 @@ final readonly class TheAnnouncesRead
                     Required::text($because, WireField::Destination, $refused),
                     Required::text($because, WireField::Why, $refused),
                 ),
-                null => throw $refused,
+                WhyAMatchIsHeld::Something => AHeldMatch::forSomethingElse($filter, $release),
             };
         }
 
@@ -183,10 +183,10 @@ final readonly class TheAnnouncesRead
         $refused = AnnouncesAreUnreadable::missing(AnnounceField::Reloaded);
         $reloaded = Required::rows($data, AnnounceField::Reloaded, $refused);
 
-        return match (HowAReloadWent::tryFrom(Required::text($reloaded, WireField::State, $refused))) {
+        return match (TheWord::in(HowAReloadWent::tryFrom(Required::text($reloaded, WireField::State, $refused)), HowAReloadWent::Something)) {
             HowAReloadWent::Loaded => WhatTheReloadCameTo::loaded(Required::count($reloaded, AnnounceField::Filters, $refused)),
             HowAReloadWent::Unanswered => WhatTheReloadCameTo::unanswered(Required::text($reloaded, WireField::Why, $refused)),
-            null => throw $refused,
+            HowAReloadWent::Something => WhatTheReloadCameTo::something(),
         };
     }
 
@@ -200,13 +200,13 @@ final readonly class TheAnnouncesRead
         $refused = AnnouncesAreUnreadable::missing(AnnounceField::Replayed);
         $replayed = Required::rows($data, AnnounceField::Replayed, $refused);
 
-        return match (HowAReplayWent::tryFrom(Required::text($replayed, WireField::State, $refused))) {
+        return match (TheWord::in(HowAReplayWent::tryFrom(Required::text($replayed, WireField::State, $refused)), HowAReplayWent::Something)) {
             HowAReplayWent::Caught => WhatTheReplayCameTo::caught(Required::text($replayed, AnnounceField::Filter, $refused)),
             HowAReplayWent::Uncaught => WhatTheReplayCameTo::uncaught(...self::passedOver(Required::rows($replayed, AnnounceField::Filters, $refused), $refused)),
             HowAReplayWent::Unparsed => WhatTheReplayCameTo::unparsed(),
             HowAReplayWent::Unsupported => WhatTheReplayCameTo::unsupported(Required::text($replayed, WireField::Why, $refused)),
             HowAReplayWent::Unanswered => WhatTheReplayCameTo::unanswered(Required::text($replayed, WireField::Why, $refused)),
-            null => throw $refused,
+            HowAReplayWent::Something => WhatTheReplayCameTo::something(),
         };
     }
 

@@ -167,9 +167,9 @@ it('refuses a field of a device that is missing, blank or not text, by its posit
     ['device', 'absent'], ['device', ' '], ['client', 7], ['support', 'absent'], ['caution', ' '], ['instead', false],
 ]);
 
-it('refuses a rating it has no case for, naming the entry and every rating it reads', function (): void {
-    expect(fn(): WhatToWatchOn => WhatToWatchWith::in(clientsSaying([...aPlainAdvice(), 'devices' => [aPlainDevice(), [...aPlainDevice(), 'support' => 'excellent']]])))
-        ->toThrow(ClientsIsUnreadable::class, 'Entry 1 of `devices` in the clients envelope is rated `excellent`, and this app reads `good`, `workable`, `poor`, `fallback`.');
+it('reads a rating this app has no word for as something, with the device and its siblings as the stack gave them', function (): void {
+    expect(theAdviceRead([...aPlainAdvice(), 'devices' => [aPlainDevice(), [...aPlainDevice(), 'device' => 'A projector', 'support' => 'from-a-newer-stack', 'caution' => 'It is new']]]))
+        ->toContain("\nAn iPhone|Jellyfin for iOS|good||\nA projector|Jellyfin for iOS|something|It is new|\n");
 });
 
 it('refuses a symptom or a cause that does not say what it owes, by the symptom\'s position', function (string $list, string $field, mixed $trouble): void {

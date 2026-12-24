@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * Where a subtitle finder stands, by the wire's word.
  */
-enum WhereTheFinderStands: string
+enum WhereTheFinderStands: string implements AWordFromTheStack
 {
     /** No provider is in use, or a curator is not watched. */
     case Unconfigured = 'unconfigured';
@@ -32,9 +32,15 @@ enum WhereTheFinderStands: string
     /** A provider in use is refused, rate-limited or unavailable. */
     case Degraded = 'degraded';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this state, on the subtitle finder's screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('subtitles.state.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Unconfigured, self::NoProfile, self::Unproven, self::Ready, self::Fetching, self::Complete, self::Degraded => sprintf('subtitles.state.%s', $this->value),
+        };
     }
 }

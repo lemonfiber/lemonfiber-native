@@ -17,6 +17,7 @@ use Modules\Kernel\Api\HowLong;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheAnnounces;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatTheReplayCameTo;
 use Modules\Kernel\Api\WhenItSays;
 use Modules\Kernel\Api\WhereTheAnnouncesStand;
@@ -94,6 +95,7 @@ final readonly class HowTheAnnouncesRead
                 loaded: static fn(int $filters): AReloadAsShown => new AReloadAsShown(self::RELOADED_LOADED, ['filters' => (string) $filters]),
                 unanswered: static fn(string $why): AReloadAsShown => new AReloadAsShown(self::RELOADED_UNANSWERED, ['why' => $why]),
                 notAsked: $this->noReload(...),
+                something: static fn(): AReloadAsShown => new AReloadAsShown(TheWordsForSomethingElse::SAID, []),
             ),
             $this->replayed($announces->replayed()),
             $this->trackers($announces),
@@ -153,6 +155,7 @@ final readonly class HowTheAnnouncesRead
             WhereTheAnnouncesStand::Ready, WhereTheAnnouncesStand::Watching => Tone::Fine,
             WhereTheAnnouncesStand::Unproven, WhereTheAnnouncesStand::Holding => Tone::Attention,
             WhereTheAnnouncesStand::Degraded, WhereTheAnnouncesStand::Disconnected => Tone::Trouble,
+            WhereTheAnnouncesStand::Something => Tone::Unknown,
         };
     }
 
@@ -163,9 +166,18 @@ final readonly class HowTheAnnouncesRead
             $channel->network(),
             $channel->tracker(),
             $channel->stands()->saidOnTheScreen(),
-            ($channel->stands() === HowAChannelStands::Connected ? Tone::Fine : Tone::Trouble)->value,
+            $this->channelTone($channel->stands())->value,
             $this->since($channel->lastLine(), $now),
         );
+    }
+
+    private function channelTone(HowAChannelStands $stands): Tone
+    {
+        return match ($stands) {
+            HowAChannelStands::Connected => Tone::Fine,
+            HowAChannelStands::Disconnected => Tone::Trouble,
+            HowAChannelStands::Something => Tone::Unknown,
+        };
     }
 
     private function filter(AnAnnounceFilter $filter, Instant $now): AnAnnounceFilterAsShown
@@ -196,9 +208,11 @@ final readonly class HowTheAnnouncesRead
 
     private function held(AHeldMatch $match): AHeldMatchAsShown
     {
-        return $match->isCapped()
-            ? new AHeldMatchAsShown($match->release(), $match->filter(), 'announces.held_because.capped', ['filter' => $match->filter()])
-            : new AHeldMatchAsShown($match->release(), $match->filter(), 'announces.held_because.unanswered', ['destination' => $match->destination(), 'why' => $match->why()]);
+        return match (true) {
+            $match->isHeldForSomethingElse() => new AHeldMatchAsShown($match->release(), $match->filter(), TheWordsForSomethingElse::SAID, []),
+            $match->isCapped() => new AHeldMatchAsShown($match->release(), $match->filter(), 'announces.held_because.capped', ['filter' => $match->filter()]),
+            default => new AHeldMatchAsShown($match->release(), $match->filter(), 'announces.held_because.unanswered', ['destination' => $match->destination(), 'why' => $match->why()]),
+        };
     }
 
     private function replayed(WhatTheReplayCameTo $replayed): AReplayAsShown
@@ -210,6 +224,7 @@ final readonly class HowTheAnnouncesRead
             unsupported: fn(string $why): AReplayAsShown => $this->replay(HowAReplayWent::Unsupported, ['why' => $why]),
             unanswered: fn(string $why): AReplayAsShown => $this->replay(HowAReplayWent::Unanswered, ['why' => $why]),
             notAsked: $this->noReplay(...),
+            something: fn(): AReplayAsShown => $this->replay(HowAReplayWent::Something, []),
         );
     }
 
@@ -231,6 +246,7 @@ final readonly class HowTheAnnouncesRead
             HowAReplayWent::Caught => Tone::Fine,
             HowAReplayWent::Uncaught => Tone::Quiet,
             HowAReplayWent::Unparsed, HowAReplayWent::Unsupported, HowAReplayWent::Unanswered => Tone::Attention,
+            HowAReplayWent::Something => Tone::Unknown,
         };
     }
 

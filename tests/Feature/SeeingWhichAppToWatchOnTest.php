@@ -57,6 +57,7 @@ function adviceForEveryDevice(): WhatToWatchOn
             ADeviceToWatchOn::rated('A Fire TV', 'Jellyfin for Fire TV', HowWellADeviceIsServed::Workable, openSource: false, caution: 'Surround sound needs a setting changed', instead: ''),
             ADeviceToWatchOn::rated('An older smart TV', 'The TV browser', HowWellADeviceIsServed::Poor, openSource: true, caution: '', instead: 'A streaming stick'),
             ADeviceToWatchOn::rated('Anything with a browser', 'The web player', HowWellADeviceIsServed::Fallback, openSource: true, caution: 'Some formats are converted as they play', instead: ''),
+            ADeviceToWatchOn::rated('A projector', 'Jellyfin for Android TV', HowWellADeviceIsServed::Something, openSource: true, caution: '', instead: ''),
         ),
         'Every one of these works on the home network only',
         'Nothing is installed on anybody\'s device for them',

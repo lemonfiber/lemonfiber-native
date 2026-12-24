@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Sdk\Internal;
 
 use function array_key_exists;
+use function array_key_first;
 use function count;
 use function is_array;
 use function is_string;
@@ -23,7 +24,7 @@ use Modules\Sdk\Api\WireField;
 final readonly class SubtitleProvidersRead
 {
     /**
-     * Each provider, in the order sent; a state it has no case for, or anything unreadable, is refused.
+     * Each provider, in the order sent; a state this app has no word for is something, and anything unreadable is refused.
      *
      * @param array<mixed> $data
      */
@@ -61,26 +62,22 @@ final readonly class SubtitleProvidersRead
 
     private static function plainly(string $state, SubtitlesAreUnreadable $refused): HowAProviderStands
     {
-        $stands = HowAProviderStands::tryFrom($state);
+        $stands = TheWord::in(HowAProviderStands::tryFrom($state), HowAProviderStands::Something);
 
-        return $stands === HowAProviderStands::Working || $stands === HowAProviderStands::Off ? $stands : throw $refused;
+        return match ($stands) {
+            HowAProviderStands::Working, HowAProviderStands::Off, HowAProviderStands::Something => $stands,
+            HowAProviderStands::RateLimited, HowAProviderStands::Unavailable, HowAProviderStands::Refused => throw $refused,
+        };
     }
 
     /** @param array<mixed> $state */
     private static function because(string $name, bool $inUse, bool $paid, bool $account, array $state, SubtitlesAreUnreadable $refused): ASubtitleProvider
     {
-        if (array_key_exists(SubtitlesField::RateLimited->value, $state) && is_array($state[SubtitlesField::RateLimited->value])) {
-            return ASubtitleProvider::rateLimited($name, $inUse, $paid, $account, Instant::atEpochSeconds(Required::number($state[SubtitlesField::RateLimited->value], WireField::Until, $refused)));
-        }
-
-        if (array_key_exists(SubtitlesField::Unavailable->value, $state) && is_array($state[SubtitlesField::Unavailable->value])) {
-            return ASubtitleProvider::because($name, $inUse, $paid, $account, HowAProviderStands::Unavailable, Required::text($state[SubtitlesField::Unavailable->value], WireField::Why, $refused));
-        }
-
-        if (array_key_exists(WireField::Refused->value, $state) && is_array($state[WireField::Refused->value])) {
-            return ASubtitleProvider::because($name, $inUse, $paid, $account, HowAProviderStands::Refused, Required::text($state[WireField::Refused->value], WireField::Why, $refused));
-        }
-
-        throw $refused;
+        return match (true) {
+            array_key_exists(SubtitlesField::RateLimited->value, $state) => ASubtitleProvider::rateLimited($name, $inUse, $paid, $account, Instant::atEpochSeconds(Required::number(Required::rows($state, SubtitlesField::RateLimited, $refused), WireField::Until, $refused))),
+            array_key_exists(SubtitlesField::Unavailable->value, $state) => ASubtitleProvider::because($name, $inUse, $paid, $account, HowAProviderStands::Unavailable, Required::text(Required::rows($state, SubtitlesField::Unavailable, $refused), WireField::Why, $refused)),
+            array_key_exists(WireField::Refused->value, $state) => ASubtitleProvider::because($name, $inUse, $paid, $account, HowAProviderStands::Refused, Required::text(Required::rows($state, WireField::Refused, $refused), WireField::Why, $refused)),
+            default => TheWord::in(HowAProviderStands::tryFrom((string) array_key_first($state)), HowAProviderStands::Something) === HowAProviderStands::Something ? ASubtitleProvider::standing($name, $inUse, $paid, $account, HowAProviderStands::Something) : throw $refused,
+        };
     }
 }

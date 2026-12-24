@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * What asking a cross-seed pass came to, by the wire's word.
  */
-enum HowASearchWasTaken: string
+enum HowASearchWasTaken: string implements AWordFromTheStack
 {
     /** A pass started. */
     case Started = 'started';
@@ -20,9 +20,15 @@ enum HowASearchWasTaken: string
     /** The tool did not start one. */
     case Unanswered = 'unanswered';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this answer, on the cross-seeding screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('cross_seeding.searched.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Started, self::Busy, self::Unanswered => sprintf('cross_seeding.searched.%s', $this->value),
+        };
     }
 }

@@ -17,6 +17,7 @@ use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Stream;
 use Modules\Sdk\Api\Fields\LogField;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 use function trim;
@@ -89,7 +90,7 @@ final readonly class Lines
      *
      * Absent and null are both *unclassified*, which is the contract saying the
      * core could not place the line and passed it through rather than guess.
-     * A word this app does not know is refused, for {@see Stream()}'s reason.
+     * A word this app has no word for is read as `Something`.
      *
      * @param array<mixed> $row
      */
@@ -105,7 +106,7 @@ final readonly class Lines
             throw LineIsUnreadable::said(WireField::Level, $position);
         }
 
-        return $said->declaring(HowSeriousALineIs::tryFrom($level) ?? throw LineIsUnreadable::level($level, $position));
+        return $said->declaring(TheWord::in(HowSeriousALineIs::tryFrom($level), HowSeriousALineIs::Something));
     }
 
     /**
@@ -143,18 +144,14 @@ final readonly class Lines
     /**
      * Which mouth one line came out of, as a case rather than as the word.
      *
-     * A stream this app does not recognise is refused rather than passed
-     * through, which is the contract's own distinction applied to a closed set: a word
-     * this build has not heard of means the contract moved, and rendering it raw
-     * would put a field value on somebody's screen.
+     * A stream this app has no word for is read as `Something`, and the line
+     * with it.
      *
      * @param array<mixed> $row
      */
     private static function stream(array $row, int $position): Stream
     {
-        $said = self::text($row, WireField::Stream, $position);
-
-        return Stream::tryFrom($said) ?? throw LineIsUnreadable::stream($said, $position);
+        return TheWord::in(Stream::tryFrom(self::text($row, WireField::Stream, $position)), Stream::Something);
     }
 
     /**

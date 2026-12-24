@@ -20,7 +20,7 @@ use Modules\Sdk\Api\WireField;
 final readonly class ACredentialRead
 {
     /**
-     * The credential under `$field`, its not-taken shape tagged `$notTaken`; anything else is refused with `$refused`.
+     * The credential under `$field`, its not-taken shape tagged `$notTaken`; a word its envelope does not give it is read as something, and a credential that cannot be read is refused with `$refused`.
      *
      * @param array<mixed> $table
      */
@@ -28,11 +28,13 @@ final readonly class ACredentialRead
     {
         $credential = Required::rows($table, $field, $refused);
 
-        return match (HowACredentialWasTaken::tryFrom(Required::text($credential, WireField::State, $refused))) {
-            HowACredentialWasTaken::Accepted => HowACredentialStands::taken(),
-            $notTaken => HowACredentialStands::refused(Required::text($credential, WireField::Why, $refused)),
-            default => throw $refused,
-        };
+        $said = TheWord::in(HowACredentialWasTaken::tryFrom(Required::text($credential, WireField::State, $refused)), HowACredentialWasTaken::Something);
+
+        if ($said === $notTaken) {
+            return HowACredentialStands::refused(Required::text($credential, WireField::Why, $refused));
+        }
+
+        return $said === HowACredentialWasTaken::Accepted ? HowACredentialStands::taken() : HowACredentialStands::something();
     }
 
     /**

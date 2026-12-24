@@ -4,12 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_column;
-
 use InvalidArgumentException;
-use Modules\Kernel\Api\HowWellADeviceIsServed;
 use Modules\Sdk\Api\Fields\ClientsField;
-use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -59,17 +55,6 @@ final class ClientsIsUnreadable extends InvalidArgumentException
         return new self(sprintf(
             'The clients envelope has no readable `%s`. A caution about playback that will not say it is one nobody can act on.',
             $field->under(ClientsField::Straining),
-        ));
-    }
-
-    /** A device's rating is not one this app has a case for. */
-    public static function support(string $said, int $position): self
-    {
-        return new self(sprintf(
-            'Entry %d of `devices` in the clients envelope is rated `%s`, and this app reads %s. Drawing it as the nearest one would be a guess about how well somebody\'s device is served.',
-            $position,
-            $said,
-            TheWordsItReads::quoted(...array_column(HowWellADeviceIsServed::cases(), 'value')),
         ));
     }
 }

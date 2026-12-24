@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * Whether the media server keeps a report of what was played before the recorder heard it.
  */
-enum WhetherTheServerKeepsPlays: string
+enum WhetherTheServerKeepsPlays: string implements AWordFromTheStack
 {
     case Kept = 'kept';
 
@@ -19,9 +19,15 @@ enum WhetherTheServerKeepsPlays: string
     /** It has not been asked yet. */
     case Unasked = 'unasked';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this answer, on the playback screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('playback.reporting.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Kept, self::NotKept, self::Unasked => sprintf('playback.reporting.%s', $this->value),
+        };
     }
 }

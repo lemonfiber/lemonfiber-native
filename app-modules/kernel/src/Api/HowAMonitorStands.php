@@ -12,7 +12,7 @@ use function sprintf;
  * The value is the wire's word. A monitor that is not reporting says nothing
  * of what it covers, so it is never read as that being down.
  */
-enum HowAMonitorStands: string
+enum HowAMonitorStands: string implements AWordFromTheStack
 {
     /** What it covers answered. */
     case Up = 'up';
@@ -32,6 +32,9 @@ enum HowAMonitorStands: string
     /** The monitor itself has stopped reporting. */
     case NotReporting = 'not-reporting';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** Whether it says the opposite of what the stack says of the service it covers: down where the stack has it up, or up where the stack does not. */
     public function disagreesWith(HowAServiceRuns $stack): bool
     {
@@ -41,6 +44,9 @@ enum HowAMonitorStands: string
     /** The key for this state, on the watcher screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('watcher.state.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Up, self::Down, self::Pending, self::Paused, self::ExpectedDown, self::NotReporting => sprintf('watcher.state.%s', $this->value),
+        };
     }
 }

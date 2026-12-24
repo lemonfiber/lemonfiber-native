@@ -115,8 +115,8 @@ services:
 
     # D10 — a word of a closed set an answer carries is read through TheWord, so
     # a word this app has no word for is Something rather than a refusal. The
-    # sets whose word is the answer's shape are StructuralSets; the readers not
-    # yet swept are NotYetSwept, a list that only shrinks.
+    # sets whose word is the answer's shape are StructuralSets; no reader is
+    # exempt.
     -
         class: Lemonfiber\Companion\PHPStan\Rules\WordsFromTheStackRule
         tags:

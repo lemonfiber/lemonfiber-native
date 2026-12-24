@@ -32,6 +32,7 @@ use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\ItsProofRead;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -40,7 +41,7 @@ use Modules\Sdk\Internal\Wire;
 final readonly class TheCrossSeedingRead
 {
     /**
-     * Cross-seeding as the stack answered it; anything unreadable, an unknown state or decision included, is refused.
+     * Cross-seeding as the stack answered it; a word this app has no word for is read as something, and anything else unreadable is refused.
      *
      * @param Envelope<mixed> $envelope the `cross-seed` envelope, as the client returned it
      */
@@ -53,8 +54,7 @@ final readonly class TheCrossSeedingRead
         }
 
         return TheCrossSeeding::reported(
-            WhereCrossSeedingStands::tryFrom(Required::text($data, WireField::State, CrossSeedingIsUnreadable::missing(WireField::State)))
-                ?? throw CrossSeedingIsUnreadable::missing(WireField::State),
+            TheWord::in(WhereCrossSeedingStands::tryFrom(Required::text($data, WireField::State, CrossSeedingIsUnreadable::missing(WireField::State))), WhereCrossSeedingStands::Something),
             Required::text($data, CrossSeedField::Tool, CrossSeedingIsUnreadable::missing(CrossSeedField::Tool)),
             ItsProofRead::on($data, CrossSeedingIsUnreadable::missing(WireField::Proof)),
             ACredentialRead::on($data, WireField::Client, HowACredentialWasTaken::Halted, CrossSeedingIsUnreadable::missing(WireField::Client)),
@@ -88,10 +88,10 @@ final readonly class TheCrossSeedingRead
             $row = is_array($row) ? $row : throw $entry;
             $name = Required::text($row, WireField::Name, $entry);
             $answered = Required::rows($row, WireField::Answered, $entry);
-            $indexers[] = match (HowAnIndexerAnswered::tryFrom(Required::text($answered, WireField::State, $entry))) {
+            $indexers[] = match (TheWord::in(HowAnIndexerAnswered::tryFrom(Required::text($answered, WireField::State, $entry)), HowAnIndexerAnswered::Something)) {
                 HowAnIndexerAnswered::Answered => AnIndexerAsked::answered($name),
                 HowAnIndexerAnswered::Failed => AnIndexerAsked::failed($name, Required::text($answered, WireField::Why, $entry)),
-                null => throw $entry,
+                HowAnIndexerAnswered::Something => AnIndexerAsked::inSomethingElse($name),
             };
         }
 
@@ -133,11 +133,11 @@ final readonly class TheCrossSeedingRead
         $tracker = Required::text($match, WireField::Tracker, $refused);
         $decision = Required::rows($match, CrossSeedField::Decision, $refused);
 
-        return match (WhatAMatchCameTo::tryFrom(Required::text($decision, WireField::State, $refused))) {
+        return match (TheWord::in(WhatAMatchCameTo::tryFrom(Required::text($decision, WireField::State, $refused)), WhatAMatchCameTo::Something)) {
             WhatAMatchCameTo::Added => ACrossSeedMatch::added(
                 $tracker,
                 Required::text($decision, WireField::Link, $refused),
-                HowALinkFormed::tryFrom(Required::text($decision, WireField::Kind, $refused)) ?? throw $refused,
+                TheWord::in(HowALinkFormed::tryFrom(Required::text($decision, WireField::Kind, $refused)), HowALinkFormed::Something),
             ),
             WhatAMatchCameTo::WouldAdd => ACrossSeedMatch::wouldAdd($tracker),
             WhatAMatchCameTo::NearMiss => ACrossSeedMatch::nearMiss($tracker, Required::text($decision, CrossSeedField::Difference, $refused)),
@@ -148,7 +148,7 @@ final readonly class TheCrossSeedingRead
                 Required::text($decision, WireField::Source, $refused),
                 Required::text($decision, WireField::Link, $refused),
             ),
-            null => throw $refused,
+            WhatAMatchCameTo::Something => ACrossSeedMatch::something($tracker),
         };
     }
 
@@ -178,11 +178,11 @@ final readonly class TheCrossSeedingRead
         $refused = CrossSeedingIsUnreadable::missing(CrossSeedField::Searched);
         $searched = is_array($data[CrossSeedField::Searched->value]) ? $data[CrossSeedField::Searched->value] : throw $refused;
 
-        return match (HowASearchWasTaken::tryFrom(Required::text($searched, WireField::State, $refused))) {
+        return match (TheWord::in(HowASearchWasTaken::tryFrom(Required::text($searched, WireField::State, $refused)), HowASearchWasTaken::Something)) {
             HowASearchWasTaken::Started => ASearchAsked::started(),
             HowASearchWasTaken::Busy => ASearchAsked::busy(),
             HowASearchWasTaken::Unanswered => ASearchAsked::unanswered(Required::text($searched, WireField::Why, $refused)),
-            null => throw $refused,
+            HowASearchWasTaken::Something => ASearchAsked::something(),
         };
     }
 

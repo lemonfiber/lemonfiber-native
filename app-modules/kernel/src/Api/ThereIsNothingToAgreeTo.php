@@ -27,7 +27,10 @@ final class ThereIsNothingToAgreeTo extends InvalidArgumentException
     {
         return new self(sprintf(
             'A quality choice was confirmed where the stack answered `%s`, and only a held choice waits on a confirmation.',
-            $became->value,
+            match ($became) {
+                WhatBecameOfTheChoice::Shown, WhatBecameOfTheChoice::Recorded, WhatBecameOfTheChoice::Rehearsed, WhatBecameOfTheChoice::Held, WhatBecameOfTheChoice::Reapplied, WhatBecameOfTheChoice::WouldReapply, WhatBecameOfTheChoice::Synced, WhatBecameOfTheChoice::WouldSync => $became->value,
+                WhatBecameOfTheChoice::Something => TheWordsForSomethingElse::WORD,
+            },
         ));
     }
 

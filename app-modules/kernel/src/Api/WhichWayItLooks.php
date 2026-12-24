@@ -11,7 +11,7 @@ use function sprintf;
  *
  * The value is the wire's word.
  */
-enum WhichWayItLooks: string
+enum WhichWayItLooks: string implements AWordFromTheStack
 {
     /** The way the household reaches it. */
     case Household = 'household';
@@ -19,9 +19,15 @@ enum WhichWayItLooks: string
     /** From inside the stack. */
     case Internal = 'internal';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this path, on the watcher screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('watcher.path.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Household, self::Internal => sprintf('watcher.path.%s', $this->value),
+        };
     }
 }

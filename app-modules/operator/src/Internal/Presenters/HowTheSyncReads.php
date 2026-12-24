@@ -117,6 +117,7 @@ final readonly class HowTheSyncReads
             WhereASyncStands::Failed, WhereASyncStands::Conflict => Tone::Trouble,
             WhereASyncStands::Unreached, WhereASyncStands::SourceUnavailable => Tone::Unknown,
             WhereASyncStands::Unconfigured => Tone::Quiet,
+            WhereASyncStands::Something => Tone::Unknown,
         };
     }
 }

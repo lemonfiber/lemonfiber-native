@@ -360,10 +360,14 @@ it('reads a hand-edited configuration as edited, and every disposition as the st
         ->toEndWith(sprintf('|%s|edited', $disposition));
 })->with(['shown', 'recorded', 'rehearsed', 'held', 'reapplied', 'would-reapply']);
 
+it('reads a disposition this app has no word for as something, with the rest of the quality as the stack gave it', function (): void {
+    expect(howTheQualityReadsAsText(gradersAnswering(whatAStackSaysOfItsQuality(disposition: 'from-a-newer-stack', customised: true))))
+        ->toBe(str_replace('|shown|edited', '|something|edited', howTheQualityReadsAsText(gradersAnswering(whatAStackSaysOfItsQuality(disposition: 'shown', customised: true)))));
+});
+
 it('refuses a quality answer it cannot read rather than drawing part of one', function (string $field, mixed $value): void {
     expect(howTheQualityReadsAsText(gradersAnswering(aQualityAnswerWith($field, $value))))->toBe('refused:answer_unreadable');
 })->with([
-    'a disposition the contract has not got' => ['disposition', 'mostly'],
     'a disposition that is not a word' => ['disposition', 3],
     'customised that is not yes or no' => ['customised', 'yes'],
     'choices that are not a list' => ['choices', 'Balanced'],
@@ -425,12 +429,12 @@ it('reads every way asking the music service can have gone', function (?array $o
     'nothing asked' => [null, 'quality.asked.nothing-asked|'],
     'not ready' => [['state' => 'not-started'], 'quality.asked.not-started|'],
     'refused' => [['state' => 'failed', 'detail' => 'Lidarr said no'], 'quality.asked.failed|Lidarr said no'],
+    'a word this app has no word for, drawn as the shared wording' => [['state' => 'from-a-newer-stack'], 'words.something_else|'],
 ]);
 
 it('refuses a choice answer it cannot read rather than drawing part of one', function (mixed $body): void {
     expect(aChoiceAnsweredWith($body))->toBe('refused:answer_unreadable');
 })->with([
-    'an outcome the contract has not got' => [whatAStackSaysOfAFormatChosen(['state' => 'mostly'])],
     'a failure with no reason' => [whatAStackSaysOfAFormatChosen(['state' => 'failed'])],
     'an outcome that is not a table' => [[...whatAStackSaysOfAFormatChosen(), 'data' => [...aFormatChoiceData(), 'outcome' => 'started']]],
     'a choice that is not a table' => [[...whatAStackSaysOfAFormatChosen(), 'data' => [...aFormatChoiceData(), 'choice' => 'Lossless']]],

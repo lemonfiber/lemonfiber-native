@@ -21,6 +21,7 @@ use Modules\Kernel\Api\WhyPlaybackMayStruggle;
 use Modules\Sdk\Api\Fields\ClientsField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -103,7 +104,7 @@ final readonly class WhatToWatchWith
     {
         $said = self::text($row, WireField::Devices, ClientsField::Support, $position);
 
-        return HowWellADeviceIsServed::tryFrom($said) ?? throw ClientsIsUnreadable::support($said, $position);
+        return TheWord::in(HowWellADeviceIsServed::tryFrom($said), HowWellADeviceIsServed::Something);
     }
 
     /**

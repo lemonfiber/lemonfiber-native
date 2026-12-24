@@ -117,6 +117,7 @@ final readonly class HowTheMetricsRead
             WhereTheMetricsStand::Partial => Tone::Attention,
             WhereTheMetricsStand::Stale, WhereTheMetricsStand::UnconfiguredStore => Tone::Trouble,
             WhereTheMetricsStand::Unconfigured => Tone::Unknown,
+            WhereTheMetricsStand::Something => Tone::Unknown,
         };
     }
 
@@ -126,6 +127,7 @@ final readonly class HowTheMetricsRead
             WhetherATargetAnswers::Up => Tone::Fine,
             WhetherATargetAnswers::Down => Tone::Trouble,
             WhetherATargetAnswers::Unmonitored => Tone::Quiet,
+            WhetherATargetAnswers::Something => Tone::Unknown,
         };
     }
 }

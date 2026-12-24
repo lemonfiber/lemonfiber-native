@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * The decision a replayed announce line came to, by the wire's word.
  */
-enum HowAReplayWent: string
+enum HowAReplayWent: string implements AWordFromTheStack
 {
     /** One filter caught it. */
     case Caught = 'caught';
@@ -26,9 +26,15 @@ enum HowAReplayWent: string
     /** The watcher did not decide it. */
     case Unanswered = 'unanswered';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The key for this decision, on the announces screen. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('announces.replay.%s', $this->value);
+        return match ($this) {
+            self::Something => TheWordsForSomethingElse::SAID,
+            self::Caught, self::Uncaught, self::Unparsed, self::Unsupported, self::Unanswered => sprintf('announces.replay.%s', $this->value),
+        };
     }
 }

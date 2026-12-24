@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -24,6 +23,7 @@ use Modules\Sdk\Api\Fields\BootField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -104,8 +104,7 @@ final readonly class WhatTheStartCameTo
 
         return TheCheckKept::this(ACheckAfterAStart::ran(
             Instant::atEpochSeconds(Required::number($check, WireMoment::At, StartIsUnreadable::missing(WireMoment::At))),
-            HowTheCheckAfterAStartEnded::tryFrom($ended)
-                ?? throw StartIsUnreadable::word(WireField::Outcome, $ended, ...array_map(static fn(HowTheCheckAfterAStartEnded $one): string => $one->value, HowTheCheckAfterAStartEnded::cases())),
+            TheWord::in(HowTheCheckAfterAStartEnded::tryFrom($ended), HowTheCheckAfterAStartEnded::Something),
             TheServicesNamed::of(...self::notBack($check)),
             self::tunnel($check),
             self::port($check),
@@ -148,11 +147,11 @@ final readonly class WhatTheStartCameTo
         $tunnel = $check[BootField::Tunnel->value];
         $state = Required::text($tunnel, WireField::State, StartIsUnreadable::missing(WireField::State));
 
-        return match (HowTheTunnelCameBack::tryFrom($state)) {
+        return match (TheWord::in(HowTheTunnelCameBack::tryFrom($state), HowTheTunnelCameBack::Something)) {
             HowTheTunnelCameBack::Held => TheTunnelAfterAStart::held(),
             HowTheTunnelCameBack::NotEstablished => TheTunnelAfterAStart::notEstablished(Required::text($tunnel, WireField::Said, StartIsUnreadable::missing(WireField::Said))),
             HowTheTunnelCameBack::NotChecked => TheTunnelAfterAStart::notChecked(),
-            null => throw StartIsUnreadable::word(WireField::State, $state, ...array_map(static fn(HowTheTunnelCameBack $one): string => $one->value, HowTheTunnelCameBack::cases())),
+            HowTheTunnelCameBack::Something => TheTunnelAfterAStart::something(),
         };
     }
 

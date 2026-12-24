@@ -10,7 +10,7 @@ namespace Modules\Kernel\Api;
  * *Not started* is a service that was not ready and was asked nothing, which
  * is not a service that refused: asking again once it is up reaches it.
  */
-enum WhereTheAskingStands: string
+enum WhereTheAskingStands: string implements AWordFromTheStack
 {
     /** The service accepted it, and it runs in the service's background. */
     case Started = 'started';
@@ -20,4 +20,7 @@ enum WhereTheAskingStands: string
 
     /** The service refused, or could not be reached. */
     case Failed = 'failed';
+
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }

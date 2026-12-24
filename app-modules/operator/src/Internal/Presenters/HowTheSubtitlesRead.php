@@ -96,6 +96,7 @@ final readonly class HowTheSubtitlesRead
             WhereTheFinderStands::Fetching => Tone::Working,
             WhereTheFinderStands::Unconfigured, WhereTheFinderStands::NoProfile, WhereTheFinderStands::Unproven => Tone::Attention,
             WhereTheFinderStands::Degraded => Tone::Trouble,
+            WhereTheFinderStands::Something => Tone::Unknown,
         };
     }
 
@@ -142,6 +143,7 @@ final readonly class HowTheSubtitlesRead
             HowAProviderStands::Off => Tone::Quiet,
             HowAProviderStands::RateLimited => Tone::Attention,
             HowAProviderStands::Unavailable, HowAProviderStands::Refused => Tone::Trouble,
+            HowAProviderStands::Something => Tone::Unknown,
         };
     }
 
@@ -151,6 +153,7 @@ final readonly class HowTheSubtitlesRead
             HowAFetchWent::Fetched => $placed ? Tone::Fine : Tone::Attention,
             HowAFetchWent::Rehearsed => Tone::Quiet,
             HowAFetchWent::Unanswered => Tone::Trouble,
+            HowAFetchWent::Something => Tone::Unknown,
         };
     }
 

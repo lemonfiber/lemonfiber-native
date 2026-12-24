@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -25,6 +24,7 @@ use Modules\Kernel\Api\WhichWayItLooks;
 use Modules\Sdk\Api\Fields\WatcherField;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -93,8 +93,8 @@ final readonly class WhatTheWatcherSaw
         $state = Required::text($row, WireField::State, WatcherIsUnreadable::missing(WireField::State));
         $monitor = AMonitor::named(
             Required::text($row, WireField::Name, WatcherIsUnreadable::missing(WireField::Name)),
-            KindOfMonitor::tryFrom($kind) ?? throw WatcherIsUnreadable::word(WireField::Kind, $kind, ...array_map(static fn(KindOfMonitor $one): string => $one->value, KindOfMonitor::cases())),
-            HowAMonitorStands::tryFrom($state) ?? throw WatcherIsUnreadable::word(WireField::State, $state, ...array_map(static fn(HowAMonitorStands $one): string => $one->value, HowAMonitorStands::cases())),
+            TheWord::in(KindOfMonitor::tryFrom($kind), KindOfMonitor::Something),
+            TheWord::in(HowAMonitorStands::tryFrom($state), HowAMonitorStands::Something),
             Instant::atEpochSeconds(Required::number($row, WatcherField::Since, WatcherIsUnreadable::missing(WatcherField::Since))),
             Optional::instant($row, WatcherField::LastReading, WatcherIsUnreadable::missing(WatcherField::LastReading)),
         );
@@ -146,7 +146,7 @@ final readonly class WhatTheWatcherSaw
     {
         $path = Optional::text($row, WireField::Path, WatcherIsUnreadable::missing(WireField::Path));
 
-        return $path === '' ? null : WhichWayItLooks::tryFrom($path) ?? throw WatcherIsUnreadable::word(WireField::Path, $path, ...array_map(static fn(WhichWayItLooks $one): string => $one->value, WhichWayItLooks::cases()));
+        return $path === '' ? null : TheWord::in(WhichWayItLooks::tryFrom($path), WhichWayItLooks::Something);
     }
 
     /**
