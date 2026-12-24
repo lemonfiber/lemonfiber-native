@@ -305,6 +305,7 @@ it('a guard that ended says why, told apart from one that saw the data location 
     'released' => [WhyTheWorkEnded::Released, 'stacks.guard.released'],
     'let go' => [WhyTheWorkEnded::LetGo, 'stacks.guard.let_go'],
     'quiet' => [WhyTheWorkEnded::Quiet, 'stacks.guard.quiet'],
+    'a reason this app has no word for' => [WhyTheWorkEnded::Something, 'words.something_else'],
     'not said' => [null, 'stacks.guard.ended'],
 ]);
 

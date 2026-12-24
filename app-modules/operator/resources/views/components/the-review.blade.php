@@ -107,6 +107,9 @@
             />
         @endif
     @endif
+    @if ($proposal->notOffered !== '')
+        <x-design::note>{{ __($proposal->notOffered) }}</x-design::note>
+    @endif
     @if ($landingSaid !== null)
         <x-design::note>{{ __($landingSaid) }}</x-design::note>
     @endif

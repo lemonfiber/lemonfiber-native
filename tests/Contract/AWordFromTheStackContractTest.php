@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\AWordFromTheStack;
+use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\HowTheirHistoryIsKept;
 use Modules\Kernel\Api\KindOfRequest;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
 use Modules\Kernel\Api\KindOfTitle;
 use Modules\Kernel\Api\Medium;
+use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\UnitOfTitle;
 use Modules\Kernel\Api\Waiting;
@@ -17,6 +19,7 @@ use Modules\Kernel\Api\WhatRemovingAFileCameTo;
 use Modules\Kernel\Api\WhereAFoundTitleStands;
 use Modules\Kernel\Api\WhereCleanupStands;
 use Modules\Kernel\Api\WhyACandidateWasChosen;
+use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\HowFarAPlayCame;
 use Modules\Sdk\Internal\TheWord;
 
@@ -49,6 +52,9 @@ function everySetOfWordsFromTheStack(): array
         'WhyACandidateWasChosen' => [WhyACandidateWasChosen::cases(), WhyACandidateWasChosen::Something, static fn(string $said): ?AWordFromTheStack => WhyACandidateWasChosen::tryFrom($said)],
         'WhatRemovingAFileCameTo' => [WhatRemovingAFileCameTo::cases(), WhatRemovingAFileCameTo::Something, static fn(string $said): ?AWordFromTheStack => WhatRemovingAFileCameTo::tryFrom($said)],
         'HowFarAPlayCame' => [HowFarAPlayCame::cases(), HowFarAPlayCame::Something, static fn(string $said): ?AWordFromTheStack => HowFarAPlayCame::tryFrom($said)],
+        'WhyTheWorkEnded' => [WhyTheWorkEnded::cases(), WhyTheWorkEnded::Something, static fn(string $said): ?AWordFromTheStack => WhyTheWorkEnded::tryFrom($said)],
+        'Cost' => [Cost::cases(), Cost::Something, static fn(string $said): ?AWordFromTheStack => Cost::tryFrom($said)],
+        'Stance' => [Stance::cases(), Stance::Something, static fn(string $said): ?AWordFromTheStack => Stance::tryFrom($said)],
     ];
 }
 

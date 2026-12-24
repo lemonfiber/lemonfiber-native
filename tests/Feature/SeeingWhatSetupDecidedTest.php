@@ -609,6 +609,13 @@ it('refuses a name the stack lists as a credential in the field for any other se
     'a credential the credentials read names with spaces around it' => ['a_spaced_token'],
 ]);
 
+it('draws a decision whose cost this app has no word for with the rest of the decision', function (): void {
+    $screen = theDecidedScreen(decided: AStackThatSaysWhatSetupDecided::with(TheDecisions::beside(Settings::none(), ADecision::inTheConfiguration('USENET_HOST', Cost::Something, 'which provider articles come from', held: false, credential: false))));
+
+    expect(theDecisionOn($screen, 'USENET_HOST'))->toEqual(new ADecisionAsShown('USENET_HOST', 'which provider articles come from', '', isSet: false, costSaid: 'words.something_else', how: HowADecisionIsChanged::Here, goes: '', command: '', standsSaid: '', setting: null))
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('words.something_else'));
+});
+
 it('opens the field with nothing typed yet', function (): void {
     $screen = theDecidedScreen();
     $screen->named = 'LEMONFIBER_EXPLANATIONS';
