@@ -8,6 +8,7 @@ use function array_search;
 use function in_array;
 use function is_int;
 
+use Modules\Kernel\Api\AFileReshipped;
 use Modules\Kernel\Api\AnUpdate;
 use Modules\Kernel\Api\APlugin;
 use Modules\Kernel\Api\APluginInstall;
@@ -103,11 +104,11 @@ final readonly class HowAPluginAccountReads
     }
 
     /**
-     * An install's account.
+     * An install's account, offering its yes only where it and the files an update reships beside it are said in words this app has.
      *
      * @param list<string> $approved
      */
-    public function install(APluginInstall $install, array $approved, bool $agreeable): APluginInstallAsShown
+    public function install(APluginInstall $install, array $approved, bool $agreeable, AFileReshipped ...$reshipping): APluginInstallAsShown
     {
         $changes = [];
 
@@ -142,7 +143,7 @@ final readonly class HowAPluginAccountReads
             notPutBack: static fn(): AsText => AsText::nothing(),
         );
 
-        $yes = WhetherAYesIsOffered::where($agreeable, AYesBesideAnInstall::isOffered($install));
+        $yes = WhetherAYesIsOffered::where($agreeable, AYesBesideAnInstall::isOffered($install, ...$reshipping));
 
         return new APluginInstallAsShown(
             plugin: $this->plugin($install->would(), HowItsSourceStands::notSaid(), $approved, TheAnswersOutOfContract::these()),
@@ -181,7 +182,7 @@ final readonly class HowAPluginAccountReads
             from: $update->versions()->from(),
             to: $update->versions()->to(),
             interrupts: $this->lines($update->interrupts()),
-            install: $this->install($update->install(), $approved, $agreeable),
+            install: $this->install($update->install(), $approved, $agreeable, ...$update->reshipped()),
             wentBack: new HowARunBackReads()->done($update->wentBack(), $this->names),
             headline: match (true) {
                 $update->isAReading() => null,
@@ -356,6 +357,7 @@ final readonly class HowAPluginAccountReads
                 carries: new HowAGrantedCredentialReads($this->names)->of($grant),
                 fills: $grant->fills(),
                 switch: $this->switchFor($asked->approval(), $approvals, $approved),
+                notOffered: WhetherAYesIsOffered::where(agreeable: true, saidInWordsThisAppHas: $grant->isOffered())->notOffered,
             );
         }
 

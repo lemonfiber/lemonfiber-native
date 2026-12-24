@@ -124,7 +124,7 @@ final readonly class ThePlugins
     {
         return match (true) {
             $this->about instanceof APluginInstall => AYesBesideAnInstall::isOffered($this->about),
-            $this->about instanceof AnUpdate => AYesBesideAnInstall::isOffered($this->about->install()),
+            $this->about instanceof AnUpdate => AYesBesideAnInstall::isOffered($this->about->install(), ...$this->about->reshipped()),
             $this->about instanceof ARecipeRun => $this->about->recipe()->isOffered(),
             default => true,
         };

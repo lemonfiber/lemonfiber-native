@@ -36,5 +36,7 @@ it('refuses a yes to running a recipe whose trigger this app has no word for, be
         ->and($reading->isOffered())->toBeFalse()
         ->and(ARecipeRunAsItArrives::theRecipe()->isOffered())->toBeTrue()
         ->and(static fn(): ARecipeRunAgreed => ARecipeRunAgreed::after($reading, ARecipeRunAsItArrives::thePlugin(), $recipe, PluginLines::none()))
+        ->toThrow(NotAWordToSend::class, 'A trigger this app has no word for')
+        ->and(static fn(): ARecipeRunAgreed => ARecipeRunAgreed::after($reading, ARecipeRunAsItArrives::thePlugin(), ARecipe::of('resync', 'Ask Plex to look again', '', TheRecipeSteps::these(), TheValuesItCarries::these(), WhenARecipeRuns::Demand, TheInputsARecipeAsks::these()), PluginLines::none()))
         ->toThrow(NotAWordToSend::class, 'A trigger this app has no word for');
 });

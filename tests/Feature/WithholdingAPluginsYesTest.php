@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AnImageVouchedFor;
+use Modules\Kernel\Api\APlaceholderForm;
 use Modules\Kernel\Api\APlugin;
 use Modules\Kernel\Api\ARecipe;
 use Modules\Kernel\Api\Fingerprint;
@@ -27,6 +28,7 @@ use Modules\Kernel\Api\TheRecipeSteps;
 use Modules\Kernel\Api\TheValuesItCarries;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhenARecipeRuns;
+use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Modules\Operator\Internal\Screens\WhatExtendsThisStack;
 use Tests\Support\APluginAsItArrives;
 use Tests\Support\Fakes\AStackThatExtendsItself;
@@ -116,4 +118,37 @@ it('lists a recipe run at a time this app has no word for with no run, saying th
 
     expect($drawn->said())->toContain('Point Tdarr at the library', aLineSaidElsewise(TheWordsForSomethingElse::NOT_OFFERED))
         ->and($drawn->offers())->not->toContain(aLineSaidElsewise('plugins.run.run_it', ['title' => 'Point Tdarr at the library']));
+});
+
+it('withholds an update that reships a file holding a placeholder in a form this app has no word for, says why, and sends nothing on a yes', function (): void {
+    $extending = AStackThatExtendsItself::listing(APluginAsItArrives::theListing(), HowExtendingItIsGoing::underway(Job::named('j-1')), HowExtendingItIsGoing::done(APluginAsItArrives::theReshippedUpdateReading(APlaceholderForm::Something)));
+    $screen = ThePluginsScreen::on(aMachineThatSaysSomethingElse(), $extending);
+    $screen->answer();
+    $screen->actOnTheRow('update', 0);
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $asked = $extending->asked();
+    $screen->agree();
+
+    expect($drawn->said())->toContain(aLineSaidElsewise(TheWordsForSomethingElse::NOT_OFFERED))
+        ->and($drawn->offers())->not->toContain(aLineSaidElsewise('plugins.update'))
+        ->and($extending->asked())->toBe($asked)
+        ->and(APluginAsItArrives::theReshippedUpdateReading()->isOffered())->toBeTrue()
+        ->and(APluginAsItArrives::theReshippedUpdateReading(APlaceholderForm::Something)->isOffered())->toBeFalse();
+});
+
+it('offers no switch to hand over a credential whose standing this app has no word for, says why in its place, and never sends its approval', function (): void {
+    $extending = AStackThatExtendsItself::listing(APluginAsItArrives::theListing(), HowExtendingItIsGoing::underway(Job::named('j-1')), HowExtendingItIsGoing::done(APluginAsItArrives::theGrantingReading(WhetherAGrantCrosses::Something)));
+    $screen = ThePluginsScreen::on(aMachineThatSaysSomethingElse(), $extending);
+    $screen->installOne();
+    $screen->source = 'tdarr';
+    $screen->rehearse();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($drawn->said())->toContain(aLineSaidElsewise(TheWordsForSomethingElse::NOT_OFFERED))
+        ->and($drawn->offers())->not->toContain(aLineSaidElsewise('plugins.granting.approve', ['credential' => 'plex.token', 'plugin' => 'Tdarr']))
+        ->and($screen->answer()->install?->granting[0]->switch ?? 'withheld')->toBe('withheld')
+        ->and(iterator_to_array(APluginAsItArrives::theGrantingReading()->approvals(), preserve_keys: false))->toContain(APluginAsItArrives::GRANT_APPROVAL)
+        ->and(iterator_to_array(APluginAsItArrives::theGrantingReading(WhetherAGrantCrosses::Something)->approvals(), preserve_keys: false))->not->toContain(APluginAsItArrives::GRANT_APPROVAL);
 });

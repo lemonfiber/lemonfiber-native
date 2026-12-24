@@ -7,6 +7,7 @@ namespace Modules\Kernel\Tests\Api;
 use function expect;
 use function it;
 
+use Modules\Kernel\Api\AFileReshipped;
 use Modules\Kernel\Api\AnImageVouchedFor;
 use Modules\Kernel\Api\APlaceholder;
 use Modules\Kernel\Api\APlaceholderForm;
@@ -24,6 +25,7 @@ use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheContestsLeft;
+use Modules\Kernel\Api\TheFilesReshipped;
 use Modules\Kernel\Api\TheGrantsAsked;
 use Modules\Kernel\Api\TheImagesVouchedFor;
 use Modules\Kernel\Api\TheInputsARecipeAsks;
@@ -82,4 +84,13 @@ it('refuses a yes to installing or updating where the reading says something thi
         ->toThrow(NotAWordToSend::class, 'A change, image or placeholder this app has no word for')
         ->and(static fn(): APluginUpdateAgreed => APluginUpdateAgreed::after(APluginAsItArrives::anUpdateReadingOf($would), APluginAsItArrives::held(), PluginLines::none(), TheSigners::of()))
         ->toThrow(NotAWordToSend::class, 'A change, image or placeholder this app has no word for');
+});
+
+it('offers a yes beside an update only where every file it reships had and gets placeholders in forms this app has', function (): void {
+    $plain = AFileReshipped::at('/srv/lemonfiber/config.xml', ThePlaceholders::these(APlaceholder::naming('api_key', APlaceholderForm::Plain)), ThePlaceholders::these());
+    $was = AFileReshipped::at('/srv/lemonfiber/config.xml', ThePlaceholders::these(APlaceholder::naming('api_key', APlaceholderForm::Something)), ThePlaceholders::these());
+    $becomes = AFileReshipped::at('/srv/lemonfiber/config.xml', ThePlaceholders::these(), ThePlaceholders::these(APlaceholder::naming('api_key', APlaceholderForm::Something)));
+
+    expect([$plain->isOffered(), $was->isOffered(), $becomes->isOffered()])->toBe([true, false, false])
+        ->and([TheFilesReshipped::these()->areOffered(), TheFilesReshipped::these($plain)->areOffered(), TheFilesReshipped::these($plain, $becomes)->areOffered()])->toBe([true, true, false]);
 });

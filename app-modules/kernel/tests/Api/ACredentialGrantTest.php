@@ -253,5 +253,6 @@ it('holds a grant whose owner or standing this app has no word for as one nothin
         ->and(static fn(): ACredentialGrant => $theirs->toBeChanged())->toThrow(NotAWordToSend::class, 'A grant this app has no word for')
         ->and(static fn(): ACredentialGrant => $somehow->toBeChanged())->toThrow(NotAWordToSend::class)
         ->and(static fn(): AGrantChangeAgreed => AGrantChangeAgreed::after($read, ChangingAGrant::Revoke, $theirs))->toThrow(NotAWordToSend::class, 'A grant this app has no word for')
+        ->and(static fn(): AGrantChangeAgreed => AGrantChangeAgreed::after($read, ChangingAGrant::Revoke, thePlexTokenGrantedTo('tdarr')))->toThrow(NotAWordToSend::class, 'A grant this app has no word for')
         ->and(iterator_to_array(TheGrantsAsked::these(AGrantAsked::of($theirs, 'plex.token@tdarr'), AGrantAsked::of(thePlexTokenGrantedTo('tdarr'), 'plex.token@bazarr'))->approvals(), preserve_keys: false))->toBe(['plex.token@bazarr']);
 });

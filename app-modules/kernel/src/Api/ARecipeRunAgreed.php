@@ -15,14 +15,14 @@ final readonly class ARecipeRunAgreed
 {
     private function __construct(private string $plugin, private string $recipe, private string $agreement, private PluginLines $approved) {}
 
-    /** Agreed against that reading of running this recipe of this plugin; anything else is refused. */
+    /** Agreed against that reading of running this recipe of this plugin; anything else, or a trigger either names in a word this app has no word for, is refused. */
     public static function after(ThePlugins $reading, APlugin $plugin, ARecipe $recipe, PluginLines $approved): self
     {
         if (! $reading->readsARunOf($plugin, $recipe) || $reading->agreement() === '') {
             throw APluginActWasNotRehearsed::before(ExtendingIt::Run);
         }
 
-        if (! $recipe->isOffered()) {
+        if (! $recipe->isOffered() || ! $reading->isOffered()) {
             throw NotAWordToSend::for('trigger');
         }
 

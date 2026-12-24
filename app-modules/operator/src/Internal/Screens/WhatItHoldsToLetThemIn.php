@@ -149,7 +149,7 @@ final class WhatItHoldsToLetThemIn extends NativeComponent implements AwaitsAnOu
         $how = ChangingAGrant::tryFrom($this->changing);
         $reading = $this->reading;
 
-        if (! $grant instanceof ACredentialGrant || ! $how instanceof ChangingAGrant || ! $reading instanceof AGrantChange || ! $reading->readsAChangeOf($how, $grant)) {
+        if (! $grant instanceof ACredentialGrant || ! $how instanceof ChangingAGrant || ! $reading instanceof AGrantChange || ! $reading->readsAChangeOf($how, $grant) || ! $reading->grant()->isOffered()) {
             return;
         }
 
