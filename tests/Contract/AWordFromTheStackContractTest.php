@@ -5,11 +5,13 @@ declare(strict_types=1);
 use Modules\Kernel\Api\APlaceholderForm;
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\AWordFromTheStack;
+use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\HowAnImageIsVouchedFor;
 use Modules\Kernel\Api\HowAServiceRuns;
 use Modules\Kernel\Api\HowMuchItMatters;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
+use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatAChangePuts;
 use Modules\Kernel\Api\WhatAnAutomationRuns;
@@ -21,6 +23,7 @@ use Modules\Kernel\Api\WhenARecipeRuns;
 use Modules\Kernel\Api\WhereItsSourceStands;
 use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Modules\Kernel\Api\WhoseCredentialItIs;
+use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\HowThePluginCatalogueStands;
 use Modules\Sdk\Internal\TheWord;
 
@@ -57,6 +60,9 @@ function everySetOfWordsFromTheStack(): array
         'WhereItsSourceStands' => [WhereItsSourceStands::cases(), WhereItsSourceStands::Something, static fn(string $said): ?AWordFromTheStack => WhereItsSourceStands::tryFrom($said)],
         'WhetherAGrantCrosses' => [WhetherAGrantCrosses::cases(), WhetherAGrantCrosses::Something, static fn(string $said): ?AWordFromTheStack => WhetherAGrantCrosses::tryFrom($said)],
         'WhoseCredentialItIs' => [WhoseCredentialItIs::cases(), WhoseCredentialItIs::Something, static fn(string $said): ?AWordFromTheStack => WhoseCredentialItIs::tryFrom($said)],
+        'WhyTheWorkEnded' => [WhyTheWorkEnded::cases(), WhyTheWorkEnded::Something, static fn(string $said): ?AWordFromTheStack => WhyTheWorkEnded::tryFrom($said)],
+        'Cost' => [Cost::cases(), Cost::Something, static fn(string $said): ?AWordFromTheStack => Cost::tryFrom($said)],
+        'Stance' => [Stance::cases(), Stance::Something, static fn(string $said): ?AWordFromTheStack => Stance::tryFrom($said)],
     ];
 }
 

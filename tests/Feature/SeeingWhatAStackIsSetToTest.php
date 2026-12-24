@@ -380,6 +380,70 @@ it('draws both sides of a staged change, and offers to make it or to leave it', 
     'consequential' => [Cost::Consequential, true],
 ]);
 
+/** A stack that stages a change to the data location under the stance and cost given. */
+function aStackStagingAChangeAt(Stance $stance, Cost $cost): AStackToldToChangeSomething
+{
+    return AStackToldToChangeSomething::saying(WhereTheChangeStands::at(
+        ProposedChange::of('LIBRARY_PATH', '/data/films', WhatItHoldsNow::shown('/data/media'), $cost),
+        $stance,
+        WhatAChangeComesTo::nothing(),
+    ));
+}
+
+/** The settings screen with that change asked about. */
+function aChangeAskedOf(AStackToldToChangeSomething $adjusting): WhatThisStackIsSetTo
+{
+    $screen = theSettingsScreen(AStackThatIsSet::to(whatTheLoftIsSetTo()), $adjusting);
+
+    $screen->change('LIBRARY_PATH');
+    typedIntoTheField($screen, '/data/films');
+    $screen->wouldBe('LIBRARY_PATH');
+
+    return $screen;
+}
+
+it('draws a staged change whose cost this app has no word for with the rest of the difference, and offers no yes in its place', function (): void {
+    $drawn = WhatTheDeviceWouldDraw::onTheSecondFrame(aChangeAskedOf(aStackStagingAChangeAt(Stance::Pending, Cost::Something)));
+
+    expect($drawn->said())->toContain(__('config.holds_now', ['value' => '/data/media']))
+        ->and($drawn->said())->toContain(__('config.would_hold', ['value' => '/data/films']))
+        ->and($drawn->said())->toContain(__(Stance::Pending->saidOnTheScreen()))
+        ->and($drawn->said())->toContain(__('words.something_else'))
+        ->and($drawn->said())->toContain(__('words.update_to_do_it'))
+        ->and($drawn->offers())->not->toContain(__('config.agree'))
+        ->and($drawn->offers())->not->toContain(__('health.coming.let_them_finish'))
+        ->and($drawn->offers())->not->toContain(__('health.coming.go_ahead_now'))
+        ->and($drawn->offers())->toContain(__('config.never_mind'));
+});
+
+it('sends no yes for a change whose cost this app has no word for, even when asked to directly', function (string $letting): void {
+    $adjusting = aStackStagingAChangeAt(Stance::Pending, Cost::Something);
+    $screen = aChangeAskedOf($adjusting);
+
+    $screen->agree('LIBRARY_PATH', $letting);
+
+    expect($adjusting->rehearsals())->toBe(1)
+        ->and($adjusting->writes())->toBe(0)
+        ->and($adjusting->landings())->toBe(0)
+        ->and($screen->proposed?->notOffered)->toBe('words.update_to_do_it');
+})->with(['go ahead now' => ['go_ahead_now'], 'once the downloads land' => ['for_the_downloads']]);
+
+it('draws a change whose stance this app has no word for with the rest of the difference, and no yes, as no stance waiting on one', function (): void {
+    $screen = aChangeAskedOf(aStackStagingAChangeAt(Stance::Something, Cost::Cheap));
+    $drawn = WhatTheDeviceWouldDraw::onTheSecondFrame($screen);
+
+    expect($drawn->said())->toContain(__('config.holds_now', ['value' => '/data/media']))
+        ->and($drawn->said())->toContain(__('config.would_hold', ['value' => '/data/films']))
+        ->and($drawn->said())->toContain(__(Cost::Cheap->saidOnTheScreen()))
+        ->and($drawn->said())->toContain(__('words.something_else'))
+        ->and($drawn->said())->not->toContain(__('words.update_to_do_it'))
+        ->and($drawn->said())->not->toContain(__('config.services_will_restart'))
+        ->and($drawn->offers())->not->toContain(__('config.agree'))
+        ->and($screen->proposed?->canBeAgreedTo)->toBeFalse()
+        ->and($screen->proposed?->holdsWhatWasAsked)->toBeFalse()
+        ->and($screen->proposed?->wroteSomething)->toBeFalse();
+});
+
 it('refuses to open a withheld setting even when asked directly', function (): void {
     // The half that does not depend on markup. The template draws no control
     // beside a withheld row, and a screen whose guarantee lived only there

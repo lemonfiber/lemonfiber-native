@@ -48,7 +48,10 @@ final class ThereIsNothingToAgreeTo extends InvalidArgumentException
     {
         return new self(sprintf(
             'A way of moving in was agreed to where the stack answered `%s`, and only a pending move waits on a yes.',
-            $stance->value,
+            match ($stance) {
+                Stance::Unchanged, Stance::Pending, Stance::Blocked, Stance::Applied => $stance->value,
+                Stance::Something => TheWordsForSomethingElse::WORD,
+            },
         ));
     }
 

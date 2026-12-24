@@ -44,6 +44,7 @@ use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\Quoted;
 use Modules\Sdk\Internal\Signers;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 
 /**
@@ -228,7 +229,7 @@ final readonly class Extenders implements ExtendingTheStack
                 stillRunning: static fn(): HowExtendingItIsGoing => HowExtendingItIsGoing::underway($job),
                 finished: static fn(Envelope $envelope): HowExtendingItIsGoing
                     => HowExtendingItIsGoing::done(PluginInstalls::in($envelope)),
-                ended: static fn(string $why): HowExtendingItIsGoing => HowExtendingItIsGoing::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): HowExtendingItIsGoing => HowExtendingItIsGoing::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return HowExtendingItIsGoing::noOutcome();
