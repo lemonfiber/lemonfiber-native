@@ -104,3 +104,61 @@ it('has every class holding a word that decides an act ask whether the act may b
             implode("\n  ", $unasked),
         ));
 });
+
+/**
+ * Whether a class holds, in a typed property at any depth up to `$depth`, a word that decides an act.
+ *
+ * A list is untyped to reflection, so a word held only inside one is not seen.
+ */
+function holdsAWordThatDecides(string $class, int $depth): bool
+{
+    if ($depth === 0 || ! class_exists($class)) {
+        return false;
+    }
+
+    foreach (new ReflectionClass($class)->getProperties() as $property) {
+        $type = $property->getType();
+
+        if ($type instanceof ReflectionNamedType && (decidesAnAct($type->getName()) || holdsAWordThatDecides($type->getName(), $depth - 1))) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+it('has every act a port is asked, carrying a word that decides it, refuse a word this app has no word for', function (): void {
+    $asked = [];
+    $unrefused = [];
+
+    foreach (everyClassOfEveryModule() as $port) {
+        if (! interface_exists($port)) {
+            continue;
+        }
+
+        foreach (new ReflectionClass($port)->getMethods() as $method) {
+            foreach ($method->getParameters() as $parameter) {
+                $type = $parameter->getType();
+                $act = $type instanceof ReflectionNamedType ? $type->getName() : '';
+
+                if (class_exists($act)) {
+                    $asked[] = $act;
+
+                    if (! decidesAnAct($act) && holdsAWordThatDecides($act, 4)) {
+                        $source = (string) file_get_contents((string) new ReflectionClass($act)->getFileName());
+
+                        if (! str_contains($source, 'NotAWordToSend::for(')) {
+                            $unrefused[] = sprintf('%s, asked of %s::%s()', $act, $port, $method->getName());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    expect($asked)->not->toBe([])
+        ->and(array_values(array_unique($unrefused)))->toBe([], sprintf(
+            "These acts carry a word that decides them, and nothing refuses one this app has no word for before it is sent:\n  %s\n\nThrow NotAWordToSend::for() where the act is made, when TheActItDecides::isOffered() says no (D10).",
+            implode("\n  ", array_values(array_unique($unrefused))),
+        ));
+});
