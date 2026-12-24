@@ -15,6 +15,7 @@ use Modules\Kernel\Api\WhatSetupDecided;
 use Modules\Sdk\Api\Fields\ConfigField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /** The `config` envelope, read as every decision setup makes beside the settings it lists. */
@@ -54,7 +55,7 @@ final readonly class Decisions
     private static function one(array $row, SettingIsUnreadable $refused): ADecision
     {
         $key = Required::text($row, WireField::Key, $refused);
-        $cost = Cost::tryFrom(Required::text($row, WireField::Cost, $refused)) ?? throw $refused;
+        $cost = TheWord::in(Cost::tryFrom(Required::text($row, WireField::Cost, $refused)), Cost::Something);
         $affects = Required::text($row, ConfigField::Affects, $refused);
         $held = Required::flag($row, WireField::Held, $refused);
         $credential = Required::flag($row, WireField::Credential, $refused);

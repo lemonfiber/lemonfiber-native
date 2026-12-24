@@ -6,6 +6,7 @@ use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\AWordFromTheStack;
 use Modules\Kernel\Api\Category;
 use Modules\Kernel\Api\Conclusion;
+use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\HowDeliveryStands;
 use Modules\Kernel\Api\HowItStands;
 use Modules\Kernel\Api\HowItStopped;
@@ -14,9 +15,11 @@ use Modules\Kernel\Api\KindOfNotification;
 use Modules\Kernel\Api\KindOfThingWaitedFor;
 use Modules\Kernel\Api\Overall;
 use Modules\Kernel\Api\Severity;
+use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\Standing;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhichWayItWent;
+use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\TheWord;
 
 // The AWordFromTheStack contract, run against every set an answer's word is
@@ -47,6 +50,9 @@ function everySetOfWordsFromTheStack(): array
         'Severity' => [Severity::cases(), Severity::Something, static fn(string $said): ?AWordFromTheStack => Severity::tryFrom($said)],
         'Standing' => [Standing::cases(), Standing::Something, static fn(string $said): ?AWordFromTheStack => Standing::tryFrom($said)],
         'WhichWayItWent' => [WhichWayItWent::cases(), WhichWayItWent::Something, static fn(string $said): ?AWordFromTheStack => WhichWayItWent::tryFrom($said)],
+        'WhyTheWorkEnded' => [WhyTheWorkEnded::cases(), WhyTheWorkEnded::Something, static fn(string $said): ?AWordFromTheStack => WhyTheWorkEnded::tryFrom($said)],
+        'Cost' => [Cost::cases(), Cost::Something, static fn(string $said): ?AWordFromTheStack => Cost::tryFrom($said)],
+        'Stance' => [Stance::cases(), Stance::Something, static fn(string $said): ?AWordFromTheStack => Stance::tryFrom($said)],
     ];
 }
 

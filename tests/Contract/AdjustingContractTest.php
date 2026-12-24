@@ -255,24 +255,15 @@ it('a setting that holds nothing yet is not a setting that holds a blank', funct
         ->toBe('LIBRARY_PATH:-> /data/films:cheap:pending');
 });
 
-it('a stance the contract has not got is refused rather than guessed at', function (): void {
-    // `applied` would be the worst of the four to guess wrong, so none is
-    // guessed: a word outside the set is an answer from a lemonfiber this app
-    // cannot read, and saying so is truer than picking one.
+it('a stance or a cost this app has no word for is read as one, with the rest of the difference as it came', function (string $stance, string $cost, string $said): void {
     MockClient::destroyGlobal();
-    MockClient::global([MockResponse::make(whatAStackSendsAboutAChange(stance: 'mostly'))]);
+    MockClient::global([MockResponse::make(whatAStackSendsAboutAChange(cost: $cost, stance: $stance))]);
 
-    expect(howAChangeReadsAsText(new Adjustments(new PinnedClients(), SequencedEntropy::counting())))->toBe('refused:answer_unreadable');
-});
-
-it('a cost the contract has not got is refused rather than read as cheap', function (): void {
-    // The direction that matters: reading an unknown word as `cheap` would
-    // apply a consequential change without asking anybody.
-    MockClient::destroyGlobal();
-    MockClient::global([MockResponse::make(whatAStackSendsAboutAChange(cost: 'free'))]);
-
-    expect(howAChangeReadsAsText(new Adjustments(new PinnedClients(), SequencedEntropy::counting())))->toBe('refused:answer_unreadable');
-});
+    expect(howAChangeReadsAsText(new Adjustments(new PinnedClients(), SequencedEntropy::counting())))->toBe($said);
+})->with([
+    'a stance' => ['from-a-newer-stack', 'consequential', 'LIBRARY_PATH:/data/media->/data/films:consequential:something'],
+    'a cost' => ['pending', 'from-a-newer-stack', 'LIBRARY_PATH:/data/media->/data/films:something:pending'],
+]);
 
 it('an answer carrying no review at all is refused rather than read as no change', function (): void {
     MockClient::destroyGlobal();

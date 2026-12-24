@@ -27,6 +27,7 @@ use Modules\Kernel\Api\TheDoorSaysNothing;
 use Modules\Kernel\Api\WhatBecameOfTheHandoff;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
 
@@ -80,7 +81,7 @@ final readonly class Connectors implements HandingOverADevice
                 stillRunning: static fn(): WhatBecameOfTheHandoff => WhatBecameOfTheHandoff::underway($job),
                 finished: static fn(Envelope $envelope): WhatBecameOfTheHandoff
                     => WhatBecameOfTheHandoff::answered(Handoffs::in($envelope)),
-                ended: static fn(string $why): WhatBecameOfTheHandoff => WhatBecameOfTheHandoff::ended(WhyTheWorkEnded::from($why)),
+                ended: static fn(string $why): WhatBecameOfTheHandoff => WhatBecameOfTheHandoff::ended(TheWord::in(WhyTheWorkEnded::tryFrom($why), WhyTheWorkEnded::Something)),
             );
         } catch (NoSuchJob) {
             return WhatBecameOfTheHandoff::noOutcome();

@@ -28,6 +28,12 @@ final readonly class ADecision
         return new self(self::said($key, 'key'), $cost, self::said($affects, 'affects'), $held, $credential, self::said($setting, 'setting'));
     }
 
+    /** Whether changing it may be offered: not where its cost is one this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->cost);
+    }
+
     private static function said(string $text, string $part): string
     {
         $said = trim($text);
