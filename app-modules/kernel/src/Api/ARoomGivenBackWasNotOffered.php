@@ -16,6 +16,13 @@ final class ARoomGivenBackWasNotOffered extends LogicException
     /** That category was agreed to with no offer of it to quote. */
     public static function as(WhatALineIsAbout $category): self
     {
-        return new self(sprintf('Giving back `%s` was agreed to, and the offer read holds no such category.', $category->value));
+        return new self(sprintf(
+            'Giving back `%s` was agreed to, and the offer read holds no such category.',
+            match ($category) {
+                WhatALineIsAbout::Tree, WhatALineIsAbout::Landing, WhatALineIsAbout::Seeding, WhatALineIsAbout::Orphaned,
+                WhatALineIsAbout::Extracted, WhatALineIsAbout::Services, WhatALineIsAbout::Unmanaged => $category->value,
+                WhatALineIsAbout::Something => TheWordsForSomethingElse::WORD,
+            },
+        ));
     }
 }

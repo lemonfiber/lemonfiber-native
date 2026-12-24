@@ -11,6 +11,7 @@ use Modules\Kernel\Api\AnUninstall;
 use Modules\Kernel\Api\AnUninstallAgreed;
 use Modules\Kernel\Api\HowMuchWasRead;
 use Modules\Kernel\Api\NamedOnTheManifest;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\UninstallWasNotSurveyed;
 use Modules\Kernel\Api\WhatGoesAndWhatStays;
 use Modules\Kernel\Api\WhatIsNotLemonfibers;
@@ -80,5 +81,5 @@ it('refuses a reading of a removal this app has no word for, which nobody was sh
     expect($reading->isOffered())->toBeFalse()
         ->and(theLibraryReading('')->isOffered())->toBeTrue()
         ->and(fn(): AnUninstallAgreed => AnUninstallAgreed::after(AnUninstall::of($reading, WhereTakingItOffGot::surveyed()), WhetherToWait::GoAheadNow, acknowledgedTheVolume: true))
-        ->toThrow(UninstallWasNotSurveyed::class, 'no word for');
+        ->toThrow(NotAWordToSend::class, 'A removal this app has no word for was about to be asked for');
 });

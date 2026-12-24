@@ -26,10 +26,4 @@ final class UninstallWasNotSurveyed extends LogicException
     {
         return new self('Taking lemonfiber off was agreed to without the data location\'s volume being acknowledged, which the reading said before anything was agreed.');
     }
-
-    /** The removal it was agreed against is one this app has no word for. */
-    public static function becauseThisAppHasNoWordForIt(): self
-    {
-        return new self('Taking lemonfiber off was agreed to against a removal this app has no word for, which it cannot say before anything is agreed.');
-    }
 }
