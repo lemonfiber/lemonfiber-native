@@ -47,6 +47,12 @@ final readonly class ALineOfTheAccount
         return $this->about;
     }
 
+    /** Whether giving its room back may be offered: not where what it is about is a word this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->about);
+    }
+
     /** The tree's name where the line is about one, and empty otherwise. */
     public function tree(): string
     {

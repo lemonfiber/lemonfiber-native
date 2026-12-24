@@ -151,13 +151,38 @@ it('refuses a field that is missing or not what the contract says, naming it', f
     ['findings', [7]], ['stall', ' '], ['coverage', 'all of it'], ['confidence', ' '],
 ]);
 
-it('refuses a word it has no case for, naming the field and every word it reads', function (string $field, string $said, string $accepts): void {
-    expect(fn(): string => theTraceRead([...aTracedSeries(), $field => $said]))
-        ->toThrow(TraceIsUnreadable::class, sprintf('`%s` is `%s`, and this app reads %s', $field, $said, $accepts));
+it('reads a word this app has no word for as something, with the rest of the trace as it came', function (string $field, string $said, string $read): void {
+    expect(theTraceRead([...aTracedSeries(), $field => $said]))->toBe($read);
 })->with([
-    ['confidence', 'likely', '`certain`, `uncertain`.'],
-    ['furthest', 'lost', '`not-monitored`, `monitored`, `searching`, `found`, `grabbed`, `downloading`, `downloaded`, `importing`, `imported`, `available`.'],
+    ['confidence', 'likely', 'something|downloading|No peers have been seen for two days|3 stages|3 moments|1 disagreements|8/10 in 2 seasons'],
+    ['furthest', 'lost', 'uncertain|something|No peers have been seen for two days|3 stages|3 moments|1 disagreements|8/10 in 2 seasons'],
 ]);
+
+it('reads a stage reached and a moment in its history in a word this app has no word for as something, beside the rest', function (): void {
+    $read = Traces::in(traceSaying([
+        ...aTracedSeries(),
+        'stages' => [['stage' => 'teleported', 'service' => 'sonarr', 'at' => 1_789_776_000], ['stage' => 'grabbed', 'service' => 'sonarr', 'at' => null]],
+        'history' => [['outcome' => 'lost', 'at' => 1_789_776_000], ['outcome' => 'grabbed', 'at' => 1_789_776_000]],
+    ]))->either(
+        nothingAskedFor: static fn(): TheWordCarriedOut => new TheWordCarriedOut('nothing asked for'),
+        followed: static function (WhatTheTraceFound $found): TheWordCarriedOut {
+            $said = [];
+
+            foreach ($found->got()->stages() as $reached) {
+                $said[] = sprintf('%s at %s', $reached->service()->named(), $reached->stage()->value);
+            }
+
+            foreach ($found->history() as $moment) {
+                $said[] = $moment->happened()->value;
+            }
+
+            return new TheWordCarriedOut(implode(', ', $said));
+        },
+        notKnown: static fn(): TheWordCarriedOut => new TheWordCarriedOut('not known'),
+    )->said;
+
+    expect($read)->toBe('sonarr at something, sonarr at grabbed, something, grabbed');
+});
 
 it('refuses a stage, a moment, a season or an episode that is not one', function (string $field, mixed $said, string $named): void {
     expect(fn(): string => theTraceRead([...aTracedSeries(), $field => $said]))->toThrow(TraceIsUnreadable::class, sprintf('`%s`', $named));
@@ -165,7 +190,7 @@ it('refuses a stage, a moment, a season or an episode that is not one', function
     'a stage that is not a table' => ['stages', ['monitored'], 'stages'],
     'a stage with no service' => ['stages', [['stage' => 'grabbed', 'at' => null]], 'service'],
     'a stage with a time written as text' => ['stages', [['stage' => 'grabbed', 'service' => 'sonarr', 'at' => '1789776000']], 'at'],
-    'a moment that is no outcome' => ['history', [['outcome' => 'lost', 'at' => 1_789_776_000]], 'outcome'],
+    'a moment with no outcome' => ['history', [['at' => 1_789_776_000]], 'outcome'],
     'a moment with a time written as text' => ['history', [['outcome' => 'grabbed', 'at' => '2026-09-19T00:00:00Z']], 'at'],
     'a season that is not a table' => ['coverage', ['have' => 0, 'wanted' => 1, 'unmonitored' => 0, 'seasons' => [1]], 'seasons'],
     'a season with no count' => ['coverage', ['have' => 0, 'wanted' => 1, 'unmonitored' => 0, 'seasons' => [['season' => 1, 'wanted' => 1, 'unmonitored' => 0, 'outstanding' => []]]], 'have'],

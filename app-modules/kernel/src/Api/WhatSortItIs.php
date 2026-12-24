@@ -9,7 +9,7 @@ use function sprintf;
 /**
  * What sort of thing one line of what a removal reaches is.
  */
-enum WhatSortItIs: string
+enum WhatSortItIs: string implements AWordFromTheStack
 {
     /** A container the engine is holding. */
     case Container = 'container';
@@ -23,9 +23,15 @@ enum WhatSortItIs: string
     /** A directory or a file on the machine. */
     case Path = 'path';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this sort of thing, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('uninstall.sort.%s', $this->value);
+        return match ($this) {
+            self::Container, self::Network, self::Image, self::Path => sprintf('uninstall.sort.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

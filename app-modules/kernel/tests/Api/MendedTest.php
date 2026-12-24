@@ -14,6 +14,7 @@ use Modules\Kernel\Api\LeftBehind;
 use Modules\Kernel\Api\Mended;
 use Modules\Kernel\Api\Repair;
 use Modules\Kernel\Api\RepairSaysNothing;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\Undoing;
 use Modules\Kernel\Api\WhatBecameOfIt;
 use Modules\Kernel\Api\WhatWasMended;
@@ -99,7 +100,7 @@ it('only the two that might work next time are worth another go', function (): v
 it('every outcome names a line, built from the case', function (): void {
     foreach (WhatBecameOfIt::cases() as $became) {
         expect($became->saidOnTheScreen())
-            ->toBe(sprintf('health.mended.%s', $became->value), $became->name);
+            ->toBe($became === WhatBecameOfIt::Something ? TheWordsForSomethingElse::SAID : sprintf('health.mended.%s', $became->value), $became->name);
     }
 });
 

@@ -11,9 +11,13 @@ final readonly class ARoomGivenBackAgreed
 {
     private function __construct(private string $agreement, private WhatALineIsAbout $category) {}
 
-    /** Agreed to that category of that offer; a category the offer does not hold is refused. */
+    /** Agreed to that category of that offer; a category this app has no word for, or one the offer does not hold, is refused. */
     public static function to(TheRoomOnOffer $offer, WhatALineIsAbout $category): self
     {
+        if (! TheActItDecides::isOffered($category)) {
+            throw NotAWordToSend::for('category of room');
+        }
+
         if (! $offer->holds($category)) {
             throw ARoomGivenBackWasNotOffered::as($category);
         }

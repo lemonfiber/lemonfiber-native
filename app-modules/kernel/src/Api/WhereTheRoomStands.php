@@ -17,7 +17,7 @@ use function sprintf;
  * volume nobody could read and a volume with room to spare are opposite things
  * to somebody deciding whether to act.
  */
-enum WhereTheRoomStands: string
+enum WhereTheRoomStands: string implements AWordFromTheStack
 {
     /** How full it is could not be determined. */
     case Unknown = 'unknown';
@@ -37,9 +37,15 @@ enum WhereTheRoomStands: string
     /** Full: the stack has stopped starting new downloads. */
     case Exhausted = 'exhausted';
 
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** The catalogue key for this, as an operator reads it. */
     public function saidOnTheScreen(): string
     {
-        return sprintf('stacks.room.level.%s', $this->value);
+        return match ($this) {
+            self::Unknown, self::Ample, self::Advisory, self::Warning, self::Critical, self::Exhausted => sprintf('stacks.room.level.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

@@ -286,31 +286,63 @@ it('reads a rehearsed answer, a list that may be short and a client filing outsi
 });
 
 // `queue` is stood in for and not judged: each case is a payload the contract does not describe, which no stack sends.
+it('reads a word this app has no word for as something, with the rest of the queue as it came', function (array $known, array $unknown, string $word, string $read): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfItsQueue($known)))]);
+    $knownSaid = everythingTheQueueSays(new Healers(new PinnedClients()));
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfItsQueue($unknown)))]);
+
+    expect(everythingTheQueueSays(new Healers(new PinnedClients())))->toBe(str_replace($word, $read, $knownSaid))
+        ->and($knownSaid)->toContain($word);
+})->with([
+    'a switch' => [['healing' => 'on'], ['healing' => 'sometimes'], 'healing on', 'healing something'],
+    'a class' => [
+        ['items' => [['service' => 'sonarr', 'release' => 'A', 'class' => 'slow', 'why' => 'b', 'strikes' => 1]]],
+        ['items' => [['service' => 'sonarr', 'release' => 'A', 'class' => 'sulking', 'why' => 'b', 'strikes' => 1]]],
+        ' slow (b)', ' something (b)',
+    ],
+    'a next act' => [
+        ['items' => [['service' => 'sonarr', 'release' => 'A', 'class' => 'slow', 'why' => 'b', 'strikes' => 1, 'next' => ['remove', 'search']]]],
+        ['items' => [['service' => 'sonarr', 'release' => 'A', 'class' => 'slow', 'why' => 'b', 'strikes' => 1, 'next' => ['shrug', 'search']]]],
+        'next [remove,search]', 'next [something,search]',
+    ],
+    'an act' => [
+        ['runs' => [['at' => 1, 'rehearsed' => false, 'items' => [['service' => 'sonarr', 'release' => 'A', 'why' => 'b', 'acts' => [['act' => 'search', 'outcome' => 'done']]]]]]],
+        ['runs' => [['at' => 1, 'rehearsed' => false, 'items' => [['service' => 'sonarr', 'release' => 'A', 'why' => 'b', 'acts' => [['act' => 'shrug', 'outcome' => 'done']]]]]]],
+        '[search=done]', '[something=done]',
+    ],
+    'an outcome' => [
+        ['runs' => [['at' => 1, 'rehearsed' => false, 'items' => [['service' => 'sonarr', 'release' => 'A', 'why' => 'b', 'acts' => [['act' => 'remove', 'outcome' => 'done']]]]]]],
+        ['runs' => [['at' => 1, 'rehearsed' => false, 'items' => [['service' => 'sonarr', 'release' => 'A', 'why' => 'b', 'acts' => [['act' => 'remove', 'outcome' => 'maybe']]]]]]],
+        '[remove=done]', '[remove=something]',
+    ],
+    'something weaker' => [
+        ['runs' => [['at' => 1, 'rehearsed' => false, 'items' => [['service' => 'sonarr', 'release' => 'A', 'why' => 'b', 'acts' => [['act' => 'blocklist', 'outcome' => 'fell-back', 'instead' => 'search']]]]]]],
+        ['runs' => [['at' => 1, 'rehearsed' => false, 'items' => [['service' => 'sonarr', 'release' => 'A', 'why' => 'b', 'acts' => [['act' => 'blocklist', 'outcome' => 'fell-back', 'instead' => 'shrug']]]]]]],
+        'instead search', 'instead something',
+    ],
+]);
+
 it('refuses what it cannot read, rather than drawing a refused act as one that was done', function (array $changed): void {
     MockClient::destroyGlobal();
     MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfItsQueue($changed)))]);
 
     expect(everythingTheQueueSays(new Healers(new PinnedClients())))->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a switch it has no case for' => [['healing' => 'sometimes']],
     'strikes needed below nothing' => [['strikes_needed' => -1]],
     'a grace below nothing' => [['grace_s' => -1]],
     'no word on whether the list is short' => [['incomplete' => 'no']],
     'no word on whether it was rehearsed' => [['rehearsed' => null]],
     'a moment before the epoch' => [['classified_at' => -1]],
-    'a class it has no case for' => [['items' => [['service' => 'sonarr', 'release' => 'A', 'class' => 'sulking', 'why' => 'b', 'strikes' => 1]]]],
     'strikes below nothing' => [['items' => [['service' => 'sonarr', 'release' => 'A', 'class' => 'slow', 'why' => 'b', 'strikes' => -1]]]],
     'an item held by no service' => [['items' => [['service' => ' ', 'release' => 'A', 'class' => 'slow', 'why' => 'b', 'strikes' => 1]]]],
     'an item with no release' => [['items' => [['service' => 'sonarr', 'class' => 'slow', 'why' => 'b', 'strikes' => 1]]]],
-    'a next act it has no case for' => [['items' => [['service' => 'sonarr', 'release' => 'A', 'class' => 'slow', 'why' => 'b', 'strikes' => 1, 'next' => ['shrug']]]]],
     'a next act that is not a word' => [['items' => [['service' => 'sonarr', 'release' => 'A', 'class' => 'slow', 'why' => 'b', 'strikes' => 1, 'next' => [7]]]]],
     'an item that is not an object' => [['items' => ['sonarr']]],
     'items that are not a list' => [['items' => 'sonarr']],
     'an unreachable service with no reason' => [['unreachable' => [['service' => 'radarr']]]],
     'a run with no time' => [['runs' => [['rehearsed' => false]]]],
-    'an act it has no case for' => [['runs' => [['at' => 1, 'rehearsed' => false, 'items' => [['service' => 'sonarr', 'release' => 'A', 'why' => 'b', 'acts' => [['act' => 'shrug', 'outcome' => 'done']]]]]]]],
-    'an outcome it has no case for' => [['runs' => [['at' => 1, 'rehearsed' => false, 'items' => [['service' => 'sonarr', 'release' => 'A', 'why' => 'b', 'acts' => [['act' => 'remove', 'outcome' => 'maybe']]]]]]]],
-    'something weaker it has no case for' => [['runs' => [['at' => 1, 'rehearsed' => false, 'items' => [['service' => 'sonarr', 'release' => 'A', 'why' => 'b', 'acts' => [['act' => 'blocklist', 'outcome' => 'fell-back', 'instead' => 'shrug']]]]]]]],
     'an act that is not an object' => [['runs' => [['at' => 1, 'rehearsed' => false, 'items' => [['service' => 'sonarr', 'release' => 'A', 'why' => 'b', 'acts' => ['remove']]]]]]],
     'a run that is not an object' => [['runs' => [1]]],
 ]);

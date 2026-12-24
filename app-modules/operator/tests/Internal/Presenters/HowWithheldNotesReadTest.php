@@ -8,6 +8,7 @@ use function expect;
 use function it;
 
 use Modules\Kernel\Api\HowTheNotesStand;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Operator\Internal\Presenters\HowWithheldNotesRead;
 
 it('says why the notes are withheld, and what that means', function (HowTheNotesStand $notes, string $said, string $means): void {
@@ -27,6 +28,13 @@ it('says notes not written for this copy are still to come, unless the stack say
     'not written yet' => [HowTheNotesStand::Pending, 'stacks.versions.notes_pending'],
     'out of step' => [HowTheNotesStand::Stale, 'stacks.versions.notes_stale'],
 ]);
+
+it('says notes standing in a word this app has no word for in the words every set shares, with no meaning beside it', function (): void {
+    $withheld = new HowWithheldNotesRead()->of(HowTheNotesStand::Something);
+
+    expect($withheld?->said)->toBe(TheWordsForSomethingElse::SAID)
+        ->and($withheld?->meansSaid)->toBe('');
+});
 
 it('withholds nothing where the notes describe the running build', function (): void {
     expect(new HowWithheldNotesRead()->of(HowTheNotesStand::Current))->toBeNull();

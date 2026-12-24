@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use function array_key_exists;
-use function array_map;
 use function implode;
 use function is_array;
 use function is_bool;
@@ -20,6 +19,7 @@ use Modules\Kernel\Api\WhereADownloadStands;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Sdk\Api\Fields\StopSeedingField;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -31,9 +31,9 @@ use Modules\Sdk\Internal\Wire;
  * operator who agreed is owed what happened, and above all whether it was
  * only rehearsed.
  *
- * Every word is required to be one this app has a case for and every figure
- * a count; anything else is refused with {@see StopSeedingIsUnreadable}, never
- * defaulted.
+ * Every word is read through its set, a word this app has no word for read as
+ * `Something`, and every figure is required to be a count; anything else is
+ * refused with {@see StopSeedingIsUnreadable}, never defaulted.
  */
 final readonly class WhatLettingItGoComesTo
 {
@@ -114,11 +114,11 @@ final readonly class WhatLettingItGoComesTo
         $standing = self::table($row, $path, WireField::Standing);
         $said = self::text($standing, self::path($path, WireField::Standing), WireField::Standing);
 
-        return match (WhereADownloadStands::tryFrom($said)) {
+        return match (TheWord::in(WhereADownloadStands::tryFrom($said), WhereADownloadStands::Something)) {
             WhereADownloadStands::NeverImported => ADownloadOnDisk::neverImported($name, $bytes, $consequence),
             WhereADownloadStands::Seeding => ADownloadOnDisk::seeding($name, $bytes, self::ratio(self::count($standing, self::path($path, WireField::Ratio), WireField::Ratio)), $consequence),
             WhereADownloadStands::LeftAlone => ADownloadOnDisk::leftAlone($name, $bytes, $consequence),
-            null => throw StopSeedingIsUnreadable::word(self::path($path, WireField::Standing), $said, ...array_map(static fn(WhereADownloadStands $case): string => $case->value, WhereADownloadStands::cases())),
+            WhereADownloadStands::Something => ADownloadOnDisk::standingUnnamed($name, $bytes, $consequence),
         };
     }
 

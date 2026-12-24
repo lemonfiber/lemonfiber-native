@@ -112,6 +112,12 @@ final readonly class Change
         return $this->reversal;
     }
 
+    /** Whether putting it back may be offered: not where how far it goes back is a word this app has no word for. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->reversal);
+    }
+
     /** How many changes the operation that made it made, this one among them. */
     public function alongside(): int
     {

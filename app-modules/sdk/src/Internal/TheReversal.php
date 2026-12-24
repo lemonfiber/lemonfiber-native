@@ -116,7 +116,7 @@ final readonly class TheReversal
 
         $said = self::text($row[WireField::Action->value], WireField::Reversed, WireField::Does, $position);
 
-        return WhatGoingBackDoes::tryFrom($said) ?? throw UndoIsUnreadable::does($said, $position);
+        return TheWord::in(WhatGoingBackDoes::tryFrom($said), WhatGoingBackDoes::Something);
     }
 
     /**

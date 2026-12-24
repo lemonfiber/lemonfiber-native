@@ -20,6 +20,7 @@ use Modules\Sdk\Internal\Endings;
 use Modules\Sdk\Internal\MovesInPlaceSent;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\StackEditsSent;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -92,6 +93,6 @@ final readonly class Standings
             throw UpkeepIsUnreadable::missing(WireField::State);
         }
 
-        return AgainstThePins::tryFrom($said) ?? throw UpkeepIsUnreadable::state($said);
+        return TheWord::in(AgainstThePins::tryFrom($said), AgainstThePins::Something);
     }
 }

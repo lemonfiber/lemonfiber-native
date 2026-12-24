@@ -66,6 +66,14 @@ it('offers nothing where the stack said every service is on its pin', function (
         ->and(fn(): TakingAnUpdate => TakingAnUpdate::offeredBy($current))->toThrow(NothingToTake::class, 'current');
 });
 
+it('offers nothing where the pins stand in a word this app has no word for, and says so in the shared word', function (): void {
+    $unknown = aReadingWhosePinsSay(AgainstThePins::Something, Services::these(ServiceId::called('jellyfin')));
+
+    expect($unknown->hasSomethingToOffer())->toBeFalse()
+        ->and(fn(): TakingAnUpdate => TakingAnUpdate::offeredBy($unknown))
+        ->toThrow(NothingToTake::class, 'The stack said its services are `something` and offered nothing to take, so no update can be agreed to.');
+});
+
 it('offers the update where the stack said one is available', function (): void {
     $available = aReadingWhosePinsSay(AgainstThePins::UpdatesAvailable, Services::these(ServiceId::called('jellyfin')));
 

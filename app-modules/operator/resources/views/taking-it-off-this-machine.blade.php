@@ -204,27 +204,32 @@
             <x-operator::note>{{ __('uninstall.nothing_coming') }}</x-operator::note>
         @endforelse
 
-        @if ($this->answer()->reading->coming !== [])
-            <x-operator::note>{{ __('uninstall.interrupts') }}</x-operator::note>
-            <x-operator::offered-action
-                :label="__('uninstall.wait', ['agree' => __($this->answer()->reading->agreeSaid, ['figure' => $this->answer()->reading->frees->figure, 'unit' => __($this->answer()->reading->frees->unit)])])"
-                tap="waitThenGo()"
-                :offer="$this->offered(TakingItOff::TakeItOff)"
-                :disabled="$this->stillToAcknowledge()"
-            />
-            <x-operator::offered-action
-                :label="__('uninstall.go_ahead_now', ['agree' => __($this->answer()->reading->agreeSaid, ['figure' => $this->answer()->reading->frees->figure, 'unit' => __($this->answer()->reading->frees->unit)])])"
-                tap="goAhead()"
-                :offer="$this->offered(TakingItOff::TakeItOff)"
-                :disabled="$this->stillToAcknowledge()"
-            />
+        @if ($this->answer()->reading->notOffered !== '')
+            {{-- A removal this app has no word for is said, and no yes is offered for it. --}}
+            <x-operator::emphasis>{{ __($this->answer()->reading->notOffered) }}</x-operator::emphasis>
         @else
-            <x-operator::offered-action
-                :label="__($this->answer()->reading->agreeSaid, ['figure' => $this->answer()->reading->frees->figure, 'unit' => __($this->answer()->reading->frees->unit)])"
-                tap="goAhead()"
-                :offer="$this->offered(TakingItOff::TakeItOff)"
-                :disabled="$this->stillToAcknowledge()"
-            />
+            @if ($this->answer()->reading->coming !== [])
+                <x-operator::note>{{ __('uninstall.interrupts') }}</x-operator::note>
+                <x-operator::offered-action
+                    :label="__('uninstall.wait', ['agree' => __($this->answer()->reading->agreeSaid, ['figure' => $this->answer()->reading->frees->figure, 'unit' => __($this->answer()->reading->frees->unit)])])"
+                    tap="waitThenGo()"
+                    :offer="$this->offered(TakingItOff::TakeItOff)"
+                    :disabled="$this->stillToAcknowledge()"
+                />
+                <x-operator::offered-action
+                    :label="__('uninstall.go_ahead_now', ['agree' => __($this->answer()->reading->agreeSaid, ['figure' => $this->answer()->reading->frees->figure, 'unit' => __($this->answer()->reading->frees->unit)])])"
+                    tap="goAhead()"
+                    :offer="$this->offered(TakingItOff::TakeItOff)"
+                    :disabled="$this->stillToAcknowledge()"
+                />
+            @else
+                <x-operator::offered-action
+                    :label="__($this->answer()->reading->agreeSaid, ['figure' => $this->answer()->reading->frees->figure, 'unit' => __($this->answer()->reading->frees->unit)])"
+                    tap="goAhead()"
+                    :offer="$this->offered(TakingItOff::TakeItOff)"
+                    :disabled="$this->stillToAcknowledge()"
+                />
+            @endif
         @endif
 
         <x-operator::quiet-action :label="__('uninstall.choose_again')" tap="chooseAgain()" />

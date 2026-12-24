@@ -342,11 +342,39 @@ it('reads the removal chosen, and only a word naming one of the four', function 
     $screen = theTakingItOffScreen($removing);
     $screen->choose('everything');
     $screen->answer();
+    $screen->choose('something');
+    $screen->answer();
     $screen->choose('media');
     $screen->answer();
 
     expect($removing->asked())->toBe(['read:stop', 'read:media'])
         ->and($screen->tier)->toBe('media');
+});
+
+it('says a removal the stack names in a word this app has no word for, offers no yes in its place, and sends none when the yes is asked anyway', function (): void {
+    $removing = aStackTakingItOffTo(aReadingOfTakingItOff(WhichRemoval::Something, coming: [SomethingStillComing::named('A film', 40)]), WhereTakingItOffGot::rehearsed());
+    $screen = aRemovalChosenAndRead($removing, WhichRemoval::Services);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->goAhead();
+    $screen->waitThenGo();
+
+    expect($drawn->said())->toContain(__('words.something_else'))
+        ->and($drawn->said())->toContain(__('words.update_to_do_it'))
+        ->and($drawn->said())->toContain('lemonfiber-gluetun')
+        ->and($drawn->said())->toContain(aLineOnTheUninstallScreen('uninstall.coming_line', ['name' => 'A film', 'progress' => 40]))
+        ->and($drawn->offers())->toContain(aLineOnTheUninstallScreen('uninstall.choose_again'))
+        ->and(array_filter($drawn->offers(), static fn(string $offer): bool => str_contains($offer, aLineOnTheUninstallScreen('words.something_else'))))->toBe([])
+        ->and($removing->asked())->toBe(['read:services'])
+        ->and($screen->agreedTo)->toBe('');
+});
+
+it('reads no removal while the one held is a word this app has no word for', function (): void {
+    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff());
+    $screen = theTakingItOffScreen($removing);
+    $screen->tier = WhichRemoval::Something->value;
+
+    expect($screen->answer()->chosen)->toBeFalse()
+        ->and($removing->asked())->toBe([]);
 });
 
 it('says how much of it was read before anything else, then every line going, what is kept and why, and what goes takes', function (): void {

@@ -19,6 +19,7 @@ use Modules\Kernel\Api\WhereItStopsShort;
 use Modules\Sdk\Api\Fields\HistoryField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -193,7 +194,7 @@ final readonly class Records
     {
         $said = self::text($row, WireField::Reversal, $position);
 
-        return HowFarItGoesBack::tryFrom($said) ?? throw HistoryIsUnreadable::reversal($said, $position);
+        return TheWord::in(HowFarItGoesBack::tryFrom($said), HowFarItGoesBack::Something);
     }
 
     /**

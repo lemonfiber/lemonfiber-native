@@ -16,16 +16,19 @@ use function sprintf;
  * conversation.
  *
  * An app that offered *undo* would be promising whichever of the two it happens
- * to get. Where the stack named neither, there is no case here to hold it: the
- * absence is `null` at the call site, and nothing on this type can be mistaken
- * for a way back that does not exist.
+ * to get. A way back named in a word this app has no word for is
+ * `Something`: shown as such, and the undo it names is not offered.
  */
-enum HowToUndoIt: string
+#[DecidesAnAct]
+enum HowToUndoIt: string implements AWordFromTheStack
 {
     /** Put the previous version back. */
     case Rollback = 'rollback';
     /** Put back the snapshot taken before the run. */
     case Restore = 'restore';
+
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 
     /**
      * What a screen says this is.
@@ -35,7 +38,10 @@ enum HowToUndoIt: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('updates.undo.%s', $this->value);
+        return match ($this) {
+            self::Rollback, self::Restore => sprintf('updates.undo.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 
     /**

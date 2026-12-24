@@ -10,7 +10,7 @@ namespace Modules\Kernel\Api;
  * The wire's four tags, each deciding which of {@see WhereTakingItOffGot}'s
  * constructors a reading answers with and which fields beside it are read.
  */
-enum WhereTheUninstallStands: string
+enum WhereTheUninstallStands: string implements AWordFromTheStack
 {
     /** Everything is listed with its size, and nothing has been removed. */
     case Surveyed = 'surveyed';
@@ -23,4 +23,7 @@ enum WhereTheUninstallStands: string
 
     /** Some of it could not be removed. */
     case Partial = 'partial';
+
+    /** A word the stack says here that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 }
