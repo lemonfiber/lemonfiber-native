@@ -27,6 +27,12 @@ final readonly class AnAlertsSort
         return $this->kind;
     }
 
+    /** Whether its kind may be switched off: not where the kind is one this app has no word for, which always reaches the phone. */
+    public function isOffered(): bool
+    {
+        return TheActItDecides::isOffered($this->kind);
+    }
+
     /** How much it matters. */
     public function severity(): Severity
     {

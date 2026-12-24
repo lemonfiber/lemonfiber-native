@@ -20,6 +20,7 @@ use Modules\Kernel\Api\Remedies;
 use Modules\Kernel\Api\Report;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\TheHealthSummary;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatARunCovers;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatStoppedMoving;
@@ -127,6 +128,29 @@ it('offers running every check on Health, and a family\'s checks while that fami
         ->and($health->goes()->about(AStacksScreen::RunChecks, WhatARunCovers::theFamily(Category::Vpn)))->toBe(AStacksScreen::RunChecks->forTheStacks($stack, WhatARunCovers::theFamily(Category::Vpn)))
         ->and(WhereAScreenCanSendYou::theScreenAt($health->goes()->about(AStacksScreen::RunChecks, WhatARunCovers::theFamily(Category::Vpn))))->toBe(WhatRunningChecksDisturbs::class)
         ->and(WhereAScreenCanSendYou::theScreenAt($health->goes()->about(AStacksScreen::RunChecks, WhatARunCovers::everyCheck())))->toBe(WhatRunningChecksDisturbs::class);
+});
+
+it('offers no run of a family this app has no word for while it is read, and says the app has to be updated to run it', function (): void {
+    $health = TheHealthScreenOfTheLoft::theHealthScreen(AStackThatWasAsked::saying(aReportBeforeTheRun()));
+    $health->read(Category::Something->value);
+    $drawn = WhatTheDeviceWouldDraw::by($health);
+    $somethingElse = __(TheWordsForSomethingElse::SAID);
+
+    expect(array_map(static fn(ARunOffered $run): string => $run->notOffered, $health->runsOffered()))->toBe(['', TheWordsForSomethingElse::NOT_OFFERED])
+        ->and($drawn->said())->toContain(__(TheWordsForSomethingElse::NOT_OFFERED))
+        ->and($drawn->offers())->toContain(__('health.run_every.offer_every'))
+        ->and($drawn->offers())->not->toContain(__('health.run_every.offer_family', ['family' => is_string($somethingElse) ? $somethingElse : '']));
+});
+
+it('runs nothing on a route naming a family this app has no word for', function (): void {
+    $running = AStackThatRunsChecks::answering(WhatBecameOfTheWork::noOutcome());
+    $screen = theScreenRunningChecks(AStackThatWasAsked::saying(aReportBeforeTheRun()), $running, Category::Something);
+    $screen->run();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($running->ran())->toBe([])
+        ->and($drawn->said())->toContain(__(HowARunOfChecksReads::UNKNOWN))
+        ->and($drawn->offers())->not->toContain(__('health.run_every.run_it'));
 });
 
 it('offers nothing to run on a route that names no run this app knows', function (): void {

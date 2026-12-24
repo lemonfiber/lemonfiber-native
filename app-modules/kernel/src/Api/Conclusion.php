@@ -22,8 +22,15 @@ use function sprintf;
  * moving a case is a failing test rather than a screen that quietly reorders
  * itself.
  */
-enum Conclusion: string
+enum Conclusion: string implements AWordFromTheStack
 {
+    /**
+     * Something the stack names in a word this app has no word for.
+     *
+     * Declared first, so it is ranked as the worst: what it means is not known here.
+     */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /** Not working. */
     case Failed = 'fail';
 
@@ -75,6 +82,9 @@ enum Conclusion: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.conclusion.%s', $this->value);
+        return match ($this) {
+            self::Failed, self::Unverified, self::Warned, self::Passed, self::Skipped => sprintf('health.conclusion.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

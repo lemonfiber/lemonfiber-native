@@ -20,6 +20,7 @@ use Modules\Kernel\Api\WhatTheOperatorIsTold;
 use Modules\Kernel\Api\WhetherItIsHeard;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -56,7 +57,7 @@ final readonly class WhatIsTold
     }
 
     /**
-     * Every kind of notification the stack raises, refusing any this app has no case for.
+     * Every kind of notification the stack raises, a kind this app has no word for read as such.
      *
      * @param  array<mixed>           $data
      * @return list<KindOfNotification>
@@ -66,8 +67,9 @@ final readonly class WhatIsTold
         $kinds = [];
 
         foreach (InTheOrderSent::rows(Required::rows($data, WireField::Kinds, AlertsAreUnreadable::missing(WireField::Kinds))) as $position => $said) {
-            $kinds[] = (is_string($said) ? KindOfNotification::tryFrom($said) : null)
-                ?? throw AlertsAreUnreadable::kind(is_string($said) ? $said : '', $position);
+            $kinds[] = is_string($said)
+                ? TheWord::in(KindOfNotification::tryFrom($said), KindOfNotification::Something)
+                : throw AlertsAreUnreadable::kind($position);
         }
 
         return $kinds;

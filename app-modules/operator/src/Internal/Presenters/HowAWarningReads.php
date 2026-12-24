@@ -47,6 +47,7 @@ final readonly class HowAWarningReads
             nothingWrong: fn(): TheWarningTurnedOutToBe => new TheWarningTurnedOutToBe(HowTheReadingWent::itCameBack()),
             wentWrong: fn(Code $code, string $meaning, Remedies $remedies): TheWarningTurnedOutToBe => $this->raised($finding, $meaning, $remedies),
             couldNotSay: fn(): TheWarningTurnedOutToBe => new TheWarningTurnedOutToBe(HowTheReadingWent::itCameBack()),
+            somethingElse: fn(): TheWarningTurnedOutToBe => new TheWarningTurnedOutToBe(HowTheReadingWent::itCameBack()),
         );
     }
 

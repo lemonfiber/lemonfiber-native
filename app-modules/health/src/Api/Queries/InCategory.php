@@ -6,6 +6,7 @@ namespace Modules\Health\Api\Queries;
 
 use Modules\Kernel\Api\Category;
 use Modules\Kernel\Api\Findings;
+use Modules\Kernel\Api\WhatARunCovers;
 
 /**
  * The findings from one family of checks, and nothing else.
@@ -29,10 +30,18 @@ use Modules\Kernel\Api\Findings;
  * nothing, or where the checks that fill it do not exist yet. It is not a
  * missing report and it is not an error, which is why this returns `Findings`
  * rather than anything that could refuse.
+ *
+ * It narrows to the findings a run of that family would check again, as
+ * {@see WhatARunCovers} says; whether that run may be offered is asked there.
  */
 final readonly class InCategory
 {
-    public function __construct(private Category $category) {}
+    private WhatARunCovers $family;
+
+    public function __construct(Category $category)
+    {
+        $this->family = WhatARunCovers::theFamily($category);
+    }
 
     public function over(Findings $findings): Findings
     {
@@ -42,7 +51,7 @@ final readonly class InCategory
         $kept = [];
 
         foreach ($findings as $finding) {
-            if ($finding->category() === $this->category) {
+            if ($this->family->covers($finding)) {
                 $kept[] = $finding;
             }
         }

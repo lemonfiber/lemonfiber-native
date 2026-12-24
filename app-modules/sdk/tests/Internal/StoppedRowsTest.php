@@ -140,11 +140,15 @@ it('refuses a row missing a field it insists on', function (): void {
     }
 });
 
-it('refuses a kind of stopped it does not read, naming the kinds it does', function (): void {
-    expect(whyTheStoppedRowsWereRefused(['stuck' => [aStoppedRow(), aStoppedRow(['stall' => 'sulking'])]]))
-        ->toContain('Stopped row 1 ')
-        ->toContain('`sulking`')
-        ->toContain('`redownload-loop`, `repeated-import-failure`, `completed-not-imported`, `orphaned`, `stalled-download`, `waiting-indefinitely`, `slow`');
+it('reads a kind of stopped it has no word for as such, and the rest of the row and its siblings as they came', function (): void {
+    [$first, $second] = theStoppedRowsIn([aStoppedRow(), aStoppedRow(['stall' => 'from-a-newer-stack', 'name' => 'Held at the gate'])]);
+
+    expect($first->how())->toBe(HowItStopped::RepeatedImportFailure)
+        ->and($second->how())->toBe(HowItStopped::Something)
+        ->and($second->name())->toBe('Held at the gate')
+        ->and($second->items())->toBe(20)
+        ->and($second->blocking())->toBe('Access to the path is denied.')
+        ->and($second->heldFor()->inSeconds())->toBe(10_800);
 });
 
 it('hands a blank name and a count of nothing to the value that refuses them', function (): void {

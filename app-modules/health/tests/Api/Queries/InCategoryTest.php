@@ -90,3 +90,7 @@ it('composes with WorstFirst, in the order it is written', function (): void {
     // report: narrowing happened first, which is what the reading order says.
     expect(namesIn($worstInNetwork))->toBe(['network.bindings', 'network.ports']);
 });
+
+it('narrows to a family this app has no word for like any other', function (): void {
+    expect(namesIn(new InCategory(Category::Something)->over(Findings::of(found('vpn.one', Category::Vpn), found('newer.one', Category::Something)))))->toBe(['newer.one']);
+});

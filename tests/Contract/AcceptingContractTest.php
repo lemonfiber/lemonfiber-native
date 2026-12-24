@@ -189,10 +189,17 @@ it('comes away with the obstacle where the stack could not be asked or read', fu
 ]);
 
 it('reads a report it cannot read as an answer it could not read', function (): void {
-    $finished = MockResponse::make((string) json_encode(whatAStackSaysOnceAWarningIsAccepted('forgotten')));
+    $aStateThatIsNotAWord = str_replace('"state":"suppressed"', '"state":7', (string) json_encode(whatAStackSaysOnceAWarningIsAccepted()));
+
+    expect(whatAcceptingCameTo(anAcceptorAnswered(MockResponse::make($aStateThatIsNotAWord))->whatBecameOf(aStackWhoseWarningIsAccepted(), Session::of('a-session-not-a-secret'), Job::named('a-job'))))
+        ->toBe(KindOfObstacle::AnswerCouldNotBeRead->name);
+});
+
+it('reads a warning in a state it has no word for as a choice still to be made, beside the rest of the report', function (): void {
+    $finished = MockResponse::make((string) json_encode(whatAStackSaysOnceAWarningIsAccepted('from-a-newer-stack')));
 
     expect(whatAcceptingCameTo(anAcceptorAnswered($finished)->whatBecameOf(aStackWhoseWarningIsAccepted(), Session::of('a-session-not-a-secret'), Job::named('a-job'))))
-        ->toBe(KindOfObstacle::AnswerCouldNotBeRead->name);
+        ->toBe('vpn.contained=Unanswered');
 });
 
 it('reads a handle it cannot follow as an answer it could not read', function (): void {

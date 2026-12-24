@@ -51,6 +51,7 @@ it('draws a finding the operator must be shown now as broken, and the rest as wa
     'error' => [Severity::Error, Tone::Trouble],
     'warning' => [Severity::Warning, Tone::Attention],
     'advisory' => [Severity::Advisory, Tone::Attention],
+    'a severity this app has no word for' => [Severity::Something, Tone::Trouble],
 ]);
 
 it('draws a stopped stack and failures only advisory as wanting a look, a healthy one as fine, and one nobody can tell as unknown', function (HowItStands $standing, Tone $tone): void {
@@ -64,4 +65,5 @@ it('draws a stopped stack and failures only advisory as wanting a look, a health
     'broken' => [HowItStands::Broken, Tone::Trouble],
     'critical' => [HowItStands::Critical, Tone::Trouble],
     'unknown' => [HowItStands::Unknown, Tone::Unknown],
+    'a standing this app has no word for' => [HowItStands::Something, Tone::Unknown],
 ]);

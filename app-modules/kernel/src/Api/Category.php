@@ -23,8 +23,12 @@ use function sprintf;
  * No label. What a screen shows for a category is text a person reads, so it
  * comes from the translator against a key — a name written here would be
  * English on a Dutch phone.
+ *
+ * It decides which checks a run of one family runs, so a family this app has
+ * no word for is shown and its run is not offered.
  */
-enum Category: string
+#[DecidesAnAct]
+enum Category: string implements AWordFromTheStack
 {
     /** Docker present, the daemon reachable, the platform understood. */
     case Environment = 'environment';
@@ -53,6 +57,9 @@ enum Category: string
     /** Drift from lemonfiber-managed state, permissions, manifest validity. */
     case Config = 'config';
 
+    /** Something the stack names in a word this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
+
     /**
      * What this part of the machine is called on a screen, as a key.
      *
@@ -64,6 +71,9 @@ enum Category: string
      */
     public function saidOnTheScreen(): string
     {
-        return sprintf('health.category.%s', $this->value);
+        return match ($this) {
+            self::Environment, self::Storage, self::Network, self::Vpn, self::Credentials, self::Services, self::Providers, self::Queue, self::Config => sprintf('health.category.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
     }
 }

@@ -14,6 +14,7 @@ use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Overall;
 use Modules\Kernel\Api\Report;
@@ -147,6 +148,15 @@ it('comes away from a run of every check, or of a family, with the job the stack
     'every check' => [WhatARunCovers::everyCheck(), ['only' => null, 'disruptive' => true]],
     'a family' => [WhatARunCovers::theFamily(Category::Vpn), ['only' => 'vpn', 'disruptive' => true]],
 ]);
+
+it('sends no run of a family this app has no word for, which no request leaves the app for', function (): void {
+    $running = aCheckRunnerAnswered(aCheckRunTakenOn(AStackThatRunsChecks::THE_RUN));
+
+    expect(static fn(): WhatBecameOfTheWork => $running->runEvery(aStackWhoseCheckIsRun(), Session::of('a-session-not-a-secret'), WhatARunCovers::theFamily(Category::Something)))
+        ->toThrow(NotAWordToSend::class);
+
+    MockClient::global()->assertNothingSent();
+});
 
 it('reads the report the run came to', function (): void {
     $finished = MockResponse::make((string) json_encode(whatAStackSaysOnceTheCheckRan()));

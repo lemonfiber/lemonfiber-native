@@ -158,7 +158,7 @@ final class WhatEachStackMayTellThisPhone extends NativeComponent implements Tak
     {
         $floor = Severity::tryFrom($severity);
 
-        if ($floor instanceof Severity) {
+        if ($floor instanceof Severity && $floor->mayBeAFloor()) {
             $this->chose($stack, fn(StackId $id): WhatMayReachThePhone => $this->choosing->tellProblemsFrom($id, $floor));
         }
     }

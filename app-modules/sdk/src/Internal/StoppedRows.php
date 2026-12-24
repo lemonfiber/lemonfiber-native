@@ -68,7 +68,7 @@ final readonly class StoppedRows
     {
         $said = self::text($row, WireField::Stall, $position);
 
-        return HowItStopped::tryFrom($said) ?? throw SummaryIsUnreadable::stall($said, $position);
+        return TheWord::in(HowItStopped::tryFrom($said), HowItStopped::Something);
     }
 
     /** @param array<mixed> $row */
