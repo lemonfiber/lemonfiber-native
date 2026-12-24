@@ -17,7 +17,7 @@ use Modules\Kernel\Api\ARecipe;
 use Modules\Kernel\Api\ARecipeRun;
 use Modules\Kernel\Api\ARunPutBack;
 use Modules\Kernel\Api\AShapeTaken;
-use Modules\Kernel\Api\HowAnImageIsVouchedFor;
+use Modules\Kernel\Api\AYesBesideAnInstall;
 use Modules\Kernel\Api\HowItsSourceStands;
 use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\TheAnswersOutOfContract;
@@ -142,10 +142,13 @@ final readonly class HowAPluginAccountReads
             notPutBack: static fn(): AsText => AsText::nothing(),
         );
 
+        $yes = WhetherAYesIsOffered::where($agreeable, AYesBesideAnInstall::isOffered($install));
+
         return new APluginInstallAsShown(
             plugin: $this->plugin($install->would(), HowItsSourceStands::notSaid(), $approved, TheAnswersOutOfContract::these()),
             isAReading: $install->isAReading(),
-            agreeable: $agreeable,
+            agreeable: $yes->agreeable,
+            notOffered: $yes->notOffered,
             headline: $this->headline($install),
             changes: $changes,
             proofs: $proofs,
@@ -327,11 +330,7 @@ final readonly class HowAPluginAccountReads
                 service: $image->service()->named(),
                 image: $image->image(),
                 digest: $image->digest()->said(),
-                said: match ($image->standing()) {
-                    HowAnImageIsVouchedFor::Signed => 'plugins.image_signed',
-                    HowAnImageIsVouchedFor::Unproven => 'plugins.image_unproven',
-                    HowAnImageIsVouchedFor::Refused => 'plugins.image_refused',
-                },
+                said: $image->standing()->saidOnTheScreen(),
                 because: $image->said(),
             );
         }
@@ -411,7 +410,7 @@ final readonly class HowAPluginAccountReads
             $asks[] = $input->ask();
         }
 
-        return new ARecipeAsShown(title: $recipe->title(), why: $recipe->why(), steps: $steps, pairs: $pairs, onDemand: $recipe->runs() === WhenARecipeRuns::Demand, asks: $asks);
+        return new ARecipeAsShown(title: $recipe->title(), why: $recipe->why(), steps: $steps, pairs: $pairs, onDemand: $recipe->runs() === WhenARecipeRuns::Demand, asks: $asks, notOffered: WhetherAYesIsOffered::where(agreeable: true, saidInWordsThisAppHas: $recipe->isOffered())->notOffered);
     }
 
     /** One service taking a privileged shape, with its switch's place where the screen offers one. */

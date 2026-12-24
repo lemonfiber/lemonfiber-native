@@ -296,8 +296,6 @@ it('a report this app cannot read is an answer it could not read, never a shorte
     expect(whatBecameOfTheVerb(new Supervisors(new PinnedClients(), SequencedEntropy::counting())))->toEqual(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
     'no word on whether it was rehearsed' => [['rehearsed' => 'no']],
-    'a condition this app has no word for' => [['condition' => 'fine']],
-    'a service in a state this app has no word for' => [['services' => [['id' => 'sonarr', 'name' => 'Sonarr', 'describes' => '', 'profile' => 'tv', 'forms' => [], 'state' => 'resting', 'criticality' => 'core', 'depends_on' => []]]]],
     'a declined start with a blank reason' => [['held' => ' ']],
     'a port held by nothing named' => [['port_conflicts' => [['port' => 8096, 'wanted_by' => 'jellyfin', 'held_by' => '']]]],
     'no plan' => [['plan' => null]],
@@ -323,3 +321,13 @@ it('stands in for a stack with a report the contract would accept', function ():
     expect(WhatTheContractAccepts::complaintsAbout('LifecycleEnvelope', whatAStackReportsOfARestart()))
         ->toBe([], "The report this suite stands in for a stack with is not one a stack would send.\n");
 });
+
+it('reads a report with a condition or a service state this app has no word for as a report, not as an answer it could not read', function (array $changed): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackReportsOfARestart($changed)))]);
+
+    expect(whatBecameOfTheVerb(new Supervisors(new PinnedClients(), SequencedEntropy::counting())))->not->toEqual(KindOfObstacle::AnswerCouldNotBeRead->value);
+})->with([
+    'a condition this app has no word for' => [['condition' => 'fine']],
+    'a service in a state this app has no word for' => [['services' => [['id' => 'sonarr', 'name' => 'Sonarr', 'describes' => '', 'profile' => 'tv', 'forms' => [], 'state' => 'resting', 'criticality' => 'core', 'depends_on' => []]]]],
+]);

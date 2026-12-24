@@ -21,6 +21,10 @@ final readonly class AGrantChangeAgreed
             throw AGrantChangeWasNotRead::before($how, $grant);
         }
 
+        if (! $grant->isOffered()) {
+            throw NotAWordToSend::for('grant');
+        }
+
         return new self($how, $grant, $reading->agreement());
     }
 

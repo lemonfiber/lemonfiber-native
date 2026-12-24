@@ -163,7 +163,7 @@ final readonly class Extenders implements ExtendingTheStack
 
     public function rehearseRunning(Stack $stack, Session $session, APlugin $plugin, ARecipe $recipe): HowExtendingItIsGoing
     {
-        return $this->asked($stack, $session, new PluginRunAction(plugin: $plugin->id(), recipe: $recipe->id()));
+        return $this->asked($stack, $session, new PluginRunAction(plugin: $plugin->id(), recipe: $recipe->toRun()));
     }
 
     public function run(Stack $stack, Session $session, ARecipeRunAgreed $agreed): HowExtendingItIsGoing

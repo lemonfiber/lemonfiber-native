@@ -220,7 +220,7 @@ final class WhatItHoldsToLetThemIn extends NativeComponent implements AwaitsAnOu
     {
         $grant = $this->theGrantAt($which);
 
-        if ($this->awaitsAnOutcome() || ! $grant instanceof ACredentialGrant || $grant->state() !== $standing) {
+        if ($this->awaitsAnOutcome() || ! $grant instanceof ACredentialGrant || $grant->state() !== $standing || ! $grant->isOffered()) {
             return;
         }
 

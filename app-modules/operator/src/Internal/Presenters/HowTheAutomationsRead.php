@@ -58,7 +58,7 @@ final readonly class HowTheAutomationsRead
         $tone = match ($proof->says()) {
             WhatTheProofSays::Working => Tone::Fine,
             WhatTheProofSays::Unproven => Tone::Attention,
-            WhatTheProofSays::Unknown => Tone::Unknown,
+            WhatTheProofSays::Unknown, WhatTheProofSays::Something => Tone::Unknown,
         };
 
         return new ItsProofAsShown(

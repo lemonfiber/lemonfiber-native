@@ -3,10 +3,11 @@
 declare(strict_types=1);
 
 use Modules\Kernel\Api\HowTheStackIsRunning;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 
 it('says what the whole stack amounts to, as a key', function (): void {
     foreach (HowTheStackIsRunning::cases() as $running) {
-        expect($running->saidOnTheScreen())->toBe(sprintf('health.running.%s', $running->value));
+        expect($running->saidOnTheScreen())->toBe($running === HowTheStackIsRunning::Something ? TheWordsForSomethingElse::SAID : sprintf('health.running.%s', $running->value));
     }
 });
 
@@ -19,5 +20,5 @@ it('only one of the four is everything running', function (): void {
 
 it('the order is worst first, which is the order a screen reads', function (): void {
     expect(array_map(static fn(HowTheStackIsRunning $r): string => $r->value, HowTheStackIsRunning::cases()))
-        ->toBe(['inactive', 'degraded', 'partial', 'active']);
+        ->toBe(['inactive', 'degraded', 'partial', 'active', 'something']);
 });

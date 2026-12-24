@@ -22,6 +22,10 @@ final readonly class ARecipeRunAgreed
             throw APluginActWasNotRehearsed::before(ExtendingIt::Run);
         }
 
+        if (! $recipe->isOffered()) {
+            throw NotAWordToSend::for('trigger');
+        }
+
         return new self($plugin->id(), $recipe->id(), $reading->agreement(), $approved->alsoIn($reading->approvals()));
     }
 

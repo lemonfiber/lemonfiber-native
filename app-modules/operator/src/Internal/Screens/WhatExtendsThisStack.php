@@ -272,7 +272,7 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
         $act = $this->act;
         $subject = $this->subject;
 
-        if (! $rehearsal instanceof ThePlugins || ! $act instanceof ExtendingIt || $subject === null) {
+        if (! $rehearsal instanceof ThePlugins || ! $act instanceof ExtendingIt || $subject === null || ! $rehearsal->isOffered()) {
             return;
         }
 

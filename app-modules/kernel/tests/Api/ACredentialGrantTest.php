@@ -21,6 +21,7 @@ use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ChangingAGrant;
 use Modules\Kernel\Api\CredentialGrantSaysNothing;
 use Modules\Kernel\Api\Instant;
+use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\Remarks;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
@@ -241,3 +242,16 @@ it('knows a reading of the plugins that names none of the operator\'s own, a ser
     'an install put back' => [APluginAsItArrives::thePutBack()],
     'a proof asked alone' => [APluginAsItArrives::theProof()],
 ]);
+
+it('holds a grant whose owner or standing this app has no word for as one nothing may be asked of, refusing it before anything is sent', function (): void {
+    $theirs = ACredentialGrant::ofSomeoneElse(APluginId::called('tdarr'), 'plex.token', Services::these(ServiceId::called('plex')), 'library-scan', AMomentAsWritten::unwritten());
+    $somehow = thePlexTokenGrantedTo('tdarr')->standing(WhetherAGrantCrosses::Something);
+    $read = AGrantChange::read(ChangingAGrant::Revoke, 'revoke-1', $theirs, Services::none(), WhatAnEndLeaves::said(held: false, rotate: ''));
+
+    expect([$theirs->whose(), $theirs->isOffered(), $somehow->isOffered(), thePlexTokenGrantedTo('tdarr')->isOffered()])->toBe([WhoseCredentialItIs::Something, false, false, true])
+        ->and(thePlexTokenGrantedTo('tdarr')->toBeChanged()->credential())->toBe('plex.token')
+        ->and(static fn(): ACredentialGrant => $theirs->toBeChanged())->toThrow(NotAWordToSend::class, 'A grant this app has no word for')
+        ->and(static fn(): ACredentialGrant => $somehow->toBeChanged())->toThrow(NotAWordToSend::class)
+        ->and(static fn(): AGrantChangeAgreed => AGrantChangeAgreed::after($read, ChangingAGrant::Revoke, $theirs))->toThrow(NotAWordToSend::class, 'A grant this app has no word for')
+        ->and(iterator_to_array(TheGrantsAsked::these(AGrantAsked::of($theirs, 'plex.token@tdarr'), AGrantAsked::of(thePlexTokenGrantedTo('tdarr'), 'plex.token@bazarr'))->approvals(), preserve_keys: false))->toBe(['plex.token@bazarr']);
+});

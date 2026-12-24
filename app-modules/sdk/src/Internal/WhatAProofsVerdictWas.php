@@ -79,7 +79,7 @@ final readonly class WhatAProofsVerdictWas
     }
 
     /**
-     * Every outcome a proof asked can come to, for a refusal of a word none of them is.
+     * Every outcome a proof asked can come to, for a refusal of `not_asked` where a proof was asked.
      *
      * @return list<string>
      */
@@ -88,7 +88,7 @@ final readonly class WhatAProofsVerdictWas
         $found = [];
 
         foreach (WhatAProofSays::cases() as $says) {
-            if ($says !== WhatAProofSays::NotAsked) {
+            if ($says !== WhatAProofSays::NotAsked && $says !== WhatAProofSays::Something) {
                 $found[] = $says->value;
             }
         }
@@ -117,13 +117,14 @@ final readonly class WhatAProofsVerdictWas
 
         $said = Required::text($verdict, WireField::Outcome, $unreadable(WireField::Outcome));
 
-        return match (WhatAProofSays::tryFrom($said)) {
+        return match (TheWord::in(WhatAProofSays::tryFrom($said), WhatAProofSays::Something)) {
             WhatAProofSays::Passed => WhatAProofCameTo::passed(),
             WhatAProofSays::Failed => WhatAProofCameTo::failed(PluginLines::under(PluginWireField::Faults->value, ...self::faults($verdict, $unreadable))),
             WhatAProofSays::Unproven => WhatAProofCameTo::unproven(Required::text($verdict, WireField::Why, $unreadable(WireField::Why))),
             WhatAProofSays::FailingAsDeclared => WhatAProofCameTo::failingAsDeclared(PluginLines::under(WireField::Reason->value, ...self::reasons($verdict, $unreadable))),
             WhatAProofSays::Open => WhatAProofCameTo::open(Required::text($verdict, WireField::Why, $unreadable(WireField::Why))),
-            WhatAProofSays::NotAsked, null => throw $unheard($said),
+            WhatAProofSays::Something => WhatAProofCameTo::something(),
+            WhatAProofSays::NotAsked => throw $unheard($said),
         };
     }
 

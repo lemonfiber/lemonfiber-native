@@ -20,6 +20,7 @@ use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Kernel\Api\TheServicesWaiting;
 use Modules\Kernel\Api\WhatElseIsRunning;
+use Modules\Kernel\Api\WhatItWouldNeed;
 use Modules\Sdk\Api\RosterIsUnreadable;
 use Modules\Sdk\Api\Rosters;
 
@@ -287,34 +288,22 @@ it('refuses a condition that is not a word', function (): void {
         ->toThrow(RosterIsUnreadable::class, 'condition');
 });
 
-it('refuses a condition this build has not heard of', function (): void {
-    expect(fn(): object => theRosterIn(aRosterSaying(['disturbs' => whatTheseVerbsCostOnTheWire(), 'condition' => 'brilliant', 'forms' => [], 'services' => []])))
-        ->toThrow(RosterIsUnreadable::class, 'brilliant');
+it('reads a condition this build has not heard of as something', function (): void {
+    expect(theRosterIn(aRosterSaying([...aRosterOf(), 'condition' => 'brilliant']))->running())->toBe(HowTheStackIsRunning::Something);
 });
 
-it('names what it does read, in the words the enum has', function (): void {
-    // The accepted list comes from `cases()` rather than from a sentence, so a
-    // word added to the contract cannot leave the message describing the
-    // vocabulary of the build before it.
-    //
-    // Quoted, and asserted quoted. The message is prose with a list inside it,
-    // and `degraded` bare in a sentence is a word a reader has to work out the
-    // status of — which is the whole difference between a message naming a
-    // vocabulary and one describing a machine.
-    expect(fn(): object => theRosterIn(aRosterSaying(['disturbs' => whatTheseVerbsCostOnTheWire(), 'condition' => 'brilliant', 'forms' => [], 'services' => []])))
-        ->toThrow(RosterIsUnreadable::class, sprintf('`%s`', HowTheStackIsRunning::Degraded->value));
+it('reads a state this build has not heard of as something, offering no verb for it', function (): void {
+    $daemon = [...theRosterIn(aRosterSaying(aRosterOf(['state' => 'thinking'])))][0];
+
+    expect($daemon->runs())->toBe(HowAServiceRuns::Something)
+        ->and($daemon->isOffered())->toBeFalse();
 });
 
-it('refuses a state this build has not heard of', function (): void {
-    expect(fn(): object => theRosterIn(aRosterSaying(aRosterOf(['state' => 'thinking']))))
-        ->toThrow(RosterIsUnreadable::class, 'thinking');
-});
+it('reads a criticality this build has not heard of as something, which a stop asks about as loudly as a critical one', function (): void {
+    $matters = [...theRosterIn(aRosterSaying(aRosterOf(['criticality' => 'whatever'])))][0]->matters();
 
-it('refuses a criticality this build has not heard of', function (): void {
-    // How much a service matters decides how loudly a stop is asked about, so
-    // an unrecognised word must not become the quietest one.
-    expect(fn(): object => theRosterIn(aRosterSaying(aRosterOf(['criticality' => 'whatever']))))
-        ->toThrow(RosterIsUnreadable::class, HowMuchItMatters::Critical->value);
+    expect($matters)->toBe(HowMuchItMatters::Something)
+        ->and($matters->stoppingItDisturbsTheHouse())->toBe(HowMuchItMatters::Critical->stoppingItDisturbsTheHouse());
 });
 
 it('refuses a service with no id', function (): void {
@@ -621,7 +610,6 @@ it('refuses forms running or services left out that are absent or not what the c
     'an entry left out that is not a table' => [['filtered' => ['qbittorrent']], 'Entry 0 of the status envelope\'s `filtered`'],
     'a service left out with no name' => [['filtered' => [aServiceLeftOutSaying(['name' => ' '])]], 'Entry 0 of the status envelope\'s `filtered`'],
     'a service left out with no id' => [['filtered' => [array_diff_key(aServiceLeftOutSaying(), ['id' => true])]], 'Entry 0 of the status envelope\'s `filtered`'],
-    'a service left out needing something unknown' => [['filtered' => [aServiceLeftOutSaying(['needs' => 'money'])]], 'Entry 0 of the status envelope\'s `filtered`'],
     'a service left out asked for by no list' => [['filtered' => [aServiceLeftOutSaying(['forms' => 'hunt'])]], 'Entry 0 of the status envelope\'s `filtered`'],
 ]);
 
@@ -636,3 +624,7 @@ it('refuses a service whose forms are absent or not a list of names, naming the 
     'a list of lists' => [[['hunt']]],
     'a blank name' => [[' ']],
 ]);
+
+it('reads a service left out needing something this app has no word for as needing something', function (): void {
+    expect([...theRosterIn(aRosterSaying([...aRosterOf(), 'filtered' => [aServiceLeftOutSaying(['needs' => 'money'])]]))->leftOut()][0]->needs())->toBe(WhatItWouldNeed::Something);
+});
