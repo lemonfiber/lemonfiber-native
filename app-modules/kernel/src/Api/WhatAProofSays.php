@@ -10,7 +10,7 @@ namespace Modules\Kernel\Api;
  * The four a stack says are its own words; *not asked* is what a proof with
  * no answer at all is, which the stack says by leaving the answer out.
  */
-enum WhatAProofSays: string
+enum WhatAProofSays: string implements AWordFromTheStack
 {
     case NotAsked = 'not_asked';
     case Passed = 'passed';
@@ -18,6 +18,9 @@ enum WhatAProofSays: string
     case Unproven = 'unproven';
     case FailingAsDeclared = 'failing-as-declared';
     case Open = 'open';
+
+    /** A word the stack sends that this app has no word for. */
+    case Something = TheWordsForSomethingElse::WORD;
 
     /** What it came to, as a catalogue key. */
     public function saidOnTheScreen(): string
@@ -29,6 +32,7 @@ enum WhatAProofSays: string
             self::Unproven => 'plugins.proof.unproven',
             self::FailingAsDeclared => 'plugins.proof.failing_as_declared',
             self::Open => 'plugins.proof.open',
+            self::Something => TheWordsForSomethingElse::SAID,
         };
     }
 }

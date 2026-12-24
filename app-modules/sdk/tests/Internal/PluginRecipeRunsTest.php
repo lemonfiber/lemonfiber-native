@@ -79,7 +79,6 @@ it('refuses a run account missing what it is about, or carrying something other 
     'a step that is not one' => [['ran' => ['recipe' => 'resync', 'held' => true, 'steps' => ['nudge']]], '`step`'],
     'a reason that is not text' => [['ran' => ['recipe' => 'resync', 'held' => false, 'why' => 3, 'steps' => []]], '`why`'],
     'a recipe with no title' => [['recipe' => [...ARecipeRunAsItArrives::theRecipeOnTheWire(), 'title' => ' ']], '`recipe` in the plugins envelope has no readable `title`.'],
-    'a recipe run at no word this app knows' => [['recipe' => [...ARecipeRunAsItArrives::theRecipeOnTheWire(), 'on' => 'whenever']], '`recipe` in the plugins envelope has no readable `on`.'],
 ]);
 
 it('refuses a step missing what it is, where it calls or what it came to, or naming an outcome this app has no word for', function (array $changed, string $refused): void {
@@ -88,11 +87,10 @@ it('refuses a step missing what it is, where it calls or what it came to, or nam
     'no step' => [['step' => ' '], '`step`'],
     'nowhere it calls' => [['to' => null], '`to`'],
     'no outcome' => [['came' => null], '`came`'],
-    'an outcome with no word here' => [['came' => 'exploded'], 'exploded'],
     'a reason that is not text' => [['why' => ['no']], '`why`'],
 ]);
 
-it('reads a recipe that does not say when it runs as one an install runs, and refuses a word it does not know', function (): void {
+it('reads a recipe that does not say when it runs as one an install runs, a word it does not know as something, and refuses one that is not a word', function (): void {
     $recipe = ARecipeRunAsItArrives::theRecipeOnTheWire();
     unset($recipe['on']);
     $plugin = ARecipeRunAsItArrives::thePluginOnTheWire();
@@ -106,8 +104,13 @@ it('reads a recipe that does not say when it runs as one an install runs, and re
         }
     }
 
-    expect($runs)->toBe([WhenARecipeRuns::Install])
-        ->and(static fn(): ThePlugins => PluginInstalls::in(aListingWithTheRecipe(['on' => 'sometimes'])))->toThrow(PluginsAreUnreadable::class, '`on`')
+    foreach (PluginInstalls::in(aListingWithTheRecipe(['on' => 'sometimes']))->installed() as $installed) {
+        foreach ($installed->recipes() as $one) {
+            $runs[] = $one->runs();
+        }
+    }
+
+    expect($runs)->toBe([WhenARecipeRuns::Install, WhenARecipeRuns::Something])
         ->and(static fn(): ThePlugins => PluginInstalls::in(aListingWithTheRecipe(['on' => 2])))->toThrow(PluginsAreUnreadable::class, '`on`');
 });
 
@@ -127,4 +130,10 @@ it('reads what a recipe asks for, and refuses an input that will not say its nam
         ->and(static fn(): ThePlugins => PluginInstalls::in(aListingWithTheRecipe(['inputs' => 'node'])))->toThrow(PluginsAreUnreadable::class, '`inputs`')
         ->and(static fn(): ThePlugins => PluginInstalls::in(aListingWithTheRecipe(['inputs' => ['node']])))->toThrow(PluginsAreUnreadable::class, '`name`')
         ->and(static fn(): ThePlugins => PluginInstalls::in(aListingWithTheRecipe(['inputs' => [['name' => 'node']]])))->toThrow(PluginsAreUnreadable::class, '`ask`');
+});
+
+it('reads a run of a recipe run at a word this app has no word for, offering no yes to it, and a step that came to such a word', function (): void {
+    expect(PluginInstalls::in(anAnswerWithTheDemand(['recipe' => [...ARecipeRunAsItArrives::theRecipeOnTheWire(), 'on' => 'whenever']], ran: false))->isOffered())->toBeFalse()
+        ->and(PluginInstalls::in(anAnswerWithTheDemand([], ran: false))->isOffered())->toBeTrue()
+        ->and(static fn(): ThePlugins => PluginInstalls::in(anAnswerWithTheStep(['came' => 'exploded'])))->not->toThrow(PluginsAreUnreadable::class);
 });

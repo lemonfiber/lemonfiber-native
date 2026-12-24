@@ -147,11 +147,12 @@ it('refuses what it cannot read, naming where it sits', function (array $act, st
     'why they went unasked, as a number' => [anActThatStartedServices(['unasked' => 7]), 'change.unasked'],
 ]);
 
-it('names every outcome it reads when it meets one it does not', function (): void {
-    $why = whyTheProofsOwedWereRefused(anActThatStartedServices(['proved' => [aProofProved(['came_to' => ['outcome' => 'maybe']])]]));
+it('names every outcome a proof asked comes to where one says it was not asked, and reads a word this app has no word for as something', function (): void {
+    $why = whyTheProofsOwedWereRefused(anActThatStartedServices(['proved' => [aProofProved(['came_to' => ['outcome' => 'not_asked']])]]));
 
-    expect($why)->toContain('`maybe`', 'passed')
-        ->and($why)->not->toContain('not_asked');
+    expect($why)->toContain('`not_asked`', '`passed`')
+        ->and($why)->not->toContain('`something`')
+        ->and(whyTheProofsOwedWereRefused(anActThatStartedServices(['proved' => [aProofProved(['came_to' => ['outcome' => 'maybe']])]])))->toBe('read');
 });
 
 it('keeps the service and reason a service was left running for as the stack said them', function (): void {

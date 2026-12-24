@@ -31,6 +31,7 @@ use Modules\Sdk\Internal\MovesInPlaceSent;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\StackEditsSent;
+use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatWasLeftOut;
 use Modules\Sdk\Internal\Wire;
 use Throwable;
@@ -173,7 +174,7 @@ final readonly class Lifecycles
 
             $found[] = WhereAServiceEndedUp::as(
                 Required::text($row, WireField::Name, $refused),
-                HowAServiceRuns::tryFrom(Required::text($row, WireField::State, $refused)) ?? throw $refused,
+                TheWord::in(HowAServiceRuns::tryFrom(Required::text($row, WireField::State, $refused)), HowAServiceRuns::Something),
             );
         }
 
@@ -242,7 +243,7 @@ final readonly class Lifecycles
 
         $refused = LifecycleIsUnreadable::missing(WireField::Condition);
 
-        return $report->amountingTo(HowTheStackIsRunning::tryFrom(Required::text($data, WireField::Condition, $refused)) ?? throw $refused);
+        return $report->amountingTo(TheWord::in(HowTheStackIsRunning::tryFrom(Required::text($data, WireField::Condition, $refused)), HowTheStackIsRunning::Something));
     }
 
     /**

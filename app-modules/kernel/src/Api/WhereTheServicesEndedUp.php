@@ -41,7 +41,7 @@ final readonly class WhereTheServicesEndedUp implements Countable, IteratorAggre
     {
         return new self(array_values(array_filter(
             $this->services,
-            static fn(WhereAServiceEndedUp $service): bool => ! $service->runs()->cameBack(),
+            static fn(WhereAServiceEndedUp $service): bool => ! $service->cameBack(),
         )));
     }
 

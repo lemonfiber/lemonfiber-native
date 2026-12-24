@@ -14,6 +14,7 @@ final readonly class ARecipeAsShown
      * @param list<AValueCarriedAsShown> $pairs every value it could carry, and where
      * @param bool                       $onDemand whether it runs only when asked for by name
      * @param list<string>               $asks  what it asks the operator for when it runs, in the manifest's words
+     * @param string                     $notOffered the catalogue key saying its run is not offered because when it runs is a word this app has no word for, or empty
      */
     public function __construct(
         public string $title,
@@ -22,5 +23,6 @@ final readonly class ARecipeAsShown
         public array $pairs,
         public bool $onDemand,
         public array $asks,
+        public string $notOffered = '',
     ) {}
 }

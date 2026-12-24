@@ -199,7 +199,6 @@ it('reads an answer it cannot take as what stood in the way, never as an empty c
     expect(everythingTheCatalogueSays(new Extenders(new PinnedClients(), SequencedEntropy::counting())->catalogueOf(aStackWithACatalogue(), theSessionTheCatalogueIsReadOn())))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->value);
 })->with([
-    'a state it has no case for' => [['state' => 'paused', 'entries' => []]],
     'listed with no date' => [array_diff_key(aListedCatalogueReport(), ['published' => true])],
     'listed with no serial' => [array_diff_key(aListedCatalogueReport(), ['serial' => true])],
     'listed with no count of what it could not list' => [array_diff_key(aListedCatalogueReport(), ['unreadable' => true])],
@@ -232,4 +231,12 @@ it('says a stack whose fake offers no catalogue is not one to read it from', fun
         ->toBe(KindOfObstacle::NotOnThisStack->value)
         ->and(everythingTheCatalogueSays(AStackThatExtendsItself::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))->catalogueOf(aStackWithACatalogue(), theSessionTheCatalogueIsReadOn())))
         ->toBe(KindOfObstacle::StackDidNotAnswer->value);
+});
+
+it('reads a catalogue standing in a word this app has no word for as one it could not reach, never as an answer it could not read', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(aCatalogueAnswer(['state' => 'paused', 'entries' => []])))]);
+
+    expect(everythingTheCatalogueSays(new Extenders(new PinnedClients(), SequencedEntropy::counting())->catalogueOf(aStackWithACatalogue(), theSessionTheCatalogueIsReadOn())))
+        ->toContain('something');
 });

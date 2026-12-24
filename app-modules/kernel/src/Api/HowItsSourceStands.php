@@ -40,6 +40,12 @@ final readonly class HowItsSourceStands
         return new self(WhereItsSourceStands::Unasked, self::said($why));
     }
 
+    /** The stack said how it stands in a word this app has no word for, with its reason where it gave one. */
+    public static function something(string $why): self
+    {
+        return new self(WhereItsSourceStands::Something, trim($why));
+    }
+
     /** How it stands. */
     public function standing(): WhereItsSourceStands
     {

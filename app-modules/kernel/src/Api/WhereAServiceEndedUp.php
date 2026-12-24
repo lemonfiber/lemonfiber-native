@@ -35,6 +35,12 @@ final readonly class WhereAServiceEndedUp
         return $this->name;
     }
 
+    /** Whether it came back: up, as {@see HowAServiceRuns::cameBack()} says, and never in a state this app has no word for. */
+    public function cameBack(): bool
+    {
+        return TheActItDecides::isOffered($this->runs) && $this->runs->cameBack();
+    }
+
     /** Where it stood when the stack stopped waiting. */
     public function runs(): HowAServiceRuns
     {

@@ -26,6 +26,7 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\TheCredentialsHeld;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatAGrantChangeCameTo;
 use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
@@ -441,3 +442,34 @@ it('reads what giving or ending a grant of the operator\'s own would do as a cha
     'giving it' => [ChangingAGrant::Give, 'stacks.credentials.give.stays_yours'],
     'ending it' => [ChangingAGrant::Revoke, 'stacks.credentials.revoke.stays_yours'],
 ]);
+
+it('offers neither ending nor giving a grant whose owner or standing this app has no word for, says the app has to be updated, and asks nothing on a tap', function (): void {
+    $theirs = ACredentialGrant::ofSomeoneElse(APluginId::called('tdarr'), 'plex.token', Services::these(ServiceId::called('plex')), 'library-scan', AMomentAsWritten::inSeconds(''));
+    $somehow = plexsTokenGrantedToTdarr()->standing(WhetherAGrantCrosses::Something);
+    $changing = AStackThatChangesGrants::untouched();
+    $screen = theGrantingScreen($changing, thePasswordsWithTheirGrants($theirs, $somehow));
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->revoke(0);
+    $screen->give(1);
+
+    expect($drawn->said())->toContain(aLineAboutGrants(TheWordsForSomethingElse::NOT_OFFERED), aLineAboutGrants(TheWordsForSomethingElse::SAID))
+        ->and($drawn->offers())->not->toContain(aLineAboutGrants('stacks.credentials.grants.revoke'))
+        ->and($drawn->offers())->not->toContain(aLineAboutGrants('stacks.credentials.grants.give'))
+        ->and($changing->asked())->toBe([]);
+});
+
+it('offers no yes to a reading that names the grant in a word this app has no word for, though the listed grant had one, and sends nothing on a tap', function (): void {
+    $theirs = ACredentialGrant::ofSomeoneElse(APluginId::called('tdarr'), 'plex.token', Services::these(ServiceId::called('plex')), 'library-scan', AMomentAsWritten::inSeconds((string) WHEN_THE_GRANT_WAS_APPROVED));
+    $read = WhatAGrantChangeCameTo::of(AGrantChange::read(ChangingAGrant::Revoke, THE_REVOKE_READ, $theirs, Services::none(), whatEndingTheTokenLeaves()), thePasswordsWithTheirGrants(plexsTokenGrantedToTdarr()));
+    $ending = AStackThatChangesGrants::answering(WhatBecameOfTheWork::answered($read), WhatBecameOfTheWork::answered(theRevokeAsEnded()));
+    $screen = theGrantingScreen($ending);
+    $screen->revoke(0);
+    $screen->whileItRuns();
+    $screen->howItIsGoing();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->agree();
+
+    expect($drawn->said())->toContain(aLineAboutGrants(TheWordsForSomethingElse::NOT_OFFERED))
+        ->and($drawn->offers())->not->toContain(aLineAboutGrants('stacks.credentials.revoke.agree'))
+        ->and($ending->asked())->toBe(['read:credentials-revoke:tdarr:plex.token', sprintf('after:credentials-revoke:%s', AStackThatChangesGrants::THE_READING)]);
+});

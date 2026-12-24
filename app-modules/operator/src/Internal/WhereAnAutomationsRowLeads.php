@@ -18,7 +18,7 @@ final readonly class WhereAnAutomationsRowLeads
             WhatAnAutomationRuns::PlaybackStats => AStacksScreen::PlaybackStats,
             WhatAnAutomationRuns::Metrics => AStacksScreen::Metrics,
             WhatAnAutomationRuns::Cleanup => AStacksScreen::Cleanup,
-            WhatAnAutomationRuns::QualitySync => null,
+            WhatAnAutomationRuns::QualitySync, WhatAnAutomationRuns::Something => null,
         };
     }
 

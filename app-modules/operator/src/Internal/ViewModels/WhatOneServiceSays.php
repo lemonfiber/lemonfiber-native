@@ -50,6 +50,7 @@ final readonly class WhatOneServiceSays
      * @param list<WhatToDoWithIt> $verbs what this state can take, worst-case none
      * @param list<string> $runsFor     every form it is running for, none where no form holding it is up
      * @param bool         $isInstalled whether it is there or asked for, which a service absent and asked for by no running form is not
+     * @param string       $notOffered  the catalogue key saying no verb is offered because its state is a word this app has no word for, or empty
      */
     public function __construct(
         public ServiceId $id,
@@ -66,6 +67,7 @@ final readonly class WhatOneServiceSays
         public array $verbs,
         public array $runsFor,
         public bool $isInstalled,
+        public string $notOffered = '',
     ) {}
 
     /**

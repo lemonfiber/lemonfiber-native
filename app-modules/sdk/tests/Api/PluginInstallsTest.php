@@ -29,6 +29,7 @@ use Modules\Kernel\Api\TheServicesWaiting;
 use Modules\Kernel\Api\WhatAProofSays;
 use Modules\Kernel\Api\WhatAServiceWaitsFor;
 use Modules\Kernel\Api\WhereItsSourceStands;
+use Modules\Kernel\Api\WhoseCredentialItIs;
 use Modules\Sdk\Api\PluginInstalls;
 use Modules\Sdk\Api\PluginsAreUnreadable;
 use Modules\Sdk\Api\UndoIsUnreadable;
@@ -357,7 +358,6 @@ function everyPluginsAnswerThatCannotBeRead(): array
         'an agreement that is not text' => [anInstallAnswerWith(static fn(array $data): array => [...$data, 'agreement' => 3]), $unreadable],
         'an installed row that is not a table' => [anInstallAnswerWith(static fn(array $data): array => [...$data, 'installed' => ['tdarr']]), $unreadable],
         'a source row with no standing' => [anInstallAnswerWith(static fn(array $data): array => [...$data, 'sources' => [['plugin' => 'tdarr']]]), $unreadable],
-        'a standing nobody reads' => [anInstallAnswerWith(static fn(array $data): array => [...$data, 'sources' => [['plugin' => 'tdarr', 'standing' => ['standing' => 'lost']]]]), $unreadable],
         'an answer out of contract that is not a table' => [anInstallAnswerWith(static fn(array $data): array => [...$data, 'nonconforming' => ['tdarr']]), $unreadable],
         'an answer out of contract saying nothing of why' => [anInstallAnswerWith(static fn(array $data): array => [...$data, 'nonconforming' => [['plugin' => 'tdarr', 'capability' => 'transcoding', 'operation' => 'queue', 'why' => ' ']]]), $unreadable],
         'nonconforming that is not a list' => [anInstallAnswerWith(static fn(array $data): array => [...$data, 'nonconforming' => 'none']), $unreadable],
@@ -365,7 +365,6 @@ function everyPluginsAnswerThatCannotBeRead(): array
         'no plugin it would settle' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'would' => 'tdarr'])), $unreadable],
         'no word on whether it was recorded' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'recorded' => 'no'])), $unreadable],
         'a change that is not a table' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'changes' => ['a path']])), $unreadable],
-        'a change putting something nobody reads' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'changes' => [['path' => '/a', 'puts' => 'symlink']]])), $unreadable],
         'a contest that is not a table' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'contests' => ['transcode']])), $unreadable],
         'claimants that are not a list' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'contests' => [['capability' => 'transcode', 'by' => 'sonarr', 'claimants' => 'tdarr']]])), $unreadable],
         'a blank claimant' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'contests' => [['capability' => 'transcode', 'by' => 'sonarr', 'claimants' => [' ']]]])), $unreadable],
@@ -390,7 +389,6 @@ function everyPluginsAnswerThatCannotBeRead(): array
         'no proofs' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'proofs' => 'all held'])), $unreadable],
         'a proof that is not a table' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'proofs' => ['answers']])), $unreadable],
         'a verdict that is not a table' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'proofs' => [['proof' => 'a', 'establishes' => 'b', 'asks' => 'c', 'why' => 'd', 'came_to' => 'passed']]])), $unreadable],
-        'a verdict nobody reads' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'proofs' => [['proof' => 'a', 'establishes' => 'b', 'asks' => 'c', 'why' => 'd', 'came_to' => ['outcome' => 'maybe']]]])), $unreadable],
         'a verdict that says it was not asked' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'proofs' => [['proof' => 'a', 'establishes' => 'b', 'asks' => 'c', 'why' => 'd', 'came_to' => ['outcome' => 'not_asked']]]])), $unreadable],
         'a failure with no faults' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'proofs' => [['proof' => 'a', 'establishes' => 'b', 'asks' => 'c', 'why' => 'd', 'came_to' => ['outcome' => 'failed']]]])), $unreadable],
         'a blank fault' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'proofs' => [['proof' => 'a', 'establishes' => 'b', 'asks' => 'c', 'why' => 'd', 'came_to' => ['outcome' => 'failed', 'faults' => ['']]]]])), $unreadable],
@@ -650,7 +648,6 @@ it('reads a starting file\'s placeholders by secret and form, and refuses one it
     'not a table' => [['api_key']],
     'no secret' => [[['form' => 'plain']]],
     'no form' => [[['secret' => 'api_key']]],
-    'a form nobody reads' => [[['secret' => 'api_key', 'form' => 'rot13']]],
 ]);
 
 it('reads each starting file an update reshipped, none where the update says nothing of them, and refuses one it cannot read', function (): void {
@@ -786,12 +783,40 @@ it('refuses a grant whose owner it does not know, or whose owner and service do 
         ->and(static fn(): ThePlugins => PluginInstalls::in(aRemovalAnswerWith(static fn(array $removal): array => [...$removal, 'ended' => [['grant' => [...$row, 'plugin' => 'tdarr', 'state' => 'granted'], 'held' => true, 'rotate' => 'r']]])))
         ->toThrow(PluginsAreUnreadable::class, sprintf('`%s`', $field));
 })->with(['granted', 'declined'])->with([
-    'an owner it has no word for' => [['owner' => 'household'], 'owner'],
-    'an owner it has no word for, with a service' => [['owner' => 'household', 'of' => 'plex'], 'owner'],
     'an owner that is blank' => [['owner' => '', 'of' => 'plex'], 'owner'],
     'an owner that is not text' => [['owner' => 1, 'of' => 'plex'], 'owner'],
     'a service\'s, with no service' => [['owner' => 'service'], 'of'],
     'nobody\'s said, with no service' => [[], 'of'],
     'the operator\'s, with a service' => [['owner' => 'operator', 'of' => 'plex'], 'of'],
     'the operator\'s, with a blank service' => [['owner' => 'operator', 'of' => ''], 'of'],
+]);
+
+it('reads a source standing, a change, a placeholder\'s form and a verdict in words this app has no word for as something, and offers no yes beside the first three', function (): void {
+    $answer = APluginAsItArrives::theAnswer(null);
+    $data = is_array($answer['data']) ? $answer['data'] : [];
+    $data['sources'] = [['plugin' => 'tdarr', 'from' => 'tdarr', 'standing' => ['standing' => 'lost', 'why' => 'It moved']]];
+    $installing = static fn(array $install): ThePlugins => PluginInstalls::in(anInstallAnswerWith(theInstallWith(static fn(array $was): array => [...$was, ...$install])));
+
+    expect(PluginInstalls::in(pluginsSaying($data))->sourceOf(APluginAsItArrives::held())->standing())->toBe(WhereItsSourceStands::Something)
+        ->and(PluginInstalls::in(pluginsSaying($data))->sourceOf(APluginAsItArrives::held())->why())->toBe('It moved')
+        ->and($installing([])->isOffered())->toBeTrue()
+        ->and($installing(['changes' => [['path' => '/a', 'puts' => 'symlink']]])->isOffered())->toBeFalse()
+        ->and($installing(['changes' => [['path' => '/a', 'puts' => 'starting', 'placeholders' => [['secret' => 'api_key', 'form' => 'rot13']]]]])->isOffered())->toBeFalse()
+        ->and($installing(['proofs' => [['proof' => 'a', 'establishes' => 'b', 'asks' => 'c', 'why' => 'd', 'came_to' => ['outcome' => 'maybe']]]])->isOffered())->toBeTrue();
+});
+
+it('reads a grant whose owner this app has no word for as something, of the service it names if any, wherever it is listed', function (string $list, array $says, string $of): void {
+    $plugins = PluginInstalls::in(anInstalledTdarrWith($list, ['credential' => 'plex.token', 'for' => 'library-scan', 'owner' => 'household', ...$says]));
+    $read = [];
+
+    foreach ($plugins->installed() as $plugin) {
+        foreach ([...$plugin->grants(), ...$plugin->declined()] as $grant) {
+            $read[] = [$grant->whose(), WhoseTheGrantSays::of($grant), $grant->isOffered()];
+        }
+    }
+
+    expect($read)->toBe([[WhoseCredentialItIs::Something, $of, false]]);
+})->with(['granted', 'declined'])->with([
+    'with a service' => [['of' => 'plex'], 'plex'],
+    'with none' => [[], ''],
 ]);

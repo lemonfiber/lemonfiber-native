@@ -81,7 +81,7 @@ final readonly class PluginRecipeRuns
         return AStepThatRan::reported(
             Required::text($step, WireField::Step, PluginsAreUnreadable::entry(WireField::Steps, WireField::Step, $at)),
             Required::text($step, WireField::To, PluginsAreUnreadable::entry(WireField::Steps, WireField::To, $at)),
-            WhatAStepCameTo::tryFrom($came) ?? throw PluginsAreUnreadable::said(PluginsField::Came, $came),
+            TheWord::in(WhatAStepCameTo::tryFrom($came), WhatAStepCameTo::Something),
             self::optional($step, WireField::Why),
         );
     }
