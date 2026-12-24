@@ -43,4 +43,13 @@ enum WhatACapDoes: string implements AWordFromTheStack
             self::Something => TheWordsForSomethingElse::SAID,
         };
     }
+
+    /** The catalogue key for this as a choice of what reaching the cap does, on its chip. */
+    public function saidAsAChoice(): string
+    {
+        return match ($this) {
+            self::Pause, self::Throttle, self::Continue => sprintf('stacks.line_change.exceeded.%s', $this->value),
+            self::Something => TheWordsForSomethingElse::SAID,
+        };
+    }
 }

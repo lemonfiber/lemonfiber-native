@@ -9,8 +9,6 @@ use Modules\Operator\Internal\HowLongALiftLasts;
 use Modules\Operator\Internal\ViewModels\AChoiceOfASettingAsShown;
 use Modules\Operator\Internal\ViewModels\TheChipsAsShown;
 
-use function sprintf;
-
 /**
  * The two choices a change to the line offers as chips, as the template draws them.
  */
@@ -18,9 +16,6 @@ final readonly class HowTheLineChoicesRead
 {
     /** What leaving a part as it is says, on a chip and as the choice. */
     private const string LEFT_AS_IT_IS = 'stacks.line_change.left_as_it_is';
-
-    /** What each choice of what reaching the cap does says on its chip. */
-    private const string AT_THE_CAP = 'stacks.line_change.exceeded.%s';
 
     /** What asking for no lift says on its chip. */
     private const string NO_LIFT = 'stacks.line_change.lift.none';
@@ -32,13 +27,13 @@ final readonly class HowTheLineChoicesRead
 
         foreach (WhatACapDoes::cases() as $case) {
             if ($case->mayBeChosen()) {
-                $offered[] = new AChoiceOfASettingAsShown(said: sprintf(self::AT_THE_CAP, $case->value), word: $case->value, chosen: $case === $chosen);
+                $offered[] = new AChoiceOfASettingAsShown(said: $case->saidAsAChoice(), word: $case->value, chosen: $case === $chosen);
             }
         }
 
         $offered[] = new AChoiceOfASettingAsShown(said: self::LEFT_AS_IT_IS, word: '', chosen: ! $chosen instanceof WhatACapDoes);
 
-        return new TheChipsAsShown(said: $chosen instanceof WhatACapDoes ? sprintf(self::AT_THE_CAP, $chosen->value) : self::LEFT_AS_IT_IS, offered: $offered);
+        return new TheChipsAsShown(said: $chosen instanceof WhatACapDoes ? $chosen->saidAsAChoice() : self::LEFT_AS_IT_IS, offered: $offered);
     }
 
     /**

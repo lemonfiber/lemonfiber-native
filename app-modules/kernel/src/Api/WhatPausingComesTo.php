@@ -64,6 +64,16 @@ final readonly class WhatPausingComesTo implements IteratorAggregate
         return TheActItDecides::isOffered($this->asked);
     }
 
+    /** What carrying this offer out asks every client to do; what this app has no word for is refused before anything is asked. */
+    public function toCarryOut(): WhatToDoWithTheDownloads
+    {
+        return match ($this->asked) {
+            WhatPausingWasAsked::Pause => WhatToDoWithTheDownloads::Pause,
+            WhatPausingWasAsked::Resume => WhatToDoWithTheDownloads::Resume,
+            WhatPausingWasAsked::Something => throw NotAWordToSend::for('what pausing was asked to do'),
+        };
+    }
+
     /** Whether it was a rehearsal, which asked no client anything. */
     public function wasRehearsed(): WhetherItWasRehearsed
     {
