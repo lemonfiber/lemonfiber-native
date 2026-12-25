@@ -166,3 +166,14 @@ it('reads what the update came to for each service it started for the first time
         ->and(fn(): object => Endings::in([...whatAStackReportsItApplied([]), 'unstopped' => 'sonarr']))->toThrow(UpkeepIsUnreadable::class, '`unstopped`')
         ->and(fn(): object => Endings::in([...whatAStackReportsItApplied([]), 'proved' => [['came_to' => ['outcome' => 'not_asked']]]]))->toThrow(UpkeepIsUnreadable::class, 'proved.0');
 });
+
+it('names every outcome a proof asked comes to where an update says one was not asked', function (): void {
+    expect(fn(): object => Endings::in([...whatAStackReportsItApplied([]), 'proved' => [[
+        'proof' => 'answers',
+        'of' => 'sonarr',
+        'establishes' => 'It answers on its port',
+        'asks' => 'GET /ping',
+        'why' => 'Nothing else works if it does not',
+        'came_to' => ['outcome' => 'not_asked'],
+    ]]]))->toThrow(UpkeepIsUnreadable::class, 'The update envelope says `proved.0.came_to.outcome` is `not_asked`, and this app reads');
+});
