@@ -14,9 +14,9 @@ use function sprintf;
  */
 final readonly class APath
 {
-    /** The name, beneath the place it sits in. */
+    /** The name, beneath the place it sits in, or on its own where that place is the top of the answer. */
     public static function beneath(string $where, int|string $name): string
     {
-        return sprintf('%s.%s', $where, $name);
+        return $where === '' ? sprintf('%s', $name) : sprintf('%s.%s', $where, $name);
     }
 }

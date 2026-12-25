@@ -32,6 +32,7 @@ final readonly class HowTheVerbWent implements SaysWhereTheWorkStands
      * @param string                       $whyNoRender             why the group owning those devices was not asked or not kept, or empty
      * @param ?string                      $commandSaid             the catalogue key for the command, in the tense the report allows, or null where nothing ran
      * @param string                       $command                 the command line the stack ran, or would run, as somebody would type it
+     * @param TheProofsOwedAsShown         $proofs                  what it came to for each service it started for the first time
      */
     public function __construct(
         public WhereTheWorkStands $stands,
@@ -53,5 +54,6 @@ final readonly class HowTheVerbWent implements SaysWhereTheWorkStands
         public string $whyNoRender,
         public ?string $commandSaid,
         public string $command,
+        public TheProofsOwedAsShown $proofs,
     ) {}
 }

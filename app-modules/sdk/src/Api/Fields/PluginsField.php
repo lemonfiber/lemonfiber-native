@@ -44,9 +44,6 @@ enum PluginsField: string implements NamesAWireField
     /** The method a recipe's call is made with. */
     case Method = 'method';
 
-    /** The adapter that writes the files of the service it fronts. */
-    case Adapter = 'adapter';
-
     /** The API a recipe's call reaches its destination in, as the plugin providing that service declares it. */
     case Native = 'native';
 

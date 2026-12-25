@@ -15,7 +15,7 @@ use IteratorAggregate;
 use Traversable;
 
 /**
- * Every service an act started that a proof owed it did not hold for and that could not be stopped again, in the stack's order.
+ * Every service an act started, or a stop of a part it could not claim back, left running because it could not be stopped again, in the stack's order.
  *
  * @implements IteratorAggregate<int, AServiceLeftRunning>
  */

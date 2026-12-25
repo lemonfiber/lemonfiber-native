@@ -223,3 +223,45 @@ it('refuses a connection that does not say what it owes, naming the second place
 it('refuses an envelope in a version this app does not read', function (): void {
     expect(fn(): TheWiring => WhatTheWiringCameTo::in(aRunSaying(aRunOfEveryState(), version: 99)))->toThrow(EnvelopeIsNotRead::class);
 });
+
+it('reads what a restart left as it was where the stack says it, and nothing where it does not', function (mixed $left, string $read): void {
+    $run = aRunWith(aRunOfEveryState(), ['wirings', 14, 'state', 'left'], $left);
+    $ended = [];
+
+    foreach (WhatTheWiringCameTo::in(aRunSaying($run)) as $connection) {
+        $ended[] = $connection->ended();
+    }
+
+    expect([$ended[14]->state(), $ended[14]->left()])->toBe([WhereAConnectionStands::Restarted, $read]);
+})->with([
+    'said' => ['sabnzbd was left as it was', 'sabnzbd was left as it was'],
+    'absent' => ['absent', ''],
+    'null' => [null, ''],
+]);
+
+it('refuses what a restart left as it was where it is not words', function (): void {
+    expect(fn(): TheWiring => WhatTheWiringCameTo::in(aRunSaying(aRunWith(aRunOfEveryState(), ['wirings', 14, 'state', 'left'], 7))))
+        ->toThrow(SeedIsUnreadable::class, 'Entry 14 of `wirings` in the seed envelope has no readable `left`');
+});
+
+it('reads every service a seed could not stop again, by why, and none where it says none', function (): void {
+    $run = [...aRunOfEveryState(), 'unstopped' => [['service' => 'sonarr', 'because' => 'the engine did not answer the stop']]];
+    $left = [];
+
+    foreach (WhatTheWiringCameTo::in(aRunSaying($run))->unstopped() as $service) {
+        $left[] = sprintf('%s: %s', $service->service()->named(), $service->because());
+    }
+
+    expect($left)->toBe(['sonarr: the engine did not answer the stop'])
+        ->and(WhatTheContractAccepts::complaintsAbout('SeedEnvelope', ['api_version' => 1, 'kind' => 'seed', 'data' => $run]))->toBe([])
+        ->and(WhatTheWiringCameTo::in(aRunSaying(aRunOfEveryState()))->unstopped())->toHaveCount(0)
+        ->and(WhatTheWiringCameTo::in(aRunSaying([...aRunOfEveryState(), 'unstopped' => null]))->unstopped())->toHaveCount(0);
+});
+
+it('refuses services left running that are not a list of services with a reason, naming the entry', function (mixed $unstopped, string $said): void {
+    expect(fn(): TheWiring => WhatTheWiringCameTo::in(aRunSaying([...aRunOfEveryState(), 'unstopped' => $unstopped])))->toThrow(SeedIsUnreadable::class, $said);
+})->with([
+    'a word' => ['sonarr', 'no readable `unstopped`'],
+    'an entry that is a word' => [['sonarr'], 'Entry 0 of `unstopped` in the seed envelope has no readable `service`'],
+    'an entry with no reason' => [[['service' => 'sonarr']], 'Entry 0 of `unstopped` in the seed envelope has no readable `because`'],
+]);

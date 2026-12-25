@@ -54,7 +54,7 @@ final readonly class WhatTheSettingCameTo
                 self::services($change, WireField::Starts, $at),
                 TheWaitingRead::in($change, SettingsAreUnreadable::missing(APath::beneath($at, WireField::Waiting->value))),
                 trim(Optional::text($change, WireField::Unrestarted, SettingsAreUnreadable::missing(APath::beneath($at, WireField::Unrestarted->value)))),
-            )->proving(TheProofsOwedRead::in($change, $at)),
+            )->proving(TheProofsOwedRead::in($change, $at, static fn(string $where): SettingsAreUnreadable => SettingsAreUnreadable::missing($where), static fn(string $where, string $said, string ...$accepted): SettingsAreUnreadable => SettingsAreUnreadable::word($where, $said, ...$accepted))),
             WhatTheSettingRunDid::said(
                 Required::flag($data, WireField::Rehearsed, SettingsAreUnreadable::missing(WireField::Rehearsed->value)),
                 Required::flag($change, WireField::Applied, SettingsAreUnreadable::missing(APath::beneath($at, WireField::Applied->value))),

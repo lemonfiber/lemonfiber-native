@@ -13,11 +13,15 @@ use function is_string;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\ResetEnvelope;
 use Modules\Kernel\Api\ConnectionsReverted;
+use Modules\Kernel\Api\TheConnections;
 use Modules\Kernel\Api\TheReset;
 use Modules\Sdk\Api\Fields\ResetField;
 use Modules\Sdk\Internal\MovesInPlaceSent;
+use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\ServicesLeftRunningSent;
 use Modules\Sdk\Internal\StackEditsSent;
+use Modules\Sdk\Internal\TheConnectionsSent;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -31,7 +35,9 @@ use Modules\Sdk\Internal\Wire;
  * Only a preview has its `offer` read, because only a preview is agreed to.
  *
  * Every file is read by {@see StackEditsSent}, with its path and its diff, and
- * every connection by its name. A diff may be empty, which is how the stack
+ * every connection by its name. Each connection it could not put back is read
+ * by {@see TheConnectionsSent}, as a wiring run's is, beside every service a
+ * stop of a part it could not claim back left running. A diff may be empty, which is how the stack
  * says the two files differ in no line it can show; one that is absent or not
  * text is refused, as is a list that is not a list.
  */
@@ -57,7 +63,18 @@ final readonly class WhatAResetReverts
             ? TheReset::carriedOut($edits, $connections)
             : TheReset::previewed($edits, $connections, Required::text($data, WireField::Offer, ResetIsUnreadable::missing(WireField::Offer)));
 
-        return $reset->guarding(MovesInPlaceSent::guards($data, ResetIsUnreadable::missing(PluginWireField::Guards)));
+        return $reset
+            ->guarding(MovesInPlaceSent::guards($data, ResetIsUnreadable::missing(PluginWireField::Guards)))
+            ->leaving(
+                TheConnections::these(...TheConnectionsSent::in(
+                    Optional::rows($data, ResetField::NotPutBack, ResetIsUnreadable::missing(ResetField::NotPutBack)),
+                    static fn(int $position): ResetIsUnreadable => ResetIsUnreadable::entry(ResetField::NotPutBack, $position),
+                )),
+                ServicesLeftRunningSent::in(
+                    Optional::rows($data, FirstStartWireField::Unstopped, ResetIsUnreadable::missing(FirstStartWireField::Unstopped)),
+                    static fn(int $position): ResetIsUnreadable => ResetIsUnreadable::entry(FirstStartWireField::Unstopped, $position),
+                ),
+            );
     }
 
     /**

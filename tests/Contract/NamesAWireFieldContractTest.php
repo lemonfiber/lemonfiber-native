@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Modules\Sdk\Api\ActWireField;
+use Modules\Sdk\Api\ConnectionWireField;
 use Modules\Sdk\Api\Fields\AdoptionField;
 use Modules\Sdk\Api\Fields\AlertField;
 use Modules\Sdk\Api\Fields\AnnounceField;
@@ -90,6 +91,7 @@ use Modules\Sdk\Api\Fields\WalkthroughField;
 use Modules\Sdk\Api\Fields\WalkthroughOfferField;
 use Modules\Sdk\Api\Fields\WatcherField;
 use Modules\Sdk\Api\Fields\WiringField;
+use Modules\Sdk\Api\FirstStartWireField;
 use Modules\Sdk\Api\GrantWireField;
 use Modules\Sdk\Api\HandedOnWireField;
 use Modules\Sdk\Api\NamesAWireField;
@@ -119,6 +121,8 @@ function everyFieldNamedOnTheWire(): array
         ...WireMoment::cases(),
         ...WireNumber::cases(),
         ...ActWireField::cases(),
+        ...ConnectionWireField::cases(),
+        ...FirstStartWireField::cases(),
         ...GrantWireField::cases(),
         ...HandedOnWireField::cases(),
         ...PluginWireField::cases(),

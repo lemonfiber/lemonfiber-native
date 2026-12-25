@@ -9,15 +9,23 @@ use function expect;
 use function it;
 use function iterator_to_array;
 
+use Modules\Kernel\Api\AConnection;
 use Modules\Kernel\Api\ALineOfADiff;
 use Modules\Kernel\Api\AResetAgreed;
 use Modules\Kernel\Api\ARevertCannotBeShown;
+use Modules\Kernel\Api\AServiceLeftRunning;
 use Modules\Kernel\Api\AStackEdit;
 use Modules\Kernel\Api\AStackEditCannotBeShown;
 use Modules\Kernel\Api\ConnectionsReverted;
+use Modules\Kernel\Api\HowAConnectionEnded;
+use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\TheConnections;
 use Modules\Kernel\Api\ThereIsNothingToAgreeTo;
 use Modules\Kernel\Api\TheReset;
+use Modules\Kernel\Api\TheServicesLeftRunning;
 use Modules\Kernel\Api\TheStackEdits;
+use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
+use Modules\Kernel\Api\WhatItWouldBreak;
 
 use function sprintf;
 
@@ -113,4 +121,16 @@ it('may be agreed to only as a preview that would revert something', function ()
 it('refuses a preview the stack left unnamed, which no yes could quote', function (): void {
     expect(static fn(): TheReset => TheReset::previewed(TheStackEdits::these(anEditOfTheCompose()), ConnectionsReverted::these(), ' '))
         ->toThrow(ThereIsNothingToAgreeTo::class, 'without the name the stack gave it');
+});
+
+it('keeps each connection it could not put back and every service left running, and none until told, whatever else it says', function (): void {
+    $edits = TheStackEdits::these(anEditOfTheCompose());
+    $notPutBack = TheConnections::these(AConnection::of('sonarr → qbittorrent', WhatItWouldBreak::nothing(), HowAConnectionEnded::failed('the service refused it')));
+    $unstopped = TheServicesLeftRunning::these(AServiceLeftRunning::said(ServiceId::called('gluetun'), 'the engine did not answer the stop'));
+    $carriedOut = TheReset::carriedOut($edits, ConnectionsReverted::these());
+    $leaving = $carriedOut->leaving($notPutBack, $unstopped)->guarding(WhatBecameOfTheMovesInPlace::none());
+
+    expect([$carriedOut->notPutBack()->count(), $carriedOut->unstopped()->count()])->toBe([0, 0])
+        ->and(TheReset::previewed($edits, ConnectionsReverted::these(), 'reset-1')->notPutBack())->toHaveCount(0)
+        ->and([$leaving->notPutBack(), $leaving->unstopped(), $leaving->edits(), $leaving->wasCarriedOut()])->toBe([$notPutBack, $unstopped, $edits, true]);
 });

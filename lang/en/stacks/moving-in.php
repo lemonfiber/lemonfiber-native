@@ -147,6 +147,7 @@ return [
             'would_take_back' => 'A run that writes would take back a download client lemonfiber added here, because nothing answers where it points any more',
             'not_granted' => 'Not connected: the plugin has not been granted the credential this connection would carry',
         ],
+        'left' => 'Left as it was: :left',
         'yours' => 'The service holds: :value',
         'ours' => 'lemonfiber would write: :value',
         'waits_for' => 'It waits for a grant of: :credential',

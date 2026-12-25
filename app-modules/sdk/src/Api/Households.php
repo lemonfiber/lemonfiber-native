@@ -17,7 +17,6 @@ use Modules\Kernel\Api\Requested;
 use Modules\Kernel\Api\TheMembers;
 use Modules\Kernel\Api\Wanted;
 use Modules\Kernel\Api\WhereAMemberStands;
-use Modules\Sdk\Api\Fields\HouseholdField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatWasAskedFor;
@@ -165,8 +164,8 @@ final readonly class Households
         if (! is_array($row)
             || ! array_key_exists(WireField::Name->value, $row)
             || ! is_string($row[WireField::Name->value])
-            || ! array_key_exists(HouseholdField::Claimed->value, $row)
-            || ! is_bool($row[HouseholdField::Claimed->value])
+            || ! array_key_exists(FirstStartWireField::Claimed->value, $row)
+            || ! is_bool($row[FirstStartWireField::Claimed->value])
             || ! array_key_exists(WireField::Standing->value, $row)
             || ! is_string($row[WireField::Standing->value])) {
             throw HouseholdIsUnreadable::member($position);
@@ -174,7 +173,7 @@ final readonly class Households
 
         $stands = TheWord::in(WhereAMemberStands::tryFrom($row[WireField::Standing->value]), WhereAMemberStands::Something);
 
-        return $row[HouseholdField::Claimed->value]
+        return $row[FirstStartWireField::Claimed->value]
             ? AMember::joined($row[WireField::Name->value], $stands)
             : AMember::stillInvited($row[WireField::Name->value], $stands);
     }

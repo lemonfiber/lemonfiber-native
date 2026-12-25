@@ -10,6 +10,7 @@ use function is_string;
 
 use Modules\Kernel\Api\AnAdapterWritingItsUpstream;
 use Modules\Sdk\Api\Fields\PluginsField;
+use Modules\Sdk\Api\FirstStartWireField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginsAreUnreadable;
 use Modules\Sdk\Api\WireField;
@@ -43,11 +44,11 @@ final readonly class SharingRows
 
         foreach ($install[PluginsField::Sharing->value] as $row) {
             if (! is_array($row)) {
-                throw PluginsAreUnreadable::entry(PluginsField::Sharing, PluginsField::Adapter, $position);
+                throw PluginsAreUnreadable::entry(PluginsField::Sharing, FirstStartWireField::Adapter, $position);
             }
 
             $found[] = AnAdapterWritingItsUpstream::by(
-                self::text($row, PluginsField::Adapter, $position),
+                self::text($row, FirstStartWireField::Adapter, $position),
                 self::text($row, WireField::Upstream, $position),
                 self::text($row, WireMoment::At, $position),
             );

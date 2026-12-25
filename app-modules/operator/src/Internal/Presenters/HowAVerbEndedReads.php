@@ -21,6 +21,7 @@ use Modules\Operator\Internal\ViewModels\AnInstallOfferedAsShown;
 use Modules\Operator\Internal\ViewModels\APortHeldAsShown;
 use Modules\Operator\Internal\ViewModels\AServiceNotBackAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheVerbWent;
+use Modules\Operator\Internal\ViewModels\TheProofsOwedAsShown;
 use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
 
 use function sprintf;
@@ -114,6 +115,7 @@ final readonly class HowAVerbEndedReads
             whyNoRender: $report->besides()->whyNoRender(),
             commandSaid: $this->commandSaid($ran, $rehearsed),
             command: $command,
+            proofs: HowTheProofsOwedRead::afterAStartOrAnUpdate()->came($report->besides()->proofs()),
         );
     }
 
@@ -212,6 +214,7 @@ final readonly class HowAVerbEndedReads
             whyNoRender: '',
             commandSaid: null,
             command: '',
+            proofs: TheProofsOwedAsShown::none(),
         );
     }
 }

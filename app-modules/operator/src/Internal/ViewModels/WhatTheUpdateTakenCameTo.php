@@ -12,6 +12,7 @@ final readonly class WhatTheUpdateTakenCameTo
      * @param int                            $didNotArrive       how many of those are not where the operator wanted them
      * @param bool                           $anythingUnanswered whether the stack cannot say what some are doing
      * @param list<AMoveInPlaceAsShown>      $moved              what became of each move in place it tried
+     * @param TheProofsOwedAsShown           $proofs             what it came to for each service it started for the first time
      * @param list<AMoveInPlaceAsShown>      $guards             each of lemonfiber's own guards it moved or could not
      */
     public function __construct(
@@ -19,6 +20,7 @@ final readonly class WhatTheUpdateTakenCameTo
         public int $didNotArrive,
         public bool $anythingUnanswered,
         public array $moved,
+        public TheProofsOwedAsShown $proofs,
         public array $guards = [],
     ) {}
 }

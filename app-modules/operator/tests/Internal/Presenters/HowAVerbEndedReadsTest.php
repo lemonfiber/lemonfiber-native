@@ -8,6 +8,7 @@ use function expect;
 use function it;
 
 use Modules\Kernel\Api\AMoveInPlace;
+use Modules\Kernel\Api\APartInFront;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\APortHeld;
 use Modules\Kernel\Api\AServiceLeftOut;
@@ -19,12 +20,20 @@ use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\TheCommandLine;
+use Modules\Kernel\Api\TheConnections;
 use Modules\Kernel\Api\TheMovesInPlace;
+use Modules\Kernel\Api\ThePartsInFront;
 use Modules\Kernel\Api\ThePortsHeld;
+use Modules\Kernel\Api\TheProofs;
 use Modules\Kernel\Api\TheServicesLeftOut;
+use Modules\Kernel\Api\TheServicesLeftRunning;
 use Modules\Kernel\Api\TheStackEdits;
+use Modules\Kernel\Api\WhatClaimingCameTo;
+use Modules\Kernel\Api\WhatElseAVerbSaid;
 use Modules\Kernel\Api\WhatItWouldNeed;
+use Modules\Kernel\Api\WhatTheProofsOwedCameTo;
 use Modules\Kernel\Api\WhatTheVerbCameTo;
 use Modules\Kernel\Api\WhatToDoWithIt;
 use Modules\Kernel\Api\WhereAServiceEndedUp;
@@ -38,6 +47,7 @@ use Modules\Operator\Internal\ViewModels\APortHeldAsShown;
 use Modules\Operator\Internal\ViewModels\AServiceLeftOutAsShown;
 use Modules\Operator\Internal\ViewModels\AServiceNotBackAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheVerbWent;
+use Modules\Operator\Internal\ViewModels\TheProofsOwedAsShown;
 use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
 
 /** Everything a state with no report to draw holds, beside how the reading went and which of the three it is. */
@@ -63,6 +73,7 @@ function aVerbWithNoReport(WhereTheWorkStands $stands): HowTheVerbWent
         whyNoRender: '',
         commandSaid: null,
         command: '',
+        proofs: TheProofsOwedAsShown::none(),
     );
 }
 
@@ -117,6 +128,7 @@ it('draws a restart that left one behind whole, naming it with where it stood', 
         whyNoRender: '',
         commandSaid: 'stacks.command.ran',
         command: 'docker compose up -d',
+        proofs: TheProofsOwedAsShown::none(),
     ));
 });
 
@@ -181,4 +193,17 @@ it('says a start that brought everything back did, with nothing to name, and say
         ->and($unsaid->amountsToSaid)->toBe('')
         ->and($unsaid->namesWhatDidNotComeBack)->toBeTrue()
         ->and($unsaid->notBack)->toBe([]);
+});
+
+it('draws what a start came to for each service it started for the first time, with no value said to be kept', function (): void {
+    $proofs = WhatTheProofsOwedCameTo::said(TheProofs::these(), Services::these(ServiceId::called('radarr')), TheServicesLeftRunning::these(), '')
+        ->claiming(WhatClaimingCameTo::said(TheConnections::these(), ThePartsInFront::these(APartInFront::said(ServiceId::called('radarr'), 'arr', 'held')), ThePartsInFront::these()));
+    $read = new HowAVerbEndedReads()->done(
+        aRestartThatLeftOneBehind(WhetherItWasRehearsed::CarriedOut)->saying(WhatElseAVerbSaid::nothing()->proving($proofs)),
+        WhatToDoWithIt::Start,
+    );
+
+    expect($read->proofs->stopped)->toBe(['radarr'])
+        ->and($read->proofs->kept)->toBe('')
+        ->and($read->proofs->unclaimed[0]->said)->toBe('plugins.proved.unclaimed_stopped');
 });

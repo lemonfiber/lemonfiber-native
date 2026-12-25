@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\ViewModels;
 
-/** The services an act could not stop again after a proof owed them did not hold, under the one reason the stack gave for them. */
+/** The services an act could not stop again, under the one reason the stack gave for them. */
 final readonly class TheServicesLeftRunningAsShown
 {
     /**

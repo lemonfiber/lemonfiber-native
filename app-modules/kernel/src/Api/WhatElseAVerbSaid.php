@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Kernel\Api;
 
 /**
- * What a verb's report says beside the verb itself: lemonfiber's own guards it moved, the parts a start offers to install, and each service it wrote without the host's render devices, with why.
+ * What a verb's report says beside the verb itself: lemonfiber's own guards it moved, the parts a start offers to install, each service it wrote without the host's render devices, with why, and what it came to for each service it started for the first time.
  */
 final readonly class WhatElseAVerbSaid
 {
@@ -14,18 +14,31 @@ final readonly class WhatElseAVerbSaid
         private TheInstallsAStartOffers $installs,
         private PluginLines $withoutRender,
         private string $whyNoRender,
+        private WhatTheProofsOwedCameTo $proofs,
     ) {}
 
     /** Nothing beside the verb. */
     public static function nothing(): self
     {
-        return new self(WhatBecameOfTheMovesInPlace::none(), TheInstallsAStartOffers::these(), PluginLines::none(), '');
+        return self::these(WhatBecameOfTheMovesInPlace::none(), TheInstallsAStartOffers::these(), PluginLines::none(), '');
     }
 
     /** What the report says; `whyNoRender` is empty where the stack gave no reason. */
     public static function these(WhatBecameOfTheMovesInPlace $guards, TheInstallsAStartOffers $installs, PluginLines $withoutRender, string $whyNoRender): self
     {
-        return new self($guards, $installs, $withoutRender, $whyNoRender);
+        return new self($guards, $installs, $withoutRender, $whyNoRender, WhatTheProofsOwedCameTo::nothing());
+    }
+
+    /** The same, with what it came to for each service it started for the first time. */
+    public function proving(WhatTheProofsOwedCameTo $proofs): self
+    {
+        return new self($this->guards, $this->installs, $this->withoutRender, $this->whyNoRender, $proofs);
+    }
+
+    /** What it came to for each service it started for the first time: the claims, the proofs, and what was stopped again or left running. */
+    public function proofs(): WhatTheProofsOwedCameTo
+    {
+        return $this->proofs;
     }
 
     /** Each of lemonfiber's own guards it moved onto its plugin, or on a rehearsal would, or could not. */

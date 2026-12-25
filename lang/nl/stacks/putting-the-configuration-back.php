@@ -42,6 +42,7 @@ return [
         'reverted_connections' => 'Deze verbindingen gingen mee terug naar die van lemonfiber:',
         'would_revert_no_connection' => 'Er zou geen verbinding teruggaan.',
         'reverted_no_connection' => 'Er ging geen verbinding terug.',
+        'not_put_back' => 'Niet teruggezet',
         'would_change_nothing' => 'Er zou niets veranderen. Geen bestand en geen verbinding verschilt van die van lemonfiber.',
         'changed_nothing' => 'Er veranderde niets. Geen bestand en geen verbinding verschilde van die van lemonfiber.',
         'put_them_back' => 'Zet deze terug',

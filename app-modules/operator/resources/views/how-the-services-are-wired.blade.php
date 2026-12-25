@@ -163,6 +163,7 @@
                     <x-design::strong>{{ __('stacks.wiring.rehearsed') }}</x-design::strong>
                 </x-design::notice>
             @endif
+            <x-operator::services-left-running :groups="$this->howItIsGoing()->wiring->leftRunning" />
 
             {{-- Whether drift could be judged, before the connections it is
                  about: a run that could not judge it is its own answer. --}}
@@ -170,29 +171,9 @@
 
             @forelse ($this->howItIsGoing()->wiring->connections as $connection)
                 <x-design::card>
-                    <x-design::strong>{{ $connection->connection }}</x-design::strong>
-                    <x-design::body>{{ __($connection->stateSaid) }}</x-design::body>
+                    <x-operator::a-connection :connection="$connection" />
                     @if ($connection->leftAloneByDeclaration)
                         <x-design::link :label="__('stacks.left_alone.open')" :answers-to="__('stacks.left_alone.open_for', ['what' => $connection->connection])" :goes="$this->goes()->to(AStacksScreen::LeftAlone)" />
-                    @endif
-                    @if ($connection->said !== '')
-                        {{-- The stack's words, or the service's own, as they came. --}}
-                        <x-design::body>{{ $connection->said }}</x-design::body>
-                    @endif
-                    @if ($connection->yours !== '')
-                        <x-design::note>{{ __('stacks.wiring.yours', ['value' => $connection->yours]) }}</x-design::note>
-                    @endif
-                    @if ($connection->ours !== '')
-                        <x-design::note>{{ __('stacks.wiring.ours', ['value' => $connection->ours]) }}</x-design::note>
-                    @endif
-                    @if ($connection->credential !== '')
-                        <x-design::note>{{ __('stacks.wiring.waits_for', ['credential' => $connection->credential]) }}</x-design::note>
-                        <x-design::note>{{ __('stacks.wiring.cure', ['cure' => $connection->cure]) }}</x-design::note>
-                    @endif
-                    @if ($connection->breakage !== '')
-                        {{-- A warning says what breaks and what puts it right. --}}
-                        <x-design::strong>{{ __('stacks.wiring.breaks', ['breakage' => $connection->breakage]) }}</x-design::strong>
-                        <x-design::body>{{ __('stacks.wiring.remedy', ['remediation' => $connection->remediation]) }}</x-design::body>
                     @endif
                 </x-design::card>
             @empty

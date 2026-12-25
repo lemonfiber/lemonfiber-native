@@ -16,7 +16,7 @@ use IteratorAggregate;
 use Traversable;
 
 /**
- * What became of every service an applied update touched.
+ * What became of every service an applied update touched, and what it came to for each service it started for the first time.
  *
  * A type rather than an array, and the place the counting lives. The
  * requirement refuses a single *failed*, and the pressure to flatten comes from
@@ -30,7 +30,7 @@ use Traversable;
 final readonly class HowServicesTookIt implements IteratorAggregate
 {
     /** @param list<HowAServiceTookIt> $services */
-    private function __construct(private array $services) {}
+    private function __construct(private array $services, private WhatTheProofsOwedCameTo $proofs) {}
 
     /**
      * What the stack reported, in the order it reported it.
@@ -41,13 +41,25 @@ final readonly class HowServicesTookIt implements IteratorAggregate
      */
     public static function these(HowAServiceTookIt ...$services): self
     {
-        return new self(array_values($services));
+        return new self(array_values($services), WhatTheProofsOwedCameTo::nothing());
     }
 
     /** Nothing has been applied, which is every stack that has not taken one. */
     public static function none(): self
     {
-        return new self([]);
+        return new self([], WhatTheProofsOwedCameTo::nothing());
+    }
+
+    /** The same, with what the update came to for each service it started for the first time. */
+    public function proving(WhatTheProofsOwedCameTo $proofs): self
+    {
+        return new self($this->services, $proofs);
+    }
+
+    /** What the update came to for each service it started for the first time: the claims, the proofs, and what was stopped again or left running. */
+    public function proofs(): WhatTheProofsOwedCameTo
+    {
+        return $this->proofs;
     }
 
     /**
@@ -62,7 +74,7 @@ final readonly class HowServicesTookIt implements IteratorAggregate
         return new self(array_values(array_filter(
             $this->services,
             static fn(HowAServiceTookIt $service): bool => ! $service->ending()->arrived(),
-        )));
+        )), $this->proofs);
     }
 
     /**

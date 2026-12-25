@@ -22,19 +22,4 @@ enum SeedField: string implements NamesAWireField
 
     /** Every connection a run attempted, and how each turned out. */
     case Wirings = 'wirings';
-
-    /** What one connection connects, in the stack's words. */
-    case Connection = 'connection';
-
-    /** What a connection that breaks the stack breaks. */
-    case Breakage = 'breakage';
-
-    /** What would put a broken connection right. */
-    case Remediation = 'remediation';
-
-    /** What the service holds, beside what lemonfiber would write. */
-    case Yours = 'yours';
-
-    /** The command that grants a credential a connection waits for. */
-    case Cure = 'cure';
 }

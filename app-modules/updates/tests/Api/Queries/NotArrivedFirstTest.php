@@ -7,6 +7,10 @@ use Modules\Kernel\Api\HowItEnded;
 use Modules\Kernel\Api\HowServicesTookIt;
 use Modules\Kernel\Api\HowToUndoIt;
 use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\Services;
+use Modules\Kernel\Api\TheProofs;
+use Modules\Kernel\Api\TheServicesLeftRunning;
+use Modules\Kernel\Api\WhatTheProofsOwedCameTo;
 use Modules\Updates\Api\Queries\NotArrivedFirst;
 
 /** One service's share of an applied update. */
@@ -73,4 +77,13 @@ it('keeps the order equals arrived in', function (): void {
 
 it('leaves a reading with nothing in it alone', function (): void {
     expect(new NotArrivedFirst()->over(HowServicesTookIt::none())->isEmpty())->toBeTrue();
+});
+
+it('keeps what the update came to for each service it started for the first time', function (): void {
+    $proofs = WhatTheProofsOwedCameTo::said(TheProofs::these(), Services::these(ServiceId::called('sonarr')), TheServicesLeftRunning::these(), '');
+    $went = HowServicesTookIt::these(howItWentFor('sonarr', HowItEnded::NotStarted))->proving($proofs);
+
+    expect(new NotArrivedFirst()->over($went)->proofs())->toBe($proofs)
+        ->and($went->thatDidNotArrive()->proofs())->toBe($proofs)
+        ->and(HowServicesTookIt::none()->proofs())->toEqual(WhatTheProofsOwedCameTo::nothing());
 });

@@ -19,7 +19,7 @@ use Modules\Sdk\Api\UpkeepIsUnreadable;
 use Modules\Sdk\Api\WireField;
 
 /**
- * What became of each service an applied update touched.
+ * What became of each service an applied update touched, and what it came to for each it started for the first time, read by {@see TheProofsOwedRead}.
  *
  * Its own reader rather than more of {@see \Modules\Sdk\Api\Standings}, for the
  * reason {@see Costs} is one: this answers a different question from the rest of
@@ -64,7 +64,7 @@ final readonly class Endings
             ++$position;
         }
 
-        return HowServicesTookIt::these(...$services);
+        return HowServicesTookIt::these(...$services)->proving(TheProofsOwedRead::ifSaid($data, '', static fn(string $where): UpkeepIsUnreadable => UpkeepIsUnreadable::at($where), static fn(string $where, string $said, string ...$accepted): UpkeepIsUnreadable => UpkeepIsUnreadable::word($where, $said, ...$accepted)));
     }
 
     /**

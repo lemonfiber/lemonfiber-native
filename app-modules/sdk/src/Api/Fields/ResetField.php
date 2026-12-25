@@ -22,4 +22,7 @@ enum ResetField: string implements NamesAWireField
 
     /** The connections whose drifted value a reset returns to lemonfiber's, or would. */
     case RevertedConnections = 'reverted_connections';
+
+    /** Each connection a reset could not put back. */
+    case NotPutBack = 'not_put_back';
 }
