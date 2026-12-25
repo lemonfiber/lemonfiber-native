@@ -27,12 +27,32 @@ final readonly class TheReset
         private bool $carriedOut,
         private string $offer,
         private WhatBecameOfTheMovesInPlace $guards,
+        private TheConnections $notPutBack,
+        private TheServicesLeftRunning $unstopped,
     ) {}
 
     /** The same report, naming each of lemonfiber's own guards it moved, or would move, or could not. */
     public function guarding(WhatBecameOfTheMovesInPlace $guards): self
     {
-        return new self($this->edits, $this->connections, $this->carriedOut, $this->offer, $guards);
+        return new self($this->edits, $this->connections, $this->carriedOut, $this->offer, $guards, $this->notPutBack, $this->unstopped);
+    }
+
+    /** The same report, with each connection it could not put back and every service a stop of a part it could not claim back left running. */
+    public function leaving(TheConnections $notPutBack, TheServicesLeftRunning $unstopped): self
+    {
+        return new self($this->edits, $this->connections, $this->carriedOut, $this->offer, $this->guards, $notPutBack, $unstopped);
+    }
+
+    /** Each connection it could not put back. */
+    public function notPutBack(): TheConnections
+    {
+        return $this->notPutBack;
+    }
+
+    /** Every service a stop of a part it could not claim back left running, with the stack's reason. */
+    public function unstopped(): TheServicesLeftRunning
+    {
+        return $this->unstopped;
     }
 
     /** Each of lemonfiber's own guards it moved, or would move, or could not. */
@@ -48,13 +68,13 @@ final readonly class TheReset
             throw ThereIsNothingToAgreeTo::unnamed();
         }
 
-        return new self($edits, $connections, carriedOut: false, offer: trim($offer), guards: WhatBecameOfTheMovesInPlace::none());
+        return new self($edits, $connections, carriedOut: false, offer: trim($offer), guards: WhatBecameOfTheMovesInPlace::none(), notPutBack: TheConnections::these(), unstopped: TheServicesLeftRunning::these());
     }
 
     /** What putting the configuration back reverted, the operator having said yes. */
     public static function carriedOut(TheStackEdits $edits, ConnectionsReverted $connections): self
     {
-        return new self($edits, $connections, carriedOut: true, offer: '', guards: WhatBecameOfTheMovesInPlace::none());
+        return new self($edits, $connections, carriedOut: true, offer: '', guards: WhatBecameOfTheMovesInPlace::none(), notPutBack: TheConnections::these(), unstopped: TheServicesLeftRunning::these());
     }
 
     /** Whether it was carried out rather than only previewed. */

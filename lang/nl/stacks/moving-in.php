@@ -134,6 +134,7 @@ return [
             'would_take_back' => 'Een ronde die schrijft zou een downloadclient die lemonfiber hier toevoegde er weer uit halen, omdat niets meer antwoordt waar hij naar wijst',
             'not_granted' => 'Niet verbonden: de plugin heeft de toegangsgegevens die deze verbinding zou meenemen niet gekregen',
         ],
+        'left' => 'Gelaten zoals hij was: :left',
         'yours' => 'De service heeft: :value',
         'ours' => 'lemonfiber zou schrijven: :value',
         'waits_for' => 'Hij wacht op toestemming voor: :credential',

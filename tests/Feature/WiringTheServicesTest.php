@@ -8,6 +8,7 @@ use Modules\Kernel\Api\AConnection;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\ALink;
 use Modules\Kernel\Api\ARefusalInItsWords;
+use Modules\Kernel\Api\AServiceLeftRunning;
 use Modules\Kernel\Api\Capability;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HearingTheJobs;
@@ -27,6 +28,7 @@ use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheClaimants;
 use Modules\Kernel\Api\TheLinks;
+use Modules\Kernel\Api\TheServicesLeftRunning;
 use Modules\Kernel\Api\TheWiring;
 use Modules\Kernel\Api\Unfilled;
 use Modules\Kernel\Api\WhatBecameOfTheFill;
@@ -142,7 +144,7 @@ function aRunOfEveryConnection(): TheWiring
         aConnectionEnded('L', HowAConnectionEnded::failed('401 Unauthorized: the API key is wrong')),
         aConnectionEnded('M', HowAConnectionEnded::because(WhereAConnectionStands::Refused, 'Two arrs share one root folder')),
         aConnectionEnded('N', HowAConnectionEnded::because(WhereAConnectionStands::Unmatched, 'NZBGet names no adapter lemonfiber pairs with Sonarr')),
-        aConnectionEnded('O', HowAConnectionEnded::plainly(WhereAConnectionStands::Restarted)),
+        aConnectionEnded('O', HowAConnectionEnded::restarted('')),
         aConnectionEnded('P', HowAConnectionEnded::plainly(WhereAConnectionStands::TakenBack)),
         aConnectionEnded('Q', HowAConnectionEnded::plainly(WhereAConnectionStands::WouldTakeBack)),
         aConnectionEnded('R', HowAConnectionEnded::notGranted('plex.token', 'lemonfiber credentials --grant plex.token@tdarr')),
@@ -770,4 +772,29 @@ it('says beside the run it offers that the stack gives no bound for what a run d
 
     expect($offered)->toContain(__('health.disturbance_not_said'))
         ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('health.disturbance_not_said'));
+});
+
+it('names each service a run could not stop again under the stack\'s reason, and what a restart left as it was', function (): void {
+    $run = TheWiring::written(
+        HowDriftWasJudged::Assessed,
+        aConnectionEnded('Gluetun into qBittorrent', HowAConnectionEnded::restarted('sabnzbd was left as it was')),
+        aConnectionEnded('Gluetun into Transmission', HowAConnectionEnded::restarted('')),
+    )->leaving(TheServicesLeftRunning::these(AServiceLeftRunning::said(ServiceId::called('sonarr'), 'the engine did not answer the stop')));
+    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered($run)));
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect(theRunDrawn($screen)->connections[0]->left)->toBe('sabnzbd was left as it was')
+        ->and(theRunDrawn($screen)->connections[1]->left)->toBe('')
+        ->and($drawn)->toContain(__('stacks.wiring.left', ['left' => 'sabnzbd was left as it was']))
+        ->and($drawn)->not->toContain(__('stacks.wiring.left', ['left' => '']))
+        ->and($drawn)->toContain(__('plugins.proved.left_running'))
+        ->and($drawn)->toContain(__('plugins.proved.not_stopped', ['why' => 'the engine did not answer the stop']))
+        ->and($drawn)->toContain(__('plugins.proved.still_running', ['service' => 'sonarr']));
+});
+
+it('names no service left running where a run left none', function (): void {
+    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered(aRunOfEveryConnection())));
+
+    expect(theRunDrawn($screen)->leftRunning)->toBe([])
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('plugins.proved.left_running'));
 });

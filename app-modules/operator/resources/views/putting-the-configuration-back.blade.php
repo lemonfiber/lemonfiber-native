@@ -20,43 +20,56 @@
          anything. --}}
     <x-operator::emphasis>{{ __($this->answer()->words->refusal) }}</x-operator::emphasis>
     <x-operator::refused-in-its-words :refused="$this->answer()->refused" />
-@elseif ($this->answer()->changesNothing)
-    {{-- Said in as many words, and nothing is offered: a yes here would be a
-         yes to nothing. --}}
-    <x-operator::emphasis>{{ __($this->answer()->words->heading) }}</x-operator::emphasis>
-    <x-design::body>{{ __($this->answer()->words->nothing) }}</x-design::body>
 @else
     {{-- Worded in the stack's own tense: a preview in the conditional, and
-         only a report the stack says it carried out in the past. --}}
+         only a report the stack says it carried out in the past. Every
+         service a stop of a part it could not claim back left running is
+         said first, and each connection it could not put back beside it. --}}
     <x-operator::emphasis>{{ __($this->answer()->words->heading) }}</x-operator::emphasis>
-
-    <x-operator::guards-moved :guards="$this->answer()->guards" />
-
-    <x-design::body>{{ __($this->answer()->words->files) }}</x-design::body>
-    @forelse ($this->answer()->edits as $edit)
+    <x-operator::services-left-running :groups="$this->answer()->leftRunning" />
+    @forelse ($this->answer()->notPutBack as $connection)
+        @if ($loop->first)
+            <x-design::body>{{ __('stacks.reset.not_put_back') }}</x-design::body>
+        @endif
         <x-operator::entry>
-            <x-operator::emphasis>{{ $edit->path }}</x-operator::emphasis>
-            @forelse ($edit->lines as $line)
-                <x-operator::note>{{ __($line->said, ['line' => $line->line]) }}</x-operator::note>
-            @empty
-                <x-operator::note>{{ __($this->answer()->words->noLine) }}</x-operator::note>
-            @endforelse
+            <x-operator::a-connection :connection="$connection" />
         </x-operator::entry>
     @empty
-        <x-operator::note>{{ __($this->answer()->words->noFile) }}</x-operator::note>
     @endforelse
 
-    {{-- The connections are part of what it does, not a footnote to it. --}}
-    <x-design::body>{{ __($this->answer()->words->connections) }}</x-design::body>
-    @forelse ($this->answer()->connections as $connection)
-        <x-operator::note>{{ $connection }}</x-operator::note>
-    @empty
-        <x-operator::note>{{ __($this->answer()->words->noConnection) }}</x-operator::note>
-    @endforelse
+    @if ($this->answer()->changesNothing)
+        {{-- Said in as many words, and nothing is offered: a yes here would
+             be a yes to nothing. --}}
+        <x-design::body>{{ __($this->answer()->words->nothing) }}</x-design::body>
+    @else
+        <x-operator::guards-moved :guards="$this->answer()->guards" />
 
-    @if ($this->answer()->mayBeAgreedTo)
-        <x-design::note>{{ __('health.disturbance_not_said') }}</x-design::note>
-        <x-operator::offered-action :label="__('stacks.reset.put_them_back')" tap="agree()" :offer="$this->offered(WhatToChange::BackToItsOwn)" />
+        <x-design::body>{{ __($this->answer()->words->files) }}</x-design::body>
+        @forelse ($this->answer()->edits as $edit)
+            <x-operator::entry>
+                <x-operator::emphasis>{{ $edit->path }}</x-operator::emphasis>
+                @forelse ($edit->lines as $line)
+                    <x-operator::note>{{ __($line->said, ['line' => $line->line]) }}</x-operator::note>
+                @empty
+                    <x-operator::note>{{ __($this->answer()->words->noLine) }}</x-operator::note>
+                @endforelse
+            </x-operator::entry>
+        @empty
+            <x-operator::note>{{ __($this->answer()->words->noFile) }}</x-operator::note>
+        @endforelse
+
+        {{-- The connections are part of what it does, not a footnote to it. --}}
+        <x-design::body>{{ __($this->answer()->words->connections) }}</x-design::body>
+        @forelse ($this->answer()->connections as $connection)
+            <x-operator::note>{{ $connection }}</x-operator::note>
+        @empty
+            <x-operator::note>{{ __($this->answer()->words->noConnection) }}</x-operator::note>
+        @endforelse
+
+        @if ($this->answer()->mayBeAgreedTo)
+            <x-design::note>{{ __('health.disturbance_not_said') }}</x-design::note>
+            <x-operator::offered-action :label="__('stacks.reset.put_them_back')" tap="agree()" :offer="$this->offered(WhatToChange::BackToItsOwn)" />
+        @endif
     @endif
 @endif
 

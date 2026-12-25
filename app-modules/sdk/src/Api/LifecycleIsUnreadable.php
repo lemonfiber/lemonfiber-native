@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Sdk\Api;
 
 use InvalidArgumentException;
+use Modules\Sdk\Internal\TheWordsItReads;
 
 use function sprintf;
 
@@ -28,5 +29,17 @@ final class LifecycleIsUnreadable extends InvalidArgumentException
             $position,
             $list->value,
         ));
+    }
+
+    /** A part the report carries, at the place named, is absent or not what the contract says. */
+    public static function at(string $where): self
+    {
+        return new self(sprintf('The lifecycle envelope has no readable `%s`. This answer did not come from a lemonfiber of a version this app can read.', $where));
+    }
+
+    /** A word from a closed set where this app reads another, with the words it reads. */
+    public static function word(string $where, string $said, string ...$accepted): self
+    {
+        return new self(sprintf('The lifecycle envelope says `%s` is `%s`, and this app reads %s.', $where, $said, TheWordsItReads::quoted(...$accepted)));
     }
 }

@@ -21,7 +21,6 @@ final readonly class HowAConnectionEnded
     /** The states that carry nothing beside themselves. */
     private const array PLAIN = [
         WhereAConnectionStands::Wired,
-        WhereAConnectionStands::Restarted,
         WhereAConnectionStands::AlreadyWired,
         WhereAConnectionStands::Drifted,
         WhereAConnectionStands::Stale,
@@ -49,6 +48,7 @@ final readonly class HowAConnectionEnded
         private string $yours,
         private string $credential = '',
         private string $cure = '',
+        private string $left = '',
     ) {}
 
     /** A state that carries nothing beside itself. */
@@ -59,6 +59,12 @@ final readonly class HowAConnectionEnded
         }
 
         return new self($state, '', '', '');
+    }
+
+    /** Restarted to take the wiring up, with the stack's words on the service it left as it was, `''` where it said none. */
+    public static function restarted(string $left): self
+    {
+        return new self(WhereAConnectionStands::Restarted, '', '', '', left: trim($left));
     }
 
     /** Observed, unmatched, skipped or refused, with the reason the stack gave; a blank reason is refused. */
@@ -123,6 +129,12 @@ final readonly class HowAConnectionEnded
     public function cure(): string
     {
         return $this->cure;
+    }
+
+    /** The stack's words on the service a restart to take the wiring up left as it was, or `''`. */
+    public function left(): string
+    {
+        return $this->left;
     }
 
     /** Which of the states it is. */

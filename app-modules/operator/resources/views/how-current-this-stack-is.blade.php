@@ -261,6 +261,9 @@
     @elseif ($this->lastUpdate()->took === null)
         <x-design::body>{{ __('updates.nothing_applied') }}</x-design::body>
     @else
+        {{-- What it came to for each service it started for the first time,
+             before the rest of what it came to. --}}
+        <x-operator::what-the-proofs-came-to :proofs="$this->lastUpdate()->took->proofs" />
         @if ($this->lastUpdate()->took->didNotArrive > 0)
             <x-design::notice tone="trouble">
                 <x-design::strong>{{ trans_choice('updates.did_not_arrive', $this->lastUpdate()->took->didNotArrive) }}</x-design::strong>

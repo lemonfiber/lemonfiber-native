@@ -40,6 +40,7 @@ return [
         'reverted_connections' => 'These connections went back to lemonfiber\'s own with them:',
         'would_revert_no_connection' => 'No connection would go back.',
         'reverted_no_connection' => 'No connection went back.',
+        'not_put_back' => 'Not put back',
         'would_change_nothing' => 'Nothing would change. No file and no connection differs from lemonfiber\'s own.',
         'changed_nothing' => 'Nothing changed. No file and no connection differed from lemonfiber\'s own.',
         'put_them_back' => 'Put these back',

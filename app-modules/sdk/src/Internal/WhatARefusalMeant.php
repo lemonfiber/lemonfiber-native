@@ -206,6 +206,8 @@ final readonly class WhatARefusalMeant
         RefusalCode::ServiceUnfenced,
         RefusalCode::ServiceUnegressed,
         RefusalCode::ServiceOwed,
+        RefusalCode::UnclaimedStopped,
+        RefusalCode::UnclaimedRunning,
         RefusalCode::ServiceWaiting,
         RefusalCode::BadName,
         RefusalCode::NotAScope,

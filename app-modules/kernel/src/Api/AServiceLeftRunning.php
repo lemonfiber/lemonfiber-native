@@ -6,7 +6,7 @@ namespace Modules\Kernel\Api;
 
 use function trim;
 
-/** A service an act started that a proof owed it did not hold for, left running because it could not be stopped again, with the stack's reason. */
+/** A service an act started, or a stop of a part it could not claim back, left running because it could not be stopped again, with the stack's reason. */
 final readonly class AServiceLeftRunning
 {
     private function __construct(private ServiceId $service, private string $because) {}

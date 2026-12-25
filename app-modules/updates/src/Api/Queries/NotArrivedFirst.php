@@ -57,6 +57,6 @@ final readonly class NotArrivedFirst
         // Spread rather than handed over as an array: a collection whose
         // published signature took one would be the hole rather than the
         // exception.
-        return HowServicesTookIt::these(...$wanting, ...$arrived);
+        return HowServicesTookIt::these(...$wanting, ...$arrived)->proving($went->proofs());
     }
 }

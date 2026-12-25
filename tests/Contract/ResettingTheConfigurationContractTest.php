@@ -2,22 +2,29 @@
 
 declare(strict_types=1);
 
+use Modules\Kernel\Api\AConnection;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\ALineOfADiff;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\AResetAgreed;
+use Modules\Kernel\Api\AServiceLeftRunning;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\HowAConnectionEnded;
 use Modules\Kernel\Api\HowTheResetIsGoing;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\ResettingTheConfiguration;
+use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\TheConnections;
 use Modules\Kernel\Api\TheReset;
+use Modules\Kernel\Api\TheServicesLeftRunning;
+use Modules\Kernel\Api\WhatItWouldBreak;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\Resetters;
@@ -185,6 +192,48 @@ it('reads a reset carried out as carried out, from the stack\'s own word for it'
     foreach (everyWayOfResetting($carriedOut, HowTheResetIsGoing::stillRunning(), HowTheResetIsGoing::done(WhatAResetSays::carriedOut())) as $which => $build) {
         expect(whatBecameOfResetting($build(), AStackThatResets::THE_RESET))
             ->toBe('carried out|compose.yaml[-image: sonarr:4.0.1,+image: sonarr:4.0.0] env/sonarr.env[]|sonarr → qbittorrent', $which);
+    }
+});
+
+/** What a reset could not put back and could not stop again, folded to one line. */
+function whatTheResetLeft(TheReset $reset): string
+{
+    $notPutBack = [];
+    $unstopped = [];
+
+    foreach ($reset->notPutBack() as $connection) {
+        $notPutBack[] = sprintf('%s %s: %s', $connection->connection(), $connection->ended()->state()->value, $connection->ended()->said());
+    }
+
+    foreach ($reset->unstopped() as $service) {
+        $unstopped[] = sprintf('%s: %s', $service->service()->named(), $service->because());
+    }
+
+    return sprintf('not put back %s | still running %s', implode(', ', $notPutBack), implode(', ', $unstopped));
+}
+
+it('reads each connection a reset could not put back and each service it could not stop again', function (): void {
+    $said = WhatAResetSays::envelope(confirmed: true, changed: [
+        'not_put_back' => [['connection' => 'sonarr → qbittorrent', 'severity' => ['severity' => 'informational'], 'state' => ['state' => 'failed', 'detail' => 'the service refused it']]],
+        'unstopped' => [['service' => 'gluetun', 'because' => 'the engine did not answer the stop']],
+    ]);
+    $leaving = WhatAResetSays::carriedOut()->leaving(
+        TheConnections::these(AConnection::of('sonarr → qbittorrent', WhatItWouldBreak::nothing(), HowAConnectionEnded::failed('the service refused it'))),
+        TheServicesLeftRunning::these(AServiceLeftRunning::said(ServiceId::called('gluetun'), 'the engine did not answer the stop')),
+    );
+
+    expect(WhatTheContractAccepts::complaintsAbout('ResetEnvelope', $said))->toBe([]);
+
+    foreach (everyWayOfResetting(MockResponse::make((string) json_encode($said)), HowTheResetIsGoing::stillRunning(), HowTheResetIsGoing::done($leaving)) as $which => $build) {
+        $read = $build()->whatBecameOf(aStackWhoseConfigurationGoesBack(), Session::of('a-session-not-a-secret'), Job::named(AStackThatResets::THE_RESET))->either(
+            stillRunning: static fn(): TheWordCarriedOut => new TheWordCarriedOut('still running'),
+            done: static fn(TheReset $reset): TheWordCarriedOut => new TheWordCarriedOut(whatTheResetLeft($reset)),
+            refused: static fn(): TheWordCarriedOut => new TheWordCarriedOut('refused'),
+            ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
+            met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
+        )->said;
+
+        expect($read)->toBe('not put back sonarr → qbittorrent failed: the service refused it | still running gluetun: the engine did not answer the stop', $which);
     }
 });
 

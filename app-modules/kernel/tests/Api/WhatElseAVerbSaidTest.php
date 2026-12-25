@@ -20,13 +20,17 @@ use Modules\Kernel\Api\AShapeTaken;
 use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\PluginSaysNothing;
 use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\TheFilesReshipped;
 use Modules\Kernel\Api\TheInstallsAStartOffers;
 use Modules\Kernel\Api\ThePlaceholders;
+use Modules\Kernel\Api\TheProofs;
+use Modules\Kernel\Api\TheServicesLeftRunning;
 use Modules\Kernel\Api\WhatAChangePuts;
 use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Kernel\Api\WhatElseAVerbSaid;
+use Modules\Kernel\Api\WhatTheProofsOwedCameTo;
 
 it('holds a placeholder by its secret and its form, and refuses a blank secret', function (): void {
     $placeholder = APlaceholder::naming('api_key', APlaceholderForm::Pbkdf2);
@@ -96,4 +100,15 @@ it('says nothing beside a verb until told, and then each thing as told', functio
         ->and($said->installs())->toBe($installs)
         ->and($said->withoutRender())->toBe($without)
         ->and($said->whyNoRender())->toBe('The host has no render group');
+});
+
+it('says nothing of a first start until told what a start came to for it', function (): void {
+    $proofs = WhatTheProofsOwedCameTo::said(TheProofs::these(), Services::these(ServiceId::called('radarr')), TheServicesLeftRunning::these(), '');
+    $said = WhatElseAVerbSaid::these(WhatBecameOfTheMovesInPlace::none(), TheInstallsAStartOffers::these(), PluginLines::under('unrendered', 'jellyfin'), 'no render group');
+    $proving = $said->proving($proofs);
+
+    expect(WhatElseAVerbSaid::nothing()->proofs())->toEqual(WhatTheProofsOwedCameTo::nothing())
+        ->and($said->proofs())->toEqual(WhatTheProofsOwedCameTo::nothing())
+        ->and($proving->proofs())->toBe($proofs)
+        ->and([$proving->guards(), $proving->installs(), $proving->withoutRender(), $proving->whyNoRender()])->toBe([$said->guards(), $said->installs(), $said->withoutRender(), 'no render group']);
 });

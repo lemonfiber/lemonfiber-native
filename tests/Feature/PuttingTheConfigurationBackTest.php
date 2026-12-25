@@ -2,22 +2,29 @@
 
 declare(strict_types=1);
 
+use Modules\Kernel\Api\AConnection;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\ARefusalInItsWords;
+use Modules\Kernel\Api\AServiceLeftRunning;
 use Modules\Kernel\Api\AStackEdit;
 use Modules\Kernel\Api\ConnectionsReverted;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\HowAConnectionEnded;
 use Modules\Kernel\Api\HowTheResetIsGoing;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\TheConnections;
 use Modules\Kernel\Api\TheReset;
+use Modules\Kernel\Api\TheServicesLeftRunning;
 use Modules\Kernel\Api\TheStackEdits;
+use Modules\Kernel\Api\WhatItWouldBreak;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\PuttingTheConfigurationBack;
@@ -622,4 +629,46 @@ it('says beside the yes that the stack gives no bound for what putting it back d
 
     expect($offered)->toContain(__('health.disturbance_not_said'))
         ->and($nothingToAgree)->not->toContain(__('health.disturbance_not_said'));
+});
+
+it('names each connection a reset could not put back and each service it could not stop again', function (): void {
+    $leaving = WhatAResetSays::carriedOut()->leaving(
+        TheConnections::these(AConnection::of('sonarr → qbittorrent', WhatItWouldBreak::nothing(), HowAConnectionEnded::failed('the service refused it'))),
+        TheServicesLeftRunning::these(AServiceLeftRunning::said(ServiceId::called('gluetun'), 'the engine did not answer the stop')),
+    );
+    $screen = thePuttingItAllBackScreen(aStackPreviewingTheReset(HowTheResetIsGoing::done($leaving)));
+    $screen->answer();
+    $screen->agree();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(__('stacks.reset.not_put_back'))
+        ->and($drawn)->toContain('the service refused it')
+        ->and($drawn)->toContain(__('plugins.proved.left_running'))
+        ->and($drawn)->toContain(__('plugins.proved.still_running', ['service' => 'gluetun']))
+        ->and($drawn)->toContain(__('stacks.reset.reverted_connections'));
+});
+
+it('names what a reset that changed nothing could not put back or stop again, beside saying it changed nothing', function (): void {
+    $leaving = TheReset::carriedOut(TheStackEdits::these(), ConnectionsReverted::these())->leaving(
+        TheConnections::these(AConnection::of('sonarr → qbittorrent', WhatItWouldBreak::nothing(), HowAConnectionEnded::failed('the service refused it'))),
+        TheServicesLeftRunning::these(),
+    );
+    $screen = thePuttingItAllBackScreen(aStackPreviewingTheReset(HowTheResetIsGoing::done($leaving)));
+    $screen->answer();
+    $screen->agree();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(__('stacks.reset.changed_nothing'), __('stacks.reset.not_put_back'), 'sonarr → qbittorrent')
+        ->and($drawn)->not->toContain(__('plugins.proved.left_running'));
+});
+
+it('names nothing as not put back where a reset put everything back', function (): void {
+    $screen = thePuttingItAllBackScreen(aStackPreviewingTheReset(HowTheResetIsGoing::done(WhatAResetSays::carriedOut())));
+    $screen->answer();
+    $screen->agree();
+    $screen->whileItRuns();
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('stacks.reset.not_put_back'), __('plugins.proved.left_running'));
 });

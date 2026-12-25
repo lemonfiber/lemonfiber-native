@@ -72,7 +72,7 @@ final readonly class HowEnteringASecretReads
                 starts: Listed::services($entered->reaches()->starts()),
                 waiting: new HowAServiceWaitingReads()->these($entered->reaches()->leavesWaiting()),
                 unrestarted: $entered->reaches()->unrestarted(),
-                proofs: new HowTheProofsOwedRead()->came($entered->reaches()->proofs()),
+                proofs: HowTheProofsOwedRead::afterAValueGiven()->came($entered->reaches()->proofs()),
             ),
         );
     }

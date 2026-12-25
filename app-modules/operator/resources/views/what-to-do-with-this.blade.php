@@ -185,6 +185,9 @@
                     <x-design::strong>{{ __('health.came_to.a_rehearsal') }}</x-design::strong>
                 @endif
 
+                {{-- What it came to for each service it started for the first
+                     time, before the rest of what it came to. --}}
+                <x-operator::what-the-proofs-came-to :proofs="$this->whatItCameTo()->proofs" />
                 <x-design::body>{{ __($this->whatItCameTo()->cameToSaid, ['why' => $this->whatItCameTo()->because]) }}</x-design::body>
                 @if ($this->whatItCameTo()->amountsToSaid !== '')
                     {{-- Where the stack did not say what the services amount

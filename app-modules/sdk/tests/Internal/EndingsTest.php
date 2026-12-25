@@ -146,3 +146,34 @@ it('refuses an ending that is not a word', function (): void {
         howOneServiceTookIt(['ending' => 4]),
     ])))->toThrow(UpkeepIsUnreadable::class, 'Service 1');
 });
+
+it('reads what the update came to for each service it started for the first time, refused as the update envelope refuses', function (): void {
+    $went = Endings::in([
+        ...whatAStackReportsItApplied([howOneServiceTookIt()]),
+        'stopped' => ['radarr'],
+        'unclaimed' => [['service' => 'radarr', 'why' => 'the port is held by another project']],
+        'unchecked' => [['service' => 'prowlarr', 'adapter' => 'arr', 'why' => 'the engine did not answer']],
+    ]);
+    $parts = [];
+
+    foreach ([...$went->proofs()->claims()->unclaimed(), ...$went->proofs()->claims()->unchecked()] as $part) {
+        $parts[] = sprintf('%s by %s', $part->service()->named(), $part->adapter());
+    }
+
+    expect($parts)->toBe(['radarr by ', 'prowlarr by arr'])
+        ->and($went->proofs()->stopped()->isEmpty())->toBeFalse()
+        ->and(Endings::in(whatAStackReportsItApplied([]))->proofs()->claims()->unclaimed())->toHaveCount(0)
+        ->and(fn(): object => Endings::in([...whatAStackReportsItApplied([]), 'unstopped' => 'sonarr']))->toThrow(UpkeepIsUnreadable::class, '`unstopped`')
+        ->and(fn(): object => Endings::in([...whatAStackReportsItApplied([]), 'proved' => [['came_to' => ['outcome' => 'not_asked']]]]))->toThrow(UpkeepIsUnreadable::class, 'proved.0');
+});
+
+it('names every outcome a proof asked comes to where an update says one was not asked', function (): void {
+    expect(fn(): object => Endings::in([...whatAStackReportsItApplied([]), 'proved' => [[
+        'proof' => 'answers',
+        'of' => 'sonarr',
+        'establishes' => 'It answers on its port',
+        'asks' => 'GET /ping',
+        'why' => 'Nothing else works if it does not',
+        'came_to' => ['outcome' => 'not_asked'],
+    ]]]))->toThrow(UpkeepIsUnreadable::class, 'The update envelope says `proved.0.came_to.outcome` is `not_asked`, and this app reads');
+});

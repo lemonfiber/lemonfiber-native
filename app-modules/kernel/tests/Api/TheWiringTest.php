@@ -10,8 +10,11 @@ use function it;
 use function iterator_to_array;
 
 use Modules\Kernel\Api\AConnection;
+use Modules\Kernel\Api\AServiceLeftRunning;
 use Modules\Kernel\Api\HowAConnectionEnded;
 use Modules\Kernel\Api\HowDriftWasJudged;
+use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\TheServicesLeftRunning;
 use Modules\Kernel\Api\TheWiring;
 use Modules\Kernel\Api\TheWiringSaysNothing;
 use Modules\Kernel\Api\WhatItWouldBreak;
@@ -76,7 +79,7 @@ it('carries nothing beside a state that says nothing more', function (WhereAConn
 
     expect([$ended->state(), $ended->said(), $ended->ours(), $ended->yours()])->toBe([$state, '', '', '']);
 })->with([
-    WhereAConnectionStands::Wired, WhereAConnectionStands::Restarted, WhereAConnectionStands::AlreadyWired, WhereAConnectionStands::Drifted, WhereAConnectionStands::Stale,
+    WhereAConnectionStands::Wired, WhereAConnectionStands::AlreadyWired, WhereAConnectionStands::Drifted, WhereAConnectionStands::Stale,
     WhereAConnectionStands::Adopted, WhereAConnectionStands::Unmanaged, WhereAConnectionStands::WouldAdopt, WhereAConnectionStands::Kept,
     WhereAConnectionStands::TakenBack, WhereAConnectionStands::WouldTakeBack,
 ]);
@@ -96,8 +99,26 @@ it('refuses a state built through a constructor that does not carry what it says
     expect($building)->toThrow(TheWiringSaysNothing::class, sprintf('`%s`', $state->value));
 })->with([
     [WhereAConnectionStands::Failed, 'plainly'], [WhereAConnectionStands::Skipped, 'plainly'], [WhereAConnectionStands::Unmatched, 'plainly'], [WhereAConnectionStands::Conflicted, 'plainly'],
-    [WhereAConnectionStands::WouldWire, 'plainly'], [WhereAConnectionStands::Wired, 'because'], [WhereAConnectionStands::Failed, 'because'],
+    [WhereAConnectionStands::WouldWire, 'plainly'], [WhereAConnectionStands::Restarted, 'plainly'], [WhereAConnectionStands::Wired, 'because'], [WhereAConnectionStands::Failed, 'because'],
 ]);
+
+it('carries the stack\'s words on the service a restart left as it was, and none where it said none', function (): void {
+    $restarted = HowAConnectionEnded::restarted(' sabnzbd was left as it was ');
+
+    expect([$restarted->state(), $restarted->left(), $restarted->said()])->toBe([WhereAConnectionStands::Restarted, 'sabnzbd was left as it was', ''])
+        ->and(HowAConnectionEnded::restarted('')->left())->toBe('')
+        ->and(HowAConnectionEnded::plainly(WhereAConnectionStands::Wired)->left())->toBe('');
+});
+
+it('keeps every service a stop of a part it could not claim back left running, and none until told', function (): void {
+    $unstopped = TheServicesLeftRunning::these(AServiceLeftRunning::said(ServiceId::called('sonarr'), 'the engine did not answer the stop'));
+    $wiring = TheWiring::written(HowDriftWasJudged::Assessed, aConnectionThat(HowAConnectionEnded::plainly(WhereAConnectionStands::Wired)));
+    $leaving = TheWiring::rehearsed(HowDriftWasJudged::Unassessable, aConnectionThat(HowAConnectionEnded::plainly(WhereAConnectionStands::Wired)))->leaving($unstopped);
+
+    expect($wiring->unstopped())->toHaveCount(0)
+        ->and($leaving->unstopped())->toBe($unstopped)
+        ->and([$leaving->judged(), $leaving->wasRehearsed(), $leaving->count()])->toBe([HowDriftWasJudged::Unassessable, true, 1]);
+});
 
 it('carries a service\'s rejection in its own words, and refuses a failure without them', function (): void {
     $failed = HowAConnectionEnded::failed('401 Unauthorized: the API key is wrong');

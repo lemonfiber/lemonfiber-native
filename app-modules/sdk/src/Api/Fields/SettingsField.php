@@ -41,13 +41,4 @@ enum SettingsField: string implements NamesAWireField
 
     /** The secret a `settings-secret` run entered, never with its value. */
     case Entered = 'entered';
-
-    /** Each proof owed a service an act starts, with what asking it came to. */
-    case Proved = 'proved';
-
-    /** Every service an act started that a proof owed it did not hold for and that could not be stopped again, each with why. */
-    case Unstopped = 'unstopped';
-
-    /** Why the proofs owed the services an act started could not be asked, or what they came to could not be kept. */
-    case Unasked = 'unasked';
 }

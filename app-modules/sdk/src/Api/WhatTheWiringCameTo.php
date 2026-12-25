@@ -4,21 +4,18 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_key_exists;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\SeedEnvelope;
-use Modules\Kernel\Api\AConnection;
-use Modules\Kernel\Api\HowAConnectionEnded;
 use Modules\Kernel\Api\HowDriftWasJudged;
-use Modules\Kernel\Api\HowSeriousAConnectionIs;
 use Modules\Kernel\Api\TheWiring;
-use Modules\Kernel\Api\WhatItWouldBreak;
-use Modules\Kernel\Api\WhereAConnectionStands;
 use Modules\Sdk\Api\Fields\SeedField;
 use Modules\Sdk\Internal\InTheOrderSent;
+use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\ServicesLeftRunningSent;
+use Modules\Sdk\Internal\TheConnectionsSent;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
@@ -27,11 +24,9 @@ use Modules\Sdk\Internal\Wire;
  *
  * Written the way {@see WhatIsAlreadyHere} is: a static fold with no state,
  * refusing anything the kernel would refuse, with {@see SeedIsUnreadable}.
- * Every connection keeps the stack's order.
- *
- * **Each state is read with what it carries**, and a word outside the
- * states is refused rather than read as the nearest: a failure read as wired
- * is the one mistake a wiring report exists to prevent.
+ * Every connection keeps the stack's order, and is read by
+ * {@see TheConnectionsSent}; every service a stop of a part the run could not
+ * claim back left running is read beside them.
  */
 final readonly class WhatTheWiringCameTo
 {
@@ -51,11 +46,18 @@ final readonly class WhatTheWiringCameTo
         $said = Required::text($data, SeedField::Assessment, SeedIsUnreadable::missing(SeedField::Assessment));
         $judged = TheWord::in(HowDriftWasJudged::tryFrom($said), HowDriftWasJudged::Something);
         $rehearsed = Required::flag($data, WireField::Rehearsed, SeedIsUnreadable::missing(WireField::Rehearsed));
-        $connections = self::wirings($data);
+        $connections = TheConnectionsSent::in(
+            InTheOrderSent::rows(Required::rows($data, SeedField::Wirings, SeedIsUnreadable::missing(SeedField::Wirings))),
+            static fn(int $position, NamesAWireField $field): SeedIsUnreadable => SeedIsUnreadable::entry(SeedField::Wirings, $position, $field),
+        );
+        $unstopped = ServicesLeftRunningSent::in(
+            Optional::rows($data, FirstStartWireField::Unstopped, SeedIsUnreadable::missing(FirstStartWireField::Unstopped)),
+            static fn(int $position, NamesAWireField $field): SeedIsUnreadable => SeedIsUnreadable::entry(FirstStartWireField::Unstopped, $position, $field),
+        );
 
-        return $rehearsed
+        return ($rehearsed
             ? TheWiring::rehearsed($judged, ...$connections)
-            : TheWiring::written($judged, ...$connections);
+            : TheWiring::written($judged, ...$connections))->leaving($unstopped);
     }
 
     /**
@@ -68,136 +70,5 @@ final readonly class WhatTheWiringCameTo
     private static function payload(Envelope $envelope): mixed
     {
         return SeedEnvelope::in($envelope)->data;
-    }
-
-    /**
-     * Every connection the run attempted, in the stack's order.
-     *
-     * @param  array<mixed>      $data
-     * @return list<AConnection>
-     */
-    private static function wirings(array $data): array
-    {
-        $found = [];
-
-        foreach (InTheOrderSent::rows(Required::rows($data, SeedField::Wirings, SeedIsUnreadable::missing(SeedField::Wirings))) as $position => $row) {
-            if (! is_array($row)) {
-                throw SeedIsUnreadable::entry(SeedField::Wirings, $position, SeedField::Connection);
-            }
-
-            $found[] = AConnection::of(
-                Required::text($row, SeedField::Connection, SeedIsUnreadable::entry(SeedField::Wirings, $position, SeedField::Connection)),
-                self::breaks(self::table($row, WireField::Severity, $position), $position),
-                self::ended(self::table($row, WireField::State, $position), $position),
-            );
-        }
-
-        return $found;
-    }
-
-    /**
-     * How serious one connection's outcome is; a warning with what breaks and what would put it right.
-     *
-     * @param array<mixed> $severity
-     */
-    private static function breaks(array $severity, int $position): WhatItWouldBreak
-    {
-        $refused = SeedIsUnreadable::entry(SeedField::Wirings, $position, WireField::Severity);
-        $said = TheWord::in(HowSeriousAConnectionIs::tryFrom(Required::text($severity, WireField::Severity, $refused)), HowSeriousAConnectionIs::Something);
-
-        return match ($said) {
-            HowSeriousAConnectionIs::Informational, HowSeriousAConnectionIs::Something => WhatItWouldBreak::nothing(),
-            HowSeriousAConnectionIs::Warning => WhatItWouldBreak::warning(
-                Required::text($severity, SeedField::Breakage, SeedIsUnreadable::entry(SeedField::Wirings, $position, SeedField::Breakage)),
-                Required::text($severity, SeedField::Remediation, SeedIsUnreadable::entry(SeedField::Wirings, $position, SeedField::Remediation)),
-            ),
-        };
-    }
-
-    /**
-     * How one connection turned out, with what its state carries.
-     *
-     * @param array<mixed> $state
-     */
-    private static function ended(array $state, int $position): HowAConnectionEnded
-    {
-        $refused = SeedIsUnreadable::entry(SeedField::Wirings, $position, WireField::State);
-        $said = TheWord::in(WhereAConnectionStands::tryFrom(Required::text($state, WireField::State, $refused)), WhereAConnectionStands::Something);
-
-        return match ($said) {
-            WhereAConnectionStands::Conflicted => HowAConnectionEnded::conflicted(
-                Required::text($state, WireField::Ours, SeedIsUnreadable::entry(SeedField::Wirings, $position, WireField::Ours)),
-                self::optional($state, SeedField::Yours, $position),
-            ),
-            WhereAConnectionStands::WouldWire => HowAConnectionEnded::wouldWire(
-                self::optional($state, WireField::Ours, $position),
-                self::optional($state, SeedField::Yours, $position),
-            ),
-            WhereAConnectionStands::Observed,
-            WhereAConnectionStands::Unmatched,
-            WhereAConnectionStands::Skipped,
-            WhereAConnectionStands::Refused => HowAConnectionEnded::because(
-                $said,
-                Required::text($state, WireField::Reason, SeedIsUnreadable::entry(SeedField::Wirings, $position, WireField::Reason)),
-            ),
-            WhereAConnectionStands::NotGranted => HowAConnectionEnded::notGranted(
-                Required::text($state, WireField::Credential, SeedIsUnreadable::entry(SeedField::Wirings, $position, WireField::Credential)),
-                Required::text($state, SeedField::Cure, SeedIsUnreadable::entry(SeedField::Wirings, $position, SeedField::Cure)),
-            ),
-            WhereAConnectionStands::Failed => HowAConnectionEnded::failed(
-                Required::text($state, WireField::Detail, SeedIsUnreadable::entry(SeedField::Wirings, $position, WireField::Detail)),
-            ),
-            WhereAConnectionStands::Wired,
-            WhereAConnectionStands::Restarted,
-            WhereAConnectionStands::AlreadyWired,
-            WhereAConnectionStands::Drifted,
-            WhereAConnectionStands::Stale,
-            WhereAConnectionStands::Adopted,
-            WhereAConnectionStands::Unmanaged,
-            WhereAConnectionStands::WouldAdopt,
-            WhereAConnectionStands::Kept,
-            WhereAConnectionStands::TakenBack,
-            WhereAConnectionStands::WouldTakeBack,
-            WhereAConnectionStands::Something => HowAConnectionEnded::plainly($said),
-        };
-    }
-
-    /**
-     * A table one connection carries, refused where it is not one.
-     *
-     * @param  array<mixed> $row
-     * @return array<mixed>
-     */
-    private static function table(array $row, NamesAWireField $field, int $position): array
-    {
-        if (! array_key_exists($field->value, $row) || ! is_array($row[$field->value])) {
-            throw SeedIsUnreadable::entry(SeedField::Wirings, $position, $field);
-        }
-
-        return $row[$field->value];
-    }
-
-    /**
-     * A value the stack may leave out, as `''` where it did.
-     *
-     * Absent and null are the stack not saying, which the contract allows. A
-     * value that is there and is not text with something in it is refused
-     * rather than read as either.
-     *
-     * @param array<mixed> $state
-     */
-    private static function optional(array $state, NamesAWireField $field, int $position): string
-    {
-        if (! array_key_exists($field->value, $state) || $state[$field->value] === null) {
-            return '';
-        }
-
-        $said = $state[$field->value];
-
-        if (! Required::isText($said)) {
-            throw SeedIsUnreadable::entry(SeedField::Wirings, $position, $field);
-        }
-
-        return $said;
     }
 }
