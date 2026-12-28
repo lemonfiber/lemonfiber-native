@@ -80,9 +80,11 @@ final readonly class HowWakingReads
             met: static function (Obstacle $met): WhatWakingSaid {
                 $went = HowTheReadingWent::somethingStopped($met);
 
-                return $went->isSignedIn
-                    ? new WhatWakingSaid(refused: $went->refused, line: $went->refused instanceof ARefusalAsShown ? '' : $went->met, with: $went->filling())
-                    : new WhatWakingSaid(refused: null, line: 'connection.session_has_ended', with: []);
+                if (! $went->isSignedIn) {
+                    return new WhatWakingSaid(refused: null, line: 'connection.session_has_ended', with: []);
+                }
+
+                return new WhatWakingSaid(refused: $went->refused, line: $went->refused instanceof ARefusalAsShown ? '' : $went->met, with: $went->filling());
             },
             notKept: static fn(): WhatWakingSaid => new WhatWakingSaid(refused: null, line: 'waking.not_kept', with: []),
         );

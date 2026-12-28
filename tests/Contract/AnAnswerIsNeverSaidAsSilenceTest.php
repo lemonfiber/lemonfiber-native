@@ -63,9 +63,11 @@ function whatTheOperatorIsDrawnOf(ARefusalInItsWords|Obstacle|null $stopped): st
         default => null,
     };
 
-    return $shown instanceof ARefusalAsShown
-        ? WhatMarkupDraws::outline('<x-operator::refused-in-its-words :refused="$refused" />', ['refused' => $shown])
-        : sprintf('no refusal: %s', $stopped instanceof Obstacle ? $stopped->kind()->value : 'neither an obstacle nor a refusal');
+    if ($shown instanceof ARefusalAsShown) {
+        return WhatMarkupDraws::outline('<x-operator::refused-in-its-words :refused="$refused" />', ['refused' => $shown]);
+    }
+
+    return sprintf('no refusal: %s', $stopped instanceof Obstacle ? $stopped->kind()->value : 'neither an obstacle nor a refusal');
 }
 
 dataset('every adapter call', static function (): Generator {
