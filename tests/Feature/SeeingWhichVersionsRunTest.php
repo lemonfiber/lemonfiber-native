@@ -239,8 +239,8 @@ it('says what the running release asks before what it changed, and nothing where
     $runs = WhatRunsHere::reported('0.16.0', '0.9.0', '', HowTheNotesStand::Current, $asks, AGroupOfChanges::titled('New', 'Plugins can be installed'));
     $asked = WhatTheDeviceWouldDraw::by(theVersionsScreen(AStackThatNamesItsVersions::with($runs)))->said();
     $quiet = WhatTheDeviceWouldDraw::by(theVersionsScreen(AStackThatNamesItsVersions::with(versionsWithTheirNotes())))->said();
-    $asksAndChanges = array_values(array_intersect($asked, [__('updates.before_you_take_it'), 'Go back to 0.15.2 first.', 'Plugins can be installed']));
+    $lines = [__('updates.before_you_take_it'), 'Go back to 0.15.2 first.', 'Plugins can be installed'];
 
-    expect($asksAndChanges)->toBe([__('updates.before_you_take_it'), 'Go back to 0.15.2 first.', 'Plugins can be installed'])
+    expect(array_values(array_filter($asked, static fn(string $line): bool => in_array($line, $lines, strict: true))))->toBe($lines)
         ->and($quiet)->not->toContain(__('updates.before_you_take_it'));
 });

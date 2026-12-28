@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
-use function iterator_to_array;
-
 use Modules\Kernel\Api\AGroupOfChanges;
 use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\Obstacle;
@@ -78,7 +76,7 @@ final readonly class HowTheVersionsRead
             $release->version(),
             $release->theHouseholdWouldNotice() ? 'updates.would_be_noticed' : 'updates.would_not_be_noticed',
             $release->wasWithdrawn(),
-            iterator_to_array($release->asks(), preserve_keys: false),
+            [...$release->asks()],
             $groups,
         );
     }

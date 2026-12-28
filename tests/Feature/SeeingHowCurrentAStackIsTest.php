@@ -755,7 +755,7 @@ it('says what a release asks above what it changed, for the one in use and in th
     $lines = [$before, 'Go back to 4.0.16 first.', 'Adds series search.', 'Fixes a stuck download.'];
     $said = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::theUpkeepScreen(AStackThatKeepsCurrent::with($upkeep)))->said();
 
-    expect(array_values(array_intersect($said, $lines)))->toBe([
+    expect(array_values(array_filter($said, static fn(string $line): bool => in_array($line, $lines, strict: true))))->toBe([
         $before, 'Go back to 4.0.16 first.', 'Adds series search.',
         $before, 'Go back to 4.0.16 first.', 'Adds series search.',
         'Fixes a stuck download.',
