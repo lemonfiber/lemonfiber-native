@@ -39,6 +39,7 @@ use Modules\Operator\Internal\ViewModels\APieceAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheBundleWent;
 use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
 use Modules\Wayfinding\Internal\TheMenu;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -650,7 +651,7 @@ it('lets go of a session the stack refused while the file was fetched', function
     );
     $screen->handOver();
 
-    expect($screen->handing)->toEqual(KindOfObstacle::CredentialWasRefused->said())
+    expect($screen->handing)->toBe('connection.session_has_ended')
         ->and($keychain->isHolding(theStackHelpIsAskedAbout()->id()))->toBeFalse();
 });
 
@@ -701,4 +702,25 @@ it('refuses a route parameter that is not text', function (): void {
     $screen->setParams(['stack' => 42]);
 
     expect(fn(): Stack => $screen->stack())->toThrow(StackIsUnidentified::class);
+});
+
+it('draws the stack\'s own words and every way out where it would not hand the file over', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $screen = aBundleWrittenOnTheScreen(AStackThatBundles::whichGatheredAndCouldNotServe(HowTheBundleIsGoing::done(WhatABundleSays::written()), $refused));
+    $screen->handOver();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
+});
+
+it('forgets what the stack refused the file with once a bundle is described again', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $screen = aBundleWrittenOnTheScreen(AStackThatBundles::whichGatheredAndCouldNotServe(HowTheBundleIsGoing::done(WhatABundleSays::written()), $refused));
+    $screen->handOver();
+    $held = $screen->handingRefused?->said;
+    $screen->startOver();
+
+    expect($held)->toBe('A folder was left behind at the mount point')
+        ->and($screen->handingRefused)->toBeNull();
 });

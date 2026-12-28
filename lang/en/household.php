@@ -108,6 +108,8 @@ return [
     'turning_down' => 'Turning down :title',
     'turning_down_owes' => ':who will see what you write here, so say enough that they do not have to come and ask.',
     'reason_label' => 'Why not',
+    'decision_not_taken' => 'Your answer was not taken',
+    'decision_unsure' => 'Your answer may not have arrived',
     'reason_placeholder' => 'There is no room for it this month',
     'reason_is_shown' => 'Shown to whoever asked for it.',
     'turn_it_down' => 'Turn it down',
@@ -371,6 +373,8 @@ return [
         'not_on_this_stack_action' => 'Whoever runs the house can update it.',
         'answer_unreadable' => 'The house can\'t be reached right now.',
         'answer_unreadable_action' => 'Try again later. If it keeps happening, tell whoever runs the house.',
+        'stack_refused' => 'The house said no to that.',
+        'stack_refused_action' => 'Tell whoever runs the house if it keeps happening.',
     ],
     'medium' => [
         'film' => 'Film',

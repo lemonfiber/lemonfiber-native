@@ -24,6 +24,7 @@ use Modules\Kernel\Api\WhereAServiceEndedUp;
 use Modules\Kernel\Api\WhereTheServicesEndedUp;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Operator\Internal\TheLineTheYesRuns;
+use Tests\Support\AProblemSent;
 use Tests\Support\Catalogue;
 use Tests\Support\Fakes\AStackThatSupervises;
 use Tests\Support\TheThingScreenOfTheShed;
@@ -166,3 +167,17 @@ it('rehearses nothing for a start, which asks no question', function (): void {
 
     expect($supervising->whatItWasAskedToRehearse())->toBe([]);
 });
+
+it('draws the stack\'s own words and every way out where it would not rehearse the yes, and lets go of them with the question', function (bool $whileAsking): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $supervising = $whileAsking
+        ? AStackThatSupervises::withButRefusing(WhatAMachineRuns::oneThing('sonarr', HowAServiceRuns::Stopped, HowTheStackIsRunning::Partial), $refused)
+        : TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::met($refused));
+    $screen = TheThingScreenOfTheShed::theScreen($supervising);
+    $drawn = TheThingScreenOfTheShed::whatAskingToRestartSonarrDrew($screen);
+    $screen->neverMind();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(Catalogue::line('stacks.command.unread'))
+        ->and($screen->rehearsalRefused)->toBeNull();
+})->with(['refused' => [true], 'met asking after it' => [false]]);

@@ -25,6 +25,7 @@ use Modules\Kernel\Api\TheWordsOnAScreen;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\HowTheWordsRead;
+use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Modules\Operator\Internal\ViewModels\AWordAskedAbout;
 use Modules\Operator\Internal\ViewModels\TheWordsTurnedOutToBe;
 use Modules\Wayfinding\Api\Screens\AsksTheStackAgain;
@@ -242,7 +243,7 @@ final class WhatTheWordsMean extends NativeComponent
             },
             met: function (Obstacle $why) use ($stack, $word, $held, $session): TheGlossary {
                 $this->letGoOfTheSession($why, $stack, $session);
-                $this->asked = new AWordAskedAbout($word->said(), unexplained: false, met: $why->said());
+                $this->asked = new AWordAskedAbout($word->said(), unexplained: false, met: $why->said(), refused: ARefusalAsShown::in($why));
 
                 return $held;
             },

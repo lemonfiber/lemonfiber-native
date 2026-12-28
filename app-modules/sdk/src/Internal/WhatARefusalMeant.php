@@ -62,9 +62,10 @@ use function trim;
  * it reaches the operator as the stack not being the one paired, with
  * re-pairing as the remedy.
  *
- * Everything else — a stack asleep, a network that dropped, an endpoint
- * answering five hundred — is the same sentence, and it is the one an obstacle
- * gives for a stack that is not answering.
+ * Everything else is silence or an answer, and which is decided here alone, by
+ * whether the stack's own problem document came and never by the status: a
+ * document is the stack refusing, in its words or by its code; no document is a
+ * stack that did not answer, whatever stood in front of it said.
  *
  * **Where the stack refused the work itself, it says why.** A problem
  * document that is none of the refusals of who is asking is the stack's answer
@@ -437,9 +438,15 @@ final readonly class WhatARefusalMeant
         $met = self::met($why);
         $problem = $why instanceof RequestFailed ? $why->refusal() : null;
 
-        return $problem instanceof Refusal && trim($problem->summary()) !== ''
-            ? $met->withWhatTheHouseholdWasTold(WhatTheHouseholdWasTold::said($problem->summary(), self::firstRemedy($problem)))
-            : $met;
+        if (! $why instanceof RequestFailed || ! $problem instanceof Refusal) {
+            return $met;
+        }
+
+        $answered = $met->is(KindOfObstacle::StackDidNotAnswer) ? self::refused($problem) : $met;
+
+        return trim($problem->summary()) === ''
+            ? $answered
+            : $answered->withWhatTheHouseholdWasTold(WhatTheHouseholdWasTold::said($problem->summary(), self::firstRemedy($problem)));
     }
 
     /**
@@ -457,12 +464,8 @@ final readonly class WhatARefusalMeant
     public static function inItsWords(CertificateWasRefused|RequestFailed $why, Closure $refused, Closure $met): object
     {
         $obstacle = self::obstacle($why);
-        $said = $why instanceof RequestFailed ? $why->said() : null;
-        $problem = $why instanceof RequestFailed ? $why->refusal() : null;
 
-        return $obstacle->kind() !== KindOfObstacle::StackDidNotAnswer || $said === null || ! $problem instanceof Refusal
-            ? $met($obstacle)
-            : $refused(ARefusalInItsWords::said($said, $problem->meaning(), self::named($problem), ...self::waysOut($problem)));
+        return $obstacle->refusal(said: $refused, coded: static fn(): object => $met($obstacle));
     }
 
     /**
@@ -511,6 +514,18 @@ final readonly class WhatARefusalMeant
         $detail = $remedy->detail();
 
         return is_string($detail) ? Remedy::pointing($remedy->action(), $detail) : Remedy::of($remedy->action());
+    }
+
+    /**
+     * The one place an answer is told from silence: a problem document came, so the stack answered.
+     *
+     * Whatever status it came with. Without a sentence it is said by its code.
+     */
+    private static function refused(Refusal $problem): Obstacle
+    {
+        return trim($problem->summary()) === ''
+            ? Obstacle::refusedAs($problem->code())
+            : Obstacle::refusedSaying(ARefusalInItsWords::said($problem->summary(), $problem->meaning(), self::named($problem), ...self::waysOut($problem)));
     }
 
     /** What the first remedy a problem document gives says to do, or nothing where it gives none. */
@@ -574,8 +589,9 @@ final readonly class WhatARefusalMeant
      * session not accepted where it was answered 401 and an account that may
      * not ask everywhere else; a conflict naming no code is other work holding
      * the stack, a remedy of its own, while one naming a code this app does not
-     * know is the stack's answer about what was asked; and the rest are a stack
-     * that did not answer what was asked.
+     * know is the stack's answer about what was asked; and the rest say nothing of
+     * who is asking, so they are silence until {@see refused()} reads the stack's
+     * own problem document in them.
      */
     private static function byStatus(RequestFailed $why): Obstacle
     {

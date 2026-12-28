@@ -63,6 +63,7 @@ use Modules\Operator\Internal\Screens\WhatSetupDecided;
 use Modules\Operator\Internal\ViewModels\ADecisionAsShown;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ASettingChangeAsReported;
 use Tests\Support\Fakes\AJobThatSays;
@@ -706,4 +707,30 @@ it('builds the member home in place of this screen for a member session', functi
 
     expect(is_array($route) ? $route['class'] ?? null : null)->toBe(WhatSetupDecided::class)
         ->and($built)->toBe(WhatYouCanWatch::class);
+});
+
+it('draws the stack\'s own words and every way out where changing what the store keeps stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $tuning = AStackThatTunesItsSettings::answering(theLoftsSettings(), WhatBecameOfTheWork::met($refused), WhatBecameOfTheWork::met($refused));
+    $screen = theDecidedScreen(tuning: $tuning);
+    $screen->change('LEMONFIBER_LOCALE');
+    $screen->typed = 'nl';
+    $screen->wouldBe('LEMONFIBER_LOCALE');
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::onTheFourthFrame($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
+});
+
+it('draws the stack\'s own words and every way out under the decision whose change stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $screen = theDecidedScreen(adjusting: AStackToldToChangeSomething::met($refused));
+    $screen->change('DATA_ROOT');
+    $screen->typed = '/srv/elsewhere';
+    $screen->wouldBe('DATA_ROOT');
+    $drawn = WhatTheDeviceWouldDraw::onTheFourthFrame($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

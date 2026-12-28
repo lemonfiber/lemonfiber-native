@@ -13,6 +13,7 @@ use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
+use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\ProposedChange;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
@@ -28,6 +29,7 @@ use Modules\Operator\Internal\PluginActFollowed;
 use Modules\Operator\Internal\Presenters\AgoAsShown;
 use Modules\Operator\Internal\Screens\WhatExtendsThisStack;
 use Tests\Support\APluginAsItArrives;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AStackThatExtendsItself;
 use Tests\Support\Fakes\AStackToldToChangeSomething;
@@ -387,4 +389,16 @@ it('offers no key to name for an entry chosen from the catalogue, and names none
     expect($screen->takesKeys())->toBeFalse()
         ->and($rehearsed->said())->not->toContain(aCatalogueLine('plugins.keys.heading'))
         ->and($extending->asked())->toBe(['rehearse:bazarr', sprintf('install:bazarr:%s:', APluginAsItArrives::AGREEMENT)]);
+});
+
+it('draws the stack\'s own words and every way out where turning reach on stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $screen = theCatalogueOpen(aStackCataloguing(theCatalogueSwitchedOff()), AStackToldToChangeSomething::met($refused));
+    WhatTheDeviceWouldDraw::by($screen);
+    $screen->change(THE_REACH_KEY);
+    $screen->wouldBe(THE_REACH_KEY);
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

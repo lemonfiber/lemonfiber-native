@@ -57,7 +57,9 @@ final readonly class HowAHandoverReads
     /** It never got an answer, and this is what the operator met. */
     public function met(string $name, Obstacle $why): WhatTheHandoverShows
     {
-        return $this->didNot($name, null, $why->said());
+        $refused = ARefusalAsShown::in($why);
+
+        return $this->didNot($name, $refused, $refused instanceof ARefusalAsShown ? '' : $why->said());
     }
 
     /**

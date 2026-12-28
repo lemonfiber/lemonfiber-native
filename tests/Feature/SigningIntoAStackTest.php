@@ -381,6 +381,7 @@ it('offers the password field only where typing one could help', function (): vo
         // No field and no way back either: its button is pairing it again.
         [HowTheSignInWent::TheMachineIsNotTheOnePaired, false, false],
         [HowTheSignInWent::TheAddressIsNotTheStacks, false, false],
+        [HowTheSignInWent::TheStackRefused, false, true],
         [HowTheSignInWent::NameWasNotFound, false, false],
         [HowTheSignInWent::NothingAtThePairedAddress, false, false],
         [HowTheSignInWent::InvitationWasNotOpen, true, false],
@@ -416,9 +417,10 @@ it('takes the kernel\'s judgement about what a button can help with', function (
         Obstacle::of(KindOfObstacle::CredentialWasRefused),
         Obstacle::of(KindOfObstacle::TooManyAttempts),
         Obstacle::of(KindOfObstacle::StackDidNotAnswer),
+        Obstacle::of(KindOfObstacle::StackRefused),
         Obstacle::of(KindOfObstacle::StackIsNotTheOnePaired),
     ] as $why) {
-        expect(HowTheSignInWent::met($why)->standing())->toBe($why->standing(), $why->kind()->value);
+        expect(HowTheSignInWent::met($why)->standing())->toBe($why->kind()->standing(), $why->kind()->value);
     }
 });
 

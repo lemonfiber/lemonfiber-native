@@ -34,6 +34,7 @@ use Modules\Kernel\Api\WhoseASettingIs;
 use Modules\Operator\Internal\Screens\WhoseViewingIsKept;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ASettingChangeAsReported;
 use Tests\Support\Fakes\AJobThatSays;
@@ -187,4 +188,19 @@ it('says what stood in the way of reading the settings, and asks nothing without
 
     expect(WhatTheDeviceWouldDraw::by(whoseViewingIsKeptOpened($refused))->said())->toContain(__(Obstacle::of(KindOfObstacle::DeviceHasNoNetwork)->said()))
         ->and($unasked->askings())->toBe(0);
+});
+
+it('draws the stack\'s own words and every way out where a change stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $tuning = AStackThatTunesItsSettings::answering(whatTheStackKeepsOfViewing(), WhatBecameOfTheWork::met($refused), WhatBecameOfTheWork::met($refused));
+    $screen = whoseViewingIsKeptOpened($tuning);
+    WhatTheDeviceWouldDraw::by($screen);
+    $screen->change(ThePlaybackSettings::KeepDays->value);
+    $screen->typed = '90';
+    $screen->rehearse();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

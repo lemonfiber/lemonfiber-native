@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal;
 
+use Modules\Kernel\Api\Obstacle;
+use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
+use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
+
 /**
  * What handing a support bundle over came to, as two catalogue keys, carried out of an `either()` arm.
  *
@@ -16,7 +20,7 @@ namespace Modules\Operator\Internal;
  */
 final readonly class WhatHandingOverCameTo
 {
-    private function __construct(public string $said, public string $leaves) {}
+    private function __construct(public string $said, public string $leaves, public ?ARefusalAsShown $refused = null) {}
 
     /** The sheet was put in front of the operator, and where it goes is theirs. */
     public static function offered(): self
@@ -28,6 +32,14 @@ final readonly class WhatHandingOverCameTo
     public static function stoppedBy(string $said): self
     {
         return new self($said, 'stacks.help.still_on_the_machine');
+    }
+
+    /** It was not, because of this, and nothing left the phone. */
+    public static function met(Obstacle $why): self
+    {
+        $went = HowTheReadingWent::somethingStopped($why);
+
+        return new self($went->isSignedIn ? $went->met : 'connection.session_has_ended', 'stacks.help.still_on_the_machine', $went->refused);
     }
 
     /** Nothing was asked, so there is nothing to say. */

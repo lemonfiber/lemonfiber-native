@@ -14,16 +14,20 @@ use function expect;
 use function it;
 
 use Modules\Kernel\Api\Address;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\ObstacleIsNotOne;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\Severity;
 use Modules\Kernel\Api\Standing;
 use Modules\Kernel\Api\TheVersionsSpoken;
+use Modules\Kernel\Api\WhatTheHouseholdWasTold;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 
 use function sprintf;
 
-it('is the nineteen an operator must be able to tell apart', function (): void {
+it('is the twenty an operator must be able to tell apart', function (): void {
     // Pinned rather than counted. Adding one is a decision — the lock keeps
     // being proposed and keeps belonging elsewhere, while the permission case asked for
     // the permission case by name — and it should be made against a failing
@@ -48,6 +52,7 @@ it('is the nineteen an operator must be able to tell apart', function (): void {
         KindOfObstacle::StackIsBusy,
         KindOfObstacle::NotOnThisStack,
         KindOfObstacle::AnswerCouldNotBeRead,
+        KindOfObstacle::StackRefused,
     ]);
 });
 
@@ -87,6 +92,7 @@ it('names each one differently in the identifier an operator searches for', func
         'COMPANION-STACK-BUSY',
         'COMPANION-NOT-ON-THIS-STACK',
         'COMPANION-ANSWER-UNREADABLE',
+        'COMPANION-STACK-REFUSED',
     ]);
 });
 
@@ -134,6 +140,9 @@ it('calls a condition that clears itself a warning, and a fault an error', funct
     // An answer this app cannot read stays unread until one side is updated.
     expect(KindOfObstacle::AnswerCouldNotBeRead->severity())->toBe(Severity::Error);
 
+    // A stack that refused, or whose work stopped, has something to put right.
+    expect(KindOfObstacle::StackRefused->severity())->toBe(Severity::Error);
+
     // Each way a reach met nothing is something supposed to work that does not.
     expect(KindOfObstacle::NameWasNotFound->severity())->toBe(Severity::Error);
     expect(KindOfObstacle::NothingAtThePairedAddress->severity())->toBe(Severity::Error);
@@ -147,6 +156,7 @@ it('offers a button only where the app can press it', function (): void {
     // way to grant a refused permission, which is a button by definition.
     expect(KindOfObstacle::DeviceHasNoNetwork->standing())->toBe(Standing::Guided);
     expect(KindOfObstacle::StackDidNotAnswer->standing())->toBe(Standing::Guided);
+    expect(KindOfObstacle::StackRefused->standing())->toBe(Standing::Guided);
     expect(KindOfObstacle::LocalNetworkIsNotPermitted->standing())->toBe(Standing::Actionable);
     expect(KindOfObstacle::CredentialWasRefused->standing())->toBe(Standing::Actionable);
 
@@ -208,9 +218,9 @@ it('meets a kind with nothing beyond itself, and answers for it as the kind does
         ->and($met->is(KindOfObstacle::StackIsBusy))->toBeTrue()
         ->and($met->is(KindOfObstacle::StackDidNotAnswer))->toBeFalse()
         ->and([$met->said(), $met->remedy()])->toBe(['connection.busy', 'connection.busy_action'])
-        ->and($met->code()->shown())->toBe('COMPANION-STACK-BUSY')
-        ->and($met->severity())->toBe(Severity::Warning)
-        ->and($met->standing())->toBe(Standing::Guided)
+        ->and($met->kind()->code()->shown())->toBe('COMPANION-STACK-BUSY')
+        ->and($met->kind()->severity())->toBe(Severity::Warning)
+        ->and($met->kind()->standing())->toBe(Standing::Guided)
         ->and($met->meansWeAreSignedOut())->toBeFalse()
         ->and(Obstacle::of(KindOfObstacle::CredentialWasRefused)->meansWeAreSignedOut())->toBeTrue();
 });
@@ -303,4 +313,19 @@ it('tells a member to update this app where the house is the newer, and that the
         ->and($newer->saidToTheHousehold())->toBe('household.stood_in_the_way.version_mismatch')
         ->and($older->remedyForTheHousehold())->toBe('household.stood_in_the_way.version_mismatch_older_action')
         ->and($newer->remedyForTheHousehold())->toBe('household.stood_in_the_way.version_mismatch_action');
+});
+
+it('carries what the stack refused with, its words or its code, wherever it is met', function (): void {
+    $words = ARefusalInItsWords::said('A folder was left behind', 'Nothing was started.', WhatTheRefusalNamed::nothing());
+    $read = static fn(Obstacle $met): Remedy => $met->refusal(
+        said: static fn(ARefusalInItsWords $why): Remedy => Remedy::of($why->summary()),
+        coded: static fn(string $code): Remedy => Remedy::of(sprintf('code [%s]', $code)),
+    );
+
+    expect($read(Obstacle::refusedSaying($words))->action())->toBe('A folder was left behind')
+        ->and($read(Obstacle::refusedSaying($words)->whenTriedAt(Address::of('https://192.168.1.42:8443')))->action())->toBe('A folder was left behind')
+        ->and($read(Obstacle::refusedSaying($words)->withWhatTheHouseholdWasTold(WhatTheHouseholdWasTold::said('Not now.', '')))->action())->toBe('A folder was left behind')
+        ->and($read(Obstacle::refusedAs(' UPDATE-9 '))->action())->toBe('code [UPDATE-9]')
+        ->and($read(Obstacle::of(KindOfObstacle::StackDidNotAnswer))->action())->toBe('code []')
+        ->and(Obstacle::refusedAs('')->kind())->toBe(KindOfObstacle::StackRefused);
 });

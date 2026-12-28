@@ -268,6 +268,15 @@ enum KindOfObstacle: string
      */
     case AnswerCouldNotBeRead = 'answer_unreadable';
 
+    /**
+     * The stack answered with a problem: it refused what was asked, or the work stopped on it.
+     *
+     * Not silence, whatever status it came with, because a problem document is
+     * the stack's own answer. What it said is carried by the {@see Obstacle},
+     * and shown in place of this app's lines.
+     */
+    case StackRefused = 'stack_refused';
+
     /** The kinds met on the way to the stack's address, beside which the address tried is shown. */
     private const array MET_ON_THE_WAY_TO_THE_STACK = [
         self::StackDidNotAnswer,
@@ -423,6 +432,7 @@ enum KindOfObstacle: string
             self::StackIsBusy => 'COMPANION-STACK-BUSY',
             self::NotOnThisStack => 'COMPANION-NOT-ON-THIS-STACK',
             self::AnswerCouldNotBeRead => 'COMPANION-ANSWER-UNREADABLE',
+            self::StackRefused => 'COMPANION-STACK-REFUSED',
             self::InvitationNotOpen => 'COMPANION-INVITATION-NOT-OPEN',
             self::ChosenPasswordTooShort => 'COMPANION-CHOSEN-PASSWORD-TOO-SHORT',
         });
@@ -458,6 +468,7 @@ enum KindOfObstacle: string
             self::AddressIsNotTheStacks,
             self::VersionsDisagree,
             self::AnswerCouldNotBeRead,
+            self::StackRefused,
             self::CredentialWasRefused => Severity::Error,
             self::StackIsNotTheOnePaired => Severity::Critical,
         };
@@ -485,6 +496,7 @@ enum KindOfObstacle: string
             self::HouseholdCouldNotBeRead,
             self::VersionsDisagree,
             self::AnswerCouldNotBeRead,
+            self::StackRefused,
             self::StackIsBusy => Standing::Guided,
             self::LocalNetworkIsNotPermitted,
             self::CredentialWasRefused,

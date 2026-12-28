@@ -58,7 +58,9 @@
     @if ($this->answer()->unexplained !== null)
         <x-design::note>{{ __('stacks.words.unexplained', ['word' => $this->answer()->unexplained]) }}</x-design::note>
     @endif
-    @if ($this->answer()->askingMet !== null)
+    @if ($this->answer()->askingRefused !== null)
+        <x-operator::refused-in-its-words :refused="$this->answer()->askingRefused" />
+    @elseif ($this->answer()->askingMet !== null)
         <x-design::body>{{ __($this->answer()->askingMet) }}</x-design::body>
     @endif
     @if ($this->answer()->mayAsk !== null)

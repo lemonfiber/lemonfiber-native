@@ -32,6 +32,7 @@ use Modules\Operator\Internal\ViewModels\WhatOneRequestSays;
 use Modules\Requests\Api\KeepingWhatWasAsked;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AHouseholdThatAsked;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -723,4 +724,33 @@ it('draws the reason typed for turning a request down in its field', function ()
     $screen->__syncProperty('because', 'No room this month');
 
     expect(WhatTheFieldsHold::on($screen))->toBe(['No room this month']);
+});
+
+it('draws why the stack would not take a decision, and the list beside it', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $screen = theRequestsScreen(AHouseholdThatAsked::wantingButRefusing(aHouseholdMidWeek(), $refused));
+    $screen->approve('41');
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->toContain(__('household.decision_not_taken'))
+        ->and($screen->answer()->requests)->not->toBe([])
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
+});
+
+it('says nothing stood in the way of a decision the stack took', function (): void {
+    $screen = theRequestsScreen(AHouseholdThatAsked::wanting(aHouseholdMidWeek()));
+    $screen->approve('41');
+
+    expect($screen->decisionMet)->toBeNull()
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('household.decision_not_taken'));
+});
+
+it('says a decision nothing answered may not have arrived, never that it was not taken', function (): void {
+    $screen = theRequestsScreen(AHouseholdThatAsked::wantingButRefusing(aHouseholdMidWeek(), Obstacle::of(KindOfObstacle::StackDidNotAnswer)));
+    $screen->approve('41');
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(__('household.decision_unsure'), __(KindOfObstacle::StackDidNotAnswer->said()))
+        ->and($drawn)->not->toContain(__('household.decision_not_taken'));
 });

@@ -679,12 +679,12 @@ it('reads an update refused because what it would apply moved as that, in the st
     }
 });
 
-it('reads any other refusal that ends an update as what was met, not as a moved offer', function (): void {
+it('reads any other refusal that ends an update as the stack refusing it, not as a moved offer', function (): void {
     MockClient::destroyGlobal();
     MockClient::global([WhatAMovedOfferSays::endedOn(RefusalCode::RestartMoved)]);
 
     expect(whatTheTakingSaid(new Upkeepers(new PinnedClients(), SequencedEntropy::counting())))
-        ->toBe(KindOfObstacle::StackDidNotAnswer->name);
+        ->toBe(KindOfObstacle::StackRefused->name);
 });
 
 it('comes away with the name the reading gave its offer', function (): void {

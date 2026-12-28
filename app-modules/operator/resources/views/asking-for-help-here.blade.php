@@ -148,7 +148,11 @@
 
     @if ($this->handing !== '')
         <x-design::card>
-            <x-design::strong>{{ __($this->handing) }}</x-design::strong>
+            @if ($this->handingRefused !== null)
+                <x-operator::refused-in-its-words :refused="$this->handingRefused" />
+            @else
+                <x-design::strong>{{ __($this->handing) }}</x-design::strong>
+            @endif
             <x-design::body>{{ __($this->handingLeaves) }}</x-design::body>
         </x-design::card>
     @endif

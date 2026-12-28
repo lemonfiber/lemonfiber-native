@@ -64,6 +64,7 @@ final readonly class HowTheWordsRead
             mayAsk: $unexplained ? null : $looking->typed(),
             unexplained: $unexplained ? $looking->typed() : null,
             askingMet: $answered?->met,
+            askingRefused: $answered?->refused,
         );
     }
 

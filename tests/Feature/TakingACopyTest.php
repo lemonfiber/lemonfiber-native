@@ -47,6 +47,7 @@ use Modules\Operator\Internal\TheOnlyJob;
 use Modules\Operator\Internal\ViewModels\APaceAsShown;
 use Modules\Operator\Internal\ViewModels\AScopeAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheCopyWent;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\ACaptureInMemory;
 use Tests\Support\Fakes\AJobThatSays;
@@ -834,4 +835,14 @@ it('lets go of a session the stack refused on the copy\'s stream, and then canno
 
     expect($keychain->isHolding(theStackACopyIsTakenOf()->id()))->toBeFalse()
         ->and($screen->theCopyRunning()?->said)->toBe(HowTheCopyRunningReads::CANNOT_TELL);
+});
+
+it('draws the stack\'s own words and every way out where the copy stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $screen = aCopyAgreedTo(AStackThatTakesCopies::whichTook(HowTheCopyIsGoing::met($refused)));
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

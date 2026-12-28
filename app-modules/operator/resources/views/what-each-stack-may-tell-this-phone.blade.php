@@ -31,7 +31,7 @@
                 {{-- Why the kinds could not be read, in the obstacle's own
                      words; signing in again is the stack's own screen's to offer. --}}
                 @if ($section->went->isSignedIn)
-                    <x-design::body>{{ __('notifications.page.not_read', ['reason' => __($section->went->met, $section->went->filling())]) }}</x-design::body>
+                    <x-design::body>{{ __('notifications.page.not_read', ['reason' => $section->went->refused?->said ?: __($section->went->met, $section->went->filling())]) }}</x-design::body>
                 @else
                     <x-design::body>{{ __('notifications.page.not_read', ['reason' => __('connection.session_has_ended')]) }}</x-design::body>
                 @endif

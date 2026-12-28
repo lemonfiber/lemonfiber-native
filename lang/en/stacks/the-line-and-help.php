@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     // A stack's refusal in its own words, on whichever screen asked.
     'refusal' => [
+        'code' => 'Its code for this: :code',
         'named' => 'It names :named',
         'remedy' => 'What to do: :remedy',
         'or' => 'Or: :remedy',

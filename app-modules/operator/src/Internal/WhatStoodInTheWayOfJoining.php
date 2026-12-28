@@ -39,6 +39,8 @@ enum WhatStoodInTheWayOfJoining: string
 
     case AnswerUnreadable = 'answer_unreadable';
 
+    case StackRefused = 'stack_refused';
+
     case NotOpen = 'not_open';
 
     case TooShort = 'too_short';
@@ -56,6 +58,7 @@ enum WhatStoodInTheWayOfJoining: string
             HowTheSignInWent::TheNetworkIsNotPermitted => self::NotPermitted,
             HowTheSignInWent::TheMachineIsNotTheOnePaired, HowTheSignInWent::TheAddressIsNotTheStacks => self::NotTheHouse,
             HowTheSignInWent::StackDidNotAnswer => self::NoAnswer,
+            HowTheSignInWent::TheStackRefused => self::StackRefused,
             HowTheSignInWent::NameWasNotFound => self::NameNotFound,
             HowTheSignInWent::NothingAtThePairedAddress => self::NothingAtTheAddress,
             HowTheSignInWent::ConnectionWasTurnedAway => self::ConnectionRefused,
@@ -82,9 +85,9 @@ enum WhatStoodInTheWayOfJoining: string
         return $this === self::NotTheHouse ? InTheWayInsWords::askingForANewInvitation() : InTheWayInsWords::remedy($this->value);
     }
 
-    /** Whether it is the house being out of reach, which every member screen says the same way. */
+    /** Whether it is the house being out of reach or refusing, which every member screen says the same way. */
     private function isTheHouseOutOfReach(): bool
     {
-        return in_array($this, [self::NoAnswer, self::NameNotFound, self::NothingAtTheAddress, self::ConnectionRefused, self::AnswerUnreadable], strict: true);
+        return in_array($this, [self::NoAnswer, self::StackRefused, self::NameNotFound, self::NothingAtTheAddress, self::ConnectionRefused, self::AnswerUnreadable], strict: true);
     }
 }

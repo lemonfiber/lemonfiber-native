@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use Closure;
+
+use function trim;
+
 /**
  * What stood between the app and a stack, as it was met: its kind, and the facts it was met with.
  *
@@ -23,6 +27,10 @@ namespace Modules\Kernel\Api;
  * sentence. It is never part of what fills a sentence, and it goes nowhere
  * else, for {@see Address}'s reason.
  *
+ * A stack that answered with a problem is met with what it said, or with its
+ * code where it said nothing this app can show. That is what keeps an answer
+ * from ever being said as silence.
+ *
  * An obstacle the core answered may carry what it wrote for the household,
  * {@see WhatTheHouseholdWasTold}, which a member is told in place of this
  * app's lines. The operator's screens keep this app's lines, which name what
@@ -38,6 +46,7 @@ final readonly class Obstacle
         private ?TheVersionsSpoken $versions,
         private ?Address $triedAt = null,
         private ?WhatTheHouseholdWasTold $told = null,
+        private ARefusalInItsWords|string $refusal = '',
     ) {}
 
     /** A kind met with nothing beyond itself; a kind that carries facts is refused here. */
@@ -56,13 +65,41 @@ final readonly class Obstacle
         return new self(KindOfObstacle::VersionsDisagree, $versions);
     }
 
+    /** The stack answered with a problem, in these words of its own. */
+    public static function refusedSaying(ARefusalInItsWords $why): self
+    {
+        return new self(KindOfObstacle::StackRefused, null, refusal: $why);
+    }
+
+    /** The stack answered with a problem that says nothing this app can show, under this code, or under none. */
+    public static function refusedAs(string $code): self
+    {
+        return new self(KindOfObstacle::StackRefused, null, refusal: trim($code));
+    }
+
+    /**
+     * What the stack refused with: its own words, or its code, blank where it gave none and on every other kind.
+     *
+     * @template TSaid of object
+     * @template TCoded of object
+     *
+     * @param Closure(ARefusalInItsWords): TSaid $said
+     * @param Closure(string): TCoded            $coded
+     *
+     * @return TSaid|TCoded
+     */
+    public function refusal(Closure $said, Closure $coded): object
+    {
+        return $this->refusal instanceof ARefusalInItsWords ? $said($this->refusal) : $coded($this->refusal);
+    }
+
     /**
      * The same obstacle, with the address that was tried where it was met on
      * the way to the stack, and unchanged where it was met anywhere else.
      */
     public function whenTriedAt(Address $tried): self
     {
-        return $this->kind->isMetOnTheWayToTheStack() ? new self($this->kind, $this->versions, $tried, $this->told) : $this;
+        return $this->kind->isMetOnTheWayToTheStack() ? new self($this->kind, $this->versions, $tried, $this->told, $this->refusal) : $this;
     }
 
     /**
@@ -73,7 +110,7 @@ final readonly class Obstacle
      */
     public function withWhatTheHouseholdWasTold(WhatTheHouseholdWasTold $told): self
     {
-        return new self($this->kind, $this->versions, $this->triedAt, $told);
+        return new self($this->kind, $this->versions, $this->triedAt, $told, $this->refusal);
     }
 
     /** What the core wrote for the household, or {@see WhatTheHouseholdWasTold::nothing()}. */
@@ -163,24 +200,6 @@ final readonly class Obstacle
     public function meansWeAreSignedOut(): bool
     {
         return $this->kind->meansWeAreSignedOut();
-    }
-
-    /** The identifier an operator can search for. */
-    public function code(): Code
-    {
-        return $this->kind->code();
-    }
-
-    /** How much it matters. */
-    public function severity(): Severity
-    {
-        return $this->kind->severity();
-    }
-
-    /** Whether the app can offer to do something about it. */
-    public function standing(): Standing
-    {
-        return $this->kind->standing();
     }
 
     /** Whether the versions disagree with the stack the older, so the remedy is the machine's update. */

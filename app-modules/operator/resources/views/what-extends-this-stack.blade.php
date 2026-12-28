@@ -64,9 +64,13 @@
         {{-- Off, not reached, or not asked: said in the stack's words. The
              typed source below still installs from a directory or git. --}}
         <x-design::notice tone="unknown">
-            <x-design::strong>{{ __($this->catalogue()->said, $this->catalogue()->filling) }}</x-design::strong>
-            @if ($this->catalogue()->remedy !== '')
-                <x-design::body>{{ __($this->catalogue()->remedy, $this->catalogue()->filling) }}</x-design::body>
+            @if ($this->catalogue()->refused !== null)
+                <x-operator::refused-in-its-words :refused="$this->catalogue()->refused" />
+            @else
+                <x-design::strong>{{ __($this->catalogue()->said, $this->catalogue()->filling) }}</x-design::strong>
+                @if ($this->catalogue()->remedy !== '')
+                    <x-design::body>{{ __($this->catalogue()->remedy, $this->catalogue()->filling) }}</x-design::body>
+                @endif
             @endif
         </x-design::notice>
         @if ($this->catalogue()->reach === '')
@@ -260,7 +264,7 @@
 @else
     @if (! $this->catalogue()->listed && ! $this->catalogue()->isBeingRead())
         {{-- An unread catalogue never reads as every plugin up to date. --}}
-        <x-operator::note>{{ __('plugins.catalogue.newer_unread', ['why' => __($this->catalogue()->said, $this->catalogue()->filling)]) }}</x-operator::note>
+        <x-operator::note>{{ __('plugins.catalogue.newer_unread', ['why' => $this->catalogue()->refused?->said ?: __($this->catalogue()->said, $this->catalogue()->filling)]) }}</x-operator::note>
     @endif
     @if ($this->waitsForTheNextFrame())
         <x-design::the-next-frame />

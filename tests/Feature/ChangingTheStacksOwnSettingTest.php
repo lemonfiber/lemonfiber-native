@@ -44,6 +44,7 @@ use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhoseASettingIs;
 use Modules\Operator\Internal\Screens\WhatTheStackItselfReads;
 use Modules\Stacks\Api\AStacksScreen;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ASettingChangeAsReported;
 use Tests\Support\Fakes\AJobThatSays;
@@ -345,4 +346,17 @@ it('asks nothing of a stack this phone holds no session for', function (): void 
 
 it('is the screen its route names', function (): void {
     expect(AStacksScreen::OwnSettings->forTheStack(theStackWhoseOwnSettingsAreSet()->id()))->toBe(sprintf('/stacks/%s/settings/own', theStackWhoseOwnSettingsAreSet()->id()->stored()));
+});
+
+it('draws the stack\'s own words and every way out where a change stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $screen = theStacksOwnSettingsRead(aStackThatSetsItsOwn(WhatBecameOfTheWork::met($refused)));
+    $screen->change('domain');
+    $screen->typed = 'lemon.example.org';
+    $screen->rehearse();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

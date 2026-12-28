@@ -55,6 +55,7 @@ use Modules\Operator\Internal\Screens\WhatTheAutomationIsDoing;
 use Modules\Operator\Internal\ViewModels\AKindToExplainAsShown;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Catalogue;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -472,4 +473,15 @@ it('asks for a session rather than the score where this device holds none', func
 
     expect($screen->explained?->went->isSignedIn)->toBeFalse()
         ->and($automations->asked())->toBe([]);
+});
+
+it('draws the stack\'s own words and every way out where a sync stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $screen = theAutomationsScreen(AStackThatRunsAutomations::with(theAutomationsRunning())->syncing(WhatWasFoundOfTheQuality::met($refused), WhatWasFoundOfTheQuality::met($refused)));
+    $screen->openTheSync();
+    $screen->preview();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

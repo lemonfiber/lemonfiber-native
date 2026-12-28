@@ -102,7 +102,7 @@
             <x-design::body>{{ __('alerts.hosted.none') }}</x-design::body>
         @endforelse
     @elseif ($this->hosted()->went->isSignedIn)
-        <x-design::body>{{ __('alerts.hosted.not_read', ['reason' => __($this->hosted()->went->met, $this->hosted()->went->filling())]) }}</x-design::body>
+        <x-design::body>{{ __('alerts.hosted.not_read', ['reason' => $this->hosted()->went->refused?->said ?: __($this->hosted()->went->met, $this->hosted()->went->filling())]) }}</x-design::body>
     @endif
 
     <x-design::action :label="__('health.ask_again')" tap="askAgain()" tone="tonal" />

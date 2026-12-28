@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'refusal' => [
+        'code' => 'De code hiervoor: :code',
         'named' => 'Hij noemt :named',
         'remedy' => 'Wat te doen: :remedy',
         'or' => 'Of: :remedy',

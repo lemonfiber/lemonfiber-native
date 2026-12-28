@@ -23,6 +23,7 @@ use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Operator\Internal\ViewModels\WhatOneServiceTookItSays;
 use Tests\Support\APluginAsItArrives;
+use Tests\Support\AProblemSent;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AStackThatKeepsCurrent;
 use Tests\Support\TheUpkeepScreenOfTheLoft;
@@ -396,4 +397,12 @@ it('says a move asking an approval beyond its shapes stays on offer, to be taken
     $screen->wouldYouLike();
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('updates.moves.beyond_the_shapes'));
+});
+
+it('draws the stack\'s own words and every way out where the update stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $drawn = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::aScreenThatTookTheUpdate(AStackThatKeepsCurrent::whichTook(TheUpkeepScreenOfTheLoft::anEveningWorthSpending(), HowAgreedWorkIsGoing::met($refused))))->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

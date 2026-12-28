@@ -35,6 +35,7 @@ use Modules\Operator\Internal\ViewModels\APresetAsShown;
 use Modules\Operator\Internal\ViewModels\AStacksWordOnAChip;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Internal\TheMenu;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -675,4 +676,24 @@ it('renders its own view', function (): void {
     $view = theQualityScreen(AStackThatChoosesQuality::met(Obstacle::of(KindOfObstacle::DeviceHasNoNetwork)))->render();
 
     expect($view->name())->toBe('operator::choosing-how-good');
+});
+
+it('draws the stack\'s own words and every way out where a choice stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $screen = chosenOnTheQualityScreen(theQualityScreen(AStackThatChoosesQuality::met($refused)), 'maximum');
+    $screen->choose();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
+});
+
+it('draws the stack\'s own words and every way out where an upgrade stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $screen = theQualityScreen(AStackThatChoosesQuality::with(theQualityThatBecame(WhatBecameOfTheChoice::Shown)), AStackThatUpgrades::met($refused));
+    $screen->describe();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

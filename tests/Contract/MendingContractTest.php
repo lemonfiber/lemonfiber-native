@@ -645,10 +645,10 @@ it('reads a yes refused because its offer moved as that, in the stack\'s own wor
     }
 });
 
-it('reads any other refusal that ends a repair as what was met, not as a moved offer', function (): void {
+it('reads any other refusal that ends a repair as the stack refusing it, not as a moved offer', function (): void {
     MockClient::destroyGlobal();
     MockClient::global([WhatAMovedOfferSays::endedOn(RefusalCode::MovedOn)]);
 
     expect(whatWasDone(new Menders(new PinnedClients(), SequencedEntropy::counting())))
-        ->toBe(KindOfObstacle::StackDidNotAnswer->value);
+        ->toBe(KindOfObstacle::StackRefused->value);
 });

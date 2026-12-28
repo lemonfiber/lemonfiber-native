@@ -50,6 +50,7 @@ final readonly class HowTheReadingWent
         public bool $isSignedIn,
         public string $met,
         public string $remedy,
+        public ?ARefusalAsShown $refused = null,
         private ?Obstacle $why = null,
     ) {}
 
@@ -78,13 +79,15 @@ final readonly class HowTheReadingWent
      * report, and that reading happens here rather than at each caller.
      * An obstacle owes the remedy beside what happened — one is a fact about the
      * world and the other is advice — so both come off the obstacle and neither
-     * is a sentence a presenter wrote.
+     * is a sentence a presenter wrote. A stack that answered with a problem is
+     * shown in its own words, held beside the two keys, which say no more than
+     * that it refused.
      */
     public static function somethingStopped(Obstacle $why): self
     {
         return $why->meansWeAreSignedOut()
             ? self::theSessionEnded()
-            : new self(isSignedIn: true, met: $why->said(), remedy: $why->remedy(), why: $why);
+            : new self(isSignedIn: true, met: $why->said(), remedy: $why->remedy(), refused: ARefusalAsShown::in($why), why: $why);
     }
 
     /** Whether what stood in the way is put right on this app's page in the phone's settings. */

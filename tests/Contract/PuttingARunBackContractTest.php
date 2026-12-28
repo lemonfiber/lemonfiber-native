@@ -473,9 +473,15 @@ it('an answer holding no problem the stack wrote is a stack that did not answer,
     expect(whatBecameOfPuttingARunBack(new Reversers(new PinnedClients(), SequencedEntropy::counting())))->toEqual(KindOfObstacle::StackDidNotAnswer->name);
 })->with([
     'a sentence with no problem around it' => [MockResponse::make('This machine would not supply the randomness a job needs to be named.', 500, ['Content-Type' => 'text/plain'])],
-    'a problem with a blank summary' => [MockResponse::make((string) json_encode(aProblemThatStoppedTheRun('UNDO-1', ' ', 'Nothing was put back.')), 500)],
     'a problem missing its remedies' => [MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'error', 'data' => ['code' => 'UNDO-1', 'severity' => 'error', 'state' => 'actionable', 'summary' => 'Nothing was changed at 1790150000', 'meaning' => 'Nothing was put back.']]), 500)],
 ]);
+
+it('a problem the stack wrote with a blank summary is the stack refusing it, not a stack that did not answer', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(aProblemThatStoppedTheRun('UNDO-1', ' ', 'Nothing was put back.')), 500)]);
+
+    expect(whatBecameOfPuttingARunBack(new Reversers(new PinnedClients(), SequencedEntropy::counting())))->toEqual(KindOfObstacle::StackRefused->name);
+});
 
 it('the fake remembers the run agreed to and the handle followed', function (): void {
     $puttingBack = AStackThatPutsRunsBack::saying(HowPuttingARunBackIsGoing::stillRunning());

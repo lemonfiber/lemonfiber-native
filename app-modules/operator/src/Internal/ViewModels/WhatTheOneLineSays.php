@@ -30,6 +30,7 @@ final readonly class WhatTheOneLineSays
      * @param AgoAsShown                  $ago       when the summary shown was heard, or live where it is current
      * @param string                      $met       the key for what stopped the subscription, or empty
      * @param string                      $remedy    the key for what to do about that, or empty
+     * @param ?ARefusalAsShown            $refused   what the stack said, where it answered with a problem
      * @param array<string, int>          $filling   what those two sentences are filled with, or nothing
      * @param bool                        $inTheAppsSettings whether what stopped it is put right on this app's settings page
      * @param list<AnAffectedItemAsShown> $affected  every thing counted as wrong, worst first
@@ -46,6 +47,7 @@ final readonly class WhatTheOneLineSays
         public AgoAsShown $ago,
         public string $met,
         public string $remedy,
+        public ?ARefusalAsShown $refused,
         public array $filling,
         public bool $inTheAppsSettings,
         public array $affected,

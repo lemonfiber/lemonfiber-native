@@ -44,6 +44,7 @@ use Modules\Operator\Internal\CredentialsFollowed;
 use Modules\Operator\Internal\Listed;
 use Modules\Operator\Internal\Screens\WhatItHoldsToLetThemIn;
 use Modules\Operator\Internal\ViewModels\ACredentialAsShown;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -486,4 +487,14 @@ it('offers no yes to a reading that names the grant in a word this app has no wo
     expect($drawn->said())->toContain(aLineAboutGrants(TheWordsForSomethingElse::NOT_OFFERED))
         ->and($drawn->offers())->not->toContain(aLineAboutGrants('stacks.credentials.revoke.agree'))
         ->and($ending->asked())->toBe(['read:credentials-revoke:tdarr:plex.token', sprintf('after:credentials-revoke:%s', AStackThatChangesGrants::THE_READING)]);
+});
+
+it('draws the stack\'s own words and every way out where ending a grant stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $screen = theGrantingScreen(AStackThatChangesGrants::sayingAtOnce(WhatBecameOfTheWork::met($refused)));
+    $screen->revoke(0);
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

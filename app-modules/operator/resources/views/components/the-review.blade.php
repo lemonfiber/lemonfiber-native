@@ -1,5 +1,5 @@
 {{-- One setting open for changing through the stack's review: what it would come to, agreeing to it, waiting for the downloads, or leaving it. --}}
-@if ($proposal !== null)
+@if ($proposal !== null && $proposal->went->cameBack())
     {{-- What the stack said this would come to, before
          anything is agreed to. The difference and not just
          the new value: somebody deciding is deciding between
@@ -114,6 +114,10 @@
         <x-design::note>{{ __($landingSaid) }}</x-design::note>
     @endif
 @else
+    @if ($proposal !== null)
+        {{-- Nothing came back of the change: why, beside the setting it is of. --}}
+        <x-operator::what-was-met :went="$proposal->went" />
+    @endif
     <x-design::action
         :label="__('config.what_would_happen')"
         :answers-to="__('config.what_would_happen_to', ['key' => $key])"

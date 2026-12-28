@@ -28,6 +28,7 @@ use Modules\Kernel\Api\WhereTheServicesEndedUp;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Operator\Internal\Screens\WhatToDoWithThis;
 use Tests\Support\APluginAsItArrives;
+use Tests\Support\AProblemSent;
 use Tests\Support\Fakes\AStackThatSupervises;
 use Tests\Support\TheThingScreenOfTheShed;
 use Tests\Support\TheWordCarriedOut;
@@ -226,4 +227,18 @@ it('offers no yes where an install asks an approval beyond its shapes, and says 
     $screen->installAndStart();
 
     expect($stack->whatItWasToldToDo())->toHaveCount(1);
+});
+
+it('draws the stack\'s own words and every way out where the start stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $stack = aStackWhoseStartsComeTo(aStartWaitingOnAYes(AnOffer::named('the-installs-offer'), anInstallTakingTheGuard(APluginAsItArrives::SHAPE_APPROVAL)));
+    $screen = startingTheLibrary($stack);
+    $stack->fromNowOnComingTo(HowAgreedWorkIsGoing::met($refused));
+    $screen->approveTheShape(0);
+    $screen->installAndStart();
+    TheThingScreenOfTheShed::aWakeOf($screen);
+    $drawn = WhatTheDeviceWouldDraw::onTheSecondFrame($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

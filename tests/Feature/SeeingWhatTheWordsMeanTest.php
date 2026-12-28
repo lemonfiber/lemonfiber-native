@@ -23,6 +23,7 @@ use Modules\Operator\Internal\Screens\WhatTheWordsMean;
 use Modules\Operator\Internal\ViewModels\AWordAsShown;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -442,4 +443,16 @@ it('carries a screen\'s words to this screen as they were drawn', function (): v
     $words = TheWordsOnAScreen::named('download client', 'down/up ratio');
 
     expect(NativeRouter::resolve($screen->goes()->about(AStacksScreen::WordAbout, $words)))->toHaveKey('params.about', "download client\ndown/up ratio");
+});
+
+it('draws the stack\'s own words and every way out where it would not explain a word', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $screen = theWordsScreen(AStackThatExplainsItsWords::with(aFewWords())->meetingWhenAskedAlone($refused));
+    $screen->looking = 'grabbed';
+    $screen->answer();
+    $screen->askTheStack();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

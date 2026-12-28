@@ -48,6 +48,10 @@
              question stands either way. --}}
         <x-design::note>{{ __('stacks.command.will_run') }}</x-design::note>
         <x-design::verbatim>{{ $this->willRun->command }}</x-design::verbatim>
+    @elseif ($this->rehearsalRefused !== null)
+        {{-- The stack answered the rehearsal with a problem, which the yes would
+             meet as well: its words, before the yes. --}}
+        <x-operator::refused-in-its-words :refused="$this->rehearsalRefused" />
     @elseif ($this->willRun !== null)
         <x-design::note>{{ __('stacks.command.unread') }}</x-design::note>
     @endif

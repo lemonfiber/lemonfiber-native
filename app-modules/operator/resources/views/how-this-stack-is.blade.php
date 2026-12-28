@@ -45,8 +45,12 @@
 
     @if ($this->summary()->met !== '')
         <x-design::notice tone="unknown">
-            <x-design::strong>{{ __($this->summary()->met, $this->summary()->filling) }}</x-design::strong>
-            <x-design::body>{{ __($this->summary()->remedy, $this->summary()->filling) }}</x-design::body>
+            @if ($this->summary()->refused !== null)
+                <x-operator::refused-in-its-words :refused="$this->summary()->refused" />
+            @else
+                <x-design::strong>{{ __($this->summary()->met, $this->summary()->filling) }}</x-design::strong>
+                <x-design::body>{{ __($this->summary()->remedy, $this->summary()->filling) }}</x-design::body>
+            @endif
         </x-design::notice>
         @if ($this->summary()->inTheAppsSettings)
             <x-design::action :label="__('connection.open_settings')" tap="openTheAppsSettings()" />

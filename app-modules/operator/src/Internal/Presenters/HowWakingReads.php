@@ -16,6 +16,7 @@ use Modules\Kernel\Api\WhoWakesThisPhone;
 use Modules\Kernel\Api\WhyNoEndpoint;
 use Modules\Operator\Internal\ViewModels\AChoiceOfASettingAsShown;
 use Modules\Operator\Internal\ViewModels\ALinkWithItsCode;
+use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Modules\Operator\Internal\ViewModels\ASettingAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\HowWakingIsShown;
@@ -80,7 +81,7 @@ final readonly class HowWakingReads
                 $went = HowTheReadingWent::somethingStopped($met);
 
                 return $went->isSignedIn
-                    ? new WhatWakingSaid(refused: null, line: $went->met, with: $went->filling())
+                    ? new WhatWakingSaid(refused: $went->refused, line: $went->refused instanceof ARefusalAsShown ? '' : $went->met, with: $went->filling())
                     : new WhatWakingSaid(refused: null, line: 'connection.session_has_ended', with: []);
             },
             notKept: static fn(): WhatWakingSaid => new WhatWakingSaid(refused: null, line: 'waking.not_kept', with: []),

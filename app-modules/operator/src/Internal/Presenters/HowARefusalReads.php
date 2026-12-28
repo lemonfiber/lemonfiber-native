@@ -18,11 +18,6 @@ final readonly class HowARefusalReads
     /** The sentence, what it means, what it named and every way out, each left empty where the stack gave none. */
     public function inItsWords(ARefusalInItsWords $why): ARefusalAsShown
     {
-        return new ARefusalAsShown(
-            said: $why->summary(),
-            meaning: $why->meaning(),
-            named: $why->named()->forTheOperator(),
-            remedies: [...$why->remedies()],
-        );
+        return ARefusalAsShown::of($why);
     }
 }

@@ -34,6 +34,7 @@ use Modules\Operator\Internal\RepairsFollowed;
 use Modules\Operator\Internal\Screens\WhatThisStackIsSetTo;
 use Modules\Operator\Internal\Screens\WhatToDoWithThis;
 use Modules\Operator\Internal\ViewModels\SaysWhereTheWorkStands;
+use Tests\Support\AProblemSent;
 use Tests\Support\Catalogue;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -358,7 +359,7 @@ it('says what stood in the way where the waiting could not be started or followe
         ->and($refused->proposed?->went->cameBack())->toBeFalse()
         ->and($followed->awaitsAnOutcome())->toBeFalse()
         ->and($followed->landing()->stands->went->cameBack())->toBeFalse()
-        ->and($followed->proposalFor('LIBRARY_PATH'))->toBeNull();
+        ->and($followed->proposalFor('LIBRARY_PATH')?->went->cameBack())->toBeFalse();
 });
 
 it('waits on nothing where what is let finish is not the setting open or nothing was typed into it', function (string $key, ?string $typed): void {
@@ -402,3 +403,16 @@ it('answers for the change to the store and the landing, and for no other job it
     expect($screen->whileItRuns(...))->toThrow(NotAJobItFollows::class)
         ->and(static fn(): SaysWhereTheWorkStands => $unfollowed($screen))->toThrow(NotAJobItFollows::class);
 })->with(['signed in' => [true], 'signed out' => [false]]);
+
+it('draws the stack\'s own words and every way out where the change waiting for the downloads stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $adjusting = AStackToldToChangeSomething::saying(aChangeThatInterruptsAFilm());
+    $screen = aChangeAskedAbout($adjusting);
+    $screen->agree('LIBRARY_PATH', 'for_the_downloads');
+    $adjusting->thenBecomes(HowAgreedWorkIsGoing::met($refused));
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::onTheThirdFrame($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
+});

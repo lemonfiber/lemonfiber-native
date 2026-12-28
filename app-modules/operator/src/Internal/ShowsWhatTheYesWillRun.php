@@ -14,6 +14,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheCommandLine;
 use Modules\Kernel\Api\WhatTheVerbCameTo;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
+use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Native\Mobile\Edge\NativeComponent;
 
 /**
@@ -41,6 +42,9 @@ trait ShowsWhatTheYesWillRun
     /** What the stack's rehearsal said of the command the verb being asked about will run, once it said anything. */
     public ?TheLineTheYesRuns $willRun = null;
 
+    /** What the stack said where it answered the rehearsal with a problem, or nothing. */
+    public ?ARefusalAsShown $rehearsalRefused = null;
+
     /** The name the stack gave what its rehearsal offers, which the yes carries back, once the rehearsal answered. */
     public ?AnOffer $offered = null;
 
@@ -58,6 +62,7 @@ trait ShowsWhatTheYesWillRun
                 started: static fn(Job $job): Job => $job,
                 met: function (Obstacle $why) use ($stack, $session): AsText {
                     $this->letGoOfTheSession($why, $stack, $session);
+                    $this->rehearsalRefused = ARefusalAsShown::in($why);
                     $this->willRun = TheLineTheYesRuns::unread();
 
                     return AsText::nothing();
@@ -103,6 +108,7 @@ trait ShowsWhatTheYesWillRun
             met: fn(Obstacle $why): TheLineTheYesRuns => $resumed->either(
                 held: function (Session $session) use ($why, $stack): TheLineTheYesRuns {
                     $this->letGoOfTheSession($why, $stack, $session);
+                    $this->rehearsalRefused = ARefusalAsShown::in($why);
 
                     return TheLineTheYesRuns::unread();
                 },
@@ -128,6 +134,7 @@ trait ShowsWhatTheYesWillRun
     private function forgetTheRehearsal(): void
     {
         $this->rehearsalOfTheYes = null;
+        $this->rehearsalRefused = null;
         $this->willRun = null;
         $this->offered = null;
     }
