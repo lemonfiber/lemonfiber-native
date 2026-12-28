@@ -6,7 +6,6 @@ namespace Modules\Sdk\Internal;
 
 use Lemonfiber\Sdk\ActionRequest;
 use Lemonfiber\Sdk\BundleFile;
-use Lemonfiber\Sdk\Client;
 use Lemonfiber\Sdk\Contract\Api;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
@@ -120,11 +119,9 @@ final readonly class GatedClient
      */
     public function act(ActionRequest $action, string $idempotencyKey, WhoseYes $yes): Envelope
     {
-        $client = $this->clients->towards($this->stack, $this->session, Ability::of($action->endpoint()));
-
         return match ($yes) {
-            WhoseYes::Nobodys => $client->act($action, $idempotencyKey),
-            WhoseYes::APersons => $this->confirmed($client, $action, IdempotencyKey::of($idempotencyKey)),
+            WhoseYes::Nobodys => $this->clients->towards($this->stack, $this->session, Ability::of($action->endpoint()))->act($action, $idempotencyKey),
+            WhoseYes::APersons => $this->confirmed($action, IdempotencyKey::of($idempotencyKey)),
         };
     }
 
@@ -279,18 +276,21 @@ final readonly class GatedClient
      * Send what a person confirmed, and let go of its key once the stack answered.
      *
      * A refusal is its answer too, where it is the stack's own
-     * ({@see WhatARefusalMeant::theStackAnswered()}).
+     * ({@see WhatARefusalMeant::theStackAnswered()}). What the gate answers before
+     * the act is sent is not: the key stays.
      *
      * @return Envelope<mixed>
      *
      * @throws ApiVersionMismatch
      * @throws ConfigurationProblem
      * @throws RequestFailed
+     * @throws TheStackDoesNotOfferIt
      * @throws Unreachable
      * @throws UnreadableResponse
      */
-    private function confirmed(Client $client, ActionRequest $action, IdempotencyKey $fresh): Envelope
+    private function confirmed(ActionRequest $action, IdempotencyKey $fresh): Envelope
     {
+        $client = $this->clients->towards($this->stack, $this->session, Ability::of($action->endpoint()));
         $attempt = $this->clients->attemptInHand();
 
         try {
