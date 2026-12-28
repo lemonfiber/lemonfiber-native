@@ -11,6 +11,7 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheCommandLine;
 use Modules\Kernel\Api\TheServicesNamed;
 use Modules\Kernel\Api\TheSwitch;
+use Modules\Kernel\Api\WhatToDoWithIt;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AsText;
@@ -84,7 +85,7 @@ final readonly class HowTheSwitchReads
                     with: static fn(TheCommandLine $command): AsText => AsText::of($command->asTyped()),
                     none: static fn(): AsText => AsText::nothing(),
                 )->said,
-                installs: new HowAVerbEndedReads()->installs($switch->installs()),
+                start: new HowAVerbEndedReads()->done($switch->start(), WhatToDoWithIt::Start),
                 installsSaid: $this->installsSaid($switch),
             ),
         );

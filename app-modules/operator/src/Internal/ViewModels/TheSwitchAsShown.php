@@ -14,7 +14,7 @@ final readonly class TheSwitchAsShown
      * @param list<string> $started      each service it starts
      * @param list<string> $kept         each service both sets hold, kept running and not restarted
      * @param string       $stopCommand  the command it stops what falls outside with, as typed, or empty where nothing stops
-     * @param list<AnInstallOfferedAsShown> $installs each part it offers to install from this build
+     * @param HowTheVerbWent $start      what starting the new set came to, as a start of a form is drawn
      * @param string       $installsSaid the catalogue key for where a yes to those installs is given, or empty where it offers none
      */
     public function __construct(
@@ -24,7 +24,7 @@ final readonly class TheSwitchAsShown
         public array $started,
         public array $kept,
         public string $stopCommand,
-        public array $installs,
+        public HowTheVerbWent $start,
         public string $installsSaid,
     ) {}
 }

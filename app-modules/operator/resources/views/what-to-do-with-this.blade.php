@@ -189,63 +189,11 @@
                     <x-design::strong>{{ __('health.came_to.a_rehearsal') }}</x-design::strong>
                 @endif
 
-                {{-- What it came to for each service it started for the first
-                     time, before the rest of what it came to. --}}
-                <x-operator::what-the-proofs-came-to :proofs="$this->whatItCameTo()->proofs" />
-                <x-design::body>{{ __($this->whatItCameTo()->cameToSaid, ['why' => $this->whatItCameTo()->because]) }}</x-design::body>
-                @if ($this->whatItCameTo()->amountsToSaid !== '')
-                    {{-- Where the stack did not say what the services amount
-                         to, nothing is said in its place: what the verb did
-                         stands on its own. --}}
-                    <x-design::note>{{ __($this->whatItCameTo()->amountsToSaid) }}</x-design::note>
-                @endif
-
-                @if ($this->whatItCameTo()->namesWhatDidNotComeBack)
-                    {{-- Every service short of running, by name and with where it
-                         stood: a restart that brought back four of five is never
-                         a completed start, and the fifth is the one to go to. --}}
-                    @forelse ($this->whatItCameTo()->notBack as $service)
-                        <x-design::note>{{ __('health.came_to.not_back', ['name' => $service->name, 'runs' => __($service->runsSaid)]) }}</x-design::note>
-                    @empty
-                        <x-design::note>{{ __('health.came_to.none_named') }}</x-design::note>
-                    @endforelse
-                @endif
-
-                @forelse ($this->whatItCameTo()->leftOut as $left)
-                    {{-- Left out on purpose, with what it needed, so a service
-                         filtered by the configuration never reads as one that
-                         failed. --}}
-                    <x-design::note>{{ __($this->whatItCameTo()->leftOutSaid, ['name' => $left->name, 'needs' => __($left->needsSaid)]) }}</x-design::note>
-                @empty
-                    {{-- Nothing left out is nothing to say about the verb. --}}
-                @endforelse
-
-                @forelse ($this->whatItCameTo()->portsHeld as $held)
-                    {{-- The stack goes ahead where a port is shared, and names
-                         both sides so a service that cannot bind can be traced
-                         to what holds its port. --}}
-                    <x-design::note>{{ __('health.came_to.port_held', ['port' => $held->port, 'wanted_by' => $held->wantedBy, 'held_by' => $held->heldBy]) }}</x-design::note>
-                @empty
-                    {{-- No port it wanted was held, which is the ordinary case. --}}
-                @endforelse
-
-                @if ($this->whatItCameTo()->commandSaid !== null)
-                    {{-- The exact command, at the foot where it does not lead:
-                         what somebody at a terminal checks the run against. A
-                         start the stack declined ran nothing, and has none. --}}
-                    <x-design::note>{{ __($this->whatItCameTo()->commandSaid) }}</x-design::note>
-                    <x-design::verbatim>{{ $this->whatItCameTo()->command }}</x-design::verbatim>
-                @endif
+                <x-operator::what-a-start-came-to :came="$this->whatItCameTo()" />
             @endif
         </x-design::card>
 
-        <x-operator::edits-kept :edits="$this->whatItCameTo()->editsKept" />
-
-        <x-operator::what-a-verb-left :left="$this->whatItCameTo()->left" />
-
-        <x-operator::moves-in-place :moves="$this->whatItCameTo()->movesOnOffer" :after="__('updates.moves.an_update_takes_it')" />
-
-        <x-operator::guards-moved :guards="$this->whatItCameTo()->guards" />
+        <x-operator::what-a-start-left :came="$this->whatItCameTo()" />
 
         {{-- Each part a start offers to install: it wrote and started nothing
              for want of a yes, which a start of the form carries back. --}}
@@ -271,22 +219,6 @@
         @if ($this->mayInstallAndStart())
             <x-design::action :label="__('health.installs.install_and_start')" tap="installAndStart()" :disabled="$this->answer()->waitsForTheStack" />
         @endif
-
-        {{-- Each service written without the host's render devices, in the
-             stack's words, and why the group owning them was not asked or kept. --}}
-        @forelse ($this->whatItCameTo()->withoutRender as $service)
-            <x-operator::entry>
-                @if ($loop->first)
-                    <x-design::heading>{{ __('health.render.heading') }}</x-design::heading>
-                    @if ($this->whatItCameTo()->whyNoRender !== '')
-                        <x-operator::note>{{ $this->whatItCameTo()->whyNoRender }}</x-operator::note>
-                    @endif
-                @endif
-                <x-design::body>{{ $service }}</x-design::body>
-            </x-operator::entry>
-        @empty
-            {{-- Every service taking `render` has the devices, which is the ordinary case. --}}
-        @endforelse
     @endif
 
     @if ($this->thing()->isAForm)

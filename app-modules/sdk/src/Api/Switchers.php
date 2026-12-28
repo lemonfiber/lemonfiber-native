@@ -6,6 +6,7 @@ namespace Modules\Sdk\Api;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\SwitchAction;
+use Modules\Kernel\Api\AStackEditCannotBeShown;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Session;
@@ -48,7 +49,7 @@ final readonly class Switchers implements Switching
     {
         try {
             return $this->work()->followed($stack, $session, $job, static fn(Envelope $envelope): TheSwitch => WhatTheSwitchCameTo::in($envelope));
-        } catch (LifecycleIsUnreadable $why) {
+        } catch (LifecycleIsUnreadable|StackEditsAreUnreadable|AStackEditCannotBeShown $why) {
             return WhatBecameOfTheWork::met($this->clients->whatStoodInTheWay($stack, $why));
         }
     }

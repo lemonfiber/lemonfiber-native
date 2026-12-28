@@ -19,6 +19,8 @@ const WHAT_DRAWS_WHAT_THE_PROOFS_CAME_TO = [
     'plugins.proved',
     'stacks.reset.not_put_back',
     'what-the-proofs-came-to',
+    'what-a-start-came-to',
+    'what-a-start-left',
     'a-part-in-front',
     'services-left-running',
     'a-proof',
