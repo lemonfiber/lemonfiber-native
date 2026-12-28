@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Kernel\Api;
 
 /**
- * What a verb's report says beside the verb itself: lemonfiber's own guards it moved, the parts a start offers to install, each service it wrote without the host's render devices, with why, and what it came to for each service it started for the first time.
+ * What a verb's report says beside the verb itself: lemonfiber's own guards it moved, the parts a start offers to install, each service it wrote without the host's render devices, with why, what it came to for each service it started for the first time, and what it left running that is not as the stack is written.
  */
 final readonly class WhatElseAVerbSaid
 {
@@ -15,6 +15,7 @@ final readonly class WhatElseAVerbSaid
         private PluginLines $withoutRender,
         private string $whyNoRender,
         private WhatTheProofsOwedCameTo $proofs,
+        private WhatAVerbLeftAsItWas $left,
     ) {}
 
     /** Nothing beside the verb. */
@@ -26,13 +27,25 @@ final readonly class WhatElseAVerbSaid
     /** What the report says; `whyNoRender` is empty where the stack gave no reason. */
     public static function these(WhatBecameOfTheMovesInPlace $guards, TheInstallsAStartOffers $installs, PluginLines $withoutRender, string $whyNoRender): self
     {
-        return new self($guards, $installs, $withoutRender, $whyNoRender, WhatTheProofsOwedCameTo::nothing());
+        return new self($guards, $installs, $withoutRender, $whyNoRender, WhatTheProofsOwedCameTo::nothing(), WhatAVerbLeftAsItWas::these());
     }
 
     /** The same, with what it came to for each service it started for the first time. */
     public function proving(WhatTheProofsOwedCameTo $proofs): self
     {
-        return new self($this->guards, $this->installs, $this->withoutRender, $this->whyNoRender, $proofs);
+        return new self($this->guards, $this->installs, $this->withoutRender, $this->whyNoRender, $proofs, $this->left);
+    }
+
+    /** The same, with what it left running that is not as the stack is written. */
+    public function leaving(WhatAVerbLeftAsItWas $left): self
+    {
+        return new self($this->guards, $this->installs, $this->withoutRender, $this->whyNoRender, $this->proofs, $left);
+    }
+
+    /** What it left running that is not as the stack is written. */
+    public function left(): WhatAVerbLeftAsItWas
+    {
+        return $this->left;
     }
 
     /** What it came to for each service it started for the first time: the claims, the proofs, and what was stopped again or left running. */

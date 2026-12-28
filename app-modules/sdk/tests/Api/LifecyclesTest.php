@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Modules\Sdk\Tests\Api;
 
 use function array_diff_key;
+use function array_map;
 use function count;
 use function expect;
 use function implode;
 use function it;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
+use Modules\Kernel\Api\AContainerLeftOver;
 use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\HowTheStackIsRunning;
+use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheCommandLine;
 use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Kernel\Api\WhatTheVerbCameTo;
@@ -451,3 +454,44 @@ it('reads a condition, a state and a need this app has no word for as something,
         'plan' => aPlanInFull(['filtered' => [[...aServiceThePlanLeftOut(), 'needs' => 'money']]]),
     ]))->toContain(' / something / not back Sonarr:something / left out qBittorrent:something / ');
 });
+
+it('reads what a start left running that is not as the stack is written', function (): void {
+    $left = Lifecycles::in(lifecycleSaying([...aRestartInFull(),
+        'unwatched' => 'Live TV does not play in a web browser for now.',
+        'outside_fence' => ['caddy', 'door'],
+        'left_over' => [
+            ['service' => 'readarr', 'remove' => 'docker rm --force 0123456789ab', 'cut_off' => true],
+            ['service' => 'whisparr', 'remove' => 'docker rm --force ba9876543210'],
+            ['service' => 'mylar', 'remove' => 'docker rm --force 1111', 'cut_off' => false],
+        ],
+    ]))->besides()->left();
+
+    expect($left->whatTheHouseholdMisses())->toBe('Live TV does not play in a web browser for now.')
+        ->and(array_map(static fn(ServiceId $service): string => $service->named(), [...$left->runningOutsideTheirFence()]))->toBe(['caddy', 'door'])
+        ->and(array_map(static fn(AContainerLeftOver $container): array => [$container->service(), $container->removedWith(), $container->lostItsNetwork()], [...$left]))->toBe([
+            ['readarr', 'docker rm --force 0123456789ab', true],
+            ['whisparr', 'docker rm --force ba9876543210', false],
+            ['mylar', 'docker rm --force 1111', false],
+        ]);
+});
+
+it('reads nothing left where the stack said nothing of it', function (): void {
+    $left = Lifecycles::in(lifecycleSaying(aRestartInFull()))->besides()->left();
+
+    expect($left->whatTheHouseholdMisses())->toBe('')
+        ->and([...$left->runningOutsideTheirFence()])->toBe([])
+        ->and([...$left])->toBe([]);
+});
+
+it('refuses what a start left that it cannot read', function (string $field, mixed $said): void {
+    expect(static fn(): WhatTheVerbCameTo => Lifecycles::in(lifecycleSaying([...aRestartInFull(), $field => $said])))
+        ->toThrow(LifecycleIsUnreadable::class, sprintf('`%s`', $field));
+})->with([
+    'words that are not text' => ['unwatched', 7],
+    'services outside a fence that are not a list' => ['outside_fence', 'caddy'],
+    'a service outside its fence named blank' => ['outside_fence', [' ']],
+    'containers that are not a list' => ['left_over', 'readarr'],
+    'a container that is not a table' => ['left_over', ['readarr']],
+    'a container with no command' => ['left_over', [['service' => 'readarr']]],
+    'a container cut off in a word' => ['left_over', [['service' => 'readarr', 'remove' => 'docker rm', 'cut_off' => 'yes']]],
+]);

@@ -74,13 +74,13 @@ trait FollowsTheUpdateItTook
     /** What the moves the update in question would take ask apart from its offer. */
     protected function askedApart(): WhatIsApprovedApart
     {
-        return $this->asking instanceof TakingAnUpdate ? $this->asking->movesInPlace()->asks() : WhatIsApprovedApart::nothing();
+        return $this->asking instanceof TakingAnUpdate ? $this->asking->movesInPlace()->takeable()->asks() : WhatIsApprovedApart::nothing();
     }
 
     /** Each service the update last taken here left unapproved to take its shape, which keeps its move on offer. */
     protected function leftUnapproved(): TheShapesTaken
     {
-        return $this->taken instanceof TakingAnUpdate ? $this->taken->movesInPlace()->asks()->taking()->leftOutOf($this->taken->approved()) : TheShapesTaken::these();
+        return $this->taken instanceof TakingAnUpdate ? $this->taken->movesInPlace()->takeable()->asks()->taking()->leftOutOf($this->taken->approved()) : TheShapesTaken::these();
     }
 
     protected function whileNoJobIsFollowed(): HowTheLastUpdateWent

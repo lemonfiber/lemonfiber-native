@@ -218,6 +218,10 @@ final readonly class UnreadOnThePluginUpdates
             'because' => 'As `PluginsEnvelope.installed[].services[].digest`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
         ],
         [
+            'path' => 'PluginsEnvelope.update.install.would.services[].memory_mib',
+            'because' => 'As `PluginsEnvelope.installed[].services[].memory_mib`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
+        ],
+        [
             'path' => 'PluginsEnvelope.update.install.would.services[].fields',
             'because' => 'As `PluginsEnvelope.installed[].services[].fields`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
         ],

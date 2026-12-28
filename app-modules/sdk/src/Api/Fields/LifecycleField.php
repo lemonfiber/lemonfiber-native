@@ -35,4 +35,19 @@ enum LifecycleField: string implements NamesAWireField
 
     /** The command a switch stops what falls outside the new set with. */
     case StopCommand = 'stop_command';
+
+    /** Each container of a service the stack no longer has. */
+    case LeftOver = 'left_over';
+
+    /** The command that removes one of those. */
+    case Remove = 'remove';
+
+    /** Whether a start took away the network one of those ran on. */
+    case CutOff = 'cut_off';
+
+    /** Each running service a start or a restart left running outside its fence. */
+    case OutsideFence = 'outside_fence';
+
+    /** What it means for the household that a start took the pass service away. */
+    case Unwatched = 'unwatched';
 }

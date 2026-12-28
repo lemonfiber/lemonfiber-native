@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Tests\Api;
 
+use function array_map;
 use function count;
 use function expect;
 use function it;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\AgainstThePins;
+use Modules\Kernel\Api\AServiceStillDown;
+use Modules\Kernel\Api\AVersionStep;
 use Modules\Kernel\Api\HowItEnded;
 use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\HowToUndoIt;
 use Modules\Kernel\Api\Release;
+use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Upkeep;
+use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
 use Modules\Sdk\Api\ChangelogIsUnreadable;
 use Modules\Sdk\Api\Standings;
 use Modules\Sdk\Api\UpkeepIsUnreadable;
@@ -515,4 +520,92 @@ it('refuses a list of moves in place it cannot read', function (string $field, m
 it('reads each guard an update moved, and none where the stack sent none', function (): void {
     expect(Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: ['guards' => [['service' => 'decline', 'plugin' => 'plugin-decline', 'taken' => true]]])))->guards())->toHaveCount(1)
         ->and(Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep()))->guards())->toHaveCount(0);
+});
+
+/**
+ * A plugin's update on offer, as an update's rehearsal states it.
+ *
+ * @return array<array-key, mixed>
+ */
+function anUpdateOfSeerrAsSent(mixed ...$differently): array
+{
+    return [
+        'service' => 'seerr',
+        'plugin' => 'seerr',
+        'from' => '0.19.2',
+        'shipped_in' => '0.19.2',
+        'withdrawn' => 'It handed out its key.',
+        'changes' => [
+            ['service' => 'seerr', 'current' => '3.2.0', 'target' => '3.3.0', 'jump' => 'minor', 'irreversible' => true, 'refused' => false, 'because' => 'It migrates its state.'],
+            ['service' => 'seerr-db', 'current' => '17', 'target' => '16', 'jump' => 'major', 'irreversible' => false, 'refused' => true, 'because' => 'It has been through 17.'],
+        ],
+        ...$differently,
+    ];
+}
+
+it('reads the version a plugin is updated from, the release it came with, why it was withdrawn and each service it moves', function (): void {
+    $installed = [...Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: ['moves' => [anUpdateOfSeerrAsSent()]])))->movesInPlace()][0]->installed();
+    $steps = array_map(static fn(AVersionStep $step): array => [$step->service()->named(), $step->from(), $step->to(), $step->isPermanent(), $step->isRefused(), $step->refusal()], [...$installed->steps()]);
+
+    expect([$installed->isInstalled(), $installed->version(), $installed->release(), $installed->whyWithdrawn()])->toBe([true, '0.19.2', '0.19.2', 'It handed out its key.'])
+        ->and($steps)->toBe([
+            ['seerr', '3.2.0', '3.3.0', true, false, ''],
+            ['seerr-db', '17', '16', false, true, 'It has been through 17.'],
+        ]);
+});
+
+it('reads a move in place as replacing no installed copy, and an update that names nothing more as one', function (): void {
+    [$move, $update] = [...Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: ['moves' => [
+        ['service' => 'jellyfin', 'plugin' => 'jellyfin', 'from' => null],
+        ['service' => 'seerr', 'plugin' => 'seerr', 'from' => '0.19.2'],
+    ]])))->movesInPlace()];
+
+    expect($move->installed()->isInstalled())->toBeFalse()
+        ->and([$update->installed()->isInstalled(), $update->installed()->release(), $update->installed()->whyWithdrawn(), [...$update->installed()->steps()]])->toBe([true, '', '', []]);
+});
+
+it('reads the version each plugin an update tried and each guard it brought was updated from', function (string $field): void {
+    $upkeep = Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: [$field => [
+        ['service' => 'seerr', 'plugin' => 'seerr', 'from' => '0.19.2', 'taken' => true],
+        ['service' => 'jellyfin', 'plugin' => 'jellyfin', 'taken' => true],
+    ]])));
+    $from = array_map(static fn(WhatBecameOfAMoveInPlace $went): string => $went->move()->installed()->version(), [...($field === 'guards' ? $upkeep->guards() : $upkeep->whatBecameOfTheMoves())]);
+
+    expect($from)->toBe(['0.19.2', '']);
+})->with(['moved', 'guards']);
+
+it('refuses a plugin update it cannot read', /** @param array<string, mixed> $differently */ function (array $differently): void {
+    expect(static fn(): Upkeep => Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: ['moves' => [anUpdateOfSeerrAsSent(...$differently)]]))))
+        ->toThrow(UpkeepIsUnreadable::class, '`moves`');
+})->with([
+    'a version that is not text' => [['from' => 19]],
+    'a release that is not text' => [['shipped_in' => 19]],
+    'a reason that is not text' => [['withdrawn' => true]],
+    'changes that are not a list' => [['changes' => 'seerr']],
+    'a change that is not a table' => [['changes' => ['seerr']]],
+    'a change that names no version it goes to' => [['changes' => [['service' => 'seerr', 'current' => '3.2.0', 'irreversible' => false, 'refused' => false, 'because' => '']]]],
+    'a refused change that says no reason' => [['changes' => [['service' => 'seerr', 'current' => '3.2.0', 'target' => '3.3.0', 'irreversible' => false, 'refused' => true, 'because' => '']]]],
+]);
+
+it('reads each service an update left down for its backup and why, and refuses a list of them it cannot read', function (): void {
+    $upkeep = Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: ['stayed_down' => [['service' => 'seerr', 'because' => 'It waits for a key.']]])));
+
+    expect(array_map(static fn(AServiceStillDown $down): array => [$down->service()->named(), $down->why()], [...$upkeep->howItWent()->stillDown()]))->toBe([['seerr', 'It waits for a key.']]);
+
+    foreach (['seerr', ['seerr'], [['service' => 'seerr']]] as $unreadable) {
+        expect(static fn(): Upkeep => Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: ['stayed_down' => $unreadable]))))
+            ->toThrow(UpkeepIsUnreadable::class, '`stayed_down`');
+    }
+});
+
+it('reads each service an update stopped again, and refuses a list of them it cannot read', function (): void {
+    $upkeep = Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: ['left_stopped' => ['seerr', 'sonarr']])));
+
+    expect(array_map(static fn(ServiceId $service): string => $service->named(), [...$upkeep->howItWent()->stoppedAgain()]))->toBe(['seerr', 'sonarr'])
+        ->and([...Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep()))->howItWent()->stoppedAgain()])->toBe([]);
+
+    foreach (['seerr', [' '], [7]] as $unreadable) {
+        expect(static fn(): Upkeep => Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: ['left_stopped' => $unreadable]))))
+            ->toThrow(UpkeepIsUnreadable::class, '`left_stopped`');
+    }
 });

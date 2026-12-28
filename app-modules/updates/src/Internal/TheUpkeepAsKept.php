@@ -15,6 +15,8 @@ use function json_decode;
 use function json_encode;
 
 use Modules\Kernel\Api\AgainstThePins;
+use Modules\Kernel\Api\AMoveInPlace;
+use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\AStackEdit;
 use Modules\Kernel\Api\HowServicesTookIt;
 use Modules\Kernel\Api\HowTheNotesStand;
@@ -23,17 +25,21 @@ use Modules\Kernel\Api\Releases;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Shape;
+use Modules\Kernel\Api\TheCopyInstalled;
+use Modules\Kernel\Api\TheMovesInPlace;
 use Modules\Kernel\Api\TheStackEdits;
 use Modules\Kernel\Api\Unsealed;
 use Modules\Kernel\Api\Upkeep;
 use Modules\Kernel\Api\WhatAReleaseDelivers;
+use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 
 /**
  * Where a stack stands on being up to date, as the phone writes it before sealing it and reads it back after.
  *
  * **Written in {@see Shape::One}, field for field what the stack reported**:
  * where the services stand against their pins, the release history, the
- * services taking the update would change and those nothing puts back, how
+ * services taking the update would change and those nothing puts back, the
+ * plugins it would move in place or update, how
  * the notes stand, the files the operator edited, and the release running.
  * Nothing is worked out, so a reading read back draws as the one that was read.
  *
@@ -75,6 +81,7 @@ final readonly class TheUpkeepAsKept
             'history' => $history,
             'changing' => self::names($upkeep->changing()),
             'permanent' => self::names($upkeep->cannotBePutBack()),
+            'plugins' => self::plugins($upkeep->movesInPlace()),
             'notes' => $upkeep->notes()->value,
             'edits' => $edits,
             'running' => $upkeep->inUse(
@@ -122,7 +129,7 @@ final readonly class TheUpkeepAsKept
             HowServicesTookIt::none(),
             HowTheNotesStand::tryFrom(self::textAt($written, 'notes')) ?? throw KeptUpkeepDoesNotRead::at('notes'),
             TheStackEdits::these(...$edits),
-        );
+        )->moving(self::pluginsAt($written, 'plugins'), WhatBecameOfTheMovesInPlace::none());
 
         foreach (self::listAt($written, 'running') as $inUse) {
             $upkeep = $upkeep->runningOn(self::releaseIn(self::fieldsIn($inUse)));
@@ -172,6 +179,39 @@ final readonly class TheUpkeepAsKept
         }
 
         return $names;
+    }
+
+    /**
+     * Each plugin the update would bring, with the version it replaces, or none where it moves in place.
+     *
+     * What a yes to it would ask is not written, because a yes is given only
+     * against a fresh reading.
+     *
+     * @return list<array{plugin: string, service: string, from: string}>
+     */
+    private static function plugins(TheMovesInPlace $moves): array
+    {
+        $plugins = [];
+
+        foreach ($moves->takeable() as $move) {
+            $plugins[] = ['plugin' => $move->plugin()->named(), 'service' => $move->service()->named(), 'from' => $move->installed()->version()];
+        }
+
+        return $plugins;
+    }
+
+    /** @param array<array-key, mixed> $fields */
+    private static function pluginsAt(array $fields, string $field): TheMovesInPlace
+    {
+        $moves = [];
+
+        foreach (self::listAt($fields, $field) as $plugin) {
+            $named = self::fieldsIn($plugin);
+            $moves[] = AMoveInPlace::of(ServiceId::called(self::textAt($named, 'service')), APluginId::called(self::textAt($named, 'plugin')))
+                ->updating(TheCopyInstalled::at(self::textAt($named, 'from')));
+        }
+
+        return TheMovesInPlace::these(...$moves);
     }
 
     /** @param array<array-key, mixed> $fields */

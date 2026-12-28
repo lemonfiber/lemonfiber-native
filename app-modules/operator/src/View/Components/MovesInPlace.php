@@ -10,7 +10,7 @@ use Modules\Operator\Internal\ViewModels\AMoveInPlaceAsShown;
 
 use function view;
 
-/** The moves in place an update would take or took, or a start named, one a row. */
+/** The moves in place and the plugin updates an update would take or took, or a start named, one a row. */
 final class MovesInPlace extends Component
 {
     /**

@@ -17,18 +17,15 @@ enum UpdateField: string implements NamesAWireField
 {
     use SaysWhereItSits;
 
-    /**
-     * Whether one of those changes cannot be put back.
-     *
-     * A property of the change rather than of the release: an update can move
-     * four services and be undoable for three of them, so this is read per
-     * change and the services it is true of are named on their own.
-     */
-    case Irreversible = 'irreversible';
-
     /** The releases inside the changelog, newest as the stack ordered them. */
     case Releases = 'releases';
 
     /** How one service's share of an applied update finished. */
     case Ending = 'ending';
+
+    /** Each service an update started and stopped again, because it did not run before. */
+    case LeftStopped = 'left_stopped';
+
+    /** Each service an update stopped for its backup and did not start again, with why. */
+    case StayedDown = 'stayed_down';
 }
