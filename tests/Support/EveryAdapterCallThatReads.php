@@ -667,6 +667,8 @@ final readonly class EveryAdapterCallThatReads
                 => new Restorers($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
             'Reversers::putBack' => static fn(): object
                 => new Reversers($clients, $entropy)->putBack($stack, $session, self::aRunToSpoilTheAnswerTo()),
+            'Reversers::rehearse' => static fn(): object
+                => new Reversers($clients, $entropy)->rehearse($stack, $session, self::aRunToSpoilTheAnswerTo()),
             'Reversers::whatBecameOf' => static fn(): object
                 => new Reversers($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
             'RoomGivers::giveBack' => static fn(): object
