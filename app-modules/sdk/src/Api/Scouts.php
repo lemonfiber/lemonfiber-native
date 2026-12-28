@@ -33,6 +33,7 @@ use Modules\Kernel\Api\WhatWasFoundAlreadyHere;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -86,6 +87,7 @@ final readonly class Scouts implements MovingIn
             return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
                 $this->move($by, confirmed: false, offer: null),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::Nobodys,
             ));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return $this->refusal($why);

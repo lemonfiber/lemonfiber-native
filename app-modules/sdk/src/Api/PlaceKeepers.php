@@ -21,6 +21,7 @@ use Modules\Kernel\Api\ThePlace;
 use Modules\Kernel\Api\WhatThePlaceCameTo;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * {@see KeepingThePlace}, answered by telling the stack.
@@ -46,6 +47,7 @@ final readonly class PlaceKeepers implements KeepingThePlace
                     ended: $place->isTheEnd() ? true : null,
                 ),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::Nobodys,
             );
 
             return WhatThePlaceCameTo::kept(PlacesKept::in($envelope));

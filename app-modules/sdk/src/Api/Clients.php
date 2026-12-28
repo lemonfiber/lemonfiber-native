@@ -60,6 +60,9 @@ interface Clients extends Reaching
      */
     public function towards(Stack $stack, Session $session, Ability $path): Client;
 
+    /** The last thing confirmed that no stack answered yet, one for the whole app. */
+    public function attemptInHand(): TheAttemptInHand;
+
     /**
      * What stood between this stack and an answer this app could read.
      *

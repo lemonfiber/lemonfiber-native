@@ -28,6 +28,7 @@ use Modules\Kernel\Api\WhatBecameOfTheRemoval;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -57,6 +58,7 @@ final readonly class Removers implements RemovingSomebody
             return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
                 new RemoveAction(name: $who->name()),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::Nobodys,
             ));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return $this->refusal($why);

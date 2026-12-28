@@ -108,7 +108,6 @@ use Modules\Kernel\Api\HowMuchWasRead;
 use Modules\Kernel\Api\HowServicesTookIt;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
 use Modules\Kernel\Api\HowTheNotesStand;
-use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KeyMaterial;
@@ -547,7 +546,7 @@ final readonly class EveryAdapterCallThatReads
             'Askers::rehearse' => static fn(): object
                 => new Askers($clients, $entropy)->rehearse($stack, $session, self::aFoundTitleToSpoilTheAnswerTo()),
             'Askers::ask' => static fn(): object
-                => new Askers($clients, $entropy)->ask($stack, $session, self::aFoundTitleToSpoilTheAnswerTo(), IdempotencyKey::of('an-ask')),
+                => new Askers($clients, $entropy)->ask($stack, $session, self::aFoundTitleToSpoilTheAnswerTo()),
             'WaysOfBeingTold::offered' => static fn(): object => new WaysOfBeingTold($clients, $entropy)->offered($stack, $session),
             'WaysOfBeingTold::choose' => static fn(): object => new WaysOfBeingTold($clients, $entropy)->choose($stack, $session, WaysChosen::byId('mail')),
             'AlertDeliveries::whereAlertsGoOn' => static fn(): object => new AlertDeliveries($clients)->whereAlertsGoOn($stack, $session),

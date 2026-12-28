@@ -15,6 +15,7 @@ use Bootstrap\Composition\NativePHP\TheLockIsOnTheGlass;
 use Bootstrap\Composition\NativePHP\TheOperatorIsHere;
 use Bootstrap\Composition\NativePHP\TheRunloop;
 use Bootstrap\Composition\NativePHP\TheTheme;
+use Bootstrap\Composition\NativePHP\WhenAScreenComesToTheFront;
 use Bootstrap\Composition\NativePHP\WhenTheLockMoves;
 use Bootstrap\Composition\NativePHP\WhenThePlayerMoves;
 
@@ -156,6 +157,8 @@ use Modules\Watching\Api\KeepingTheirLanguages;
 use Modules\Watching\Internal\LanguagesKept;
 use Modules\Watching\Internal\Store\LanguagesInTheDatabase;
 use Native\Mobile\Edge\TreeObservers;
+use Native\Mobile\Events\Screen\ScreenMounted;
+use Native\Mobile\Events\Screen\ScreenResumed;
 
 /**
  * The composition root.
@@ -670,7 +673,7 @@ final class CompositionRoot extends ServiceProvider
 
     /**
      * Hear the device's lock move, and tell it when the lock screen is drawn;
-     * and hear the player move, wherever it plays.
+     * hear the player move, wherever it plays; and hear a screen come to the front.
      *
      * A method rather than a closure, because `make()` raises a checked
      * exception and a closure's caller cannot see what it throws.
@@ -680,6 +683,7 @@ final class CompositionRoot extends ServiceProvider
         TreeObservers::register(new TheLockIsOnTheGlass());
         $this->app->make(Dispatcher::class)->listen(TheLockMoved::class, WhenTheLockMoves::class);
         $this->app->make(Dispatcher::class)->listen(ThePlayerMoved::class, WhenThePlayerMoves::class);
+        $this->app->make(Dispatcher::class)->listen([ScreenMounted::class, ScreenResumed::class], WhenAScreenComesToTheFront::class);
     }
 
     /**

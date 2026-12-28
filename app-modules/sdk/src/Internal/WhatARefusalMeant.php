@@ -409,6 +409,21 @@ final readonly class WhatARefusalMeant
      */
     private const int SESSION_IS_NOT_ACCEPTED = 401;
 
+    /** From this status up, a server failed rather than answered. */
+    private const int THE_STACK_ITSELF_FAILED = 500;
+
+    /**
+     * Whether the stack itself answered, rather than whatever stands before it.
+     *
+     * A problem document is the stack's own, whatever the status. A server's
+     * failure with none may be a gateway's, which does not say whether the
+     * request arrived.
+     */
+    public static function theStackAnswered(RequestFailed $why): bool
+    {
+        return $why->refusal() instanceof Refusal || $why->status() < self::THE_STACK_ITSELF_FAILED;
+    }
+
     /**
      * The obstacle a refusal is, carrying what the core wrote for the household where it sent a problem document.
      *

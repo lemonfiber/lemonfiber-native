@@ -131,10 +131,6 @@ final readonly class Supervisors implements Supervising
         try {
             $envelope = $client->act(
                 $this->action($agreed),
-                // Built inline rather than into a variable. A key held for the
-                // length of a method is a key a second statement can reach, and
-                // this method's whole obligation is that no second send ever
-                // sees the first one's name.
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
             );
 

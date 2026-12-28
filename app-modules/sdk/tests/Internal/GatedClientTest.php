@@ -37,6 +37,7 @@ use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\WhatToDoWithIt;
 use Modules\Sdk\Api\Clients;
 use Modules\Sdk\Api\PinnedClients;
+use Modules\Sdk\Api\TheAttemptInHand;
 use Modules\Sdk\Api\TheStackDoesNotOfferIt;
 use Modules\Sdk\Internal\GatedClient;
 use Saloon\Http\Faking\MockClient;
@@ -101,6 +102,11 @@ function clientsWritingDownWhatIsAsked(ArrayObject $asked): Clients
             return new PinnedClients()->client($stack, $session);
         }
 
+        public function attemptInHand(): TheAttemptInHand
+        {
+            return new TheAttemptInHand();
+        }
+
         public function whatStoodInTheWay(Stack $stack, Throwable $why): Obstacle
         {
             return new PinnedClients()->whatStoodInTheWay($stack, $why);
@@ -124,7 +130,7 @@ function whatACallAskedTheGate(string $call): array
         $answered = match ($call) {
             'read' => $client->read(Api::STATUS_ENDPOINT),
             'act' => $client->act(new RestartAction(services: ['sonarr']), 'a-key'),
-            'repair' => $client->repair(Repair::offer()),
+            'repair' => $client->repair(Repair::offer(), 'a-key'),
             'logs' => $client->logs(Logs::ofService('sonarr', 3)),
             'follow' => $client->whatBecameOf('a-job'),
             'let go' => $client->letGoOf('a-job'),

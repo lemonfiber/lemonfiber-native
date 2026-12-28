@@ -87,11 +87,6 @@ final readonly class Requests implements Wanting
         try {
             $envelope = $client->act(
                 $this->saying($decided),
-                // Built inline rather than into a variable, for
-                // {@see Supervisors::told()}'s reason: a key held for the
-                // length of a method is a key a second statement can reach, and
-                // this method's whole obligation is that no second send ever
-                // sees the first one's name.
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
             );
 

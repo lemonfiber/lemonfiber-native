@@ -45,6 +45,8 @@ use Throwable;
  */
 final readonly class PinnedClients implements Clients
 {
+    public function __construct(private TheAttemptInHand $attempt = new TheAttemptInHand()) {}
+
     /**
      * `Client` rather than the port's `object`: this file may name the SDK, so
      * saying what it answers with costs nothing and tells a caller that already
@@ -72,6 +74,11 @@ final readonly class PinnedClients implements Clients
     public function towards(Stack $stack, Session $session, Ability $path): Client
     {
         return $this->client($stack, $session);
+    }
+
+    public function attemptInHand(): TheAttemptInHand
+    {
+        return $this->attempt;
     }
 
     /** What the reach says by itself, with the address it tried; {@see ClientsThatAskTheDevice} is what asks the device. */

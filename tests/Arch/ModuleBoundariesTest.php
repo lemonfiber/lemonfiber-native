@@ -12,6 +12,7 @@ use Modules\Sdk\Api\CopyWatchers;
 use Modules\Sdk\Api\Listeners;
 use Modules\Sdk\Api\Narrators;
 use Modules\Sdk\Api\Players;
+use Modules\Sdk\Api\TheAttemptInHand;
 use Modules\Sdk\Internal\TheStreamsHeld;
 use Modules\Sdk\Internal\WhatEachStackOffers;
 use Tests\Support\Imports;
@@ -123,6 +124,10 @@ const MUTABLE_BY_DESIGN = [
     // screen. Counting is a mutation; it is never kept, and it forgets what is
     // older than the minute it counts.
     WhatWasToldLately::class,
+    // The last thing somebody confirmed that no stack answered yet, held in
+    // memory so confirming it again is the same attempt. An answer, another act
+    // and another screen each let go of it, which is a mutation; it is never kept.
+    TheAttemptInHand::class,
 ];
 
 foreach ($modules as $module) {

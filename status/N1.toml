@@ -48,7 +48,7 @@ requirement = [
   { id = "N1-R39", state = "done", evidence = ["app-modules/kernel/src/Api/Configured.php", "tests/Arch/ScreensDeclarePaintingTest.php"] },
   { id = "N1-R40", state = "done", evidence = ["app-modules/kernel/src/Api/Attempted.php", "app-modules/kernel/tests/Api/AttemptedTest.php"] },
   { id = "N1-R41", state = "done", evidence = ["app-modules/kernel/src/Api/Attempted.php", "app-modules/sdk/src/Api/Handles.php", "app-modules/kernel/tests/Api/AttemptedTest.php", "tests/Arch/AnActionIsNeverHeldTest.php"] },
-  { id = "N1-R42", state = "done", evidence = ["app-modules/kernel/src/Api/IdempotencyKey.php", "app-modules/kernel/tests/Api/IdempotencyKeyTest.php", "tests/Arch/EveryActionNamesItsAttemptTest.php"] },
+  { id = "N1-R42", state = "done", evidence = ["app-modules/kernel/src/Api/IdempotencyKey.php", "app-modules/kernel/tests/Api/IdempotencyKeyTest.php", "app-modules/sdk/src/Api/TheAttemptInHand.php", "tests/Arch/EveryActionNamesItsAttemptTest.php", "tests/Feature/ConfirmingAgainIsTheSameAttemptTest.php"] },
   { id = "N1-R43", state = "done", evidence = ["app-modules/kernel/src/Api/Attempted.php", "app-modules/kernel/tests/Api/AttemptedTest.php", "tests/Arch/AnActionIsNeverHeldTest.php"] },
   { id = "N1-R44", state = "done", evidence = ["app-modules/kernel/src/Api/Admitting.php", "app-modules/kernel/tests/Api/InterruptedTest.php", "tests/Feature/SeeingHowCurrentAStackIsTest.php"] },
   { id = "N1-R45", state = "done", evidence = ["app-modules/kernel/src/Api/Interrupted.php", "app-modules/kernel/tests/Api/InterruptedTest.php"] },

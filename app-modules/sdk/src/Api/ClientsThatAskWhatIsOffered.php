@@ -71,6 +71,11 @@ final readonly class ClientsThatAskWhatIsOffered implements Clients
         return $client;
     }
 
+    public function attemptInHand(): TheAttemptInHand
+    {
+        return $this->asking->attemptInHand();
+    }
+
     public function whatStoodInTheWay(Stack $stack, Throwable $why): Obstacle
     {
         return $this->asking->whatStoodInTheWay($stack, $why);

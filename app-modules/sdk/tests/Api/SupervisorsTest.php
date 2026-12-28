@@ -240,25 +240,26 @@ it('names the attempt in the header, and not in what the action takes', function
 });
 
 it('a second attempt is a second name, through the same adapter', function (): void {
-    // The requirement's load-bearing half. A key that is minted once and held
-    // makes the second verb a re-send of the first, which is the one thing a
-    // key exists to stop being possible.
+    // The stack answered the first, so confirming the same thing again is a
+    // decision of its own. A key kept past the answer would have the stack
+    // answer the second with the first and carry out nothing.
     [$first, $second] = theKeysOfAttemptsAnswered([anAcknowledgement(), anAcknowledgement()]);
 
     expect($second)->not->toBe($first);
 });
 
-it('an attempt that was refused is not tried again under its own name', function (): void {
-    // The reconnection case, which is where holding a key looks kindest. The
-    // first attempt does not reach the stack; the operator presses again, and
-    // that is a new attempt rather than a replay of one nobody can see the
-    // moment of any more.
-    [$refused, $again] = theKeysOfAttemptsAnswered([
+it('an attempt that was not answered keeps its name when it is confirmed again, and loses it once answered', function (): void {
+    // The first attempt may have reached the stack and only its answer been
+    // lost, so the operator pressing again is that attempt and not a second
+    // stop. The stack answers it, and the press after that is a new one.
+    [$unanswered, $again, $afterTheAnswer] = theKeysOfAttemptsAnswered([
         MockResponse::make('the stack could not be reached', 503),
+        anAcknowledgement(),
         anAcknowledgement(),
     ]);
 
-    expect($again)->not->toBe($refused);
+    expect($again)->toBe($unanswered)
+        ->and($afterTheAnswer)->not->toBe($unanswered);
 });
 
 it('asks for a verb at the path the SDK composes for it', function (): void {

@@ -22,11 +22,9 @@ use Modules\Household\Internal\WhatAFoundTitleIsOpenedWith;
 use Modules\Kernel\Api\AFoundTitle;
 use Modules\Kernel\Api\AskingForTitles;
 use Modules\Kernel\Api\Concealed;
-use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\FoundTitleSaysNothing;
 use Modules\Kernel\Api\HowAFoundTitleIsKnown;
 use Modules\Kernel\Api\HowAnAskWent;
-use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\ItsContent;
 use Modules\Kernel\Api\KindOfTitle;
 use Modules\Kernel\Api\Obstacle;
@@ -57,9 +55,8 @@ use Native\Mobile\Edge\NativeComponent;
  * **One action, never hidden.** Ask where the title may be asked for, and
  * otherwise where it stands, drawn as the action and not usable.
  *
- * **Sent once.** The ask carries a key held from the first tap until the core
- * answers, so asking again after no answer is the same ask, and Requests is
- * named as where to look.
+ * **Asking again after no answer is the same ask**, carried out once, and
+ * Requests is named as where to look.
  */
 #[Lazy]
 #[Concealed]
@@ -81,14 +78,10 @@ final class AskingForATitle extends NativeComponent
     /** What the ask came to, once it was sent. */
     public ?WhatAskingShows $asked = null;
 
-    /** The key the ask is sent under, held until the core answers it. Not shown. */
-    public ?string $key = null;
-
     public function __construct(
         private readonly AskingForTitles $asking,
         private readonly ThePicturesItDraws $pictures,
         private readonly SecureStorage $storage,
-        private readonly Entropy $entropy,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
         protected readonly SayingTheAppIsInUse $inUse,
@@ -176,7 +169,7 @@ final class AskingForATitle extends NativeComponent
         return $this->rehearsal ??= $this->sent(fn(Stack $stack, Session $session, AFoundTitle $title): HowAnAskWent => $this->asking->rehearse($stack, $session, $title));
     }
 
-    /** Ask for the title, under the key held since the first tap; nothing is asked for a title whose kind or unit is a word this app has no word for. */
+    /** Ask for the title; nothing is asked for a title whose kind or unit is a word this app has no word for. */
     public function ask(): void
     {
         $title = $this->title();
@@ -185,12 +178,7 @@ final class AskingForATitle extends NativeComponent
             return;
         }
 
-        $key = $this->key ??= IdempotencyKey::from($this->entropy->nonce())->sent();
-        $this->asked = $this->sent(fn(Stack $stack, Session $session, AFoundTitle $title): HowAnAskWent => $this->asking->ask($stack, $session, $title, IdempotencyKey::of($key)));
-
-        if ($this->asked->cameBack()) {
-            $this->key = null;
-        }
+        $this->asked = $this->sent(fn(Stack $stack, Session $session, AFoundTitle $title): HowAnAskWent => $this->asking->ask($stack, $session, $title));
     }
 
     /** Ask the core again what asking would come to. */

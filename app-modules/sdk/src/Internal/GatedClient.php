@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Internal;
 
+use function array_key_exists;
+
 use Lemonfiber\Sdk\ActionRequest;
 use Lemonfiber\Sdk\BundleFile;
+use Lemonfiber\Sdk\Client;
 use Lemonfiber\Sdk\Contract\Api;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
@@ -24,10 +27,12 @@ use Lemonfiber\Sdk\Pictures;
 use Lemonfiber\Sdk\PushEndpoints;
 use Lemonfiber\Sdk\Repair;
 use Modules\Kernel\Api\Ability;
+use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhichPicture;
 use Modules\Sdk\Api\Clients;
+use Modules\Sdk\Api\TheAttemptInHand;
 use Modules\Sdk\Api\TheStackDoesNotOfferIt;
 
 /**
@@ -99,6 +104,13 @@ final readonly class GatedClient
     }
 
     /**
+     * Send an action under this key, or under the one its attempt already has.
+     *
+     * What a person confirmed and no stack answered keeps its key, so confirming
+     * it again is the same attempt ({@see TheAttemptInHand}). A rehearsal, and
+     * whatever nobody confirmed, goes under the key given and leaves the attempt
+     * in hand alone.
+     *
      * @return Envelope<mixed>
      *
      * @throws ApiVersionMismatch
@@ -108,9 +120,15 @@ final readonly class GatedClient
      * @throws Unreachable
      * @throws UnreadableResponse
      */
-    public function act(ActionRequest $action, ?string $idempotencyKey = null): Envelope
+    public function act(ActionRequest $action, string $idempotencyKey, WhoseYes $yes = WhoseYes::APersons): Envelope
     {
-        return $this->clients->towards($this->stack, $this->session, Ability::of($action->endpoint()))->act($action, $idempotencyKey);
+        $client = $this->clients->towards($this->stack, $this->session, Ability::of($action->endpoint()));
+
+        if ($yes === WhoseYes::Nobodys || array_key_exists(ActionRequest::DRY_RUN, $action->payload())) {
+            return $client->act($action, $idempotencyKey);
+        }
+
+        return $this->confirmed($client, $action, IdempotencyKey::of($idempotencyKey));
     }
 
     /**
@@ -123,9 +141,9 @@ final readonly class GatedClient
      * @throws Unreachable
      * @throws UnreadableResponse
      */
-    public function repair(Repair $asked, ?string $idempotencyKey = null): Envelope
+    public function repair(Repair $asked, string $idempotencyKey, WhoseYes $yes = WhoseYes::APersons): Envelope
     {
-        return $this->clients->towards($this->stack, $this->session, Ability::of($asked->request()->endpoint()))->repair($asked, $idempotencyKey);
+        return $this->act($asked->request(), $idempotencyKey, $yes);
     }
 
     /**
@@ -258,6 +276,43 @@ final readonly class GatedClient
     public function bundle(string $name): BundleFile
     {
         return $this->clients->client($this->stack, $this->session)->bundle($name);
+    }
+
+    /**
+     * Send what a person confirmed, and let go of its key once the stack answered.
+     *
+     * A refusal is its answer too, where it is the stack's own
+     * ({@see WhatARefusalMeant::theStackAnswered()}).
+     *
+     * @return Envelope<mixed>
+     *
+     * @throws ApiVersionMismatch
+     * @throws ConfigurationProblem
+     * @throws RequestFailed
+     * @throws Unreachable
+     * @throws UnreadableResponse
+     */
+    private function confirmed(Client $client, ActionRequest $action, IdempotencyKey $fresh): Envelope
+    {
+        $attempt = $this->clients->attemptInHand();
+
+        try {
+            $answered = $client->act($action, $attempt->named($this->stack, $action, $fresh)->sent());
+        } catch (ApiVersionMismatch $why) {
+            $attempt->letGo();
+
+            throw $why;
+        } catch (RequestFailed $why) {
+            if (WhatARefusalMeant::theStackAnswered($why)) {
+                $attempt->letGo();
+            }
+
+            throw $why;
+        }
+
+        $attempt->letGo();
+
+        return $answered;
     }
 
     /**

@@ -70,6 +70,11 @@ final readonly class ClientsThatAskTheDevice implements Clients
         return $this->pinned->towards($stack, $session, $path);
     }
 
+    public function attemptInHand(): TheAttemptInHand
+    {
+        return $this->pinned->attemptInHand();
+    }
+
     public function whatStoodInTheWay(Stack $stack, Throwable $why): Obstacle
     {
         if ($why instanceof Unreachable) {
