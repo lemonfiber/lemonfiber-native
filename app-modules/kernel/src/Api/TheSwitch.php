@@ -9,59 +9,57 @@ use Closure;
 use function count;
 
 /**
- * What one run of a switch reported: whether it was a rehearsal, what it stopped, what it started, and what it left running.
+ * What one run of a switch reported: what it stopped, what it started, what it left running, and everything a start reports.
  */
 final readonly class TheSwitch
 {
     private function __construct(
-        private WhetherItWasRehearsed $did,
+        private WhatTheVerbCameTo $start,
         private TheServicesNamed $stopped,
         private TheServicesNamed $started,
         private TheServicesNamed $kept,
         private ?TheCommandLine $stoppedWith,
-        private TheInstallsAStartOffers $installs,
-        private AnOffer $offer,
     ) {}
 
-    /** The stack's report, each list in the order it gave. */
-    public static function said(WhetherItWasRehearsed $did, TheServicesNamed $stopped, TheServicesNamed $started, TheServicesNamed $kept): self
+    /** The stack's report, each list in the order it gave, with what starting the new set came to. */
+    public static function said(WhatTheVerbCameTo $start, TheServicesNamed $stopped, TheServicesNamed $started, TheServicesNamed $kept): self
     {
-        return new self($did, $stopped, $started, $kept, null, TheInstallsAStartOffers::these(), AnOffer::none());
+        return new self($start, $stopped, $started, $kept, null);
     }
 
-    /** The same report, offering to install these from this build under one offer. */
-    public function offeringToInstall(TheInstallsAStartOffers $installs, AnOffer $offer): self
+    /** What starting the new set came to, as a start of a form reports it. */
+    public function start(): WhatTheVerbCameTo
     {
-        return new self($this->did, $this->stopped, $this->started, $this->kept, $this->stoppedWith, $installs, $offer);
+        return $this->start;
     }
 
     /** Each part the switch offers to install. */
     public function installs(): TheInstallsAStartOffers
     {
-        return $this->installs;
+        return $this->start->besides()->installs();
     }
 
     /** Whether a yes can be given to it: it offers no install, or names the offer its installs answer and they ask nothing apart from it beyond their shapes. */
     public function mayBeAgreed(): bool
     {
-        return count($this->installs) === 0 || ($this->offer->wasNamed() && ! $this->installs->asks()->asksBeyondTheShapes());
+        return count($this->installs()) === 0 || ($this->offer()->wasNamed() && ! $this->installs()->asks()->asksBeyondTheShapes());
     }
 
     /** The name the installs it offers answer to, or none where one could not be read. */
     public function offer(): AnOffer
     {
-        return $this->offer;
+        return $this->start->offer();
     }
 
     /** The same report, with the command that stops what falls outside the new set. */
     public function stoppingWith(TheCommandLine $command): self
     {
-        return new self($this->did, $this->stopped, $this->started, $this->kept, $command, $this->installs, $this->offer);
+        return new self($this->start, $this->stopped, $this->started, $this->kept, $command);
     }
 
     public function did(): WhetherItWasRehearsed
     {
-        return $this->did;
+        return $this->start->was();
     }
 
     /** Stopped, because the new set does not hold them. */

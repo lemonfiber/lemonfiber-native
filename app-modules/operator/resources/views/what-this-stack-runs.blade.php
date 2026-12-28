@@ -2,7 +2,7 @@
 @use('Modules\Kernel\Api\SwitchingTheForms')
 @use('Modules\Kernel\Api\WhatToDoWithTheDownloads')
 @use('Modules\Stacks\Api\AStacksScreen')
-<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :words="$this->wordsOnThisScreen(AGlossedWord::Plugin)" :signed-in="$this->maySignOut()" />
+<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :words="$this->wordsOnThisScreen(AGlossedWord::Plugin, AGlossedWord::Port, AGlossedWord::Transcoding)" :signed-in="$this->maySignOut()" />
 
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
@@ -177,10 +177,14 @@
                         <x-design::note>{{ __('stacks.switch.stopped_with') }}</x-design::note>
                         <x-design::verbatim>{{ $this->howTheSwitchIsGoing()->change->stopCommand }}</x-design::verbatim>
                     @endif
+                    <x-design::card>
+                        <x-operator::what-a-start-came-to :came="$this->howTheSwitchIsGoing()->change->start" />
+                    </x-design::card>
+                    <x-operator::what-a-start-left :came="$this->howTheSwitchIsGoing()->change->start" />
                     {{-- Each part the switch offers to install from this build, and
                          each service among them taking a privileged shape, each
                          approved apart from the switch's yes. --}}
-                    @forelse ($this->howTheSwitchIsGoing()->change->installs as $install)
+                    @forelse ($this->howTheSwitchIsGoing()->change->start->installs as $install)
                         <x-operator::entry>
                             @if ($loop->first)
                                 <x-design::heading>{{ __('health.installs.heading') }}</x-design::heading>
@@ -194,7 +198,7 @@
                     @empty
                         {{-- It offers to install nothing, which is the ordinary case. --}}
                     @endforelse
-                    @if ($this->howTheSwitchIsGoing()->change->installs !== [])
+                    @if ($this->howTheSwitchIsGoing()->change->start->installs !== [])
                         <x-operator::shapes-taken :shapes="$this->shapesOnOffer($this->howTheSwitchIsGoing()->change->mayBeApplied)" :approvable="$this->howTheSwitchIsGoing()->change->mayBeApplied" approving="approveTheShape" />
                     @endif
                     @if ($this->howTheSwitchIsGoing()->change->mayBeApplied)

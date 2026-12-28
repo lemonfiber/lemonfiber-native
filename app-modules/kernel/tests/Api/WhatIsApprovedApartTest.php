@@ -30,6 +30,8 @@ use Modules\Kernel\Api\WhetherToWait;
 
 use function sprintf;
 
+use Tests\Support\WhatStartingThemCameTo;
+
 /** One service taking a shape, approved as `<shape>@<service>`. */
 function oneTaking(string $service, APrivilegedShape $shape): AShapeTaken
 {
@@ -103,14 +105,15 @@ it('carries a switch\'s offer and shapes approved, each kept through the other',
 });
 
 it('lets a yes be given to a switch offering no install, or one whose offer is named and asks only for shapes', function (): void {
-    $switch = TheSwitch::said(WhetherItWasRehearsed::Rehearsed, TheServicesNamed::of(), TheServicesNamed::of(), TheServicesNamed::of());
+    $offering = static fn(TheInstallsAStartOffers $installs, AnOffer $offer): TheSwitch => TheSwitch::said(WhatStartingThemCameTo::offeringToInstall($installs)->offering($offer), TheServicesNamed::of(), TheServicesNamed::of(), TheServicesNamed::of());
+    $switch = TheSwitch::said(WhatStartingThemCameTo::plainly(WhetherItWasRehearsed::Rehearsed), TheServicesNamed::of(), TheServicesNamed::of(), TheServicesNamed::of());
     $guard = AnInstallAStartOffers::of('plugin-gluetun', '')->asking(WhatIsApprovedApart::of(TheShapesTaken::these(oneTaking('gluetun', APrivilegedShape::EgressGuard)), PluginLines::under('approvals', 'egress-guard@gluetun')));
     $beyond = AnInstallAStartOffers::of('plugin-sonarr', '')->asking(WhatIsApprovedApart::of(TheShapesTaken::these(), PluginLines::under('approvals', 'api_key@prowlarr')));
 
     expect($switch->mayBeAgreed())->toBeTrue()
-        ->and($switch->offeringToInstall(TheInstallsAStartOffers::these($guard), AnOffer::named('an-offer'))->mayBeAgreed())->toBeTrue()
-        ->and($switch->offeringToInstall(TheInstallsAStartOffers::these($guard), AnOffer::none())->mayBeAgreed())->toBeFalse()
-        ->and($switch->offeringToInstall(TheInstallsAStartOffers::these($guard, $beyond), AnOffer::named('an-offer'))->mayBeAgreed())->toBeFalse()
+        ->and($offering(TheInstallsAStartOffers::these($guard), AnOffer::named('an-offer'))->mayBeAgreed())->toBeTrue()
+        ->and($offering(TheInstallsAStartOffers::these($guard), AnOffer::none())->mayBeAgreed())->toBeFalse()
+        ->and($offering(TheInstallsAStartOffers::these($guard, $beyond), AnOffer::named('an-offer'))->mayBeAgreed())->toBeFalse()
         ->and($switch->offer()->wasNamed())->toBeFalse()
         ->and(AnOffer::named('  ')->wasNamed())->toBeFalse()
         ->and(AnOffer::named('an-offer')->wasNamed())->toBeTrue();

@@ -6,6 +6,7 @@ use Modules\Kernel\Api\AnInstallAStartOffers;
 use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Form;
+use Modules\Kernel\Api\HowAgreedWorkIsGoing;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
@@ -20,6 +21,7 @@ use Modules\Kernel\Api\TheSwitch;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
+use Modules\Kernel\Api\WhatTheVerbCameTo;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhyTheWorkEnded;
@@ -34,7 +36,9 @@ use Tests\Support\Fakes\AStackThatSwitches;
 use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheHealthScreenOfTheLoft;
+use Tests\Support\TheThingScreenOfTheShed;
 use Tests\Support\WhatAMachineRuns;
+use Tests\Support\WhatStartingThemCameTo;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhatThePhoneKeeps;
 
@@ -44,7 +48,7 @@ use Tests\Support\WhatThePhoneKeeps;
 function aSwitchReported(WhetherItWasRehearsed $did): WhatBecameOfTheWork
 {
     return WhatBecameOfTheWork::answered(
-        TheSwitch::said($did, TheServicesNamed::of('qBittorrent'), TheServicesNamed::of('Jellyseerr'), TheServicesNamed::of('Jellyfin'))
+        TheSwitch::said(WhatStartingThemCameTo::plainly($did), TheServicesNamed::of('qBittorrent'), TheServicesNamed::of('Jellyseerr'), TheServicesNamed::of('Jellyfin'))
             ->stoppingWith(TheCommandLine::of('docker', 'compose', 'stop', 'qbittorrent')),
     );
 }
@@ -146,6 +150,32 @@ it('rehearses, follows the work, and draws what would stop, start and keep label
         ->and($drawn->said())->toContain(__('stacks.switch.did.rehearsed'), __('stacks.switch.stops'), 'qBittorrent', __('stacks.switch.starts'), 'Jellyseerr', __('stacks.switch.keeps'), 'Jellyfin', __('stacks.switch.not_restarted'), 'docker compose stop qbittorrent')
         ->and($drawn->offers())->toContain(__('stacks.switch.apply'))
         ->and($switching->carriedOut())->toBe([]);
+});
+
+it('draws of a switch every line a start with the same report draws, beside what it stopped, started and kept', function (): void {
+    $started = static fn(WhatTheVerbCameTo $came): array => TheThingScreenOfTheShed::whatStartingSonarrDrew(TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done($came))));
+    $everything = WhatStartingThemCameTo::withEverythingToSay();
+    $ofTheReport = array_values(array_diff($started($everything), $started(WhatStartingThemCameTo::plainly(WhetherItWasRehearsed::CarriedOut))));
+    $made = WhatBecameOfTheWork::answered(TheSwitch::said($everything, TheServicesNamed::of('qBittorrent'), TheServicesNamed::of('Jellyseerr'), TheServicesNamed::of('Jellyfin')));
+    $screen = aRehearsedSwitchToTheLibrary(aStackThatSwitchesItsForms(switch: $made));
+    $screen->makeTheSwitch();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($ofTheReport)->toContain('Live TV in a browser stopped', 'prowlarr', 'docker rm -f lazylibrarian', 'the render group was not asked', __('health.came_to.not_everything_back'))
+        ->and(array_values(array_diff($ofTheReport, $drawn)))->toBe([])
+        ->and($drawn)->toContain(__('stacks.switch.did.carried_out'), 'qBittorrent', 'Jellyseerr', 'Jellyfin');
+});
+
+it('adds none of the headings of a start to a switch whose report gives nothing for them', function (): void {
+    $screen = aRehearsedSwitchToTheLibrary(aStackThatSwitchesItsForms());
+    $screen->makeTheSwitch();
+    $screen->whileItRuns();
+
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(__('stacks.switch.did.carried_out'))
+        ->and($drawn)->not->toContain(__('health.left.outside_fence'), __('health.left.over'), __('health.render.heading'), __('updates.guards.heading'));
 });
 
 it('makes the switch the rehearsal was asked with, not what is chosen when the yes is tapped', function (): void {
@@ -292,9 +322,11 @@ it('does not offer a switch again where anything but other work stood in its way
 function aSwitchOfferingTheGuard(AnOffer $offer, string ...$approvals): WhatBecameOfTheWork
 {
     return WhatBecameOfTheWork::answered(
-        TheSwitch::said(WhetherItWasRehearsed::Rehearsed, TheServicesNamed::of(), TheServicesNamed::of('gluetun'), TheServicesNamed::of())->offeringToInstall(
-            TheInstallsAStartOffers::these(AnInstallAStartOffers::of('plugin-gluetun', '')->asking(WhatIsApprovedApart::of(APluginAsItArrives::theGuard(), PluginLines::under('approvals', ...$approvals)))),
-            $offer,
+        TheSwitch::said(
+            WhatStartingThemCameTo::offeringToInstall(TheInstallsAStartOffers::these(AnInstallAStartOffers::of('plugin-gluetun', '')->asking(WhatIsApprovedApart::of(APluginAsItArrives::theGuard(), PluginLines::under('approvals', ...$approvals)))))->offering($offer),
+            TheServicesNamed::of(),
+            TheServicesNamed::of('gluetun'),
+            TheServicesNamed::of(),
         ),
     );
 }

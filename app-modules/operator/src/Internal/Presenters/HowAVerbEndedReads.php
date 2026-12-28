@@ -125,7 +125,7 @@ final readonly class HowAVerbEndedReads
      *
      * @return list<AnInstallOfferedAsShown>
      */
-    public function installs(TheInstallsAStartOffers $installs): array
+    private function installs(TheInstallsAStartOffers $installs): array
     {
         $shown = [];
 

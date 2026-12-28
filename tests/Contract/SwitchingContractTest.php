@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AnInstallAStartOffers;
 use Modules\Kernel\Api\AnOffer;
@@ -26,8 +27,10 @@ use Modules\Kernel\Api\TheServicesNamed;
 use Modules\Kernel\Api\TheSwitch;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
+use Modules\Sdk\Api\Lifecycles;
 use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\Switchers;
+use Modules\Sdk\Api\WhatTheSwitchCameTo;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
@@ -36,6 +39,8 @@ use Tests\Support\Fakes\AStackThatSwitches;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WaysOut;
+use Tests\Support\WhatAFirstStartClaimed;
+use Tests\Support\WhatStartingThemCameTo;
 use Tests\Support\WhatTheContractAccepts;
 
 afterEach(function (): void {
@@ -88,7 +93,7 @@ function whatAStackSaysOfASwitch(array $switched = [], bool $rehearsed = true, a
 
 function theSameRehearsedSwitch(): TheSwitch
 {
-    return TheSwitch::said(WhetherItWasRehearsed::Rehearsed, TheServicesNamed::of('qbittorrent'), TheServicesNamed::of('jellyseerr'), TheServicesNamed::of('jellyfin'))
+    return TheSwitch::said(WhatStartingThemCameTo::plainly(WhetherItWasRehearsed::Rehearsed), TheServicesNamed::of('qbittorrent'), TheServicesNamed::of('jellyseerr'), TheServicesNamed::of('jellyfin'))
         ->stoppingWith(TheCommandLine::of('docker', 'compose', 'stop', 'qbittorrent'));
 }
 
@@ -163,6 +168,26 @@ it('reads what it would stop, start and keep, the rehearsal labelled as one', fu
     }
 });
 
+it('reads of a switch everything a start is read with, in the same reading', function (): void {
+    $payload = whatAStackSaysOfASwitch(rehearsed: false, instead: [
+        'condition' => 'partial',
+        'services' => [['id' => 'sonarr', 'name' => 'Sonarr', 'state' => 'stopped', 'criticality' => 'optional', 'depends_on' => [], 'describes' => 'Series', 'forms' => ['library'], 'profile' => 'media']],
+        'port_conflicts' => [['port' => 8989, 'wanted_by' => 'sonarr', 'held_by' => 'media-server']],
+        'outside_fence' => ['prowlarr'],
+        'left_over' => [['service' => 'lazylibrarian', 'remove' => 'docker rm -f lazylibrarian', 'cut_off' => true]],
+        'unwatched' => 'Live TV in a browser stopped',
+        ...WhatAFirstStartClaimed::onTheWire(),
+    ]);
+    $envelope = new Envelope(1, 'lifecycle', $payload['data']);
+    $start = WhatTheSwitchCameTo::in($envelope)->start();
+
+    expect($start)->toEqual(Lifecycles::in($envelope))
+        ->and(WhatAFirstStartClaimed::said($start->besides()->proofs()))->toBe(WhatAFirstStartClaimed::readAs())
+        ->and($start->besides()->left()->whatTheHouseholdMisses())->toBe('Live TV in a browser stopped')
+        ->and(count($start->portsHeld()))->toBe(1)
+        ->and(WhatTheContractAccepts::complaintsAbout('LifecycleEnvelope', $payload))->toBe([]);
+});
+
 it('reads a switch that stopped nothing as one with no stop command', function (): void {
     $finished = MockResponse::make((string) json_encode(whatAStackSaysOfASwitch(['stopped' => [], 'stop_command' => null], rehearsed: false)));
 
@@ -202,6 +227,8 @@ it('reads a switch it cannot read as an answer it could not read, never a shorte
     expect(whatTheSwitchCameTo(aSwitcherAnswered($finished)->whatBecameOf(aStackWhoseFormsSwitch(), Session::of('a-session-not-a-secret'), Job::named('a-job'))))
         ->toBe(KindOfObstacle::AnswerCouldNotBeRead->name);
 })->with([
+    'an edit it cannot show' => [['stack_edits' => [['path' => ' ', 'diff' => 'a']]]],
+    'edits that are no list' => [['stack_edits' => ['one']]],
     'no switched at all' => [['switched' => null]],
     'a service with no name' => [['switched' => ['stopped' => [' '], 'started' => [], 'kept' => []]]],
     'a stop command with a blank word' => [['switched' => ['stopped' => ['qbittorrent'], 'started' => [], 'kept' => [], 'stop_command' => ['docker', '']]]],
