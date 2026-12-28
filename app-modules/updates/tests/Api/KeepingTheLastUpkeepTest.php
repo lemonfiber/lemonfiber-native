@@ -8,6 +8,7 @@ use function array_map;
 use function expect;
 use function implode;
 use function it;
+use function iterator_to_array;
 
 use Modules\Kernel\Api\AgainstThePins;
 use Modules\Kernel\Api\AMoveInPlace;
@@ -71,7 +72,7 @@ function secondsAfterTheUpkeepWasRead(int $seconds): Instant
 function everythingTheReleaseSays(Release $release): string
 {
     return sprintf(
-        '%s(%s%s,%s)',
+        '%s(%s%s,%s,asks[%s])',
         $release->version(),
         $release->theHouseholdWouldNotice() ? 'noticed' : 'unnoticed',
         $release->wasWithdrawn() ? ',withdrawn' : '',
@@ -79,6 +80,7 @@ function everythingTheReleaseSays(Release $release): string
             said: static fn(string $prose): Code => Code::of($prose),
             saidNothing: static fn(): Code => Code::of('nothing said'),
         )->shown(),
+        implode('|', iterator_to_array($release->asks(), preserve_keys: false)),
     );
 }
 
@@ -138,8 +140,8 @@ it('keeps a reading sealed, and hands it back whole on opening as of when it was
 
     expect(whetherTheUpkeepWasKept($kept->keeping->keep(theStackTheUpkeepIsKeptFor(), WhatIsKeptOfUpdates::aReadingWithEveryPart(), secondsAfterTheUpkeepWasRead(0))))->toBe('kept')
         ->and(whatTheUpdatesScreenOpensOn($kept->keeping->lastKept(theStackTheUpkeepIsKeptFor())))->toBe(
-            'as of 0: updates-available | stale | 4.1.0(noticed,Adds series search.) | 4.0.16(unnoticed,withdrawn,nothing said)'
-            . ' | [jellyfin,sonarr] | [sonarr] | edit(compose.yaml:- PUID=1001' . "\n" . '+ PUID=1000) | on 4.1.0(noticed,Adds series search.) | 0 took it',
+            'as of 0: updates-available | stale | 4.1.0(noticed,Adds series search.,asks[Go back to 4.0.16 first.|Do not reset it.]) | 4.0.16(unnoticed,withdrawn,nothing said,asks[])'
+            . ' | [jellyfin,sonarr] | [sonarr] | edit(compose.yaml:- PUID=1001' . "\n" . '+ PUID=1000) | on 4.1.0(noticed,Adds series search.,asks[]) | 0 took it',
         );
 });
 
@@ -264,9 +266,10 @@ it('lets go of a kept reading that opens to something that is not a reading', fu
     'pins that are not text' => ['{"pins":1,"history":[],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
     'a history that is not a list' => ['{"pins":"current","history":"none","changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
     'a release that is not fields' => ['{"pins":"current","history":["4.1.0"],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
-    'a release with a blank version' => ['{"pins":"current","history":[{"version":" ","noticeable":true,"withdrawn":false,"delivers":[]}],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
-    'a release noticed in a word' => ['{"pins":"current","history":[{"version":"4.1.0","noticeable":"yes","withdrawn":false,"delivers":[]}],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
-    'what a release delivers, not in words' => ['{"pins":"current","history":[{"version":"4.1.0","noticeable":true,"withdrawn":false,"delivers":[7]}],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
+    'a release with a blank version' => ['{"pins":"current","history":[{"version":" ","noticeable":true,"withdrawn":false,"delivers":[],"asks":[]}],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
+    'a release noticed in a word' => ['{"pins":"current","history":[{"version":"4.1.0","noticeable":"yes","withdrawn":false,"delivers":[],"asks":[]}],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
+    'what a release delivers, not in words' => ['{"pins":"current","history":[{"version":"4.1.0","noticeable":true,"withdrawn":false,"delivers":[7],"asks":[]}],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
+    'what a release asks, not in words' => ['{"pins":"current","history":[{"version":"4.1.0","noticeable":true,"withdrawn":false,"delivers":[],"asks":[7]}],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
     'a service that is not named' => ['{"pins":"current","history":[],"changing":[3],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
     'a service named blank' => ['{"pins":"current","history":[],"changing":[" "],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
     'a plugin that is not fields' => ['{"pins":"current","history":[],"changing":[],"permanent":[],"plugins":["plugin-seerr"],"notes":"current","edits":[],"running":[]}'],

@@ -36,6 +36,7 @@
                 <x-design::strong>{{ __('updates.running_withdrawn') }}</x-design::strong>
             </x-design::notice>
         @endif
+        <x-operator::what-a-release-asks :notices="$this->answer()->read->notes->notices" />
         <x-design::note>{{ __($this->answer()->read->notes->noticedSaid) }}</x-design::note>
         <x-design::card>
             @forelse ($this->answer()->read->notes->groups as $group)

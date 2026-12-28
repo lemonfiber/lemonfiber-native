@@ -24,6 +24,7 @@ final readonly class Release
         private bool $noticeable,
         private bool $withdrawn,
         private WhatAReleaseDelivers $delivers,
+        private WhatAReleaseAsks $asks,
     ) {}
 
     /**
@@ -47,7 +48,13 @@ final readonly class Release
             throw VersionIsBlank::inARelease();
         }
 
-        return new self($named, $noticeable, $withdrawn, $delivers);
+        return new self($named, $noticeable, $withdrawn, $delivers, WhatAReleaseAsks::these());
+    }
+
+    /** The same release, asking this of whoever takes it. */
+    public function asking(WhatAReleaseAsks $asks): self
+    {
+        return new self($this->version, $this->noticeable, $this->withdrawn, $this->delivers, $asks);
     }
 
     public function version(): string
@@ -75,6 +82,12 @@ final readonly class Release
     public function delivers(): WhatAReleaseDelivers
     {
         return $this->delivers;
+    }
+
+    /** What somebody has to do or avoid because of it. */
+    public function asks(): WhatAReleaseAsks
+    {
+        return $this->asks;
     }
 
     /** Whether this release has been taken back since it was published. */

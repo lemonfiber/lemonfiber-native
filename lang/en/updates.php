@@ -52,6 +52,7 @@ return [
     'what_it_changed' => 'What :version changed',
     'history' => 'Release history',
     'withdrawn' => 'Withdrawn',
+    'before_you_take_it' => 'Before you take this release',
     'no_history' => 'The stack listed no releases.',
     // Where a release carries no prose. Said rather than left blank: an empty
     // line reads as a screen that failed to load something, and this is a

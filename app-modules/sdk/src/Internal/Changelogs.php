@@ -12,6 +12,7 @@ use function is_string;
 use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\Release;
 use Modules\Kernel\Api\Releases;
+use Modules\Kernel\Api\WhatAReleaseAsks;
 use Modules\Kernel\Api\WhatAReleaseDelivers;
 use Modules\Sdk\Api\ChangelogIsUnreadable;
 use Modules\Sdk\Api\Fields\UpdateField;
@@ -159,7 +160,7 @@ final readonly class Changelogs
             self::noticeable($said, $unreadable),
             self::withdrawn($said),
             self::delivers($said),
-        );
+        )->asking(WhatAReleaseAsks::these(...Optional::texts($said, WireField::Notices, $unreadable)));
     }
 
     /**

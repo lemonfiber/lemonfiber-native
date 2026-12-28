@@ -23,6 +23,7 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\TheStackEdits;
 use Modules\Kernel\Api\Unsealed;
 use Modules\Kernel\Api\Upkeep;
+use Modules\Kernel\Api\WhatAReleaseAsks;
 use Modules\Kernel\Api\WhatAReleaseDelivers;
 use Modules\Updates\Api\KeepingTheLastUpkeep;
 use Tests\Support\Fakes\ASealInMemory;
@@ -54,7 +55,7 @@ final readonly class WhatIsKeptOfUpdates
         return Upkeep::reported(
             AgainstThePins::UpdatesAvailable,
             Releases::these(
-                Release::called('4.1.0', noticeable: true, withdrawn: false, delivers: WhatAReleaseDelivers::said('Adds series search.')),
+                Release::called('4.1.0', noticeable: true, withdrawn: false, delivers: WhatAReleaseDelivers::said('Adds series search.'))->asking(WhatAReleaseAsks::these('Go back to 4.0.16 first.', 'Do not reset it.')),
                 Release::called('4.0.16', noticeable: false, withdrawn: true, delivers: WhatAReleaseDelivers::saidNothing()),
             ),
             Services::these(ServiceId::called('jellyfin'), ServiceId::called('sonarr')),
