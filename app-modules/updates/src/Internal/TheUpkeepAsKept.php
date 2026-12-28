@@ -11,7 +11,6 @@ use InvalidArgumentException;
 use function is_array;
 use function is_bool;
 use function is_string;
-use function iterator_to_array;
 use function json_decode;
 use function json_encode;
 
@@ -151,7 +150,7 @@ final readonly class TheUpkeepAsKept
                 said: static fn(string $prose): Fields => new Fields([$prose]),
                 saidNothing: static fn(): Fields => new Fields([]),
             )->held,
-            'asks' => iterator_to_array($release->asks(), preserve_keys: false),
+            'asks' => [...$release->asks()],
         ];
     }
 
