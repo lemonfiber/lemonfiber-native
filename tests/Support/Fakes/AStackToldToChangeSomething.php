@@ -36,6 +36,7 @@ final class AStackToldToChangeSomething implements Adjusting
         private int $writes = 0,
         private int $landings = 0,
         private ?HowAgreedWorkIsGoing $becomes = null,
+        private ?Job $takenOnAs = null,
     ) {}
 
     public static function saying(WhereTheChangeStands $stands): self
@@ -78,11 +79,19 @@ final class AStackToldToChangeSomething implements Adjusting
         $this->askedFor = $asked;
         $this->writes++;
 
-        return $this->answered();
+        return $this->takenOnAs instanceof Job ? WhatTheStackMadeOfIt::underway($this->takenOnAs) : $this->answered();
+    }
+
+    /** The same stack, which takes a change agreed to on as this job rather than answering it at once. */
+    public function takingItOnAs(Job $job): self
+    {
+        $this->takenOnAs = $job;
+
+        return $this;
     }
 
     /**
-     * The same stack, whose change agreed to once the downloads land comes to this when it is asked after.
+     * The same stack, whose change taken on as a job comes to this when it is asked after.
      *
      * @param HowAgreedWorkIsGoing<WhereTheChangeStands> $becomes
      */

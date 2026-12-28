@@ -15,15 +15,20 @@ use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\WhatAChangeComesTo;
 use Modules\Kernel\Api\WhatItHoldsNow;
 use Modules\Kernel\Api\WhereTheChangeStands;
+use Modules\Kernel\Api\WhetherToWait;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\Presenters\HowALandingReads;
 
-it('says a waiting change waits on its own row and on no other', function (): void {
-    $waiting = new HowALandingReads()->waiting('LIBRARY_PATH');
+it('says a change runs on its own row and on no other, and whether it lets the downloads finish', function (): void {
+    $waiting = new HowALandingReads()->underway('LIBRARY_PATH', WhetherToWait::ForTheDownloads);
+    $takenOn = new HowALandingReads()->underway('LIBRARY_PATH', WhetherToWait::GoAheadNow);
 
     expect($waiting->waitsToChange('LIBRARY_PATH'))->toBeTrue()
         ->and($waiting->waitsToChange('USENET_HOST'))->toBeFalse()
-        ->and($waiting->saidAbout('LIBRARY_PATH'))->toBeNull()
+        ->and($waiting->saidAbout('LIBRARY_PATH'))->toBe(HowALandingReads::WAITING)
+        ->and($waiting->saidAbout('USENET_HOST'))->toBeNull()
+        ->and($takenOn->waitsToChange('LIBRARY_PATH'))->toBeTrue()
+        ->and($takenOn->saidAbout('LIBRARY_PATH'))->toBe(HowALandingReads::TAKEN_ON)
         ->and($waiting->came)->toBeNull();
 });
 
@@ -40,7 +45,7 @@ it('draws what a made change came to on its own row, waiting no longer', functio
         ->and($made->saidAbout('LIBRARY_PATH'))->toBeNull();
 });
 
-it('says why no change was made on the row it was for, and nothing on another', function (): void {
+it('says what became of a change that came to no answer on the row it was for, and nothing on another', function (): void {
     $ended = new HowALandingReads()->ended('LIBRARY_PATH', WhyTheWorkEnded::LetGo);
     $moved = new HowALandingReads()->moved('LIBRARY_PATH');
 

@@ -13,6 +13,7 @@ use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\ConfigSetAction;
+use Lemonfiber\Sdk\Generated\Kind;
 use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\Adjusting;
 use Modules\Kernel\Api\Entropy;
@@ -129,10 +130,12 @@ final readonly class Adjustments implements Adjusting
             // reason: an answer the client fetched and this side could not
             // read is the same thing to the operator as one that never
             // arrived — and on a write, *did it happen* is the question.
-            return WhatTheStackMadeOfIt::said(Dials::reviewIn($envelope));
+            return $agreed && $envelope->kind === Kind::Job->value
+                ? WhatTheStackMadeOfIt::underway(Handles::in($envelope))
+                : WhatTheStackMadeOfIt::said(Dials::reviewIn($envelope));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return WhatTheStackMadeOfIt::refused(WhatARefusalMeant::obstacle($why));
-        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|SettingIsUnreadable|SettingIsUnnamed $why) {
+        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|HandleIsUnreadable|JobHasNoName|SettingIsUnreadable|SettingIsUnnamed $why) {
             return WhatTheStackMadeOfIt::refused($this->clients->whatStoodInTheWay($stack, $why));
         }
     }

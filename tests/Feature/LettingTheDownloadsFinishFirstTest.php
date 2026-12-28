@@ -268,10 +268,41 @@ it('lets them land, says it is waiting, and draws the change the stack made once
     expect($adjusting->landings())->toBe(1)
         ->and($adjusting->writes())->toBe(0)
         ->and($waiting->said())->toContain(__('config.landing.waiting'))
+        ->and($waiting->said())->not->toContain(__('config.landing.taken_on'))
         ->and($waiting->offers())->not->toContain(__('health.coming.let_them_finish'))
         ->and($stillWaiting)->toBeTrue()
         ->and($screen->awaitsAnOutcome())->toBeFalse()
         ->and($screen->proposalFor('LIBRARY_PATH')?->wroteSomething)->toBeTrue();
+});
+
+it('follows a change the stack takes on as a job to its end, without saying it waits for the downloads', function (): void {
+    $adjusting = AStackToldToChangeSomething::saying(aChangeThatInterruptsAFilm())->takingItOnAs(Job::named('change-1'));
+    $screen = aChangeAskedAbout($adjusting);
+
+    $screen->agree('LIBRARY_PATH', 'go_ahead_now');
+    $running = WhatTheDeviceWouldDraw::by($screen);
+    $screen->whileItRuns();
+    $stillRunning = $screen->awaitsAnOutcome();
+    $later = WhatTheDeviceWouldDraw::by($screen);
+
+    $adjusting->thenBecomes(HowAgreedWorkIsGoing::done(WhereTheChangeStands::at(
+        ProposedChange::of('LIBRARY_PATH', '/data/films', WhatItHoldsNow::shown('/data/media'), Cost::Consequential),
+        Stance::Applied,
+        WhatAChangeComesTo::nothing(),
+    )));
+    $screen->whileItRuns();
+
+    expect($adjusting->writes())->toBe(1)
+        ->and($adjusting->landings())->toBe(0)
+        ->and($running->said())->toContain(__('config.landing.taken_on'))
+        ->and($running->said())->not->toContain(__('config.landing.waiting'))
+        ->and($running->offers())->not->toContain(__('config.agree'), __('health.coming.go_ahead_now'))
+        ->and($stillRunning)->toBeTrue()
+        ->and($later->said())->toContain(__('config.landing.taken_on'))
+        ->and($later->said())->not->toContain(__('config.landing.waiting'))
+        ->and($screen->awaitsAnOutcome())->toBeFalse()
+        ->and($screen->proposalFor('LIBRARY_PATH')?->wroteSomething)->toBeTrue()
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('config.landing.taken_on'));
 });
 
 it('draws what a landed change came to on its own row, leaving the review open since as it is', function (): void {
@@ -329,7 +360,7 @@ it('reads what setup settled again once a change that let the downloads finish h
     expect($settled->askings())->toBe($whileWaiting + 1);
 });
 
-it('says the change was not made where the stack stopped waiting or what it was agreed against moved', function (HowAgreedWorkIsGoing $became, string $said): void {
+it('says it is not known whether the change was made where the stack has no outcome, and that it was not where what it was agreed against moved', function (HowAgreedWorkIsGoing $became, string $said): void {
     $adjusting = AStackToldToChangeSomething::saying(aChangeThatInterruptsAFilm());
     $screen = aChangeAskedAbout($adjusting);
     $screen->agree('LIBRARY_PATH', 'for_the_downloads');
@@ -342,6 +373,33 @@ it('says the change was not made where the stack stopped waiting or what it was 
     'ended' => [HowAgreedWorkIsGoing::ended(WhyTheWorkEnded::LetGo), HowALandingReads::ENDED],
     'no outcome' => [HowAgreedWorkIsGoing::noOutcome(), HowALandingReads::ENDED],
     'moved' => [HowAgreedWorkIsGoing::moved(ARefusalInItsWords::said('The setting changed since it was read', '', WhatTheRefusalNamed::nothing())), HowALandingReads::MOVED],
+]);
+
+it('puts away what a change came to once the setting is asked about again', function (HowAgreedWorkIsGoing $became): void {
+    $adjusting = AStackToldToChangeSomething::saying(aChangeThatInterruptsAFilm());
+    $screen = aChangeAskedAbout($adjusting);
+    $screen->agree('LIBRARY_PATH', 'for_the_downloads');
+    $adjusting->thenBecomes($became);
+    $screen->whileItRuns();
+    $screen->never();
+    $screen->change('LIBRARY_PATH');
+    $reopened = $screen->proposalFor('LIBRARY_PATH');
+    $screen->__syncProperty('typed', '/data/shows');
+    $screen->wouldBe('LIBRARY_PATH');
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($reopened)->toBeNull()
+        ->and($screen->proposalFor('LIBRARY_PATH')?->canBeAgreedTo)->toBeTrue()
+        ->and($screen->landing()->saidAbout('LIBRARY_PATH'))->toBeNull()
+        ->and($drawn->offers())->toContain(__('health.coming.go_ahead_now'))
+        ->and($drawn->said())->not->toContain(__(HowALandingReads::ENDED));
+})->with([
+    'made' => [HowAgreedWorkIsGoing::done(WhereTheChangeStands::at(
+        ProposedChange::of('LIBRARY_PATH', '/data/films', WhatItHoldsNow::shown('/data/media'), Cost::Consequential),
+        Stance::Applied,
+        WhatAChangeComesTo::nothing(),
+    ))],
+    'no outcome' => [HowAgreedWorkIsGoing::noOutcome()],
 ]);
 
 it('says what stood in the way where the waiting could not be started or followed', function (): void {

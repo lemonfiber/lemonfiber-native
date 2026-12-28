@@ -491,8 +491,8 @@ it('draws a refusal in the stack\'s own words, reads the settings again, and off
 
 it('answers for the change to the settings store and a secret entered alone, and for no other job it is made to follow', function (bool $signedIn): void {
     $screen = theGuardsSettingsScreen(aStackThatSetsTheGuard(), signedIn: $signedIn);
-    $screen->followed = [ASettingChangeFollowed::OnceLanded->name => AJobFollowed::named(Job::named(AStackThatTunesItsSettings::THE_REHEARSAL))];
-    $screen->followedFor = [ASettingChangeFollowed::OnceLanded->name => ASettingChangeFollowed::OnceLanded];
+    $screen->followed = [ASettingChangeFollowed::InTheConfiguration->name => AJobFollowed::named(Job::named(AStackThatTunesItsSettings::THE_REHEARSAL))];
+    $screen->followedFor = [ASettingChangeFollowed::InTheConfiguration->name => ASettingChangeFollowed::InTheConfiguration];
     $unfollowed = Closure::bind(static fn(HowThisPluginIsSet $asked): TheSettingChangeTurnedOutToBe|TheSecretEntryTurnedOutToBe => $asked->whatBecameOfTheJob(TheOnlyJob::Followed), null, HowThisPluginIsSet::class);
 
     expect($screen->whileItRuns(...))->toThrow(NotAJobItFollows::class)

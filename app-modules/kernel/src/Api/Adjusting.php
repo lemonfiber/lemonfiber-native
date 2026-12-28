@@ -38,7 +38,8 @@ interface Adjusting
      *
      * Separate from {@see wouldBe()} rather than a flag on it. The two differ
      * by one boolean on the wire and by everything to the person whose stack
-     * it is.
+     * it is. A stack that takes the change on as a job answers with its name,
+     * and {@see whatBecameOf()} follows it.
      */
     public function agreedTo(Stack $stack, Session $session, WhatToSet $asked): WhatTheStackMadeOfIt;
 
@@ -51,7 +52,7 @@ interface Adjusting
     public function agreedToOnceLanded(Stack $stack, Session $session, WhatToSet $asked): Underway;
 
     /**
-     * Where a change agreed to once the downloads land got to.
+     * Where a change the stack took on as a job got to.
      *
      * @return HowAgreedWorkIsGoing<WhereTheChangeStands>
      */

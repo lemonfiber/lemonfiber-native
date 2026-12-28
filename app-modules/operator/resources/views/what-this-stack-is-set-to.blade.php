@@ -47,7 +47,7 @@
                     supporting="{{ __('config.what_it_would_hold') }}"
                 />
 
-                <x-operator::the-review :key="$setting->key" :proposal="$this->proposalFor($setting->key)" :waiting="$this->landing()->waitsToChange($setting->key)" :landing-said="$this->landing()->saidAbout($setting->key)" :landing-says="$this->whatItSays(ASettingChangeFollowed::OnceLanded)" />
+                <x-operator::the-review :key="$setting->key" :proposal="$this->proposalFor($setting->key)" :waiting="$this->landing()->waitsToChange($setting->key)" :landing-said="$this->landing()->saidAbout($setting->key)" :landing-says="$this->whatItSays(ASettingChangeFollowed::InTheConfiguration)" />
             @elseif ($setting->withheld)
                 {{-- The stack's own note that the value is set and withheld,
                      shown as it stands. Not dots and not the word hidden: the

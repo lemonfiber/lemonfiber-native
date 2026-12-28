@@ -59,7 +59,8 @@ return [
     'what_would_happen' => 'See what happens',
     'landing' => [
         'waiting' => 'Waiting for the downloads to finish. The change is made once they have.',
-        'ended' => 'The change was not made: the stack stopped waiting before the downloads finished.',
+        'taken_on' => 'The stack has taken this on. What comes of it is shown here.',
+        'ended' => 'Whether the change was made is not known: the stack has no outcome for it any more. Open the setting again to see what it holds now.',
         'moved' => 'The change was not made: what it was agreed against has moved. Ask what it would do now.',
     ],
     'agree' => 'Make this change',

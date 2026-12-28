@@ -198,7 +198,7 @@ trait ChangesASetting
         return match (ASettingChangeFollowed::asked($for)) {
             ASettingChangeFollowed::InTheStore => $this->whatBecameOfTheChange($stack, $session, $job),
             ASettingChangeFollowed::TheSecret => $this->whatEnteringCameTo($stack, $session, $job),
-            ASettingChangeFollowed::OnceLanded => throw NotAJobItFollows::named($for),
+            ASettingChangeFollowed::InTheConfiguration => throw NotAJobItFollows::named($for),
         };
     }
 
@@ -207,7 +207,7 @@ trait ChangesASetting
         return match (ASettingChangeFollowed::asked($for)) {
             ASettingChangeFollowed::InTheStore => new HowASettingChangeReads()->notAsked(),
             ASettingChangeFollowed::TheSecret => new HowEnteringASecretReads()->notAsked(),
-            ASettingChangeFollowed::OnceLanded => throw NotAJobItFollows::named($for),
+            ASettingChangeFollowed::InTheConfiguration => throw NotAJobItFollows::named($for),
         };
     }
 
@@ -216,7 +216,7 @@ trait ChangesASetting
         return match (ASettingChangeFollowed::asked($for)) {
             ASettingChangeFollowed::InTheStore => new HowASettingChangeReads()->signedOut(),
             ASettingChangeFollowed::TheSecret => new HowEnteringASecretReads()->signedOut(),
-            ASettingChangeFollowed::OnceLanded => throw NotAJobItFollows::named($for),
+            ASettingChangeFollowed::InTheConfiguration => throw NotAJobItFollows::named($for),
         };
     }
 

@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\WhereTheChangeStands;
+use Modules\Kernel\Api\WhetherToWait;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\ViewModels\HowTheLandingWent;
 use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
@@ -13,7 +14,13 @@ use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
 /** Folds a change agreed to once the downloads land into what the row it changes draws. */
 final readonly class HowALandingReads
 {
-    /** The key said where the stack stopped waiting before the downloads finished. */
+    /** The key said while the stack lets the downloads finish before the change. */
+    public const string WAITING = 'config.landing.waiting';
+
+    /** The key said while the stack carries the change out. */
+    public const string TAKEN_ON = 'config.landing.taken_on';
+
+    /** The key said where the stack has no outcome for the change, so whether it was made is not known. */
     public const string ENDED = 'config.landing.ended';
 
     /** The key said where what the change was agreed against has moved. */
@@ -25,19 +32,19 @@ final readonly class HowALandingReads
         return new HowTheLandingWent(WhereTheWorkStands::notAsked(), '', null, null);
     }
 
-    /** The stack waits for the downloads before changing this setting. */
-    public function waiting(string $key): HowTheLandingWent
+    /** The stack took the change on, and lets the downloads finish first where it was asked to. */
+    public function underway(string $key, WhetherToWait $letting): HowTheLandingWent
     {
-        return new HowTheLandingWent(WhereTheWorkStands::running(), $key, null, null);
+        return new HowTheLandingWent(WhereTheWorkStands::running(), $key, null, $letting->waits() ? self::WAITING : self::TAKEN_ON);
     }
 
-    /** The downloads landed, and the change came to this. */
+    /** The stack finished, and the change came to this. */
     public function made(string $key, WhereTheChangeStands $stands): HowTheLandingWent
     {
         return new HowTheLandingWent(WhereTheWorkStands::answered(), $key, new HowAChangeReads()->stands($stands), null);
     }
 
-    /** The stack stopped waiting before the downloads finished, and made no change. */
+    /** The stack has no outcome for the change, so whether it was made is not known. */
     public function ended(string $key, ?WhyTheWorkEnded $why): HowTheLandingWent
     {
         return new HowTheLandingWent(WhereTheWorkStands::ended($why), $key, null, self::ENDED);
@@ -49,7 +56,7 @@ final readonly class HowALandingReads
         return new HowTheLandingWent(WhereTheWorkStands::answered(), $key, null, self::MOVED);
     }
 
-    /** What stood in the way of asking after the waiting. */
+    /** What stood in the way of asking after the change. */
     public function met(string $key, Obstacle $why): HowTheLandingWent
     {
         return new HowTheLandingWent(WhereTheWorkStands::met($why), $key, new HowAChangeReads()->met($why), null);

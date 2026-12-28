@@ -210,6 +210,8 @@ function howAChangeReadsAsText(Adjusting $adjusting, bool $agreeing = false): st
             )->said),
         refused: static fn(Obstacle $why): TheWordCarriedOut
             => new TheWordCarriedOut(sprintf('refused:%s', $why->kind()->value)),
+        underway: static fn(Job $job): TheWordCarriedOut
+            => new TheWordCarriedOut(sprintf('underway:%s', $job->shown())),
     )->said;
 }
 
@@ -308,6 +310,37 @@ it('agreeing reaches the same door with the answer read the same way', function 
     expect(howAChangeReadsAsText(new Adjustments(new PinnedClients(), SequencedEntropy::counting()), agreeing: true))
         ->toBe('LIBRARY_PATH:/data/media->/data/films:cheap:applied');
 });
+
+/**
+ * What a stack answers a change with where it takes it on as a job.
+ *
+ * @return array<string, mixed>
+ */
+function aChangeTakenOnAsAJob(string $named = 'job-7'): array
+{
+    return ['api_version' => 1, 'kind' => 'job', 'data' => ['job' => $named, 'action' => 'config-set']];
+}
+
+it('agreeing answers with the job where the stack takes the change on as one', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make(aChangeTakenOnAsAJob(), 202)]);
+    $fake = AStackToldToChangeSomething::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))->takingItOnAs(Job::named('job-7'));
+
+    expect(howAChangeReadsAsText(new Adjustments(new PinnedClients(), SequencedEntropy::counting()), agreeing: true))->toBe('underway:job-7')
+        ->and(howAChangeReadsAsText($fake, agreeing: true))->toBe('underway:job-7')
+        ->and(WhatTheContractAccepts::complaintsAbout('JobEnvelope', aChangeTakenOnAsAJob()))->toBe([]);
+});
+
+it('refuses a job that names nothing, and a job answered to a change nobody agreed to', function (array $answered, bool $agreeing): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make($answered, 202)]);
+
+    expect(howAChangeReadsAsText(new Adjustments(new PinnedClients(), SequencedEntropy::counting()), agreeing: $agreeing))->toBe('refused:answer_unreadable');
+})->with([
+    'a blank name' => [aChangeTakenOnAsAJob(' '), true],
+    'no name' => [['api_version' => 1, 'kind' => 'job', 'data' => ['action' => 'config-set']], true],
+    'only asked what it would do' => [aChangeTakenOnAsAJob(), false],
+]);
 
 it('carries the stack\'s own sentence when a change was blocked', function (): void {
     MockClient::destroyGlobal();
@@ -499,6 +532,7 @@ function whatAPutChangeWouldDisturb(Adjusting $adjusting): string
             )->said,
         )),
         refused: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused:%s', $why->kind()->value)),
+        underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('underway:%s', $job->shown())),
     )->said;
 }
 

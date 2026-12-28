@@ -46,7 +46,8 @@ return [
     'what_would_happen' => 'Bekijk wat er gebeurt',
     'landing' => [
         'waiting' => 'Wachten tot de downloads klaar zijn. Daarna wordt de wijziging doorgevoerd.',
-        'ended' => 'De wijziging is niet doorgevoerd: de stack stopte met wachten voordat de downloads klaar waren.',
+        'taken_on' => 'De stack is ermee bezig. Wat eruit komt, zie je hier.',
+        'ended' => 'Of de wijziging is doorgevoerd, is niet bekend: de stack heeft er geen uitkomst meer van. Open de instelling opnieuw om te zien wat er nu in staat.',
         'moved' => 'De wijziging is niet doorgevoerd: waar hij tegen was afgesproken is veranderd. Vraag wat hij nu zou doen.',
     ],
     'agree' => 'Deze wijziging doorvoeren',

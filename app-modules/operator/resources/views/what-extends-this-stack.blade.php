@@ -78,7 +78,7 @@
         @elseif ($this->changing() === $this->catalogue()->reach)
             {{-- The setting the stack named, through the review every
                  config key takes: nothing is switched without it. --}}
-            <x-operator::the-review :key="$this->catalogue()->reach" :proposal="$this->proposalFor($this->catalogue()->reach)" :waiting="$this->landing()->waitsToChange($this->catalogue()->reach)" :landing-said="$this->landing()->saidAbout($this->catalogue()->reach)" :landing-says="$this->whatItSays(ASettingChangeFollowed::OnceLanded)" agreeing="agreeToTheChange" />
+            <x-operator::the-review :key="$this->catalogue()->reach" :proposal="$this->proposalFor($this->catalogue()->reach)" :waiting="$this->landing()->waitsToChange($this->catalogue()->reach)" :landing-said="$this->landing()->saidAbout($this->catalogue()->reach)" :landing-says="$this->whatItSays(ASettingChangeFollowed::InTheConfiguration)" agreeing="agreeToTheChange" />
         @else
             <x-design::action :label="__('plugins.catalogue.turn_on')" :answers-to="__('config.what_would_happen_to', ['key' => $this->catalogue()->reach])" :tap="$this->tapping('change', $this->catalogue()->reach)" />
         @endif
