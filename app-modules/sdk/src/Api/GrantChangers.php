@@ -21,6 +21,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatAGrantChangeCameTo;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Sdk\Internal\TheWorkAsked;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * Ending or giving one grant through the SDK: the `credentials-revoke` or `credentials-grant` action, read with no offer, sent again with the offer the reading named, and followed.
@@ -34,7 +35,7 @@ final readonly class GrantChangers implements ChangingACredentialGrant
      */
     public function read(Stack $stack, Session $session, ChangingAGrant $how, ACredentialGrant $grant): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, $this->asking($how, $grant->toBeChanged(), null));
+        return $this->work()->sent($stack, $session, WhoseYes::Nobodys, $this->asking($how, $grant->toBeChanged(), null));
     }
 
     /**
@@ -42,7 +43,7 @@ final readonly class GrantChangers implements ChangingACredentialGrant
      */
     public function change(Stack $stack, Session $session, AGrantChangeAgreed $agreed): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, $this->asking($agreed->how(), $agreed->grant(), $agreed->agreement()));
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, $this->asking($agreed->how(), $agreed->grant(), $agreed->agreement()));
     }
 
     /**

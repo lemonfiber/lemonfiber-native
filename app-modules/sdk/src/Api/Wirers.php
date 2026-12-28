@@ -27,6 +27,7 @@ use Modules\Kernel\Api\WiringTheServices;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -44,17 +45,17 @@ final readonly class Wirers implements WiringTheServices
 
     public function wire(Stack $stack, Session $session): WhatBecameOfTheWiring
     {
-        return $this->sent($stack, $session, new SeedAction());
+        return $this->sent($stack, $session, WhoseYes::APersons, new SeedAction());
     }
 
     public function rehearseAdopting(Stack $stack, Session $session): WhatBecameOfTheWiring
     {
-        return $this->sent($stack, $session, new AdoptAction()->rehearsed());
+        return $this->sent($stack, $session, WhoseYes::Nobodys, new AdoptAction()->rehearsed());
     }
 
     public function adopt(Stack $stack, Session $session): WhatBecameOfTheWiring
     {
-        return $this->sent($stack, $session, new AdoptAction());
+        return $this->sent($stack, $session, WhoseYes::APersons, new AdoptAction());
     }
 
     public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWiring
@@ -68,12 +69,13 @@ final readonly class Wirers implements WiringTheServices
         }
     }
 
-    private function sent(Stack $stack, Session $session, SeedAction|AdoptAction $action): WhatBecameOfTheWiring
+    private function sent(Stack $stack, Session $session, WhoseYes $yes, SeedAction|AdoptAction $action): WhatBecameOfTheWiring
     {
         try {
             return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
                 $action,
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                $yes,
             ));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return $this->refusal($why);

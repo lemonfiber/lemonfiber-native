@@ -84,6 +84,7 @@ final readonly class Resetters implements ResettingTheConfiguration
             return Underway::as(Handles::in($client->act(
                 new ResetAction(offer: $agreed->offer()),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             )));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return Underway::met(WhatARefusalMeant::obstacle($why));

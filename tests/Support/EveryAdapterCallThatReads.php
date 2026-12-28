@@ -337,15 +337,14 @@ final readonly class EveryAdapterCallThatReads
     public const string A_WAKE_ADDRESS = 'https://ntfy.sh/upAbC?up=1';
 
     /**
-     * Every adapter call that reads an answer, by what it asks.
+     * Every adapter call that reads an answer, by what it asks, all through these clients.
      *
      * @return array<string, Closure(): object>
      */
-    public static function all(): array
+    public static function all(PinnedClients $clients = new PinnedClients()): array
     {
         $stack = self::aStackWhoseAnswersAreSpoiled();
         $session = self::theSessionSpoiledAnswersArriveOn();
-        $clients = new PinnedClients();
         $entropy = SequencedEntropy::counting();
 
         return [

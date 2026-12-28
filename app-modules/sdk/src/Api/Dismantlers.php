@@ -32,6 +32,7 @@ use Modules\Sdk\Api\Fields\UninstallField;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -82,6 +83,7 @@ final readonly class Dismantlers implements TakingLemonfiberOff
                     tier: $agreed->tier()->value,
                 ),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             ));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return $this->refusal($why);

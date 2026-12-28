@@ -27,6 +27,7 @@ use Modules\Kernel\Api\WhatBecameOfThePairingCode;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -49,6 +50,7 @@ final readonly class Pairers implements MakingPairingCodes
             return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
                 new CompanionPairAction(),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             ));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return $this->refusal($why);

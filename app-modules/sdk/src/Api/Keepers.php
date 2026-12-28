@@ -24,6 +24,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatKeepsRunning;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * The one place this application asks a machine what it keeps running.
@@ -99,6 +100,7 @@ final readonly class Keepers implements Hosting
                     HandingOver::Remove => new HostingRemoveAction(kept: $agreed->named()),
                 },
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             );
 
             return HowTheHandoverWent::did(Handovers::in($envelope));

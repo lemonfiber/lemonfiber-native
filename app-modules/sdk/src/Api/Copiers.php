@@ -28,6 +28,7 @@ use Modules\Kernel\Api\TakingCopies;
 use Modules\Kernel\Api\Underway;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -54,6 +55,7 @@ final readonly class Copiers implements TakingCopies
             $envelope = $client->act(
                 $this->narrowing($asked),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             );
 
             return Underway::as(Handles::in($envelope));

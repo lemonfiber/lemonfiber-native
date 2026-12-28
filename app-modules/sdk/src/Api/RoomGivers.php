@@ -17,6 +17,7 @@ use Modules\Kernel\Api\TheRoomGivenBack;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Sdk\Internal\TheOfferOfRoom;
 use Modules\Sdk\Internal\TheWorkAsked;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * Giving back room through the SDK: the `space` action, sent with the offer's name and the one category agreed to, and followed.
@@ -32,7 +33,7 @@ final readonly class RoomGivers implements GivingBackRoom
      */
     public function giveBack(Stack $stack, Session $session, ARoomGivenBackAgreed $agreed): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new SpaceAction(only: [$agreed->category()->value], offer: $agreed->agreement()));
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new SpaceAction(only: [$agreed->category()->value], offer: $agreed->agreement()));
     }
 
     /**

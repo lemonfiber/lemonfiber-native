@@ -26,6 +26,7 @@ use Modules\Kernel\Api\WhatPlaybackCountingSays;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\TheWorkAsked;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * The one place this application asks a stack how counting what is played stands, fills in what was played before it listened through `playback-stats-backfill` and proves it through `playback-stats-prove`.
@@ -53,7 +54,7 @@ final readonly class PlaybackCounters implements CountingPlayback
     public function backfill(Stack $stack, Session $session): WhatBecameOfTheWork
     {
         try {
-            return $this->work()->answeredAtOnce($stack, $session, new PlaybackStatsBackfillAction(), static fn(Envelope $envelope): ThePlaybackCounted => ThePlaybackCountedRead::in($envelope));
+            return $this->work()->answeredAtOnce($stack, $session, WhoseYes::APersons, new PlaybackStatsBackfillAction(), static fn(Envelope $envelope): ThePlaybackCounted => ThePlaybackCountedRead::in($envelope));
         } catch (PlaybackCountingIsUnreadable|InstantIsBeforeTheEpoch $why) {
             return WhatBecameOfTheWork::met($this->clients->whatStoodInTheWay($stack, $why));
         }
@@ -64,7 +65,7 @@ final readonly class PlaybackCounters implements CountingPlayback
      */
     public function prove(Stack $stack, Session $session): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new PlaybackStatsProveAction());
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new PlaybackStatsProveAction());
     }
 
     /**

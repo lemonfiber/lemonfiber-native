@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Internal;
 
-use function array_key_exists;
-
 use Lemonfiber\Sdk\ActionRequest;
 use Lemonfiber\Sdk\BundleFile;
 use Lemonfiber\Sdk\Client;
@@ -107,9 +105,9 @@ final readonly class GatedClient
      * Send an action under this key, or under the one its attempt already has.
      *
      * What a person confirmed and no stack answered keeps its key, so confirming
-     * it again is the same attempt ({@see TheAttemptInHand}). A rehearsal, and
-     * whatever nobody confirmed, goes under the key given and leaves the attempt
-     * in hand alone.
+     * it again is the same attempt ({@see TheAttemptInHand}). What nobody
+     * confirmed, a question or a rehearsal among it, goes under the key given and
+     * leaves the attempt in hand alone. Every caller says which it sends.
      *
      * @return Envelope<mixed>
      *
@@ -120,15 +118,14 @@ final readonly class GatedClient
      * @throws Unreachable
      * @throws UnreadableResponse
      */
-    public function act(ActionRequest $action, string $idempotencyKey, WhoseYes $yes = WhoseYes::APersons): Envelope
+    public function act(ActionRequest $action, string $idempotencyKey, WhoseYes $yes): Envelope
     {
         $client = $this->clients->towards($this->stack, $this->session, Ability::of($action->endpoint()));
 
-        if ($yes === WhoseYes::Nobodys || array_key_exists(ActionRequest::DRY_RUN, $action->payload())) {
-            return $client->act($action, $idempotencyKey);
-        }
-
-        return $this->confirmed($client, $action, IdempotencyKey::of($idempotencyKey));
+        return match ($yes) {
+            WhoseYes::Nobodys => $client->act($action, $idempotencyKey),
+            WhoseYes::APersons => $this->confirmed($client, $action, IdempotencyKey::of($idempotencyKey)),
+        };
     }
 
     /**
@@ -141,7 +138,7 @@ final readonly class GatedClient
      * @throws Unreachable
      * @throws UnreadableResponse
      */
-    public function repair(Repair $asked, string $idempotencyKey, WhoseYes $yes = WhoseYes::APersons): Envelope
+    public function repair(Repair $asked, string $idempotencyKey, WhoseYes $yes): Envelope
     {
         return $this->act($asked->request(), $idempotencyKey, $yes);
     }

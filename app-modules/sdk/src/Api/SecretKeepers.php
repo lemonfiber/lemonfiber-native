@@ -17,6 +17,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheSecretAsEntered;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Sdk\Internal\TheWorkAsked;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * The one place this application enters the value of a secret a service held back waits for, by `settings-secret`.
@@ -34,7 +35,7 @@ final readonly class SecretKeepers implements EnteringASecret
      */
     public function enter(Stack $stack, Session $session, ASecretToEnter $secret): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new SettingsSecretAction(secret: $secret->secret(), value: $secret->forTheExchange()));
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new SettingsSecretAction(secret: $secret->secret(), value: $secret->forTheExchange()));
     }
 
     /**

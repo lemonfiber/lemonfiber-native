@@ -21,6 +21,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Override;
 
 /**
@@ -41,7 +42,7 @@ final readonly class Flaggers implements FlaggingASubtitle
         $key = IdempotencyKey::from($this->entropy->nonce());
 
         try {
-            return HowFlaggingASubtitleWent::answered(WhatFlaggingCameTo::in($client->act(new SubtitleFlagAction(language: $language->englishName(), id: $title->named()), $key->sent())));
+            return HowFlaggingASubtitleWent::answered(WhatFlaggingCameTo::in($client->act(new SubtitleFlagAction(language: $language->englishName(), id: $title->named()), $key->sent(), WhoseYes::APersons)));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return HowFlaggingASubtitleWent::refused(WhatARefusalMeant::obstacle($why));
         } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|FlagIsUnreadable $why) {

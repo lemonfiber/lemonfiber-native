@@ -73,6 +73,7 @@ final readonly class Removers implements RemovingSomebody
             return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
                 new RemoveAction(name: $agreed->who()->name(), offer: $agreed->offer()),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             ));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return $this->refusal($why);

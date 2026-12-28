@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Lemonfiber\Sdk\ActionRequest;
 use Lemonfiber\Sdk\Exception\Problem;
+use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Generated\DownloadsPauseAction;
 use Lemonfiber\Sdk\Generated\DownloadsResumeAction;
 use Lemonfiber\Sdk\Generated\SettingsSecretAction;
@@ -18,14 +19,15 @@ use Modules\Kernel\Api\StackName;
 use Modules\Operator\Internal\Screens\AskingForHelpHere;
 use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\TheAttemptInHand;
+use Modules\Sdk\Api\TheStackDoesNotOfferIt;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhoseYes;
 use Native\Mobile\Events\Screen\ScreenMounted;
 use Native\Mobile\Events\Screen\ScreenResumed;
-use Saloon\Exceptions\Request\FatalRequestException;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\PendingRequest;
+use Tests\Support\EveryAdapterCallThatReads;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\WhatTheContractAccepts;
 
@@ -68,10 +70,10 @@ function itTookTheWorkOn(): MockResponse
     return MockResponse::make((string) json_encode(theWorkTakenOn()), 202);
 }
 
-/** The network giving out before an answer came. */
+/** The network giving out before an answer came, raised as the SDK raises it, so no address is asked for its certificate. */
 function noAnswerCame(): Closure
 {
-    return static fn(PendingRequest $asked): FatalRequestException => new FatalRequestException(new RuntimeException('The connection was lost'), $asked);
+    return static fn(PendingRequest $asked): Unreachable => Unreachable::whenAsking($asked->getRequest()->resolveEndpoint(), 'The connection was lost');
 }
 
 /**
@@ -144,7 +146,7 @@ it('sends a changed request under a new key, and what was confirmed before it as
 
 it('keeps the attempt while the app asks what something would come to or sends something by itself', function (): void {
     $pause = confirmed(new DownloadsPauseAction(offer: 'an-offer'));
-    $rehearsal = confirmed(new DownloadsPauseAction()->rehearsed());
+    $rehearsal = [new DownloadsPauseAction()->rehearsed(), WhoseYes::Nobodys];
     $byItself = [new DownloadsPauseAction(offer: 'an-offer'), WhoseYes::Nobodys];
     [$first, $asked, $askedAgain, $sentByItself, $again] = theKeysTheseWentUnder(
         [$pause, $rehearsal, $rehearsal, $byItself, $pause],
@@ -153,6 +155,104 @@ it('keeps the attempt while the app asks what something would come to or sends s
 
     expect($again)->toBe($first)
         ->and(array_unique([$first, $asked, $askedAgain, $sentByItself]))->toHaveCount(4);
+});
+
+/**
+ * Every adapter call that sends without anybody having confirmed what it sends: a question about what an act would come to, a rehearsal of one, or what the app sends by itself.
+ *
+ * @var list<string>
+ */
+const NOBODY_CONFIRMED_IT = [
+    'Adjustments::wouldBe',
+    'Allowers::rehearse',
+    'Askers::rehearse',
+    'Automators::previewTheSync',
+    'Broadcasters::renew',
+    'Broadcasters::stop',
+    'CertificateReplacers::read',
+    'CrossSeeders::look',
+    'Extenders::readProving',
+    'Extenders::rehearseInstalling',
+    'Extenders::rehearseRemoving',
+    'Extenders::rehearseRunning',
+    'Extenders::rehearseUpdating',
+    'Fillers::whatItWouldComeTo',
+    'Forgetters::whatWouldGo',
+    'GrantChangers::read',
+    'Grantors::aGrantFor',
+    'LibraryCleaners::plan',
+    'Linesmen::rehearse',
+    'Menders::wouldPutRight',
+    'Pausers::rehearse',
+    'PlaceKeepers::keep',
+    'Releasers::whatItWouldCost',
+    'Removers::wouldRemove',
+    'Resetters::wouldRevert',
+    'Restorers::rehearse',
+    'Scouts::wouldMoveIn',
+    'Speakers::spoke',
+    'Supervisors::rehearsed',
+    'Switchers::rehearse',
+    'Tuners::rehearse',
+    'Upgraders::whatItWouldComeTo',
+    'Ushers::wouldInvite',
+    'Wirers::rehearseAdopting',
+];
+
+/**
+ * Whether this call, made between two presses of the same yes nothing answered, leaves the second its key, or nothing where the call sends no act.
+ *
+ * @param Closure(PinnedClients): object $call
+ */
+function theSecondPressKeepsItsKey(Closure $call): ?bool
+{
+    $sent = [];
+    MockClient::destroyGlobal();
+    MockClient::global(['*' => static function (PendingRequest $asked) use (&$sent): MockResponse {
+        $key = $asked->headers()->get('Idempotency-Key');
+
+        if (is_string($key)) {
+            $sent[] = $key;
+        }
+
+        return MockResponse::make()->throw(noAnswerCame());
+    }]);
+    $clients = new PinnedClients();
+    $press = static function (string $fresh) use ($clients): void {
+        try {
+            GatedClient::of($clients, aStackToConfirmOn(), Session::of('a-session-not-a-secret'))->act(new DownloadsPauseAction(offer: 'the-offer-pressed-on'), $fresh, WhoseYes::APersons);
+        } catch (Problem|TheStackDoesNotOfferIt) {
+            return;
+        }
+    };
+
+    $press('the-first-press');
+    $call($clients);
+    $press('the-second-press');
+
+    return count($sent) === 2 ? null : end($sent) === 'the-first-press';
+}
+
+it('keeps the attempt in hand over every call nobody confirmed, and over no other that sends an act', function (): void {
+    $kept = [];
+    $replaced = [];
+
+    foreach (array_keys(EveryAdapterCallThatReads::all()) as $which) {
+        $keeps = theSecondPressKeepsItsKey(static fn(PinnedClients $clients): object => EveryAdapterCallThatReads::all($clients)[$which]());
+
+        if ($keeps === true) {
+            $kept[] = $which;
+        }
+
+        if ($keeps === false) {
+            $replaced[] = $which;
+        }
+    }
+
+    sort($kept);
+
+    expect($kept)->toBe(NOBODY_CONFIRMED_IT)
+        ->and($replaced)->not->toBe([]);
 });
 
 it('names the same thing confirmed on another stack an attempt of its own', function (): void {

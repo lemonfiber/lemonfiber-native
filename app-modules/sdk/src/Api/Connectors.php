@@ -29,6 +29,7 @@ use Modules\Kernel\Api\WhatBecameOfTheHandoff;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatTheReachMet;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -51,6 +52,7 @@ final readonly class Connectors implements HandingOverADevice
             return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
                 new HouseholdHandoffAction(name: $who->name()),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             ));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return $this->refusal($why);

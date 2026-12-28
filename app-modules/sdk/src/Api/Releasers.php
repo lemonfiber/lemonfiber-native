@@ -87,6 +87,7 @@ final readonly class Releasers implements StoppingSeeding
             return Underway::as(Handles::in($client->act(
                 new StopSeedingAction(offer: $offer->agreement(), download: $offer->download()->name()),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             )));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return Underway::met(WhatARefusalMeant::obstacle($why));

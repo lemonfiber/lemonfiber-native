@@ -28,6 +28,7 @@ use Modules\Kernel\Api\WhatTheStackWouldWalk;
 use Modules\Kernel\Api\WhatToWalk;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -52,6 +53,7 @@ final readonly class Guides implements WalkingThrough
                     likeliest: static fn(): WalkthroughAction => new WalkthroughAction(),
                 ),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             );
 
             return Underway::as(Handles::in($envelope));

@@ -27,6 +27,7 @@ use Modules\Kernel\Api\WhatWasWanted;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatStoodInTheWayOfTheHousehold;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * The one place this application asks a stack what the house wants.
@@ -88,6 +89,7 @@ final readonly class Requests implements Wanting
             $envelope = $client->act(
                 $this->saying($decided),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             );
 
             return Underway::as(Handles::in($envelope));

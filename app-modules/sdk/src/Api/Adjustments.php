@@ -29,6 +29,7 @@ use Modules\Kernel\Api\WhatToSet;
 use Modules\Kernel\Api\WhereTheChangeStands;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -61,6 +62,7 @@ final readonly class Adjustments implements Adjusting
             return Underway::as(Handles::in(GatedClient::of($this->clients, $stack, $session)->act(
                 new ConfigSetAction(wait: true, key: $asked->key, value: $asked->value, confirm: true),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             )));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return Underway::met(WhatARefusalMeant::obstacle($why));
@@ -120,6 +122,7 @@ final readonly class Adjustments implements Adjusting
             $envelope = $client->act(
                 new ConfigSetAction(key: $asked->key, value: $asked->value, confirm: $agreed),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                $agreed ? WhoseYes::APersons : WhoseYes::Nobodys,
             );
 
             // Inside the same `try` as the call, for {@see Arrangements}'

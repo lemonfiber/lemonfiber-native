@@ -100,6 +100,7 @@ final readonly class Ushers implements Inviting
             return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
                 $this->invitation($agreed->asked(), agreed: true),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             ));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return $this->refusal($why);
@@ -114,6 +115,7 @@ final readonly class Ushers implements Inviting
             return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
                 new ReissueAction(name: $who->name()),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             ));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return $this->refusal($why);

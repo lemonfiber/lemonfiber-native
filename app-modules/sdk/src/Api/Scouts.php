@@ -102,6 +102,7 @@ final readonly class Scouts implements MovingIn
             return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
                 $this->move($agreed->by(), confirmed: true, offer: $agreed->offer()),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             ));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return $this->refusal($why);

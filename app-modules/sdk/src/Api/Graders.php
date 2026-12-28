@@ -27,6 +27,7 @@ use Modules\Kernel\Api\WhatTheChoiceCameTo;
 use Modules\Kernel\Api\WhatWasFoundOfTheQuality;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * {@see ChoosingQuality}, answered by asking the stack.
@@ -88,6 +89,7 @@ final readonly class Graders implements ChoosingQuality
             $envelope = $client->act(
                 $this->body($asked, $confirmed),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             );
 
             // Inside the same `try` as the call, for {@see Adjustments}'

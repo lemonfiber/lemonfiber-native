@@ -34,6 +34,7 @@ use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\Quoted;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhichUpdate;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -77,6 +78,7 @@ final readonly class Upkeepers implements KeepingCurrent
             $envelope = $client->act(
                 new UpdateAction(wait: $agreed->waiting()->waits(), offer: Quoted::offer($agreed->offer()), confirm: true, approved: Quoted::approvals($agreed->approved())),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             );
 
             return Underway::as(Handles::in($envelope));

@@ -27,6 +27,7 @@ use Modules\Kernel\Api\WhatTheFinderSays;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\TheWorkAsked;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * The one place this application asks a stack about its subtitle finder, fetches through `subtitles-fetch` and proves its wiring through `subtitles-prove`.
@@ -53,7 +54,7 @@ final readonly class SubtitleFinders implements FindingSubtitles
      */
     public function fetchEveryMissing(Stack $stack, Session $session): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new SubtitlesFetchAction());
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new SubtitlesFetchAction());
     }
 
     /**
@@ -63,7 +64,7 @@ final readonly class SubtitleFinders implements FindingSubtitles
     {
         $item = $item->toBeSent();
 
-        return $this->work()->sent($stack, $session, new SubtitlesFetchAction(mediaType: $item->filedAs()->value, itemId: $item->id()->asGiven()));
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new SubtitlesFetchAction(mediaType: $item->filedAs()->value, itemId: $item->id()->asGiven()));
     }
 
     /**
@@ -71,7 +72,7 @@ final readonly class SubtitleFinders implements FindingSubtitles
      */
     public function prove(Stack $stack, Session $session): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new SubtitlesProveAction());
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new SubtitlesProveAction());
     }
 
     /**

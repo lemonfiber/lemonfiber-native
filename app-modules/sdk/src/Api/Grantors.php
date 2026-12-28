@@ -20,6 +20,7 @@ use Modules\Kernel\Api\ThisDevice;
 use Modules\Kernel\Api\WhatTheGrantCameTo;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * {@see Granting}, answered by asking the stack.
@@ -40,6 +41,7 @@ final readonly class Grantors implements Granting
             $envelope = $client->act(
                 new GrantAction(device: $device->shown()),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::Nobodys,
             );
 
             return WhatTheGrantCameTo::granted(Grants::in($envelope));

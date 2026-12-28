@@ -27,6 +27,7 @@ use Modules\Kernel\Api\WhatWasFoundOfTheQuality;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\HowAScoreIsExplained;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * The one place this application asks a stack what its automations are doing, previews and applies its quality sync through `quality-sync`, and asks how a release scores.
@@ -50,12 +51,12 @@ final readonly class Automators implements WatchingTheAutomations
 
     public function previewTheSync(Stack $stack, Session $session): WhatWasFoundOfTheQuality
     {
-        return $this->syncing($stack, $session, new QualitySyncAction()->rehearsed());
+        return $this->syncing($stack, $session, WhoseYes::Nobodys, new QualitySyncAction()->rehearsed());
     }
 
     public function sync(Stack $stack, Session $session, ASyncPreviewed $previewed): WhatWasFoundOfTheQuality
     {
-        return $this->syncing($stack, $session, new QualitySyncAction());
+        return $this->syncing($stack, $session, WhoseYes::APersons, new QualitySyncAction());
     }
 
     public function explain(Stack $stack, Session $session, AReleaseToExplain $release): WhatTheScoreCameTo
@@ -74,12 +75,12 @@ final readonly class Automators implements WatchingTheAutomations
         }
     }
 
-    private function syncing(Stack $stack, Session $session, QualitySyncAction $action): WhatWasFoundOfTheQuality
+    private function syncing(Stack $stack, Session $session, WhoseYes $yes, QualitySyncAction $action): WhatWasFoundOfTheQuality
     {
         $client = GatedClient::of($this->clients, $stack, $session);
 
         try {
-            return WhatWasFoundOfTheQuality::found(WhatIsChosen::in($client->act($action, IdempotencyKey::from($this->entropy->nonce())->sent())));
+            return WhatWasFoundOfTheQuality::found(WhatIsChosen::in($client->act($action, IdempotencyKey::from($this->entropy->nonce())->sent(), $yes)));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return WhatWasFoundOfTheQuality::met(WhatARefusalMeant::obstacle($why));
         } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|QualityIsUnreadable|QualitySaysNothing|InstantIsBeforeTheEpoch $why) {

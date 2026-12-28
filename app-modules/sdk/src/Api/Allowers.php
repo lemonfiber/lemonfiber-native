@@ -18,6 +18,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheAllowanceAsChanged;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Sdk\Internal\TheWorkAsked;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * Choosing what the household may ask for through the SDK: the `household-allow` action, rehearsed, carried out, and followed.
@@ -33,7 +34,7 @@ final readonly class Allowers implements ChoosingWhatTheHouseholdMayAsk
      */
     public function rehearse(Stack $stack, Session $session, AnAllowanceChange $change): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, $this->action($change)->rehearsed());
+        return $this->work()->sent($stack, $session, WhoseYes::Nobodys, $this->action($change)->rehearsed());
     }
 
     /**
@@ -41,7 +42,7 @@ final readonly class Allowers implements ChoosingWhatTheHouseholdMayAsk
      */
     public function carryOut(Stack $stack, Session $session, AnAllowanceChange $change): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, $this->action($change));
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, $this->action($change));
     }
 
     /**

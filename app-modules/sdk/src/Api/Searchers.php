@@ -17,6 +17,7 @@ use Modules\Kernel\Api\WhatToFollow;
 use Modules\Kernel\Api\WhereItGotTo;
 use Modules\Sdk\Internal\TheTraceAsked;
 use Modules\Sdk\Internal\TheWorkAsked;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * Asking the indexers through the SDK: `search` for the term and season a trace was read with, the search allowed to spend, followed to the trace it answers with.
@@ -32,7 +33,7 @@ final readonly class Searchers implements AskingTheIndexers
     {
         $asked = TheTraceAsked::for($following);
 
-        return $this->work()->sent($stack, $session, new SearchAction(disruptive: true, term: $asked->term, season: $asked->season));
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new SearchAction(disruptive: true, term: $asked->term, season: $asked->season));
     }
 
     /**

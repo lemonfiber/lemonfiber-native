@@ -34,6 +34,7 @@ use Modules\Kernel\Api\WhatWasFoundOfTheSettings;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\TheWorkAsked;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * Every setting and secret a stack's services read, through the SDK: the `settings` read, and the `settings-set` and `settings-clear` actions, rehearsed, carried out and followed.
@@ -60,7 +61,7 @@ final readonly class Tuners implements SettingWhatServicesRead
      */
     public function rehearse(Stack $stack, Session $session, ASettingChange $change): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, $this->request($change, AnOffer::none())->rehearsed());
+        return $this->work()->sent($stack, $session, WhoseYes::Nobodys, $this->request($change, AnOffer::none())->rehearsed());
     }
 
     /**
@@ -68,7 +69,7 @@ final readonly class Tuners implements SettingWhatServicesRead
      */
     public function carryOut(Stack $stack, Session $session, ASettingChangeAgreed $agreed): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, $this->request($agreed->change(), $agreed->offer()));
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, $this->request($agreed->change(), $agreed->offer()));
     }
 
     /**

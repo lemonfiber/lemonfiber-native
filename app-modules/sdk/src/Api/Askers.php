@@ -23,6 +23,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\UnitOfTitle;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Override;
 
 /**
@@ -40,13 +41,13 @@ final readonly class Askers implements AskingForTitles
     #[Override]
     public function rehearse(Stack $stack, Session $session, AFoundTitle $title): HowAnAskWent
     {
-        return $this->act($stack, $session, $this->askFor($title)->rehearsed());
+        return $this->act($stack, $session, WhoseYes::Nobodys, $this->askFor($title)->rehearsed());
     }
 
     #[Override]
     public function ask(Stack $stack, Session $session, AFoundTitle $title): HowAnAskWent
     {
-        return $this->act($stack, $session, $this->askFor($title));
+        return $this->act($stack, $session, WhoseYes::APersons, $this->askFor($title));
     }
 
     private function askFor(AFoundTitle $title): AskAction
@@ -59,12 +60,12 @@ final readonly class Askers implements AskingForTitles
         );
     }
 
-    private function act(Stack $stack, Session $session, AskAction $action): HowAnAskWent
+    private function act(Stack $stack, Session $session, WhoseYes $yes, AskAction $action): HowAnAskWent
     {
         $client = GatedClient::of($this->clients, $stack, $session);
 
         try {
-            return HowAnAskWent::answered(WhatAnAskCameToRead::in($client->act($action, IdempotencyKey::from($this->entropy->nonce())->sent())));
+            return HowAnAskWent::answered(WhatAnAskCameToRead::in($client->act($action, IdempotencyKey::from($this->entropy->nonce())->sent(), $yes)));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return HowAnAskWent::refused(WhatARefusalMeant::obstacle($why));
         } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|SearchIsUnreadable|FoundTitleSaysNothing $why) {

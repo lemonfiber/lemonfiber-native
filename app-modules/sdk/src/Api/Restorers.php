@@ -102,6 +102,7 @@ final readonly class Restorers implements PuttingBack
                     confirm: true,
                 ),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             );
 
             return Underway::as(Handles::in($envelope));

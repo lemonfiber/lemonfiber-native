@@ -29,6 +29,7 @@ use Modules\Kernel\Api\WhatCleanupSays;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\TheWorkAsked;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * The one place this application asks a stack how library cleanup stands, draws a plan through `cleanup-plan`, applies the plan the operator confirmed through `cleanup-apply` and proves it through `cleanup-prove`.
@@ -57,7 +58,7 @@ final readonly class LibraryCleaners implements CleaningUpTheLibrary
      */
     public function plan(Stack $stack, Session $session): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new CleanupPlanAction());
+        return $this->work()->sent($stack, $session, WhoseYes::Nobodys, new CleanupPlanAction());
     }
 
     /**
@@ -65,7 +66,7 @@ final readonly class LibraryCleaners implements CleaningUpTheLibrary
      */
     public function apply(Stack $stack, Session $session, ACleanupPlanId $plan): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new CleanupApplyAction($plan->shown()));
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new CleanupApplyAction($plan->shown()));
     }
 
     /**
@@ -73,7 +74,7 @@ final readonly class LibraryCleaners implements CleaningUpTheLibrary
      */
     public function prove(Stack $stack, Session $session): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new CleanupProveAction());
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new CleanupProveAction());
     }
 
     /**
