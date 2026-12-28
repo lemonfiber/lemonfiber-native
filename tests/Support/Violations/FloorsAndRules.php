@@ -183,7 +183,7 @@ final readonly class FloorsAndRules
             // other.
             Fixture::edit(
                 'F14',
-                'app-modules/operator/resources/views/components/what-stood-in-the-way.blade.php',
+                'app-modules/operator/resources/views/components/what-was-met.blade.php',
                 '{{ __($went->remedy, $went->filling()) }}',
                 '{{ __($went->remedyish, $went->filling()) }}',
                 'every step a component takes',
