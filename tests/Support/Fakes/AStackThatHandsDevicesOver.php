@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Support\Fakes;
 
+use Modules\Kernel\Api\AHandoff;
 use Modules\Kernel\Api\HandingOverADevice;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SomebodyInTheHousehold;
 use Modules\Kernel\Api\Stack;
-use Modules\Kernel\Api\WhatBecameOfTheHandoff;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 
 /**
  * A stack that answers handing a device over the same way every time, and remembers each asking.
@@ -27,30 +28,40 @@ final class AStackThatHandsDevicesOver implements HandingOverADevice
     private array $followed = [];
 
     private function __construct(
-        private readonly WhatBecameOfTheHandoff $asking,
-        private readonly WhatBecameOfTheHandoff $following,
+        private readonly WhatBecameOfTheWork $asking,
+        private readonly WhatBecameOfTheWork $following,
     ) {}
 
-    /** A stack that takes the asking on and, asked after it, says `$became`. */
-    public static function whichTookItOn(WhatBecameOfTheHandoff $became): self
+    /**
+     * A stack that takes the asking on and, asked after it, says `$became`.
+     *
+     * @param WhatBecameOfTheWork<AHandoff> $became
+     */
+    public static function whichTookItOn(WhatBecameOfTheWork $became): self
     {
-        return new self(WhatBecameOfTheHandoff::underway(Job::named(self::THE_JOB)), $became);
+        return new self(WhatBecameOfTheWork::underway(Job::named(self::THE_JOB)), $became);
     }
 
-    /** A stack that answers the asking and every following with the same. */
-    public static function answering(WhatBecameOfTheHandoff $always): self
+    /**
+     * A stack that answers the asking and every following with the same.
+     *
+     * @param WhatBecameOfTheWork<AHandoff> $always
+     */
+    public static function answering(WhatBecameOfTheWork $always): self
     {
         return new self($always, $always);
     }
 
-    public function handOver(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheHandoff
+    /** @return WhatBecameOfTheWork<AHandoff> */
+    public function handOver(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheWork
     {
         $this->asked[] = $who->name();
 
         return $this->asking;
     }
 
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheHandoff
+    /** @return WhatBecameOfTheWork<AHandoff> */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork
     {
         $this->followed[] = $job;
 

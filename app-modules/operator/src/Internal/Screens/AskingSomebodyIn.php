@@ -30,7 +30,7 @@ use Modules\Kernel\Api\SomebodyInTheHousehold;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\TheMembers;
-use Modules\Kernel\Api\WhatBecameOfTheInvitation;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AwaitsAnOutcome;
@@ -186,7 +186,7 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
         $this->reported(WhatTheInvitationIsAskedWith::from($this->name, $this->libraries, $this->age, $this->unrated)->either(
             asked: fn(AnInvitationAskedFor $asked): TheInvitationTurnedOutToBe => $this->put(
                 $asked->name(),
-                function (Stack $stack, Session $session) use ($asked): WhatBecameOfTheInvitation {
+                function (Stack $stack, Session $session) use ($asked): WhatBecameOfTheWork {
                     $this->asked = $asked;
 
                     return $this->inviting->wouldInvite($stack, $session, $asked);
@@ -217,7 +217,7 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
         $this->forget();
         $this->reported($this->put(
             $asked->name(),
-            fn(Stack $stack, Session $session): WhatBecameOfTheInvitation => $this->inviting->invite($stack, $session, $agreed),
+            fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->inviting->invite($stack, $session, $agreed),
         ));
     }
 
@@ -259,7 +259,7 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
         $this->startAgain();
         $this->reported($this->put(
             $who->name(),
-            fn(Stack $stack, Session $session): WhatBecameOfTheInvitation => $this->inviting->takeThePasswordOff($stack, $session, $who),
+            fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->inviting->takeThePasswordOff($stack, $session, $who),
         ));
     }
 
@@ -336,7 +336,7 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
     /**
      * One act put to the stack, with the session this device holds for it.
      *
-     * @param Closure(Stack, Session): WhatBecameOfTheInvitation $asking
+     * @param Closure(Stack, Session): WhatBecameOfTheWork<AnInvitation> $asking
      */
     private function put(string $name, Closure $asking): TheInvitationTurnedOutToBe
     {
@@ -348,8 +348,12 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
         );
     }
 
-    /** What the stack said, as the screen draws it, holding what to follow or to agree to. */
-    private function shown(WhatBecameOfTheInvitation $became, Stack $stack, Session $session, string $name): TheInvitationTurnedOutToBe
+    /**
+     * What the stack said, as the screen draws it, holding what to follow or to agree to.
+     *
+     * @param WhatBecameOfTheWork<AnInvitation> $became
+     */
+    private function shown(WhatBecameOfTheWork $became, Stack $stack, Session $session, string $name): TheInvitationTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job) use ($name): TheInvitationTurnedOutToBe {

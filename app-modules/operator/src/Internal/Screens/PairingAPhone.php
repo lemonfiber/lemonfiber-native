@@ -20,7 +20,7 @@ use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheAppsSettings;
-use Modules\Kernel\Api\WhatBecameOfThePairingCode;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Operator\Internal\AwaitsAnOutcome;
 use Modules\Operator\Internal\FollowsOneJobAtATime;
@@ -128,8 +128,12 @@ final class PairingAPhone extends NativeComponent implements AwaitsAnOutcome
         return new HowThePairingCodeReads()->signedOut();
     }
 
-    /** What the stack answered, as the screen draws it, following the job it names or holding the code. */
-    private function answered(WhatBecameOfThePairingCode $became, Stack $stack, Session $session): HowThePairingCodeWent
+    /**
+     * What the stack answered, as the screen draws it, following the job it names or holding the code.
+     *
+     * @param WhatBecameOfTheWork<APairingCode> $became
+     */
+    private function answered(WhatBecameOfTheWork $became, Stack $stack, Session $session): HowThePairingCodeWent
     {
         return $became->either(
             underway: function (Job $job): HowThePairingCodeWent {
@@ -137,7 +141,7 @@ final class PairingAPhone extends NativeComponent implements AwaitsAnOutcome
 
                 return new HowThePairingCodeReads()->working();
             },
-            made: function (APairingCode $code): HowThePairingCodeWent {
+            answered: function (APairingCode $code): HowThePairingCodeWent {
                 if (! $code->agreesOnTheCheckCode()) {
                     return new HowThePairingCodeReads()->checkedDifferently();
                 }

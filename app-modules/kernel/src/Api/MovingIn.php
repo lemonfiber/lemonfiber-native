@@ -30,12 +30,24 @@ interface MovingIn
     /** Ask a stack what it found already standing, or come away with a reason. */
     public function surveyedOn(Stack $stack, Session $session): WhatWasFoundAlreadyHere;
 
-    /** Ask what moving in this way would come to, doing nothing. */
-    public function wouldMoveIn(Stack $stack, Session $session, MovingInBy $by): WhatBecameOfTheMove;
+    /**
+     * Ask what moving in this way would come to, doing nothing.
+     *
+     * @return WhatBecameOfTheWork<AMove>
+     */
+    public function wouldMoveIn(Stack $stack, Session $session, MovingInBy $by): WhatBecameOfTheWork;
 
-    /** Move in the way the operator agreed to, having been shown what it would come to. */
-    public function moveIn(Stack $stack, Session $session, AMoveAgreed $agreed): WhatBecameOfTheMove;
+    /**
+     * Move in the way the operator agreed to, having been shown what it would come to.
+     *
+     * @return WhatBecameOfTheWork<AMove>
+     */
+    public function moveIn(Stack $stack, Session $session, AMoveAgreed $agreed): WhatBecameOfTheWork;
 
-    /** What became of work either act started, by the handle it answered with. */
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheMove;
+    /**
+     * What became of work either act started, by the handle it answered with.
+     *
+     * @return WhatBecameOfTheWork<AMove>
+     */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork;
 }

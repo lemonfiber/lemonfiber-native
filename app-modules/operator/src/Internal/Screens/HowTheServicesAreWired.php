@@ -33,7 +33,7 @@ use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\TheLinks;
 use Modules\Kernel\Api\TheWiring;
 use Modules\Kernel\Api\WhatBecameOfTheFill;
-use Modules\Kernel\Api\WhatBecameOfTheWiring;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhyTheFillWasTurnedDown;
 use Modules\Kernel\Api\WhyTheWorkEnded;
@@ -247,7 +247,7 @@ final class HowTheServicesAreWired extends NativeComponent implements AwaitsAnOu
         $this->forget();
         $this->adopting = null;
         $this->reported($this->put(
-            fn(Stack $stack, Session $session): WhatBecameOfTheWiring => $this->wiring->wire($stack, $session),
+            fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->wiring->wire($stack, $session),
         ));
     }
 
@@ -302,7 +302,7 @@ final class HowTheServicesAreWired extends NativeComponent implements AwaitsAnOu
     /**
      * One request put to the stack, with the session this device holds for it.
      *
-     * @param Closure(Stack, Session): WhatBecameOfTheWiring $asking
+     * @param Closure(Stack, Session): WhatBecameOfTheWork<TheWiring> $asking
      */
     private function put(Closure $asking): TheWiringTurnedOutToBe
     {
@@ -314,8 +314,12 @@ final class HowTheServicesAreWired extends NativeComponent implements AwaitsAnOu
         );
     }
 
-    /** What the stack said, as the screen draws it, following the run it names. */
-    private function shown(WhatBecameOfTheWiring $became, Stack $stack, Session $session): TheWiringTurnedOutToBe
+    /**
+     * What the stack said, as the screen draws it, following the run it names.
+     *
+     * @param WhatBecameOfTheWork<TheWiring> $became
+     */
+    private function shown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheWiringTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job): TheWiringTurnedOutToBe {

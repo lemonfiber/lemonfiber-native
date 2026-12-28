@@ -20,7 +20,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SomebodyInTheHousehold;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheAppsSettings;
-use Modules\Kernel\Api\WhatBecameOfTheRemoval;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AwaitsAnOutcome;
@@ -134,7 +134,7 @@ final class TakingSomebodyOut extends NativeComponent implements AwaitsAnOutcome
         $this->agreed = true;
         $this->forget();
         $this->reported($this->put(
-            fn(Stack $stack, Session $session): WhatBecameOfTheRemoval => $this->removing->remove($stack, $session, $agreed),
+            fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->removing->remove($stack, $session, $agreed),
         ));
     }
 
@@ -176,7 +176,7 @@ final class TakingSomebodyOut extends NativeComponent implements AwaitsAnOutcome
         $who = SomebodyInTheHousehold::called($named);
 
         return $this->put(
-            fn(Stack $stack, Session $session): WhatBecameOfTheRemoval => $this->removing->wouldRemove($stack, $session, $who),
+            fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->removing->wouldRemove($stack, $session, $who),
         );
     }
 
@@ -189,7 +189,7 @@ final class TakingSomebodyOut extends NativeComponent implements AwaitsAnOutcome
     /**
      * One act put to the stack, with the session this device holds for it.
      *
-     * @param Closure(Stack, Session): WhatBecameOfTheRemoval $asking
+     * @param Closure(Stack, Session): WhatBecameOfTheWork<ARemoval> $asking
      */
     private function put(Closure $asking): TheRemovalTurnedOutToBe
     {
@@ -201,8 +201,12 @@ final class TakingSomebodyOut extends NativeComponent implements AwaitsAnOutcome
         );
     }
 
-    /** What the stack said, as the screen draws it, holding what to follow or to agree to. */
-    private function shown(WhatBecameOfTheRemoval $became, Stack $stack, Session $session): TheRemovalTurnedOutToBe
+    /**
+     * What the stack said, as the screen draws it, holding what to follow or to agree to.
+     *
+     * @param WhatBecameOfTheWork<ARemoval> $became
+     */
+    private function shown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TheRemovalTurnedOutToBe
     {
         $name = $this->named();
         $agreed = $this->agreed;

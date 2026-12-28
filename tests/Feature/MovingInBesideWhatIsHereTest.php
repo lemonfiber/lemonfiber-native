@@ -31,7 +31,7 @@ use Modules\Kernel\Api\TheSurvey;
 use Modules\Kernel\Api\Unsupported;
 use Modules\Kernel\Api\WhatAdoptingOneWouldDo;
 use Modules\Kernel\Api\WhatAdoptingWouldDo;
-use Modules\Kernel\Api\WhatBecameOfTheMove;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatIsUnsupported;
 use Modules\Kernel\Api\WhatLinkingCosts;
 use Modules\Kernel\Api\WhatMayBeDone;
@@ -106,10 +106,14 @@ function theScreenForMovingIn(
     return $screen;
 }
 
-/** A stack whose survey offers those modes, answering each act with the work and then with these. */
-function aStackAnsweringTheMove(WhatBecameOfTheMove ...$then): AStackWithSomethingAlreadyOnIt
+/**
+ * A stack whose survey offers those modes, answering each act with the work and then with these.
+ *
+ * @param WhatBecameOfTheWork<AMove> ...$then
+ */
+function aStackAnsweringTheMove(WhatBecameOfTheWork ...$then): AStackWithSomethingAlreadyOnIt
 {
-    return AStackWithSomethingAlreadyOnIt::with(aSurveyWithModesToChoose())->moving(WhatBecameOfTheMove::underway(Job::named('j-1')), ...$then);
+    return AStackWithSomethingAlreadyOnIt::with(aSurveyWithModesToChoose())->moving(WhatBecameOfTheWork::underway(Job::named('j-1')), ...$then);
 }
 
 /** What adopting would come to: one service a newer version opens and wants a copy of first, and one it does not. */
@@ -230,7 +234,7 @@ it('asks about nothing the survey did not list, nor about a mode no act carries 
 });
 
 it('says what it copies first before the yes, and sends the yes only beneath a pending answer', function (): void {
-    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheMove::answered(anAdoptionAt(Stance::Pending)), WhatBecameOfTheMove::underway(Job::named('j-2')));
+    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheWork::answered(anAdoptionAt(Stance::Pending)), WhatBecameOfTheWork::underway(Job::named('j-2')));
     $screen = theScreenAfterAsking('adopt', $movingIn);
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
     $move = theMoveDrawn($screen);
@@ -258,7 +262,7 @@ it('says what it copies first before the yes, and sends the yes only beneath a p
 
 it('says so where nothing wants a copy first', function (): void {
     $move = AMove::at(Stance::Pending, TheStandingBeside::of(ThePortsMoved::of(APortMoved::of('sonarr', 8989, 8990)), ''));
-    $screen = theScreenAfterAsking('replace', aStackAnsweringTheMove(WhatBecameOfTheMove::answered($move)));
+    $screen = theScreenAfterAsking('replace', aStackAnsweringTheMove(WhatBecameOfTheWork::answered($move)));
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
     expect(theMoveDrawn($screen)->copyFirst)->toBe([])
@@ -269,7 +273,7 @@ it('says so where nothing wants a copy first', function (): void {
 });
 
 it('leads with what did not come across, before where the import stands and before what did', function (): void {
-    $screen = theScreenAfterAsking('import', aStackAnsweringTheMove(WhatBecameOfTheMove::answered(anImportAt(Stance::Applied, ARecord::of('sonarr', 'root folders', '/tv')))));
+    $screen = theScreenAfterAsking('import', aStackAnsweringTheMove(WhatBecameOfTheWork::answered(anImportAt(Stance::Applied, ARecord::of('sonarr', 'root folders', '/tv')))));
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
     $move = theMoveDrawn($screen);
 
@@ -286,9 +290,9 @@ it('leads with what did not come across, before where the import stands and befo
 });
 
 it('tells an import that carried nothing from one that has not run, and from one with nothing to carry', function (): void {
-    $carriedNothing = theMoveDrawn(theScreenAfterAsking('import', aStackAnsweringTheMove(WhatBecameOfTheMove::answered(anImportAt(Stance::Applied)))));
-    $notRun = theMoveDrawn(theScreenAfterAsking('import', aStackAnsweringTheMove(WhatBecameOfTheMove::answered(anImportAt(Stance::Pending)))));
-    $nothingToCarry = theMoveDrawn(theScreenAfterAsking('import', aStackAnsweringTheMove(WhatBecameOfTheMove::answered(anImportAt(Stance::Unchanged)))));
+    $carriedNothing = theMoveDrawn(theScreenAfterAsking('import', aStackAnsweringTheMove(WhatBecameOfTheWork::answered(anImportAt(Stance::Applied)))));
+    $notRun = theMoveDrawn(theScreenAfterAsking('import', aStackAnsweringTheMove(WhatBecameOfTheWork::answered(anImportAt(Stance::Pending)))));
+    $nothingToCarry = theMoveDrawn(theScreenAfterAsking('import', aStackAnsweringTheMove(WhatBecameOfTheWork::answered(anImportAt(Stance::Unchanged)))));
 
     expect($carriedNothing->stanceSaid)->toBe('stacks.moving_in.import.carried_nothing')
         ->and(theKeysOf($carriedNothing->lines))->toBe(['stacks.already_here.project'])
@@ -304,7 +308,7 @@ it('tells an import that carried nothing from one that has not run, and from one
 
 it('leads with nothing left behind for an import turned away, which carried nothing and was not asked to', function (): void {
     $blocked = AMove::blocked('There is no single setup here', TheImport::of('', TheRecords::of(), TheRecords::of(), WhatIsUnsupported::none()));
-    $screen = theScreenAfterAsking('import', aStackAnsweringTheMove(WhatBecameOfTheMove::answered($blocked)));
+    $screen = theScreenAfterAsking('import', aStackAnsweringTheMove(WhatBecameOfTheWork::answered($blocked)));
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
     expect(theMoveDrawn($screen)->leftBehindSaid)->toBe('')
@@ -316,14 +320,14 @@ it('leads with nothing left behind for an import turned away, which carried noth
 
 it('says nothing is left behind where an import leaves nothing', function (): void {
     $move = AMove::at(Stance::Applied, TheImport::of('', TheRecords::of(ARecord::of('sonarr', 'root folders', '/tv')), TheRecords::of(), WhatIsUnsupported::none()));
-    $screen = theScreenAfterAsking('import', aStackAnsweringTheMove(WhatBecameOfTheMove::answered($move)));
+    $screen = theScreenAfterAsking('import', aStackAnsweringTheMove(WhatBecameOfTheWork::answered($move)));
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('stacks.moving_in.nothing_left_behind'))
         ->and(theKeysOf(theMoveDrawn($screen)->lines))->toBe(['stacks.moving_in.carried']);
 });
 
 it('draws each stance as given, and only applied as done', function (Stance $stance, string $said, bool $mayBeAgreed): void {
-    $screen = theScreenAfterAsking('replace', aStackAnsweringTheMove(WhatBecameOfTheMove::answered($stance === Stance::Blocked
+    $screen = theScreenAfterAsking('replace', aStackAnsweringTheMove(WhatBecameOfTheWork::answered($stance === Stance::Blocked
         ? AMove::blocked('Nothing here to stand in place of', TheReplacement::of('', WhatWasNamed::of('would_stop'), WhatWasNamed::of('stopped'), WhatWasNamed::of('still_running'), ''))
         : aReplacementAt($stance))));
     $drawn = WhatTheDeviceWouldDraw::by($screen);
@@ -341,7 +345,7 @@ it('draws each stance as given, and only applied as done', function (Stance $sta
 ]);
 
 it('draws a move whose stance this app has no word for with what it came to, and sends no yes for it', function (string $mode, AMove $move, string $agree): void {
-    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheMove::answered($move));
+    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheWork::answered($move));
     $screen = theScreenAfterAsking($mode, $movingIn);
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
@@ -363,8 +367,8 @@ it('draws a move whose stance this app has no word for with what it came to, and
 ]);
 
 it('says what replacing would stop, or what would not stop ahead of what it stopped', function (): void {
-    $pending = theMoveDrawn(theScreenAfterAsking('replace', aStackAnsweringTheMove(WhatBecameOfTheMove::answered(aReplacementAt(Stance::Pending)))));
-    $applied = theMoveDrawn(theScreenAfterAsking('replace', aStackAnsweringTheMove(WhatBecameOfTheMove::answered(aReplacementAt(Stance::Applied, 'tautulli')))));
+    $pending = theMoveDrawn(theScreenAfterAsking('replace', aStackAnsweringTheMove(WhatBecameOfTheWork::answered(aReplacementAt(Stance::Pending)))));
+    $applied = theMoveDrawn(theScreenAfterAsking('replace', aStackAnsweringTheMove(WhatBecameOfTheWork::answered(aReplacementAt(Stance::Applied, 'tautulli')))));
 
     expect(theKeysOf($pending->lines))->toBe(['stacks.already_here.project', 'stacks.moving_in.would_stop'])
         ->and($pending->lines[0]->with)->toBe(['project' => 'media'])
@@ -374,7 +378,7 @@ it('says what replacing would stop, or what would not stop ahead of what it stop
 });
 
 it('does not call a replacement done while something it replaces is still running, whatever its stance says', function (): void {
-    $screen = theScreenAfterAsking('replace', aStackAnsweringTheMove(WhatBecameOfTheMove::answered(aReplacementAt(Stance::Applied, 'tautulli'))));
+    $screen = theScreenAfterAsking('replace', aStackAnsweringTheMove(WhatBecameOfTheWork::answered(aReplacementAt(Stance::Applied, 'tautulli'))));
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
     $unfinished = array_search(__('stacks.moving_in.stance.applied_still_running'), $drawn, strict: true);
@@ -387,13 +391,13 @@ it('does not call a replacement done while something it replaces is still runnin
 });
 
 it('calls a replacement done where the stack applied it and nothing it replaces is still running', function (): void {
-    expect(theMoveDrawn(theScreenAfterAsking('replace', aStackAnsweringTheMove(WhatBecameOfTheMove::answered(aReplacementAt(Stance::Applied)))))->stanceSaid)
+    expect(theMoveDrawn(theScreenAfterAsking('replace', aStackAnsweringTheMove(WhatBecameOfTheWork::answered(aReplacementAt(Stance::Applied)))))->stanceSaid)
         ->toBe('stacks.moving_in.stance.applied');
 });
 
 it('says where each service listens and where that is written, once standing beside is done', function (): void {
     $move = AMove::at(Stance::Applied, TheStandingBeside::of(ThePortsMoved::of(APortMoved::of('sonarr', 8989, 8990)), '/srv/beside.yml'));
-    $shown = theMoveDrawn(theScreenAfterAsking('adopt', aStackAnsweringTheMove(WhatBecameOfTheMove::answered($move))));
+    $shown = theMoveDrawn(theScreenAfterAsking('adopt', aStackAnsweringTheMove(WhatBecameOfTheWork::answered($move))));
 
     expect(theKeysOf($shown->lines))->toBe(['stacks.moving_in.listens', 'stacks.moving_in.written'])
         ->and($shown->lines[1]->with)->toBe(['path' => '/srv/beside.yml'])
@@ -407,7 +411,7 @@ it('says where the copy was written once adopting is done, and what it will not 
         '/srv/copy.tar',
         AServiceAdopted::said(WhatAdoptingOneWouldDo::said('lidarr', 'A later version wrote it', backupFirst: true, refused: true), '9.0', '2.0', 'older'),
     ));
-    $shown = theMoveDrawn(theScreenAfterAsking('adopt', aStackAnsweringTheMove(WhatBecameOfTheMove::answered($refused))));
+    $shown = theMoveDrawn(theScreenAfterAsking('adopt', aStackAnsweringTheMove(WhatBecameOfTheWork::answered($refused))));
 
     expect(theKeysOf($shown->lines))->toBe(['stacks.moving_in.upgrade_refused', 'stacks.moving_in.backed_up'])
         ->and($shown->lines[1]->with)->toBe(['path' => '/srv/copy.tar'])
@@ -417,7 +421,7 @@ it('says where the copy was written once adopting is done, and what it will not 
 
 it('shows a move turned away with the stack\'s reason, and not as something to try again', function (): void {
     $blocked = AMove::blocked('There is no single setup here', TheAdoption::of('', WhatWasNamed::of('back_up'), ''));
-    $screen = theScreenAfterAsking('adopt', aStackAnsweringTheMove(WhatBecameOfTheMove::answered($blocked)));
+    $screen = theScreenAfterAsking('adopt', aStackAnsweringTheMove(WhatBecameOfTheWork::answered($blocked)));
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
     expect(theMoveDrawn($screen)->refusal)->toBe('There is no single setup here')
@@ -431,7 +435,7 @@ it('shows a move turned away with the stack\'s reason, and not as something to t
 });
 
 it('shows a request the stack turned down in its own words, and not as something to try again', function (): void {
-    $movingIn = AStackWithSomethingAlreadyOnIt::with(aSurveyWithModesToChoose())->moving(WhatBecameOfTheMove::refused(ARefusalInItsWords::said('Nothing here to import from', '', WhatTheRefusalNamed::nothing())));
+    $movingIn = AStackWithSomethingAlreadyOnIt::with(aSurveyWithModesToChoose())->moving(WhatBecameOfTheWork::refused(ARefusalInItsWords::said('Nothing here to import from', '', WhatTheRefusalNamed::nothing())));
     $screen = theScreenForMovingIn($movingIn);
     $screen->wouldMoveIn('import');
     $drawn = WhatTheDeviceWouldDraw::by($screen);
@@ -457,7 +461,7 @@ it('says the stack has no outcome for work it no longer knows, which is not a re
 });
 
 it('asks after running work only while it runs', function (): void {
-    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheMove::underway(Job::named('j-1')), WhatBecameOfTheMove::answered(anAdoptionAt(Stance::Pending)));
+    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered(anAdoptionAt(Stance::Pending)));
     $screen = theScreenForMovingIn($movingIn);
     $screen->wouldMoveIn('adopt');
     $screen->whileItRuns();
@@ -474,7 +478,7 @@ it('asks after running work only while it runs', function (): void {
 });
 
 it('reads what is on the machine again once a move has done something, and not before', function (): void {
-    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheMove::answered(anAdoptionAt(Stance::Pending)), WhatBecameOfTheMove::underway(Job::named('j-2')), WhatBecameOfTheMove::answered(anAdoptionAt(Stance::Applied, '/srv/copy.tar')));
+    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheWork::answered(anAdoptionAt(Stance::Pending)), WhatBecameOfTheWork::underway(Job::named('j-2')), WhatBecameOfTheWork::answered(anAdoptionAt(Stance::Applied, '/srv/copy.tar')));
     $screen = theScreenAfterAsking('adopt', $movingIn);
     $screen->howTheMoveIsGoing();
     $screen->answer();
@@ -493,9 +497,9 @@ it('reads what is on the machine again once a move has done something, and not b
 
 it('offers the same move again where other work held the stack, and sends it only when tapped', function (): void {
     $movingIn = aStackAnsweringTheMove(
-        WhatBecameOfTheMove::answered(anAdoptionAt(Stance::Pending)),
-        WhatBecameOfTheMove::met(Obstacle::of(KindOfObstacle::StackIsBusy)),
-        WhatBecameOfTheMove::underway(Job::named('j-2')),
+        WhatBecameOfTheWork::answered(anAdoptionAt(Stance::Pending)),
+        WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackIsBusy)),
+        WhatBecameOfTheWork::underway(Job::named('j-2')),
     );
     $screen = theScreenAfterAsking('adopt', $movingIn);
     $screen->howTheMoveIsGoing();
@@ -512,8 +516,8 @@ it('offers the same move again where other work held the stack, and sends it onl
 
 it('does not offer a move again where anything but other work stood in its way', function (): void {
     $movingIn = aStackAnsweringTheMove(
-        WhatBecameOfTheMove::answered(anAdoptionAt(Stance::Pending)),
-        WhatBecameOfTheMove::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)),
+        WhatBecameOfTheWork::answered(anAdoptionAt(Stance::Pending)),
+        WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)),
     );
     $screen = theScreenAfterAsking('adopt', $movingIn);
     $screen->howTheMoveIsGoing();
@@ -525,7 +529,7 @@ it('does not offer a move again where anything but other work stood in its way',
 });
 
 it('asks what a mode would come to again where other work held the question', function (): void {
-    $movingIn = AStackWithSomethingAlreadyOnIt::with(aSurveyWithModesToChoose())->moving(WhatBecameOfTheMove::met(Obstacle::of(KindOfObstacle::StackIsBusy)));
+    $movingIn = AStackWithSomethingAlreadyOnIt::with(aSurveyWithModesToChoose())->moving(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackIsBusy)));
     $screen = theScreenForMovingIn($movingIn);
     $screen->wouldMoveIn('adopt');
     $screen->tryAgain();
@@ -534,7 +538,7 @@ it('asks what a mode would come to again where other work held the question', fu
 });
 
 it('sends no yes without a pending answer on the screen', function (): void {
-    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheMove::answered(anAdoptionAt(Stance::Unchanged)));
+    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheWork::answered(anAdoptionAt(Stance::Unchanged)));
     $fresh = theScreenForMovingIn($movingIn);
     $fresh->moveIn();
 
@@ -554,7 +558,7 @@ it('sends no yes without a pending answer on the screen', function (): void {
 });
 
 it('lets go of an answer waiting on a yes once another mode is asked about', function (): void {
-    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheMove::answered(anAdoptionAt(Stance::Pending)), WhatBecameOfTheMove::underway(Job::named('j-2')));
+    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheWork::answered(anAdoptionAt(Stance::Pending)), WhatBecameOfTheWork::underway(Job::named('j-2')));
     $screen = theScreenAfterAsking('adopt', $movingIn);
     $screen->howTheMoveIsGoing();
 
@@ -570,7 +574,7 @@ it('lets go of an answer waiting on a yes once another mode is asked about', fun
 });
 
 it('leaves an answer where it is and moves nothing', function (): void {
-    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheMove::answered(anAdoptionAt(Stance::Pending)));
+    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheWork::answered(anAdoptionAt(Stance::Pending)));
     $screen = theScreenAfterAsking('adopt', $movingIn);
     $screen->howTheMoveIsGoing();
     $screen->leaveIt();
@@ -583,7 +587,7 @@ it('leaves an answer where it is and moves nothing', function (): void {
 });
 
 it('an act the stack could not be reached for is an obstacle beside the survey, that can be asked again', function (): void {
-    $movingIn = AStackWithSomethingAlreadyOnIt::with(aSurveyWithModesToChoose())->moving(WhatBecameOfTheMove::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)));
+    $movingIn = AStackWithSomethingAlreadyOnIt::with(aSurveyWithModesToChoose())->moving(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)));
     $screen = theScreenForMovingIn($movingIn);
     $screen->wouldMoveIn('replace');
     $drawn = WhatTheDeviceWouldDraw::by($screen);
@@ -601,7 +605,7 @@ it('an act the stack could not be reached for is an obstacle beside the survey, 
 
 it('a credential the stack refused when moving in signs this device out and lets the session go', function (): void {
     $keychain = AKeychainInMemory::working();
-    $screen = theScreenForMovingIn(AStackWithSomethingAlreadyOnIt::with(aSurveyWithModesToChoose())->moving(WhatBecameOfTheMove::met(Obstacle::of(KindOfObstacle::CredentialWasRefused))), keychain: $keychain);
+    $screen = theScreenForMovingIn(AStackWithSomethingAlreadyOnIt::with(aSurveyWithModesToChoose())->moving(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::CredentialWasRefused))), keychain: $keychain);
     $screen->wouldMoveIn('adopt');
 
     expect($screen->howTheMoveIsGoing()->stands->went->isSignedIn)->toBeFalse()
@@ -623,7 +627,7 @@ it('a session that has ended asks the stack nothing about moving in', function (
 
 it('says the session has ended when it is lost while a move is followed, and follows it no further', function (): void {
     $keychain = AKeychainInMemory::working();
-    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheMove::underway(Job::named('j-1')));
+    $movingIn = aStackAnsweringTheMove(WhatBecameOfTheWork::underway(Job::named('j-1')));
     $screen = theScreenForMovingIn($movingIn, keychain: $keychain);
     $screen->answer();
     $screen->wouldMoveIn('adopt');

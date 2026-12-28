@@ -8,7 +8,6 @@ use Lemonfiber\Sdk\Contract\Api;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\CertificateWasRefused;
-use Lemonfiber\Sdk\Exception\NoSuchJob;
 use Lemonfiber\Sdk\Exception\RequestFailed;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
@@ -17,24 +16,21 @@ use Lemonfiber\Sdk\Generated\MigrateAdoptAction;
 use Lemonfiber\Sdk\Generated\MigrateBesideAction;
 use Lemonfiber\Sdk\Generated\MigrateImportAction;
 use Lemonfiber\Sdk\Generated\MigrateReplaceAction;
-use Lemonfiber\Sdk\UnrecognisedWord;
+use Modules\Kernel\Api\AMove;
 use Modules\Kernel\Api\AMoveAgreed;
 use Modules\Kernel\Api\Entropy;
-use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\Job;
-use Modules\Kernel\Api\JobHasNoName;
 use Modules\Kernel\Api\MovingIn;
 use Modules\Kernel\Api\MovingInBy;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheMoveSaysNothing;
-use Modules\Kernel\Api\WhatBecameOfTheMove;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatWasFoundAlreadyHere;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWorkAsked;
 use Modules\Sdk\Internal\WhatARefusalMeant;
-use Modules\Sdk\Internal\WhatTheReachMet;
 use Modules\Sdk\Internal\WhoseYes;
-use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * The one place this application asks a stack what is already on its machine, and moves in beside it.
@@ -49,10 +45,6 @@ use Modules\Sdk\Internal\WhyItEnded;
  * from the stack's own answer without the yes. The stack answers both with a
  * handle, which {@see self::whatBecameOf()} follows
  * to where the move stands, as {@see Ushers} follows an invitation.
- *
- * **The yes carries a key; the question does not**, for {@see Menders}'
- * reason: a key names an attempt at changing a stack, and asking what a move
- * would come to changes nothing.
  *
  * **A refusal keeps the stack's sentence**, for {@see Ushers}' reason. A move
  * the stack turned away arrives answered and blocked, with its reason; a
@@ -81,65 +73,25 @@ final readonly class Scouts implements MovingIn
         }
     }
 
-    public function wouldMoveIn(Stack $stack, Session $session, MovingInBy $by): WhatBecameOfTheMove
+    /** @return WhatBecameOfTheWork<AMove> */
+    public function wouldMoveIn(Stack $stack, Session $session, MovingInBy $by): WhatBecameOfTheWork
     {
-        try {
-            return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
-                $this->move($by, confirmed: false, offer: null),
-                IdempotencyKey::from($this->entropy->nonce())->sent(),
-                WhoseYes::Nobodys,
-            ));
-        } catch (CertificateWasRefused|RequestFailed $why) {
-            return $this->refusal($why);
-        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse $why) {
-            return WhatBecameOfTheMove::met($this->clients->whatStoodInTheWay($stack, $why));
-        }
+        return $this->work()->sent($stack, $session, WhoseYes::Nobodys, $this->move($by, confirmed: false, offer: null));
     }
 
-    public function moveIn(Stack $stack, Session $session, AMoveAgreed $agreed): WhatBecameOfTheMove
+    /** @return WhatBecameOfTheWork<AMove> */
+    public function moveIn(Stack $stack, Session $session, AMoveAgreed $agreed): WhatBecameOfTheWork
     {
-        try {
-            return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
-                $this->move($agreed->by(), confirmed: true, offer: $agreed->offer()),
-                IdempotencyKey::from($this->entropy->nonce())->sent(),
-                WhoseYes::APersons,
-            ));
-        } catch (CertificateWasRefused|RequestFailed $why) {
-            return $this->refusal($why);
-        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse $why) {
-            return WhatBecameOfTheMove::met($this->clients->whatStoodInTheWay($stack, $why));
-        }
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, $this->move($agreed->by(), confirmed: true, offer: $agreed->offer()));
     }
 
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheMove
+    /** @return WhatBecameOfTheWork<AMove> */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork
     {
         try {
-            return $this->outcome($stack, $session, $job);
-        } catch (CertificateWasRefused|RequestFailed $why) {
-            return $this->refusal($why);
-        } catch (ApiVersionMismatch|Unreachable|UnreadableResponse|UnexpectedKind|MoveIsUnreadable|TheMoveSaysNothing $why) {
-            return WhatBecameOfTheMove::met($this->clients->whatStoodInTheWay($stack, $why));
-        }
-    }
-
-    /**
-     * What the stack says about the work, with only `NoSuchJob` caught.
-     *
-     * Apart from {@see self::whatBecameOf()} for {@see Menders::standing()}'s
-     * reason: a name the stack does not recognise is its answer that it has no
-     * outcome, and belongs with the states rather than with the failures.
-     */
-    private function outcome(Stack $stack, Session $session, Job $job): WhatBecameOfTheMove
-    {
-        try {
-            return GatedClient::of($this->clients, $stack, $session)->whatBecameOf($job->shown())->answering(
-                stillRunning: static fn(): WhatBecameOfTheMove => WhatBecameOfTheMove::underway($job),
-                finished: static fn(Envelope $envelope): WhatBecameOfTheMove
-                    => WhatBecameOfTheMove::answered(WhatMovingInCameTo::in($envelope)),
-                ended: static fn(string|UnrecognisedWord $why): WhatBecameOfTheMove => WhatBecameOfTheMove::ended(WhyItEnded::of($why)),
-            );
-        } catch (NoSuchJob) {
-            return WhatBecameOfTheMove::noOutcome();
+            return $this->work()->followed($stack, $session, $job, static fn(Envelope $envelope): AMove => WhatMovingInCameTo::in($envelope));
+        } catch (MoveIsUnreadable|TheMoveSaysNothing $why) {
+            return WhatBecameOfTheWork::met($this->clients->whatStoodInTheWay($stack, $why));
         }
     }
 
@@ -165,28 +117,8 @@ final readonly class Scouts implements MovingIn
         };
     }
 
-    /**
-     * The handle an act was answered with, or the stack not having answered in a way this can follow.
-     *
-     * @param Envelope<mixed> $envelope
-     */
-    private function underway(Envelope $envelope): WhatBecameOfTheMove
+    private function work(): TheWorkAsked
     {
-        try {
-            return WhatBecameOfTheMove::underway(Handles::in($envelope));
-        } catch (ApiVersionMismatch|UnexpectedKind|HandleIsUnreadable|JobHasNoName $why) {
-            return WhatBecameOfTheMove::met(WhatTheReachMet::byItself($why));
-        }
-    }
-
-    /**
-     * What a request the stack turned down means: its own words, or an obstacle.
-     *
-     * Which of the two it is, is {@see WhatARefusalMeant::inItsWords()}'s
-     * to say, once for every adapter that hands a refusal on.
-     */
-    private function refusal(CertificateWasRefused|RequestFailed $why): WhatBecameOfTheMove
-    {
-        return WhatARefusalMeant::inItsWords($why, refused: WhatBecameOfTheMove::refused(...), met: WhatBecameOfTheMove::met(...));
+        return new TheWorkAsked($this->clients, $this->entropy);
     }
 }

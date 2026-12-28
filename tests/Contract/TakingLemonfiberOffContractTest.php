@@ -24,7 +24,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TakingLemonfiberOff;
-use Modules\Kernel\Api\WhatBecameOfTheUninstall;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatGoesAndWhatStays;
 use Modules\Kernel\Api\WhatIsNotLemonfibers;
 use Modules\Kernel\Api\WhatIsStillComing;
@@ -233,8 +233,12 @@ function everythingTheUninstallSays(AnUninstall $uninstall): string
     return implode("\n", $lines);
 }
 
-/** Everything the work says, folded to one line. */
-function everythingTheWorkSays(WhatBecameOfTheUninstall $became): string
+/**
+ * Everything the work says, folded to one line.
+ *
+ * @param WhatBecameOfTheWork<AnUninstall> $became
+ */
+function everythingTheWorkSays(WhatBecameOfTheWork $became): string
 {
     return $became->either(
         underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('underway %s', $job->shown())),
@@ -270,8 +274,8 @@ function everyWayOfTakingItOff(WhereTakingItOffGot $got, MockResponse ...$answer
     return [
         'the fake' => static fn(): TakingLemonfiberOff => AStackThatTakesItOff::reading(
             AnUninstall::of(theConfigurationReading(), WhereTakingItOffGot::surveyed()),
-            WhatBecameOfTheUninstall::underway(Job::named('j-1')),
-            WhatBecameOfTheUninstall::answered(AnUninstall::of(theConfigurationReading(), $got)),
+            WhatBecameOfTheWork::underway(Job::named('j-1')),
+            WhatBecameOfTheWork::answered(AnUninstall::of(theConfigurationReading(), $got)),
         ),
         'the adapter' => static function () use ($answered): TakingLemonfiberOff {
             MockClient::destroyGlobal();
@@ -396,8 +400,8 @@ it('hands on a refusal in the stack\'s own words, whenever it arrives', function
     $ways = [
         'the fake' => static fn(): TakingLemonfiberOff => AStackThatTakesItOff::reading(
             AnUninstall::of(theConfigurationReading(), WhereTakingItOffGot::surveyed()),
-            WhatBecameOfTheUninstall::refused(AProblemSent::read('The reading you agreed to no longer stands')),
-            WhatBecameOfTheUninstall::refused(AProblemSent::read('The reading you agreed to no longer stands')),
+            WhatBecameOfTheWork::refused(AProblemSent::read('The reading you agreed to no longer stands')),
+            WhatBecameOfTheWork::refused(AProblemSent::read('The reading you agreed to no longer stands')),
         ),
         'the adapter' => everyWayOfTakingItOff(WhereTakingItOffGot::surveyed(), $refused, $refused)['the adapter'],
     ];

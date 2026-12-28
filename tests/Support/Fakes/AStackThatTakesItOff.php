@@ -14,7 +14,7 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TakingLemonfiberOff;
-use Modules\Kernel\Api\WhatBecameOfTheUninstall;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatWasFoundOfTheUninstall;
 use Modules\Kernel\Api\WhichRemoval;
 
@@ -33,11 +33,15 @@ final class AStackThatTakesItOff implements TakingLemonfiberOff
     /** @var list<string> each thing asked, in order: `read:<tier>`, `take:<tier>:<agreement>:<wait>` or `after:<job>` */
     private array $asked = [];
 
-    /** @param list<WhatBecameOfTheUninstall> $answers */
+    /** @param list<WhatBecameOfTheWork<AnUninstall>> $answers */
     private function __construct(private readonly WhatWasFoundOfTheUninstall $reading, private array $answers) {}
 
-    /** A stack whose every reading is this one, answering the removal with these, one per thing asked, and then with no outcome. */
-    public static function reading(AnUninstall $uninstall, WhatBecameOfTheUninstall ...$answers): self
+    /**
+     * A stack whose every reading is this one, answering the removal with these, one per thing asked, and then with no outcome.
+     *
+     * @param WhatBecameOfTheWork<AnUninstall> ...$answers
+     */
+    public static function reading(AnUninstall $uninstall, WhatBecameOfTheWork ...$answers): self
     {
         return new self(WhatWasFoundOfTheUninstall::found($uninstall), array_values($answers));
     }
@@ -45,7 +49,7 @@ final class AStackThatTakesItOff implements TakingLemonfiberOff
     /** A stack the operator could not reach, for the reason given, however it is asked. */
     public static function met(Obstacle $why): self
     {
-        return new self(WhatWasFoundOfTheUninstall::met($why), [WhatBecameOfTheUninstall::met($why), WhatBecameOfTheUninstall::met($why)]);
+        return new self(WhatWasFoundOfTheUninstall::met($why), [WhatBecameOfTheWork::met($why), WhatBecameOfTheWork::met($why)]);
     }
 
     /** @return list<string> */
@@ -61,23 +65,29 @@ final class AStackThatTakesItOff implements TakingLemonfiberOff
         return $this->reading;
     }
 
-    public function takeItOff(Stack $stack, Session $session, AnUninstallAgreed $agreed): WhatBecameOfTheUninstall
+    /** @return WhatBecameOfTheWork<AnUninstall> */
+    public function takeItOff(Stack $stack, Session $session, AnUninstallAgreed $agreed): WhatBecameOfTheWork
     {
         $this->asked[] = sprintf('take:%s:%s:%s', $agreed->tier()->value, $agreed->agreement(), $agreed->waiting()->value);
 
         return $this->next();
     }
 
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheUninstall
+    /** @return WhatBecameOfTheWork<AnUninstall> */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork
     {
         $this->asked[] = sprintf('after:%s', $job->shown());
 
         return $this->next();
     }
 
-    /** The next answer in line, or the stack having no outcome once they have all been given. */
-    private function next(): WhatBecameOfTheUninstall
+    /**
+     * The next answer in line, or the stack having no outcome once they have all been given.
+     *
+     * @return WhatBecameOfTheWork<AnUninstall>
+     */
+    private function next(): WhatBecameOfTheWork
     {
-        return array_shift($this->answers) ?? WhatBecameOfTheUninstall::noOutcome();
+        return array_shift($this->answers) ?? WhatBecameOfTheWork::noOutcome();
     }
 }

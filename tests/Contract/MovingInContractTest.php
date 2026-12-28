@@ -38,7 +38,7 @@ use Modules\Kernel\Api\TheSurvey;
 use Modules\Kernel\Api\Unsupported;
 use Modules\Kernel\Api\WhatAdoptingOneWouldDo;
 use Modules\Kernel\Api\WhatAdoptingWouldDo;
-use Modules\Kernel\Api\WhatBecameOfTheMove;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatIsUnsupported;
 use Modules\Kernel\Api\WhatLinkingCosts;
 use Modules\Kernel\Api\WhatMayBeDone;
@@ -402,8 +402,8 @@ function everyWayOfMovingIn(MockResponse ...$answered): array
 {
     return [
         'the fake' => static fn(): MovingIn => AStackWithSomethingAlreadyOnIt::with(theSameSurvey())->moving(
-            WhatBecameOfTheMove::underway(Job::named('j-1')),
-            WhatBecameOfTheMove::answered(theSameAdoptionStaged()),
+            WhatBecameOfTheWork::underway(Job::named('j-1')),
+            WhatBecameOfTheWork::answered(theSameAdoptionStaged()),
         ),
         'the adapter' => static function () use ($answered): MovingIn {
             MockClient::destroyGlobal();
@@ -426,8 +426,12 @@ function whatAdoptingCarried(TheAdoption $adoption): TheWordCarriedOut
     return new TheWordCarriedOut(implode('|', $said));
 }
 
-/** Everything an answer to moving in says, folded to one line, so two answers can be compared. */
-function everythingMovingInSays(WhatBecameOfTheMove $became): string
+/**
+ * Everything an answer to moving in says, folded to one line, so two answers can be compared.
+ *
+ * @param WhatBecameOfTheWork<AMove> $became
+ */
+function everythingMovingInSays(WhatBecameOfTheWork $became): string
 {
     return $became->either(
         underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('underway %s', $job->shown())),
@@ -544,7 +548,7 @@ it('tells a session that has ended from a stack that is not answering, when movi
 it('hands on a refusal in the stack\'s own words', function (int $status): void {
     $refused = AProblemSent::answered('There is no single setup here', $status);
     $ways = [
-        'the fake' => static fn(): MovingIn => AStackWithSomethingAlreadyOnIt::with(theSameSurvey())->moving(WhatBecameOfTheMove::refused(AProblemSent::read('There is no single setup here'))),
+        'the fake' => static fn(): MovingIn => AStackWithSomethingAlreadyOnIt::with(theSameSurvey())->moving(WhatBecameOfTheWork::refused(AProblemSent::read('There is no single setup here'))),
         'the adapter' => everyWayOfMovingIn($refused)['the adapter'],
     ];
 

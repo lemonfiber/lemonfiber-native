@@ -16,7 +16,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
-use Modules\Kernel\Api\WhatBecameOfThePairingCode;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\PairingAPhone;
@@ -109,7 +109,7 @@ function thePairingScreen(
 }
 
 it('asks nothing on open, and offers to make a code', function (): void {
-    $pairing = AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfThePairingCode::made(theCodeTheStackMade()));
+    $pairing = AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfTheWork::answered(theCodeTheStackMade()));
     $screen = thePairingScreen($pairing);
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
@@ -121,7 +121,7 @@ it('asks nothing on open, and offers to make a code', function (): void {
 });
 
 it('says the stack is working on it while it makes the code, and follows it by its handle', function (): void {
-    $pairing = AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfThePairingCode::underway(Job::named(AStackThatMakesPairingCodes::THE_JOB)));
+    $pairing = AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfTheWork::underway(Job::named(AStackThatMakesPairingCodes::THE_JOB)));
     $screen = thePairingScreen($pairing);
     $screen->make();
 
@@ -137,7 +137,7 @@ it('says the stack is working on it while it makes the code, and follows it by i
 
 it('shows the code drawn of the line, the line to type, the compare code, until when and where', function (): void {
     $encoding = ACodeOfWhatItWasGiven::working();
-    $screen = thePairingScreen(AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfThePairingCode::made(theCodeTheStackMade())), encoding: $encoding);
+    $screen = thePairingScreen(AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfTheWork::answered(theCodeTheStackMade())), encoding: $encoding);
     $screen->make();
     $screen->whileItRuns();
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
@@ -154,7 +154,7 @@ it('shows the code drawn of the line, the line to type, the compare code, until 
 });
 
 it('says what replacing the certificate costs in the stack\'s words, then that it is replaced at the machine, and offers neither', function (): void {
-    $screen = thePairingScreen(AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::made(theCodeTheStackMade())));
+    $screen = thePairingScreen(AStackThatMakesPairingCodes::answering(WhatBecameOfTheWork::answered(theCodeTheStackMade())));
     $screen->make();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
     $inOrder = ['That address is a number.', WHAT_REPLACING_IT_WOULD_COST, __('stacks.pairing.replaced_at_the_machine')];
@@ -170,7 +170,7 @@ it('says what replacing the certificate costs in the stack\'s words, then that i
 
 it('shows no code whose check code this phone works out differently, and says why until another is asked for', function (): void {
     $encoding = ACodeOfWhatItWasGiven::working();
-    $pairing = AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::made(theCodeTheStackMade(compare: 'Z9JL-Q3PK-BZ6M-HRQZ')));
+    $pairing = AStackThatMakesPairingCodes::answering(WhatBecameOfTheWork::answered(theCodeTheStackMade(compare: 'Z9JL-Q3PK-BZ6M-HRQZ')));
     $screen = thePairingScreen($pairing, encoding: $encoding);
     $screen->make();
     $said = WhatTheDeviceWouldDraw::by($screen)->said();
@@ -190,7 +190,7 @@ it('shows no code whose check code this phone works out differently, and says wh
 
 it('draws the code once rather than on every look', function (): void {
     $encoding = ACodeOfWhatItWasGiven::working();
-    $pairing = AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::made(theCodeTheStackMade()));
+    $pairing = AStackThatMakesPairingCodes::answering(WhatBecameOfTheWork::answered(theCodeTheStackMade()));
     $screen = thePairingScreen($pairing, encoding: $encoding);
     $screen->make();
     WhatTheDeviceWouldDraw::by($screen);
@@ -202,7 +202,7 @@ it('draws the code once rather than on every look', function (): void {
 });
 
 it('says in words where the line could not be drawn, and still gives the line to type', function (): void {
-    $screen = thePairingScreen(AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::made(theCodeTheStackMade(caution: ''))), encoding: ACodeOfWhatItWasGiven::drawingNothing());
+    $screen = thePairingScreen(AStackThatMakesPairingCodes::answering(WhatBecameOfTheWork::answered(theCodeTheStackMade(caution: ''))), encoding: ACodeOfWhatItWasGiven::drawingNothing());
     $screen->make();
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
@@ -213,7 +213,7 @@ it('says in words where the line could not be drawn, and still gives the line to
 
 it('takes the code off the glass once its time is up, and offers a new one', function (): void {
     $clock = FrozenClock::at(Instant::atEpochSeconds(THE_CODE_EXPIRES - 60));
-    $pairing = AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::made(theCodeTheStackMade()));
+    $pairing = AStackThatMakesPairingCodes::answering(WhatBecameOfTheWork::answered(theCodeTheStackMade()));
     $screen = thePairingScreen($pairing, clock: $clock);
     $screen->make();
     $clock->moveTo(Instant::atEpochSeconds(THE_CODE_EXPIRES));
@@ -238,7 +238,7 @@ it('takes the code off the glass once its time is up, and offers a new one', fun
 
 it('says a refusal in the stack\'s own words, and offers to ask again', function (): void {
     $said = 'lemonfiber has not been served encrypted on your network, so a phone has nothing to reach';
-    $screen = thePairingScreen(AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::refused(ARefusalInItsWords::said($said, '', WhatTheRefusalNamed::nothing()))));
+    $screen = thePairingScreen(AStackThatMakesPairingCodes::answering(WhatBecameOfTheWork::refused(ARefusalInItsWords::said($said, '', WhatTheRefusalNamed::nothing()))));
     $screen->make();
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain($said)
@@ -246,7 +246,7 @@ it('says a refusal in the stack\'s own words, and offers to ask again', function
 });
 
 it('goes back to offering a code where the stack has no outcome for the one asked for', function (): void {
-    $screen = thePairingScreen(AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfThePairingCode::noOutcome()));
+    $screen = thePairingScreen(AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfTheWork::noOutcome()));
     $screen->make();
     $screen->whileItRuns();
 
@@ -256,19 +256,19 @@ it('goes back to offering a code where the stack has no outcome for the one aske
 
 it('says what stood in the way, and lets go of a session the stack refused', function (): void {
     $keychain = AKeychainInMemory::working();
-    $screen = thePairingScreen(AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))), keychain: $keychain);
+    $screen = thePairingScreen(AStackThatMakesPairingCodes::answering(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))), keychain: $keychain);
     $screen->make();
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 
-    $refusing = thePairingScreen(AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::met(Obstacle::of(KindOfObstacle::CredentialWasRefused))), keychain: $keychain);
+    $refusing = thePairingScreen(AStackThatMakesPairingCodes::answering(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::CredentialWasRefused))), keychain: $keychain);
     $refusing->make();
 
     expect($keychain->isHolding(theStackAPhoneIsPairedWith()->id()))->toBeFalse();
 });
 
 it('asks nothing of a stack it holds no session for, and says the session has ended', function (): void {
-    $pairing = AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::made(theCodeTheStackMade()));
+    $pairing = AStackThatMakesPairingCodes::answering(WhatBecameOfTheWork::answered(theCodeTheStackMade()));
     $screen = thePairingScreen($pairing, signedIn: false);
     $screen->make();
 
@@ -278,7 +278,7 @@ it('asks nothing of a stack it holds no session for, and says the session has en
 
 it('stops asking after a code whose session ended while it was being made', function (): void {
     $keychain = AKeychainInMemory::working();
-    $pairing = AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfThePairingCode::made(theCodeTheStackMade()));
+    $pairing = AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfTheWork::answered(theCodeTheStackMade()));
     $screen = thePairingScreen($pairing, keychain: $keychain);
     $screen->make();
     $keychain->forget(theStackAPhoneIsPairedWith()->id());
@@ -289,7 +289,7 @@ it('stops asking after a code whose session ended while it was being made', func
 });
 
 it('is the screen the menu opens under Access', function (): void {
-    $screen = thePairingScreen(AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfThePairingCode::noOutcome()));
+    $screen = thePairingScreen(AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfTheWork::noOutcome()));
 
     expect(WhereAScreenCanSendYou::theScreenAt(TheMenu::PairAPhone->screen()->forTheStack($screen->stack()->id())))->toBe(PairingAPhone::class)
         ->and(TheMenu::PairAPhone->group())->toBe(WhereInTheMenu::Access);

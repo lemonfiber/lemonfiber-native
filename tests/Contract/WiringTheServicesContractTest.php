@@ -18,7 +18,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheWiring;
-use Modules\Kernel\Api\WhatBecameOfTheWiring;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItWouldBreak;
 use Modules\Kernel\Api\WiringTheServices;
 use Modules\Sdk\Api\PinnedClients;
@@ -106,8 +106,8 @@ function everyWayOfWiring(MockResponse ...$answered): array
 {
     return [
         'the fake' => static fn(): WiringTheServices => AStackThatWires::answering(
-            WhatBecameOfTheWiring::underway(Job::named('j-1')),
-            WhatBecameOfTheWiring::answered(theSameRun()),
+            WhatBecameOfTheWork::underway(Job::named('j-1')),
+            WhatBecameOfTheWork::answered(theSameRun()),
         ),
         'the adapter' => static function () use ($answered): WiringTheServices {
             MockClient::destroyGlobal();
@@ -118,8 +118,12 @@ function everyWayOfWiring(MockResponse ...$answered): array
     ];
 }
 
-/** Everything an answer to wiring says, folded to one line, so two answers can be compared. */
-function everythingTheWiringSays(WhatBecameOfTheWiring $became): string
+/**
+ * Everything an answer to wiring says, folded to one line, so two answers can be compared.
+ *
+ * @param WhatBecameOfTheWork<TheWiring> $became
+ */
+function everythingTheWiringSays(WhatBecameOfTheWork $became): string
 {
     return $became->either(
         underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('underway %s', $job->shown())),
@@ -195,7 +199,7 @@ it('tells a session that has ended from a stack that is not answering', function
 it('hands on a refusal in the stack\'s own words', function (int $status): void {
     $refused = AProblemSent::answered('Nothing here to wire', $status);
     $ways = [
-        'the fake' => static fn(): WiringTheServices => AStackThatWires::answering(WhatBecameOfTheWiring::refused(AProblemSent::read('Nothing here to wire'))),
+        'the fake' => static fn(): WiringTheServices => AStackThatWires::answering(WhatBecameOfTheWork::refused(AProblemSent::read('Nothing here to wire'))),
         'the adapter' => everyWayOfWiring($refused)['the adapter'],
     ];
 

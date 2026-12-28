@@ -18,7 +18,7 @@ use Modules\Kernel\Api\SomebodyInTheHousehold;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
-use Modules\Kernel\Api\WhatBecameOfTheRemoval;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatTheRemovalFound;
 use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\Removers;
@@ -118,8 +118,8 @@ function everyWayOfTakingSomebodyOut(MockResponse ...$answered): array
 {
     return [
         'the fake' => static fn(): RemovingSomebody => AStackThatTakesThemOut::answering(
-            WhatBecameOfTheRemoval::underway(Job::named('j-1')),
-            WhatBecameOfTheRemoval::answered(theSameRemoval()),
+            WhatBecameOfTheWork::underway(Job::named('j-1')),
+            WhatBecameOfTheWork::answered(theSameRemoval()),
         ),
         'the adapter' => static function () use ($answered): RemovingSomebody {
             MockClient::destroyGlobal();
@@ -130,8 +130,12 @@ function everyWayOfTakingSomebodyOut(MockResponse ...$answered): array
     ];
 }
 
-/** Everything an answer says, folded to one line, so two answers can be compared. */
-function everythingTheRemovalSays(WhatBecameOfTheRemoval $became): string
+/**
+ * Everything an answer says, folded to one line, so two answers can be compared.
+ *
+ * @param WhatBecameOfTheWork<ARemoval> $became
+ */
+function everythingTheRemovalSays(WhatBecameOfTheWork $became): string
 {
     return $became->either(
         underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('underway %s', $job->shown())),
@@ -244,9 +248,9 @@ it('hands on a refusal in the stack\'s own words, whenever it arrives', function
     $refused = AProblemSent::answered('Nobody is called bob here', 400);
     $ways = [
         'the fake' => static fn(): RemovingSomebody => AStackThatTakesThemOut::answering(
-            WhatBecameOfTheRemoval::refused(AProblemSent::read('Nobody is called bob here')),
-            WhatBecameOfTheRemoval::refused(AProblemSent::read('Nobody is called bob here')),
-            WhatBecameOfTheRemoval::refused(AProblemSent::read('Nobody is called bob here')),
+            WhatBecameOfTheWork::refused(AProblemSent::read('Nobody is called bob here')),
+            WhatBecameOfTheWork::refused(AProblemSent::read('Nobody is called bob here')),
+            WhatBecameOfTheWork::refused(AProblemSent::read('Nobody is called bob here')),
         ),
         'the adapter' => everyWayOfTakingSomebodyOut($refused, $refused, $refused)['the adapter'],
     ];

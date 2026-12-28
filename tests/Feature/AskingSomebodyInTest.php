@@ -22,7 +22,7 @@ use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheLibraries;
 use Modules\Kernel\Api\TheMembers;
-use Modules\Kernel\Api\WhatBecameOfTheInvitation;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatWasGranted;
@@ -88,11 +88,11 @@ function annasInvitation(bool $rehearsed, WhereTheInvitationStands $standing = W
 /**
  * The work, and then what it came to.
  *
- * @return list<WhatBecameOfTheInvitation>
+ * @return list<WhatBecameOfTheWork<AnInvitation>>
  */
 function theWorkThenIts(AnInvitation $invitation): array
 {
-    return [WhatBecameOfTheInvitation::underway(Job::named('j-1')), WhatBecameOfTheInvitation::answered($invitation)];
+    return [WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered($invitation)];
 }
 
 /** A line of the catalogue, as the words it holds. Named for this file (`G10`). */
@@ -181,7 +181,7 @@ it('says what was typed cannot be asked, and asks nothing', function (): void {
 });
 
 it('asks for the rehearsal with what was typed, and says it is working while it runs', function (): void {
-    $inviting = AStackThatInvites::answering(WhatBecameOfTheInvitation::underway(Job::named('j-1')));
+    $inviting = AStackThatInvites::answering(WhatBecameOfTheWork::underway(Job::named('j-1')));
     $screen = annaTypedInto(theInvitationScreen($inviting));
     $screen->offer();
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
@@ -202,7 +202,7 @@ it('asks for the rehearsal with what was typed, and says it is working while it 
 });
 
 it('says the session has ended when it is lost while the invitation runs, and follows it no further', function (): void {
-    $inviting = AStackThatInvites::answering(WhatBecameOfTheInvitation::underway(Job::named('j-1')), WhatBecameOfTheInvitation::underway(Job::named('j-1')));
+    $inviting = AStackThatInvites::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::underway(Job::named('j-1')));
     $keychain = AKeychainInMemory::working();
     $screen = annaTypedInto(theInvitationScreen($inviting, keychain: $keychain));
     $screen->offer();
@@ -217,7 +217,7 @@ it('says the session has ended when it is lost while the invitation runs, and fo
 });
 
 it('reads no age and leaves unrated material to the stack where nothing was said of either', function (): void {
-    $inviting = AStackThatInvites::answering(WhatBecameOfTheInvitation::underway(Job::named('j-1')));
+    $inviting = AStackThatInvites::answering(WhatBecameOfTheWork::underway(Job::named('j-1')));
     $screen = theInvitationScreen($inviting);
     $screen->name = 'anna';
     $screen->unratedIs('whatever');
@@ -344,7 +344,7 @@ it('hands over the address the stack gave, with its caution, as text, as a code,
 });
 
 it('says no code could be drawn, and still offers the address as text', function (): void {
-    $inviting = AStackThatInvites::answering(WhatBecameOfTheInvitation::answered(annasInvitation(rehearsed: false)));
+    $inviting = AStackThatInvites::answering(WhatBecameOfTheWork::answered(annasInvitation(rehearsed: false)));
     $screen = theInvitationScreen($inviting, encoding: ACodeOfWhatItWasGiven::drawingNothing());
     $screen->name = 'anna';
     $screen->offer();
@@ -357,7 +357,7 @@ it('says no code could be drawn, and still offers the address as text', function
 
 it('passes the invitation on with the address and its caution, and says it went to the sheet', function (): void {
     $sharing = AShareSheetThatWasOffered::working();
-    $inviting = AStackThatInvites::answering(WhatBecameOfTheInvitation::answered(annasInvitation(rehearsed: false)));
+    $inviting = AStackThatInvites::answering(WhatBecameOfTheWork::answered(annasInvitation(rehearsed: false)));
     $screen = theInvitationScreen($inviting, $sharing);
     $screen->name = 'anna';
     $screen->offer();
@@ -374,7 +374,7 @@ it('passes the invitation on with the address and its caution, and says it went 
 it('passes the address that turns the invitation down on after the address, under its own sentence', function (): void {
     $sharing = AShareSheetThatWasOffered::working();
     $toHand = AnInvitationToHand::to('anna', AnAddressToHand::declinable('http://192.168.1.42:8096', '', 'http://192.168.1.42:5056/decline/abc'), 72);
-    $inviting = AStackThatInvites::answering(WhatBecameOfTheInvitation::answered(AnInvitation::carriedOut($toHand, WhereTheInvitationStands::Made, WhetherTheyCanAsk::NotYet, WhoWasTakenBack::of(), WhoWasSwitchedOff::of())));
+    $inviting = AStackThatInvites::answering(WhatBecameOfTheWork::answered(AnInvitation::carriedOut($toHand, WhereTheInvitationStands::Made, WhetherTheyCanAsk::NotYet, WhoWasTakenBack::of(), WhoWasSwitchedOff::of())));
     $screen = theInvitationScreen($inviting, $sharing);
     $screen->name = 'anna';
     $screen->offer();
@@ -399,7 +399,7 @@ it('hands over the join link first, as text and as the first code, then the addr
     $encoding = ACodeOfWhatItWasGiven::working();
     $join = 'lemonfiber://join?stack=abc';
     $address = AnAddressToHand::joinable(AnAddressToHand::declinable('http://192.168.1.42:8096', '', 'http://192.168.1.42:5056/decline/abc'), $join);
-    $screen = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheInvitation::answered(annasInvitationAt($address))), encoding: $encoding);
+    $screen = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheWork::answered(annasInvitationAt($address))), encoding: $encoding);
     $screen->name = 'anna';
     $screen->offer();
     $said = WhatTheDeviceWouldDraw::by($screen)->said();
@@ -413,7 +413,7 @@ it('hands over the join link first, as text and as the first code, then the addr
 it('passes the join link on after the address and before the address that turns it down, under its own sentence', function (): void {
     $sharing = AShareSheetThatWasOffered::working();
     $address = AnAddressToHand::joinable(AnAddressToHand::declinable('http://192.168.1.42:8096', '', 'http://192.168.1.42:5056/decline/abc'), 'lemonfiber://join?stack=abc');
-    $screen = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheInvitation::answered(annasInvitationAt($address))), $sharing);
+    $screen = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheWork::answered(annasInvitationAt($address))), $sharing);
     $screen->name = 'anna';
     $screen->offer();
     $screen->passOn();
@@ -428,7 +428,7 @@ it('passes the join link on after the address and before the address that turns 
 
 it('shows the stack\'s sentence for why there is no join link with the invitation, which still stands', function (): void {
     $address = AnAddressToHand::unjoinable(AnAddressToHand::at('http://192.168.1.42:8096', ''), 'The house has no certificate to pin yet');
-    $screen = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheInvitation::answered(annasInvitationAt($address))));
+    $screen = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheWork::answered(annasInvitationAt($address))));
     $screen->name = 'anna';
     $screen->offer();
     $said = WhatTheDeviceWouldDraw::by($screen)->said();
@@ -440,7 +440,7 @@ it('shows the stack\'s sentence for why there is no join link with the invitatio
 });
 
 it('says nothing was sent where the device would not pass it on, and keeps the address on the screen', function (): void {
-    $inviting = AStackThatInvites::answering(WhatBecameOfTheInvitation::answered(annasInvitation(rehearsed: false)));
+    $inviting = AStackThatInvites::answering(WhatBecameOfTheWork::answered(annasInvitation(rehearsed: false)));
     $screen = theInvitationScreen($inviting, AShareSheetThatWasOffered::refusing(WhyNothingWasShared::TheDeviceWouldNotOffer));
     $screen->name = 'anna';
     $screen->offer();
@@ -475,7 +475,7 @@ it('offers nothing to send for somebody already in the household, nothing to han
         ->and($drawn->said())->not->toContain(trans_choice('stacks.invitation.lapses', 72))
         ->and($inviting->asked())->toBe(['would', 'after:j-1']);
 
-    $carriedOut = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheInvitation::answered(annasInvitation(rehearsed: false, standing: WhereTheInvitationStands::Joined))));
+    $carriedOut = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheWork::answered(annasInvitation(rehearsed: false, standing: WhereTheInvitationStands::Joined))));
     $carriedOut->name = 'anna';
     $carriedOut->offer();
 
@@ -508,7 +508,7 @@ it('says an invitation wrote nothing about access, rather than that it opens eve
 /** A screen the stack answered at once with this invitation. */
 function anInvitationAnsweredWith(AnInvitation $invitation): AskingSomebodyIn
 {
-    $screen = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheInvitation::answered($invitation)));
+    $screen = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheWork::answered($invitation)));
     $screen->name = 'anna';
     $screen->offer();
 
@@ -516,7 +516,7 @@ function anInvitationAnsweredWith(AnInvitation $invitation): AskingSomebodyIn
 }
 
 it('shows a refusal with the stack\'s reason and the name asked for, and not as something to try again', function (): void {
-    $screen = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheInvitation::refused(ARefusalInItsWords::said('There is no library called Cartoons', '', WhatTheRefusalNamed::nothing()))));
+    $screen = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheWork::refused(ARefusalInItsWords::said('There is no library called Cartoons', '', WhatTheRefusalNamed::nothing()))));
     $screen->name = 'anna';
     $screen->offer();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
@@ -528,7 +528,7 @@ it('shows a refusal with the stack\'s reason and the name asked for, and not as 
 });
 
 it('says the stack has no outcome for work it no longer knows, which is not a refusal', function (): void {
-    $inviting = AStackThatInvites::answering(WhatBecameOfTheInvitation::underway(Job::named('j-1')));
+    $inviting = AStackThatInvites::answering(WhatBecameOfTheWork::underway(Job::named('j-1')));
     $screen = annaRehearsedOn($inviting);
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
@@ -555,7 +555,7 @@ it('starts again keeping what was typed, and drops what the stack said', functio
 });
 
 it('drops what was handed over and a password about to be taken off when starting again', function (): void {
-    $carriedOut = WhatBecameOfTheInvitation::answered(annasInvitation(rehearsed: false));
+    $carriedOut = WhatBecameOfTheWork::answered(annasInvitation(rehearsed: false));
     $inviting = AStackThatInvites::answering($carriedOut, $carriedOut)
         ->holding(TheMembers::of(AMember::joined('anna')));
     $screen = theInvitationScreen($inviting);
@@ -579,7 +579,7 @@ it('drops what was handed over and a password about to be taken off when startin
 it('sends nothing once another name is asked about, even before the stack has answered it', function (): void {
     $inviting = AStackThatInvites::answering(...[
         ...theWorkThenIts(annasInvitation(rehearsed: true)),
-        WhatBecameOfTheInvitation::underway(Job::named('j-2')),
+        WhatBecameOfTheWork::underway(Job::named('j-2')),
     ]);
     $screen = annaRehearsedOn($inviting);
     $screen->name = 'bob';
@@ -747,7 +747,7 @@ it('leaves a password where it is when the operator says never mind', function (
 });
 
 it('an act the stack could not be reached for is an obstacle beside the rest, that can be asked again', function (): void {
-    $screen = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheInvitation::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))));
+    $screen = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))));
     $screen->name = 'anna';
     $screen->offer();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
@@ -786,7 +786,7 @@ it('a credential the stack refused signs this device out and lets the session go
         ->and($keychain->isHolding(theStackSomebodyIsAskedIn()->id()))->toBeFalse();
 
     $acting = AKeychainInMemory::working();
-    $refused = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheInvitation::met(Obstacle::of(KindOfObstacle::CredentialWasRefused))), keychain: $acting);
+    $refused = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::CredentialWasRefused))), keychain: $acting);
     $refused->name = 'anna';
     $refused->offer();
 

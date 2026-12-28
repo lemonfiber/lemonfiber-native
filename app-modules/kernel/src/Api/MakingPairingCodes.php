@@ -17,9 +17,17 @@ namespace Modules\Kernel\Api;
  */
 interface MakingPairingCodes
 {
-    /** Ask for a fresh code; the stack takes it on, refuses, or is not reached. */
-    public function make(Stack $stack, Session $session): WhatBecameOfThePairingCode;
+    /**
+     * Ask for a fresh code; the stack takes it on, refuses, or is not reached.
+     *
+     * @return WhatBecameOfTheWork<APairingCode>
+     */
+    public function make(Stack $stack, Session $session): WhatBecameOfTheWork;
 
-    /** What became of a code asked for, by the handle asking for it answered. */
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfThePairingCode;
+    /**
+     * What became of a code asked for, by the handle asking for it answered.
+     *
+     * @return WhatBecameOfTheWork<APairingCode>
+     */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork;
 }

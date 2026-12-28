@@ -24,7 +24,7 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheLibraries;
 use Modules\Kernel\Api\TheMembers;
-use Modules\Kernel\Api\WhatBecameOfTheInvitation;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Kernel\Api\WhatWasGranted;
 use Modules\Kernel\Api\WhereTheInvitationStands;
@@ -109,8 +109,8 @@ function everyWayOfInviting(MockResponse ...$answered): array
 {
     return [
         'the fake' => static fn(): Inviting => AStackThatInvites::answering(
-            WhatBecameOfTheInvitation::underway(Job::named('j-1')),
-            WhatBecameOfTheInvitation::answered(theSameInvitation()),
+            WhatBecameOfTheWork::underway(Job::named('j-1')),
+            WhatBecameOfTheWork::answered(theSameInvitation()),
         ),
         'the adapter' => static function () use ($answered): Inviting {
             MockClient::destroyGlobal();
@@ -121,8 +121,12 @@ function everyWayOfInviting(MockResponse ...$answered): array
     ];
 }
 
-/** Everything an answer says, folded to one line, so two answers can be compared. */
-function everythingTheInvitingSays(WhatBecameOfTheInvitation $became): string
+/**
+ * Everything an answer says, folded to one line, so two answers can be compared.
+ *
+ * @param WhatBecameOfTheWork<AnInvitation> $became
+ */
+function everythingTheInvitingSays(WhatBecameOfTheWork $became): string
 {
     return $became->either(
         underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('underway %s', $job->shown())),
@@ -209,7 +213,7 @@ it('tells a session that has ended from a stack that is not answering', function
 it('hands on a refusal in the stack\'s own words', function (): void {
     $refused = AProblemSent::answered('Nobody is called bob here', 404);
     $ways = [
-        'the fake' => static fn(): Inviting => AStackThatInvites::answering(WhatBecameOfTheInvitation::refused(AProblemSent::read('Nobody is called bob here'))),
+        'the fake' => static fn(): Inviting => AStackThatInvites::answering(WhatBecameOfTheWork::refused(AProblemSent::read('Nobody is called bob here'))),
         'the adapter' => everyWayOfInviting($refused)['the adapter'],
     ];
 
@@ -233,7 +237,7 @@ it('says the stack has no outcome for work it no longer knows', function (): voi
 it('reads why the work ended in a word this app has no word for as something, through the client that hands it on as unrecognised', function (): void {
     $ended = MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'ended', 'data' => ['job' => 'j-1', 'action' => 'invite', 'ended' => 'from-a-newer-stack']]));
     $ways = [
-        'the fake' => static fn(): Inviting => AStackThatInvites::answering(WhatBecameOfTheInvitation::ended(WhyTheWorkEnded::Something)),
+        'the fake' => static fn(): Inviting => AStackThatInvites::answering(WhatBecameOfTheWork::ended(WhyTheWorkEnded::Something)),
         'the adapter' => everyWayOfInviting($ended)['the adapter'],
     ];
 

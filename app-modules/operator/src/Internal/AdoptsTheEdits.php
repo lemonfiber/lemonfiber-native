@@ -6,7 +6,7 @@ namespace Modules\Operator\Internal;
 
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
-use Modules\Kernel\Api\WhatBecameOfTheWiring;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Native\Mobile\Edge\NativeComponent;
 
 /**
@@ -27,7 +27,7 @@ trait AdoptsTheEdits
         $this->forget();
         $this->adopting = WhereAdoptingStands::Rehearsing;
         $this->reported($this->put(
-            fn(Stack $stack, Session $session): WhatBecameOfTheWiring => $this->wiring->rehearseAdopting($stack, $session),
+            fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->wiring->rehearseAdopting($stack, $session),
         ));
     }
 
@@ -41,7 +41,7 @@ trait AdoptsTheEdits
         $this->forget();
         $this->adopting = null;
         $this->reported($this->put(
-            fn(Stack $stack, Session $session): WhatBecameOfTheWiring => $this->wiring->adopt($stack, $session),
+            fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->wiring->adopt($stack, $session),
         ));
     }
 }

@@ -106,7 +106,7 @@ final readonly class TheWorkAsked
     }
 
     /**
-     * What the stack says about the work, with only `NoSuchJob` caught, for {@see \Modules\Sdk\Api\Ushers}'s reason: it is a refusal on the wire, and here it means the stack has no outcome any more.
+     * What the stack says about the work, with only `NoSuchJob` caught, for {@see \Modules\Sdk\Api\Menders}' reason: it is a refusal on the wire, and here it means the stack has no outcome any more.
      *
      * @template TAnswer of object
      *

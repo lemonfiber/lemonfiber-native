@@ -15,7 +15,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
-use Modules\Kernel\Api\WhatBecameOfThePairingCode;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatToDoAboutPairing;
 use Modules\Kernel\Api\WhetherItIsOffered;
@@ -76,7 +76,7 @@ function thePairingScreenAsking(KnowingWhatAStackOffers $offering, ?Stack $stack
     $keychain = $signedIn ? aKeychainHoldingASessionFor($stack) : AKeychainInMemory::working();
 
     $screen = new PairingAPhone(
-        AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfThePairingCode::refused(ARefusalInItsWords::said('Not now', '', WhatTheRefusalNamed::nothing()))),
+        AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfTheWork::refused(ARefusalInItsWords::said('Not now', '', WhatTheRefusalNamed::nothing()))),
         ACodeOfWhatItWasGiven::working(),
         FrozenClock::at(Instant::atEpochSeconds(1_790_000_000)),
         AZoneThatIsSet::to('Europe/Amsterdam'),

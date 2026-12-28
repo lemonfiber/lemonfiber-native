@@ -32,7 +32,7 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheLibraries;
 use Modules\Kernel\Api\TheMembers;
-use Modules\Kernel\Api\WhatBecameOfTheInvitation;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Kernel\Api\WhereTheInvitationStands;
 use Modules\Kernel\Api\WhetherTheyCanAsk;
@@ -96,8 +96,12 @@ function itNamedTheAttempt(MockClient $mock): bool
     return is_string($key) && $key !== '';
 }
 
-/** Which arm an answer took, with what it carried. */
-function whereItGot(WhatBecameOfTheInvitation $became): string
+/**
+ * Which arm an answer took, with what it carried.
+ *
+ * @param WhatBecameOfTheWork<AnInvitation> $became
+ */
+function whereItGot(WhatBecameOfTheWork $became): string
 {
     return $became->either(
         underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('underway:%s', $job->shown())),

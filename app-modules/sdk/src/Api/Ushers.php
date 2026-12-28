@@ -8,34 +8,30 @@ use Lemonfiber\Sdk\Contract\Api;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\CertificateWasRefused;
-use Lemonfiber\Sdk\Exception\NoSuchJob;
 use Lemonfiber\Sdk\Exception\RequestFailed;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\InviteAction;
 use Lemonfiber\Sdk\Generated\ReissueAction;
-use Lemonfiber\Sdk\UnrecognisedWord;
+use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationAgreed;
 use Modules\Kernel\Api\AnInvitationAskedFor;
 use Modules\Kernel\Api\Entropy;
-use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\InvitationSaysNothing;
 use Modules\Kernel\Api\Inviting;
 use Modules\Kernel\Api\Job;
-use Modules\Kernel\Api\JobHasNoName;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SomebodyInTheHousehold;
 use Modules\Kernel\Api\Stack;
-use Modules\Kernel\Api\WhatBecameOfTheInvitation;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Kernel\Api\WhatWasFoundOfTheMembers;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWorkAsked;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatStoodInTheWayOfTheHousehold;
-use Modules\Sdk\Internal\WhatTheReachMet;
 use Modules\Sdk\Internal\WhoseYes;
-use Modules\Sdk\Internal\WhyItEnded;
 
 /**
  * The one place this application asks a stack to let somebody in, and who is in already.
@@ -58,7 +54,7 @@ use Modules\Sdk\Internal\WhyItEnded;
  * answering.
  *
  * **`NoSuchJob` is the stack having no outcome for the work**, which is
- * {@see WhatBecameOfTheInvitation::ended()} for {@see Menders}' reason.
+ * {@see WhatBecameOfTheWork::ended()} for {@see Menders}' reason.
  */
 final readonly class Ushers implements Inviting
 {
@@ -79,59 +75,31 @@ final readonly class Ushers implements Inviting
         }
     }
 
-    public function wouldInvite(Stack $stack, Session $session, AnInvitationAskedFor $asked): WhatBecameOfTheInvitation
+    /** @return WhatBecameOfTheWork<AnInvitation> */
+    public function wouldInvite(Stack $stack, Session $session, AnInvitationAskedFor $asked): WhatBecameOfTheWork
     {
-        try {
-            return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
-                $this->invitation($asked, agreed: false),
-                IdempotencyKey::from($this->entropy->nonce())->sent(),
-                WhoseYes::Nobodys,
-            ));
-        } catch (CertificateWasRefused|RequestFailed $why) {
-            return $this->refusal($why);
-        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse $why) {
-            return WhatBecameOfTheInvitation::met($this->clients->whatStoodInTheWay($stack, $why));
-        }
+        return $this->work()->sent($stack, $session, WhoseYes::Nobodys, $this->invitation($asked, agreed: false));
     }
 
-    public function invite(Stack $stack, Session $session, AnInvitationAgreed $agreed): WhatBecameOfTheInvitation
+    /** @return WhatBecameOfTheWork<AnInvitation> */
+    public function invite(Stack $stack, Session $session, AnInvitationAgreed $agreed): WhatBecameOfTheWork
     {
-        try {
-            return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
-                $this->invitation($agreed->asked(), agreed: true),
-                IdempotencyKey::from($this->entropy->nonce())->sent(),
-                WhoseYes::APersons,
-            ));
-        } catch (CertificateWasRefused|RequestFailed $why) {
-            return $this->refusal($why);
-        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse $why) {
-            return WhatBecameOfTheInvitation::met($this->clients->whatStoodInTheWay($stack, $why));
-        }
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, $this->invitation($agreed->asked(), agreed: true));
     }
 
-    public function takeThePasswordOff(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheInvitation
+    /** @return WhatBecameOfTheWork<AnInvitation> */
+    public function takeThePasswordOff(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheWork
     {
-        try {
-            return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
-                new ReissueAction(name: $who->name()),
-                IdempotencyKey::from($this->entropy->nonce())->sent(),
-                WhoseYes::APersons,
-            ));
-        } catch (CertificateWasRefused|RequestFailed $why) {
-            return $this->refusal($why);
-        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse $why) {
-            return WhatBecameOfTheInvitation::met($this->clients->whatStoodInTheWay($stack, $why));
-        }
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new ReissueAction(name: $who->name()));
     }
 
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheInvitation
+    /** @return WhatBecameOfTheWork<AnInvitation> */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork
     {
         try {
-            return $this->outcome($stack, $session, $job);
-        } catch (CertificateWasRefused|RequestFailed $why) {
-            return $this->refusal($why);
-        } catch (ApiVersionMismatch|Unreachable|UnreadableResponse|UnexpectedKind|InvitationIsUnreadable|InvitationSaysNothing $why) {
-            return WhatBecameOfTheInvitation::met($this->clients->whatStoodInTheWay($stack, $why));
+            return $this->work()->followed($stack, $session, $job, static fn(Envelope $envelope): AnInvitation => Invitations::in($envelope));
+        } catch (InvitationIsUnreadable|InvitationSaysNothing $why) {
+            return WhatBecameOfTheWork::met($this->clients->whatStoodInTheWay($stack, $why));
         }
     }
 
@@ -171,47 +139,8 @@ final readonly class Ushers implements Inviting
         );
     }
 
-    /**
-     * What the stack says about the work, with only `NoSuchJob` caught.
-     *
-     * Apart from {@see self::whatBecameOf()} for {@see Menders::standing()}'s
-     * reason: a name the stack does not recognise is its answer that it has no
-     * outcome, and belongs with the states rather than with the failures.
-     */
-    private function outcome(Stack $stack, Session $session, Job $job): WhatBecameOfTheInvitation
+    private function work(): TheWorkAsked
     {
-        try {
-            return GatedClient::of($this->clients, $stack, $session)->whatBecameOf($job->shown())->answering(
-                stillRunning: static fn(): WhatBecameOfTheInvitation => WhatBecameOfTheInvitation::underway($job),
-                finished: static fn(Envelope $envelope): WhatBecameOfTheInvitation
-                    => WhatBecameOfTheInvitation::answered(Invitations::in($envelope)),
-                ended: static fn(string|UnrecognisedWord $why): WhatBecameOfTheInvitation => WhatBecameOfTheInvitation::ended(WhyItEnded::of($why)),
-            );
-        } catch (NoSuchJob) {
-            return WhatBecameOfTheInvitation::noOutcome();
-        }
-    }
-
-    /**
-     * The handle an action was answered with, or the stack not having answered in a way this can follow.
-     *
-     * @param Envelope<mixed> $envelope
-     */
-    private function underway(Envelope $envelope): WhatBecameOfTheInvitation
-    {
-        try {
-            return WhatBecameOfTheInvitation::underway(Handles::in($envelope));
-        } catch (ApiVersionMismatch|UnexpectedKind|HandleIsUnreadable|JobHasNoName $why) {
-            return WhatBecameOfTheInvitation::met(WhatTheReachMet::byItself($why));
-        }
-    }
-
-    /**
-     * What a request the stack turned down means: its own words, where
-     * {@see WhatARefusalMeant::inItsWords()} finds one, or an obstacle.
-     */
-    private function refusal(CertificateWasRefused|RequestFailed $why): WhatBecameOfTheInvitation
-    {
-        return WhatARefusalMeant::inItsWords($why, refused: WhatBecameOfTheInvitation::refused(...), met: WhatBecameOfTheInvitation::met(...));
+        return new TheWorkAsked($this->clients, $this->entropy);
     }
 }

@@ -14,7 +14,7 @@ namespace Modules\Kernel\Api;
  * **Every act is work the stack names and this follows.** The stack answers
  * each with a handle, and the invitation arrives through
  * {@see self::whatBecameOf()} once the work is done. So each answers
- * {@see WhatBecameOfTheInvitation}, whose first arm is the handle. Who is in
+ * {@see WhatBecameOfTheWork}, whose first arm is the handle. Who is in
  * is a reading, answered at once.
  *
  * **Sending takes an {@see AnInvitationAgreed}**, which only a rehearsal of the
@@ -27,15 +27,31 @@ interface Inviting
     /** Read everybody the media server holds an account for, or come away with a reason. */
     public function whoIsIn(Stack $stack, Session $session): WhatWasFoundOfTheMembers;
 
-    /** Ask what inviting them would come to, making nothing. */
-    public function wouldInvite(Stack $stack, Session $session, AnInvitationAskedFor $asked): WhatBecameOfTheInvitation;
+    /**
+     * Ask what inviting them would come to, making nothing.
+     *
+     * @return WhatBecameOfTheWork<AnInvitation>
+     */
+    public function wouldInvite(Stack $stack, Session $session, AnInvitationAskedFor $asked): WhatBecameOfTheWork;
 
-    /** Invite them, as the rehearsal the operator was shown described. */
-    public function invite(Stack $stack, Session $session, AnInvitationAgreed $agreed): WhatBecameOfTheInvitation;
+    /**
+     * Invite them, as the rehearsal the operator was shown described.
+     *
+     * @return WhatBecameOfTheWork<AnInvitation>
+     */
+    public function invite(Stack $stack, Session $session, AnInvitationAgreed $agreed): WhatBecameOfTheWork;
 
-    /** Take the password off their account, so they choose a new one; answered with an invitation to hand over. */
-    public function takeThePasswordOff(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheInvitation;
+    /**
+     * Take the password off their account, so they choose a new one; answered with an invitation to hand over.
+     *
+     * @return WhatBecameOfTheWork<AnInvitation>
+     */
+    public function takeThePasswordOff(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheWork;
 
-    /** What became of work one of the three started, by the handle it answered with. */
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheInvitation;
+    /**
+     * What became of work one of the three started, by the handle it answered with.
+     *
+     * @return WhatBecameOfTheWork<AnInvitation>
+     */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork;
 }

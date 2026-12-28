@@ -24,7 +24,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\TheSurvey;
-use Modules\Kernel\Api\WhatBecameOfTheMove;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AwaitsAnOutcome;
@@ -146,7 +146,7 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
                 $this->leaveIt();
                 $this->reported($this->put(
                     $mode,
-                    fn(Stack $stack, Session $session): WhatBecameOfTheMove => $this->movingIn->wouldMoveIn($stack, $session, $by),
+                    fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->movingIn->wouldMoveIn($stack, $session, $by),
                 ));
 
                 return;
@@ -175,7 +175,7 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
 
         $this->reported($this->put(
             $agreed->by()->value,
-            fn(Stack $stack, Session $session): WhatBecameOfTheMove => $this->movingIn->moveIn($stack, $session, $agreed),
+            fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->movingIn->moveIn($stack, $session, $agreed),
         ));
     }
 
@@ -267,7 +267,7 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
     /**
      * One act put to the stack, with the session this device holds for it.
      *
-     * @param Closure(Stack, Session): WhatBecameOfTheMove $asking
+     * @param Closure(Stack, Session): WhatBecameOfTheWork<AMove> $asking
      */
     private function put(string $mode, Closure $asking): TheMoveTurnedOutToBe
     {
@@ -280,8 +280,12 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
         );
     }
 
-    /** What the stack said, as the screen draws it, following the work it names and holding what to agree to. */
-    private function shown(WhatBecameOfTheMove $became, Stack $stack, Session $session, string $mode): TheMoveTurnedOutToBe
+    /**
+     * What the stack said, as the screen draws it, following the work it names and holding what to agree to.
+     *
+     * @param WhatBecameOfTheWork<AMove> $became
+     */
+    private function shown(WhatBecameOfTheWork $became, Stack $stack, Session $session, string $mode): TheMoveTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job) use ($mode): TheMoveTurnedOutToBe {

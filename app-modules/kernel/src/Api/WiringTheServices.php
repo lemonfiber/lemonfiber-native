@@ -17,15 +17,31 @@ namespace Modules\Kernel\Api;
  */
 interface WiringTheServices
 {
-    /** Start a wiring run. */
-    public function wire(Stack $stack, Session $session): WhatBecameOfTheWiring;
+    /**
+     * Start a wiring run.
+     *
+     * @return WhatBecameOfTheWork<TheWiring>
+     */
+    public function wire(Stack $stack, Session $session): WhatBecameOfTheWork;
 
-    /** Ask what adopting the operator's own edits as the expected state would keep and wire, writing nothing. */
-    public function rehearseAdopting(Stack $stack, Session $session): WhatBecameOfTheWiring;
+    /**
+     * Ask what adopting the operator's own edits as the expected state would keep and wire, writing nothing.
+     *
+     * @return WhatBecameOfTheWork<TheWiring>
+     */
+    public function rehearseAdopting(Stack $stack, Session $session): WhatBecameOfTheWork;
 
-    /** Adopt the operator's own edits as the expected state, as the rehearsal on the screen described it. */
-    public function adopt(Stack $stack, Session $session): WhatBecameOfTheWiring;
+    /**
+     * Adopt the operator's own edits as the expected state, as the rehearsal on the screen described it.
+     *
+     * @return WhatBecameOfTheWork<TheWiring>
+     */
+    public function adopt(Stack $stack, Session $session): WhatBecameOfTheWork;
 
-    /** What became of the run, by the handle it answered with. */
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWiring;
+    /**
+     * What became of the run, by the handle it answered with.
+     *
+     * @return WhatBecameOfTheWork<TheWiring>
+     */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork;
 }

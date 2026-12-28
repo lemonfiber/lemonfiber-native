@@ -18,9 +18,17 @@ namespace Modules\Kernel\Api;
  */
 interface HandingOverADevice
 {
-    /** Ask where handing their device over stands; the stack takes it on, refuses, or is not reached. */
-    public function handOver(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheHandoff;
+    /**
+     * Ask where handing their device over stands; the stack takes it on, refuses, or is not reached.
+     *
+     * @return WhatBecameOfTheWork<AHandoff>
+     */
+    public function handOver(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheWork;
 
-    /** What became of that asking, by the handle it answered. */
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheHandoff;
+    /**
+     * What became of that asking, by the handle it answered.
+     *
+     * @return WhatBecameOfTheWork<AHandoff>
+     */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork;
 }

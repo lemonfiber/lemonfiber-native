@@ -13,7 +13,7 @@ namespace Modules\Kernel\Api;
  *
  * **The reading is answered at once; the removal is work to follow.** Reading
  * changes nothing and answers {@see WhatWasFoundOfTheUninstall}; the removal
- * answers {@see WhatBecameOfTheUninstall}, whose first arm is the handle
+ * answers {@see WhatBecameOfTheWork}, whose first arm is the handle
  * {@see self::whatBecameOf()} follows.
  *
  * **Taking it off takes an {@see AnUninstallAgreed}**, which only a reading can
@@ -24,9 +24,17 @@ interface TakingLemonfiberOff
     /** Read what that removal would come to, removing nothing, or come away with a reason. */
     public function surveyed(Stack $stack, Session $session, WhichRemoval $tier): WhatWasFoundOfTheUninstall;
 
-    /** Take it off, as the reading the operator was shown listed. */
-    public function takeItOff(Stack $stack, Session $session, AnUninstallAgreed $agreed): WhatBecameOfTheUninstall;
+    /**
+     * Take it off, as the reading the operator was shown listed.
+     *
+     * @return WhatBecameOfTheWork<AnUninstall>
+     */
+    public function takeItOff(Stack $stack, Session $session, AnUninstallAgreed $agreed): WhatBecameOfTheWork;
 
-    /** What became of the removal, by the handle it answered with. */
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheUninstall;
+    /**
+     * What became of the removal, by the handle it answered with.
+     *
+     * @return WhatBecameOfTheWork<AnUninstall>
+     */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork;
 }

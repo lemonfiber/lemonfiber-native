@@ -32,7 +32,7 @@ use Modules\Kernel\Api\TheServicesLeftRunning;
 use Modules\Kernel\Api\TheWiring;
 use Modules\Kernel\Api\Unfilled;
 use Modules\Kernel\Api\WhatBecameOfTheFill;
-use Modules\Kernel\Api\WhatBecameOfTheWiring;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItWouldBreak;
 use Modules\Kernel\Api\WhatNothingFills;
 use Modules\Kernel\Api\WhatSettledIt;
@@ -199,7 +199,7 @@ it('says so where the machine runs nothing to wire', function (): void {
 
 it('a machine that does not answer what it runs draws what stood in the way, and asks again for both', function (): void {
     $supervising = AStackThatSupervises::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer));
-    $wiring = AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')));
+    $wiring = AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')));
     $screen = theWiringScreen($wiring, supervising: $supervising);
     $screen->wire();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
@@ -226,7 +226,7 @@ it('a session the stack refuses on opening signs this device out before anything
 });
 
 it('starts a run, says it is working while it runs, and offers no second run meanwhile', function (): void {
-    $wiring = AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')));
+    $wiring = AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')));
     $screen = theWiringScreen($wiring);
     $screen->wire();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
@@ -238,7 +238,7 @@ it('starts a run, says it is working while it runs, and offers no second run mea
 });
 
 it('draws every connection in the state the stack gave it, skipped apart from failed and a changed value as kept', function (): void {
-    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered(aRunOfEveryConnection())));
+    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered(aRunOfEveryConnection())));
     $run = theRunDrawn($screen);
 
     expect(array_map(static fn(AConnectionAsShown $connection): string => $connection->stateSaid, $run->connections))->toBe([
@@ -271,7 +271,7 @@ it('draws every connection in the state the stack gave it, skipped apart from fa
 });
 
 it('shows a service\'s rejection and every reason in the stack\'s own words', function (): void {
-    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered(aRunOfEveryConnection())));
+    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered(aRunOfEveryConnection())));
     $run = theRunDrawn($screen);
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
@@ -283,7 +283,7 @@ it('shows a service\'s rejection and every reason in the stack\'s own words', fu
 });
 
 it('shows what the service holds beside what lemonfiber would write, and offers nothing to put it back', function (): void {
-    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered(aRunOfEveryConnection())));
+    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered(aRunOfEveryConnection())));
     $run = theRunDrawn($screen);
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
@@ -296,7 +296,7 @@ it('shows what the service holds beside what lemonfiber would write, and offers 
 });
 
 it('says what a warning breaks and what puts it right, and nothing of the kind where nothing breaks', function (): void {
-    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered(aRunOfEveryConnection())));
+    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered(aRunOfEveryConnection())));
     $run = theRunDrawn($screen);
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
@@ -308,8 +308,8 @@ it('says what a warning breaks and what puts it right, and nothing of the kind w
 
 it('says whether drift could be judged, and that a run which could not is its own answer', function (): void {
     $unjudged = TheWiring::written(HowDriftWasJudged::Unassessable, aConnectionEnded('A', HowAConnectionEnded::plainly(WhereAConnectionStands::AlreadyWired)));
-    $judged = theRunDrawn(theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered(aRunOfEveryConnection()))));
-    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered($unjudged)));
+    $judged = theRunDrawn(theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered(aRunOfEveryConnection()))));
+    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered($unjudged)));
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
     $said = array_search(__('stacks.wiring.unassessable'), $drawn, strict: true);
@@ -322,8 +322,8 @@ it('says whether drift could be judged, and that a run which could not is its ow
 
 it('labels a rehearsed run as one before anything else, and a run that wrote as nothing of the kind', function (): void {
     $rehearsed = TheWiring::rehearsed(HowDriftWasJudged::Assessed, aConnectionEnded('A', HowAConnectionEnded::wouldWire('8989', '8990')));
-    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered($rehearsed)));
-    $written = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered(aRunOfEveryConnection())));
+    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered($rehearsed)));
+    $written = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered(aRunOfEveryConnection())));
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
     $label = array_search(__('stacks.wiring.rehearsed'), $drawn, strict: true);
@@ -336,13 +336,13 @@ it('labels a rehearsed run as one before anything else, and a run that wrote as 
 });
 
 it('says so where a run attempted no connection', function (): void {
-    $empty = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered(TheWiring::written(HowDriftWasJudged::Assessed))));
+    $empty = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered(TheWiring::written(HowDriftWasJudged::Assessed))));
 
     expect(WhatTheDeviceWouldDraw::by($empty)->said())->toContain(__('stacks.wiring.no_connections'));
 });
 
 it('shows a request the stack turned down in its own words', function (): void {
-    $screen = theWiringScreen(AStackThatWires::answering(WhatBecameOfTheWiring::refused(ARefusalInItsWords::said('Nothing here to wire', '', WhatTheRefusalNamed::nothing()))));
+    $screen = theWiringScreen(AStackThatWires::answering(WhatBecameOfTheWork::refused(ARefusalInItsWords::said('Nothing here to wire', '', WhatTheRefusalNamed::nothing()))));
     $screen->wire();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
@@ -358,7 +358,7 @@ it('shows a request the stack turned down in its own words', function (): void {
 });
 
 it('says the stack has no outcome for a run it no longer knows, which is not a refusal', function (): void {
-    $wiring = AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')));
+    $wiring = AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')));
     $screen = theScreenAfterWiring($wiring);
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('stacks.wiring.no_outcome'))
@@ -369,9 +369,9 @@ it('says the stack has no outcome for a run it no longer knows, which is not a r
 
 it('asks after a run only while it runs', function (): void {
     $wiring = AStackThatWires::answering(
-        WhatBecameOfTheWiring::underway(Job::named('j-1')),
-        WhatBecameOfTheWiring::underway(Job::named('j-1')),
-        WhatBecameOfTheWiring::answered(aRunOfEveryConnection()),
+        WhatBecameOfTheWork::underway(Job::named('j-1')),
+        WhatBecameOfTheWork::underway(Job::named('j-1')),
+        WhatBecameOfTheWork::answered(aRunOfEveryConnection()),
     );
     $screen = theWiringScreen($wiring);
     $screen->wire();
@@ -386,7 +386,7 @@ it('asks after a run only while it runs', function (): void {
 });
 
 it('starts a second run afresh, letting go of the one it followed', function (): void {
-    $wiring = AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered(aRunOfEveryConnection()));
+    $wiring = AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered(aRunOfEveryConnection()));
     $screen = theWiringScreen($wiring);
     $screen->wire();
     $screen->wire();
@@ -396,7 +396,7 @@ it('starts a second run afresh, letting go of the one it followed', function ():
 });
 
 it('a run the stack could not be reached for is an obstacle that can be asked again, and what the run says after is drawn', function (): void {
-    $wiring = AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::underway(Job::named('j-1')));
+    $wiring = AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::underway(Job::named('j-1')));
     $jobs = AJobThatSays::eachSaying(['j-1' => [WhatWasHeardFromAJob::said('Reading the services'), WhatWasHeardFromAJob::said('Still reading'), WhatWasHeardFromAJob::said('Wiring Sonarr to qBittorrent')]]);
     $screen = theWiringScreen($wiring, jobs: $jobs);
     $screen->wire();
@@ -436,7 +436,7 @@ function aStepTheWiringRunSays(string $id, string $said): string
 }
 
 it('what a run says while an obstacle stands is drawn on the first wake after asking again, each line once and in order', function (): void {
-    $wiring = AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), WhatBecameOfTheWiring::underway(Job::named('j-1')));
+    $wiring = AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), WhatBecameOfTheWork::underway(Job::named('j-1')));
     MockClient::destroyGlobal();
     $stream = MockClient::global([
         MockResponse::make(AStreamStillOpen::after(aStepTheWiringRunSays('run-1', 'Reading the services'))),
@@ -461,7 +461,7 @@ it('what a run says while an obstacle stands is drawn on the first wake after as
 
 it('asking again reads the services afresh and keeps the report a run came to', function (): void {
     $supervising = AStackThatSupervises::with(WhatAMachineRuns::twoThings());
-    $wiring = AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered(aRunOfEveryConnection()));
+    $wiring = AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered(aRunOfEveryConnection()));
     $screen = theWiringScreen($wiring, supervising: $supervising);
     $screen->wire();
     $screen->whileItRuns();
@@ -488,7 +488,7 @@ it('asking again before anything was drawn reads the services, and starts nothin
 });
 
 it('asking again lets go of an obstacle met starting a run, and does not start one', function (): void {
-    $wiring = AStackThatWires::answering(WhatBecameOfTheWiring::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)));
+    $wiring = AStackThatWires::answering(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)));
     $screen = theWiringScreen($wiring);
     $screen->wire();
 
@@ -521,7 +521,7 @@ it('a session that has ended asks the stack nothing', function (): void {
 
 it('says the session has ended when it is lost while a run is followed, and follows it no further', function (): void {
     $keychain = AKeychainInMemory::working();
-    $underway = WhatBecameOfTheWiring::underway(Job::named('j-1'));
+    $underway = WhatBecameOfTheWork::underway(Job::named('j-1'));
     $wiring = AStackThatWires::answering($underway, $underway);
     $screen = theWiringScreen($wiring, $keychain);
     $screen->answer();
@@ -559,7 +559,7 @@ it('draws an area the operator declared unmanaged as left alone in their words, 
         HowDriftWasJudged::Assessed,
         aConnectionEnded('Sonarr to qBittorrent', HowAConnectionEnded::because(WhereAConnectionStands::Observed, 'Tuned by hand for the seedbox')),
     );
-    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered($leftAlone)));
+    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered($leftAlone)));
     $shown = theRunDrawn($screen)->connections[0];
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
@@ -751,7 +751,7 @@ it('leaves what answers what as it was read where the stream says nothing of it'
 });
 
 it('leads to what the operator told lemonfiber to leave alone from a connection left alone by their declaration, and from no other', function (): void {
-    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered(aRunOfEveryConnection())));
+    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered(aRunOfEveryConnection())));
     $declared = [];
     $named = [];
 
@@ -766,7 +766,7 @@ it('leads to what the operator told lemonfiber to leave alone from a connection 
 });
 
 it('says beside the run it offers that the stack gives no bound for what a run disturbs, and says it no more while one runs', function (): void {
-    $screen = theWiringScreen(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1'))));
+    $screen = theWiringScreen(AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1'))));
     $offered = WhatTheDeviceWouldDraw::by($screen)->said();
     $screen->wire();
 
@@ -780,7 +780,7 @@ it('names each service a run could not stop again under the stack\'s reason, and
         aConnectionEnded('Gluetun into qBittorrent', HowAConnectionEnded::restarted('sabnzbd was left as it was')),
         aConnectionEnded('Gluetun into Transmission', HowAConnectionEnded::restarted('')),
     )->leaving(TheServicesLeftRunning::these(AServiceLeftRunning::said(ServiceId::called('sonarr'), 'the engine did not answer the stop')));
-    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered($run)));
+    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered($run)));
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
     expect(theRunDrawn($screen)->connections[0]->left)->toBe('sabnzbd was left as it was')
@@ -793,7 +793,7 @@ it('names each service a run could not stop again under the stack\'s reason, and
 });
 
 it('names no service left running where a run left none', function (): void {
-    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWiring::underway(Job::named('j-1')), WhatBecameOfTheWiring::answered(aRunOfEveryConnection())));
+    $screen = theScreenAfterWiring(AStackThatWires::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered(aRunOfEveryConnection())));
 
     expect(theRunDrawn($screen)->leftRunning)->toBe([])
         ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('plugins.proved.left_running'));
