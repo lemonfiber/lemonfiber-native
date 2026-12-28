@@ -19,6 +19,7 @@ use Modules\Kernel\Api\Settings;
 use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\WhatAChangeComesTo;
 use Modules\Kernel\Api\WhatASettingHolds;
+use Modules\Kernel\Api\WhatAStopReaches;
 use Modules\Kernel\Api\WhatItHoldsNow;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatToDoWithIt;
@@ -201,7 +202,7 @@ it('forgets what was coming down when the stop is put away', function (): void {
     expect($screen->comingDown)->toBeNull();
 });
 
-it('names what an update would interrupt inside the services it changes, and takes it with wait where they are let finish', function (): void {
+it('names what an update would interrupt anywhere in the stack, which all stops for its snapshot, and takes it with wait where they are let finish', function (): void {
     $keeping = AStackThatKeepsCurrent::with(TheUpkeepScreenOfTheLoft::anEveningWorthSpending());
     $comingDown = AStackThatSaysWhatIsComingDown::these(ADownloadItWouldInterrupt::inFlight('A film', HowADownloadComes::Usenet, 40));
     $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen($keeping, comingDown: $comingDown);
@@ -211,7 +212,7 @@ it('names what an update would interrupt inside the services it changes, and tak
 
     $screen->agree('for_the_downloads');
 
-    expect(namesIn($comingDown->asked()[0]->services()))->toBe(['jellyfin', 'sonarr'])
+    expect($comingDown->asked())->toEqual([WhatAStopReaches::theWholeStack()])
         ->and($drawn->said())->toContain(__('health.coming.line', ['name' => 'A film', 'progress' => 40, 'by' => Catalogue::words()->for('health.coming.by.usenet')]))
         ->and($drawn->offers())->toContain(__('health.coming.let_them_finish'), __('health.coming.go_ahead_now'))
         ->and($keeping->taken())->toHaveCount(1)
