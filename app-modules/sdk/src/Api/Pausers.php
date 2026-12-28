@@ -30,6 +30,7 @@ use Modules\Kernel\Api\WhatPausingComesTo;
 use Modules\Kernel\Api\WhatToDoWithTheDownloads;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -50,12 +51,12 @@ final readonly class Pausers implements PausingDownloads
 
     public function rehearse(Stack $stack, Session $session, WhatToDoWithTheDownloads $asked): Underway
     {
-        return $this->underway($stack, $session, $this->action($asked)->rehearsed());
+        return $this->underway($stack, $session, WhoseYes::Nobodys, $this->action($asked)->rehearsed());
     }
 
     public function carryOut(Stack $stack, Session $session, WhatPausingComesTo $offer): Underway
     {
-        return $this->underway($stack, $session, $this->action($offer->toCarryOut(), $offer->agreement()));
+        return $this->underway($stack, $session, WhoseYes::APersons, $this->action($offer->toCarryOut(), $offer->agreement()));
     }
 
     public function whatBecameOf(Stack $stack, Session $session, Job $job): HowPausingIsGoing
@@ -78,12 +79,13 @@ final readonly class Pausers implements PausingDownloads
         };
     }
 
-    private function underway(Stack $stack, Session $session, ActionRequest $action): Underway
+    private function underway(Stack $stack, Session $session, WhoseYes $yes, ActionRequest $action): Underway
     {
         try {
             return Underway::as(Handles::in(GatedClient::of($this->clients, $stack, $session)->act(
                 $action,
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                $yes,
             )));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return Underway::met(WhatARefusalMeant::obstacle($why));

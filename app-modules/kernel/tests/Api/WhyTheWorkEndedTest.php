@@ -97,7 +97,7 @@ function whatEachReadingIsHanded(object $outcome): array
 }
 
 it('finds every outcome that can end before it finished', function (): void {
-    expect(everyOutcomeThatEnds())->toHaveCount(21);
+    expect(everyOutcomeThatEnds())->toHaveCount(14);
 });
 
 it('hands every ended arm why the work ended, a reason this app has no word for as such, or nothing where the stack did not say', function (string $class): void {

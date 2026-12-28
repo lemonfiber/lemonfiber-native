@@ -8,6 +8,7 @@ use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowExtendingItIsGoing;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Nonce;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
@@ -170,7 +171,7 @@ it('says a run whose step was held did not hold, with the stack\'s reason and th
 });
 
 it('says the stack did not run it, in its own words, where it refused', function (): void {
-    $refusal = ARefusalInItsWords::said('The offer has moved', '', WhatTheRefusalNamed::nothing(), 'Rehearse it again');
+    $refusal = ARefusalInItsWords::said('The offer has moved', '', WhatTheRefusalNamed::nothing(), Remedy::of('Rehearse it again'));
     $extending = aStackThatRehearsesTheRun(HowExtendingItIsGoing::refused($refusal));
     $screen = theRunRehearsed($extending);
     $screen->agree();

@@ -17,7 +17,7 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheLibraries;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
-use Modules\Kernel\Api\WhatBecameOfTheInvitation;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Kernel\Api\WhatWasGranted;
 use Modules\Kernel\Api\WhereTheInvitationStands;
@@ -89,7 +89,7 @@ function annaRehearsedInAnUnnamedWord(AStackThatInvites $inviting): AskingSomebo
 
 it('shows a rehearsal in a word this app has no word for, says the app must be updated to send it, and sends nothing', function (WhatBecomesOfUnrated $unrated, WhetherTheyCanAsk $linked, ?HowTheHouseholdAsks $asking): void {
     $rehearsal = annasRehearsalSaying($unrated, $linked, $asking);
-    $inviting = AStackThatInvites::answering(WhatBecameOfTheInvitation::underway(Job::named('j-1')), WhatBecameOfTheInvitation::answered($rehearsal));
+    $inviting = AStackThatInvites::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered($rehearsal));
     $screen = annaRehearsedInAnUnnamedWord($inviting);
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
@@ -107,7 +107,7 @@ it('shows a rehearsal in a word this app has no word for, says the app must be u
 
 it('sends the same rehearsal once every word of it is one this app reads', function (): void {
     $rehearsal = annasRehearsalSaying(WhatBecomesOfUnrated::HeldBack, WhetherTheyCanAsk::NotTried, null);
-    $inviting = AStackThatInvites::answering(WhatBecameOfTheInvitation::underway(Job::named('j-1')), WhatBecameOfTheInvitation::answered($rehearsal));
+    $inviting = AStackThatInvites::answering(WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::answered($rehearsal));
     $screen = annaRehearsedInAnUnnamedWord($inviting);
 
     expect(WhatTheDeviceWouldDraw::by($screen)->offers())->toContain(__('stacks.invitation.send', ['name' => 'anna']));

@@ -10,6 +10,7 @@ use function it;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Operator\Internal\Presenters\HowTheRunReads;
 use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
@@ -27,7 +28,7 @@ function everythingTheRunHolds(TheRunTurnedOutToBe $run): array
 
 it('says each state of a run apart, and only its own', function (): void {
     $reads = new HowTheRunReads();
-    $refusal = ARefusalInItsWords::said('The tunnel is already down', '', WhatTheRefusalNamed::nothing(), 'Bring it up first');
+    $refusal = ARefusalInItsWords::said('The tunnel is already down', '', WhatTheRefusalNamed::nothing(), Remedy::of('Bring it up first'));
 
     expect(everythingTheRunHolds($reads->notAsked()))->toBe([true, true, false, false, false, false])
         ->and(everythingTheRunHolds($reads->running()))->toBe([true, true, true, false, false, false])

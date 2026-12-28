@@ -17,6 +17,7 @@ use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
@@ -43,6 +44,7 @@ use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheProofsAnActOwed;
 use Tests\Support\TheWordCarriedOut;
+use Tests\Support\WaysOut;
 use Tests\Support\WhatTheContractAccepts;
 
 // The EnteringASecret contract, run against the adapter and against the fake.
@@ -182,7 +184,7 @@ function whatEnteringCameTo(WhatBecameOfTheWork $became): string
             iterator_count($entered->settings()->secrets()),
         )),
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
-        refused: static fn(ARefusalInItsWords $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused: %s / %s', $why->summary(), $why->remedy())),
+        refused: static fn(ARefusalInItsWords $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused: %s / %s', $why->summary(), WaysOut::of($why))),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
     )->said;
 }
@@ -278,7 +280,7 @@ it('reads a refusal as the stack\'s own sentence and remedy, whether it refused 
 
     expect(whatEnteringCameTo(aKeeperAnswered($refused)->enter(aStackASecretIsEnteredOn(), theSessionASecretIsEnteredWith(), theTunnelsKey())))->toBe($said)
         ->and(whatEnteringCameTo(aKeeperAnswered($refused)->whatBecameOf(aStackASecretIsEnteredOn(), theSessionASecretIsEnteredWith(), Job::named('a-job'))))->toBe($said)
-        ->and(whatEnteringCameTo(AStackThatTakesASecret::sayingAtOnce(WhatBecameOfTheWork::refused(ARefusalInItsWords::said('vpn.key already holds a value', 'Entering a secret gives one that is missing and replaces none.', WhatTheRefusalNamed::nothing(), 'Replace it at the stack\'s terminal')))->enter(aStackASecretIsEnteredOn(), theSessionASecretIsEnteredWith(), theTunnelsKey())))->toBe($said);
+        ->and(whatEnteringCameTo(AStackThatTakesASecret::sayingAtOnce(WhatBecameOfTheWork::refused(ARefusalInItsWords::said('vpn.key already holds a value', 'Entering a secret gives one that is missing and replaces none.', WhatTheRefusalNamed::nothing(), Remedy::of('Replace it at the stack\'s terminal'))))->enter(aStackASecretIsEnteredOn(), theSessionASecretIsEnteredWith(), theTunnelsKey())))->toBe($said);
 });
 
 it('comes away with the obstacle where the stack could not be asked or its work read', function (MockResponse $answered, KindOfObstacle $kind): void {

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\HandingOver;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\WhatTheHandoverDid;
 use Modules\Operator\Internal\AsText;
+use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Modules\Operator\Internal\ViewModels\WhatTheHandoverShows;
 
 /**
@@ -41,21 +43,21 @@ final readonly class HowAHandoverReads
             touched: $this->files($did),
             touchedSaid: $this->touchedSaid($did),
             touchedNothingSaid: $installing ? 'stacks.handed_over.touched_nothing.install' : 'stacks.handed_over.touched_nothing.remove',
-            refused: '',
+            refused: null,
             metSaid: '',
         );
     }
 
     /** The stack answered and would not, in its own words. */
-    public function refused(string $name, string $said): WhatTheHandoverShows
+    public function refused(string $name, ARefusalInItsWords $said): WhatTheHandoverShows
     {
-        return $this->didNot($name, $said, '');
+        return $this->didNot($name, new HowARefusalReads()->inItsWords($said), '');
     }
 
     /** It never got an answer, and this is what the operator met. */
     public function met(string $name, Obstacle $why): WhatTheHandoverShows
     {
-        return $this->didNot($name, '', $why->said());
+        return $this->didNot($name, null, $why->said());
     }
 
     /**
@@ -66,11 +68,11 @@ final readonly class HowAHandoverReads
      */
     public function signedOut(string $name): WhatTheHandoverShows
     {
-        return $this->didNot($name, '', '');
+        return $this->didNot($name, null, '');
     }
 
     /** Neither arm of an act that did not happen has a standing, a file, or a start. */
-    private function didNot(string $name, string $refused, string $metSaid): WhatTheHandoverShows
+    private function didNot(string $name, ?ARefusalAsShown $refused, string $metSaid): WhatTheHandoverShows
     {
         return new WhatTheHandoverShows(
             headingSaid: 'stacks.handed_over.heading.did_not',

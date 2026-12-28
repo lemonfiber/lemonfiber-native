@@ -7,12 +7,14 @@ namespace Modules\Kernel\Tests\Api;
 use function expect;
 use function it;
 
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Form;
 use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\HowTheGuardIsGoing;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\WhatTheGuardSaw;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 
 use function sprintf;
 
@@ -24,7 +26,7 @@ function whichArmAGuardTakes(HowTheGuardIsGoing $going): string
     return $going->either(
         guarding: static fn(): TheWordCarriedOut => new TheWordCarriedOut('guarding'),
         sawItGo: static fn(WhatTheGuardSaw $saw): TheWordCarriedOut => new TheWordCarriedOut(sprintf('saw it go:%s', $saw->stoppedThem() ? 'stopped' : 'not stopped')),
-        refused: static fn(string $said): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused:%s', $said)),
+        refused: static fn(ARefusalInItsWords $said): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused:%s', $said->summary())),
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
         unknown: static fn(): TheWordCarriedOut => new TheWordCarriedOut('unknown'),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('met:%s', $why->kind()->value)),
@@ -36,7 +38,7 @@ it('each way a guard stands takes its own arm, and ended and unknown are two', f
 
     expect(whichArmAGuardTakes(HowTheGuardIsGoing::stillGuarding()))->toBe('guarding')
         ->and(whichArmAGuardTakes(HowTheGuardIsGoing::sawItGo($saw)))->toBe('saw it go:not stopped')
-        ->and(whichArmAGuardTakes(HowTheGuardIsGoing::refused('Nothing to guard.')))->toBe('refused:Nothing to guard.')
+        ->and(whichArmAGuardTakes(HowTheGuardIsGoing::refused(ARefusalInItsWords::said('Nothing to guard.', '', WhatTheRefusalNamed::nothing()))))->toBe('refused:Nothing to guard.')
         ->and(whichArmAGuardTakes(HowTheGuardIsGoing::noOutcome()))->toBe('ended')
         ->and(whichArmAGuardTakes(HowTheGuardIsGoing::unknown()))->toBe('unknown')
         ->and(whichArmAGuardTakes(HowTheGuardIsGoing::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))))->toBe(sprintf('met:%s', KindOfObstacle::StackDidNotAnswer->value));

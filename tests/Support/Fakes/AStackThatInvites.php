@@ -7,6 +7,7 @@ namespace Tests\Support\Fakes;
 use function array_shift;
 use function array_values;
 
+use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationAgreed;
 use Modules\Kernel\Api\AnInvitationAskedFor;
 use Modules\Kernel\Api\Inviting;
@@ -16,7 +17,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SomebodyInTheHousehold;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheMembers;
-use Modules\Kernel\Api\WhatBecameOfTheInvitation;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatWasFoundOfTheMembers;
 
 use function sprintf;
@@ -45,11 +46,15 @@ final class AStackThatInvites implements Inviting
     /** How many times who is in was read, which is how a screen that polls is caught. */
     private int $readings = 0;
 
-    /** @param list<WhatBecameOfTheInvitation> $answers */
+    /** @param list<WhatBecameOfTheWork<AnInvitation>> $answers */
     private function __construct(private array $answers, private readonly WhatWasFoundOfTheMembers $members) {}
 
-    /** A stack with nobody in yet that answers with these, one per thing asked, and then with nothing it recognises. */
-    public static function answering(WhatBecameOfTheInvitation ...$answers): self
+    /**
+     * A stack with nobody in yet that answers with these, one per thing asked, and then with nothing it recognises.
+     *
+     * @param WhatBecameOfTheWork<AnInvitation> ...$answers
+     */
+    public static function answering(WhatBecameOfTheWork ...$answers): self
     {
         return new self(array_values($answers), WhatWasFoundOfTheMembers::found(TheMembers::of()));
     }
@@ -57,7 +62,7 @@ final class AStackThatInvites implements Inviting
     /** A stack the operator could not reach, for the reason given, however it is asked. */
     public static function met(Obstacle $why): self
     {
-        return new self([WhatBecameOfTheInvitation::met($why), WhatBecameOfTheInvitation::met($why), WhatBecameOfTheInvitation::met($why)], WhatWasFoundOfTheMembers::met($why));
+        return new self([WhatBecameOfTheWork::met($why), WhatBecameOfTheWork::met($why), WhatBecameOfTheWork::met($why)], WhatWasFoundOfTheMembers::met($why));
     }
 
     /** The same stack, with these members in it. */
@@ -109,7 +114,8 @@ final class AStackThatInvites implements Inviting
         return $this->who;
     }
 
-    public function wouldInvite(Stack $stack, Session $session, AnInvitationAskedFor $asked): WhatBecameOfTheInvitation
+    /** @return WhatBecameOfTheWork<AnInvitation> */
+    public function wouldInvite(Stack $stack, Session $session, AnInvitationAskedFor $asked): WhatBecameOfTheWork
     {
         $this->asked[] = 'would';
         $this->rehearsed = $asked;
@@ -117,7 +123,8 @@ final class AStackThatInvites implements Inviting
         return $this->next();
     }
 
-    public function invite(Stack $stack, Session $session, AnInvitationAgreed $agreed): WhatBecameOfTheInvitation
+    /** @return WhatBecameOfTheWork<AnInvitation> */
+    public function invite(Stack $stack, Session $session, AnInvitationAgreed $agreed): WhatBecameOfTheWork
     {
         $this->asked[] = 'invite';
         $this->agreed = $agreed;
@@ -125,7 +132,8 @@ final class AStackThatInvites implements Inviting
         return $this->next();
     }
 
-    public function takeThePasswordOff(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheInvitation
+    /** @return WhatBecameOfTheWork<AnInvitation> */
+    public function takeThePasswordOff(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheWork
     {
         $this->asked[] = 'reset';
         $this->who = $who;
@@ -133,16 +141,21 @@ final class AStackThatInvites implements Inviting
         return $this->next();
     }
 
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheInvitation
+    /** @return WhatBecameOfTheWork<AnInvitation> */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork
     {
         $this->asked[] = sprintf('after:%s', $job->shown());
 
         return $this->next();
     }
 
-    /** The next answer in line, or the stack having no outcome once they have all been given. */
-    private function next(): WhatBecameOfTheInvitation
+    /**
+     * The next answer in line, or the stack having no outcome once they have all been given.
+     *
+     * @return WhatBecameOfTheWork<AnInvitation>
+     */
+    private function next(): WhatBecameOfTheWork
     {
-        return array_shift($this->answers) ?? WhatBecameOfTheInvitation::noOutcome();
+        return array_shift($this->answers) ?? WhatBecameOfTheWork::noOutcome();
     }
 }

@@ -37,7 +37,6 @@ use Tests\Support\Fakes\ArtworkHeldInMemory;
 use Tests\Support\Fakes\AStackThatFindsTitles;
 use Tests\Support\Fakes\AStackThatTakesAsks;
 use Tests\Support\Fakes\AStackWithPosters;
-use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\ThePicturesOnScreen;
 use Tests\Support\WhatTheDeviceWouldDraw;
@@ -76,7 +75,7 @@ function theSearchTabWhereWordsAreLacking(AStackThatFindsTitles $finding, ?ThePi
 function theFoundPageWhereWordsAreLacking(AStackThatTakesAsks $asking, AFoundTitle $title, ?ThePicturesItDraws $pictures = null): AskingForATitle
 {
     $keychain = aMemberSignedInWhereWordsAreLacking();
-    $screen = new AskingForATitle($asking, $pictures ?? ThePicturesOnScreen::none(), $keychain, SequencedEntropy::counting(), AroundThePhone::holding(StacksInMemory::holding(theHouseWithWordsThisAppLacks()), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
+    $screen = new AskingForATitle($asking, $pictures ?? ThePicturesOnScreen::none(), $keychain, AroundThePhone::holding(StacksInMemory::holding(theHouseWithWordsThisAppLacks()), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
     $screen->setParams(['stack' => theHouseWithWordsThisAppLacks()->id()->stored(), 'about' => $title->id()]);
     $screen->setData([
         WhatAFoundTitleIsOpenedWith::Kind->value => $title->kind()->value,

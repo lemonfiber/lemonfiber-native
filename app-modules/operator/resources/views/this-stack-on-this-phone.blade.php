@@ -48,8 +48,8 @@
 
         @if ($this->wakingSaid !== null)
             <x-design::notice tone="trouble">
-                @if ($this->wakingSaid->words !== '')
-                    <x-design::body>{{ $this->wakingSaid->words }}</x-design::body>
+                @if ($this->wakingSaid->refused !== null)
+                    <x-operator::refused-in-its-words :refused="$this->wakingSaid->refused" />
                 @else
                     <x-design::body>{{ __($this->wakingSaid->line, $this->wakingSaid->with) }}</x-design::body>
                 @endif

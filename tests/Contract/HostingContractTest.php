@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Modules\Kernel\Api\Address;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HandingOver;
 use Modules\Kernel\Api\Hosting;
@@ -25,6 +26,7 @@ use Modules\Sdk\Api\Keepers;
 use Modules\Sdk\Api\PinnedClients;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Support\AProblemSent;
 use Tests\Support\Fakes\AStackThatHosts;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
@@ -463,7 +465,7 @@ function whatCameOfHandingOver(Hosting $hosting, HandingOver $doing = HandingOve
             whereTheHandoverWrites($did),
             count($did->touched()) === 0 ? 'nothing' : implode(', ', iterator_to_array($did->touched(), preserve_keys: false)),
         )),
-        refused: static fn(string $said): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused: %s', $said)),
+        refused: static fn(ARefusalInItsWords $said): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused: %s', AProblemSent::whole($said))),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
     )->said;
 }
@@ -563,21 +565,10 @@ it('carries the stack\'s own words where it answered and would not', function ()
     // A guard asked to guard nothing, answered with an `error` envelope. The
     // machine said why, which is a different thing to show from a machine that
     // never answered.
-    $refusal = MockResponse::make((string) json_encode([
-        'api_version' => 1,
-        'kind' => 'error',
-        'data' => [
-            'code' => 'LF-HOST-003',
-            'severity' => 'error',
-            'state' => 'guided',
-            'summary' => 'The guard was not told what to guard',
-            'meaning' => 'A guard stops the forms it was started against.',
-            'remedy' => ['summary' => 'Name the forms to guard'],
-        ],
-    ]), 400);
+    $refusal = AProblemSent::answered('The guard was not told what to guard', 400);
 
-    foreach (everyWayOfHandingOver($refusal, HowTheHandoverWent::refused('The guard was not told what to guard')) as $which => $make) {
-        expect(whatCameOfHandingOver($make()))->toBe('refused: The guard was not told what to guard', $which);
+    foreach (everyWayOfHandingOver($refusal, HowTheHandoverWent::refused(AProblemSent::read('The guard was not told what to guard'))) as $which => $make) {
+        expect(whatCameOfHandingOver($make()))->toBe('refused: The guard was not told what to guard / Nothing was changed. / Look at what is there now | Do it at the terminal (lemonfiber doctor)', $which);
     }
 });
 

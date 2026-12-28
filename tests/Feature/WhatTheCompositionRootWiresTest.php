@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Bootstrap\Composition\CompositionRoot;
 use Bootstrap\Composition\NativePHP\TheLockIsOnTheGlass;
 use Bootstrap\Composition\NativePHP\TheOperatorIsHere;
+use Bootstrap\Composition\NativePHP\WhenAScreenComesToTheFront;
 use Bootstrap\Composition\NativePHP\WhenTheLockMoves;
 use Bootstrap\Composition\NativePHP\WhenThePlayerMoves;
 use Illuminate\Log\LogManager;
@@ -21,6 +22,8 @@ use Modules\Sdk\Api\ClientsThatAskTheDevice;
 use Modules\Sdk\Api\Listeners;
 use Modules\Sdk\Internal\WhatEachStackOffers;
 use Native\Mobile\Edge\TreeObservers;
+use Native\Mobile\Events\Screen\ScreenMounted;
+use Native\Mobile\Events\Screen\ScreenResumed;
 use Psr\Log\NullLogger;
 
 pest()->group('holds:bootstrap/Composition');
@@ -87,5 +90,7 @@ it('hears the lock and the player move once booted', function (): void {
     $heard = app('events')->getRawListeners();
 
     expect($heard[TheLockMoved::class] ?? [])->toContain(WhenTheLockMoves::class)
-        ->and($heard[ThePlayerMoved::class] ?? [])->toContain(WhenThePlayerMoves::class);
+        ->and($heard[ThePlayerMoved::class] ?? [])->toContain(WhenThePlayerMoves::class)
+        ->and($heard[ScreenMounted::class] ?? [])->toContain(WhenAScreenComesToTheFront::class)
+        ->and($heard[ScreenResumed::class] ?? [])->toContain(WhenAScreenComesToTheFront::class);
 });

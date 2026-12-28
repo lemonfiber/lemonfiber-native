@@ -13,6 +13,7 @@ use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\StreamInterrupted;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
+use Lemonfiber\Sdk\Generated\SeedAction;
 use Lemonfiber\Sdk\WhyNothingAnswered;
 
 use function mb_strtolower;
@@ -20,6 +21,7 @@ use function mb_strtolower;
 use Modules\Kernel\Api\Ability;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Session;
@@ -142,6 +144,19 @@ it('hands on the client pinned to the stack towards a path, asking the stack not
 
     expect($reaches->toString())->toBe('https://192.168.1.42:8443')
         ->and($reaches->pin()?->toString())->toBe(str_repeat('d', Fingerprint::CHARACTERS));
+});
+
+it('holds the attempt in hand the pinned clients hold, so confirming again keeps its key', function (): void {
+    $pinned = new PinnedClients();
+    $clients = new ClientsThatAskTheDevice($pinned, ADeviceOnANetwork::connected(), ALocalNetworkThat::letsItThrough(), new NotesKeptInMemory());
+    $first = IdempotencyKey::of(str_repeat('a', Nonce::SHORTEST));
+    $second = IdempotencyKey::of(str_repeat('b', Nonce::SHORTEST));
+
+    $clients->attemptInHand()->named(aStackOnTheShelf(), new SeedAction(), $first);
+
+    expect($pinned->attemptInHand()->named(aStackOnTheShelf(), new SeedAction(), $second)->sent())->toBe($first->sent())
+        ->and($clients->attemptInHand()->letGo())->toBeTrue()
+        ->and($pinned->attemptInHand()->named(aStackOnTheShelf(), new SeedAction(), $second)->sent())->toBe($second->sent());
 });
 
 /** What these clients note of a reach that ended this way, for a stack at this address. */

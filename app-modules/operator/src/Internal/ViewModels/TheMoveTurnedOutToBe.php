@@ -16,13 +16,13 @@ final readonly class TheMoveTurnedOutToBe implements SaysWhereTheWorkStands
     /**
      * @param WhereTheWorkStands $stands      where the work stands, and whether the stack could be asked at all
      * @param string            $mode      the word of the mode asked about, or empty where nothing has been
-     * @param string            $refusal   the stack's words turning the request down, or empty
+     * @param ARefusalAsShown|null            $refusal   the stack's refusal in its words, or nothing where it did not refuse
      * @param AMoveAsShown|null $move      where the move stands, or nothing where none has come back
      */
     public function __construct(
         public WhereTheWorkStands $stands,
         public string $mode,
-        public string $refusal,
+        public ?ARefusalAsShown $refusal,
         public ?AMoveAsShown $move,
     ) {}
 }

@@ -14,7 +14,7 @@ namespace Modules\Kernel\Api;
  * **Every act is work the stack names and this follows.** The stack answers
  * each with a handle, and the removal arrives through
  * {@see self::whatBecameOf()} once the work is done, so each answers
- * {@see WhatBecameOfTheRemoval}, whose first arm is the handle.
+ * {@see WhatBecameOfTheWork}, whose first arm is the handle.
  *
  * **Taking them out takes an {@see ARemovalAgreed}**, which only a reading
  * nobody agreed to can produce, so the person taken out is the person whose
@@ -22,12 +22,24 @@ namespace Modules\Kernel\Api;
  */
 interface RemovingSomebody
 {
-    /** Ask what taking them out would cost, taking nobody out. */
-    public function wouldRemove(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheRemoval;
+    /**
+     * Ask what taking them out would cost, taking nobody out.
+     *
+     * @return WhatBecameOfTheWork<ARemoval>
+     */
+    public function wouldRemove(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheWork;
 
-    /** Take them out, as the reading the operator was shown described. */
-    public function remove(Stack $stack, Session $session, ARemovalAgreed $agreed): WhatBecameOfTheRemoval;
+    /**
+     * Take them out, as the reading the operator was shown described.
+     *
+     * @return WhatBecameOfTheWork<ARemoval>
+     */
+    public function remove(Stack $stack, Session $session, ARemovalAgreed $agreed): WhatBecameOfTheWork;
 
-    /** What became of work one of the two started, by the handle it answered with. */
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheRemoval;
+    /**
+     * What became of work one of the two started, by the handle it answered with.
+     *
+     * @return WhatBecameOfTheWork<ARemoval>
+     */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork;
 }

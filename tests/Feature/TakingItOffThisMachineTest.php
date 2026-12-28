@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AnAmountOfRoom;
 use Modules\Kernel\Api\AnUninstall;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowBig;
 use Modules\Kernel\Api\HowMuchWasRead;
@@ -23,7 +24,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
-use Modules\Kernel\Api\WhatBecameOfTheUninstall;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatGoesAndWhatStays;
 use Modules\Kernel\Api\WhatIsNotLemonfibers;
 use Modules\Kernel\Api\WhatIsStillComing;
@@ -31,6 +32,7 @@ use Modules\Kernel\Api\WhatItCannotTake;
 use Modules\Kernel\Api\WhatItReaches;
 use Modules\Kernel\Api\WhatSortItIs;
 use Modules\Kernel\Api\WhatTakingItOffComesTo;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatToKnowFirst;
 use Modules\Kernel\Api\WhatWasLeftBehind;
 use Modules\Kernel\Api\WhereTakingItOffGot;
@@ -144,13 +146,17 @@ function aStackTakingItOffTo(WhatTakingItOffComesTo $reading, WhereTakingItOffGo
 {
     return AStackThatTakesItOff::reading(
         AnUninstall::of($reading, WhereTakingItOffGot::surveyed()),
-        WhatBecameOfTheUninstall::underway(Job::named('j-1')),
-        WhatBecameOfTheUninstall::answered(AnUninstall::of($reading, $got)),
+        WhatBecameOfTheWork::underway(Job::named('j-1')),
+        WhatBecameOfTheWork::answered(AnUninstall::of($reading, $got)),
     );
 }
 
-/** A stack reading that removal, then answering the yes as a case says. */
-function aStackReadingTheRemoval(WhatTakingItOffComesTo $reading, WhatBecameOfTheUninstall ...$answers): AStackThatTakesItOff
+/**
+ * A stack reading that removal, then answering the yes as a case says.
+ *
+ * @param WhatBecameOfTheWork<AnUninstall> ...$answers
+ */
+function aStackReadingTheRemoval(WhatTakingItOffComesTo $reading, WhatBecameOfTheWork ...$answers): AStackThatTakesItOff
 {
     return AStackThatTakesItOff::reading(AnUninstall::of($reading, WhereTakingItOffGot::surveyed()), ...$answers);
 }
@@ -220,7 +226,7 @@ function everythingTheUninstallScreenHolds(TakingItOffTurnedOutToBe $shown): arr
         'wasAgreed' => $shown->wasAgreed,
         'isWorking' => $shown->stands->isWorking(),
         'hasEnded' => $shown->stands->hasEnded(),
-        'refusal' => $shown->refusal,
+        'refusal' => $shown->refusal->said ?? '',
         'endsThisSession' => $shown->endsThisSession,
         'reading' => $reading instanceof TheReadingAsShown ? [
             $reading->tierSaid,
@@ -505,7 +511,7 @@ it('draws a yes the stack only rehearsed as that, with nothing gone', function (
 
 it('offers waiting and going ahead where downloads are still coming, chooses neither, and sends the one tapped', function (): void {
     $reading = aReadingOfTakingItOff(coming: [SomethingStillComing::named('A film', 40)]);
-    $waiting = aStackReadingTheRemoval($reading, WhatBecameOfTheUninstall::underway(Job::named('j-1')));
+    $waiting = aStackReadingTheRemoval($reading, WhatBecameOfTheWork::underway(Job::named('j-1')));
     $screen = aRemovalChosenAndRead($waiting, WhichRemoval::Services);
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
@@ -517,7 +523,7 @@ it('offers waiting and going ahead where downloads are still coming, chooses nei
 
     $screen->waitThenGo();
 
-    $now = aStackReadingTheRemoval($reading, WhatBecameOfTheUninstall::underway(Job::named('j-1')));
+    $now = aStackReadingTheRemoval($reading, WhatBecameOfTheWork::underway(Job::named('j-1')));
     aRemovalChosenAndRead($now, WhichRemoval::Services)->goAhead();
 
     expect($waiting->asked())->toBe(['read:services', 'take:services:services-3-lines:for_the_downloads'])
@@ -525,7 +531,7 @@ it('offers waiting and going ahead where downloads are still coming, chooses nei
 });
 
 it('holds the yes until a data location on a volume that unplugs is acknowledged apart', function (): void {
-    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(WhichRemoval::Media, volume: 'The data is on a network share'), WhatBecameOfTheUninstall::underway(Job::named('j-1')));
+    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(WhichRemoval::Media, volume: 'The data is on a network share'), WhatBecameOfTheWork::underway(Job::named('j-1')));
     $screen = aRemovalChosenAndRead($removing, WhichRemoval::Media);
     $before = WhatTheDeviceWouldDraw::by($screen);
     $screen->goAhead();
@@ -605,7 +611,7 @@ it('says after the configuration went that reaching the machine again needs it s
 it('says an unread answer after the configuration\'s yes is the way in having gone, lets the session go, and keeps the pairing', function (): void {
     $keychain = AKeychainInMemory::working();
     $stacks = StacksInMemory::holding(theMachineLemonfiberLeaves());
-    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(WhichRemoval::Configuration), WhatBecameOfTheUninstall::underway(Job::named('j-1')), WhatBecameOfTheUninstall::met(Obstacle::of(KindOfObstacle::CredentialWasRefused)));
+    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(WhichRemoval::Configuration), WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::CredentialWasRefused)));
     $screen = theTakingItOffScreen($removing, keychain: $keychain, stacks: $stacks);
     $screen->choose('configuration');
     $screen->answer();
@@ -623,7 +629,7 @@ it('says an unread answer after the configuration\'s yes is the way in having go
 });
 
 it('says the stack has no outcome for a yes it no longer knows, the way in gone with it where the configuration was agreed to', function (): void {
-    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(WhichRemoval::Configuration), WhatBecameOfTheUninstall::underway(Job::named('j-1')), WhatBecameOfTheUninstall::noOutcome());
+    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(WhichRemoval::Configuration), WhatBecameOfTheWork::underway(Job::named('j-1')), WhatBecameOfTheWork::noOutcome());
     $screen = aRemovalChosenAndRead($removing, WhichRemoval::Configuration);
     $screen->goAhead();
     $screen->whileItRuns();
@@ -642,7 +648,7 @@ it('says the stack has no outcome for a yes it no longer knows, the way in gone 
 });
 
 it('says no outcome without the way in where another removal was agreed to', function (): void {
-    $screen = aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheUninstall::noOutcome()), WhichRemoval::Services);
+    $screen = aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheWork::noOutcome()), WhichRemoval::Services);
     $screen->goAhead();
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('uninstall.after_configuration'))
@@ -650,7 +656,7 @@ it('says no outcome without the way in where another removal was agreed to', fun
 });
 
 it('draws a refusal in the stack\'s words, and offers choosing again rather than sending it again', function (): void {
-    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheUninstall::refused('The reading you agreed to no longer stands'));
+    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheWork::refused(ARefusalInItsWords::said('The reading you agreed to no longer stands', '', WhatTheRefusalNamed::nothing())));
     $screen = aRemovalChosenAndRead($removing, WhichRemoval::Services);
     $screen->goAhead();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
@@ -668,7 +674,7 @@ it('draws a refusal in the stack\'s words, and offers choosing again rather than
 
 it('says whether it was taken off could not be read where the yes met something, and never sends it again on its own', function (): void {
     $keychain = AKeychainInMemory::working();
-    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheUninstall::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)));
+    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)));
     $screen = aRemovalChosenAndRead($removing, WhichRemoval::Services, keychain: $keychain);
     $screen->goAhead();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
@@ -688,9 +694,9 @@ it('says whether it was taken off could not be read where the yes met something,
 it('asks after the same work again where following it met something, and changes nothing else while it runs', function (): void {
     $removing = aStackReadingTheRemoval(
         aReadingOfTakingItOff(),
-        WhatBecameOfTheUninstall::underway(Job::named('j-1')),
-        WhatBecameOfTheUninstall::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)),
-        WhatBecameOfTheUninstall::underway(Job::named('j-1')),
+        WhatBecameOfTheWork::underway(Job::named('j-1')),
+        WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)),
+        WhatBecameOfTheWork::underway(Job::named('j-1')),
     );
     $screen = aRemovalChosenAndRead($removing, WhichRemoval::Services);
     $screen->goAhead();
@@ -709,7 +715,7 @@ it('asks after the same work again where following it met something, and changes
 });
 
 it('sends the yes once, however often it is tapped', function (): void {
-    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheUninstall::underway(Job::named('j-1')));
+    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheWork::underway(Job::named('j-1')));
     $screen = aRemovalChosenAndRead($removing, WhichRemoval::Services);
     $screen->goAhead();
     $screen->goAhead();
@@ -763,7 +769,7 @@ it('a session that has ended asks the stack nothing, before the yes and at it', 
 
 it('says the session has ended when it is lost while a removal is followed, and follows it no further', function (): void {
     $keychain = AKeychainInMemory::working();
-    $underway = WhatBecameOfTheUninstall::underway(Job::named('j-1'));
+    $underway = WhatBecameOfTheWork::underway(Job::named('j-1'));
     $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(), $underway, $underway);
     $screen = aRemovalChosenAndRead($removing, WhichRemoval::Services, $keychain);
     $screen->goAhead();
@@ -793,11 +799,11 @@ it('holds each state and only its own', function (): void {
     $met = aRemovalChosenAndRead(AStackThatTakesItOff::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), WhichRemoval::Services);
     $signedOut = theTakingItOffScreen(aStackReadingTheRemoval(aReadingOfTakingItOff()), signedIn: false);
     $signedOut->choose('services');
-    $running = aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheUninstall::underway(Job::named('j-1'))), WhichRemoval::Services);
+    $running = aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheWork::underway(Job::named('j-1'))), WhichRemoval::Services);
     $running->goAhead();
-    $refused = aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheUninstall::refused('No')), WhichRemoval::Services);
+    $refused = aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheWork::refused(ARefusalInItsWords::said('No', '', WhatTheRefusalNamed::nothing()))), WhichRemoval::Services);
     $refused->goAhead();
-    $metAfter = aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheUninstall::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))), WhichRemoval::Services);
+    $metAfter = aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))), WhichRemoval::Services);
     $metAfter->goAhead();
     $done = aRemovalChosenAndRead(aStackTakingItOffTo(aReadingOfTakingItOff(), WhereTakingItOffGot::partial(
         NamedOnTheManifest::under('gone', 'lemonfiber-gluetun'),

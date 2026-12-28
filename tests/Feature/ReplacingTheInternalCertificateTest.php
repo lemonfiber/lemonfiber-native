@@ -21,6 +21,7 @@ use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Remarks;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
@@ -273,7 +274,7 @@ it('says each outcome short of replaced in its own words, with each holder and w
 ]);
 
 it('reads it again where the yes was refused because the reading moved, never as a failure, and offers the fresh reading', function (): void {
-    $moved = ARefusalInItsWords::said('What was agreed to is not what replacing the certificate would do now', '', WhatTheRefusalNamed::nothing(), 'Read the replacement again');
+    $moved = ARefusalInItsWords::said('What was agreed to is not what replacing the certificate would do now', '', WhatTheRefusalNamed::nothing(), Remedy::of('Read the replacement again'));
     $replacing = AStackThatReplacesItsCertificate::answering(WhatBecameOfTheWork::answered(theReplacementAsRead()), WhatBecameOfTheWork::moved($moved));
     $screen = theReplacementReadOn($replacing);
     $screen->agreeToReplace();

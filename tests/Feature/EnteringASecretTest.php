@@ -197,7 +197,7 @@ it('follows an entry the stack takes on, taking no other while it runs', functio
 });
 
 it('draws a refusal in the stack\'s own words, never with the value', function (): void {
-    $refused = ARefusalInItsWords::said('vpn.key is held already; change it at the terminal', '', WhatTheRefusalNamed::nothing(), '');
+    $refused = ARefusalInItsWords::said('vpn.key is held already; change it at the terminal', '', WhatTheRefusalNamed::nothing());
     $screen = thePageTheKeyIsEnteredOn(AStackThatTakesASecret::sayingAtOnce(WhatBecameOfTheWork::refused($refused)));
 
     theKeyTypedAndEntered($screen);

@@ -20,6 +20,7 @@ use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationAgreed;
 use Modules\Kernel\Api\AnInvitationAskedFor;
 use Modules\Kernel\Api\AnInvitationToHand;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Nonce;
@@ -31,7 +32,7 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheLibraries;
 use Modules\Kernel\Api\TheMembers;
-use Modules\Kernel\Api\WhatBecameOfTheInvitation;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Kernel\Api\WhereTheInvitationStands;
 use Modules\Kernel\Api\WhetherTheyCanAsk;
@@ -95,14 +96,18 @@ function itNamedTheAttempt(MockClient $mock): bool
     return is_string($key) && $key !== '';
 }
 
-/** Which arm an answer took, with what it carried. */
-function whereItGot(WhatBecameOfTheInvitation $became): string
+/**
+ * Which arm an answer took, with what it carried.
+ *
+ * @param WhatBecameOfTheWork<AnInvitation> $became
+ */
+function whereItGot(WhatBecameOfTheWork $became): string
 {
     return $became->either(
         underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('underway:%s', $job->shown())),
         answered: static fn(AnInvitation $invitation): TheWordCarriedOut => new TheWordCarriedOut(sprintf('answered:%s:%s', $invitation->toHand()->name(), $invitation->standing()->value)),
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
-        refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused:%s', $because)),
+        refused: static fn(ARefusalInItsWords $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused:%s', $because->summary())),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('met:%s', $why->kind()->name)),
     )->said;
 }
@@ -265,16 +270,16 @@ it('takes a password off by naming the person and nothing else, under a key', fu
         ->and(itNamedTheAttempt($mock))->toBeTrue();
 });
 
-it('hands on the stack\'s own sentence where it refuses the asking or the naming, and an obstacle otherwise', function (): void {
+it('hands on the stack\'s own words where it answers with a problem, and an obstacle otherwise', function (): void {
     $table = [
         [aRefusalAt(400, 'There is no library called Cartoons'), 'refused:There is no library called Cartoons'],
         [aRefusalAt(404, 'Nobody is called bob here'), 'refused:Nobody is called bob here'],
-        [MockResponse::make('`unrated` is neither `block` nor `allow`', 400), 'refused:`unrated` is neither `block` nor `allow`'],
+        [MockResponse::make('`unrated` is neither `block` nor `allow`', 400), 'met:StackDidNotAnswer'],
         [MockResponse::make('', 400), 'met:StackDidNotAnswer'],
-        [aRefusalAt(502, 'The media server did not answer'), 'met:StackDidNotAnswer'],
+        [aRefusalAt(502, 'The media server did not answer'), 'refused:The media server did not answer'],
         [aRefusalAt(399, 'Not a refusal'), 'met:AnswerCouldNotBeRead'],
         [aRefusalAt(499, 'The last refusal there is'), 'refused:The last refusal there is'],
-        [aRefusalAt(500, 'The first failure there is'), 'met:StackDidNotAnswer'],
+        [aRefusalAt(500, 'The first failure there is'), 'refused:The first failure there is'],
         [aRefusalAt(401, 'Who are you'), 'met:CredentialWasRefused'],
         [aRefusalAt(403, 'Not you'), 'met:NotForThisAccount'],
         [MockResponse::make('not json at all', 202), 'met:AnswerCouldNotBeRead'],

@@ -15,6 +15,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheForgetting;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Sdk\Internal\TheWorkAsked;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * Removing everything lemonfiber keeps through the SDK: the `forget` action without the yes, then with it, and followed.
@@ -28,7 +29,7 @@ final readonly class Forgetters implements Forgetting
      */
     public function whatWouldGo(Stack $stack, Session $session): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new ForgetAction());
+        return $this->work()->sent($stack, $session, WhoseYes::Nobodys, new ForgetAction());
     }
 
     /**
@@ -36,7 +37,7 @@ final readonly class Forgetters implements Forgetting
      */
     public function forget(Stack $stack, Session $session, ForgettingAgreed $agreed): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new ForgetAction(confirm: true));
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new ForgetAction(confirm: true));
     }
 
     /**

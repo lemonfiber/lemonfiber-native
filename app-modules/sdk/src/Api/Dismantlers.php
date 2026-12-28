@@ -8,31 +8,28 @@ use Lemonfiber\Sdk\Contract\Api;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Exception\ApiVersionMismatch;
 use Lemonfiber\Sdk\Exception\CertificateWasRefused;
-use Lemonfiber\Sdk\Exception\NoSuchJob;
 use Lemonfiber\Sdk\Exception\RequestFailed;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\UninstallAction;
-use Lemonfiber\Sdk\UnrecognisedWord;
+use Modules\Kernel\Api\AnUninstall;
 use Modules\Kernel\Api\AnUninstallAgreed;
 use Modules\Kernel\Api\Entropy;
-use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\Job;
-use Modules\Kernel\Api\JobHasNoName;
 use Modules\Kernel\Api\RoomSaysNothing;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TakingLemonfiberOff;
 use Modules\Kernel\Api\UninstallSaysNothing;
-use Modules\Kernel\Api\WhatBecameOfTheUninstall;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatWasFoundOfTheUninstall;
 use Modules\Kernel\Api\WhichRemoval;
 use Modules\Sdk\Api\Fields\UninstallField;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\TheWorkAsked;
 use Modules\Sdk\Internal\WhatARefusalMeant;
-use Modules\Sdk\Internal\WhatTheReachMet;
-use Modules\Sdk\Internal\WhyItEnded;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * The one place this application asks a stack what taking lemonfiber off would come to, and to do it.
@@ -43,8 +40,7 @@ use Modules\Sdk\Internal\WhyItEnded;
  * **The removal is the action, and it quotes the reading.** `uninstall` is
  * asked with the tier, the yes, the reading's name and whether to let what
  * is still coming down land, and the stack answers with a handle
- * {@see self::whatBecameOf()} follows. The yes carries a key, because it
- * changes the machine.
+ * {@see self::whatBecameOf()} follows.
  *
  * **A refusal keeps the stack's sentence**, for {@see Ushers}' reason: an
  * agreement missing where the library is taken, or naming a reading that no
@@ -71,81 +67,29 @@ final readonly class Dismantlers implements TakingLemonfiberOff
         }
     }
 
-    public function takeItOff(Stack $stack, Session $session, AnUninstallAgreed $agreed): WhatBecameOfTheUninstall
+    /** @return WhatBecameOfTheWork<AnUninstall> */
+    public function takeItOff(Stack $stack, Session $session, AnUninstallAgreed $agreed): WhatBecameOfTheWork
+    {
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new UninstallAction(
+            wait: $agreed->waiting()->waits(),
+            offer: $agreed->agreement(),
+            confirm: true,
+            tier: $agreed->tier()->value,
+        ));
+    }
+
+    /** @return WhatBecameOfTheWork<AnUninstall> */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork
     {
         try {
-            return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
-                new UninstallAction(
-                    wait: $agreed->waiting()->waits(),
-                    offer: $agreed->agreement(),
-                    confirm: true,
-                    tier: $agreed->tier()->value,
-                ),
-                IdempotencyKey::from($this->entropy->nonce())->sent(),
-            ));
-        } catch (CertificateWasRefused|RequestFailed $why) {
-            return $this->refusal($why);
-        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse $why) {
-            return WhatBecameOfTheUninstall::met($this->clients->whatStoodInTheWay($stack, $why));
+            return $this->work()->followed($stack, $session, $job, static fn(Envelope $envelope): AnUninstall => Uninstalls::in($envelope));
+        } catch (UninstallIsUnreadable|UninstallSaysNothing|RoomSaysNothing $why) {
+            return WhatBecameOfTheWork::met($this->clients->whatStoodInTheWay($stack, $why));
         }
     }
 
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheUninstall
+    private function work(): TheWorkAsked
     {
-        try {
-            return $this->outcome($stack, $session, $job);
-        } catch (CertificateWasRefused|RequestFailed $why) {
-            return $this->refusal($why);
-        } catch (ApiVersionMismatch|Unreachable|UnreadableResponse|UnexpectedKind|UninstallIsUnreadable|UninstallSaysNothing|RoomSaysNothing $why) {
-            return WhatBecameOfTheUninstall::met($this->clients->whatStoodInTheWay($stack, $why));
-        }
-    }
-
-    /**
-     * What the stack says about the work, with only `NoSuchJob` caught.
-     *
-     * Apart from {@see self::whatBecameOf()} for {@see Menders::standing()}'s
-     * reason: a name the stack does not recognise is its answer that it has no
-     * outcome, and belongs with the states rather than with the failures.
-     */
-    private function outcome(Stack $stack, Session $session, Job $job): WhatBecameOfTheUninstall
-    {
-        try {
-            return GatedClient::of($this->clients, $stack, $session)->whatBecameOf($job->shown())->answering(
-                stillRunning: static fn(): WhatBecameOfTheUninstall => WhatBecameOfTheUninstall::underway($job),
-                finished: static fn(Envelope $envelope): WhatBecameOfTheUninstall
-                    => WhatBecameOfTheUninstall::answered(Uninstalls::in($envelope)),
-                ended: static fn(string|UnrecognisedWord $why): WhatBecameOfTheUninstall => WhatBecameOfTheUninstall::ended(WhyItEnded::of($why)),
-            );
-        } catch (NoSuchJob) {
-            return WhatBecameOfTheUninstall::noOutcome();
-        }
-    }
-
-    /**
-     * The handle the action was answered with, or the stack not having answered in a way this can follow.
-     *
-     * @param Envelope<mixed> $envelope
-     */
-    private function underway(Envelope $envelope): WhatBecameOfTheUninstall
-    {
-        try {
-            return WhatBecameOfTheUninstall::underway(Handles::in($envelope));
-        } catch (ApiVersionMismatch|UnexpectedKind|HandleIsUnreadable|JobHasNoName $why) {
-            return WhatBecameOfTheUninstall::met(WhatTheReachMet::byItself($why));
-        }
-    }
-
-    /**
-     * What a request the stack turned down means: its own sentence, where
-     * {@see WhatARefusalMeant::inItsOwnWords()} finds one, or an obstacle.
-     */
-    private function refusal(CertificateWasRefused|RequestFailed $why): WhatBecameOfTheUninstall
-    {
-        $said = $why instanceof RequestFailed ? WhatARefusalMeant::inItsOwnWords($why) : null;
-
-        return $said === null
-            ? WhatBecameOfTheUninstall::met(WhatARefusalMeant::obstacle($why))
-            : WhatBecameOfTheUninstall::refused($said);
+        return new TheWorkAsked($this->clients, $this->entropy);
     }
 }

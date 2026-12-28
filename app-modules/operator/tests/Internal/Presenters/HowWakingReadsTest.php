@@ -26,6 +26,7 @@ use Modules\Kernel\Api\WhyNoEndpoint;
 use Modules\Operator\Internal\Presenters\HowWakingReads;
 use Modules\Operator\Internal\ViewModels\AChoiceOfASettingAsShown;
 use Modules\Operator\Internal\ViewModels\ALinkWithItsCode;
+use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Modules\Operator\Internal\ViewModels\ASettingAsShown;
 use Modules\Operator\Internal\ViewModels\HowWakingIsShown;
 use Modules\Operator\Internal\ViewModels\WhatWakingSaid;
@@ -113,15 +114,15 @@ it('offers the distributors to choose among on the app\'s settings, the one that
 it('says why waking stayed off in the stack\'s words where it refused, and in this app\'s everywhere else', function (WhyWakingStayedOff $why, WhatWakingSaid $said): void {
     expect(new HowWakingReads()->stayedOff($why))->toEqual($said);
 })->with([
-    'no key name' => [WhyWakingStayedOff::noKeyName(), new WhatWakingSaid(words: '', line: 'waking.no_key_name', with: [])],
-    'no endpoint' => [WhyWakingStayedOff::noEndpoint(WhyNoEndpoint::Dropped), new WhatWakingSaid(words: '', line: WhyNoEndpoint::Dropped->saidOnTheScreen(), with: [])],
-    'refused' => [WhyWakingStayedOff::refused(ARefusalInItsWords::said('That address is not https', '', WhatTheRefusalNamed::nothing())), new WhatWakingSaid(words: 'That address is not https', line: '', with: [])],
-    'signed out' => [WhyWakingStayedOff::met(Obstacle::of(KindOfObstacle::CredentialWasRefused)), new WhatWakingSaid(words: '', line: 'connection.session_has_ended', with: [])],
-    'not kept' => [WhyWakingStayedOff::notKept(), new WhatWakingSaid(words: '', line: 'waking.not_kept', with: [])],
+    'no key name' => [WhyWakingStayedOff::noKeyName(), new WhatWakingSaid(refused: null, line: 'waking.no_key_name', with: [])],
+    'no endpoint' => [WhyWakingStayedOff::noEndpoint(WhyNoEndpoint::Dropped), new WhatWakingSaid(refused: null, line: WhyNoEndpoint::Dropped->saidOnTheScreen(), with: [])],
+    'refused' => [WhyWakingStayedOff::refused(ARefusalInItsWords::said('That address is not https', '', WhatTheRefusalNamed::nothing())), new WhatWakingSaid(refused: new ARefusalAsShown(said: 'That address is not https', meaning: '', named: '', remedies: []), line: '', with: [])],
+    'signed out' => [WhyWakingStayedOff::met(Obstacle::of(KindOfObstacle::CredentialWasRefused)), new WhatWakingSaid(refused: null, line: 'connection.session_has_ended', with: [])],
+    'not kept' => [WhyWakingStayedOff::notKept(), new WhatWakingSaid(refused: null, line: 'waking.not_kept', with: [])],
 ]);
 
 it('says what stood in the way in this app\'s words where the stack was not reached', function (): void {
     $said = new HowWakingReads()->stayedOff(WhyWakingStayedOff::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)));
 
-    expect([$said->words, $said->line])->toBe(['', KindOfObstacle::StackDidNotAnswer->said()]);
+    expect([$said->refused, $said->line])->toBe([null, KindOfObstacle::StackDidNotAnswer->said()]);
 });

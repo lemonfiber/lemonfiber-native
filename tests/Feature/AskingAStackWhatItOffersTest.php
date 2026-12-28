@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Household\Internal\Screens\WhatYouCanWatch;
 use Modules\Kernel\Api\Address;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\KindOfObstacle;
@@ -14,7 +15,8 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
-use Modules\Kernel\Api\WhatBecameOfThePairingCode;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatToDoAboutPairing;
 use Modules\Kernel\Api\WhetherItIsOffered;
 use Modules\Kernel\Api\Whose;
@@ -74,7 +76,7 @@ function thePairingScreenAsking(KnowingWhatAStackOffers $offering, ?Stack $stack
     $keychain = $signedIn ? aKeychainHoldingASessionFor($stack) : AKeychainInMemory::working();
 
     $screen = new PairingAPhone(
-        AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfThePairingCode::refused('Not now')),
+        AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfTheWork::refused(ARefusalInItsWords::said('Not now', '', WhatTheRefusalNamed::nothing()))),
         ACodeOfWhatItWasGiven::working(),
         FrozenClock::at(Instant::atEpochSeconds(1_790_000_000)),
         AZoneThatIsSet::to('Europe/Amsterdam'),

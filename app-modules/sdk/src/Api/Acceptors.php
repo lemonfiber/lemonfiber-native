@@ -22,6 +22,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Sdk\Internal\TheWorkAsked;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * Accepting a warning through the SDK: the `accept` action for one check, and following it to the report it answers with.
@@ -38,7 +39,7 @@ final readonly class Acceptors implements Accepting
      */
     public function accept(Stack $stack, Session $session, Check $check): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new AcceptAction(disruptive: false, check: $check->shown()));
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new AcceptAction(disruptive: false, check: $check->shown()));
     }
 
     /**

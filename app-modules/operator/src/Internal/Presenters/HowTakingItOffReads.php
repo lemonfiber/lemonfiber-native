@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\AnAmountOfRoom;
 use Modules\Kernel\Api\AnUninstall;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\HowBig;
 use Modules\Kernel\Api\NamedOnTheManifest;
 use Modules\Kernel\Api\Obstacle;
@@ -15,6 +16,7 @@ use Modules\Kernel\Api\WhatTakingItOffComesTo;
 use Modules\Kernel\Api\WhatWasLeftBehind;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AsText;
+use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Modules\Operator\Internal\ViewModels\ASizeAsShown;
 use Modules\Operator\Internal\ViewModels\OneLineItReachesAsShown;
 use Modules\Operator\Internal\ViewModels\SomethingComingAsShown;
@@ -66,9 +68,9 @@ final readonly class HowTakingItOffReads
     }
 
     /** The stack refused the yes, and this is its reason. */
-    public function refused(string $because): TakingItOffTurnedOutToBe
+    public function refused(ARefusalInItsWords $because): TakingItOffTurnedOutToBe
     {
-        return $this->without(WhereTheWorkStands::answered(), wasAgreed: true, refusal: $because);
+        return $this->without(WhereTheWorkStands::answered(), wasAgreed: true, refusal: new HowARefusalReads()->inItsWords($because));
     }
 
     /**
@@ -105,7 +107,7 @@ final readonly class HowTakingItOffReads
             stands: WhereTheWorkStands::answered(),
             chosen: true,
             wasAgreed: $agreed,
-            refusal: '',
+            refusal: null,
             endsThisSession: $did?->isFinished === true && $manifest->tier()->takesWhatAdmitsThisApp(),
             reading: $this->reading($manifest),
             did: $did,
@@ -248,7 +250,7 @@ final readonly class HowTakingItOffReads
         WhereTheWorkStands $stands,
         bool $chosen = true,
         bool $wasAgreed = false,
-        string $refusal = '',
+        ?ARefusalAsShown $refusal = null,
         bool $endsThisSession = false,
     ): TakingItOffTurnedOutToBe {
         return new TakingItOffTurnedOutToBe(

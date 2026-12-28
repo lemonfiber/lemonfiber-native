@@ -45,6 +45,7 @@ use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\Quoted;
 use Modules\Sdk\Internal\Signers;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -109,12 +110,12 @@ final readonly class Extenders implements ExtendingTheStack
 
     public function rehearseInstalling(Stack $stack, Session $session, APluginSource $source): HowExtendingItIsGoing
     {
-        return $this->asked($stack, $session, new PluginInstallAction(source: $source->said(), signers: Signers::named($source->signers())));
+        return $this->asked($stack, $session, WhoseYes::Nobodys, new PluginInstallAction(source: $source->said(), signers: Signers::named($source->signers())));
     }
 
     public function install(Stack $stack, Session $session, APluginInstallAgreed $agreed): HowExtendingItIsGoing
     {
-        return $this->asked($stack, $session, new PluginInstallAction(
+        return $this->asked($stack, $session, WhoseYes::APersons, new PluginInstallAction(
             offer: $agreed->agreement(),
             source: $agreed->source()->said(),
             signers: Signers::named($agreed->source()->signers()),
@@ -127,12 +128,12 @@ final readonly class Extenders implements ExtendingTheStack
     {
         $source = APluginSource::toUpdate($plugin)->signedBy($signers);
 
-        return $this->asked($stack, $session, new PluginUpdateAction(plugin: $plugin->id(), source: $source->said(), signers: Signers::named($source->signers())));
+        return $this->asked($stack, $session, WhoseYes::Nobodys, new PluginUpdateAction(plugin: $plugin->id(), source: $source->said(), signers: Signers::named($source->signers())));
     }
 
     public function update(Stack $stack, Session $session, APluginUpdateAgreed $agreed): HowExtendingItIsGoing
     {
-        return $this->asked($stack, $session, new PluginUpdateAction(
+        return $this->asked($stack, $session, WhoseYes::APersons, new PluginUpdateAction(
             offer: $agreed->agreement(),
             plugin: $agreed->plugin(),
             source: $agreed->source()->said(),
@@ -144,32 +145,32 @@ final readonly class Extenders implements ExtendingTheStack
 
     public function rehearseRemoving(Stack $stack, Session $session, APlugin $plugin): HowExtendingItIsGoing
     {
-        return $this->asked($stack, $session, new PluginRemoveAction(plugin: $plugin->id()));
+        return $this->asked($stack, $session, WhoseYes::Nobodys, new PluginRemoveAction(plugin: $plugin->id()));
     }
 
     public function remove(Stack $stack, Session $session, APluginRemovalAgreed $agreed): HowExtendingItIsGoing
     {
-        return $this->asked($stack, $session, new PluginRemoveAction(offer: $agreed->agreement(), plugin: $agreed->plugin()));
+        return $this->asked($stack, $session, WhoseYes::APersons, new PluginRemoveAction(offer: $agreed->agreement(), plugin: $agreed->plugin()));
     }
 
     public function readProving(Stack $stack, Session $session, APlugin $plugin): HowExtendingItIsGoing
     {
-        return $this->asked($stack, $session, new PluginProveAction(plugin: $plugin->id()));
+        return $this->asked($stack, $session, WhoseYes::Nobodys, new PluginProveAction(plugin: $plugin->id()));
     }
 
     public function prove(Stack $stack, Session $session, APluginProofAgreed $agreed): HowExtendingItIsGoing
     {
-        return $this->asked($stack, $session, new PluginProveAction(offer: $agreed->agreement(), plugin: $agreed->plugin()));
+        return $this->asked($stack, $session, WhoseYes::APersons, new PluginProveAction(offer: $agreed->agreement(), plugin: $agreed->plugin()));
     }
 
     public function rehearseRunning(Stack $stack, Session $session, APlugin $plugin, ARecipe $recipe): HowExtendingItIsGoing
     {
-        return $this->asked($stack, $session, new PluginRunAction(plugin: $plugin->id(), recipe: $recipe->toRun()));
+        return $this->asked($stack, $session, WhoseYes::Nobodys, new PluginRunAction(plugin: $plugin->id(), recipe: $recipe->toRun()));
     }
 
     public function run(Stack $stack, Session $session, ARecipeRunAgreed $agreed): HowExtendingItIsGoing
     {
-        return $this->asked($stack, $session, new PluginRunAction(
+        return $this->asked($stack, $session, WhoseYes::APersons, new PluginRunAction(
             offer: $agreed->agreement(),
             plugin: $agreed->plugin(),
             recipe: $agreed->recipe(),
@@ -198,12 +199,13 @@ final readonly class Extenders implements ExtendingTheStack
      * A refusal of the asking itself is the stack's answer about the plugin,
      * kept in its words as one of the work would be.
      */
-    private function asked(Stack $stack, Session $session, PluginInstallAction|PluginUpdateAction|PluginRemoveAction|PluginProveAction|PluginRunAction $action): HowExtendingItIsGoing
+    private function asked(Stack $stack, Session $session, WhoseYes $yes, PluginInstallAction|PluginUpdateAction|PluginRemoveAction|PluginProveAction|PluginRunAction $action): HowExtendingItIsGoing
     {
         try {
             $envelope = GatedClient::of($this->clients, $stack, $session)->act(
                 $action,
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                $yes,
             );
 
             return HowExtendingItIsGoing::underway(Handles::in($envelope));

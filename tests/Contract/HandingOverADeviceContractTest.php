@@ -7,6 +7,7 @@ use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AHandoff;
 use Modules\Kernel\Api\AMomentAsWritten;
 use Modules\Kernel\Api\AnAddressToHand;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ASignedInDevice;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HandingOverADevice;
@@ -23,7 +24,7 @@ use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheClientsToHandOver;
 use Modules\Kernel\Api\TheSignedInDevices;
 use Modules\Kernel\Api\TheStepsOnTheirDevice;
-use Modules\Kernel\Api\WhatBecameOfTheHandoff;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatTheHandoffNeedsNext;
 use Modules\Kernel\Api\WhatToHandThem;
 use Modules\Kernel\Api\WhereTheHandoffStands;
@@ -31,6 +32,7 @@ use Modules\Sdk\Api\Connectors;
 use Modules\Sdk\Api\PinnedClients;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Support\AProblemSent;
 use Tests\Support\Fakes\AStackThatHandsDevicesOver;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
@@ -117,8 +119,9 @@ function theSameHandoff(): AHandoff
  * Both ways of handing a device over, each set up to say the same.
  *
  * @return array<string, Closure(): HandingOverADevice>
+ * @param WhatBecameOfTheWork<AHandoff> $became
  */
-function everyWayOfHandingADeviceOver(MockResponse $answered, WhatBecameOfTheHandoff $became): array
+function everyWayOfHandingADeviceOver(MockResponse $answered, WhatBecameOfTheWork $became): array
 {
     return [
         'the fake' => static fn(): HandingOverADevice => AStackThatHandsDevicesOver::whichTookItOn($became),
@@ -171,14 +174,18 @@ function everythingTheHandoffSays(AHandoff $handoff): string
     return implode("\n", $lines);
 }
 
-/** Any answer about a hand-off, folded to one line. */
-function saidOfTheHandoff(WhatBecameOfTheHandoff $became): string
+/**
+ * Any answer about a hand-off, folded to one line.
+ *
+ * @param WhatBecameOfTheWork<AHandoff> $became
+ */
+function saidOfTheHandoff(WhatBecameOfTheWork $became): string
 {
     return $became->either(
         underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('following %s', $job->shown())),
         answered: static fn(AHandoff $handoff): TheWordCarriedOut => new TheWordCarriedOut(everythingTheHandoffSays($handoff)),
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
-        refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', $because)),
+        refused: static fn(ARefusalInItsWords $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', AProblemSent::whole($because))),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
     )->said;
 }
@@ -202,7 +209,7 @@ function aHandoffTakenOn(): MockResponse
 }
 
 it('comes away from asking with the job the stack named', function (): void {
-    foreach (everyWayOfHandingADeviceOver(aHandoffTakenOn(), WhatBecameOfTheHandoff::noOutcome()) as $which => $build) {
+    foreach (everyWayOfHandingADeviceOver(aHandoffTakenOn(), WhatBecameOfTheWork::noOutcome()) as $which => $build) {
         expect(howTheHandoffWasAskedFor($build()))->toBe(sprintf('following %s', AStackThatHandsDevicesOver::THE_JOB), $which);
     }
 });
@@ -222,7 +229,7 @@ it('asks the hand-off action by the person\'s name, under a key of its own', fun
 it('reads where the hand-off stands and everything it hands over, in the stack\'s order', function (): void {
     $answered = MockResponse::make((string) json_encode(whatAStackAnswersAHandoffWith()));
 
-    foreach (everyWayOfHandingADeviceOver($answered, WhatBecameOfTheHandoff::answered(theSameHandoff())) as $which => $build) {
+    foreach (everyWayOfHandingADeviceOver($answered, WhatBecameOfTheWork::answered(theSameHandoff())) as $which => $build) {
         expect(whatBecameOfTheHandoff($build()))->toBe(
             "Sam|pending|The code went out and no device of theirs has signed in since.|AskAgain|https://den.local:8920|That address answers only on the home network.|1790798400\n"
             . "Open the app on their device and give it the server.\n"
@@ -270,18 +277,18 @@ it('reads every remedy the contract names', function (WhatTheHandoffNeedsNext $n
 
 it('hands on a refusal in the stack\'s own words, asking or following', function (): void {
     $said = 'Sam is not a name the media server knows';
-    $refused = static fn(): MockResponse => MockResponse::make($said, 422, ['Content-Type' => 'text/plain']);
-    $fake = AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::refused($said));
+    $refused = static fn(): MockResponse => AProblemSent::answered($said, 422);
+    $fake = AStackThatHandsDevicesOver::answering(WhatBecameOfTheWork::refused(AProblemSent::read($said)));
 
     MockClient::destroyGlobal();
     MockClient::global([$refused()]);
-    expect(howTheHandoffWasAskedFor(new Connectors(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', $said))
-        ->and(howTheHandoffWasAskedFor($fake))->toBe(sprintf('refused %s', $said));
+    expect(howTheHandoffWasAskedFor(new Connectors(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))))
+        ->and(howTheHandoffWasAskedFor($fake))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))));
 
     MockClient::destroyGlobal();
     MockClient::global([$refused()]);
-    expect(whatBecameOfTheHandoff(new Connectors(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', $said))
-        ->and(whatBecameOfTheHandoff($fake))->toBe(sprintf('refused %s', $said));
+    expect(whatBecameOfTheHandoff(new Connectors(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))))
+        ->and(whatBecameOfTheHandoff($fake))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))));
 });
 
 it('tells a refused session and a silent stack from a refusal', function (): void {
@@ -292,14 +299,14 @@ it('tells a refused session and a silent stack from a refusal', function (): voi
     ];
 
     foreach ($table as [$answered, $why]) {
-        foreach (everyWayOfHandingADeviceOver($answered, WhatBecameOfTheHandoff::met($why)) as $which => $build) {
+        foreach (everyWayOfHandingADeviceOver($answered, WhatBecameOfTheWork::met($why)) as $which => $build) {
             expect(whatBecameOfTheHandoff($build()))->toBe($why->kind()->name, $which);
         }
 
         MockClient::destroyGlobal();
         MockClient::global([$answered]);
         expect(howTheHandoffWasAskedFor(new Connectors(new PinnedClients(), SequencedEntropy::counting())))->toBe($why->kind()->name)
-            ->and(howTheHandoffWasAskedFor(AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::met($why))))->toBe($why->kind()->name);
+            ->and(howTheHandoffWasAskedFor(AStackThatHandsDevicesOver::answering(WhatBecameOfTheWork::met($why))))->toBe($why->kind()->name);
     }
 });
 
@@ -311,7 +318,7 @@ it('an asking answered with a handle it cannot follow is an answer it could not 
 });
 
 it('a hand-off still being worked out is its own answer, and one the stack forgot is ended', function (MockResponse $answered, string $said): void {
-    $became = $said === 'ended' ? WhatBecameOfTheHandoff::noOutcome() : WhatBecameOfTheHandoff::underway(Job::named(AStackThatHandsDevicesOver::THE_JOB));
+    $became = $said === 'ended' ? WhatBecameOfTheWork::noOutcome() : WhatBecameOfTheWork::underway(Job::named(AStackThatHandsDevicesOver::THE_JOB));
 
     foreach (everyWayOfHandingADeviceOver($answered, $became) as $which => $build) {
         expect(whatBecameOfTheHandoff($build()))->toBe($said, $which);
@@ -372,7 +379,7 @@ it('a payload that is not a hand-off at all is an answer it could not read', fun
 });
 
 it('the fake names each person asked for and each handle asked after', function (): void {
-    $handing = AStackThatHandsDevicesOver::whichTookItOn(WhatBecameOfTheHandoff::noOutcome());
+    $handing = AStackThatHandsDevicesOver::whichTookItOn(WhatBecameOfTheWork::noOutcome());
     howTheHandoffWasAskedFor($handing);
     howTheHandoffWasAskedFor($handing);
     whatBecameOfTheHandoff($handing);

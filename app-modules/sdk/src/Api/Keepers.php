@@ -19,12 +19,12 @@ use Modules\Kernel\Api\Hosting;
 use Modules\Kernel\Api\HostingAgreed;
 use Modules\Kernel\Api\HowTheHandoverWent;
 use Modules\Kernel\Api\IdempotencyKey;
-use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatKeepsRunning;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * The one place this application asks a machine what it keeps running.
@@ -100,32 +100,14 @@ final readonly class Keepers implements Hosting
                     HandingOver::Remove => new HostingRemoveAction(kept: $agreed->named()),
                 },
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             );
 
             return HowTheHandoverWent::did(Handovers::in($envelope));
         } catch (CertificateWasRefused|RequestFailed $why) {
-            return $this->refusedWith($why);
+            return WhatARefusalMeant::inItsWords($why, refused: HowTheHandoverWent::refused(...), met: HowTheHandoverWent::met(...));
         } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|HostingIsUnreadable $why) {
             return HowTheHandoverWent::met($this->clients->whatStoodInTheWay($stack, $why));
         }
-    }
-
-    /**
-     * The stack's own words for why it would not, or the obstacle the refusal was.
-     *
-     * A machine that is not the one paired, a refused session and a refused
-     * account are read first, because any words beside them are about the
-     * connection rather than about the command.
-     */
-    private function refusedWith(CertificateWasRefused|RequestFailed $why): HowTheHandoverWent
-    {
-        $met = WhatARefusalMeant::obstacle($why);
-        $said = $why instanceof RequestFailed ? $why->said() : null;
-
-        if ($met->kind() !== KindOfObstacle::StackDidNotAnswer || $said === null) {
-            return HowTheHandoverWent::met($met);
-        }
-
-        return HowTheHandoverWent::refused($said);
     }
 }

@@ -18,7 +18,7 @@ use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheLinks;
 use Modules\Kernel\Api\TheWiring;
 use Modules\Kernel\Api\WhatBecameOfTheFill;
-use Modules\Kernel\Api\WhatBecameOfTheWiring;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItWouldBreak;
 use Modules\Kernel\Api\WhatNothingFills;
 use Modules\Kernel\Api\WhereAConnectionStands;
@@ -75,10 +75,10 @@ function whatAdoptingDid(): TheWiring
 function aStackThatAdopts(): AStackThatWires
 {
     return AStackThatWires::answering(
-        WhatBecameOfTheWiring::underway(Job::named('a-rehearsal')),
-        WhatBecameOfTheWiring::answered(whatAdoptingWouldDo()),
-        WhatBecameOfTheWiring::underway(Job::named('an-adoption')),
-        WhatBecameOfTheWiring::answered(whatAdoptingDid()),
+        WhatBecameOfTheWork::underway(Job::named('a-rehearsal')),
+        WhatBecameOfTheWork::answered(whatAdoptingWouldDo()),
+        WhatBecameOfTheWork::underway(Job::named('an-adoption')),
+        WhatBecameOfTheWork::answered(whatAdoptingDid()),
     );
 }
 
@@ -148,9 +148,9 @@ it('sends no yes while the rehearsal of adopting is still being asked, and sends
 
 it('offers no adopting yes after a wiring run sent while adopting was being rehearsed', function (): void {
     $wiring = AStackThatWires::answering(
-        WhatBecameOfTheWiring::underway(Job::named('a-rehearsal')),
-        WhatBecameOfTheWiring::underway(Job::named('a-run')),
-        WhatBecameOfTheWiring::answered(whatAdoptingWouldDo()),
+        WhatBecameOfTheWork::underway(Job::named('a-rehearsal')),
+        WhatBecameOfTheWork::underway(Job::named('a-run')),
+        WhatBecameOfTheWork::answered(whatAdoptingWouldDo()),
     );
     $screen = theScreenThatAdopts($wiring);
     $screen->rehearseAdopting();
@@ -164,8 +164,8 @@ it('offers no adopting yes after a wiring run sent while adopting was being rehe
 
 it('offers no adopting yes after a wiring run, even one that only rehearsed', function (): void {
     $wiring = AStackThatWires::answering(
-        WhatBecameOfTheWiring::underway(Job::named('a-run')),
-        WhatBecameOfTheWiring::answered(whatAdoptingWouldDo()),
+        WhatBecameOfTheWork::underway(Job::named('a-run')),
+        WhatBecameOfTheWork::answered(whatAdoptingWouldDo()),
     );
     $screen = theScreenThatAdopts($wiring);
     $screen->wire();
@@ -178,8 +178,8 @@ it('offers no adopting yes after a wiring run, even one that only rehearsed', fu
 
 it('offers no adopting yes where the stack answered the rehearsal with what it wrote', function (): void {
     $wiring = AStackThatWires::answering(
-        WhatBecameOfTheWiring::underway(Job::named('a-rehearsal')),
-        WhatBecameOfTheWiring::answered(whatAdoptingDid()),
+        WhatBecameOfTheWork::underway(Job::named('a-rehearsal')),
+        WhatBecameOfTheWork::answered(whatAdoptingDid()),
     );
     $screen = theScreenThatAdopts($wiring);
     $screen->rehearseAdopting();

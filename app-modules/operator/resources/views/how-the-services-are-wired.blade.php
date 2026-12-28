@@ -153,7 +153,7 @@
                  something to try again. --}}
             <x-design::notice>
                 <x-design::strong>{{ __('stacks.wiring.refused') }}</x-design::strong>
-                <x-design::body>{{ $this->howItIsGoing()->refusal }}</x-design::body>
+                <x-operator::refused-in-its-words :refused="$this->howItIsGoing()->refusal" />
             </x-design::notice>
         @elseif ($this->howItIsGoing()->wiring !== null)
             {{-- A run that only said what it would do says so before anything

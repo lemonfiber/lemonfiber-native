@@ -9,6 +9,7 @@ use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Kernel\Api\AMove;
 use Modules\Kernel\Api\AMoveAgreed;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\HowOftenAScreenLooks;
@@ -23,7 +24,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\TheSurvey;
-use Modules\Kernel\Api\WhatBecameOfTheMove;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AwaitsAnOutcome;
@@ -145,7 +146,7 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
                 $this->leaveIt();
                 $this->reported($this->put(
                     $mode,
-                    fn(Stack $stack, Session $session): WhatBecameOfTheMove => $this->movingIn->wouldMoveIn($stack, $session, $by),
+                    fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->movingIn->wouldMoveIn($stack, $session, $by),
                 ));
 
                 return;
@@ -174,7 +175,7 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
 
         $this->reported($this->put(
             $agreed->by()->value,
-            fn(Stack $stack, Session $session): WhatBecameOfTheMove => $this->movingIn->moveIn($stack, $session, $agreed),
+            fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->movingIn->moveIn($stack, $session, $agreed),
         ));
     }
 
@@ -266,7 +267,7 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
     /**
      * One act put to the stack, with the session this device holds for it.
      *
-     * @param Closure(Stack, Session): WhatBecameOfTheMove $asking
+     * @param Closure(Stack, Session): WhatBecameOfTheWork<AMove> $asking
      */
     private function put(string $mode, Closure $asking): TheMoveTurnedOutToBe
     {
@@ -279,8 +280,12 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
         );
     }
 
-    /** What the stack said, as the screen draws it, following the work it names and holding what to agree to. */
-    private function shown(WhatBecameOfTheMove $became, Stack $stack, Session $session, string $mode): TheMoveTurnedOutToBe
+    /**
+     * What the stack said, as the screen draws it, following the work it names and holding what to agree to.
+     *
+     * @param WhatBecameOfTheWork<AMove> $became
+     */
+    private function shown(WhatBecameOfTheWork $became, Stack $stack, Session $session, string $mode): TheMoveTurnedOutToBe
     {
         return $became->either(
             underway: function (Job $job) use ($mode): TheMoveTurnedOutToBe {
@@ -298,7 +303,7 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
                 return new HowAMoveReads()->answered($move);
             },
             ended: static fn(?WhyTheWorkEnded $why): TheMoveTurnedOutToBe => new HowAMoveReads()->ended($why, $mode),
-            refused: static fn(string $because): TheMoveTurnedOutToBe => new HowAMoveReads()->refused($because, $mode),
+            refused: static fn(ARefusalInItsWords $because): TheMoveTurnedOutToBe => new HowAMoveReads()->refused($because, $mode),
             met: function (Obstacle $why) use ($stack, $session, $mode): TheMoveTurnedOutToBe {
                 $this->letGoOfTheSession($why, $stack, $session);
 

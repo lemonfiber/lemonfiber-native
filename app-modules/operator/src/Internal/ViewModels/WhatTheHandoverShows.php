@@ -33,7 +33,7 @@ final readonly class WhatTheHandoverShows
      * @param list<string> $touched            every file written or taken back, as the stack named them
      * @param string       $touchedSaid        the key each file is shown under, taking `:file`
      * @param string       $touchedNothingSaid the key for no file at all
-     * @param string       $refused            the stack's own words for why it would not, or empty
+     * @param ?ARefusalAsShown $refused        why the stack would not, in its words, or nothing where it did
      * @param string       $metSaid            the key for what the operator met instead, or empty
      */
     public function __construct(
@@ -47,7 +47,7 @@ final readonly class WhatTheHandoverShows
         public array $touched,
         public string $touchedSaid,
         public string $touchedNothingSaid,
-        public string $refused,
+        public ?ARefusalAsShown $refused,
         public string $metSaid,
     ) {}
 }

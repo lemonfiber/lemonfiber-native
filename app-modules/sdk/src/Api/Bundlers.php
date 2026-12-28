@@ -31,6 +31,7 @@ use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatFilenamesShow;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -64,6 +65,7 @@ final readonly class Bundlers implements AskingForHelp
             $envelope = $client->act(
                 $this->arguments($asked),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             );
 
             return Underway::as(Handles::in($envelope));

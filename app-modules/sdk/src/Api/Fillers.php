@@ -29,6 +29,7 @@ use Modules\Kernel\Api\WhyTheFillWasTurnedDown;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * {@see ChoosingAFiller}, answered by asking the stack.
@@ -52,7 +53,7 @@ final readonly class Fillers implements ChoosingAFiller
 
     public function whatItWouldComeTo(Stack $stack, Session $session, Capability $capability, ServiceId $service): WhatBecameOfTheFill
     {
-        return $this->asking($stack, $session, new WiringFillAction(
+        return $this->asking($stack, $session, WhoseYes::Nobodys, new WiringFillAction(
             service: $service->named(),
             capability: $capability->named(),
         ));
@@ -60,7 +61,7 @@ final readonly class Fillers implements ChoosingAFiller
 
     public function choose(Stack $stack, Session $session, AFillAgreed $agreed): WhatBecameOfTheFill
     {
-        return $this->asking($stack, $session, new WiringFillAction(
+        return $this->asking($stack, $session, WhoseYes::APersons, new WiringFillAction(
             service: $agreed->service()->named(),
             offer: $agreed->offer(),
             reason: $agreed->reason() === '' ? null : $agreed->reason(),
@@ -69,7 +70,7 @@ final readonly class Fillers implements ChoosingAFiller
     }
 
     /** The one call both methods make. */
-    private function asking(Stack $stack, Session $session, WiringFillAction $asked): WhatBecameOfTheFill
+    private function asking(Stack $stack, Session $session, WhoseYes $yes, WiringFillAction $asked): WhatBecameOfTheFill
     {
         $client = GatedClient::of($this->clients, $stack, $session);
 
@@ -77,6 +78,7 @@ final readonly class Fillers implements ChoosingAFiller
             $envelope = $client->act(
                 $asked,
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                $yes,
             );
 
             // Inside the same `try` as the call, for {@see Adjustments}'

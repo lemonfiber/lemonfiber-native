@@ -37,6 +37,7 @@ use Modules\Kernel\Api\WhatToDoWithIt;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\Quoted;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -131,11 +132,8 @@ final readonly class Supervisors implements Supervising
         try {
             $envelope = $client->act(
                 $this->action($agreed),
-                // Built inline rather than into a variable. A key held for the
-                // length of a method is a key a second statement can reach, and
-                // this method's whole obligation is that no second send ever
-                // sees the first one's name.
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             );
 
             return Underway::as(Handles::in($envelope));
@@ -154,6 +152,7 @@ final readonly class Supervisors implements Supervising
             $envelope = $client->act(
                 $this->action($agreed)->rehearsed(),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::Nobodys,
             );
 
             return Underway::as(Handles::in($envelope));

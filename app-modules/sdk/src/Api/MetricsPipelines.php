@@ -26,6 +26,7 @@ use Modules\Kernel\Api\WhatTheMetricsSay;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\TheWorkAsked;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * The one place this application asks a stack how its metrics pipeline stands, writes its scrape targets and dashboards again through `metrics-regenerate` and proves it through `metrics-prove`.
@@ -52,7 +53,7 @@ final readonly class MetricsPipelines implements GatheringMetrics
      */
     public function regenerate(Stack $stack, Session $session): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new MetricsRegenerateAction());
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new MetricsRegenerateAction());
     }
 
     /**
@@ -60,7 +61,7 @@ final readonly class MetricsPipelines implements GatheringMetrics
      */
     public function prove(Stack $stack, Session $session): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new MetricsProveAction());
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new MetricsProveAction());
     }
 
     /**

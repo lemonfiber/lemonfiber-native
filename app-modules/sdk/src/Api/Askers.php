@@ -23,6 +23,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\UnitOfTitle;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Override;
 
 /**
@@ -30,8 +31,7 @@ use Override;
  *
  * No `name` is sent, so the core asks as the member the session belongs to.
  * No season is named either, which asks for every season of a series not
- * already here or on its way. Music and books are asked for with their unit. The rehearsal sends nothing and carries a key of its own, since a
- * rehearsal sent twice still changes nothing. A title whose kind or unit is a
+ * already here or on its way. Music and books are asked for with their unit. A title whose kind or unit is a
  * word this app has no word for is never asked for.
  */
 final readonly class Askers implements AskingForTitles
@@ -41,13 +41,13 @@ final readonly class Askers implements AskingForTitles
     #[Override]
     public function rehearse(Stack $stack, Session $session, AFoundTitle $title): HowAnAskWent
     {
-        return $this->act($stack, $session, $this->askFor($title)->rehearsed(), IdempotencyKey::from($this->entropy->nonce()));
+        return $this->act($stack, $session, WhoseYes::Nobodys, $this->askFor($title)->rehearsed());
     }
 
     #[Override]
-    public function ask(Stack $stack, Session $session, AFoundTitle $title, IdempotencyKey $key): HowAnAskWent
+    public function ask(Stack $stack, Session $session, AFoundTitle $title): HowAnAskWent
     {
-        return $this->act($stack, $session, $this->askFor($title), $key);
+        return $this->act($stack, $session, WhoseYes::APersons, $this->askFor($title));
     }
 
     private function askFor(AFoundTitle $title): AskAction
@@ -60,12 +60,12 @@ final readonly class Askers implements AskingForTitles
         );
     }
 
-    private function act(Stack $stack, Session $session, AskAction $action, IdempotencyKey $key): HowAnAskWent
+    private function act(Stack $stack, Session $session, WhoseYes $yes, AskAction $action): HowAnAskWent
     {
         $client = GatedClient::of($this->clients, $stack, $session);
 
         try {
-            return HowAnAskWent::answered(WhatAnAskCameToRead::in($client->act($action, $key->sent())));
+            return HowAnAskWent::answered(WhatAnAskCameToRead::in($client->act($action, IdempotencyKey::from($this->entropy->nonce())->sent(), $yes)));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return HowAnAskWent::refused(WhatARefusalMeant::obstacle($why));
         } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|SearchIsUnreadable|FoundTitleSaysNothing $why) {

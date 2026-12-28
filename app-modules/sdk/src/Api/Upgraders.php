@@ -21,6 +21,7 @@ use Modules\Kernel\Api\UpgradingTheLibrary;
 use Modules\Kernel\Api\WhatTheUpgradeCameTo;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * {@see UpgradingTheLibrary}, answered by asking the stack.
@@ -53,6 +54,7 @@ final readonly class Upgraders implements UpgradingTheLibrary
             $envelope = $client->act(
                 new QualityUpgradeAction(confirm: $confirmed),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                $confirmed ? WhoseYes::APersons : WhoseYes::Nobodys,
             );
 
             return WhatTheUpgradeCameTo::said(WhatAnUpgradeComesTo::in($envelope));

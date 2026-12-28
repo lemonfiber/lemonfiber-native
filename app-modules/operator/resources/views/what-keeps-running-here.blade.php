@@ -29,9 +29,9 @@
                 <x-design::strong>{{ __('stacks.handed_over.rehearsed') }}</x-design::strong>
             @endif
 
-            @if ($this->handedOver->refused !== '')
+            @if ($this->handedOver->refused !== null)
                 {{-- The stack's own words for why it would not. --}}
-                <x-design::body>{{ $this->handedOver->refused }}</x-design::body>
+                <x-operator::refused-in-its-words :refused="$this->handedOver->refused" />
             @endif
 
             @if ($this->handedOver->metSaid !== '')

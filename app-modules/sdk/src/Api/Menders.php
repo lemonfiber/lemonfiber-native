@@ -31,6 +31,7 @@ use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatWasMended;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -80,6 +81,7 @@ final readonly class Menders implements Mending
             return Underway::as(Handles::in($client->repair(
                 Asking::offer(),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::Nobodys,
             )));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return Underway::met(WhatARefusalMeant::obstacle($why));
@@ -99,7 +101,7 @@ final readonly class Menders implements Mending
             // its own. A name for this attempt that outlived the statement
             // making it is a name a later attempt could be sent under.
             return Underway::as(Handles::in(
-                $client->repair($asked, IdempotencyKey::from($this->entropy->nonce())->sent()),
+                $client->repair($asked, IdempotencyKey::from($this->entropy->nonce())->sent(), WhoseYes::APersons),
             ));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return Underway::met(WhatARefusalMeant::obstacle($why));

@@ -30,11 +30,11 @@
             <x-operator::emphasis>{{ __('stacks.removal.no_outcome', ['name' => $this->answer()->name]) }}</x-operator::emphasis>
         @endif
         <x-operator::action :label="__('stacks.removal.read_again', ['name' => $this->answer()->name])" tap="askAgain()" />
-    @elseif ($this->answer()->refusal !== '')
+    @elseif ($this->answer()->refusal !== null)
         {{-- The stack's answer, with the name it was about, drawn as the
              reason it is rather than as something to try again. --}}
         <x-operator::emphasis>{{ __('stacks.removal.refused', ['name' => $this->answer()->name]) }}</x-operator::emphasis>
-        <x-design::body>{{ $this->answer()->refusal }}</x-design::body>
+        <x-operator::refused-in-its-words :refused="$this->answer()->refusal" />
     @elseif ($this->answer()->removal !== null)
         @if (! $this->answer()->removal->carriedOut)
             {{-- What it would cost, said to be only that before anything

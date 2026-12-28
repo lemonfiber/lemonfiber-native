@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationToHand;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
@@ -15,6 +16,7 @@ use Modules\Operator\Internal\TheCodesDrawn;
 use Modules\Operator\Internal\ViewModels\ALineToSay;
 use Modules\Operator\Internal\ViewModels\AnInvitationAsShown;
 use Modules\Operator\Internal\ViewModels\AnInvitationToHandAsShown;
+use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Modules\Operator\Internal\ViewModels\TheAddressesToHandOver;
 use Modules\Operator\Internal\ViewModels\TheInvitationTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\WhatWasGrantedAsShown;
@@ -60,9 +62,9 @@ final readonly class HowTheInvitationReads
     }
 
     /** The stack refused, and this is its reason. */
-    public function refused(string $because, string $name): TheInvitationTurnedOutToBe
+    public function refused(ARefusalInItsWords $because, string $name): TheInvitationTurnedOutToBe
     {
-        return $this->without(WhereTheWorkStands::answered(), $name, refusal: $because);
+        return $this->without(WhereTheWorkStands::answered(), $name, refusal: new HowARefusalReads()->inItsWords($because));
     }
 
     /** Asking, or asking after it, met this instead. */
@@ -85,7 +87,7 @@ final readonly class HowTheInvitationReads
 
         return new TheInvitationTurnedOutToBe(
             stands: WhereTheWorkStands::answered(),
-            refusal: '',
+            refusal: null,
             askedFor: $toHand->name(),
             notAskable: '',
             invitation: new AnInvitationAsShown(
@@ -172,7 +174,7 @@ final readonly class HowTheInvitationReads
     private function without(
         WhereTheWorkStands $stands,
         string $name,
-        string $refusal = '',
+        ?ARefusalAsShown $refusal = null,
         string $notAskable = '',
     ): TheInvitationTurnedOutToBe {
         return new TheInvitationTurnedOutToBe(

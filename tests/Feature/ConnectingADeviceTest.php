@@ -9,6 +9,7 @@ use Modules\Kernel\Api\AHandoff;
 use Modules\Kernel\Api\AMember;
 use Modules\Kernel\Api\AMomentAsWritten;
 use Modules\Kernel\Api\AnAddressToHand;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ASignedInDevice;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Instant;
@@ -25,8 +26,9 @@ use Modules\Kernel\Api\TheClientsToHandOver;
 use Modules\Kernel\Api\TheMembers;
 use Modules\Kernel\Api\TheSignedInDevices;
 use Modules\Kernel\Api\TheStepsOnTheirDevice;
-use Modules\Kernel\Api\WhatBecameOfTheHandoff;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatTheHandoffNeedsNext;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatToHandThem;
 use Modules\Kernel\Api\WhereTheHandoffStands;
 use Modules\Kernel\Api\Whose;
@@ -128,14 +130,14 @@ function theConnectingScreen(
 /** The screen, after the stack answered where the hand-off stands. */
 function theConnectingScreenAnswered(AHandoff $handoff, ?ACodeOfWhatItWasGiven $encoding = null): ConnectingADeviceForThem
 {
-    $screen = theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::answered($handoff)), $encoding);
+    $screen = theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheWork::answered($handoff)), $encoding);
     $screen->show();
 
     return $screen;
 }
 
 it('asks nothing on open, and offers to show the code for the member it names', function (): void {
-    $handing = AStackThatHandsDevicesOver::whichTookItOn(WhatBecameOfTheHandoff::answered(aHandoffThatStands(WhereTheHandoffStands::Ready)));
+    $handing = AStackThatHandsDevicesOver::whichTookItOn(WhatBecameOfTheWork::answered(aHandoffThatStands(WhereTheHandoffStands::Ready)));
     $screen = theConnectingScreen($handing);
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
@@ -146,7 +148,7 @@ it('asks nothing on open, and offers to show the code for the member it names', 
 });
 
 it('says the stack is working on it, follows it by its handle, and asks for the member named', function (): void {
-    $handing = AStackThatHandsDevicesOver::whichTookItOn(WhatBecameOfTheHandoff::underway(Job::named(AStackThatHandsDevicesOver::THE_JOB)));
+    $handing = AStackThatHandsDevicesOver::whichTookItOn(WhatBecameOfTheWork::underway(Job::named(AStackThatHandsDevicesOver::THE_JOB)));
     $screen = theConnectingScreen($handing);
     $screen->show();
 
@@ -161,7 +163,7 @@ it('says the stack is working on it, follows it by its handle, and asks for the 
 });
 
 it('says the session has ended when it is lost while the handoff runs, and follows it no further', function (): void {
-    $handing = AStackThatHandsDevicesOver::whichTookItOn(WhatBecameOfTheHandoff::underway(Job::named(AStackThatHandsDevicesOver::THE_JOB)));
+    $handing = AStackThatHandsDevicesOver::whichTookItOn(WhatBecameOfTheWork::underway(Job::named(AStackThatHandsDevicesOver::THE_JOB)));
     $keychain = AKeychainInMemory::working();
     $screen = theConnectingScreen($handing, keychain: $keychain);
     $screen->show();
@@ -231,7 +233,7 @@ it('hands no code over where the stack gave no address, though it stands ready',
 });
 
 it('says it is waiting for them in the stack\'s words, and asks again only when tapped', function (): void {
-    $handing = AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::answered(aHandoffThatStands(WhereTheHandoffStands::Pending, reason: 'No device of theirs has signed in since the code was given.')));
+    $handing = AStackThatHandsDevicesOver::answering(WhatBecameOfTheWork::answered(aHandoffThatStands(WhereTheHandoffStands::Pending, reason: 'No device of theirs has signed in since the code was given.')));
     $screen = theConnectingScreen($handing);
     $screen->show();
     $screen->whileItRuns();
@@ -281,7 +283,7 @@ it('says in words where the address could not be drawn, and still gives it as te
 
 it('draws the answer once rather than on every look', function (): void {
     $encoding = ACodeOfWhatItWasGiven::working();
-    $handing = AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::answered(aHandoffThatStands(WhereTheHandoffStands::Ready)));
+    $handing = AStackThatHandsDevicesOver::answering(WhatBecameOfTheWork::answered(aHandoffThatStands(WhereTheHandoffStands::Ready)));
     $screen = theConnectingScreen($handing, $encoding);
     $screen->show();
     WhatTheDeviceWouldDraw::by($screen);
@@ -294,7 +296,7 @@ it('draws the answer once rather than on every look', function (): void {
 
 it('says a refusal in the stack\'s own words, and offers to ask again', function (): void {
     $said = 'Sam is not a name the media server knows';
-    $screen = theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::refused($said)));
+    $screen = theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheWork::refused(ARefusalInItsWords::said($said, '', WhatTheRefusalNamed::nothing()))));
     $screen->show();
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain($said)
@@ -302,7 +304,7 @@ it('says a refusal in the stack\'s own words, and offers to ask again', function
 });
 
 it('goes back to offering the code where the stack has no outcome for the one asked for', function (): void {
-    $screen = theConnectingScreen(AStackThatHandsDevicesOver::whichTookItOn(WhatBecameOfTheHandoff::noOutcome()));
+    $screen = theConnectingScreen(AStackThatHandsDevicesOver::whichTookItOn(WhatBecameOfTheWork::noOutcome()));
     $screen->show();
     $screen->whileItRuns();
 
@@ -312,19 +314,19 @@ it('goes back to offering the code where the stack has no outcome for the one as
 
 it('says what stood in the way, and lets go of a session the stack refused', function (): void {
     $keychain = AKeychainInMemory::working();
-    $screen = theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))), keychain: $keychain);
+    $screen = theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))), keychain: $keychain);
     $screen->show();
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 
-    $refusing = theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::met(Obstacle::of(KindOfObstacle::CredentialWasRefused))), keychain: $keychain);
+    $refusing = theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::CredentialWasRefused))), keychain: $keychain);
     $refusing->show();
 
     expect($keychain->isHolding(theStackADeviceConnectsTo()->id()))->toBeFalse();
 });
 
 it('asks nothing of a stack it holds no session for, and says the session has ended', function (): void {
-    $handing = AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::answered(aHandoffThatStands(WhereTheHandoffStands::Ready)));
+    $handing = AStackThatHandsDevicesOver::answering(WhatBecameOfTheWork::answered(aHandoffThatStands(WhereTheHandoffStands::Ready)));
     $screen = theConnectingScreen($handing, signedIn: false);
     $screen->show();
 
@@ -333,7 +335,7 @@ it('asks nothing of a stack it holds no session for, and says the session has en
 });
 
 it('asks about nobody when the route names nobody', function (): void {
-    $handing = AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::answered(aHandoffThatStands(WhereTheHandoffStands::Ready)));
+    $handing = AStackThatHandsDevicesOver::answering(WhatBecameOfTheWork::answered(aHandoffThatStands(WhereTheHandoffStands::Ready)));
     $screen = theConnectingScreen($handing, named: ' ');
     $screen->show();
 
@@ -342,7 +344,7 @@ it('asks about nobody when the route names nobody', function (): void {
 });
 
 it('asks about nobody when what the route carries is not a name', function (): void {
-    $handing = AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::answered(aHandoffThatStands(WhereTheHandoffStands::Ready)));
+    $handing = AStackThatHandsDevicesOver::answering(WhatBecameOfTheWork::answered(aHandoffThatStands(WhereTheHandoffStands::Ready)));
     $screen = theConnectingScreen($handing);
     $screen->setParams(['stack' => theStackADeviceConnectsTo()->id()->stored(), 'about' => ['Sam']]);
     $screen->show();
@@ -394,7 +396,7 @@ it('opens asking somebody in with the name it was sent with already typed', func
 });
 
 it('the way here is a route, with the name encoded', function (): void {
-    $screen = theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::noOutcome()));
+    $screen = theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheWork::noOutcome()));
     $stack = theStackADeviceConnectsTo()->id();
 
     expect(WhereAScreenCanSendYou::theScreenAt($screen->goes()->connecting('a/b')))->toBe(ConnectingADeviceForThem::class)
@@ -403,5 +405,5 @@ it('the way here is a route, with the name encoded', function (): void {
 });
 
 it('renders its own view', function (): void {
-    expect(theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::noOutcome()))->render()->name())->toBe('operator::connecting-a-device');
+    expect(theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheWork::noOutcome()))->render()->name())->toBe('operator::connecting-a-device');
 });

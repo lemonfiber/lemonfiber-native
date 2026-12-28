@@ -48,7 +48,6 @@ use Tests\Support\Fakes\ArtworkHeldInMemory;
 use Tests\Support\Fakes\AStackThatFindsTitles;
 use Tests\Support\Fakes\AStackThatTakesAsks;
 use Tests\Support\Fakes\AStackWithPosters;
-use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\ThePicturesOnScreen;
 use Tests\Support\TheWordCarriedOut;
@@ -111,7 +110,7 @@ function aLastPage(): WhatASearchFound
 function theFoundPage(AStackThatTakesAsks $asking, AFoundTitle $title, bool $carried = true, ?ThePicturesItDraws $pictures = null, ?string $known = null): AskingForATitle
 {
     $keychain = aKeychainSignedInAs(Whose::member('sanne'));
-    $screen = new AskingForATitle($asking, $pictures ?? ThePicturesOnScreen::none(), $keychain, SequencedEntropy::counting(), AroundThePhone::holding(StacksInMemory::holding(theHouseSearchedFrom()), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
+    $screen = new AskingForATitle($asking, $pictures ?? ThePicturesOnScreen::none(), $keychain, AroundThePhone::holding(StacksInMemory::holding(theHouseSearchedFrom()), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
     $screen->setParams(['stack' => theHouseSearchedFrom()->id()->stored(), 'about' => $title->id()]);
 
     if ($carried) {
@@ -308,7 +307,7 @@ it('rehearses on its first frame and shows the core\'s sentence on approval and 
         ->and($asking->asked())->toBe([]);
 });
 
-it('asks once under one key, keeps the key while no answer came, and lets it go once one did', function (): void {
+it('says an ask that was not answered may have gone, and shows the answer once one came', function (): void {
     $asking = AStackThatTakesAsks::answering(aRehearsalSaid('It waits for a yes.'), HowAnAskWent::refused(Obstacle::of(KindOfObstacle::StackDidNotAnswer)));
     $page = theFoundPage($asking, dune());
     $page->ask();
@@ -317,10 +316,8 @@ it('asks once under one key, keeps the key while no answer came, and lets it go 
 
     $asking->answerTheAskWith(HowAnAskWent::answered(WhatAnAskCameTo::answered(WhatAnAskBecame::Waiting, WhetherItWasRehearsed::CarriedOut, 'Dune is asked for, and waits for a yes.')));
     $page->ask();
-    [$first, $again] = $asking->asked();
 
-    expect($first)->toBe($again)
-        ->and($page->key)->toBeNull()
+    expect($asking->asked())->toBe(['movies 438631', 'movies 438631'])
         ->and(WhatTheDeviceWouldDraw::by($page)->said())->toContain('Dune is asked for, and waits for a yes.')
         ->and(WhatTheDeviceWouldDraw::by($page)->said())->toContain(aSearchLine('household.search.line', ['year' => '2021', 'kind' => aSearchLine('household.medium.film'), 'stands' => aSearchLine('household.found.became.waiting')]));
 });
@@ -400,7 +397,7 @@ it('draws no poster for a found title where the member\'s session is not held', 
     $held = ArtworkHeldInMemory::working();
     $posters = AStackWithPosters::answering(HowArtworkCame::arrived(Artwork::of('a poster')));
     $keychain = AKeychainInMemory::working();
-    $page = new AskingForATitle(AStackThatTakesAsks::answering(aRehearsalSaid('unused'), aRehearsalSaid('unused')), new ThePicturesItDraws($held, $posters), $keychain, SequencedEntropy::counting(), AroundThePhone::holding(StacksInMemory::holding(theHouseSearchedFrom()), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
+    $page = new AskingForATitle(AStackThatTakesAsks::answering(aRehearsalSaid('unused'), aRehearsalSaid('unused')), new ThePicturesItDraws($held, $posters), $keychain, AroundThePhone::holding(StacksInMemory::holding(theHouseSearchedFrom()), storage: $keychain), new AppsSettingsThatOpen(), AnAppSayingItIsInUse::over());
     $page->setParams(['stack' => theHouseSearchedFrom()->id()->stored(), 'about' => dune()->id()]);
     $page->setData([
         WhatAFoundTitleIsOpenedWith::Kind->value => KindOfTitle::Film->value,

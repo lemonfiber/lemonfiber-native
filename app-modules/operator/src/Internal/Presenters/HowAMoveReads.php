@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\AMove;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\MovingInBy;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Stance;
@@ -18,6 +19,7 @@ use Modules\Kernel\Api\WhatWasNamed;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\ViewModels\ALineOfTheSurvey;
 use Modules\Operator\Internal\ViewModels\AMoveAsShown;
+use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Modules\Operator\Internal\ViewModels\TheMoveTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
 
@@ -68,9 +70,9 @@ final readonly class HowAMoveReads
     }
 
     /** The stack turned the request down, and this is its reason. */
-    public function refused(string $because, string $mode): TheMoveTurnedOutToBe
+    public function refused(ARefusalInItsWords $because, string $mode): TheMoveTurnedOutToBe
     {
-        return $this->without(WhereTheWorkStands::answered(), $mode, refusal: $because);
+        return $this->without(WhereTheWorkStands::answered(), $mode, refusal: new HowARefusalReads()->inItsWords($because));
     }
 
     /** Asking, or asking after it, met this instead. */
@@ -85,7 +87,7 @@ final readonly class HowAMoveReads
         return new TheMoveTurnedOutToBe(
             stands: WhereTheWorkStands::answered(),
             mode: $move->by()->value,
-            refusal: '',
+            refusal: null,
             move: $move->either(
                 adopting: fn(TheAdoption $adoption): AMoveAsShown => $this->adopting($move, $adoption),
                 importing: fn(TheImport $import): AMoveAsShown => $this->importing($move, $import),
@@ -299,7 +301,7 @@ final readonly class HowAMoveReads
     private function without(
         WhereTheWorkStands $stands,
         string $mode,
-        string $refusal = '',
+        ?ARefusalAsShown $refusal = null,
     ): TheMoveTurnedOutToBe {
         return new TheMoveTurnedOutToBe(
             stands: $stands,

@@ -30,6 +30,7 @@ use Modules\Kernel\Api\WhatPuttingItBackWouldDo;
 use Modules\Kernel\Api\WhatTheRestoreRehearsalFound;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -73,6 +74,7 @@ final readonly class Restorers implements PuttingBack
             $envelope = $client->act(
                 new RestoreAction(archive: $copy->name()),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::Nobodys,
             );
 
             return WhatTheRestoreRehearsalFound::listed(TheRestore::listedIn($envelope, $copy));
@@ -100,6 +102,7 @@ final readonly class Restorers implements PuttingBack
                     confirm: true,
                 ),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             );
 
             return Underway::as(Handles::in($envelope));

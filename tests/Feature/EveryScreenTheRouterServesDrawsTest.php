@@ -16,6 +16,7 @@ use Modules\Kernel\Api\WhatToDoWithIt;
 use Modules\Operator\Internal\Screens\WhatToDoWithThis;
 use Modules\Sdk\Api\Clients;
 use Modules\Sdk\Api\ClientsThatAskWhatIsOffered;
+use Modules\Sdk\Api\TheAttemptInHand;
 use Modules\Sdk\Internal\WhatEachStackOffers;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Api\AScreenWithoutAStack;
@@ -243,6 +244,11 @@ function clientsThatWriteDownTheirReads(Clients $standIn, ArrayObject $reads): C
         public function towards(Stack $stack, Session $session, Ability $path): Client
         {
             return $this->writingDownWhatIsRead($this->standIn->towards($stack, $session, $path));
+        }
+
+        public function attemptInHand(): TheAttemptInHand
+        {
+            return $this->standIn->attemptInHand();
         }
 
         public function whatStoodInTheWay(Stack $stack, Throwable $why): Obstacle

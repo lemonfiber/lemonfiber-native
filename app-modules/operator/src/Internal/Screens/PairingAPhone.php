@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Screens;
 
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Kernel\Api\APairingCode;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Clock;
 use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\Encoding;
@@ -19,7 +20,7 @@ use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheAppsSettings;
-use Modules\Kernel\Api\WhatBecameOfThePairingCode;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Operator\Internal\AwaitsAnOutcome;
 use Modules\Operator\Internal\FollowsOneJobAtATime;
@@ -127,8 +128,12 @@ final class PairingAPhone extends NativeComponent implements AwaitsAnOutcome
         return new HowThePairingCodeReads()->signedOut();
     }
 
-    /** What the stack answered, as the screen draws it, following the job it names or holding the code. */
-    private function answered(WhatBecameOfThePairingCode $became, Stack $stack, Session $session): HowThePairingCodeWent
+    /**
+     * What the stack answered, as the screen draws it, following the job it names or holding the code.
+     *
+     * @param WhatBecameOfTheWork<APairingCode> $became
+     */
+    private function answered(WhatBecameOfTheWork $became, Stack $stack, Session $session): HowThePairingCodeWent
     {
         return $became->either(
             underway: function (Job $job): HowThePairingCodeWent {
@@ -136,7 +141,7 @@ final class PairingAPhone extends NativeComponent implements AwaitsAnOutcome
 
                 return new HowThePairingCodeReads()->working();
             },
-            made: function (APairingCode $code): HowThePairingCodeWent {
+            answered: function (APairingCode $code): HowThePairingCodeWent {
                 if (! $code->agreesOnTheCheckCode()) {
                     return new HowThePairingCodeReads()->checkedDifferently();
                 }
@@ -146,7 +151,7 @@ final class PairingAPhone extends NativeComponent implements AwaitsAnOutcome
                 return $this->shown($code);
             },
             ended: static fn(): HowThePairingCodeWent => new HowThePairingCodeReads()->notAsked(),
-            refused: static fn(string $because): HowThePairingCodeWent => new HowThePairingCodeReads()->refused($because),
+            refused: static fn(ARefusalInItsWords $because): HowThePairingCodeWent => new HowThePairingCodeReads()->refused($because),
             met: function (Obstacle $why) use ($stack, $session): HowThePairingCodeWent {
                 $this->letGoOfTheSession($why, $stack, $session);
 

@@ -25,6 +25,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatARunCovers;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Sdk\Internal\TheWorkAsked;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * Running checks that disturb through the SDK: `diagnose` with the checks that disturb included, narrowed to what the stack named for a finding, to a family, or to nothing, followed to the report it answers with.
@@ -38,7 +39,7 @@ final readonly class CheckRunners implements RunningACheck
      */
     public function run(Stack $stack, Session $session, ACheckThatDisturbs $check): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new DiagnoseAction(disruptive: true, only: $check->narrowedTo()));
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new DiagnoseAction(disruptive: true, only: $check->narrowedTo()));
     }
 
     /**
@@ -46,7 +47,7 @@ final readonly class CheckRunners implements RunningACheck
      */
     public function runEvery(Stack $stack, Session $session, WhatARunCovers $covers): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, $covers->toBeSent()->either(
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, $covers->toBeSent()->either(
             every: static fn(): DiagnoseAction => new DiagnoseAction(disruptive: true),
             family: static fn(Category $family): DiagnoseAction => new DiagnoseAction(disruptive: true, only: $family->value),
         ));

@@ -220,6 +220,7 @@ use Modules\Sdk\Api\SubtitleFinders;
 use Modules\Sdk\Api\Supervisors;
 use Modules\Sdk\Api\Surveyors;
 use Modules\Sdk\Api\Switchers;
+use Modules\Sdk\Api\TheAttemptInHand;
 use Modules\Sdk\Api\TheirOwn;
 use Modules\Sdk\Api\Tuners;
 use Modules\Sdk\Api\Upgraders;
@@ -274,6 +275,12 @@ final class TheWayToEveryStack extends ServiceProvider
         // reason: it is what one screen asks and the next screen draws, and a
         // button and the request behind it are answered from the same answer.
         $this->app->singleton(WhatEachStackOffers::class);
+
+        // The last thing somebody confirmed that no stack answered yet. A
+        // singleton because every capability reaches a stack through clients of
+        // its own, and something confirmed through one of them ends the attempt
+        // sent through another.
+        $this->app->singleton(TheAttemptInHand::class);
 
         // The same answer, asked by a screen before it draws a button.
         $this->app->bind(KnowingWhatAStackOffers::class, Assessors::class);

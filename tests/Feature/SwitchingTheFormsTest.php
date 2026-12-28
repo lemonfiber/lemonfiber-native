@@ -10,6 +10,7 @@ use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\PluginLines;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\TheCommandLine;
 use Modules\Kernel\Api\TheFormsToSwitchTo;
@@ -186,7 +187,7 @@ it('says the session ended where it went while the switch was rehearsed', functi
 });
 
 it('draws a refusal in the stack\'s own words, an outcome the stack no longer has, and what stood in the way', function (): void {
-    $why = ARefusalInItsWords::said('this stack declares no form called archive', '', WhatTheRefusalNamed::nothing(), 'Choose one of: library, full');
+    $why = ARefusalInItsWords::said('this stack declares no form called archive', '', WhatTheRefusalNamed::nothing(), Remedy::of('Choose one of: library, full'));
     $refused = aRehearsedSwitchToTheLibrary(aStackThatSwitchesItsForms(rehearsal: WhatBecameOfTheWork::refused($why)));
     $ended = aRehearsedSwitchToTheLibrary(aStackThatSwitchesItsForms(rehearsal: WhatBecameOfTheWork::noOutcome()));
     $met = aRehearsedSwitchToTheLibrary(AStackThatSwitches::sayingAtOnce(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))));
@@ -325,7 +326,7 @@ it('approves no shape with the yes to the switch alone', function (): void {
 });
 
 it('names each service a refused switch left unapproved, and why it needs the shape', function (): void {
-    $why = ARefusalInItsWords::said('an approval is missing', '', WhatTheRefusalNamed::nothing(), '');
+    $why = ARefusalInItsWords::said('an approval is missing', '', WhatTheRefusalNamed::nothing());
     $switching = aStackThatSwitchesItsForms(rehearsal: aSwitchOfferingTheGuard(AnOffer::named('the-installs-offer'), APluginAsItArrives::SHAPE_APPROVAL), switch: WhatBecameOfTheWork::refused($why));
     $screen = aRehearsedSwitchToTheLibrary($switching);
     $screen->makeTheSwitch();

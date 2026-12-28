@@ -6,9 +6,6 @@ namespace Modules\Kernel\Api;
 
 use Closure;
 
-use function is_string;
-use function trim;
-
 /**
  * What came of asking a machine to keep a command running, or to stop.
  *
@@ -24,7 +21,7 @@ use function trim;
  */
 final readonly class HowTheHandoverWent
 {
-    private function __construct(private WhatTheHandoverDid|string|Obstacle $answer) {}
+    private function __construct(private WhatTheHandoverDid|ARefusalInItsWords|Obstacle $answer) {}
 
     /** The stack did it, and this is what it did. */
     public static function did(WhatTheHandoverDid $did): self
@@ -33,15 +30,9 @@ final readonly class HowTheHandoverWent
     }
 
     /** The stack answered and would not do it, and this is what it said. */
-    public static function refused(string $said): self
+    public static function refused(ARefusalInItsWords $said): self
     {
-        $words = trim($said);
-
-        if ($words === '') {
-            throw HandoverSaysNothing::where('why it was refused');
-        }
-
-        return new self($words);
+        return new self($said);
     }
 
     /** It never got an answer, and this is what the operator met instead. */
@@ -58,7 +49,7 @@ final readonly class HowTheHandoverWent
      * @template TMet of object
      *
      * @param  Closure(WhatTheHandoverDid): TDid  $did
-     * @param  Closure(string): TRefused  $refused
+     * @param  Closure(ARefusalInItsWords): TRefused  $refused
      * @param  Closure(Obstacle): TMet  $met
      * @return TDid|TRefused|TMet
      */
@@ -68,6 +59,6 @@ final readonly class HowTheHandoverWent
             return $met($this->answer);
         }
 
-        return is_string($this->answer) ? $refused($this->answer) : $did($this->answer);
+        return $this->answer instanceof ARefusalInItsWords ? $refused($this->answer) : $did($this->answer);
     }
 }

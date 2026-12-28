@@ -65,7 +65,6 @@ use Tests\Support\Fakes\AStackThatTakesAsks;
 use Tests\Support\Fakes\ATunerThatAnswered;
 use Tests\Support\Fakes\AZoneThatIsSet;
 use Tests\Support\Fakes\FrozenClock;
-use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheChannelsOnScreen;
 use Tests\Support\ThePicturesOnScreen;
@@ -192,7 +191,6 @@ function theAskingPageOver(AStackThatOffers $offering): AskingForATitle
         AStackThatTakesAsks::answering($rehearsed, $rehearsed),
         ThePicturesOnScreen::none(),
         $keychain,
-        SequencedEntropy::counting(),
         AroundThePhone::holding(StacksInMemory::holding(aHouseWithAnActNotWorking()), storage: $keychain, offering: $offering),
         new AppsSettingsThatOpen(),
         AnAppSayingItIsInUse::over(),

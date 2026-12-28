@@ -22,6 +22,7 @@ use Modules\Kernel\Api\WhatTheirHistorySays;
 use Modules\Kernel\Api\Whose;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Override;
 
 /**
@@ -65,7 +66,7 @@ final readonly class ViewingHistories implements KeepingWhatTheyWatched
 
         try {
             return WhatTheirHistorySays::said(WhatTheyWatchedRead::in($hiding instanceof WatchedHideAction
-                ? $client->act($hiding, IdempotencyKey::from($this->entropy->nonce())->sent())
+                ? $client->act($hiding, IdempotencyKey::from($this->entropy->nonce())->sent(), WhoseYes::APersons)
                 : $client->read(Api::WATCHED_ENDPOINT, $query)));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return WhatTheirHistorySays::met(WhatARefusalMeant::obstacle($why));

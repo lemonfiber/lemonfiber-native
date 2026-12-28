@@ -23,6 +23,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WaysChosen;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Override;
 
 /** Which ways a member is told on, read from `/api/notify/mine` and chosen with `notify-choose`, on the member's own session. */
@@ -50,7 +51,7 @@ final readonly class WaysOfBeingTold implements ChoosingHowTheyAreTold
         $client = GatedClient::of($this->clients, $stack, $session);
 
         try {
-            return HowBeingToldCameBack::told(HowBeingToldRead::in($client->act(new NotifyChooseAction($this->ids($ways)), IdempotencyKey::from($this->entropy->nonce())->sent())));
+            return HowBeingToldCameBack::told(HowBeingToldRead::in($client->act(new NotifyChooseAction($this->ids($ways)), IdempotencyKey::from($this->entropy->nonce())->sent(), WhoseYes::APersons)));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return HowBeingToldCameBack::refused(WhatARefusalMeant::obstacle($why));
         } catch (ApiVersionMismatch|ConfigurationProblem|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|BeingToldIsUnreadable|AWayToBeToldSaysNothing $why) {

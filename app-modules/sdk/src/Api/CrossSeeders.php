@@ -26,6 +26,7 @@ use Modules\Kernel\Api\WhatCrossSeedingSays;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\TheWorkAsked;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * The one place this application asks a stack about its cross-seeding, starts a pass through `cross-seed-search` and proves its wiring through `cross-seed-prove`.
@@ -52,7 +53,7 @@ final readonly class CrossSeeders implements CrossSeeding
      */
     public function look(Stack $stack, Session $session): WhatBecameOfTheWork
     {
-        return $this->searching($stack, $session, new CrossSeedSearchAction()->rehearsed());
+        return $this->searching($stack, $session, WhoseYes::Nobodys, new CrossSeedSearchAction()->rehearsed());
     }
 
     /**
@@ -60,7 +61,7 @@ final readonly class CrossSeeders implements CrossSeeding
      */
     public function searchAndAdd(Stack $stack, Session $session): WhatBecameOfTheWork
     {
-        return $this->searching($stack, $session, new CrossSeedSearchAction());
+        return $this->searching($stack, $session, WhoseYes::APersons, new CrossSeedSearchAction());
     }
 
     /**
@@ -68,7 +69,7 @@ final readonly class CrossSeeders implements CrossSeeding
      */
     public function prove(Stack $stack, Session $session): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new CrossSeedProveAction());
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new CrossSeedProveAction());
     }
 
     /**
@@ -86,10 +87,10 @@ final readonly class CrossSeeders implements CrossSeeding
     /**
      * @return WhatBecameOfTheWork<TheCrossSeeding>
      */
-    private function searching(Stack $stack, Session $session, CrossSeedSearchAction $action): WhatBecameOfTheWork
+    private function searching(Stack $stack, Session $session, WhoseYes $yes, CrossSeedSearchAction $action): WhatBecameOfTheWork
     {
         try {
-            return $this->work()->answeredAtOnce($stack, $session, $action, static fn(Envelope $envelope): TheCrossSeeding => TheCrossSeedingRead::in($envelope));
+            return $this->work()->answeredAtOnce($stack, $session, $yes, $action, static fn(Envelope $envelope): TheCrossSeeding => TheCrossSeedingRead::in($envelope));
         } catch (CrossSeedingIsUnreadable|InstantIsBeforeTheEpoch $why) {
             return WhatBecameOfTheWork::met($this->clients->whatStoodInTheWay($stack, $why));
         }

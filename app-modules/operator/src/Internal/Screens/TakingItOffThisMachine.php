@@ -8,6 +8,7 @@ use Closure;
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Kernel\Api\AnUninstall;
 use Modules\Kernel\Api\AnUninstallAgreed;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\ItsContent;
@@ -19,7 +20,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TakingLemonfiberOff;
 use Modules\Kernel\Api\TheActItDecides;
 use Modules\Kernel\Api\TheAppsSettings;
-use Modules\Kernel\Api\WhatBecameOfTheUninstall;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhetherToWait;
 use Modules\Kernel\Api\WhichRemoval;
@@ -257,7 +258,7 @@ final class TakingItOffThisMachine extends NativeComponent implements AwaitsAnOu
         $this->forget();
 
         $this->reported($this->put(
-            fn(Stack $stack, Session $session): WhatBecameOfTheUninstall => $this->takingItOff->takeItOff($stack, $session, $agreed),
+            fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->takingItOff->takeItOff($stack, $session, $agreed),
         ));
     }
 
@@ -270,7 +271,7 @@ final class TakingItOffThisMachine extends NativeComponent implements AwaitsAnOu
     /**
      * The removal put to the stack, with the session this device holds for it.
      *
-     * @param Closure(Stack, Session): WhatBecameOfTheUninstall $asking
+     * @param Closure(Stack, Session): WhatBecameOfTheWork<AnUninstall> $asking
      */
     private function put(Closure $asking): TakingItOffTurnedOutToBe
     {
@@ -282,8 +283,12 @@ final class TakingItOffThisMachine extends NativeComponent implements AwaitsAnOu
         );
     }
 
-    /** What the stack said about the removal, as the screen draws it, following the removal it names. */
-    private function shown(WhatBecameOfTheUninstall $became, Stack $stack, Session $session): TakingItOffTurnedOutToBe
+    /**
+     * What the stack said about the removal, as the screen draws it, following the removal it names.
+     *
+     * @param WhatBecameOfTheWork<AnUninstall> $became
+     */
+    private function shown(WhatBecameOfTheWork $became, Stack $stack, Session $session): TakingItOffTurnedOutToBe
     {
         $endsThisSession = WhichRemoval::tryFrom($this->agreedTo)?->takesWhatAdmitsThisApp() === true;
 
@@ -295,7 +300,7 @@ final class TakingItOffThisMachine extends NativeComponent implements AwaitsAnOu
             },
             answered: static fn(AnUninstall $uninstall): TakingItOffTurnedOutToBe => new HowTakingItOffReads()->answered($uninstall, agreed: true),
             ended: static fn(?WhyTheWorkEnded $why): TakingItOffTurnedOutToBe => new HowTakingItOffReads()->ended($why, $endsThisSession),
-            refused: static fn(string $because): TakingItOffTurnedOutToBe => new HowTakingItOffReads()->refused($because),
+            refused: static fn(ARefusalInItsWords $because): TakingItOffTurnedOutToBe => new HowTakingItOffReads()->refused($because),
             met: function (Obstacle $why) use ($stack, $session, $endsThisSession): TakingItOffTurnedOutToBe {
                 $this->letGoOfTheSession($why, $stack, $session);
 

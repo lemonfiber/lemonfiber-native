@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\APairingCode;
 use Modules\Kernel\Api\APairingLine;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Job;
@@ -16,11 +17,12 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
-use Modules\Kernel\Api\WhatBecameOfThePairingCode;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Sdk\Api\Pairers;
 use Modules\Sdk\Api\PinnedClients;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Support\AProblemSent;
 use Tests\Support\Fakes\AStackThatMakesPairingCodes;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
@@ -96,8 +98,9 @@ function theSameCode(): APairingCode
  * Both ways of asking for a code, each set up to say the same.
  *
  * @return array<string, Closure(): MakingPairingCodes>
+ * @param WhatBecameOfTheWork<APairingCode> $became
  */
-function everyWayOfAskingForACode(MockResponse $answered, WhatBecameOfThePairingCode $became): array
+function everyWayOfAskingForACode(MockResponse $answered, WhatBecameOfTheWork $became): array
 {
     return [
         'the fake' => static fn(): MakingPairingCodes => AStackThatMakesPairingCodes::whichTookItOn($became),
@@ -110,12 +113,16 @@ function everyWayOfAskingForACode(MockResponse $answered, WhatBecameOfThePairing
     ];
 }
 
-/** Any answer about a code, folded to one line. */
-function saidOfTheCode(WhatBecameOfThePairingCode $became): string
+/**
+ * Any answer about a code, folded to one line.
+ *
+ * @param WhatBecameOfTheWork<APairingCode> $became
+ */
+function saidOfTheCode(WhatBecameOfTheWork $became): string
 {
     return $became->either(
         underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('following %s', $job->shown())),
-        made: static fn(APairingCode $code): TheWordCarriedOut => new TheWordCarriedOut(sprintf(
+        answered: static fn(APairingCode $code): TheWordCarriedOut => new TheWordCarriedOut(sprintf(
             '%s|%s|%s|%d|%s|%s|%s|%s',
             $code->line()->carried(),
             $code->compare(),
@@ -127,7 +134,7 @@ function saidOfTheCode(WhatBecameOfThePairingCode $became): string
             $code->hasExpiredBy(Instant::atEpochSeconds(1_790_813_400)) ? 'expired at its time' : 'still good at its time',
         )),
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
-        refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', $because)),
+        refused: static fn(ARefusalInItsWords $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', AProblemSent::whole($because))),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
     )->said;
 }
@@ -151,7 +158,7 @@ function aCodeTakenOn(): MockResponse
 }
 
 it('comes away from asking for a code with the job the stack named', function (): void {
-    foreach (everyWayOfAskingForACode(aCodeTakenOn(), WhatBecameOfThePairingCode::noOutcome()) as $which => $build) {
+    foreach (everyWayOfAskingForACode(aCodeTakenOn(), WhatBecameOfTheWork::noOutcome()) as $which => $build) {
         expect(howTheCodeWasAskedFor($build()))->toBe(sprintf('following %s', AStackThatMakesPairingCodes::THE_JOB), $which);
     }
 });
@@ -159,7 +166,7 @@ it('comes away from asking for a code with the job the stack named', function ()
 it('reads the code the stack made: the line, the fingerprint and the compare code, the moment it stops being good, the address with its caution, and what replacing costs', function (): void {
     $made = MockResponse::make((string) json_encode(whatAStackAnswersACodeWith()));
 
-    foreach (everyWayOfAskingForACode($made, WhatBecameOfThePairingCode::made(theSameCode())) as $which => $build) {
+    foreach (everyWayOfAskingForACode($made, WhatBecameOfTheWork::answered(theSameCode())) as $which => $build) {
         expect(whatBecameOfTheCode($build()))
             ->toBe(sprintf('%s|22VK-KPHH-NKH9-TUWA|checked alike|1790813400|https://den.local:8443|That address is a number.|%s|expired at its time', THE_LINE, WHAT_REPLACING_THE_CERTIFICATE_COSTS), $which);
     }
@@ -181,18 +188,18 @@ it('reads an address with nothing to say about it as having no caution', functio
 
 it('hands on a refusal in the stack\'s own words, asking or following', function (): void {
     $said = 'lemonfiber has not been served encrypted on your network, so a phone has nothing to reach';
-    $refused = static fn(): MockResponse => MockResponse::make($said, 422, ['Content-Type' => 'text/plain']);
-    $fake = AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::refused($said));
+    $refused = static fn(): MockResponse => AProblemSent::answered($said, 422);
+    $fake = AStackThatMakesPairingCodes::answering(WhatBecameOfTheWork::refused(AProblemSent::read($said)));
 
     MockClient::destroyGlobal();
     MockClient::global([$refused()]);
-    expect(howTheCodeWasAskedFor(new Pairers(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', $said))
-        ->and(howTheCodeWasAskedFor($fake))->toBe(sprintf('refused %s', $said));
+    expect(howTheCodeWasAskedFor(new Pairers(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))))
+        ->and(howTheCodeWasAskedFor($fake))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))));
 
     MockClient::destroyGlobal();
     MockClient::global([$refused()]);
-    expect(whatBecameOfTheCode(new Pairers(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', $said))
-        ->and(whatBecameOfTheCode($fake))->toBe(sprintf('refused %s', $said));
+    expect(whatBecameOfTheCode(new Pairers(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))))
+        ->and(whatBecameOfTheCode($fake))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))));
 });
 
 it('tells a refused session and a silent stack from a refusal', function (): void {
@@ -203,14 +210,14 @@ it('tells a refused session and a silent stack from a refusal', function (): voi
     ];
 
     foreach ($table as [$answered, $why]) {
-        foreach (everyWayOfAskingForACode($answered, WhatBecameOfThePairingCode::met($why)) as $which => $build) {
+        foreach (everyWayOfAskingForACode($answered, WhatBecameOfTheWork::met($why)) as $which => $build) {
             expect(whatBecameOfTheCode($build()))->toBe($why->kind()->name, $which);
         }
 
         MockClient::destroyGlobal();
         MockClient::global([$answered]);
         expect(howTheCodeWasAskedFor(new Pairers(new PinnedClients(), SequencedEntropy::counting())))->toBe($why->kind()->name);
-        expect(howTheCodeWasAskedFor(AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::met($why))))->toBe($why->kind()->name);
+        expect(howTheCodeWasAskedFor(AStackThatMakesPairingCodes::answering(WhatBecameOfTheWork::met($why))))->toBe($why->kind()->name);
     }
 });
 
@@ -222,7 +229,7 @@ it('an asking answered with a handle it cannot follow is an answer it could not 
 });
 
 it('a code still being made is its own answer, and one the stack forgot is ended', function (MockResponse $answered, string $said): void {
-    $became = $said === 'ended' ? WhatBecameOfThePairingCode::noOutcome() : WhatBecameOfThePairingCode::underway(Job::named(AStackThatMakesPairingCodes::THE_JOB));
+    $became = $said === 'ended' ? WhatBecameOfTheWork::noOutcome() : WhatBecameOfTheWork::underway(Job::named(AStackThatMakesPairingCodes::THE_JOB));
 
     foreach (everyWayOfAskingForACode($answered, $became) as $which => $build) {
         expect(whatBecameOfTheCode($build()))->toBe($said, $which);
@@ -260,7 +267,7 @@ it('a payload that is not a pairing at all is an answer it could not read', func
 });
 
 it('the fake counts each asking and names the handle each following asked by', function (): void {
-    $pairing = AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfThePairingCode::noOutcome());
+    $pairing = AStackThatMakesPairingCodes::whichTookItOn(WhatBecameOfTheWork::noOutcome());
     howTheCodeWasAskedFor($pairing);
     howTheCodeWasAskedFor($pairing);
     whatBecameOfTheCode($pairing);

@@ -20,6 +20,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Override;
 
 /**
@@ -39,7 +40,7 @@ final readonly class Welcomers implements LettingADeviceIn
         $key = IdempotencyKey::from($this->entropy->nonce());
 
         try {
-            return HowLettingADeviceInWent::answered(WhatLettingADeviceInCameTo::in($client->act(new DeviceApproveAction(code: $code->sent()), $key->sent())));
+            return HowLettingADeviceInWent::answered(WhatLettingADeviceInCameTo::in($client->act(new DeviceApproveAction(code: $code->sent()), $key->sent(), WhoseYes::APersons)));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return HowLettingADeviceInWent::refused(WhatARefusalMeant::obstacle($why));
         } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|ApprovalIsUnreadable $why) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Lemonfiber\Sdk\Contract\Api;
 use Modules\Kernel\Api\AConnection;
 use Modules\Kernel\Api\Address;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowAConnectionEnded;
 use Modules\Kernel\Api\HowDriftWasJudged;
@@ -17,7 +18,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheWiring;
-use Modules\Kernel\Api\WhatBecameOfTheWiring;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItWouldBreak;
 use Modules\Kernel\Api\WiringTheServices;
 use Modules\Sdk\Api\PinnedClients;
@@ -26,6 +27,7 @@ use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\PendingRequest;
 use Saloon\Http\Response;
+use Tests\Support\AProblemSent;
 use Tests\Support\Fakes\AStackThatWires;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
@@ -104,8 +106,8 @@ function everyWayOfWiring(MockResponse ...$answered): array
 {
     return [
         'the fake' => static fn(): WiringTheServices => AStackThatWires::answering(
-            WhatBecameOfTheWiring::underway(Job::named('j-1')),
-            WhatBecameOfTheWiring::answered(theSameRun()),
+            WhatBecameOfTheWork::underway(Job::named('j-1')),
+            WhatBecameOfTheWork::answered(theSameRun()),
         ),
         'the adapter' => static function () use ($answered): WiringTheServices {
             MockClient::destroyGlobal();
@@ -116,8 +118,12 @@ function everyWayOfWiring(MockResponse ...$answered): array
     ];
 }
 
-/** Everything an answer to wiring says, folded to one line, so two answers can be compared. */
-function everythingTheWiringSays(WhatBecameOfTheWiring $became): string
+/**
+ * Everything an answer to wiring says, folded to one line, so two answers can be compared.
+ *
+ * @param WhatBecameOfTheWork<TheWiring> $became
+ */
+function everythingTheWiringSays(WhatBecameOfTheWork $became): string
 {
     return $became->either(
         underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('underway %s', $job->shown())),
@@ -131,7 +137,7 @@ function everythingTheWiringSays(WhatBecameOfTheWiring $became): string
             return new TheWordCarriedOut(implode('|', $said));
         },
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
-        refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', $because)),
+        refused: static fn(ARefusalInItsWords $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', AProblemSent::whole($because))),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
     )->said;
 }
@@ -191,24 +197,24 @@ it('tells a session that has ended from a stack that is not answering', function
 });
 
 it('hands on a refusal in the stack\'s own words', function (int $status): void {
-    $refused = MockResponse::make('Nothing here to wire', $status, ['Content-Type' => 'text/plain']);
+    $refused = AProblemSent::answered('Nothing here to wire', $status);
     $ways = [
-        'the fake' => static fn(): WiringTheServices => AStackThatWires::answering(WhatBecameOfTheWiring::refused('Nothing here to wire')),
+        'the fake' => static fn(): WiringTheServices => AStackThatWires::answering(WhatBecameOfTheWork::refused(AProblemSent::read('Nothing here to wire'))),
         'the adapter' => everyWayOfWiring($refused)['the adapter'],
     ];
 
     foreach ($ways as $which => $make) {
         expect(everythingTheWiringSays($make()->wire(aStackToWire(), Session::of('a-session-not-a-secret'))))
-            ->toBe('refused Nothing here to wire', $which);
+            ->toBe('refused Nothing here to wire / Nothing was changed. / Look at what is there now | Do it at the terminal (lemonfiber doctor)', $which);
     }
 })->with([400, 422, 499]);
 
 it('hands on a refusal met while following the run, too', function (): void {
     MockClient::destroyGlobal();
-    MockClient::global([MockResponse::make('That name was never handed out', 400, ['Content-Type' => 'text/plain'])]);
+    MockClient::global([AProblemSent::answered('That name was never handed out', 400)]);
 
     expect(everythingTheWiringSays(new Wirers(new PinnedClients(), SequencedEntropy::counting())->whatBecameOf(aStackToWire(), Session::of('a-session-not-a-secret'), Job::named('j-1'))))
-        ->toBe('refused That name was never handed out');
+        ->toBe('refused That name was never handed out / Nothing was changed. / Look at what is there now | Do it at the terminal (lemonfiber doctor)');
 });
 
 it('says the stack has no outcome for a run it no longer knows', function (): void {

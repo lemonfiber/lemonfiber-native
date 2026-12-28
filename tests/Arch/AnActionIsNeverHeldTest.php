@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\Attempted;
 use Modules\Kernel\Api\IdempotencyKey;
+use Modules\Sdk\Api\TheAttemptInHand;
 use Tests\Support\ApiSurface;
 use Tests\Support\Module;
 
@@ -164,22 +165,19 @@ it('the reading finds a holding wherever the class wrote it down', function (): 
     expect(saysItHoldsManyOf('     * @var list<Finding> $found', 'Attempted'))->toBeFalse();
 });
 
-it('nothing holds the key that names one attempt', function (): void {
+it('one place holds the key that names one attempt', function (): void {
     // The rule above reads a queue, and a queue is not the only way a key
     // survives. A property typed `IdempotencyKey` is not an array and carries
-    // no `@var`, so it walks past that check entirely — and one is enough: a
-    // key kept past the statement that made it is a name a later send can be
-    // given, which is the replay refused in the same sentence that
-    // asks for the key at all.
+    // no `@var`, so it walks past that check entirely.
     //
-    // A key serves the retry *inside* one attempt. Across a reconnection the
-    // stack has moved on and the operator is not there to see what lands, which
-    // is the whole of why no action is held.
+    // One place holds one: `TheAttemptInHand`, where confirming the same thing
+    // again before an answer is the same attempt. It holds a single key, sends
+    // nothing, and lets go once an answer came, once something else is
+    // confirmed and once the screen is left. A second holder would let go by
+    // rules of its own, so none is allowed.
     //
     // `IdempotencyKey::__serialize()` already refuses to write one down, which
-    // closes the way out of this process. This closes the one inside it: a key
-    // that is minted where it is sent and assigned to nothing cannot be sent
-    // twice, whoever writes the next screen.
+    // closes the way out of this process.
     //
     // The shape between the two checks — an `array` property with no `@var` on
     // it, which the rule above cannot read and this one cannot see the type of
@@ -208,12 +206,11 @@ it('nothing holds the key that names one attempt', function (): void {
 
     sort($held);
 
-    expect($held)->toBe([], sprintf(
+    expect($held)->toBe([sprintf('%s::$key', TheAttemptInHand::class)], sprintf(
         "These hold the key that names one attempt:\n  %s\n\n"
-        . 'A key makes a retry free within the attempt it was minted for. Held in a '
-        . 'property it outlives that attempt, and whatever sends the next action has a '
-        . 'name the stack has already answered — so a change the operator asked for once '
-        . "is applied under a yes they gave to something else.\n"
+        . 'Only `TheAttemptInHand` may, because it is what knows when an attempt ends. '
+        . 'A key held anywhere else outlives its attempt, and the stack answers the next '
+        . "act with what it said to the last one.\n"
         . 'Ask `Entropy` for one where the action is sent, and keep nothing (N1-R42).',
         implode("\n  ", $held),
     ));

@@ -46,12 +46,13 @@ final readonly class TheWorkAsked
      *
      * @return WhatBecameOfTheWork<never>
      */
-    public function sent(Stack $stack, Session $session, ActionRequest $action): WhatBecameOfTheWork
+    public function sent(Stack $stack, Session $session, WhoseYes $yes, ActionRequest $action): WhatBecameOfTheWork
     {
         try {
             return $this->underway(GatedClient::of($this->clients, $stack, $session)->act(
                 $action,
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                $yes,
             ));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return $this->refusal($why);
@@ -69,12 +70,13 @@ final readonly class TheWorkAsked
      *
      * @return WhatBecameOfTheWork<TAnswer>
      */
-    public function answeredAtOnce(Stack $stack, Session $session, ActionRequest $action, Closure $read): WhatBecameOfTheWork
+    public function answeredAtOnce(Stack $stack, Session $session, WhoseYes $yes, ActionRequest $action, Closure $read): WhatBecameOfTheWork
     {
         try {
             return WhatBecameOfTheWork::answered($read(GatedClient::of($this->clients, $stack, $session)->act(
                 $action,
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                $yes,
             )));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return $this->refusal($why);
@@ -104,7 +106,7 @@ final readonly class TheWorkAsked
     }
 
     /**
-     * What the stack says about the work, with only `NoSuchJob` caught, for {@see \Modules\Sdk\Api\Ushers}'s reason: it is a refusal on the wire, and here it means the stack has no outcome any more.
+     * What the stack says about the work, with only `NoSuchJob` caught, for {@see \Modules\Sdk\Api\Menders}' reason: it is a refusal on the wire, and here it means the stack has no outcome any more.
      *
      * @template TAnswer of object
      *

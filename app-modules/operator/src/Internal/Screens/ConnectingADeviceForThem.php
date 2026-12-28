@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Screens;
 
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Kernel\Api\AHandoff;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Clock;
 use Modules\Kernel\Api\Encoding;
 use Modules\Kernel\Api\HandingOverADevice;
@@ -18,7 +19,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SomebodyInTheHousehold;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheAppsSettings;
-use Modules\Kernel\Api\WhatBecameOfTheHandoff;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Operator\Internal\AwaitsAnOutcome;
 use Modules\Operator\Internal\FollowsOneJobAtATime;
@@ -121,8 +122,12 @@ final class ConnectingADeviceForThem extends NativeComponent implements AwaitsAn
         return new HowTheHandoffReads()->signedOut();
     }
 
-    /** What the stack answered, as the screen draws it, following the job it names. */
-    private function answered(WhatBecameOfTheHandoff $became, Stack $stack, Session $session): HowTheHandoffWent
+    /**
+     * What the stack answered, as the screen draws it, following the job it names.
+     *
+     * @param WhatBecameOfTheWork<AHandoff> $became
+     */
+    private function answered(WhatBecameOfTheWork $became, Stack $stack, Session $session): HowTheHandoffWent
     {
         return $became->either(
             underway: function (Job $job): HowTheHandoffWent {
@@ -136,7 +141,7 @@ final class ConnectingADeviceForThem extends NativeComponent implements AwaitsAn
                 $this->clock->now(),
             ),
             ended: static fn(): HowTheHandoffWent => new HowTheHandoffReads()->notAsked(),
-            refused: static fn(string $because): HowTheHandoffWent => new HowTheHandoffReads()->refused($because),
+            refused: static fn(ARefusalInItsWords $because): HowTheHandoffWent => new HowTheHandoffReads()->refused($because),
             met: function (Obstacle $why) use ($stack, $session): HowTheHandoffWent {
                 $this->letGoOfTheSession($why, $stack, $session);
 

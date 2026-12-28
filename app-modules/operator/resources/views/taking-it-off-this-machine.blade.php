@@ -31,11 +31,11 @@
         <x-design::body>{{ __('uninstall.after_configuration') }}</x-design::body>
     @endif
     <x-operator::action :label="__('uninstall.read_again')" tap="askAgain()" />
-@elseif ($this->answer()->refusal !== '')
+@elseif ($this->answer()->refusal !== null)
     {{-- The stack's answer, drawn as the reason it is rather than as
          something to try again. --}}
     <x-operator::emphasis>{{ __('uninstall.refused') }}</x-operator::emphasis>
-    <x-design::body>{{ $this->answer()->refusal }}</x-design::body>
+    <x-operator::refused-in-its-words :refused="$this->answer()->refusal" />
     <x-operator::action :label="__('uninstall.choose_again')" tap="chooseAgain()" />
 @elseif ($this->answer()->reading === null)
     {{-- The yes met something on the way, and it takes what admits this

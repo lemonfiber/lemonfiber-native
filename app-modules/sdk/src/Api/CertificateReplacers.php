@@ -18,6 +18,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatAReplacementCameTo;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Sdk\Internal\TheWorkAsked;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * Replacing the internal certificate through the SDK: the `internal-certificate-replace` action, read with no offer, sent again with the offer the reading named, and followed.
@@ -34,7 +35,7 @@ final readonly class CertificateReplacers implements ReplacingTheInternalCertifi
      */
     public function read(Stack $stack, Session $session): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new InternalCertificateReplaceAction());
+        return $this->work()->sent($stack, $session, WhoseYes::Nobodys, new InternalCertificateReplaceAction());
     }
 
     /**
@@ -42,7 +43,7 @@ final readonly class CertificateReplacers implements ReplacingTheInternalCertifi
      */
     public function replace(Stack $stack, Session $session, ACertificateReplacementAgreed $agreed): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new InternalCertificateReplaceAction(offer: $agreed->agreement()));
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new InternalCertificateReplaceAction(offer: $agreed->agreement()));
     }
 
     /**

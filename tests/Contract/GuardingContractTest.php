@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AGuardAskedFor;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Form;
 use Modules\Kernel\Api\Forms;
@@ -23,6 +24,7 @@ use Modules\Sdk\Api\Guards;
 use Modules\Sdk\Api\PinnedClients;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Support\AProblemSent;
 use Tests\Support\Fakes\AStackThatGuards;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
@@ -122,7 +124,7 @@ function whereTheGuardStands(HowTheGuardIsGoing $going): string
             $saw->stoppedThem() ? 'stopped them' : 'did not stop them',
             $saw->reason(),
         )),
-        refused: static fn(string $said): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused|%s', $said)),
+        refused: static fn(ARefusalInItsWords $said): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused|%s', AProblemSent::whole($said))),
         ended: static fn(?WhyTheWorkEnded $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('ended:%s', $why->value ?? 'unsaid')),
         unknown: static fn(): TheWordCarriedOut => new TheWordCarriedOut('unknown'),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
@@ -204,13 +206,12 @@ function whatAStackSaysOfAGuardItCouldNotStart(): array
     ]];
 }
 
-it('a guard that never started carries the stack\'s own reason, from an error or from prose', function (MockResponse $refused): void {
-    foreach (everyWayOfGuarding($refused, HowTheGuardIsGoing::refused('No data location is configured, so there is nothing to guard.')) as $which => $build) {
-        expect(whatBecameOfTheGuard($build()))->toBe('refused|No data location is configured, so there is nothing to guard.', $which);
+it('a guard that never started carries the stack\'s own words', function (MockResponse $refused): void {
+    foreach (everyWayOfGuarding($refused, HowTheGuardIsGoing::refused(AProblemSent::read('No data location is configured, so there is nothing to guard.'))) as $which => $build) {
+        expect(whatBecameOfTheGuard($build()))->toBe('refused|No data location is configured, so there is nothing to guard. / Nothing was changed. / Look at what is there now | Do it at the terminal (lemonfiber doctor)', $which);
     }
 })->with([
-    'an error' => [MockResponse::make((string) json_encode(whatAStackSaysOfAGuardItCouldNotStart()), 422)],
-    'prose' => [MockResponse::make('No data location is configured, so there is nothing to guard.', 422)],
+    'an error' => [AProblemSent::answered('No data location is configured, so there is nothing to guard.', 422)],
 ]);
 
 it('a guard ended without an outcome is ended, and one the stack no longer knows is unknown', function (): void {

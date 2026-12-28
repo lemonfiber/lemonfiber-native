@@ -48,12 +48,12 @@
                 <x-design::strong>{{ __('stacks.invitation.no_outcome', ['name' => $this->howItIsGoing()->askedFor]) }}</x-design::strong>
             </x-design::notice>
             <x-design::action :label="__('stacks.invitation.start_again')" tap="startAgain()" />
-        @elseif ($this->howItIsGoing()->refusal !== '')
+        @elseif ($this->howItIsGoing()->refusal !== null)
             {{-- The stack's answer, with the name it was about, drawn as the
                  reason it is rather than as something to try again. --}}
             <x-design::notice>
                 <x-design::strong>{{ __('stacks.invitation.refused', ['name' => $this->howItIsGoing()->askedFor]) }}</x-design::strong>
-                <x-design::body>{{ $this->howItIsGoing()->refusal }}</x-design::body>
+                <x-operator::refused-in-its-words :refused="$this->howItIsGoing()->refusal" />
             </x-design::notice>
             <x-design::action :label="__('stacks.invitation.start_again')" tap="startAgain()" />
         @elseif ($this->howItIsGoing()->invitation !== null)

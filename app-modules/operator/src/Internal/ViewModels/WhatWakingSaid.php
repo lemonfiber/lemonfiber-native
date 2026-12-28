@@ -8,9 +8,9 @@ namespace Modules\Operator\Internal\ViewModels;
 final readonly class WhatWakingSaid
 {
     /**
-     * @param string                $words the stack's own sentence, or empty where this app says it
+     * @param ?ARefusalAsShown      $refused the stack's refusal in its words, or nothing where this app says it
      * @param string                $line  the key for this app's line, or empty where the stack said it
      * @param array<string, int> $with  what the line names
      */
-    public function __construct(public string $words, public string $line, public array $with) {}
+    public function __construct(public ?ARefusalAsShown $refused, public string $line, public array $with) {}
 }

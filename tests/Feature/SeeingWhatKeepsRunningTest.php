@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Modules\Kernel\Api\Address;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HandingOver;
 use Modules\Kernel\Api\HostingAgreed;
@@ -21,11 +22,13 @@ use Modules\Kernel\Api\Unattended;
 use Modules\Kernel\Api\WhatKeepsItRunning;
 use Modules\Kernel\Api\WhatRunsUnattended;
 use Modules\Kernel\Api\WhatTheHandoverDid;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\Screens\WhatKeepsRunningHere;
 use Modules\Operator\Internal\ViewModels\WhatTheHandoverShows;
 use Modules\Stacks\Api\AStacksScreen;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -429,7 +432,7 @@ it('an install is reported by where the command stands, whether it started, wher
         ->and($shown?->touched)->toBe(['/home/me/.config/systemd/user/lemonfiber-watch.service'])
         ->and($shown?->touchedSaid)->toBe('stacks.handed_over.touched.install')
         ->and($shown?->touchedNothingSaid)->toBe('stacks.handed_over.touched_nothing.install')
-        ->and($shown?->refused)->toBe('')
+        ->and($shown?->refused)->toBeNull()
         ->and($shown?->metSaid)->toBe('');
 });
 
@@ -524,12 +527,12 @@ function whatAnActThatDidNotHappenStillSays(?WhatTheHandoverShows $shown): array
 }
 
 it('a refusal is shown in the stack\'s own words, as something that did not happen', function (): void {
-    $went = HowTheHandoverWent::refused('The guard was not told what to guard');
+    $went = HowTheHandoverWent::refused(ARefusalInItsWords::said('The guard was not told what to guard', '', WhatTheRefusalNamed::nothing()));
     $shown = theHostingScreenHavingAgreed(AStackThatHosts::with(aMachineWithTheGuardAndTheBootStart(), $went))->handedOver;
 
     expect($shown?->headingSaid)->toBe('stacks.handed_over.heading.did_not')
         ->and($shown?->name)->toBe('watch')
-        ->and($shown?->refused)->toBe('The guard was not told what to guard')
+        ->and($shown?->refused?->said)->toBe('The guard was not told what to guard')
         ->and($shown?->metSaid)->toBe('')
         ->and(whatAnActThatDidNotHappenStillSays($shown))->toBe([]);
 });
@@ -544,7 +547,7 @@ it('an act that never got an answer says what was met, and a refused credential 
 
     expect($screen->handedOver?->headingSaid)->toBe('stacks.handed_over.heading.did_not')
         ->and($screen->handedOver?->metSaid)->toEqual(KindOfObstacle::CredentialWasRefused->said())
-        ->and($screen->handedOver?->refused)->toBe('')
+        ->and($screen->handedOver?->refused)->toBeNull()
         ->and(whatAnActThatDidNotHappenStillSays($screen->handedOver))->toBe([])
         ->and($keychain->isHolding(theStackWhoseHostingIsRead()->id()))->toBeFalse();
 });
@@ -560,7 +563,7 @@ it('an act on a device that no longer holds a session sends nothing and says it 
 
     expect($stack->told())->toBe([])
         ->and($screen->handedOver?->headingSaid)->toBe('stacks.handed_over.heading.did_not')
-        ->and($screen->handedOver?->refused)->toBe('')
+        ->and($screen->handedOver?->refused)->toBeNull()
         ->and($screen->handedOver?->metSaid)->toBe('')
         ->and(whatAnActThatDidNotHappenStillSays($screen->handedOver))->toBe([]);
 });
@@ -596,3 +599,16 @@ it('says before the yes what handing one command over or back does to the machin
     'keeping it running' => [static fn(WhatKeepsRunningHere $screen) => $screen->wouldInstall('watch'), 'stacks.handing_over_means.install'],
     'taking it back' => [static fn(WhatKeepsRunningHere $screen) => $screen->wouldRemove('boot'), 'stacks.handing_over_means.remove'],
 ]);
+
+it('draws every way out of a refusal in the stack\'s order, each with the command it names', function (): void {
+    $screen = theHostingScreenHavingAgreed(AStackThatHosts::with(aMachineWithTheGuardAndTheBootStart(), HowTheHandoverWent::refused(AProblemSent::read('The guard was not told what to guard'))));
+    $lines = [
+        'The guard was not told what to guard',
+        'Nothing was changed.',
+        __('stacks.refusal.remedy', ['remedy' => 'Look at what is there now']),
+        __('stacks.refusal.or', ['remedy' => 'Do it at the terminal']),
+        'lemonfiber doctor',
+    ];
+
+    expect(array_values(array_filter(WhatTheDeviceWouldDraw::by($screen)->said(), static fn(string $line): bool => in_array($line, $lines, strict: true))))->toBe($lines);
+});

@@ -20,9 +20,11 @@ use Lemonfiber\Sdk\Exception\RequestFailed;
 use Lemonfiber\Sdk\Exception\TooManyAttempts;
 use Lemonfiber\Sdk\Generated\RefusalCode;
 use Lemonfiber\Sdk\Refusal;
+use Lemonfiber\Sdk\Remedy as RemedySent;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\WhatTheHouseholdWasTold;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 
@@ -407,29 +409,19 @@ final readonly class WhatARefusalMeant
      */
     private const int SESSION_IS_NOT_ACCEPTED = 401;
 
-    /** The first status that is a refusal at all. */
-    private const int A_REFUSAL = 400;
-
-    /** The first status a stack answers a request it could not carry out with, rather than one it refused. */
+    /** From this status up, a server failed rather than answered. */
     private const int THE_STACK_ITSELF_FAILED = 500;
 
     /**
-     * The stack's own sentence for turning a request down, or nothing where the refusal is an obstacle.
+     * Whether the stack itself answered, rather than whatever stands before it.
      *
-     * A refused session and an account that may not ask are obstacles with
-     * remedies of their own. Anything else turned down in the asking or the
-     * naming, with a sentence, is the stack's refusal, and that sentence is the
-     * answer. A fault on the stack's side has no sentence to hand on.
+     * A problem document is the stack's own, whatever the status. A server's
+     * failure with none may be a gateway's, which does not say whether the
+     * request arrived.
      */
-    public static function inItsOwnWords(RequestFailed $why): ?string
+    public static function theStackAnswered(RequestFailed $why): bool
     {
-        if (! self::obstacle($why)->is(KindOfObstacle::StackDidNotAnswer)) {
-            return null;
-        }
-
-        return $why->status() >= self::A_REFUSAL && $why->status() < self::THE_STACK_ITSELF_FAILED
-            ? $why->said()
-            : null;
+        return $why->refusal() instanceof Refusal || $why->status() < self::THE_STACK_ITSELF_FAILED;
     }
 
     /**
@@ -470,7 +462,7 @@ final readonly class WhatARefusalMeant
 
         return $obstacle->kind() !== KindOfObstacle::StackDidNotAnswer || $said === null || ! $problem instanceof Refusal
             ? $met($obstacle)
-            : $refused(ARefusalInItsWords::said($said, $problem->meaning(), self::named($problem), self::firstRemedy($problem)));
+            : $refused(ARefusalInItsWords::said($said, $problem->meaning(), self::named($problem), ...self::waysOut($problem)));
     }
 
     /**
@@ -493,6 +485,32 @@ final readonly class WhatARefusalMeant
         return $why instanceof RequestFailed && $why->code() === $moved
             ? self::inItsWords($why, $refused, $met)
             : $met(self::obstacle($why));
+    }
+
+    /**
+     * Every remedy a problem document gives, in its order, each with where to look or the command that does it.
+     *
+     * @return list<Remedy>
+     */
+    private static function waysOut(Refusal $problem): array
+    {
+        $ways = [];
+
+        foreach ($problem->remedies() as $remedy) {
+            if (trim($remedy->action()) !== '') {
+                $ways[] = self::wayOut($remedy);
+            }
+        }
+
+        return $ways;
+    }
+
+    /** One remedy as the problem document gives it. */
+    private static function wayOut(RemedySent $remedy): Remedy
+    {
+        $detail = $remedy->detail();
+
+        return is_string($detail) ? Remedy::pointing($remedy->action(), $detail) : Remedy::of($remedy->action());
     }
 
     /** What the first remedy a problem document gives says to do, or nothing where it gives none. */

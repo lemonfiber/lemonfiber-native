@@ -7,7 +7,6 @@ namespace Tests\Support\Fakes;
 use Modules\Kernel\Api\AFoundTitle;
 use Modules\Kernel\Api\AskingForTitles;
 use Modules\Kernel\Api\HowAnAskWent;
-use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhichTitles;
@@ -15,7 +14,7 @@ use Modules\Kernel\Api\WhichTitles;
 use function sprintf;
 
 /**
- * A stack answering a rehearsal and an ask as a test says, and remembering what it was sent and under which key.
+ * A stack answering a rehearsal and an ask as a test says, and remembering what it was sent.
  */
 final class AStackThatTakesAsks implements AskingForTitles
 {
@@ -40,9 +39,9 @@ final class AStackThatTakesAsks implements AskingForTitles
         return $this->rehearsal;
     }
 
-    public function ask(Stack $stack, Session $session, AFoundTitle $title, IdempotencyKey $key): HowAnAskWent
+    public function ask(Stack $stack, Session $session, AFoundTitle $title): HowAnAskWent
     {
-        $this->asked[] = sprintf('%s %s under %s', $this->named($title), $title->id(), $key->sent());
+        $this->asked[] = sprintf('%s %s', $this->named($title), $title->id());
 
         return $this->ask;
     }

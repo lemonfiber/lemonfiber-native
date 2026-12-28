@@ -8,6 +8,7 @@ use function array_shift;
 use function array_values;
 
 use Closure;
+use Modules\Kernel\Api\AMove;
 use Modules\Kernel\Api\AMoveAgreed;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\MovingIn;
@@ -16,7 +17,7 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheSurvey;
-use Modules\Kernel\Api\WhatBecameOfTheMove;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatWasFoundAlreadyHere;
 
 use function sprintf;
@@ -47,7 +48,7 @@ final class AStackWithSomethingAlreadyOnIt implements MovingIn
 
     /**
      * @param Closure(): WhatWasFoundAlreadyHere $answer
-     * @param list<WhatBecameOfTheMove>          $moves
+     * @param list<WhatBecameOfTheWork<AMove>>          $moves
      */
     private function __construct(private readonly Closure $answer, private array $moves = []) {}
 
@@ -62,12 +63,16 @@ final class AStackWithSomethingAlreadyOnIt implements MovingIn
     {
         return new self(
             static fn(): WhatWasFoundAlreadyHere => WhatWasFoundAlreadyHere::met($why),
-            [WhatBecameOfTheMove::met($why), WhatBecameOfTheMove::met($why), WhatBecameOfTheMove::met($why)],
+            [WhatBecameOfTheWork::met($why), WhatBecameOfTheWork::met($why), WhatBecameOfTheWork::met($why)],
         );
     }
 
-    /** The same stack, answering each act asked of it with these in turn, and then with nothing it recognises. */
-    public function moving(WhatBecameOfTheMove ...$moves): self
+    /**
+     * The same stack, answering each act asked of it with these in turn, and then with nothing it recognises.
+     *
+     * @param WhatBecameOfTheWork<AMove> ...$moves
+     */
+    public function moving(WhatBecameOfTheWork ...$moves): self
     {
         return new self($this->answer, array_values($moves));
     }
@@ -108,30 +113,37 @@ final class AStackWithSomethingAlreadyOnIt implements MovingIn
         return ($this->answer)();
     }
 
-    public function wouldMoveIn(Stack $stack, Session $session, MovingInBy $by): WhatBecameOfTheMove
+    /** @return WhatBecameOfTheWork<AMove> */
+    public function wouldMoveIn(Stack $stack, Session $session, MovingInBy $by): WhatBecameOfTheWork
     {
         $this->acts[] = sprintf('would:%s', $by->value);
 
         return $this->next();
     }
 
-    public function moveIn(Stack $stack, Session $session, AMoveAgreed $agreed): WhatBecameOfTheMove
+    /** @return WhatBecameOfTheWork<AMove> */
+    public function moveIn(Stack $stack, Session $session, AMoveAgreed $agreed): WhatBecameOfTheWork
     {
         $this->acts[] = sprintf('move:%s', $agreed->by()->value);
 
         return $this->next();
     }
 
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheMove
+    /** @return WhatBecameOfTheWork<AMove> */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork
     {
         $this->acts[] = sprintf('after:%s', $job->shown());
 
         return $this->next();
     }
 
-    /** The next answer in line, or the stack having no outcome once they have all been given. */
-    private function next(): WhatBecameOfTheMove
+    /**
+     * The next answer in line, or the stack having no outcome once they have all been given.
+     *
+     * @return WhatBecameOfTheWork<AMove>
+     */
+    private function next(): WhatBecameOfTheWork
     {
-        return array_shift($this->moves) ?? WhatBecameOfTheMove::noOutcome();
+        return array_shift($this->moves) ?? WhatBecameOfTheWork::noOutcome();
     }
 }

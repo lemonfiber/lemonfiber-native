@@ -7,7 +7,6 @@ use Modules\Kernel\Api\AFoundTitle;
 use Modules\Kernel\Api\AskingForTitles;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowAnAskWent;
-use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\KindOfTitle;
 use Modules\Kernel\Api\Nonce;
@@ -114,24 +113,25 @@ function rehearsingTheAsk(AskingForTitles $asking): string
     return howTheAskWent($asking->rehearse(aHouseToAskIn(), Session::of('a-session-not-a-secret'), aTitleToAskFor()));
 }
 
-function askingForIt(AskingForTitles $asking, string $key = 'an-ask-key'): string
+function askingForIt(AskingForTitles $asking): string
 {
-    return howTheAskWent($asking->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), aTitleToAskFor(), IdempotencyKey::of($key)));
+    return howTheAskWent($asking->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), aTitleToAskFor()));
 }
 
 /**
  * Where a recorded ask went and what it carried.
  *
- * @return array{to: string, body: array<mixed>, key: mixed}
+ * @return array{to: string, body: array<mixed>, key: string}
  */
 function whatWasSentToAsk(Response $recorded): array
 {
     $body = $recorded->getPendingRequest()->body()?->all();
+    $key = $recorded->getPendingRequest()->headers()->get('Idempotency-Key');
 
     return [
         'to' => $recorded->getPendingRequest()->getRequest()->resolveEndpoint(),
         'body' => is_array($body) ? $body : [],
-        'key' => $recorded->getPendingRequest()->headers()->get('Idempotency-Key'),
+        'key' => is_string($key) ? $key : '',
     ];
 }
 
@@ -150,27 +150,31 @@ it('reads what a rehearsal and an ask came to, either way, in the core\'s own se
     }
 });
 
-it('sends the rehearsal as a dry run and the ask under the key it is handed, naming the title by its id and kind and nobody by name', function (): void {
+it('sends the rehearsal as a dry run and the ask under one key until it is answered, naming the title by its id and kind and nobody by name', function (): void {
     $askers = anAskerAnswered(
         MockResponse::make((string) json_encode(whatTheCoreSaidOfTheAsk())),
+        MockResponse::make('not json at all'),
         MockResponse::make((string) json_encode(whatTheCoreSaidOfTheAsk(['rehearsed' => false]))),
         MockResponse::make((string) json_encode(whatTheCoreSaidOfTheAsk(['rehearsed' => false]))),
     );
 
     rehearsingTheAsk($askers);
-    askingForIt($askers, 'the-same-ask');
-    askingForIt($askers, 'the-same-ask');
+    askingForIt($askers);
+    $toTheSecondPress = askingForIt($askers);
+    askingForIt($askers);
 
-    [$rehearsal, $first, $again] = array_map(whatWasSentToAsk(...), MockClient::global()->getRecordedResponses());
+    [$rehearsal, $first, $again, $later] = array_map(whatWasSentToAsk(...), MockClient::global()->getRecordedResponses());
 
     expect($rehearsal['to'])->toBe('/api/actions/ask')
         ->and($rehearsal['body'])->toMatchArray(['id' => '438631', 'kind' => 'movies', 'dry_run' => true])
         ->and($rehearsal['body']['name'] ?? null)->toBeNull()
         ->and($first['body'])->toMatchArray(['id' => '438631', 'kind' => 'movies'])
         ->and($first['body']['dry_run'] ?? false)->toBeFalse()
-        ->and($first['key'])->toBe('the-same-ask')
-        ->and($again['key'])->toBe('the-same-ask')
-        ->and($rehearsal['key'])->not->toBe('the-same-ask');
+        ->and($first['key'])->not->toBe('')
+        ->and($again)->toBe($first)
+        ->and($toTheSecondPress)->toBe('waiting|asked|Asking for Dune waits for a yes, and leaves room for 1 more film this month.')
+        ->and($later['body'])->toBe($first['body'])
+        ->and(array_unique([$rehearsal['key'], $first['key'], $later['key']]))->toHaveCount(3);
 });
 
 it('asks for an album or a book with its unit, and for a film with none and no season either', function (): void {
@@ -180,8 +184,8 @@ it('asks for an album or a book with its unit, and for a film with none and no s
     );
     $album = AFoundTitle::curated('mb-1', KindOfTitle::Music, UnitOfTitle::Album, 'Rumours', 'Fleetwood Mac', WhenItCameOut::in(1977), WhereAFoundTitleStands::Askable);
 
-    $askers->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), $album, IdempotencyKey::of('an-album'));
-    $askers->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), aTitleToAskFor(), IdempotencyKey::of('a-film'));
+    $askers->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), $album);
+    $askers->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), aTitleToAskFor());
 
     [$forTheAlbum, $forTheFilm] = array_map(whatWasSentToAsk(...), MockClient::global()->getRecordedResponses());
 
@@ -200,9 +204,9 @@ it('hands back the token the search vouched for the title with, and none where i
     $album = AFoundTitle::curated('mb-1', KindOfTitle::Music, UnitOfTitle::Album, 'Rumours', 'Fleetwood Mac', WhenItCameOut::in(1977), WhereAFoundTitleStands::Askable)
         ->vouchedFor(WhatTheSearchVouched::given('a-signed-album'));
 
-    $askers->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), aTitleToAskFor()->vouchedFor(WhatTheSearchVouched::given('a-signed-film')), IdempotencyKey::of('a-film'));
-    $askers->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), $album, IdempotencyKey::of('an-album'));
-    $askers->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), aTitleToAskFor(), IdempotencyKey::of('unvouched'));
+    $askers->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), aTitleToAskFor()->vouchedFor(WhatTheSearchVouched::given('a-signed-film')));
+    $askers->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), $album);
+    $askers->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), aTitleToAskFor());
 
     [$film, $forTheAlbum, $unvouched] = array_map(whatWasSentToAsk(...), MockClient::global()->getRecordedResponses());
 
@@ -213,7 +217,7 @@ it('hands back the token the search vouched for the title with, and none where i
 
 it('comes away with the obstacle, in the core\'s words where it gave any, where the core would not take the ask', function (): void {
     $went = anAskerAnswered(MockResponse::make((string) json_encode(aRefusalOfTheAsk()), 409))
-        ->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), aTitleToAskFor(), IdempotencyKey::of('k'));
+        ->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), aTitleToAskFor());
 
     expect($went->either(
         answered: static fn(): TheWordCarriedOut => new TheWordCarriedOut('answered'),
@@ -244,7 +248,7 @@ it('asks for no title whose kind or unit this app has no word for, and no reques
     $asking = anAskerAnswered(MockResponse::make((string) json_encode(whatTheCoreSaidOfTheAsk())));
 
     expect(static fn(): HowAnAskWent => $asking->rehearse(aHouseToAskIn(), Session::of('a-session-not-a-secret'), $title))->toThrow(NotAWordToSend::class)
-        ->and(static fn(): HowAnAskWent => $asking->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), $title, IdempotencyKey::of('an-ask-key')))->toThrow(NotAWordToSend::class);
+        ->and(static fn(): HowAnAskWent => $asking->ask(aHouseToAskIn(), Session::of('a-session-not-a-secret'), $title))->toThrow(NotAWordToSend::class);
 
     MockClient::global()->assertNothingSent();
 })->with([

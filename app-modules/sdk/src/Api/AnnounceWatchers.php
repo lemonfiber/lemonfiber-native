@@ -29,6 +29,7 @@ use Modules\Kernel\Api\WhatTheAnnouncesSay;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\TheWorkAsked;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * The one place this application asks a stack about its announce-driven grabbing, reloads its filters through `announce-reload`, replays a line through `announce-replay` and proves its wiring through `announce-prove`.
@@ -55,7 +56,7 @@ final readonly class AnnounceWatchers implements GrabbingFromAnnounces
      */
     public function reload(Stack $stack, Session $session): WhatBecameOfTheWork
     {
-        return $this->answered($stack, $session, new AnnounceReloadAction());
+        return $this->answered($stack, $session, WhoseYes::APersons, new AnnounceReloadAction());
     }
 
     /**
@@ -63,7 +64,7 @@ final readonly class AnnounceWatchers implements GrabbingFromAnnounces
      */
     public function replay(Stack $stack, Session $session, ALineToReplay $line): WhatBecameOfTheWork
     {
-        return $this->answered($stack, $session, $line->either(
+        return $this->answered($stack, $session, WhoseYes::APersons, $line->either(
             throughEvery: static fn(): AnnounceReplayAction => new AnnounceReplayAction(line: $line->line(), tracker: $line->tracker()),
             through: static fn(string $filter): AnnounceReplayAction => new AnnounceReplayAction(line: $line->line(), tracker: $line->tracker(), filter: $filter),
         ));
@@ -74,7 +75,7 @@ final readonly class AnnounceWatchers implements GrabbingFromAnnounces
      */
     public function prove(Stack $stack, Session $session): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new AnnounceProveAction());
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new AnnounceProveAction());
     }
 
     /**
@@ -92,10 +93,10 @@ final readonly class AnnounceWatchers implements GrabbingFromAnnounces
     /**
      * @return WhatBecameOfTheWork<TheAnnounces>
      */
-    private function answered(Stack $stack, Session $session, ActionRequest $action): WhatBecameOfTheWork
+    private function answered(Stack $stack, Session $session, WhoseYes $yes, ActionRequest $action): WhatBecameOfTheWork
     {
         try {
-            return $this->work()->answeredAtOnce($stack, $session, $action, static fn(Envelope $envelope): TheAnnounces => TheAnnouncesRead::in($envelope));
+            return $this->work()->answeredAtOnce($stack, $session, $yes, $action, static fn(Envelope $envelope): TheAnnounces => TheAnnouncesRead::in($envelope));
         } catch (AnnouncesAreUnreadable|InstantIsBeforeTheEpoch $why) {
             return WhatBecameOfTheWork::met($this->clients->whatStoodInTheWay($stack, $why));
         }

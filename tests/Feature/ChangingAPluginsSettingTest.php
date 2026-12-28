@@ -25,6 +25,7 @@ use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Remarks;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
@@ -466,7 +467,7 @@ it('draws what a change costs and why nothing restarted, in the stack\'s words',
 });
 
 it('draws a refusal in the stack\'s own words, reads the settings again, and offers starting again', function (): void {
-    $why = ARefusalInItsWords::said('vpn.countries changed since it was read', '', WhatTheRefusalNamed::nothing(), 'Read the settings again and change it from there');
+    $why = ARefusalInItsWords::said('vpn.countries changed since it was read', '', WhatTheRefusalNamed::nothing(), Remedy::of('Read the settings again and change it from there'));
     $tuning = aStackThatSetsTheGuard(change: WhatBecameOfTheWork::refused($why));
     $screen = aRehearsalOfGermany($tuning);
     $screen->agree();

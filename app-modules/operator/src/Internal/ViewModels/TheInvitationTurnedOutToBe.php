@@ -16,14 +16,14 @@ final readonly class TheInvitationTurnedOutToBe implements SaysWhereTheWorkStand
 {
     /**
      * @param WhereTheWorkStands        $stands       where the work stands, and whether the stack could be asked at all
-     * @param string                   $refusal    the stack's reason for refusing, or empty
+     * @param ARefusalAsShown|null                   $refusal    the stack's refusal in its words, or nothing where it did not refuse
      * @param string                   $askedFor   the name that was asked for, which a refusal is drawn with
      * @param string                   $notAskable the catalogue key for why what was typed was not sent, or empty
      * @param AnInvitationAsShown|null $invitation the invitation the stack answered, or nothing where none has come back
      */
     public function __construct(
         public WhereTheWorkStands $stands,
-        public string $refusal,
+        public ?ARefusalAsShown $refusal,
         public string $askedFor,
         public string $notAskable,
         public ?AnInvitationAsShown $invitation,

@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Presenters;
 
 use function in_array;
 
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
@@ -86,9 +87,9 @@ final readonly class HowAGuardReads
     }
 
     /** It never started, and the stack said why. */
-    public function refused(string $said): HowTheGuardWent
+    public function refused(ARefusalInItsWords $said): HowTheGuardWent
     {
-        return $this->endedAs(new HowAGuardEnded('stacks.guard.did_not_start', $said));
+        return $this->endedAs(new HowAGuardEnded('stacks.guard.did_not_start', refused: new HowARefusalReads()->inItsWords($said)));
     }
 
     /** It ended without seeing anything, and why, where the stack said. */

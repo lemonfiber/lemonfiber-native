@@ -29,6 +29,7 @@ use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatLettingItGoCosts;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
 
 /**
@@ -58,6 +59,7 @@ final readonly class Releasers implements StoppingSeeding
             return Underway::as(Handles::in($client->act(
                 new StopSeedingAction(download: $download->name()),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::Nobodys,
             )));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return Underway::met(WhatARefusalMeant::obstacle($why));
@@ -85,6 +87,7 @@ final readonly class Releasers implements StoppingSeeding
             return Underway::as(Handles::in($client->act(
                 new StopSeedingAction(offer: $offer->agreement(), download: $offer->download()->name()),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
+                WhoseYes::APersons,
             )));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return Underway::met(WhatARefusalMeant::obstacle($why));

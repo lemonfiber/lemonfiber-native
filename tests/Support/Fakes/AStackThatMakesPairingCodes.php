@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Support\Fakes;
 
+use Modules\Kernel\Api\APairingCode;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\MakingPairingCodes;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
-use Modules\Kernel\Api\WhatBecameOfThePairingCode;
+use Modules\Kernel\Api\WhatBecameOfTheWork;
 
 /**
  * A stack that answers asking for a pairing code the same way every time, and remembers each asking.
@@ -25,30 +26,40 @@ final class AStackThatMakesPairingCodes implements MakingPairingCodes
     private array $followed = [];
 
     private function __construct(
-        private readonly WhatBecameOfThePairingCode $asking,
-        private readonly WhatBecameOfThePairingCode $following,
+        private readonly WhatBecameOfTheWork $asking,
+        private readonly WhatBecameOfTheWork $following,
     ) {}
 
-    /** A stack that takes the asking on and, asked after it, says `$became`. */
-    public static function whichTookItOn(WhatBecameOfThePairingCode $became): self
+    /**
+     * A stack that takes the asking on and, asked after it, says `$became`.
+     *
+     * @param WhatBecameOfTheWork<APairingCode> $became
+     */
+    public static function whichTookItOn(WhatBecameOfTheWork $became): self
     {
-        return new self(WhatBecameOfThePairingCode::underway(Job::named(self::THE_JOB)), $became);
+        return new self(WhatBecameOfTheWork::underway(Job::named(self::THE_JOB)), $became);
     }
 
-    /** A stack that answers the asking and every following with the same. */
-    public static function answering(WhatBecameOfThePairingCode $always): self
+    /**
+     * A stack that answers the asking and every following with the same.
+     *
+     * @param WhatBecameOfTheWork<APairingCode> $always
+     */
+    public static function answering(WhatBecameOfTheWork $always): self
     {
         return new self($always, $always);
     }
 
-    public function make(Stack $stack, Session $session): WhatBecameOfThePairingCode
+    /** @return WhatBecameOfTheWork<APairingCode> */
+    public function make(Stack $stack, Session $session): WhatBecameOfTheWork
     {
         $this->asked++;
 
         return $this->asking;
     }
 
-    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfThePairingCode
+    /** @return WhatBecameOfTheWork<APairingCode> */
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): WhatBecameOfTheWork
     {
         $this->followed[] = $job;
 

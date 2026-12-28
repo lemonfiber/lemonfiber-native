@@ -27,6 +27,7 @@ use Modules\Kernel\Api\WhatRunsOnASchedule;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\TheWorkAsked;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 
 /**
  * The one place this application asks a stack about its run-and-exit services, and runs one at once through the `run` action with `now`.
@@ -53,7 +54,7 @@ final readonly class Schedulers implements RunningOnASchedule
      */
     public function runNow(Stack $stack, Session $session, ServiceId $service): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, new RunAction(service: $service->named(), now: true));
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, new RunAction(service: $service->named(), now: true));
     }
 
     /**

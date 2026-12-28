@@ -14,6 +14,7 @@ use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
@@ -408,7 +409,7 @@ it('offers following each season of a series on its own, and not the one it is n
 });
 
 it('says the stack did not ask the indexers, in its own words', function (): void {
-    $refusal = ARefusalInItsWords::said('Every indexer has spent its daily allowance', '', WhatTheRefusalNamed::nothing(), 'Try again tomorrow');
+    $refusal = ARefusalInItsWords::said('Every indexer has spent its daily allowance', '', WhatTheRefusalNamed::nothing(), Remedy::of('Try again tomorrow'));
     $screen = theTraceScreen(AStackThatTraces::with(aFilmASearchWouldSettle()), named: 'Dune', searching: AStackThatSearches::sayingAtOnce(WhatBecameOfTheWork::refused($refusal)));
     $screen->search();
 

@@ -12,6 +12,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Sdk\Api\Clients;
 use Modules\Sdk\Api\PinnedClients;
+use Modules\Sdk\Api\TheAttemptInHand;
 use Throwable;
 
 /**
@@ -87,6 +88,11 @@ final readonly class ClientsThatReachNothing implements Clients
     public function towards(Stack $stack, Session $session, Ability $path): Client
     {
         return $this->client($stack, $session);
+    }
+
+    public function attemptInHand(): TheAttemptInHand
+    {
+        return $this->pinned->attemptInHand();
     }
 
     /**

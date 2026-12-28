@@ -34,6 +34,7 @@ use Modules\Kernel\Api\WhatTuningCameTo;
 use Modules\Kernel\Api\Whose;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\WhatARefusalMeant;
+use Modules\Sdk\Internal\WhoseYes;
 use Override;
 
 /**
@@ -76,7 +77,7 @@ final readonly class Broadcasters implements Tuning
             $stack,
             $whose,
             static fn(Obstacle $why): WhatTuningCameTo => WhatTuningCameTo::refused($why),
-            fn(): WhatTuningCameTo => WhatTheTunerOpened::in($this->act($stack, $session, new TuneAction(id: $channel->named()))),
+            fn(): WhatTuningCameTo => WhatTheTunerOpened::in($this->act($stack, $session, new TuneAction(id: $channel->named()), WhoseYes::APersons)),
         );
     }
 
@@ -87,7 +88,7 @@ final readonly class Broadcasters implements Tuning
             $stack,
             $whose,
             static fn(Obstacle $why): WhatRenewingCameTo => WhatRenewingCameTo::refused($why),
-            fn(): WhatRenewingCameTo => WhatRenewingCameTo::renewedUntil(WhatTheTunerOpened::renewed($this->act($stack, $session, new TuneAction(stream: $stream->stream())))),
+            fn(): WhatRenewingCameTo => WhatRenewingCameTo::renewedUntil(WhatTheTunerOpened::renewed($this->act($stack, $session, new TuneAction(stream: $stream->stream()), WhoseYes::Nobodys))),
         );
     }
 
@@ -98,7 +99,7 @@ final readonly class Broadcasters implements Tuning
             $stack,
             $whose,
             static fn(Obstacle $why): WhatStoppingCameTo => WhatStoppingCameTo::refused($why),
-            fn(): WhatStoppingCameTo => WhatTheTunerOpened::stopped($this->act($stack, $session, new TuneAction(stream: $stream->stream(), stop: true))),
+            fn(): WhatStoppingCameTo => WhatTheTunerOpened::stopped($this->act($stack, $session, new TuneAction(stream: $stream->stream(), stop: true), WhoseYes::Nobodys)),
         );
     }
 
@@ -154,8 +155,8 @@ final readonly class Broadcasters implements Tuning
      *
      * @return Envelope<mixed>
      */
-    private function act(Stack $stack, Session $session, TuneAction $action): Envelope
+    private function act(Stack $stack, Session $session, TuneAction $action, WhoseYes $yes): Envelope
     {
-        return GatedClient::of($this->clients, $stack, $session)->act($action, IdempotencyKey::from($this->entropy->nonce())->sent());
+        return GatedClient::of($this->clients, $stack, $session)->act($action, IdempotencyKey::from($this->entropy->nonce())->sent(), $yes);
     }
 }

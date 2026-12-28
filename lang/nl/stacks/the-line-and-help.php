@@ -6,6 +6,7 @@ return [
     'refusal' => [
         'named' => 'Hij noemt :named',
         'remedy' => 'Wat te doen: :remedy',
+        'or' => 'Of: :remedy',
     ],
 
     'obstacle' => [

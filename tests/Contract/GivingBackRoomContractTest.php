@@ -30,6 +30,7 @@ use Saloon\Http\Response;
 use Tests\Support\Fakes\AStackThatGivesBackRoom;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
+use Tests\Support\WaysOut;
 use Tests\Support\WhatTheContractAccepts;
 
 afterEach(function (): void {
@@ -115,7 +116,7 @@ function whatGivingBackRoomCameTo(WhatBecameOfTheWork $became): string
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
         refused: static fn(ARefusalInItsWords $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused: %s', $why->summary())),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
-        moved: static fn(ARefusalInItsWords $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('moved: %s / %s', $why->summary(), $why->remedy())),
+        moved: static fn(ARefusalInItsWords $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('moved: %s / %s', $why->summary(), WaysOut::of($why))),
     )->said;
 }
 

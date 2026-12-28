@@ -18,6 +18,7 @@ use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Remarks;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
@@ -335,7 +336,7 @@ it('sends no yes where nothing was rehearsed, or where the last answer was not a
 });
 
 it('draws a refusal as the stack\'s own sentence and remedy, and offers starting again', function (): void {
-    $why = ARefusalInItsWords::said('half could not be read as a download limit', '', WhatTheRefusalNamed::nothing(), 'Write a download limit as 50%, 2MiB or unlimited');
+    $why = ARefusalInItsWords::said('half could not be read as a download limit', '', WhatTheRefusalNamed::nothing(), Remedy::of('Write a download limit as 50%, 2MiB or unlimited'));
     $screen = aRehearsedHalfOfTheLine(aStackThatChangesItsLine(rehearsal: WhatBecameOfTheWork::refused($why)));
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 

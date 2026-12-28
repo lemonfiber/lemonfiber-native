@@ -38,6 +38,10 @@
                 <x-design::body>{{ $this->lastGuard()->ended->why }}</x-design::body>
             @endif
 
+            @if ($this->lastGuard()->ended->refused !== null)
+                <x-operator::refused-in-its-words :refused="$this->lastGuard()->ended->refused" />
+            @endif
+
             @if ($this->lastGuard()->ended->stopped !== null)
                 {{-- Whether stopping the forms worked, which a guard that could
                      not stop them never reads as having done. --}}

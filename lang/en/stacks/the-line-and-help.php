@@ -7,6 +7,7 @@ return [
     'refusal' => [
         'named' => 'It names :named',
         'remedy' => 'What to do: :remedy',
+        'or' => 'Or: :remedy',
     ],
 
     'obstacle' => [

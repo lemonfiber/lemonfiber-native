@@ -88,7 +88,7 @@ function theGuardHeldBack(): TheServicesSettings
 /** A stack listing the guard held back, refusing every change because the provider moves the protocol out of its choices. */
 function aStackHoldingTheGuardBack(): AStackThatTunesItsSettings
 {
-    $refused = WhatBecameOfTheWork::refused(ARefusalInItsWords::said('vpn.type cannot hold its value; its choices are wireguard', '', WhatTheRefusalNamed::nothing(), ''));
+    $refused = WhatBecameOfTheWork::refused(ARefusalInItsWords::said('vpn.type cannot hold its value; its choices are wireguard', '', WhatTheRefusalNamed::nothing()));
 
     return AStackThatTunesItsSettings::answering(theGuardHeldBack(), $refused, $refused);
 }
