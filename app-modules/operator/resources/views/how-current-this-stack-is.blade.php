@@ -126,6 +126,9 @@
         @if ($this->answer()->notOffered !== '')
             <x-design::note>{{ __($this->answer()->notOffered) }}</x-design::note>
         @endif
+        {{-- An update the stack named and will not take is said with its
+             reason here, since there is no confirmation to say it on. --}}
+        <x-operator::moves-in-place :moves="$this->answer()->stays" />
     @endif
 
     @if ($this->answer()->runningWasWithdrawn)

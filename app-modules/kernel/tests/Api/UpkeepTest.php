@@ -75,12 +75,12 @@ it('offers nothing where the stack said every service is on its pin', function (
         ->and(fn(): TakingAnUpdate => TakingAnUpdate::offeredBy($current))->toThrow(NothingToTake::class, 'current');
 });
 
-it('offers a move in place or a plugin update where every service is on its pin', function (): void {
+it('offers a move in place or a plugin update where only plugins are behind', function (): void {
     foreach ([aPluginOfSeerr(), aPluginOfSeerr()->updating(TheCopyInstalled::at('0.19.2'))] as $move) {
-        $current = aReadingWhosePinsSay(AgainstThePins::Current, Services::none())->moving(TheMovesInPlace::these($move), WhatBecameOfTheMovesInPlace::none());
+        $behind = aReadingWhosePinsSay(AgainstThePins::UpdatesAvailable, Services::none())->moving(TheMovesInPlace::these($move), WhatBecameOfTheMovesInPlace::none());
 
-        expect($current->hasSomethingToOffer())->toBeTrue()
-            ->and([...TakingAnUpdate::offeredBy($current)->movesInPlace()])->toBe([$move]);
+        expect($behind->hasSomethingToOffer())->toBeTrue()
+            ->and([...TakingAnUpdate::offeredBy($behind)->movesInPlace()])->toBe([$move]);
     }
 });
 
@@ -91,12 +91,12 @@ it('offers no plugin update the stack will not take, none onto a withdrawn relea
     ))));
     $offers = static fn(Upkeep $upkeep, TheMovesInPlace $moves): bool => $upkeep->moving($moves, WhatBecameOfTheMovesInPlace::none())->hasSomethingToOffer();
 
-    expect($offers(aReadingWhosePinsSay(AgainstThePins::Current, Services::none()), $refused))->toBeFalse()
-        ->and($offers(aReadingWhosePinsSay(AgainstThePins::Current, Services::none(), runningWithdrawn: true), $update))->toBeFalse()
+    expect($offers(aReadingWhosePinsSay(AgainstThePins::UpdatesAvailable, Services::none()), $refused))->toBeFalse()
+        ->and($offers(aReadingWhosePinsSay(AgainstThePins::UpdatesAvailable, Services::none(), runningWithdrawn: true), $update))->toBeFalse()
         ->and($offers(aReadingWhosePinsSay(AgainstThePins::Something, Services::none()), $update))->toBeFalse();
 
-    foreach ([AgainstThePins::Updated, AgainstThePins::Partial, AgainstThePins::Failed] as $ran) {
-        expect($offers(aReadingWhosePinsSay($ran, Services::none()), $update))->toBeFalse();
+    foreach ([AgainstThePins::Current, AgainstThePins::Updated, AgainstThePins::Partial, AgainstThePins::Failed] as $said) {
+        expect($offers(aReadingWhosePinsSay($said, Services::none()), $update))->toBeFalse();
     }
 });
 
