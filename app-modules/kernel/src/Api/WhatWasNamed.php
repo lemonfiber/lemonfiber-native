@@ -17,7 +17,7 @@ use Traversable;
 use function trim;
 
 /**
- * Things a move names by the stack's word for each: services it would stop, or the paths it would copy first.
+ * Things a move or a copy names by the stack's word for each: services it would stop, the paths it would copy first, or what no file was there to copy of.
  *
  * In the stack's order, and never with a blank among them: a service with no
  * name is one an operator cannot go and look at.
@@ -39,6 +39,12 @@ final readonly class WhatWasNamed implements Countable, IteratorAggregate
         }
 
         return new self(array_values($names));
+    }
+
+    /** Nothing named. */
+    public static function none(): self
+    {
+        return new self([]);
     }
 
     /** @return Traversable<int, string> */

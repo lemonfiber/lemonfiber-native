@@ -17,6 +17,7 @@ final readonly class WhatTakingItOffDidAsShown
      * @param list<SomethingOutsideAsShown> $left        what is still there, with what the machine said and how to finish by hand
      * @param ?TheBackupsAsShown            $backups     the backups it left, or null where the stack said nothing of them
      * @param list<ARunStillGoingAsShown>   $stillGoing  each scheduled run that goes on after the services were stopped
+     * @param bool                          $madeNoCopy  whether it destroyed configuration no copy was made of
      */
     public function __construct(
         public string $saidAs,
@@ -26,5 +27,6 @@ final readonly class WhatTakingItOffDidAsShown
         public array $left,
         public ?TheBackupsAsShown $backups = null,
         public array $stillGoing = [],
+        public bool $madeNoCopy = false,
     ) {}
 }

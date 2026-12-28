@@ -76,6 +76,8 @@ return [
         'rehearsed' => 'Een oefening: de verwijdering is afgesproken en er is niets verwijderd',
         'complete' => 'Alles wat deze verwijdering als weggaand noemde is weg',
         'partial' => 'Niet alles kon worden verwijderd. Elk ding dat is blijven staan staat hieronder, met hoe je het met de hand afmaakt',
+        'complete_without_a_copy' => 'Alles wat deze verwijdering als weggaand noemde is weg, maar er is vooraf geen kopie van de configuratie gemaakt',
+        'partial_without_a_copy' => 'Niet alles kon worden verwijderd, en er is vooraf geen kopie van de configuratie gemaakt. Elk ding dat is blijven staan staat hieronder, met hoe je het met de hand afmaakt',
     ],
     'gone' => 'Weg',
     'nothing_gone' => 'Er ging niets weg',

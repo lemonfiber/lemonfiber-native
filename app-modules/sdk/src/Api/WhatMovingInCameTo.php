@@ -82,7 +82,7 @@ final readonly class WhatMovingInCameTo
             WhatAMoveCarries::named($data, AdoptionField::BackUp, $kind),
             WhatAMoveCarries::optional($data, AdoptionField::BackedUp, $kind),
             ...self::upgrades($data),
-        ));
+        )->lacking(WhatAMoveCarries::named($data, WireAftermath::NotBackedUp, $kind)));
     }
 
     /**

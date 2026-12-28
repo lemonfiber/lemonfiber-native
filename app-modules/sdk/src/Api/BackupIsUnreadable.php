@@ -25,6 +25,15 @@ final class BackupIsUnreadable extends InvalidArgumentException
         ));
     }
 
+    /** One part it holds nothing of is not a name. */
+    public static function lacking(int $position): self
+    {
+        return new self(sprintf(
+            'Entry %d of what a backup holds nothing of is not a name. What a copy does not hold is reported whole or not at all.',
+            $position,
+        ));
+    }
+
     /** One copy it removed is not a name. */
     public static function pruned(int $position): self
     {

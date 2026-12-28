@@ -426,6 +426,31 @@ it('says where the copy was written once adopting is done, and what it will not 
         ->and($shown->agreeSaid)->toBe('');
 });
 
+it('says what no copy holds before where adopting stands, and never draws it as done', function (string $backedUp, string $heading, string $stance): void {
+    $adopted = AMove::at(Stance::Applied, TheAdoption::of('media', WhatWasNamed::of('back_up', '/srv/sonarr'), $backedUp)->lacking(WhatWasNamed::of('not_backed_up', '/srv/sonarr')));
+    $drawn = WhatTheDeviceWouldDraw::by(theScreenAfterAsking('adopt', aStackAnsweringTheMove(WhatBecameOfTheWork::answered($adopted))))->said();
+    $expected = [__($heading), __('stacks.copy.not_copied.no_file_for'), '/srv/sonarr', __($stance)];
+
+    expect(array_values(array_filter($drawn, static fn(string $line): bool => in_array($line, $expected, strict: true))))->toBe($expected)
+        ->and($drawn)->not->toContain(__('stacks.moving_in.stance.applied'));
+})->with([
+    'no copy made' => ['', 'stacks.copy.not_copied.none', 'stacks.moving_in.stance.applied_without_a_copy'],
+    'a copy holding nothing of one path' => ['/srv/copy.tar', 'stacks.copy.not_copied.some', 'stacks.moving_in.stance.applied_copied_in_part'],
+]);
+
+it('says no copy was made where the stack wrote none and names no path', function (): void {
+    $shown = theMoveDrawn(theScreenAfterAsking('adopt', aStackAnsweringTheMove(WhatBecameOfTheWork::answered(anAdoptionAt(Stance::Applied)))));
+    $copied = theMoveDrawn(theScreenAfterAsking('adopt', aStackAnsweringTheMove(WhatBecameOfTheWork::answered(anAdoptionAt(Stance::Applied, '/srv/copy.tar')))));
+    $pending = theMoveDrawn(theScreenAfterAsking('adopt', aStackAnsweringTheMove(WhatBecameOfTheWork::answered(anAdoptionAt(Stance::Pending)))));
+
+    expect($shown->madeNoCopy)->toBeTrue()
+        ->and($shown->stanceSaid)->toBe('stacks.moving_in.stance.applied_without_a_copy')
+        ->and($copied->madeNoCopy)->toBeFalse()
+        ->and($copied->stanceSaid)->toBe('stacks.moving_in.stance.applied')
+        ->and($pending->madeNoCopy)->toBeFalse()
+        ->and($pending->stanceSaid)->toBe('stacks.moving_in.stance.pending');
+});
+
 it('shows a move turned away with the stack\'s reason, and not as something to try again', function (): void {
     $blocked = AMove::blocked('There is no single setup here', TheAdoption::of('', WhatWasNamed::of('back_up'), ''));
     $screen = theScreenAfterAsking('adopt', aStackAnsweringTheMove(WhatBecameOfTheWork::answered($blocked)));

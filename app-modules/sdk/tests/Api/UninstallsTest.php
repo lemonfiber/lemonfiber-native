@@ -220,10 +220,16 @@ it('carries a copy taken first as the stack said it, and says complete where the
 it('reads where the removal got: surveyed, rehearsed, complete and partial', function (): void {
     expect(whereTheUninstallGot(['state' => 'surveyed']))->toBe('surveyed')
         ->and(whereTheUninstallGot(['state' => 'confirmed']))->toBe('rehearsed')
-        ->and(whereTheUninstallGot(['state' => 'complete', 'gone' => ['a', 'b'], 'credentials' => ['The VPN key']]))->toBe('complete a,b / The VPN key')
-        ->and(whereTheUninstallGot(['state' => 'partial', 'gone' => [], 'credentials' => [], 'left' => [['name' => '/srv/x', 'why' => 'Permission denied', 'by_hand' => 'sudo rm -r /srv/x']]]))
+        ->and(whereTheUninstallGot(['state' => 'complete', 'gone' => ['a', 'b'], 'credentials' => ['The VPN key'], 'not_backed_up' => false]))->toBe('complete a,b / The VPN key')
+        ->and(whereTheUninstallGot(['state' => 'partial', 'gone' => [], 'credentials' => [], 'not_backed_up' => false, 'left' => [['name' => '/srv/x', 'why' => 'Permission denied', 'by_hand' => 'sudo rm -r /srv/x']]]))
         ->toBe('partial  /  / /srv/x/Permission denied/sudo rm -r /srv/x');
 });
+
+it('reads whether a removal went on without a copy, finished or not', function (string $state, bool $uncopied): void {
+    $removal = ['state' => $state, 'gone' => [], 'credentials' => [], 'not_backed_up' => $uncopied, 'left' => []];
+
+    expect(Uninstalls::in(uninstallSaying(anUninstallPayload(aPlainManifest(), $removal)))->removal()->madeNoCopy())->toBe($uncopied);
+})->with(['complete', 'partial'])->with([true, false]);
 
 it('refuses a payload that is not a table', function (): void {
     expect(fn(): AnUninstall => Uninstalls::in(uninstallSaying('an uninstall')))->toThrow(UninstallIsUnreadable::class, 'no readable `data`');
@@ -324,9 +330,9 @@ it('refuses a volume or a copy said blank, or as something other than a sentence
 });
 
 it('refuses a removal with a field missing or wrongly typed, naming it', function (): void {
-    $partial = ['state' => 'partial', 'gone' => [], 'credentials' => [], 'left' => []];
+    $partial = ['state' => 'partial', 'gone' => [], 'credentials' => [], 'not_backed_up' => false, 'left' => []];
 
-    foreach (['state' => ' ', 'gone' => 'all', 'credentials' => 'none', 'left' => 'none'] as $field => $value) {
+    foreach (['state' => ' ', 'gone' => 'all', 'credentials' => 'none', 'not_backed_up' => 'none', 'left' => 'none'] as $field => $value) {
         expect(fn(): string => whereTheUninstallGot(array_diff_key($partial, [$field => true])))
             ->toThrow(UninstallIsUnreadable::class, sprintf('no readable `%s`', $field))
             ->and(fn(): string => whereTheUninstallGot([...$partial, $field => $value]))
@@ -354,7 +360,7 @@ it('refuses figures below none, and a download further along than finished, as t
         ->and(fn(): string => everythingTheManifestCarries([...aPlainManifest(), 'coming' => [['name' => 'A film', 'progress' => 101]]]))->toThrow(UninstallSaysNothing::class, 'its `coming.progress` at 101')
         ->and(fn(): string => everythingTheManifestCarries([...aPlainManifest(), 'foreign' => [['at' => 'x', 'files' => -1, 'bytes' => 0]]]))->toThrow(UninstallSaysNothing::class, 'its `foreign.files` at -1')
         ->and(fn(): string => everythingTheManifestCarries([...aPlainManifest(), 'confidence' => ['complete' => false, 'unread' => [' ']]]))->toThrow(UninstallSaysNothing::class, 'its `confidence.unread` blank')
-        ->and(fn(): string => whereTheUninstallGot(['state' => 'complete', 'gone' => [' '], 'credentials' => []]))->toThrow(UninstallSaysNothing::class, 'its `gone` blank');
+        ->and(fn(): string => whereTheUninstallGot(['state' => 'complete', 'gone' => [' '], 'credentials' => [], 'not_backed_up' => false]))->toThrow(UninstallSaysNothing::class, 'its `gone` blank');
 });
 
 it('reads only payloads the contract would accept as an uninstall', function (): void {

@@ -128,7 +128,7 @@ enum WireField: string implements NamesAWireField
 
     /**
      * What is not there: the program a hosted command's definition names where
-     * nothing is there any more, and what a support bundle could not collect.
+     * nothing is there any more, or what a bundle or a copy holds nothing of.
      */
     case Missing = 'missing';
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use function count;
+
 use Modules\Kernel\Api\ACopyTaken;
 use Modules\Kernel\Api\HowACopyPaced;
 use Modules\Kernel\Api\HowBig;
@@ -65,12 +67,26 @@ final readonly class HowACopyReads
             stands: WhereTheWorkStands::answered(),
             wasRehearsed: $rehearsed,
             scope: new HowAScopeReads()->of($report->scope()),
-            tookSaid: $rehearsed ? 'stacks.copy.would_copy' : 'stacks.copy.copied',
+            tookSaid: $this->took($report, $rehearsed),
+            lacks: [...$report->lacks()],
             pruned: [...$report->pruned()],
             prunedSaid: $rehearsed ? 'stacks.copy.would_remove' : 'stacks.copy.removed',
             pace: $this->pace($report->pace(), $rehearsed),
             holdsSaid: $this->holds($report->holds(), $rehearsed),
         );
+    }
+
+    /** What it did, in the tense the report allows, and never as the whole of it where a part is not in it. */
+    private function took(ACopyTaken $report, bool $rehearsed): string
+    {
+        $whole = count($report->lacks()) === 0;
+
+        return match (true) {
+            $rehearsed && $whole => 'stacks.copy.would_copy',
+            $rehearsed => 'stacks.copy.would_copy_in_part',
+            $whole => 'stacks.copy.copied',
+            default => 'stacks.copy.copied_in_part',
+        };
     }
 
     /** Whether the copy holds credentials, in the tense the report allows. */
@@ -119,6 +135,7 @@ final readonly class HowACopyReads
             wasRehearsed: false,
             scope: $scope instanceof ScopeOfACopy ? new HowAScopeReads()->of($scope) : null,
             tookSaid: null,
+            lacks: [],
             pruned: [],
             prunedSaid: null,
             pace: null,

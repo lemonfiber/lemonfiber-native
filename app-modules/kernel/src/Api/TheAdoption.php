@@ -37,6 +37,7 @@ final readonly class TheAdoption implements Countable, IteratorAggregate
         private WhatWasNamed $backUp,
         private string $backedUp,
         private array $upgrades,
+        private WhatWasNamed $notCopied,
     ) {}
 
     /**
@@ -46,7 +47,19 @@ final readonly class TheAdoption implements Countable, IteratorAggregate
      */
     public static function of(string $project, WhatWasNamed $backUp, string $backedUp, AServiceAdopted ...$upgrades): self
     {
-        return new self($project, $backUp, $backedUp, array_values($upgrades));
+        return new self($project, $backUp, $backedUp, array_values($upgrades), WhatWasNamed::none());
+    }
+
+    /** The same adoption, whose copy holds nothing of these host paths because no file was there. */
+    public function lacking(WhatWasNamed $paths): self
+    {
+        return new self($this->project, $this->backUp, $this->backedUp, $this->upgrades, $paths);
+    }
+
+    /** The host paths no copy holds, because no file was there. */
+    public function lacks(): WhatWasNamed
+    {
+        return $this->notCopied;
     }
 
     /** The project lemonfiber would manage, or `''` where the stack named none. */

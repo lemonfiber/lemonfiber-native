@@ -278,6 +278,9 @@ final readonly class Uninstalls
             ),
             WhereTheUninstallStands::Something => WhereTakingItOffGot::unsaid(),
         };
+        $removed = $state === WhereTheUninstallStands::Complete || $state === WhereTheUninstallStands::Partial;
+
+        $got = $removed && self::flag($removal, WireAftermath::NotBackedUp) ? $got->withoutACopy() : $got;
 
         return $got->leaving(BackupsSent::under($removal, UninstallField::Backups, UninstallIsUnreadable::missing(UninstallField::Backups)));
     }

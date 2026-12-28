@@ -14,10 +14,6 @@ final readonly class UnreadOnEnvelopesTToZ
     /** @var list<array{path: string, because: string}> */
     public const array ROWS = [
         [
-            'path' => 'UninstallEnvelope.removal.not_backed_up',
-            'because' => 'Whether no copy was made of the configuration it destroyed, because no file was there. No `N` requirement asks the app to say so, for `AdoptionEnvelope.not_backed_up`\'s reason.',
-        ],
-        [
             'path' => 'UninstallEnvelope.rehearsed',
             'because' => WhatThisAppDoesNotRead::NEVER_ASKED_FOR_A_REHEARSAL,
         ],

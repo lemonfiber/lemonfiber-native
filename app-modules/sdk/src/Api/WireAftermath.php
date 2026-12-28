@@ -23,4 +23,7 @@ enum WireAftermath: string implements NamesAWireField
 
     /** Outside: what an uninstall leaves as it is beyond the stack, or each service beyond a guard's forms that still has the lost location. */
     case Outside = 'outside';
+
+    /** What went on without a copy: the paths an adoption's copy holds nothing of, or whether a removal made none. */
+    case NotBackedUp = 'not_backed_up';
 }

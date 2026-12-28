@@ -21,6 +21,7 @@ final readonly class ACopyTaken
         private HowACopyPaced $pace,
         private WhetherItHoldsASecret $sensitive,
         private WhetherItWasRehearsed $rehearsed,
+        private WhatWasNamed $missing,
     ) {}
 
     /** The stack's report of one copy. */
@@ -31,7 +32,19 @@ final readonly class ACopyTaken
         WhetherItHoldsASecret $sensitive,
         WhetherItWasRehearsed $rehearsed,
     ): self {
-        return new self($scope, $pruned, $pace, $sensitive, $rehearsed);
+        return new self($scope, $pruned, $pace, $sensitive, $rehearsed, WhatWasNamed::none());
+    }
+
+    /** The same copy, holding nothing of these parts because no file of them was there. */
+    public function lacking(WhatWasNamed $parts): self
+    {
+        return new self($this->scope, $this->pruned, $this->pace, $this->sensitive, $this->rehearsed, $parts);
+    }
+
+    /** Each part it holds nothing of, as the stack names it, which may be none. */
+    public function lacks(): WhatWasNamed
+    {
+        return $this->missing;
     }
 
     /** What it covered. */

@@ -536,6 +536,30 @@ it('never draws a partial removal as complete, and names each thing left with ho
         ->and($said)->toContain(__('uninstall.nothing_gone'));
 });
 
+it('says no copy was made before how far the removal got, and never draws it as complete', function (WhereTakingItOffGot $got, string $without, string $with): void {
+    $screen = aRemovalChosenAndRead(aStackTakingItOffTo(aReadingOfTakingItOff(WhichRemoval::Configuration), $got->withoutACopy()), WhichRemoval::Configuration);
+    $screen->goAhead();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect(drawnAboveOnTheUninstallScreen(aLineOnTheUninstallScreen('stacks.copy.not_copied.none'), aLineOnTheUninstallScreen($without), $drawn))->toBeTrue()
+        ->and($drawn->said())->toContain(__('stacks.copy.not_copied.no_file'))
+        ->and($drawn->said())->not->toContain(__($with));
+})->with([
+    'all of it gone' => [fn(): WhereTakingItOffGot => WhereTakingItOffGot::complete(NamedOnTheManifest::under('gone', 'config'), NamedOnTheManifest::under('credentials')), 'uninstall.did.complete_without_a_copy', 'uninstall.did.complete'],
+    'some of it left' => [fn(): WhereTakingItOffGot => WhereTakingItOffGot::partial(NamedOnTheManifest::under('gone'), NamedOnTheManifest::under('credentials'), WhatWasLeftBehind::of(SomethingLeftBehind::named('config', 'In use', 'rm -r config'))), 'uninstall.did.partial_without_a_copy', 'uninstall.did.partial'],
+]);
+
+it('says nothing about a copy where the stack made one', function (): void {
+    $screen = aRemovalChosenAndRead(aStackTakingItOffTo(aReadingOfTakingItOff(WhichRemoval::Configuration), WhereTakingItOffGot::complete(NamedOnTheManifest::under('gone', 'config'), NamedOnTheManifest::under('credentials'))), WhichRemoval::Configuration);
+    $screen->goAhead();
+    $screen->whileItRuns();
+    $said = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($said)->toContain(__('uninstall.did.complete'))
+        ->and($said)->not->toContain(__('stacks.copy.not_copied.none'));
+});
+
 it('draws a yes the stack only rehearsed as that, with nothing gone', function (): void {
     $screen = aRemovalChosenAndRead(aStackTakingItOffTo(aReadingOfTakingItOff(), WhereTakingItOffGot::rehearsed()), WhichRemoval::Services);
     $screen->goAhead();

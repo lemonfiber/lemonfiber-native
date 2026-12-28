@@ -16,9 +16,12 @@ use Lemonfiber\Sdk\Generated\BackupEnvelope;
 use Modules\Kernel\Api\ACopyTaken;
 use Modules\Kernel\Api\HowACopyPaced;
 use Modules\Kernel\Api\TheCopies;
+use Modules\Kernel\Api\WhatWasNamed;
 use Modules\Kernel\Api\WhetherItHoldsASecret;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Sdk\Api\Fields\BackupField;
+use Modules\Sdk\Internal\InTheOrderSent;
+use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\Scopes;
 use Modules\Sdk\Internal\Wire;
 
@@ -52,7 +55,23 @@ final readonly class TheCopyTaken
             self::pace($data),
             WhetherItHoldsASecret::said(self::flag($data, BackupField::Sensitive)),
             WhetherItWasRehearsed::said(self::flag($data, WireField::Rehearsed)),
-        );
+        )->lacking(self::lacks($data));
+    }
+
+    /**
+     * Each part it holds nothing of, because no file was there.
+     *
+     * @param array<array-key, mixed> $data
+     */
+    private static function lacks(array $data): WhatWasNamed
+    {
+        $names = [];
+
+        foreach (InTheOrderSent::rows(Required::rows($data, WireField::Missing, BackupIsUnreadable::missing(WireField::Missing))) as $position => $name) {
+            $names[] = Required::isText($name) ? $name : throw BackupIsUnreadable::lacking($position);
+        }
+
+        return WhatWasNamed::of(WireField::Missing->value, ...$names);
     }
 
     /**
