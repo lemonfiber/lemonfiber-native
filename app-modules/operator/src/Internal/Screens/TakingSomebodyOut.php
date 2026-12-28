@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Screens;
 
 use Closure;
 use Modules\Connection\Api\LetsGoOfARefusedSession;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ARemoval;
 use Modules\Kernel\Api\ARemovalAgreed;
 use Modules\Kernel\Api\Concealed;
@@ -218,7 +219,7 @@ final class TakingSomebodyOut extends NativeComponent implements AwaitsAnOutcome
                 return new HowTheRemovalReads()->answered($removal);
             },
             ended: static fn(?WhyTheWorkEnded $why): TheRemovalTurnedOutToBe => new HowTheRemovalReads()->ended($why, $name, $agreed),
-            refused: static fn(string $because): TheRemovalTurnedOutToBe => new HowTheRemovalReads()->refused($because, $name, $agreed),
+            refused: static fn(ARefusalInItsWords $because): TheRemovalTurnedOutToBe => new HowTheRemovalReads()->refused($because, $name, $agreed),
             met: function (Obstacle $why) use ($stack, $session, $name, $agreed): TheRemovalTurnedOutToBe {
                 $this->letGoOfTheSession($why, $stack, $session);
 

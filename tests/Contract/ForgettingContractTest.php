@@ -37,6 +37,7 @@ use Saloon\Http\Response;
 use Tests\Support\Fakes\AStackThatForgets;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
+use Tests\Support\WaysOut;
 use Tests\Support\WhatTheContractAccepts;
 
 afterEach(function (): void {
@@ -132,7 +133,7 @@ function whatForgettingCameTo(WhatBecameOfTheWork $became): string
             something: static fn(): TheWordCarriedOut => new TheWordCarriedOut(sprintf('something, %s: %d kept', $forgetting->got()->isOffered() ? 'offered' : 'not offered', count($forgetting->listed()->kept()))),
         ),
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
-        refused: static fn(ARefusalInItsWords $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused: %s / %s', $why->summary(), $why->remedy())),
+        refused: static fn(ARefusalInItsWords $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused: %s / %s', $why->summary(), WaysOut::of($why))),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
     )->said;
 }

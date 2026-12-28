@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\APairingCode;
 use Modules\Kernel\Api\APairingLine;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Job;
@@ -21,6 +22,7 @@ use Modules\Sdk\Api\Pairers;
 use Modules\Sdk\Api\PinnedClients;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Support\AProblemSent;
 use Tests\Support\Fakes\AStackThatMakesPairingCodes;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
@@ -127,7 +129,7 @@ function saidOfTheCode(WhatBecameOfThePairingCode $became): string
             $code->hasExpiredBy(Instant::atEpochSeconds(1_790_813_400)) ? 'expired at its time' : 'still good at its time',
         )),
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
-        refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', $because)),
+        refused: static fn(ARefusalInItsWords $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', AProblemSent::whole($because))),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
     )->said;
 }
@@ -181,18 +183,18 @@ it('reads an address with nothing to say about it as having no caution', functio
 
 it('hands on a refusal in the stack\'s own words, asking or following', function (): void {
     $said = 'lemonfiber has not been served encrypted on your network, so a phone has nothing to reach';
-    $refused = static fn(): MockResponse => MockResponse::make($said, 422, ['Content-Type' => 'text/plain']);
-    $fake = AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::refused($said));
+    $refused = static fn(): MockResponse => AProblemSent::answered($said, 422);
+    $fake = AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::refused(AProblemSent::read($said)));
 
     MockClient::destroyGlobal();
     MockClient::global([$refused()]);
-    expect(howTheCodeWasAskedFor(new Pairers(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', $said))
-        ->and(howTheCodeWasAskedFor($fake))->toBe(sprintf('refused %s', $said));
+    expect(howTheCodeWasAskedFor(new Pairers(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))))
+        ->and(howTheCodeWasAskedFor($fake))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))));
 
     MockClient::destroyGlobal();
     MockClient::global([$refused()]);
-    expect(whatBecameOfTheCode(new Pairers(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', $said))
-        ->and(whatBecameOfTheCode($fake))->toBe(sprintf('refused %s', $said));
+    expect(whatBecameOfTheCode(new Pairers(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))))
+        ->and(whatBecameOfTheCode($fake))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))));
 });
 
 it('tells a refused session and a silent stack from a refusal', function (): void {

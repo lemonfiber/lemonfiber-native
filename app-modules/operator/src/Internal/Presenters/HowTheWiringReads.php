@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\HowDriftWasJudged;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheWiring;
@@ -50,9 +51,9 @@ final readonly class HowTheWiringReads
     }
 
     /** The stack turned the request down, and this is its reason. */
-    public function refused(string $because): TheWiringTurnedOutToBe
+    public function refused(ARefusalInItsWords $because): TheWiringTurnedOutToBe
     {
-        return new TheWiringTurnedOutToBe(WhereTheWorkStands::answered(), refusal: $because);
+        return new TheWiringTurnedOutToBe(WhereTheWorkStands::answered(), refusal: new HowARefusalReads()->inItsWords($because));
     }
 
     /** Asking, or asking after it, met this instead. */

@@ -28,7 +28,6 @@ use Modules\Kernel\Api\ReadIn;
 use Modules\News\Internal\TheNewsAsKept;
 use Modules\Operator\Internal\Presenters\HowTheCopyRunningReads;
 use Modules\Sdk\Api\WhatTheStackSaidOfItself;
-use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Vault\Api\PlatformWorkLeftRunning;
 
 use function sprintf;
@@ -66,7 +65,6 @@ final readonly class Coincidences
         WhatAStackWouldSay::class => ['A_NUMBER' => 'the integer a stand-in payload is given'],
         WhatTheWireWouldAnswer::class => ['A_FEW_LINES' => 'the lines a stand-in scrollback holds'],
         WhatTheContractDeclares::class => ['EACH' => 'how a path names each entry of a list'],
-        WhatARefusalMeant::class => ['A_REFUSAL' => 'the first status that is a refusal'],
         AMomentAsWritten::class => [
             'LEAP_EVERY' => 'the years between leap years',
             'LAST_SECOND' => 'the highest second a timestamp may write, a leap second included',

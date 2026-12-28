@@ -116,12 +116,12 @@
                 <x-design::strong>{{ __('stacks.moving_in.no_outcome') }}</x-design::strong>
             </x-design::notice>
             <x-design::action :label="__('stacks.moving_in.leave_it')" tap="leaveIt()" tone="tonal" />
-        @elseif ($this->howTheMoveIsGoing()->refusal !== '')
+        @elseif ($this->howTheMoveIsGoing()->refusal !== null)
             {{-- The stack's answer, drawn as the reason it is rather than as
                  something to try again. --}}
             <x-design::notice>
                 <x-design::strong>{{ __('stacks.moving_in.refused') }}</x-design::strong>
-                <x-design::body>{{ $this->howTheMoveIsGoing()->refusal }}</x-design::body>
+                <x-operator::refused-in-its-words :refused="$this->howTheMoveIsGoing()->refusal" />
             </x-design::notice>
             <x-design::action :label="__('stacks.moving_in.leave_it')" tap="leaveIt()" tone="tonal" />
         @elseif ($this->howTheMoveIsGoing()->move !== null)

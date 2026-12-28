@@ -58,7 +58,7 @@
         {{-- Nothing asked yet, or a refusal in the stack's own words: either
              way the next thing to do is to ask for a code. --}}
         @if ($this->going()->refused !== null)
-            <x-operator::emphasis>{{ $this->going()->refused }}</x-operator::emphasis>
+            <x-operator::refused-in-its-words :refused="$this->going()->refused" />
         @endif
         <x-operator::offered-action :label="__('stacks.pairing.make')" tap="make()" :offer="$this->offered(WhatToDoAboutPairing::MakeACode)" />
     @endif

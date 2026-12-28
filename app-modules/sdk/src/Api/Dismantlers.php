@@ -137,15 +137,11 @@ final readonly class Dismantlers implements TakingLemonfiberOff
     }
 
     /**
-     * What a request the stack turned down means: its own sentence, where
-     * {@see WhatARefusalMeant::inItsOwnWords()} finds one, or an obstacle.
+     * What a request the stack turned down means: its own words, where
+     * {@see WhatARefusalMeant::inItsWords()} finds one, or an obstacle.
      */
     private function refusal(CertificateWasRefused|RequestFailed $why): WhatBecameOfTheUninstall
     {
-        $said = $why instanceof RequestFailed ? WhatARefusalMeant::inItsOwnWords($why) : null;
-
-        return $said === null
-            ? WhatBecameOfTheUninstall::met(WhatARefusalMeant::obstacle($why))
-            : WhatBecameOfTheUninstall::refused($said);
+        return WhatARefusalMeant::inItsWords($why, refused: WhatBecameOfTheUninstall::refused(...), met: WhatBecameOfTheUninstall::met(...));
     }
 }

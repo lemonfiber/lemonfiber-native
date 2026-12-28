@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AGuardAskedFor;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Form;
 use Modules\Kernel\Api\Forms;
@@ -20,6 +21,7 @@ use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\Supervising;
 use Modules\Kernel\Api\WhatTheGuardSaw;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\Screens\GuardingWhileYouWatch;
@@ -282,7 +284,7 @@ it('a guard that saw the data location go and named no forms says so', function 
 });
 
 it('a guard that never started says so with the stack\'s reason', function (): void {
-    $screen = aGuardAgreedTo(AStackThatGuards::whichGuarded(HowTheGuardIsGoing::refused('No data location is configured, so there is nothing to guard.')));
+    $screen = aGuardAgreedTo(AStackThatGuards::whichGuarded(HowTheGuardIsGoing::refused(ARefusalInItsWords::said('No data location is configured, so there is nothing to guard.', '', WhatTheRefusalNamed::nothing()))));
     theGuardAskedAfter($screen);
     $said = WhatTheDeviceWouldDraw::by($screen)->said();
 

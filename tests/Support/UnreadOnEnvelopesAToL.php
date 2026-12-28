@@ -526,15 +526,15 @@ final readonly class UnreadOnEnvelopesAToL
             'because' => 'The same field on the single remedy an unverified verdict offers, and the same answer.',
         ],
         [
-            'path' => 'ErrorEnvelope.remedies[].detail',
-            'because' => 'The same again on a refusal. An error body reaches the operator as an obstacle, which '
-                . 'is one of four sentences this app has written and not a page of the core\'s.',
-        ],
-        [
             'path' => 'DoctorEnvelope.findings[].verdict.steps',
             'because' => 'Every step of a plugin\'s recipe and what each came to, where a run of them stopped '
                 . 'part-way. This app installs no plugin and runs no recipe, so no screen here has a run to '
                 . 'account for, and no companion requirement asks for one — `N1-R17`.',
+        ],
+        [
+            'path' => 'ErrorEnvelope.remedies[].detail',
+            'because' => 'No reader here opens it: the SDK\'s `Refusal` does, and each remedy of a refusal carries it from '
+                . 'there to the screen that asked, as where to look or the command that does it (`N2-R45`).',
         ],
         [
             'path' => 'ErrorEnvelope.steps',
@@ -828,10 +828,8 @@ final readonly class UnreadOnEnvelopesAToL
         [
             'path' => 'ErrorEnvelope.detail',
             'because' => 'No reader here opens it: the SDK\'s `Refusal` does, and it quotes what a service '
-                . 'said, fit to show to the person who asked and not to log, report or forward. A refused '
-                . 'bundle, a run the stack would not put back and a copy it will not restore carry it from '
-                . 'there to the screen that asked as `WhatTheRefusalNamed`, and every other refusal reaches '
-                . 'the operator as an obstacle, which is one of four sentences this app has written.',
+                . 'said, fit to show to the person who asked and not to log, report or forward. Every refusal '
+                . 'drawn in the stack\'s words carries it from there to the screen that asked as `WhatTheRefusalNamed`.',
         ],
         [
             'path' => 'HeldEnvelope.id',

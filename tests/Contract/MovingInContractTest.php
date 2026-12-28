@@ -10,6 +10,7 @@ use Modules\Kernel\Api\AMoveAgreed;
 use Modules\Kernel\Api\APortHeld;
 use Modules\Kernel\Api\APortMoved;
 use Modules\Kernel\Api\AProjectStanding;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\AServiceAdopted;
 use Modules\Kernel\Api\AServiceStanding;
 use Modules\Kernel\Api\Fingerprint;
@@ -48,6 +49,7 @@ use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\Scouts;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Support\AProblemSent;
 use Tests\Support\Fakes\AStackWithSomethingAlreadyOnIt;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
@@ -441,7 +443,7 @@ function everythingMovingInSays(WhatBecameOfTheMove $became): string
             )->said,
         )),
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
-        refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', $because)),
+        refused: static fn(ARefusalInItsWords $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', AProblemSent::whole($because))),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
     )->said;
 }
@@ -540,24 +542,24 @@ it('tells a session that has ended from a stack that is not answering, when movi
 });
 
 it('hands on a refusal in the stack\'s own words', function (int $status): void {
-    $refused = MockResponse::make('There is no single setup here', $status, ['Content-Type' => 'text/plain']);
+    $refused = AProblemSent::answered('There is no single setup here', $status);
     $ways = [
-        'the fake' => static fn(): MovingIn => AStackWithSomethingAlreadyOnIt::with(theSameSurvey())->moving(WhatBecameOfTheMove::refused('There is no single setup here')),
+        'the fake' => static fn(): MovingIn => AStackWithSomethingAlreadyOnIt::with(theSameSurvey())->moving(WhatBecameOfTheMove::refused(AProblemSent::read('There is no single setup here'))),
         'the adapter' => everyWayOfMovingIn($refused)['the adapter'],
     ];
 
     foreach ($ways as $which => $make) {
         expect(everythingMovingInSays($make()->moveIn(aStackToSurvey(), Session::of('a-session-not-a-secret'), AMoveAgreed::after(theSameAdoptionStaged()))))
-            ->toBe('refused There is no single setup here', $which);
+            ->toBe('refused There is no single setup here / Nothing was changed. / Look at what is there now | Do it at the terminal (lemonfiber doctor)', $which);
     }
 })->with([400, 404, 499]);
 
 it('hands on a refusal met while following the work, too', function (): void {
     MockClient::destroyGlobal();
-    MockClient::global([MockResponse::make('That name was never handed out', 400, ['Content-Type' => 'text/plain'])]);
+    MockClient::global([AProblemSent::answered('That name was never handed out', 400)]);
 
     expect(everythingMovingInSays(new Scouts(new PinnedClients(), SequencedEntropy::counting())->whatBecameOf(aStackToSurvey(), Session::of('a-session-not-a-secret'), Job::named('j-1'))))
-        ->toBe('refused That name was never handed out');
+        ->toBe('refused That name was never handed out / Nothing was changed. / Look at what is there now | Do it at the terminal (lemonfiber doctor)');
 });
 
 it('says the stack has no outcome for work it no longer knows', function (): void {

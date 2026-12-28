@@ -173,7 +173,7 @@ it('says so where the stack answered and its report does not show the warning ac
 ]);
 
 it('draws a refusal in the stack\'s own words, and an outcome the stack no longer has', function (): void {
-    $why = ARefusalInItsWords::said('Nothing in this run warns about vpn.contained', '', WhatTheRefusalNamed::nothing(), 'Answer one of the warnings this run raised');
+    $why = ARefusalInItsWords::said('Nothing in this run warns about vpn.contained', '', WhatTheRefusalNamed::nothing(), Remedy::of('Answer one of the warnings this run raised'));
     $refused = theAcceptingScreen(AStackThatWasAsked::saying(aReportWith(aWarningAbout(THE_CHOICE, Standing::Guided))), AStackThatAccepts::answering(WhatBecameOfTheWork::refused($why)));
     $refused->accept();
     $refused->whileItRuns();

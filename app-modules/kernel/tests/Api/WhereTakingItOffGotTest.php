@@ -8,6 +8,7 @@ use function expect;
 use function it;
 
 use Modules\Kernel\Api\AnUninstall;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\HowMuchWasRead;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
@@ -15,7 +16,6 @@ use Modules\Kernel\Api\NamedOnTheManifest;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TakingItOff;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
-use Modules\Kernel\Api\UninstallSaysNothing;
 use Modules\Kernel\Api\WhatBecameOfTheUninstall;
 use Modules\Kernel\Api\WhatGoesAndWhatStays;
 use Modules\Kernel\Api\WhatIsNotLemonfibers;
@@ -24,6 +24,7 @@ use Modules\Kernel\Api\WhatItCannotTake;
 use Modules\Kernel\Api\WhatItReaches;
 use Modules\Kernel\Api\WhatSortItIs;
 use Modules\Kernel\Api\WhatTakingItOffComesTo;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatToKnowFirst;
 use Modules\Kernel\Api\WhatWasFoundOfTheUninstall;
 use Modules\Kernel\Api\WhatWasLeftBehind;
@@ -54,7 +55,7 @@ function theArmTheUninstallWorkIsOn(WhatBecameOfTheUninstall $became): string
         underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('underway %s', $job->shown())),
         answered: static fn(AnUninstall $uninstall): TheWordCarriedOut => new TheWordCarriedOut(sprintf('answered %s', $uninstall->manifest()->agreement())),
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
-        refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', $because)),
+        refused: static fn(ARefusalInItsWords $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', $because->summary())),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('met %s', $why->kind()->value)),
     )->said;
 }
@@ -85,9 +86,8 @@ it('answers the work on the arm for where it is', function (): void {
     expect(theArmTheUninstallWorkIsOn(WhatBecameOfTheUninstall::underway(Job::named('j-1'))))->toBe('underway j-1')
         ->and(theArmTheUninstallWorkIsOn(WhatBecameOfTheUninstall::answered(aReadingOfStopping())))->toBe('answered stop-0')
         ->and(theArmTheUninstallWorkIsOn(WhatBecameOfTheUninstall::noOutcome()))->toBe('ended')
-        ->and(theArmTheUninstallWorkIsOn(WhatBecameOfTheUninstall::refused('No')))->toBe('refused No')
-        ->and(theArmTheUninstallWorkIsOn(WhatBecameOfTheUninstall::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))))->toBe(sprintf('met %s', KindOfObstacle::StackDidNotAnswer->value))
-        ->and(fn(): WhatBecameOfTheUninstall => WhatBecameOfTheUninstall::refused(' '))->toThrow(UninstallSaysNothing::class, 'its `reason` blank');
+        ->and(theArmTheUninstallWorkIsOn(WhatBecameOfTheUninstall::refused(ARefusalInItsWords::said('No', '', WhatTheRefusalNamed::nothing()))))->toBe('refused No')
+        ->and(theArmTheUninstallWorkIsOn(WhatBecameOfTheUninstall::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))))->toBe(sprintf('met %s', KindOfObstacle::StackDidNotAnswer->value));
 });
 
 it('answers a reading on the arm for what it found', function (): void {

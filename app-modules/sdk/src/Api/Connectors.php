@@ -102,13 +102,9 @@ final readonly class Connectors implements HandingOverADevice
         }
     }
 
-    /** What a request the stack turned down means: its own sentence, or an obstacle. */
+    /** What a request the stack turned down means: its own words, or an obstacle. */
     private function refusal(CertificateWasRefused|RequestFailed $why): WhatBecameOfTheHandoff
     {
-        $said = $why instanceof RequestFailed ? WhatARefusalMeant::inItsOwnWords($why) : null;
-
-        return $said === null
-            ? WhatBecameOfTheHandoff::met(WhatARefusalMeant::obstacle($why))
-            : WhatBecameOfTheHandoff::refused($said);
+        return WhatARefusalMeant::inItsWords($why, refused: WhatBecameOfTheHandoff::refused(...), met: WhatBecameOfTheHandoff::met(...));
     }
 }

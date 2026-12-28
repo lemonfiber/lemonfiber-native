@@ -6,6 +6,7 @@ use Modules\Kernel\Api\APathLeft;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SomethingKept;
 use Modules\Kernel\Api\TheCopies;
@@ -178,7 +179,7 @@ it('says the session ended where it went while what would go was asked', functio
 });
 
 it('draws a refusal in the stack\'s own words, an outcome the stack no longer has, and what stood in the way before a yes', function (): void {
-    $why = ARefusalInItsWords::said('this run cannot say where lemonfiber keeps its own files', '', WhatTheRefusalNamed::nothing(), 'Run this as the account that installed lemonfiber');
+    $why = ARefusalInItsWords::said('this run cannot say where lemonfiber keeps its own files', '', WhatTheRefusalNamed::nothing(), Remedy::of('Run this as the account that installed lemonfiber'));
     $refused = theListShownToForget(AStackThatForgets::answering(WhatBecameOfTheWork::refused($why), WhatBecameOfTheWork::noOutcome()));
     $ended = theListShownToForget(AStackThatForgets::answering(WhatBecameOfTheWork::noOutcome(), WhatBecameOfTheWork::noOutcome()));
     $met = theScreenThatForgets(AStackThatForgets::sayingAtOnce(WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))));

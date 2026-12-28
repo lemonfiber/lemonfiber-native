@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Contracts\Translation\Translator;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AMember;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ARemoval;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowFarTheRemovalReached;
@@ -20,6 +21,7 @@ use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheMembers;
 use Modules\Kernel\Api\WhatBecameOfTheRemoval;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatTheRemovalFound;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\AskingSomebodyIn;
@@ -140,7 +142,7 @@ function everythingTheRemovalScreenHolds(TheRemovalTurnedOutToBe $shown): array
         'wasAgreed' => $shown->wasAgreed,
         'isWorking' => $shown->stands->isWorking(),
         'hasEnded' => $shown->stands->hasEnded(),
-        'refusal' => $shown->refusal,
+        'refusal' => $shown->refusal->said ?? '',
         'removal' => $shown->removal instanceof ARemovalAsShown
             ? [$shown->removal->name, $shown->removal->carriedOut, $shown->removal->revokedSaid, $shown->removal->isDone, $shown->removal->requests, $shown->removal->asksSaid, $shown->removal->watchHistory, $shown->removal->findings]
             : null,
@@ -279,7 +281,7 @@ it('never draws the media server alone as done, shows what the stack found after
 });
 
 it('draws a refusal with the stack\'s reason and the name, and offers no way to send it again', function (): void {
-    $removing = AStackThatTakesThemOut::answering(WhatBecameOfTheRemoval::refused('Nobody is called anna here'));
+    $removing = AStackThatTakesThemOut::answering(WhatBecameOfTheRemoval::refused(ARefusalInItsWords::said('Nobody is called anna here', '', WhatTheRefusalNamed::nothing())));
     $screen = theRemovalScreen($removing);
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
@@ -347,7 +349,7 @@ it('asks after the same work again where following it met something, without dra
 });
 
 it('asks after nothing while nothing is running', function (): void {
-    $removing = AStackThatTakesThemOut::answering(WhatBecameOfTheRemoval::refused('No'));
+    $removing = AStackThatTakesThemOut::answering(WhatBecameOfTheRemoval::refused(ARefusalInItsWords::said('No', '', WhatTheRefusalNamed::nothing())));
     $screen = theRemovalScreen($removing);
     $screen->answer();
     $screen->whileItRuns();
@@ -405,7 +407,7 @@ it('a credential the stack refused signs this device out and lets the session go
 
 it('holds each state and only its own', function (): void {
     $running = theRemovalScreen(AStackThatTakesThemOut::answering(WhatBecameOfTheRemoval::underway(Job::named('j-1'))));
-    $refused = theRemovalScreen(AStackThatTakesThemOut::answering(WhatBecameOfTheRemoval::refused('Nobody is called anna here')));
+    $refused = theRemovalScreen(AStackThatTakesThemOut::answering(WhatBecameOfTheRemoval::refused(ARefusalInItsWords::said('Nobody is called anna here', '', WhatTheRefusalNamed::nothing()))));
     $ended = theRemovalScreen(AStackThatTakesThemOut::answering(WhatBecameOfTheRemoval::noOutcome()));
     $met = theRemovalScreen(AStackThatTakesThemOut::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)));
     $signedOut = theRemovalScreen(AStackThatTakesThemOut::answering(), signedIn: false);
@@ -454,7 +456,7 @@ it('sends the yes once, however often it is tapped while the stack works', funct
 it('lets go of the reading when the cost is asked again, so a refusal leaves nothing to agree to', function (): void {
     $removing = AStackThatTakesThemOut::answering(...[
         ...theRemovalWorkThenIts(whatTakingAnnaOutCosts()),
-        WhatBecameOfTheRemoval::refused('Somebody else is removing them'),
+        WhatBecameOfTheRemoval::refused(ARefusalInItsWords::said('Somebody else is removing them', '', WhatTheRefusalNamed::nothing())),
         WhatBecameOfTheRemoval::underway(Job::named('j-2')),
     ]);
     $screen = annasCostReadOn($removing);

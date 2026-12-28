@@ -100,7 +100,7 @@
         {{-- Nothing asked yet, or a refusal in the stack's own words: either
              way the next thing to do is to ask. --}}
         @if ($this->going()->refused !== null)
-            <x-operator::emphasis>{{ $this->going()->refused }}</x-operator::emphasis>
+            <x-operator::refused-in-its-words :refused="$this->going()->refused" />
         @endif
         <x-operator::offered-action :label="__('stacks.handoff.show')" tap="show()" :offer="$this->offered(ConnectingADevice::HandOver)" />
     @endif

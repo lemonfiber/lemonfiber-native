@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Modules\Kernel\Api\Address;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ARemoval;
 use Modules\Kernel\Api\ARemovalAgreed;
 use Modules\Kernel\Api\Fingerprint;
@@ -24,6 +25,7 @@ use Modules\Sdk\Api\Removers;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\PendingRequest;
+use Tests\Support\AProblemSent;
 use Tests\Support\Fakes\AStackThatTakesThemOut;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
@@ -152,7 +154,7 @@ function everythingTheRemovalSays(WhatBecameOfTheRemoval $became): string
             ));
         },
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
-        refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', $because)),
+        refused: static fn(ARefusalInItsWords $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', AProblemSent::whole($because))),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
     )->said;
 }
@@ -239,12 +241,12 @@ it('tells a session that has ended from a stack that is not answering', function
 });
 
 it('hands on a refusal in the stack\'s own words, whenever it arrives', function (): void {
-    $refused = MockResponse::make('Nobody is called bob here', 400, ['Content-Type' => 'text/plain']);
+    $refused = AProblemSent::answered('Nobody is called bob here', 400);
     $ways = [
         'the fake' => static fn(): RemovingSomebody => AStackThatTakesThemOut::answering(
-            WhatBecameOfTheRemoval::refused('Nobody is called bob here'),
-            WhatBecameOfTheRemoval::refused('Nobody is called bob here'),
-            WhatBecameOfTheRemoval::refused('Nobody is called bob here'),
+            WhatBecameOfTheRemoval::refused(AProblemSent::read('Nobody is called bob here')),
+            WhatBecameOfTheRemoval::refused(AProblemSent::read('Nobody is called bob here')),
+            WhatBecameOfTheRemoval::refused(AProblemSent::read('Nobody is called bob here')),
         ),
         'the adapter' => everyWayOfTakingSomebodyOut($refused, $refused, $refused)['the adapter'],
     ];
@@ -253,11 +255,11 @@ it('hands on a refusal in the stack\'s own words, whenever it arrives', function
         $removing = $make();
 
         expect(everythingTheRemovalSays($removing->wouldRemove(aStackToTakeSomebodyOutOf(), theSessionSomebodyIsTakenOutOn(), SomebodyInTheHousehold::called('bob'))))
-            ->toBe('refused Nobody is called bob here', $which)
+            ->toBe('refused Nobody is called bob here / Nothing was changed. / Look at what is there now | Do it at the terminal (lemonfiber doctor)', $which)
             ->and(everythingTheRemovalSays($removing->remove(aStackToTakeSomebodyOutOf(), theSessionSomebodyIsTakenOutOn(), ARemovalAgreed::after(whatTakingAnnaOutWouldCost()))))
-            ->toBe('refused Nobody is called bob here', $which)
+            ->toBe('refused Nobody is called bob here / Nothing was changed. / Look at what is there now | Do it at the terminal (lemonfiber doctor)', $which)
             ->and(everythingTheRemovalSays($removing->whatBecameOf(aStackToTakeSomebodyOutOf(), theSessionSomebodyIsTakenOutOn(), Job::named('j-1'))))
-            ->toBe('refused Nobody is called bob here', $which);
+            ->toBe('refused Nobody is called bob here / Nothing was changed. / Look at what is there now | Do it at the terminal (lemonfiber doctor)', $which);
     }
 });
 

@@ -8,6 +8,7 @@ use Modules\Kernel\Api\AMember;
 use Modules\Kernel\Api\AnAddressToHand;
 use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationToHand;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
 use Modules\Kernel\Api\Job;
@@ -23,6 +24,7 @@ use Modules\Kernel\Api\TheLibraries;
 use Modules\Kernel\Api\TheMembers;
 use Modules\Kernel\Api\WhatBecameOfTheInvitation;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatWasGranted;
 use Modules\Kernel\Api\WhereAMemberStands;
 use Modules\Kernel\Api\WhereTheInvitationStands;
@@ -514,7 +516,7 @@ function anInvitationAnsweredWith(AnInvitation $invitation): AskingSomebodyIn
 }
 
 it('shows a refusal with the stack\'s reason and the name asked for, and not as something to try again', function (): void {
-    $screen = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheInvitation::refused('There is no library called Cartoons')));
+    $screen = theInvitationScreen(AStackThatInvites::answering(WhatBecameOfTheInvitation::refused(ARefusalInItsWords::said('There is no library called Cartoons', '', WhatTheRefusalNamed::nothing()))));
     $screen->name = 'anna';
     $screen->offer();
     $drawn = WhatTheDeviceWouldDraw::by($screen);

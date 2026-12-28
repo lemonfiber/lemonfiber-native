@@ -18,7 +18,7 @@ final readonly class TakingItOffTurnedOutToBe implements SaysWhereTheWorkStands
      * @param WhereTheWorkStands              $stands            where the work stands, and whether the stack could be asked at all
      * @param bool                           $chosen          whether a removal is being read, rather than the four offered to choose from
      * @param bool                           $wasAgreed       whether a yes was sent, so what could not be read is whether it happened
-     * @param string                         $refusal         the stack's reason for refusing, or empty
+     * @param ARefusalAsShown|null                         $refusal         the stack's refusal in its words, or nothing where it did not refuse
      * @param bool                           $endsThisSession whether a yes was given to what takes this app's way in, so its session has ended or will
      * @param TheReadingAsShown|null         $reading         the reading, where one came back
      * @param WhatTakingItOffDidAsShown|null $did             what the removal did, where it was agreed to and came back
@@ -27,7 +27,7 @@ final readonly class TakingItOffTurnedOutToBe implements SaysWhereTheWorkStands
         public WhereTheWorkStands $stands,
         public bool $chosen,
         public bool $wasAgreed,
-        public string $refusal,
+        public ?ARefusalAsShown $refusal,
         public bool $endsThisSession,
         public ?TheReadingAsShown $reading,
         public ?WhatTakingItOffDidAsShown $did,

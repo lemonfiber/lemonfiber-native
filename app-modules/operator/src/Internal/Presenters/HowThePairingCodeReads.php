@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\APairingCode;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\AScannableCode;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Zone;
@@ -46,9 +47,9 @@ final readonly class HowThePairingCodeReads
     }
 
     /** The stack refused, and this is its reason. */
-    public function refused(string $because): HowThePairingCodeWent
+    public function refused(ARefusalInItsWords $because): HowThePairingCodeWent
     {
-        return new HowThePairingCodeWent(WhereTheWorkStands::answered(), refused: $because);
+        return new HowThePairingCodeWent(WhereTheWorkStands::answered(), refused: new HowARefusalReads()->inItsWords($because));
     }
 
     /** The code shown has stopped being good, so it is not shown any more. */

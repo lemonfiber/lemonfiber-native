@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\AClientToHandOver;
 use Modules\Kernel\Api\AHandoff;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ASignedInDevice;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
@@ -57,9 +58,9 @@ final readonly class HowTheHandoffReads
     }
 
     /** The stack refused, and this is its reason. */
-    public function refused(string $because): HowTheHandoffWent
+    public function refused(ARefusalInItsWords $because): HowTheHandoffWent
     {
-        return new HowTheHandoffWent(WhereTheWorkStands::answered(), refused: $because, handoff: null);
+        return new HowTheHandoffWent(WhereTheWorkStands::answered(), refused: new HowARefusalReads()->inItsWords($because), handoff: null);
     }
 
     /**

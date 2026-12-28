@@ -15,6 +15,7 @@ use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationAgreed;
 use Modules\Kernel\Api\AnInvitationAskedFor;
 use Modules\Kernel\Api\AnInvitationToPassOn;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\Encoding;
 use Modules\Kernel\Api\HearingTheJobs;
@@ -367,7 +368,7 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
                 return new HowTheInvitationReads()->answered($invitation, TheCodesDrawn::of($this->encoding, $invitation->toHand()->address()->joining(), $invitation->toHand()->address(), $invitation->toHand()->address()->declining()));
             },
             ended: static fn(?WhyTheWorkEnded $why): TheInvitationTurnedOutToBe => new HowTheInvitationReads()->ended($why, $name),
-            refused: static fn(string $because): TheInvitationTurnedOutToBe => new HowTheInvitationReads()->refused($because, $name),
+            refused: static fn(ARefusalInItsWords $because): TheInvitationTurnedOutToBe => new HowTheInvitationReads()->refused($because, $name),
             met: function (Obstacle $why) use ($stack, $session, $name): TheInvitationTurnedOutToBe {
                 $this->letGoOfTheSession($why, $stack, $session);
 

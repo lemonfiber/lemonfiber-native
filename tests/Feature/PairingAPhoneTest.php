@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\APairingCode;
 use Modules\Kernel\Api\APairingLine;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Job;
@@ -16,6 +17,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\WhatBecameOfThePairingCode;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\PairingAPhone;
 use Modules\Operator\Internal\TheOnlyJob;
@@ -236,7 +238,7 @@ it('takes the code off the glass once its time is up, and offers a new one', fun
 
 it('says a refusal in the stack\'s own words, and offers to ask again', function (): void {
     $said = 'lemonfiber has not been served encrypted on your network, so a phone has nothing to reach';
-    $screen = thePairingScreen(AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::refused($said)));
+    $screen = thePairingScreen(AStackThatMakesPairingCodes::answering(WhatBecameOfThePairingCode::refused(ARefusalInItsWords::said($said, '', WhatTheRefusalNamed::nothing()))));
     $screen->make();
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain($said)

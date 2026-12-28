@@ -30,6 +30,7 @@ use function sprintf;
 use function str_repeat;
 
 use Tests\Support\TheWordCarriedOut;
+use Tests\Support\WaysOut;
 use Tests\Support\WhatTheContractAccepts;
 
 // What the operator met, given what the far end refused with.
@@ -98,25 +99,18 @@ it('reads a peer presenting a certificate the pairing did not name as not the pa
         ->and($obstacle->meansWeAreSignedOut())->toBeFalse();
 });
 
-it('hands on the stack\'s own sentence only for a request it turned down', function (): void {
-    // Everything from the first refusal up to the first fault on the stack's
-    // side, bar the three with remedies of their own, is the stack saying no in
-    // words, and those words are the answer.
-    $said = [];
+it('hands on every remedy in the stack\'s order, each with the command it names, and leaves out a blank one', function (): void {
+    $said = WhatARefusalMeant::inItsWords(
+        aProblemTheStackSent(500, ['code' => 'LIFE-5', 'summary' => 'The data location is not on the drive it was on', 'meaning' => 'Nothing was started.', 'detail' => '/mnt/media', 'remedies' => [
+            ['action' => 'Connect the drive'],
+            ['action' => ' '],
+            ['action' => 'Name the location again', 'detail' => 'lemonfiber setup --data /mnt/media'],
+        ]]),
+        refused: static fn(ARefusalInItsWords $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s / %s / %s / %s', $why->summary(), $why->meaning(), $why->named()->forTheOperator(), WaysOut::of($why))),
+        met: static fn(Obstacle $obstacle): TheWordCarriedOut => new TheWordCarriedOut($obstacle->kind()->name),
+    )->said;
 
-    foreach ([399, 400, 401, 403, 409, 499, 500] as $status) {
-        $said[$status] = WhatARefusalMeant::inItsOwnWords(RequestFailed::from('/api/actions/seed', $status, 'Nothing here to wire'));
-    }
-
-    expect($said)->toBe([
-        399 => null,
-        400 => 'Nothing here to wire',
-        401 => null,
-        403 => null,
-        409 => null,
-        499 => 'Nothing here to wire',
-        500 => null,
-    ])->and(WhatARefusalMeant::inItsOwnWords(refusedWith(422)))->toBeNull();
+    expect($said)->toBe('The data location is not on the drive it was on / Nothing was started. / /mnt/media / Connect the drive | Name the location again (lemonfiber setup --data /mnt/media)');
 });
 
 /** What a refusal comes to when it is read for the stack's own words, as a line. */
@@ -250,7 +244,7 @@ it('signs nobody out on a code it knows that is not the session\'s, though it ca
 it('reads a refusal of what was asked in the stack\'s own words, whatever its status', function (): void {
     expect(whatTheRefusalSaidInItsWords(refusedFor(RefusalCode::NoTerm)))
         ->toBe('refused: The stack said no. | It is refused rather than half-applied. Nothing was touched. | ')
-        ->and(WhatARefusalMeant::inItsOwnWords(refusedFor(RefusalCode::WrongMethod)))->toBe('The stack said no.');
+        ->and(whatTheRefusalSaidInItsWords(refusedFor(RefusalCode::WrongMethod)))->toStartWith('refused: The stack said no.');
 });
 
 it('reads only another run holding the stack as busy, of every code it knows', function (): void {
@@ -267,7 +261,7 @@ it('reads only another run holding the stack as busy, of every code it knows', f
 
 it('answers a conflict that is not other work in the stack\'s own words', function (RefusalCode $code): void {
     expect($code->status())->toBe(409)
-        ->and(WhatARefusalMeant::inItsOwnWords(refusedFor($code)))->toBe('The stack said no.');
+        ->and(whatTheRefusalSaidInItsWords(refusedFor($code)))->toStartWith('refused: The stack said no.');
 })->with([RefusalCode::ManifestUnkept, RefusalCode::VpnDeclined, RefusalCode::MediaShared]);
 
 it('reads a code it does not know by the status it came with, and never as other work holding the stack', function (): void {
@@ -284,7 +278,7 @@ it('reads a code it does not know by the status it came with, and never as other
 });
 
 it('answers a conflict naming a code it does not know in the stack\'s own words', function (): void {
-    expect(WhatARefusalMeant::inItsOwnWords(aProblemTheStackSent(409, ['code' => 'NEWER-1', 'summary' => 'The stack said no.'])))->toBe('The stack said no.');
+    expect(whatTheRefusalSaidInItsWords(aProblemTheStackSent(409, ['code' => 'NEWER-1', 'summary' => 'The stack said no.'])))->toStartWith('refused: The stack said no.');
 });
 
 it('carries what the core wrote for the household beside the obstacle, as it wrote it, and nothing where it wrote nothing', function (): void {

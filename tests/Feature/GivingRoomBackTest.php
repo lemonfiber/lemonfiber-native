@@ -11,6 +11,7 @@ use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
@@ -246,7 +247,7 @@ it('removes nothing where the offer moved, says so in the stack\'s words, and re
 });
 
 it('draws a refusal as the stack\'s refusal, with its remedy, and never as room returned', function (): void {
-    $refusal = ARefusalInItsWords::said('Nowhere to measure', 'The data volume is not mounted', WhatTheRefusalNamed::nothing(), 'Mount it and ask again');
+    $refusal = ARefusalInItsWords::said('Nowhere to measure', 'The data volume is not mounted', WhatTheRefusalNamed::nothing(), Remedy::of('Mount it and ask again'));
     $screen = theGivingBackScreen(AStackThatMeasuresItsRoom::with(aRoomOffering(theOrphansOnOffer())), AStackThatGivesBackRoom::sayingAtOnce(WhatBecameOfTheWork::refused($refusal)));
     $screen->answer();
     $screen->agree();

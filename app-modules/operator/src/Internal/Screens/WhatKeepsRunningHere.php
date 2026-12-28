@@ -8,6 +8,7 @@ use function array_any;
 
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Design\Api\WritesItsTaps;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\HandingOver;
 use Modules\Kernel\Api\Hosting;
@@ -234,7 +235,7 @@ final class WhatKeepsRunningHere extends NativeComponent
     {
         return $this->hosting->handOver($stack, $session, $agreed)->either(
             did: static fn(WhatTheHandoverDid $did): WhatTheHandoverShows => new HowAHandoverReads()->did($did),
-            refused: static fn(string $said): WhatTheHandoverShows => new HowAHandoverReads()->refused($agreed->named(), $said),
+            refused: static fn(ARefusalInItsWords $said): WhatTheHandoverShows => new HowAHandoverReads()->refused($agreed->named(), $said),
             met: function (Obstacle $why) use ($stack, $agreed, $session): WhatTheHandoverShows {
                 $this->letGoOfTheSession($why, $stack, $session);
 

@@ -18,6 +18,7 @@ use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Remarks;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
@@ -261,7 +262,7 @@ it('says the session has ended when it is lost while ending a grant runs, and fo
 });
 
 it('draws a refusal in the stack\'s words, a lost outcome, and what stood in the way', function (): void {
-    $refusal = ARefusalInItsWords::said('tdarr holds no grant of plex.token', '', WhatTheRefusalNamed::nothing(), 'Read the passwords again');
+    $refusal = ARefusalInItsWords::said('tdarr holds no grant of plex.token', '', WhatTheRefusalNamed::nothing(), Remedy::of('Read the passwords again'));
     $refused = theGrantingScreen(AStackThatChangesGrants::sayingAtOnce(WhatBecameOfTheWork::refused($refusal)));
     $refused->revoke(0);
     $lost = theGrantingScreen(AStackThatChangesGrants::sayingAtOnce(WhatBecameOfTheWork::noOutcome()));

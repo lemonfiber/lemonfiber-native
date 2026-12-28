@@ -29,7 +29,7 @@ final readonly class HowTheGuardIsGoing
     /** Every field defaults, and each constructor says only its own state. */
     private function __construct(
         private ?WhatTheGuardSaw $saw = null,
-        private string $refused = '',
+        private ?ARefusalInItsWords $refused = null,
         private ?Obstacle $met = null,
         private bool $guarding = false,
         private bool $forgotten = false,
@@ -49,7 +49,7 @@ final readonly class HowTheGuardIsGoing
     }
 
     /** It never started, and the stack said why in these words. */
-    public static function refused(string $said): self
+    public static function refused(ARefusalInItsWords $said): self
     {
         return new self(refused: $said);
     }
@@ -75,7 +75,7 @@ final readonly class HowTheGuardIsGoing
      *
      * @param Closure(): T                 $guarding
      * @param Closure(WhatTheGuardSaw): T  $sawItGo
-     * @param Closure(string): T           $refused
+     * @param Closure(ARefusalInItsWords): T $refused
      * @param Closure(?WhyTheWorkEnded): T $ended
      * @param Closure(): T                 $unknown
      * @param Closure(Obstacle): T         $met
@@ -88,7 +88,7 @@ final readonly class HowTheGuardIsGoing
             $this->met instanceof Obstacle => $met($this->met),
             $this->guarding => $guarding(),
             $this->saw instanceof WhatTheGuardSaw => $sawItGo($this->saw),
-            $this->refused !== '' => $refused($this->refused),
+            $this->refused instanceof ARefusalInItsWords => $refused($this->refused),
             $this->forgotten => $unknown(),
             default => $ended($this->ending),
         };

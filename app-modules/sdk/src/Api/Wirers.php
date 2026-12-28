@@ -115,17 +115,13 @@ final readonly class Wirers implements WiringTheServices
     }
 
     /**
-     * What a request the stack turned down means: its own sentence, or an obstacle.
+     * What a request the stack turned down means: its own words, or an obstacle.
      *
-     * Which of the two it is, is {@see WhatARefusalMeant::inItsOwnWords()}'s
+     * Which of the two it is, is {@see WhatARefusalMeant::inItsWords()}'s
      * to say.
      */
     private function refusal(CertificateWasRefused|RequestFailed $why): WhatBecameOfTheWiring
     {
-        $said = $why instanceof RequestFailed ? WhatARefusalMeant::inItsOwnWords($why) : null;
-
-        return $said === null
-            ? WhatBecameOfTheWiring::met(WhatARefusalMeant::obstacle($why))
-            : WhatBecameOfTheWiring::refused($said);
+        return WhatARefusalMeant::inItsWords($why, refused: WhatBecameOfTheWiring::refused(...), met: WhatBecameOfTheWiring::met(...));
     }
 }

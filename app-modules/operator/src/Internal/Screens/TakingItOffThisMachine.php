@@ -8,6 +8,7 @@ use Closure;
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Kernel\Api\AnUninstall;
 use Modules\Kernel\Api\AnUninstallAgreed;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\ItsContent;
@@ -295,7 +296,7 @@ final class TakingItOffThisMachine extends NativeComponent implements AwaitsAnOu
             },
             answered: static fn(AnUninstall $uninstall): TakingItOffTurnedOutToBe => new HowTakingItOffReads()->answered($uninstall, agreed: true),
             ended: static fn(?WhyTheWorkEnded $why): TakingItOffTurnedOutToBe => new HowTakingItOffReads()->ended($why, $endsThisSession),
-            refused: static fn(string $because): TakingItOffTurnedOutToBe => new HowTakingItOffReads()->refused($because),
+            refused: static fn(ARefusalInItsWords $because): TakingItOffTurnedOutToBe => new HowTakingItOffReads()->refused($because),
             met: function (Obstacle $why) use ($stack, $session, $endsThisSession): TakingItOffTurnedOutToBe {
                 $this->letGoOfTheSession($why, $stack, $session);
 

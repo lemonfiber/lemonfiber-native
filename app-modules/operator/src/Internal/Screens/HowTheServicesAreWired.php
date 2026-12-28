@@ -329,7 +329,7 @@ final class HowTheServicesAreWired extends NativeComponent implements AwaitsAnOu
                 return new HowTheWiringReads()->answered($wiring);
             },
             ended: static fn(?WhyTheWorkEnded $why): TheWiringTurnedOutToBe => new HowTheWiringReads()->ended($why),
-            refused: static fn(string $because): TheWiringTurnedOutToBe => new HowTheWiringReads()->refused($because),
+            refused: static fn(ARefusalInItsWords $because): TheWiringTurnedOutToBe => new HowTheWiringReads()->refused($because),
             met: $this->lettingGoIfRefused($stack, $session, new HowTheWiringReads()->met(...)),
         );
     }

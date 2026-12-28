@@ -7,13 +7,14 @@ namespace Modules\Kernel\Tests\Api;
 use function expect;
 use function it;
 
-use Modules\Kernel\Api\HandoverSaysNothing;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\HowItIsHosted;
 use Modules\Kernel\Api\HowTheHandoverWent;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheFilesTouched;
 use Modules\Kernel\Api\WhatTheHandoverDid;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 
 use function sprintf;
 
@@ -24,7 +25,7 @@ function whichWayTheHandoverWent(HowTheHandoverWent $went): string
 {
     return $went->either(
         did: static fn(WhatTheHandoverDid $did): TheWordCarriedOut => new TheWordCarriedOut(sprintf('did %s', $did->name())),
-        refused: static fn(string $said): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused: %s', $said)),
+        refused: static fn(ARefusalInItsWords $said): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused: %s', $said->summary())),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('met %s', $why->kind()->value)),
     )->said;
 }
@@ -38,15 +39,10 @@ it('hands over what the stack did through the first arm', function (): void {
 it('carries the stack\'s own words for a refusal, less the space around them', function (): void {
     // Told apart from an obstacle: the machine answered and said why, and an
     // operator sent to check their network about it has been sent the wrong way.
-    expect(whichWayTheHandoverWent(HowTheHandoverWent::refused(" The guard was not told what to guard \n")))
+    expect(whichWayTheHandoverWent(HowTheHandoverWent::refused(ARefusalInItsWords::said(" The guard was not told what to guard \n", '', WhatTheRefusalNamed::nothing()))))
         ->toBe('refused: The guard was not told what to guard');
 });
 
 it('carries what the operator met where nothing answered', function (): void {
     expect(whichWayTheHandoverWent(HowTheHandoverWent::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))))->toBe('met no_answer');
-});
-
-it('refuses a refusal that says nothing', function (): void {
-    expect(static fn(): HowTheHandoverWent => HowTheHandoverWent::refused('  '))
-        ->toThrow(HandoverSaysNothing::class, 'why it was refused');
 });

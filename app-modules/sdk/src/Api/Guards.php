@@ -22,7 +22,6 @@ use Modules\Kernel\Api\HowTheGuardIsGoing;
 use Modules\Kernel\Api\IdempotencyKey;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\JobHasNoName;
-use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Underway;
@@ -129,11 +128,6 @@ final readonly class Guards implements Guarding
             return HowTheGuardIsGoing::unknown();
         }
 
-        $met = WhatARefusalMeant::obstacle($why);
-        $said = $why instanceof RequestFailed ? $why->said() : null;
-
-        return $met->kind() !== KindOfObstacle::StackDidNotAnswer || $said === null
-            ? HowTheGuardIsGoing::met($met)
-            : HowTheGuardIsGoing::refused($said);
+        return WhatARefusalMeant::inItsWords($why, refused: HowTheGuardIsGoing::refused(...), met: HowTheGuardIsGoing::met(...));
     }
 }

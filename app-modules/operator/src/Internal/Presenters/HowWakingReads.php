@@ -73,17 +73,17 @@ final readonly class HowWakingReads
     public function stayedOff(WhyWakingStayedOff $why): WhatWakingSaid
     {
         return $why->either(
-            noKeyName: static fn(): WhatWakingSaid => new WhatWakingSaid(words: '', line: 'waking.no_key_name', with: []),
-            noEndpoint: static fn(WhyNoEndpoint $no): WhatWakingSaid => new WhatWakingSaid(words: '', line: $no->saidOnTheScreen(), with: []),
-            refused: static fn(ARefusalInItsWords $said): WhatWakingSaid => new WhatWakingSaid(words: $said->summary(), line: '', with: []),
+            noKeyName: static fn(): WhatWakingSaid => new WhatWakingSaid(refused: null, line: 'waking.no_key_name', with: []),
+            noEndpoint: static fn(WhyNoEndpoint $no): WhatWakingSaid => new WhatWakingSaid(refused: null, line: $no->saidOnTheScreen(), with: []),
+            refused: static fn(ARefusalInItsWords $said): WhatWakingSaid => new WhatWakingSaid(refused: new HowARefusalReads()->inItsWords($said), line: '', with: []),
             met: static function (Obstacle $met): WhatWakingSaid {
                 $went = HowTheReadingWent::somethingStopped($met);
 
                 return $went->isSignedIn
-                    ? new WhatWakingSaid(words: '', line: $went->met, with: $went->filling())
-                    : new WhatWakingSaid(words: '', line: 'connection.session_has_ended', with: []);
+                    ? new WhatWakingSaid(refused: null, line: $went->met, with: $went->filling())
+                    : new WhatWakingSaid(refused: null, line: 'connection.session_has_ended', with: []);
             },
-            notKept: static fn(): WhatWakingSaid => new WhatWakingSaid(words: '', line: 'waking.not_kept', with: []),
+            notKept: static fn(): WhatWakingSaid => new WhatWakingSaid(refused: null, line: 'waking.not_kept', with: []),
         );
     }
 

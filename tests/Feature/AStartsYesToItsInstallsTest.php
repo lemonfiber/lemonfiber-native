@@ -12,6 +12,7 @@ use Modules\Kernel\Api\HowAgreedWorkIsGoing;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\PluginLines;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\TheInstallsAStartOffers;
 use Modules\Kernel\Api\ThePortsHeld;
 use Modules\Kernel\Api\TheServicesLeftOut;
@@ -133,7 +134,7 @@ it('says a start of one service is not where its installs are agreed, and offers
 });
 
 it('starts the form again with no yes where the installs it offered have moved, so it names them as they are now', function (): void {
-    $moved = ARefusalInItsWords::said('The installs on offer changed since they were read', '', WhatTheRefusalNamed::nothing(), 'Start it again to read them afresh');
+    $moved = ARefusalInItsWords::said('The installs on offer changed since they were read', '', WhatTheRefusalNamed::nothing(), Remedy::of('Start it again to read them afresh'));
     $stack = aStackWhoseStartsComeTo(aStartWaitingOnAYes(AnOffer::named('the-installs-offer'), AnInstallAStartOffers::of('plugin-jellyfin', '')));
     $screen = startingTheLibrary($stack);
     $stack->fromNowOnComingTo(HowAgreedWorkIsGoing::moved($moved));

@@ -17,6 +17,7 @@ use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Remarks;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
@@ -122,7 +123,7 @@ function theGuardsChoices(): TheServicesSettings
 /** The refusal of a change that leaves a setting outside its choices. */
 function outsideItsChoices(): ARefusalInItsWords
 {
-    return ARefusalInItsWords::said('vpn.type cannot hold wireguard; its choices are openvpn', '', WhatTheRefusalNamed::nothing(), 'Change vpn.type in the same change');
+    return ARefusalInItsWords::said('vpn.type cannot hold wireguard; its choices are openvpn', '', WhatTheRefusalNamed::nothing(), Remedy::of('Change vpn.type in the same change'));
 }
 
 /** What moving the provider and its protocol together came to, the protocol from its default, starting caddy and leaving qbittorrent waiting on a secret. */

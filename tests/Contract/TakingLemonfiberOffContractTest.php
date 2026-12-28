@@ -6,6 +6,7 @@ use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AnAmountOfRoom;
 use Modules\Kernel\Api\AnUninstall;
 use Modules\Kernel\Api\AnUninstallAgreed;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowMuchWasRead;
 use Modules\Kernel\Api\Job;
@@ -42,6 +43,7 @@ use Modules\Sdk\Api\PinnedClients;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\PendingRequest;
+use Tests\Support\AProblemSent;
 use Tests\Support\Fakes\AStackThatTakesItOff;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
@@ -238,7 +240,7 @@ function everythingTheWorkSays(WhatBecameOfTheUninstall $became): string
         underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('underway %s', $job->shown())),
         answered: static fn(AnUninstall $uninstall): TheWordCarriedOut => new TheWordCarriedOut(everythingTheUninstallSays($uninstall)),
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
-        refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', $because)),
+        refused: static fn(ARefusalInItsWords $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', AProblemSent::whole($because))),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
     )->said;
 }
@@ -390,12 +392,12 @@ it('tells a session that has ended from a stack that is not answering', function
 });
 
 it('hands on a refusal in the stack\'s own words, whenever it arrives', function (): void {
-    $refused = MockResponse::make('The reading you agreed to no longer stands', 400, ['Content-Type' => 'text/plain']);
+    $refused = AProblemSent::answered('The reading you agreed to no longer stands', 400);
     $ways = [
         'the fake' => static fn(): TakingLemonfiberOff => AStackThatTakesItOff::reading(
             AnUninstall::of(theConfigurationReading(), WhereTakingItOffGot::surveyed()),
-            WhatBecameOfTheUninstall::refused('The reading you agreed to no longer stands'),
-            WhatBecameOfTheUninstall::refused('The reading you agreed to no longer stands'),
+            WhatBecameOfTheUninstall::refused(AProblemSent::read('The reading you agreed to no longer stands')),
+            WhatBecameOfTheUninstall::refused(AProblemSent::read('The reading you agreed to no longer stands')),
         ),
         'the adapter' => everyWayOfTakingItOff(WhereTakingItOffGot::surveyed(), $refused, $refused)['the adapter'],
     ];
@@ -404,9 +406,9 @@ it('hands on a refusal in the stack\'s own words, whenever it arrives', function
         $removing = $make();
 
         expect(everythingTheWorkSays($removing->takeItOff(aStackToTakeLemonfiberOff(), theSessionLemonfiberIsTakenOffOn(), aYesToTheConfigurationReading())))
-            ->toBe('refused The reading you agreed to no longer stands', $which)
+            ->toBe('refused The reading you agreed to no longer stands / Nothing was changed. / Look at what is there now | Do it at the terminal (lemonfiber doctor)', $which)
             ->and(everythingTheWorkSays($removing->whatBecameOf(aStackToTakeLemonfiberOff(), theSessionLemonfiberIsTakenOffOn(), Job::named('j-1'))))
-            ->toBe('refused The reading you agreed to no longer stands', $which);
+            ->toBe('refused The reading you agreed to no longer stands / Nothing was changed. / Look at what is there now | Do it at the terminal (lemonfiber doctor)', $which);
     }
 });
 

@@ -13,6 +13,7 @@ use Modules\Kernel\Api\AClientToHandOver;
 use Modules\Kernel\Api\AHandoff;
 use Modules\Kernel\Api\AMomentAsWritten;
 use Modules\Kernel\Api\AnAddressToHand;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ASignedInDevice;
 use Modules\Kernel\Api\HandoffSaysNothing;
 use Modules\Kernel\Api\Job;
@@ -24,6 +25,7 @@ use Modules\Kernel\Api\TheSignedInDevices;
 use Modules\Kernel\Api\TheStepsOnTheirDevice;
 use Modules\Kernel\Api\WhatBecameOfTheHandoff;
 use Modules\Kernel\Api\WhatTheHandoffNeedsNext;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatToHandThem;
 use Modules\Kernel\Api\WhereTheHandoffStands;
 
@@ -56,7 +58,7 @@ function whichArmTheHandoffTook(WhatBecameOfTheHandoff $became): string
         underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('underway %s', $job->shown())),
         answered: static fn(AHandoff $handoff): TheWordCarriedOut => new TheWordCarriedOut(sprintf('answered %s', $handoff->stands()->value)),
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
-        refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', $because)),
+        refused: static fn(ARefusalInItsWords $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', $because->summary())),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('met %s', $why->kind()->name)),
     )->said;
 }
@@ -65,13 +67,12 @@ it('takes the arm it was made on, and no other', function (): void {
     expect(whichArmTheHandoffTook(WhatBecameOfTheHandoff::underway(Job::named('handoff-1'))))->toBe('underway handoff-1')
         ->and(whichArmTheHandoffTook(WhatBecameOfTheHandoff::answered(aHandoffSaying('It could not go ahead.'))))->toBe('answered failed')
         ->and(whichArmTheHandoffTook(WhatBecameOfTheHandoff::noOutcome()))->toBe('ended')
-        ->and(whichArmTheHandoffTook(WhatBecameOfTheHandoff::refused('no such name')))->toBe('refused no such name')
+        ->and(whichArmTheHandoffTook(WhatBecameOfTheHandoff::refused(ARefusalInItsWords::said('no such name', '', WhatTheRefusalNamed::nothing()))))->toBe('refused no such name')
         ->and(whichArmTheHandoffTook(WhatBecameOfTheHandoff::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))))->toBe('met StackDidNotAnswer');
 });
 
-it('refuses a refusal or a reason with nothing in it, and takes an empty reason as none', function (): void {
-    expect(static fn(): WhatBecameOfTheHandoff => WhatBecameOfTheHandoff::refused('  '))->toThrow(HandoffSaysNothing::class, '`reason` blank')
-        ->and(static fn(): AHandoff => aHandoffSaying(' '))->toThrow(HandoffSaysNothing::class, '`reason` blank')
+it('refuses a reason with nothing in it, and takes an empty reason as none', function (): void {
+    expect(static fn(): AHandoff => aHandoffSaying(' '))->toThrow(HandoffSaysNothing::class, '`reason` blank')
         ->and(aHandoffSaying('')->reason())->toBe('');
 });
 

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ARemoval;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\WhyTheWorkEnded;
+use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Modules\Operator\Internal\ViewModels\ARemovalAsShown;
 use Modules\Operator\Internal\ViewModels\TheRemovalTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
@@ -45,9 +47,9 @@ final readonly class HowTheRemovalReads
     }
 
     /** The stack refused, and this is its reason. */
-    public function refused(string $because, string $name, bool $agreed): TheRemovalTurnedOutToBe
+    public function refused(ARefusalInItsWords $because, string $name, bool $agreed): TheRemovalTurnedOutToBe
     {
-        return $this->without(WhereTheWorkStands::answered(), $name, wasAgreed: $agreed, refusal: $because);
+        return $this->without(WhereTheWorkStands::answered(), $name, wasAgreed: $agreed, refusal: new HowARefusalReads()->inItsWords($because));
     }
 
     /** Asking, or asking after it, met this instead. */
@@ -70,7 +72,7 @@ final readonly class HowTheRemovalReads
             name: $removal->who()->name(),
             namesNobody: false,
             wasAgreed: $removal->wasCarriedOut(),
-            refusal: '',
+            refusal: null,
             removal: new ARemovalAsShown(
                 name: $removal->who()->name(),
                 carriedOut: $removal->wasCarriedOut(),
@@ -90,7 +92,7 @@ final readonly class HowTheRemovalReads
         string $name,
         bool $namesNobody = false,
         bool $wasAgreed = false,
-        string $refusal = '',
+        ?ARefusalAsShown $refusal = null,
     ): TheRemovalTurnedOutToBe {
         return new TheRemovalTurnedOutToBe(
             stands: $stands,

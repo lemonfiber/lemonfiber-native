@@ -17,7 +17,7 @@ use function trim;
  */
 final readonly class Remedy
 {
-    private function __construct(private string $action) {}
+    private function __construct(private string $action, private string $detail = '') {}
 
     /**
      * The one place a string becomes a remedy.
@@ -34,6 +34,18 @@ final readonly class Remedy
         }
 
         return new self($trimmed);
+    }
+
+    /** A remedy beside where to look or the command that does it; a blank one is none. */
+    public static function pointing(string $action, string $detail): self
+    {
+        return new self(self::of($action)->action, trim($detail));
+    }
+
+    /** Where to look or the command that does it, or empty where the stack gave none. */
+    public function detail(): string
+    {
+        return $this->detail;
     }
 
     public function action(): string

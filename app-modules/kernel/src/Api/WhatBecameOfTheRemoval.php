@@ -6,8 +6,6 @@ namespace Modules\Kernel\Api;
 
 use Closure;
 
-use function trim;
-
 /**
  * Where taking somebody out has got to: still going, answered, ended, refused, or never reached.
  *
@@ -26,7 +24,7 @@ final readonly class WhatBecameOfTheRemoval
      * `because` is filled on the refused arm and on no other, which is what
      * tells a refusal from the stack having no outcome: both hold no answer.
      */
-    private function __construct(private Job|ARemoval|Obstacle|WhyTheWorkEnded|null $answer, private string $because = '') {}
+    private function __construct(private Job|ARemoval|Obstacle|WhyTheWorkEnded|null $answer, private ?ARefusalInItsWords $because = null) {}
 
     /** The stack took it on, and this is what to ask after it by. */
     public static function underway(Job $job): self
@@ -52,13 +50,9 @@ final readonly class WhatBecameOfTheRemoval
         return new self(null);
     }
 
-    /** The stack refused, in its own words; a blank reason is refused. */
-    public static function refused(string $because): self
+    /** The stack refused, in its own words. */
+    public static function refused(ARefusalInItsWords $because): self
     {
-        if (trim($because) === '') {
-            throw RemovalSaysNothing::about('reason');
-        }
-
         return new self(null, $because);
     }
 
@@ -80,7 +74,7 @@ final readonly class WhatBecameOfTheRemoval
      * @param Closure(Job): TUnderway           $underway
      * @param Closure(ARemoval): TAnswered      $answered
      * @param Closure(?WhyTheWorkEnded): TEnded $ended
-     * @param Closure(string): TRefused         $refused
+     * @param Closure(ARefusalInItsWords): TRefused $refused
      * @param Closure(Obstacle): TMet           $met
      *
      * @return TUnderway|TAnswered|TEnded|TRefused|TMet
@@ -91,7 +85,7 @@ final readonly class WhatBecameOfTheRemoval
             $this->answer instanceof Job => $underway($this->answer),
             $this->answer instanceof ARemoval => $answered($this->answer),
             $this->answer instanceof Obstacle => $met($this->answer),
-            $this->because !== '' => $refused($this->because),
+            $this->because instanceof ARefusalInItsWords => $refused($this->because),
             default => $ended($this->answer instanceof WhyTheWorkEnded ? $this->answer : null),
         };
     }

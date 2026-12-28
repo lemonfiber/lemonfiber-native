@@ -17,6 +17,7 @@ use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Overall;
 use Modules\Kernel\Api\Remedies;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\Report;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\TheHealthSummary;
@@ -243,7 +244,7 @@ it('sends the yes once, however often it is tapped while the stack runs it', fun
 });
 
 it('says the stack did not run them, in its own words, and that it has no outcome where it has none', function (): void {
-    $refusal = ARefusalInItsWords::said('The tunnel is already down', '', WhatTheRefusalNamed::nothing(), 'Bring the tunnel up first');
+    $refusal = ARefusalInItsWords::said('The tunnel is already down', '', WhatTheRefusalNamed::nothing(), Remedy::of('Bring the tunnel up first'));
     $refused = theScreenRunningChecks(AStackThatWasAsked::saying(aReportBeforeTheRun()), AStackThatRunsChecks::sayingAtOnce(WhatBecameOfTheWork::refused($refusal)));
     $refused->run();
     $ended = theScreenRunningChecks(AStackThatWasAsked::saying(aReportBeforeTheRun()), AStackThatRunsChecks::answering(WhatBecameOfTheWork::noOutcome()));

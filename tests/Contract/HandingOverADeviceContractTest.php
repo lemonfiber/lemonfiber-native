@@ -7,6 +7,7 @@ use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AHandoff;
 use Modules\Kernel\Api\AMomentAsWritten;
 use Modules\Kernel\Api\AnAddressToHand;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ASignedInDevice;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HandingOverADevice;
@@ -31,6 +32,7 @@ use Modules\Sdk\Api\Connectors;
 use Modules\Sdk\Api\PinnedClients;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Support\AProblemSent;
 use Tests\Support\Fakes\AStackThatHandsDevicesOver;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
@@ -178,7 +180,7 @@ function saidOfTheHandoff(WhatBecameOfTheHandoff $became): string
         underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('following %s', $job->shown())),
         answered: static fn(AHandoff $handoff): TheWordCarriedOut => new TheWordCarriedOut(everythingTheHandoffSays($handoff)),
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
-        refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', $because)),
+        refused: static fn(ARefusalInItsWords $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', AProblemSent::whole($because))),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
     )->said;
 }
@@ -270,18 +272,18 @@ it('reads every remedy the contract names', function (WhatTheHandoffNeedsNext $n
 
 it('hands on a refusal in the stack\'s own words, asking or following', function (): void {
     $said = 'Sam is not a name the media server knows';
-    $refused = static fn(): MockResponse => MockResponse::make($said, 422, ['Content-Type' => 'text/plain']);
-    $fake = AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::refused($said));
+    $refused = static fn(): MockResponse => AProblemSent::answered($said, 422);
+    $fake = AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::refused(AProblemSent::read($said)));
 
     MockClient::destroyGlobal();
     MockClient::global([$refused()]);
-    expect(howTheHandoffWasAskedFor(new Connectors(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', $said))
-        ->and(howTheHandoffWasAskedFor($fake))->toBe(sprintf('refused %s', $said));
+    expect(howTheHandoffWasAskedFor(new Connectors(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))))
+        ->and(howTheHandoffWasAskedFor($fake))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))));
 
     MockClient::destroyGlobal();
     MockClient::global([$refused()]);
-    expect(whatBecameOfTheHandoff(new Connectors(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', $said))
-        ->and(whatBecameOfTheHandoff($fake))->toBe(sprintf('refused %s', $said));
+    expect(whatBecameOfTheHandoff(new Connectors(new PinnedClients(), SequencedEntropy::counting())))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))))
+        ->and(whatBecameOfTheHandoff($fake))->toBe(sprintf('refused %s', AProblemSent::whole(AProblemSent::read($said))));
 });
 
 it('tells a refused session and a silent stack from a refusal', function (): void {

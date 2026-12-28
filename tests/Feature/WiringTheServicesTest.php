@@ -342,11 +342,11 @@ it('says so where a run attempted no connection', function (): void {
 });
 
 it('shows a request the stack turned down in its own words', function (): void {
-    $screen = theWiringScreen(AStackThatWires::answering(WhatBecameOfTheWiring::refused('Nothing here to wire')));
+    $screen = theWiringScreen(AStackThatWires::answering(WhatBecameOfTheWiring::refused(ARefusalInItsWords::said('Nothing here to wire', '', WhatTheRefusalNamed::nothing()))));
     $screen->wire();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
-    expect($screen->howItIsGoing()->refusal)->toBe('Nothing here to wire')
+    expect($screen->howItIsGoing()->refusal?->said)->toBe('Nothing here to wire')
         ->and($screen->awaitsAnOutcome())->toBeFalse()
         ->and($drawn->said())->toContain(__('stacks.wiring.refused'))
         ->and($drawn->said())->toContain('Nothing here to wire')
@@ -354,7 +354,7 @@ it('shows a request the stack turned down in its own words', function (): void {
 
     $screen->again();
 
-    expect($screen->howItIsGoing()->refusal)->toBe('Nothing here to wire');
+    expect($screen->howItIsGoing()->refusal?->said)->toBe('Nothing here to wire');
 });
 
 it('says the stack has no outcome for a run it no longer knows, which is not a refusal', function (): void {

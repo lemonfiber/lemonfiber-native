@@ -17,13 +17,13 @@ final readonly class HowThePairingCodeWent implements SaysWhereTheWorkStands
     /**
      * @param WhereTheWorkStands    $stands                 where the work stands, and whether the stack could be asked at all
      * @param ?WhyThePairingCodeIsNotShown $notShown why the code the stack answered about is not shown, where it is not
-     * @param ?string                      $refused  the stack's refusal in its own words, where it refused
+     * @param ?ARefusalAsShown             $refused  the stack's refusal in its own words, where it refused
      * @param ?APairingCodeAsShown         $code     the code to show, while it is good
      */
     public function __construct(
         public WhereTheWorkStands $stands,
         public ?WhyThePairingCodeIsNotShown $notShown = null,
-        public ?string $refused = null,
+        public ?ARefusalAsShown $refused = null,
         public ?APairingCodeAsShown $code = null,
     ) {}
 }

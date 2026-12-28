@@ -7,6 +7,7 @@ use Modules\Kernel\Api\AMode;
 use Modules\Kernel\Api\AMove;
 use Modules\Kernel\Api\APortMoved;
 use Modules\Kernel\Api\ARecord;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\AServiceAdopted;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Job;
@@ -35,6 +36,7 @@ use Modules\Kernel\Api\WhatIsUnsupported;
 use Modules\Kernel\Api\WhatLinkingCosts;
 use Modules\Kernel\Api\WhatMayBeDone;
 use Modules\Kernel\Api\WhatStandsHere;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatWasNamed;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\WhatIsAlreadyOnThisMachine;
@@ -429,12 +431,12 @@ it('shows a move turned away with the stack\'s reason, and not as something to t
 });
 
 it('shows a request the stack turned down in its own words, and not as something to try again', function (): void {
-    $movingIn = AStackWithSomethingAlreadyOnIt::with(aSurveyWithModesToChoose())->moving(WhatBecameOfTheMove::refused('Nothing here to import from'));
+    $movingIn = AStackWithSomethingAlreadyOnIt::with(aSurveyWithModesToChoose())->moving(WhatBecameOfTheMove::refused(ARefusalInItsWords::said('Nothing here to import from', '', WhatTheRefusalNamed::nothing())));
     $screen = theScreenForMovingIn($movingIn);
     $screen->wouldMoveIn('import');
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
-    expect($screen->howTheMoveIsGoing()->refusal)->toBe('Nothing here to import from')
+    expect($screen->howTheMoveIsGoing()->refusal?->said)->toBe('Nothing here to import from')
         ->and($screen->awaitsAnOutcome())->toBeFalse()
         ->and($drawn->said())->toContain(__('stacks.moving_in.refused'))
         ->and($drawn->said())->toContain('Nothing here to import from')

@@ -126,15 +126,11 @@ final readonly class Removers implements RemovingSomebody
     }
 
     /**
-     * What a request the stack turned down means: its own sentence, where
-     * {@see WhatARefusalMeant::inItsOwnWords()} finds one, or an obstacle.
+     * What a request the stack turned down means: its own words, where
+     * {@see WhatARefusalMeant::inItsWords()} finds one, or an obstacle.
      */
     private function refusal(CertificateWasRefused|RequestFailed $why): WhatBecameOfTheRemoval
     {
-        $said = $why instanceof RequestFailed ? WhatARefusalMeant::inItsOwnWords($why) : null;
-
-        return $said === null
-            ? WhatBecameOfTheRemoval::met(WhatARefusalMeant::obstacle($why))
-            : WhatBecameOfTheRemoval::refused($said);
+        return WhatARefusalMeant::inItsWords($why, refused: WhatBecameOfTheRemoval::refused(...), met: WhatBecameOfTheRemoval::met(...));
     }
 }

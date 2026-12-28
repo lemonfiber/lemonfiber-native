@@ -13,6 +13,7 @@ use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
@@ -355,7 +356,7 @@ it('says where nothing ran, with the reason the stack gave', function (): void {
 });
 
 it('says what the stack refused, where the run was no outcome, and lets the answer go', function (): void {
-    $refused = unpackerrRunNow(aStackThatRunsOneNow(WhatBecameOfTheWork::refused(ARefusalInItsWords::said('unpackerr is no run-and-exit service', '', WhatTheRefusalNamed::nothing(), 'List what is installed'))));
+    $refused = unpackerrRunNow(aStackThatRunsOneNow(WhatBecameOfTheWork::refused(ARefusalInItsWords::said('unpackerr is no run-and-exit service', '', WhatTheRefusalNamed::nothing(), Remedy::of('List what is installed')))));
     $ended = unpackerrRunNow(aStackThatRunsOneNow(WhatBecameOfTheWork::noOutcome()));
 
     expect(WhatTheDeviceWouldDraw::by($refused)->said())->toContain(aScheduleLine('scheduled.now.refused', ['service' => 'Unpackerr']))

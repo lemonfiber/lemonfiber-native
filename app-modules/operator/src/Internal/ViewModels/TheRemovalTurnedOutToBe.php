@@ -19,7 +19,7 @@ final readonly class TheRemovalTurnedOutToBe implements SaysWhereTheWorkStands
      * @param string               $name         the name that was asked about, which every state is drawn with
      * @param bool                 $namesNobody  whether the screen was opened on nobody at all
      * @param bool                 $wasAgreed    whether a yes was sent, so what could not be read is whether they were taken out
-     * @param string               $refusal      the stack's reason for refusing, or empty
+     * @param ARefusalAsShown|null               $refusal      the stack's refusal in its words, or nothing where it did not refuse
      * @param ARemovalAsShown|null $removal      what the stack answered, or nothing where none has come back
      */
     public function __construct(
@@ -27,7 +27,7 @@ final readonly class TheRemovalTurnedOutToBe implements SaysWhereTheWorkStands
         public string $name,
         public bool $namesNobody,
         public bool $wasAgreed,
-        public string $refusal,
+        public ?ARefusalAsShown $refusal,
         public ?ARemovalAsShown $removal,
     ) {}
 }

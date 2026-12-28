@@ -10,6 +10,7 @@ use function in_array;
 
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Kernel\Api\AGuardAskedFor;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\Form;
 use Modules\Kernel\Api\Forms;
@@ -280,7 +281,7 @@ final class GuardingWhileYouWatch extends NativeComponent implements AwaitsAnOut
         return $going->either(
             guarding: static fn(): HowTheGuardWent => new HowAGuardReads()->guarding($asked->forms()),
             sawItGo: static fn(WhatTheGuardSaw $saw): HowTheGuardWent => new HowAGuardReads()->sawItGo($saw),
-            refused: static fn(string $said): HowTheGuardWent => new HowAGuardReads()->refused($said),
+            refused: static fn(ARefusalInItsWords $said): HowTheGuardWent => new HowAGuardReads()->refused($said),
             ended: static fn(?WhyTheWorkEnded $why): HowTheGuardWent => new HowAGuardReads()->ended($why),
             unknown: static fn(): HowTheGuardWent => new HowAGuardReads()->unknown(),
             met: $this->lettingGoIfRefused($stack, $session, new HowAGuardReads()->met(...)),

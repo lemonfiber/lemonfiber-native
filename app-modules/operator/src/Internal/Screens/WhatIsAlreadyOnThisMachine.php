@@ -9,6 +9,7 @@ use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Kernel\Api\AMove;
 use Modules\Kernel\Api\AMoveAgreed;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\HowOftenAScreenLooks;
@@ -298,7 +299,7 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
                 return new HowAMoveReads()->answered($move);
             },
             ended: static fn(?WhyTheWorkEnded $why): TheMoveTurnedOutToBe => new HowAMoveReads()->ended($why, $mode),
-            refused: static fn(string $because): TheMoveTurnedOutToBe => new HowAMoveReads()->refused($because, $mode),
+            refused: static fn(ARefusalInItsWords $because): TheMoveTurnedOutToBe => new HowAMoveReads()->refused($because, $mode),
             met: function (Obstacle $why) use ($stack, $session, $mode): TheMoveTurnedOutToBe {
                 $this->letGoOfTheSession($why, $stack, $session);
 

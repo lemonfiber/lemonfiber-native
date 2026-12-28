@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AnAmountOfRoom;
 use Modules\Kernel\Api\AnUninstall;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowBig;
 use Modules\Kernel\Api\HowMuchWasRead;
@@ -31,6 +32,7 @@ use Modules\Kernel\Api\WhatItCannotTake;
 use Modules\Kernel\Api\WhatItReaches;
 use Modules\Kernel\Api\WhatSortItIs;
 use Modules\Kernel\Api\WhatTakingItOffComesTo;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatToKnowFirst;
 use Modules\Kernel\Api\WhatWasLeftBehind;
 use Modules\Kernel\Api\WhereTakingItOffGot;
@@ -220,7 +222,7 @@ function everythingTheUninstallScreenHolds(TakingItOffTurnedOutToBe $shown): arr
         'wasAgreed' => $shown->wasAgreed,
         'isWorking' => $shown->stands->isWorking(),
         'hasEnded' => $shown->stands->hasEnded(),
-        'refusal' => $shown->refusal,
+        'refusal' => $shown->refusal->said ?? '',
         'endsThisSession' => $shown->endsThisSession,
         'reading' => $reading instanceof TheReadingAsShown ? [
             $reading->tierSaid,
@@ -650,7 +652,7 @@ it('says no outcome without the way in where another removal was agreed to', fun
 });
 
 it('draws a refusal in the stack\'s words, and offers choosing again rather than sending it again', function (): void {
-    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheUninstall::refused('The reading you agreed to no longer stands'));
+    $removing = aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheUninstall::refused(ARefusalInItsWords::said('The reading you agreed to no longer stands', '', WhatTheRefusalNamed::nothing())));
     $screen = aRemovalChosenAndRead($removing, WhichRemoval::Services);
     $screen->goAhead();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
@@ -795,7 +797,7 @@ it('holds each state and only its own', function (): void {
     $signedOut->choose('services');
     $running = aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheUninstall::underway(Job::named('j-1'))), WhichRemoval::Services);
     $running->goAhead();
-    $refused = aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheUninstall::refused('No')), WhichRemoval::Services);
+    $refused = aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheUninstall::refused(ARefusalInItsWords::said('No', '', WhatTheRefusalNamed::nothing()))), WhichRemoval::Services);
     $refused->goAhead();
     $metAfter = aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff(), WhatBecameOfTheUninstall::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))), WhichRemoval::Services);
     $metAfter->goAhead();

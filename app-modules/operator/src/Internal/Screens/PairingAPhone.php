@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Screens;
 
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Kernel\Api\APairingCode;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Clock;
 use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\Encoding;
@@ -146,7 +147,7 @@ final class PairingAPhone extends NativeComponent implements AwaitsAnOutcome
                 return $this->shown($code);
             },
             ended: static fn(): HowThePairingCodeWent => new HowThePairingCodeReads()->notAsked(),
-            refused: static fn(string $because): HowThePairingCodeWent => new HowThePairingCodeReads()->refused($because),
+            refused: static fn(ARefusalInItsWords $because): HowThePairingCodeWent => new HowThePairingCodeReads()->refused($because),
             met: function (Obstacle $why) use ($stack, $session): HowThePairingCodeWent {
                 $this->letGoOfTheSession($why, $stack, $session);
 

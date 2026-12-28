@@ -13,6 +13,7 @@ use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\Sentence;
 use Modules\Kernel\Api\Sentences;
 use Modules\Kernel\Api\Session;
@@ -339,7 +340,7 @@ it('sends no yes where nothing was rehearsed, or where the last answer was not a
 });
 
 it('draws a refusal as the stack\'s own sentence and remedy, and offers starting again', function (): void {
-    $why = ARefusalInItsWords::said('nobody called sam is in the household', '', WhatTheRefusalNamed::nothing(), 'Choose one of: alex, robin');
+    $why = ARefusalInItsWords::said('nobody called sam is in the household', '', WhatTheRefusalNamed::nothing(), Remedy::of('Choose one of: alex, robin'));
     $screen = aRehearsedLimitForAlex(aStackThatChangesWhatIsAllowed(rehearsal: WhatBecameOfTheWork::refused($why)));
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 

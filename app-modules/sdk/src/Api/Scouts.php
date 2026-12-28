@@ -177,17 +177,13 @@ final readonly class Scouts implements MovingIn
     }
 
     /**
-     * What a request the stack turned down means: its own sentence, or an obstacle.
+     * What a request the stack turned down means: its own words, or an obstacle.
      *
-     * Which of the two it is, is {@see WhatARefusalMeant::inItsOwnWords()}'s
+     * Which of the two it is, is {@see WhatARefusalMeant::inItsWords()}'s
      * to say, once for every adapter that hands a refusal on.
      */
     private function refusal(CertificateWasRefused|RequestFailed $why): WhatBecameOfTheMove
     {
-        $said = $why instanceof RequestFailed ? WhatARefusalMeant::inItsOwnWords($why) : null;
-
-        return $said === null
-            ? WhatBecameOfTheMove::met(WhatARefusalMeant::obstacle($why))
-            : WhatBecameOfTheMove::refused($said);
+        return WhatARefusalMeant::inItsWords($why, refused: WhatBecameOfTheMove::refused(...), met: WhatBecameOfTheMove::met(...));
     }
 }

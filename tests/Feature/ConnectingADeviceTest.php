@@ -9,6 +9,7 @@ use Modules\Kernel\Api\AHandoff;
 use Modules\Kernel\Api\AMember;
 use Modules\Kernel\Api\AMomentAsWritten;
 use Modules\Kernel\Api\AnAddressToHand;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ASignedInDevice;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Instant;
@@ -27,6 +28,7 @@ use Modules\Kernel\Api\TheSignedInDevices;
 use Modules\Kernel\Api\TheStepsOnTheirDevice;
 use Modules\Kernel\Api\WhatBecameOfTheHandoff;
 use Modules\Kernel\Api\WhatTheHandoffNeedsNext;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatToHandThem;
 use Modules\Kernel\Api\WhereTheHandoffStands;
 use Modules\Kernel\Api\Whose;
@@ -294,7 +296,7 @@ it('draws the answer once rather than on every look', function (): void {
 
 it('says a refusal in the stack\'s own words, and offers to ask again', function (): void {
     $said = 'Sam is not a name the media server knows';
-    $screen = theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::refused($said)));
+    $screen = theConnectingScreen(AStackThatHandsDevicesOver::answering(WhatBecameOfTheHandoff::refused(ARefusalInItsWords::said($said, '', WhatTheRefusalNamed::nothing()))));
     $screen->show();
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain($said)

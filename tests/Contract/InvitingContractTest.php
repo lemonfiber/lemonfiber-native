@@ -9,6 +9,7 @@ use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationAgreed;
 use Modules\Kernel\Api\AnInvitationAskedFor;
 use Modules\Kernel\Api\AnInvitationToHand;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
 use Modules\Kernel\Api\Inviting;
@@ -35,6 +36,7 @@ use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\Ushers;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Support\AProblemSent;
 use Tests\Support\Fakes\AStackThatInvites;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
@@ -149,7 +151,7 @@ function everythingTheInvitingSays(WhatBecameOfTheInvitation $became): string
             ));
         },
         ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
-        refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', $because)),
+        refused: static fn(ARefusalInItsWords $because): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused %s', AProblemSent::whole($because))),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
     )->said;
 }
@@ -205,15 +207,15 @@ it('tells a session that has ended from a stack that is not answering', function
 });
 
 it('hands on a refusal in the stack\'s own words', function (): void {
-    $refused = MockResponse::make('Nobody is called bob here', 404, ['Content-Type' => 'text/plain']);
+    $refused = AProblemSent::answered('Nobody is called bob here', 404);
     $ways = [
-        'the fake' => static fn(): Inviting => AStackThatInvites::answering(WhatBecameOfTheInvitation::refused('Nobody is called bob here')),
+        'the fake' => static fn(): Inviting => AStackThatInvites::answering(WhatBecameOfTheInvitation::refused(AProblemSent::read('Nobody is called bob here'))),
         'the adapter' => everyWayOfInviting($refused)['the adapter'],
     ];
 
     foreach ($ways as $which => $make) {
         expect(everythingTheInvitingSays($make()->takeThePasswordOff(aStackToInviteSomebodyTo(), Session::of('a-session-not-a-secret'), SomebodyInTheHousehold::called('bob'))))
-            ->toBe('refused Nobody is called bob here', $which);
+            ->toBe('refused Nobody is called bob here / Nothing was changed. / Look at what is there now | Do it at the terminal (lemonfiber doctor)', $which);
     }
 });
 
@@ -240,7 +242,7 @@ it('reads why the work ended in a word this app has no word for as something, th
             underway: static fn(): TheWordCarriedOut => new TheWordCarriedOut('underway'),
             answered: static fn(): TheWordCarriedOut => new TheWordCarriedOut('answered'),
             ended: static fn(?WhyTheWorkEnded $why): TheWordCarriedOut => new TheWordCarriedOut($why instanceof WhyTheWorkEnded ? $why->name : 'ended, not said why'),
-            refused: static fn(string $because): TheWordCarriedOut => new TheWordCarriedOut($because),
+            refused: static fn(ARefusalInItsWords $because): TheWordCarriedOut => new TheWordCarriedOut(AProblemSent::whole($because)),
             met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
         )->said;
 

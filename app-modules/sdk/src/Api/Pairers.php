@@ -100,13 +100,9 @@ final readonly class Pairers implements MakingPairingCodes
         }
     }
 
-    /** What a request the stack turned down means: its own sentence, or an obstacle. */
+    /** What a request the stack turned down means: its own words, or an obstacle. */
     private function refusal(CertificateWasRefused|RequestFailed $why): WhatBecameOfThePairingCode
     {
-        $said = $why instanceof RequestFailed ? WhatARefusalMeant::inItsOwnWords($why) : null;
-
-        return $said === null
-            ? WhatBecameOfThePairingCode::met(WhatARefusalMeant::obstacle($why))
-            : WhatBecameOfThePairingCode::refused($said);
+        return WhatARefusalMeant::inItsWords($why, refused: WhatBecameOfThePairingCode::refused(...), met: WhatBecameOfThePairingCode::met(...));
     }
 }

@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Screens;
 
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Kernel\Api\AHandoff;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Clock;
 use Modules\Kernel\Api\Encoding;
 use Modules\Kernel\Api\HandingOverADevice;
@@ -136,7 +137,7 @@ final class ConnectingADeviceForThem extends NativeComponent implements AwaitsAn
                 $this->clock->now(),
             ),
             ended: static fn(): HowTheHandoffWent => new HowTheHandoffReads()->notAsked(),
-            refused: static fn(string $because): HowTheHandoffWent => new HowTheHandoffReads()->refused($because),
+            refused: static fn(ARefusalInItsWords $because): HowTheHandoffWent => new HowTheHandoffReads()->refused($because),
             met: function (Obstacle $why) use ($stack, $session): HowTheHandoffWent {
                 $this->letGoOfTheSession($why, $stack, $session);
 
