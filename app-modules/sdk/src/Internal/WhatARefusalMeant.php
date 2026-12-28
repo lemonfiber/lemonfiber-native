@@ -119,6 +119,7 @@ final readonly class WhatARefusalMeant
         RefusalCode::CannotFetch,
         RefusalCode::AlreadyHere,
         RefusalCode::NothingLeft,
+        RefusalCode::NothingToKeep,
         RefusalCode::NoRoom,
         RefusalCode::NotWorking,
         RefusalCode::NotSetUp,

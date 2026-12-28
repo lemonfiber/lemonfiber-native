@@ -310,6 +310,7 @@ it('takes it off, and follows the work to what it left', function (): void {
         'state' => 'partial',
         'gone' => ['/srv/lemonfiber/config/gluetun'],
         'credentials' => ['The VPN key'],
+        'not_backed_up' => false,
         'left' => [['name' => '/srv/lemonfiber/config/sonarr', 'why' => 'Permission denied', 'by_hand' => 'sudo rm -r /srv/lemonfiber/config/sonarr']],
     ])));
     $got = WhereTakingItOffGot::partial(
@@ -329,7 +330,7 @@ it('takes it off, and follows the work to what it left', function (): void {
 });
 
 it('reads a removal that finished, and one that was only rehearsed', function (): void {
-    $complete = MockResponse::make((string) json_encode(whatAStackSaysOfTakingItOff(['state' => 'complete', 'gone' => ['a', 'b'], 'credentials' => []])));
+    $complete = MockResponse::make((string) json_encode(whatAStackSaysOfTakingItOff(['state' => 'complete', 'gone' => ['a', 'b'], 'credentials' => [], 'not_backed_up' => false])));
     $rehearsed = MockResponse::make((string) json_encode(whatAStackSaysOfTakingItOff(['state' => 'confirmed'])));
     $removing = everyWayOfTakingItOff(WhereTakingItOffGot::surveyed(), $complete, $rehearsed)['the adapter']();
 
@@ -449,8 +450,8 @@ it('stands in for a stack with payloads the contract would accept', function ():
     foreach ([
         ['state' => 'surveyed'],
         ['state' => 'confirmed'],
-        ['state' => 'complete', 'gone' => [], 'credentials' => []],
-        ['state' => 'partial', 'gone' => [], 'credentials' => [], 'left' => [['name' => 'a', 'why' => 'b', 'by_hand' => 'c']]],
+        ['state' => 'complete', 'gone' => [], 'credentials' => [], 'not_backed_up' => false],
+        ['state' => 'partial', 'gone' => [], 'credentials' => [], 'not_backed_up' => false, 'left' => [['name' => 'a', 'why' => 'b', 'by_hand' => 'c']]],
     ] as $removal) {
         expect(WhatTheContractAccepts::complaintsAbout('UninstallEnvelope', whatAStackSaysOfTakingItOff($removal)))
             ->toBe([], "The payload this suite stands in for a stack with is not one a stack would send.\n");

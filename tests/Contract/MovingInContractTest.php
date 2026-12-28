@@ -383,6 +383,7 @@ function whatAStackSaysAdoptingWouldComeTo(string $stance = 'pending'): array
                 'refused' => false,
             ]],
             'back_up' => ['/srv/sonarr'],
+            'not_backed_up' => [],
         ],
     ];
 }
