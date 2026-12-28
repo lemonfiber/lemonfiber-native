@@ -8,13 +8,18 @@ use Modules\Kernel\Api\AMember;
 use Modules\Kernel\Api\AnAddressToHand;
 use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationToHand;
+use Modules\Kernel\Api\AnObstacleNamed;
 use Modules\Kernel\Api\ARefusalInItsWords;
+use Modules\Kernel\Api\Code;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Remedy;
+use Modules\Kernel\Api\Sentence;
+use Modules\Kernel\Api\Sentences;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
@@ -22,6 +27,7 @@ use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheLibraries;
 use Modules\Kernel\Api\TheMembers;
+use Modules\Kernel\Api\TheObstaclesNamed;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
@@ -685,6 +691,31 @@ it('opens on who is in, each where they stand, a lapsed invitation told apart fr
         ])
         ->and(__('stacks.invitation.member.expired'))->not->toBe(__('stacks.invitation.member.declined'))
         ->and($inviting->readings())->toBe(1);
+});
+
+it('says an account nobody has claimed is one, and never that somebody is in the household with it', function (): void {
+    $drawn = WhatTheDeviceWouldDraw::by(theInvitationScreen(AStackThatInvites::answering()->holding(TheMembers::of(
+        AMember::stillInvited('fenna', WhereAMemberStands::Active),
+        AMember::stillInvited('gijs', WhereAMemberStands::Suspended),
+    ))))->said();
+
+    expect($drawn)->toContain('fenna', 'gijs', __('stacks.invitation.member.unclaimed'), __('stacks.invitation.member.unclaimed_and_off'))
+        ->and($drawn)->not->toContain(__('stacks.invitation.member.active'), __('stacks.invitation.member.suspended'));
+});
+
+it('draws every remark the stack makes about the household, and what it could not read of it, in the stack\'s words', function (): void {
+    $drawn = WhatTheDeviceWouldDraw::by(theInvitationScreen(AStackThatInvites::answering()->holding(TheMembers::of(AMember::joined('anna'))->remarkedOn(
+        Sentences::of(Sentence::of('Nobody has claimed bob\'s account.'), Sentence::of('Anna has used their limit.')),
+        TheObstaclesNamed::of(AnObstacleNamed::of(Code::of('HOUSE-1'), Sentence::of('The requests could not be read.'), Remedy::of('Start the request service'))),
+    ))))->said();
+
+    expect($drawn)->toContain(
+        'Nobody has claimed bob\'s account.',
+        'Anna has used their limit.',
+        'The requests could not be read.',
+        __('stacks.refusal.remedy', ['remedy' => 'Start the request service']),
+        'anna',
+    );
 });
 
 it('says nobody is in yet, rather than drawing nothing', function (): void {

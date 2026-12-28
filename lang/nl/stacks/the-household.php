@@ -361,6 +361,8 @@ return [
             'declined' => 'Uitgenodigd, en heeft de uitnodiging afgeslagen',
             'active' => 'In het huishouden',
             'suspended' => 'In het huishouden, met het account uitgeschakeld',
+            'unclaimed' => 'Heeft een account dat nog niemand heeft geclaimd',
+            'unclaimed_and_off' => 'Heeft een account dat niemand heeft geclaimd, en het is uitgeschakeld',
         ],
         'nobody_in' => 'Nog niemand heeft een account op de mediaserver',
         'would_take_it_off' => 'Wachtwoord :name herstellen',
@@ -419,6 +421,7 @@ return [
         'who' => 'Voor wie',
         'everybody' => 'Het hele huishouden',
         'one_member' => 'Eén lid',
+        'not_claimed' => ':name (niet geclaimd)',
         'members_unread' => 'De leden konden niet worden gelezen, dus alleen het hele huishouden kan worden gekozen.',
         'policy_is' => 'Wat er gebeurt met wat wordt gevraagd: :choice',
         'policy' => [

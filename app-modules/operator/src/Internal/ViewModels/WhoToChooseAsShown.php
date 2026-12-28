@@ -8,8 +8,8 @@ namespace Modules\Operator\Internal\ViewModels;
 final readonly class WhoToChooseAsShown
 {
     /**
-     * @param list<string> $members     each member's name as their account is held, in the stack's order
-     * @param bool         $membersRead whether the members could be read; where not, only the whole household is offered
+     * @param list<WhomToChooseAsShown> $members     each member, in the stack's order
+     * @param bool                      $membersRead whether the members could be read; where not, only the whole household is offered
      */
     public function __construct(
         public array $members,

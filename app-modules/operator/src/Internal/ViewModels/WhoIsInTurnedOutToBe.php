@@ -13,11 +13,15 @@ namespace Modules\Operator\Internal\ViewModels;
 final readonly class WhoIsInTurnedOutToBe
 {
     /**
-     * @param HowTheReadingWent     $went    whether it came back, and what stood in the way where it did not
-     * @param list<AMemberAsShown> $members everybody, in the stack's order
+     * @param HowTheReadingWent       $went     whether it came back, and what stood in the way where it did not
+     * @param list<AMemberAsShown>   $members  everybody, in the stack's order
+     * @param list<string>           $remarks  what the stack remarks about the household, in its words
+     * @param list<AnObstacleAsShown> $inTheWay what the stack could not read of the household
      */
     public function __construct(
         public HowTheReadingWent $went,
         public array $members,
+        public array $remarks = [],
+        public array $inTheWay = [],
     ) {}
 }

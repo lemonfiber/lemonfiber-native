@@ -17,6 +17,8 @@ use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Sentence;
+use Modules\Kernel\Api\Sentences;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SomebodyInTheHousehold;
 use Modules\Kernel\Api\Stack;
@@ -24,6 +26,7 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheLibraries;
 use Modules\Kernel\Api\TheMembers;
+use Modules\Kernel\Api\TheObstaclesNamed;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Kernel\Api\WhatWasGranted;
@@ -259,13 +262,13 @@ it('stands in for a stack with a payload the contract would accept', function ()
         ->toBe([], "The payload this suite stands in for a stack with is not one a stack would send.\n");
 });
 
-it('reads who is in, joined or still invited', function (): void {
-    $household = MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'household', 'data' => ['available' => true, 'findings' => [], 'noted' => [], 'members' => [
+it('reads who is in, joined or still invited, with what the stack remarks about them', function (): void {
+    $household = MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'household', 'data' => ['available' => true, 'findings' => [], 'noted' => ['Nobody has claimed bob\'s account.'], 'rehearsed' => false, 'members' => [
         ['name' => 'anna', 'access' => ['administrator' => false, 'disabled' => false, 'every_library' => true, 'libraries' => [], 'restriction' => 'unrestricted', 'unrated' => 'let-through'], 'claimed' => true, 'standing' => 'active', 'to_hand_over' => [], 'requests' => []],
         ['name' => 'bob', 'access' => ['administrator' => false, 'disabled' => false, 'every_library' => true, 'libraries' => [], 'restriction' => 'unrestricted', 'unrated' => 'let-through'], 'claimed' => false, 'standing' => 'invited', 'to_hand_over' => [], 'requests' => []],
     ]]]));
     $ways = [
-        'the fake' => static fn(): Inviting => AStackThatInvites::answering()->holding(TheMembers::of(AMember::joined('anna'), AMember::stillInvited('bob'))),
+        'the fake' => static fn(): Inviting => AStackThatInvites::answering()->holding(TheMembers::of(AMember::joined('anna'), AMember::stillInvited('bob'))->remarkedOn(Sentences::of(Sentence::of('Nobody has claimed bob\'s account.')), TheObstaclesNamed::of())),
         'the adapter' => everyWayOfInviting($household)['the adapter'],
     ];
 
@@ -278,12 +281,16 @@ it('reads who is in, joined or still invited', function (): void {
                     $found[] = sprintf('%s:%s', $member->name(), $member->hasJoined() ? 'joined' : 'invited');
                 }
 
+                foreach ($members->remarks() as $remark) {
+                    $found[] = $remark->shown();
+                }
+
                 return new TheWordCarriedOut(implode(',', $found));
             },
             met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
         )->said;
 
-        expect($said)->toBe('anna:joined,bob:invited', $which);
+        expect($said)->toBe('anna:joined,bob:invited,Nobody has claimed bob\'s account.', $which);
     }
 });
 

@@ -9,6 +9,7 @@ use Modules\Kernel\Api\TheActItDecides;
 use Modules\Kernel\Api\TheMembers;
 use Modules\Operator\Internal\ViewModels\AChoiceOfASettingAsShown;
 use Modules\Operator\Internal\ViewModels\TheChipsAsShown;
+use Modules\Operator\Internal\ViewModels\WhomToChooseAsShown;
 use Modules\Operator\Internal\ViewModels\WhoToChooseAsShown;
 
 /**
@@ -35,13 +36,13 @@ final readonly class HowTheAllowanceChoicesRead
         return new TheChipsAsShown(said: $chosen instanceof HowTheHouseholdAsks ? $chosen->saidOnTheScreen() : self::LEFT_AS_IT_IS, offered: $offered);
     }
 
-    /** Each member listed, by name, in the stack's order. */
+    /** Each member listed, by name, in the stack's order, an account nobody has claimed told apart. */
     public function members(TheMembers $members): WhoToChooseAsShown
     {
         $names = [];
 
         foreach ($members as $member) {
-            $names[] = $member->name();
+            $names[] = new WhomToChooseAsShown(name: $member->name(), claimed: $member->hasJoined());
         }
 
         return new WhoToChooseAsShown(members: $names, membersRead: true);

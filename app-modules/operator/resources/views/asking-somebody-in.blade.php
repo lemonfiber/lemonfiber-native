@@ -198,6 +198,20 @@
          offers letting them choose a new password, by picking the person and
          nothing else; no password is shown, set or carried here. --}}
     <x-design::heading>{{ __('stacks.invitation.who_is_in') }}</x-design::heading>
+    @forelse ($this->answer()->remarks as $remark)
+        <x-design::notice>
+            <x-design::body>{{ $remark }}</x-design::body>
+        </x-design::notice>
+    @empty
+        {{-- Nothing: the stack remarks nothing about the household. --}}
+    @endforelse
+    @forelse ($this->answer()->inTheWay as $obstacle)
+        <x-design::notice tone="unknown">
+            <x-operator::obstacle-in-its-words :obstacle="$obstacle" />
+        </x-design::notice>
+    @empty
+        {{-- Nothing: the stack could read all of the household. --}}
+    @endforelse
     @forelse ($this->answer()->members as $member)
         <x-design::card>
             <x-design::strong>{{ $member->name }}</x-design::strong>
