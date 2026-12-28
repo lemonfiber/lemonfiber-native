@@ -461,7 +461,7 @@ it('reads what a start left running that is not as the stack is written', functi
         'outside_fence' => ['caddy', 'door'],
         'left_over' => [
             ['service' => 'readarr', 'remove' => 'docker rm --force 0123456789ab', 'cut_off' => true],
-            ['service' => 'whisparr', 'remove' => 'docker rm --force ba9876543210'],
+            ['service' => 'whisparr', 'remove' => 'docker rm --force c09876543210'],
             ['service' => 'mylar', 'remove' => 'docker rm --force 1111', 'cut_off' => false],
         ],
     ]))->besides()->left();
@@ -470,7 +470,7 @@ it('reads what a start left running that is not as the stack is written', functi
         ->and(array_map(static fn(ServiceId $service): string => $service->named(), [...$left->runningOutsideTheirFence()]))->toBe(['caddy', 'door'])
         ->and(array_map(static fn(AContainerLeftOver $container): array => [$container->service(), $container->removedWith(), $container->lostItsNetwork()], [...$left]))->toBe([
             ['readarr', 'docker rm --force 0123456789ab', true],
-            ['whisparr', 'docker rm --force ba9876543210', false],
+            ['whisparr', 'docker rm --force c09876543210', false],
             ['mylar', 'docker rm --force 1111', false],
         ]);
 });

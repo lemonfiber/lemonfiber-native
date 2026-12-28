@@ -271,7 +271,7 @@ it('says a guard was updated, would be, or was not and why, and never that it to
 
 it('names what a start left outside its fence, left over and cut off, and what the household misses', function (): void {
     $drawn = whatAStartDrew(WhatElseAVerbSaid::nothing()->leaving(
-        WhatAVerbLeftAsItWas::missing('Live TV does not play in a web browser for now.', AContainerLeftOver::of('readarr', 'docker rm --force 0123456789ab')->withoutItsNetwork(), AContainerLeftOver::of('whisparr', 'docker rm --force ba9876543210'))
+        WhatAVerbLeftAsItWas::missing('Live TV does not play in a web browser for now.', AContainerLeftOver::of('readarr', 'docker rm --force 0123456789ab')->withoutItsNetwork(), AContainerLeftOver::of('whisparr', 'docker rm --force c09876543210'))
             ->outsideTheirFence(Services::these(ServiceId::called('caddy'))),
     ));
 
@@ -285,7 +285,7 @@ it('names what a start left outside its fence, left over and cut off, and what t
         'readarr',
         __('health.left.cut_off', ['service' => 'readarr']),
         'docker rm --force 0123456789ab',
-        'docker rm --force ba9876543210',
+        'docker rm --force c09876543210',
     )
         ->and($drawn)->not->toContain(__('health.left.cut_off', ['service' => 'whisparr']))
         ->and(array_count_values($drawn)[aPluginLine('health.left.over')])->toBe(1);
