@@ -60,19 +60,12 @@ enum AgainstThePins: string implements AWordFromTheStack
     /**
      * Whether a reading that says this leaves something to take: a service of the stack's own that would move, or a plugin the stack would move in place or update.
      *
-     * This says where the stack's own services stand and nothing of its
-     * plugins, so a current stack can still have a plugin to bring. A word
-     * about a run that was agreed to leaves nothing.
+     * Current is said only where neither is on offer, and a word about a run
+     * that was agreed to leaves nothing.
      */
     public function leaveSomethingToTake(Services $changing, TheMovesInPlace $moves): bool
     {
-        $aPlugin = ! $moves->takeable()->isEmpty();
-
-        return match ($this) {
-            self::UpdatesAvailable => $aPlugin || ! $changing->isEmpty(),
-            self::Current => $aPlugin,
-            self::Updated, self::Partial, self::Failed, self::Something => false,
-        };
+        return $this === self::UpdatesAvailable && (! $changing->isEmpty() || ! $moves->takeable()->isEmpty());
     }
 
     /** Whether the stack said there is an update to take. */

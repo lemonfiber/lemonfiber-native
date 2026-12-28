@@ -88,11 +88,11 @@ function anUpdateOfSeerr(?AVersionStep $step = null, string ...$approvals): AMov
         ->updating(TheCopyInstalled::at('0.19.2')->moving(TheVersionSteps::these(...($step instanceof AVersionStep ? [$step] : []))));
 }
 
-/** The update a stack current on its own services offers, bringing these plugins. */
+/** The update a stack with none of its own services behind offers, bringing these plugins. */
 function anUpdateBringing(AMoveInPlace ...$moves): TakingAnUpdate
 {
     return TakingAnUpdate::offeredBy(Upkeep::reported(
-        AgainstThePins::Current,
+        AgainstThePins::UpdatesAvailable,
         Releases::none(),
         Services::none(),
         Services::none(),

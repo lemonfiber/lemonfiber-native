@@ -99,6 +99,7 @@ final readonly class HowUpkeepReads
             keptAgo: $keptAgo,
             notOffered: TheActItDecides::isOffered($upkeep->againstThePins()) ? '' : TheWordsForSomethingElse::NOT_OFFERED,
             brings: $offer instanceof TakingAnUpdate ? $this->brings($offer) : null,
+            stays: ! $offer instanceof TakingAnUpdate && $upkeep->againstThePins()->hasAnUpdateToTake() ? new HowAMoveInPlaceReads()->wouldTake($upkeep->movesInPlace()->refused()) : [],
         );
     }
 

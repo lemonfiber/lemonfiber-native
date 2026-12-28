@@ -10,6 +10,7 @@ use function array_count_values;
 use function array_map;
 use function array_search;
 use function expect;
+use function implode;
 use function is_string;
 use function it;
 
@@ -74,11 +75,11 @@ function radarrRefused(): AMoveInPlace
     )));
 }
 
-/** A stack whose own services are all on their pins, with these plugins on offer. */
+/** A stack whose own services are all on their pins and that has an update waiting, with these plugins on offer. */
 function aStackBehindOnlyOnPlugins(AMoveInPlace ...$moves): Upkeep
 {
     return Upkeep::reported(
-        AgainstThePins::Current,
+        AgainstThePins::UpdatesAvailable,
         Releases::none(),
         Services::none(),
         Services::none(),
@@ -143,10 +144,11 @@ it('counts the services beside the plugins where both are behind', function (): 
         ->and($drawn->offers())->not->toContain(trans_choice('updates.take_them', 2));
 });
 
-it('says up to date, and offers nothing, where the stack will take none of the plugin updates it names', function (): void {
+it('says which plugin the stack will not update and why, and offers nothing, where it will take none of those it names', function (): void {
     $drawn = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::theUpkeepScreen(AStackThatKeepsCurrent::with(aStackBehindOnlyOnPlugins(radarrRefused()))));
 
-    expect($drawn->said())->toContain(__('updates.pins.current'))
+    expect($drawn->said())->toContain(__(HowAMoveInPlaceReads::WILL_NOT_UPDATE, ['plugin' => 'radarr', 'from' => '0.18.0']))
+        ->and(implode(' ', $drawn->said()))->toContain('Radarr has been through 6.0.0.')
         ->and($drawn->offers())->not->toContain(__('updates.take_it'));
 });
 

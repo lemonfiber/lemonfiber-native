@@ -41,6 +41,7 @@ final readonly class WhatTheUpkeepTurnedOutToBe
      * @param ?AgoAsShown                    $keptAgo    how long ago the reading drawn was read, where it is one the phone kept, so nothing on it can be acted on yet
      * @param string                         $notOffered the key saying this app has to be updated to take an update, where the stack said where the services stand in a word this app has no word for, or empty
      * @param ?WhatAnUpdateWouldBringAsShown $brings     what that update would bring, counted, where the stack offered one
+     * @param list<AMoveInPlaceAsShown>      $stays      each plugin the stack will not update and why, where it named an update and there is none to take
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -56,5 +57,6 @@ final readonly class WhatTheUpkeepTurnedOutToBe
         public ?AgoAsShown $keptAgo = null,
         public string $notOffered = '',
         public ?WhatAnUpdateWouldBringAsShown $brings = null,
+        public array $stays = [],
     ) {}
 }

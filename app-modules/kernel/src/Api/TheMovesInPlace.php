@@ -43,6 +43,12 @@ final readonly class TheMovesInPlace implements Countable, IteratorAggregate
         return new self(array_values(array_filter($this->moves, static fn(AMoveInPlace $move): bool => ! $move->installed()->steps()->areRefused())));
     }
 
+    /** Those the stack names and will not take, a step of each being refused. */
+    public function refused(): self
+    {
+        return new self(array_values(array_filter($this->moves, static fn(AMoveInPlace $move): bool => $move->installed()->steps()->areRefused())));
+    }
+
     /** The ones that update a plugin installed already. */
     public function updates(): self
     {
