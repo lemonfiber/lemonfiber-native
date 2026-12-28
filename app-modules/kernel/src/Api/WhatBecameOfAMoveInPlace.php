@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
-/** A move in place an update tried: taken, or not taken and why, in the stack's words. */
+/** A move in place or a plugin update an act tried: taken, or not taken and why, in the stack's words. */
 final readonly class WhatBecameOfAMoveInPlace
 {
     private function __construct(private AMoveInPlace $move, private bool $taken, private string $why) {}
 
-    /** The plugin now runs in the service's place. */
+    /** The plugin now runs in the service's place, at this release's copy. */
     public static function taken(AMoveInPlace $move): self
     {
         return new self($move, taken: true, why: '');
     }
 
-    /** The service runs as it did, for the reason the stack gave, or for none it gave. */
+    /** What ran runs as it did, for the reason the stack gave, or for none it gave. */
     public static function notTaken(AMoveInPlace $move, string $because): self
     {
         return new self($move, taken: false, why: $because);

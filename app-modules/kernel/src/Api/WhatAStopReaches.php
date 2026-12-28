@@ -17,6 +17,12 @@ final readonly class WhatAStopReaches
         return new self(Forms::these($form), Services::none());
     }
 
+    /** Everything the stack runs, which names neither a form nor a service. */
+    public static function theWholeStack(): self
+    {
+        return new self(Forms::none(), Services::none());
+    }
+
     /** These services. */
     public static function theServices(ServiceId ...$services): self
     {

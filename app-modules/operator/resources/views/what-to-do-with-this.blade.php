@@ -241,6 +241,8 @@
 
         <x-operator::edits-kept :edits="$this->whatItCameTo()->editsKept" />
 
+        <x-operator::what-a-verb-left :left="$this->whatItCameTo()->left" />
+
         <x-operator::moves-in-place :moves="$this->whatItCameTo()->movesOnOffer" :after="__('updates.moves.an_update_takes_it')" />
 
         <x-operator::guards-moved :guards="$this->whatItCameTo()->guards" />

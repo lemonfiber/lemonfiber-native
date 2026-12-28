@@ -7,6 +7,7 @@ namespace Modules\Operator\Internal\Presenters;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Upkeep;
 use Modules\Kernel\Api\WhyTheWorkEnded;
+use Modules\Operator\Internal\ViewModels\AServiceStillDownAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheLastUpdateWent;
 use Modules\Operator\Internal\ViewModels\WhatTheUpdateTakenCameTo;
 use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
@@ -65,6 +66,18 @@ final readonly class HowTheLastUpdateReads
             $applied[] = new HowATakenUpdateReads()->of($took);
         }
 
+        $stoppedAgain = [];
+
+        foreach ($report->howItWent()->stoppedAgain() as $service) {
+            $stoppedAgain[] = $service->named();
+        }
+
+        $stillDown = [];
+
+        foreach ($report->howItWent()->stillDown() as $down) {
+            $stillDown[] = new AServiceStillDownAsShown($down->service()->named(), $down->why());
+        }
+
         return new HowTheLastUpdateWent(
             stands: WhereTheWorkStands::answered(),
             took: new WhatTheUpdateTakenCameTo(
@@ -74,6 +87,9 @@ final readonly class HowTheLastUpdateReads
                 moved: new HowAMoveInPlaceReads()->tried($report->whatBecameOfTheMoves()),
                 proofs: HowTheProofsOwedRead::afterAStartOrAnUpdate()->came($report->howItWent()->proofs()),
                 guards: new HowAMoveInPlaceReads()->guards($report->guards()),
+                broughtAPlugin: $report->whatBecameOfTheMoves()->anyTaken() || $report->guards()->anyTaken(),
+                stoppedAgain: $stoppedAgain,
+                stillDown: $stillDown,
             ),
         );
     }

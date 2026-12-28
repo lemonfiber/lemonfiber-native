@@ -1,0 +1,303 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use function __;
+use function app;
+use function array_count_values;
+use function array_map;
+use function array_search;
+use function expect;
+use function is_string;
+use function it;
+
+use Modules\Kernel\Api\AContainerLeftOver;
+use Modules\Kernel\Api\AgainstThePins;
+use Modules\Kernel\Api\AMoveInPlace;
+use Modules\Kernel\Api\APluginId;
+use Modules\Kernel\Api\AServiceStillDown;
+use Modules\Kernel\Api\AVersionStep;
+use Modules\Kernel\Api\HowAgreedWorkIsGoing;
+use Modules\Kernel\Api\HowAServiceRuns;
+use Modules\Kernel\Api\HowServicesTookIt;
+use Modules\Kernel\Api\HowTheNotesStand;
+use Modules\Kernel\Api\PluginLines;
+use Modules\Kernel\Api\Release;
+use Modules\Kernel\Api\Releases;
+use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\Services;
+use Modules\Kernel\Api\TheCopyInstalled;
+use Modules\Kernel\Api\TheInstallsAStartOffers;
+use Modules\Kernel\Api\TheMovesInPlace;
+use Modules\Kernel\Api\TheServicesStillDown;
+use Modules\Kernel\Api\TheStackEdits;
+use Modules\Kernel\Api\TheVersionSteps;
+use Modules\Kernel\Api\Upkeep;
+use Modules\Kernel\Api\WhatAReleaseDelivers;
+use Modules\Kernel\Api\WhatAStopReaches;
+use Modules\Kernel\Api\WhatAVerbLeftAsItWas;
+use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
+use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
+use Modules\Kernel\Api\WhatElseAVerbSaid;
+use Modules\Kernel\Api\WhatIsApprovedApart;
+use Modules\Kernel\Api\WhereAServiceEndedUp;
+use Modules\Operator\Internal\Presenters\HowAMoveInPlaceReads;
+use Tests\Support\APluginAsItArrives;
+use Tests\Support\Fakes\AStackThatKeepsCurrent;
+use Tests\Support\Fakes\AStackThatSaysWhatIsComingDown;
+use Tests\Support\TheThingScreenOfTheShed;
+use Tests\Support\TheUpkeepScreenOfTheLoft;
+use Tests\Support\WhatTheDeviceWouldDraw;
+
+use function trans_choice;
+
+/** The plugin that runs a service, moved in place. */
+function thePluginOf(string $service): AMoveInPlace
+{
+    return AMoveInPlace::of(ServiceId::called($service), APluginId::called($service));
+}
+
+/** Seerr's plugin, installed at 0.19.2 by lemonfiber 0.19.1 and withdrawn since, whose update moves seerr for good. */
+function seerrBehind(): AMoveInPlace
+{
+    return thePluginOf('seerr')->updating(TheCopyInstalled::known('0.19.2', '0.19.1', 'It handed out its key.')
+        ->moving(TheVersionSteps::these(AVersionStep::of(ServiceId::called('seerr'), '3.2.0', '3.3.0')->permanently())));
+}
+
+/** Radarr's plugin, which the stack will not update because radarr ran a later version. */
+function radarrRefused(): AMoveInPlace
+{
+    return thePluginOf('radarr')->updating(TheCopyInstalled::at('0.18.0')->moving(TheVersionSteps::these(
+        AVersionStep::refused(ServiceId::called('radarr'), '6.0.0', '5.0.0', 'Radarr has been through 6.0.0.'),
+    )));
+}
+
+/** A stack whose own services are all on their pins, with these plugins on offer. */
+function aStackBehindOnlyOnPlugins(AMoveInPlace ...$moves): Upkeep
+{
+    return Upkeep::reported(
+        AgainstThePins::Current,
+        Releases::none(),
+        Services::none(),
+        Services::none(),
+        HowServicesTookIt::none(),
+        HowTheNotesStand::Current,
+        TheStackEdits::none(),
+    )->runningOn(Release::called('0.20.0', noticeable: true, withdrawn: false, delivers: WhatAReleaseDelivers::saidNothing()))
+        ->moving(TheMovesInPlace::these(...$moves), WhatBecameOfTheMovesInPlace::none());
+}
+
+/** What an update that touched no service of the stack's own came to for these plugins. */
+function anUpdateThatTried(HowServicesTookIt $went, WhatBecameOfAMoveInPlace ...$tried): HowAgreedWorkIsGoing
+{
+    return HowAgreedWorkIsGoing::done(Upkeep::reported(
+        AgainstThePins::Current,
+        Releases::none(),
+        Services::none(),
+        Services::none(),
+        $went,
+        HowTheNotesStand::Current,
+        TheStackEdits::none(),
+    )->moving(TheMovesInPlace::none(), WhatBecameOfTheMovesInPlace::these(...$tried)));
+}
+
+/** @param array<string, string> $with */
+function aPluginLine(string $key, array $with = []): string
+{
+    $said = __($key, $with);
+
+    return is_string($said) ? $said : $key;
+}
+
+/** @return list<string> */
+function whatAStartDrew(WhatElseAVerbSaid $besides, AMoveInPlace ...$moves): array
+{
+    $ran = TheThingScreenOfTheShed::aVerbThatRan(WhereAServiceEndedUp::as('Sonarr', HowAServiceRuns::Healthy))->saying($besides)->naming(TheMovesInPlace::these(...$moves));
+
+    return TheThingScreenOfTheShed::whatStartingSonarrDrew(TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done($ran))));
+}
+
+it('offers the update where only plugins are behind, and never says the stack is up to date', function (): void {
+    $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen(AStackThatKeepsCurrent::with(aStackBehindOnlyOnPlugins(seerrBehind(), thePluginOf('jellyfin'), thePluginOf('sonarr'))));
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($drawn->said())->toContain(
+        __('updates.pins.updates-available'),
+        __('updates.running_on', ['version' => '0.20.0']),
+        trans_choice('updates.plugins.behind', 1),
+        trans_choice('updates.moves.waiting', 2),
+    )
+        ->and($drawn->said())->not->toContain(__('updates.pins.current'))
+        ->and($drawn->said())->not->toContain(trans_choice('updates.would_change', 0))
+        ->and($drawn->offers())->toContain(__('updates.take_it'));
+});
+
+it('counts the services beside the plugins where both are behind', function (): void {
+    $both = TheUpkeepScreenOfTheLoft::anEveningWorthSpending()->moving(TheMovesInPlace::these(seerrBehind()), WhatBecameOfTheMovesInPlace::none());
+    $drawn = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::theUpkeepScreen(AStackThatKeepsCurrent::with($both)));
+
+    expect($drawn->said())->toContain(trans_choice('updates.behind', 2), trans_choice('updates.would_change', 2), trans_choice('updates.plugins.behind', 1))
+        ->and($drawn->offers())->toContain(__('updates.take_it'))
+        ->and($drawn->offers())->not->toContain(trans_choice('updates.take_them', 2));
+});
+
+it('says up to date, and offers nothing, where the stack will take none of the plugin updates it names', function (): void {
+    $drawn = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::theUpkeepScreen(AStackThatKeepsCurrent::with(aStackBehindOnlyOnPlugins(radarrRefused()))));
+
+    expect($drawn->said())->toContain(__('updates.pins.current'))
+        ->and($drawn->offers())->not->toContain(__('updates.take_it'));
+});
+
+it('confirms a plugin update as an update from its version, with what it replaces and what it moves, and never as a move in place', function (): void {
+    $keeping = AStackThatKeepsCurrent::with(aStackBehindOnlyOnPlugins(seerrBehind(), thePluginOf('jellyfin'), radarrRefused()));
+    $comingDown = AStackThatSaysWhatIsComingDown::nothing();
+    $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen($keeping, comingDown: $comingDown);
+    $screen->wouldYouLike();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+    $update = array_search(aPluginLine(HowAMoveInPlaceReads::WOULD_UPDATE, ['plugin' => 'seerr', 'from' => '0.19.2']), $drawn, strict: true);
+    $move = array_search(aPluginLine(HowAMoveInPlaceReads::WOULD_TAKE, ['plugin' => 'jellyfin', 'service' => 'jellyfin']), $drawn, strict: true);
+
+    expect($update)->toBeInt()
+        ->and($move)->toBeInt()
+        ->and($drawn[(int) $move - 1])->toBe(__(HowAMoveInPlaceReads::MOVES))
+        ->and($drawn[(int) $update - 1])->toBe(__(HowAMoveInPlaceReads::UPDATES))
+        ->and($drawn[(int) $update + 1])->toBe(__('updates.plugins.came_with', ['release' => '0.19.1']))
+        ->and($drawn[(int) $update + 2])->toBe(__('updates.plugins.withdrawn'))
+        ->and($drawn[(int) $update + 3])->toBe('It handed out its key.')
+        ->and($drawn[(int) $update + 4])->toBe(__('updates.plugins.step', ['service' => 'seerr', 'from' => '3.2.0', 'to' => '3.3.0']))
+        ->and($drawn)->toContain(
+            __('updates.backs_up_first'),
+            __(HowAMoveInPlaceReads::WILL_NOT_UPDATE, ['plugin' => 'radarr', 'from' => '0.18.0']),
+            'Radarr has been through 6.0.0.',
+            trans_choice('updates.cannot_be_put_back', 1),
+        )
+        ->and($drawn)->not->toContain(__(HowAMoveInPlaceReads::WOULD_TAKE, ['plugin' => 'seerr', 'service' => 'seerr']))
+        ->and($drawn)->not->toContain(__('updates.changes_nothing'))
+        ->and(array_count_values($drawn)[aPluginLine(HowAMoveInPlaceReads::UPDATES)])->toBe(1)
+        ->and($comingDown->asked())->toEqual([WhatAStopReaches::theWholeStack()]);
+
+    $screen->agree();
+
+    expect($keeping->taken())->toHaveCount(1);
+});
+
+it('asks no approval for a plugin the stack will not update', function (): void {
+    $asking = radarrRefused()->asking(WhatIsApprovedApart::of(APluginAsItArrives::theGuard(), PluginLines::under('approvals', APluginAsItArrives::SHAPE_APPROVAL)));
+    $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen(AStackThatKeepsCurrent::with(aStackBehindOnlyOnPlugins(seerrBehind(), $asking)));
+    $screen->wouldYouLike();
+
+    expect($screen->shapesOnOffer(approvable: true))->toBe([])
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__(HowAMoveInPlaceReads::WILL_NOT_UPDATE, ['plugin' => 'radarr', 'from' => '0.18.0']));
+});
+
+it('says nothing of a backup where the update only moves parts in place', function (): void {
+    $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen(AStackThatKeepsCurrent::with(aStackBehindOnlyOnPlugins(thePluginOf('jellyfin'))));
+    $screen->wouldYouLike();
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('updates.backs_up_first'))
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__(HowAMoveInPlaceReads::UPDATES));
+});
+
+it('reports a plugin updated, one that was not and why, and what it stopped again, and not that nothing changed', function (): void {
+    $came = anUpdateThatTried(
+        HowServicesTookIt::none()->stoppingAgain(Services::these(ServiceId::called('komga')))->leavingDown(TheServicesStillDown::these(AServiceStillDown::because(ServiceId::called('bazarr'), 'Bazarr waits for a key.'))),
+        WhatBecameOfAMoveInPlace::taken(thePluginOf('seerr')->updating(TheCopyInstalled::at('0.19.2'))),
+        WhatBecameOfAMoveInPlace::notTaken(thePluginOf('radarr')->updating(TheCopyInstalled::at('0.18.0')), 'its update was put back'),
+        WhatBecameOfAMoveInPlace::taken(thePluginOf('jellyfin')),
+    );
+    $drawn = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::aScreenThatTookTheUpdate(AStackThatKeepsCurrent::whichTook(aStackBehindOnlyOnPlugins(seerrBehind()), $came)))->said();
+    $kept = array_search(aPluginLine(HowAMoveInPlaceReads::NOT_UPDATED, ['plugin' => 'radarr', 'from' => '0.18.0']), $drawn, strict: true);
+
+    expect($kept)->toBeInt()
+        ->and($drawn[(int) $kept + 1])->toBe('its update was put back')
+        ->and($drawn)->toContain(
+            __(HowAMoveInPlaceReads::UPDATED, ['plugin' => 'seerr', 'from' => '0.19.2']),
+            __(HowAMoveInPlaceReads::TOOK, ['plugin' => 'jellyfin', 'service' => 'jellyfin']),
+            __('updates.stopped_again.heading'),
+            __('updates.stopped_again.why'),
+            'komga',
+            __('updates.still_down.heading'),
+            'bazarr',
+            'Bazarr waits for a key.',
+        )
+        ->and($drawn)->not->toContain(__(HowAMoveInPlaceReads::TOOK, ['plugin' => 'seerr', 'service' => 'seerr']))
+        ->and($drawn)->not->toContain(__('updates.touched_nothing'));
+});
+
+it('says an update changed nothing where it brought no plugin either, and stopped nothing again', function (): void {
+    $came = anUpdateThatTried(HowServicesTookIt::none(), WhatBecameOfAMoveInPlace::notTaken(thePluginOf('seerr')->updating(TheCopyInstalled::at('0.19.2')), 'it was not approved'));
+    $drawn = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::aScreenThatTookTheUpdate(AStackThatKeepsCurrent::whichTook(aStackBehindOnlyOnPlugins(seerrBehind()), $came)))->said();
+
+    expect($drawn)->toContain(__('updates.touched_nothing'))
+        ->and($drawn)->not->toContain(__('updates.stopped_again.heading'))
+        ->and($drawn)->not->toContain(__('updates.still_down.heading'));
+});
+
+it('says a start leaves a plugin that is behind as it is, and which version it is at', function (): void {
+    $drawn = whatAStartDrew(WhatElseAVerbSaid::nothing(), seerrBehind());
+
+    expect($drawn)->toContain(
+        __(HowAMoveInPlaceReads::UPDATES),
+        __(HowAMoveInPlaceReads::CAN_UPDATE, ['plugin' => 'seerr', 'from' => '0.19.2']),
+        'It handed out its key.',
+        __('updates.moves.an_update_takes_it'),
+    )
+        ->and($drawn)->not->toContain(__(HowAMoveInPlaceReads::ON_OFFER, ['plugin' => 'seerr', 'service' => 'seerr']))
+        ->and($drawn)->not->toContain(__(HowAMoveInPlaceReads::MOVES));
+});
+
+it('says a guard was updated, would be, or was not and why, and never that it took a service\'s place', function (): void {
+    $behind = thePluginOf('decline')->updating(TheCopyInstalled::at('0.19.2'));
+    $rows = new HowAMoveInPlaceReads()->guards(WhatBecameOfTheMovesInPlace::these(
+        WhatBecameOfAMoveInPlace::taken($behind),
+        WhatBecameOfAMoveInPlace::notTaken($behind, ''),
+        WhatBecameOfAMoveInPlace::notTaken($behind, 'It asks an approval'),
+    ));
+
+    expect(array_map(static fn(object $row): array => [$row->said, $row->from, $row->owesAReason, $row->because], $rows))->toBe([
+        [HowAMoveInPlaceReads::UPDATED, '0.19.2', false, ''],
+        [HowAMoveInPlaceReads::GUARD_WOULD_UPDATE, '0.19.2', false, ''],
+        [HowAMoveInPlaceReads::NOT_UPDATED, '0.19.2', true, 'It asks an approval'],
+    ]);
+
+    $drawn = whatAStartDrew(WhatElseAVerbSaid::these(WhatBecameOfTheMovesInPlace::these(WhatBecameOfAMoveInPlace::taken($behind)), TheInstallsAStartOffers::these(), PluginLines::none(), ''));
+
+    expect($drawn)->toContain(__('updates.guards.no_yes'), __(HowAMoveInPlaceReads::UPDATED, ['plugin' => 'decline', 'from' => '0.19.2']));
+});
+
+it('names what a start left outside its fence, left over and cut off, and what the household misses', function (): void {
+    $drawn = whatAStartDrew(WhatElseAVerbSaid::nothing()->leaving(
+        WhatAVerbLeftAsItWas::missing('Live TV does not play in a web browser for now.', AContainerLeftOver::of('readarr', 'docker rm --force 0123456789ab')->withoutItsNetwork(), AContainerLeftOver::of('whisparr', 'docker rm --force ba9876543210'))
+            ->outsideTheirFence(Services::these(ServiceId::called('caddy'))),
+    ));
+
+    expect($drawn)->toContain(
+        'Live TV does not play in a web browser for now.',
+        __('health.left.outside_fence'),
+        __('health.left.outside_fence_means'),
+        'caddy',
+        __('health.left.over'),
+        __('health.left.over_means'),
+        'readarr',
+        __('health.left.cut_off', ['service' => 'readarr']),
+        'docker rm --force 0123456789ab',
+        'docker rm --force ba9876543210',
+    )
+        ->and($drawn)->not->toContain(__('health.left.cut_off', ['service' => 'whisparr']))
+        ->and(array_count_values($drawn)[aPluginLine('health.left.over')])->toBe(1);
+});
+
+it('says nothing was left where a start left nothing', function (): void {
+    expect(whatAStartDrew(WhatElseAVerbSaid::nothing()))->not->toContain(__('health.left.outside_fence'), __('health.left.over'));
+});
+
+it('says every line about a plugin update in every language', function (string $locale): void {
+    app()->setLocale($locale);
+
+    foreach ([HowAMoveInPlaceReads::WOULD_UPDATE, HowAMoveInPlaceReads::CAN_UPDATE, HowAMoveInPlaceReads::WILL_NOT_UPDATE, HowAMoveInPlaceReads::UPDATED, HowAMoveInPlaceReads::NOT_UPDATED, HowAMoveInPlaceReads::GUARD_WOULD_UPDATE] as $said) {
+        expect(aPluginLine($said, ['plugin' => 'plugin-seerr', 'from' => '0.19.2']))->toContain('plugin-seerr', '0.19.2')
+            ->and(aPluginLine($said, ['plugin' => 'plugin-seerr', 'from' => '0.19.2']))->not->toContain(':plugin', ':from', 'updates.');
+    }
+})->with(['en', 'nl']);

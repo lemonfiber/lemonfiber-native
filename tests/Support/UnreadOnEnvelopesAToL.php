@@ -633,6 +633,14 @@ final readonly class UnreadOnEnvelopesAToL
             'because' => 'The adapter that writes the configuration a moved service reads, once the move is taken. `N2-R31` asks a move in place to name the stack\'s own service and the plugin that would take its place, which are read; no `N` requirement asks it to name the adapter (`N1-R17`).',
         ],
         [
+            'path' => 'LifecycleEnvelope.moves[].changes[].jump',
+            'because' => 'How large the step a plugin\'s update takes a service is, for `UpdateEnvelope.changes[].jump`\'s reason: the versions it moves between are read and drawn, and no `N` requirement asks for a semantic-version magnitude beside them (`N1-R17`).',
+        ],
+        [
+            'path' => 'LifecycleEnvelope.compose_said',
+            'because' => 'The last lines Compose wrote where the command it ran did not succeed. What `N16-R6` asks a start to name is what did not come back, which is read off the services it answers with; no `N` requirement asks for what Compose wrote (`N1-R17`).',
+        ],
+        [
             'path' => 'LifecycleEnvelope.networks_created',
             'because' => 'Every network of the project the engine held none of, created before a start or named by a rehearsal. No `N` requirement asks what a verb came to to name a network, for `LifecycleEnvelope.swept`\'s reason (`N1-R17`).',
         ],

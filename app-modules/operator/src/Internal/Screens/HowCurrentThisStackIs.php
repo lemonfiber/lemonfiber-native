@@ -14,6 +14,7 @@ use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\ItsContent;
 use Modules\Kernel\Api\KeepingCurrent;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
@@ -188,9 +189,7 @@ final class HowCurrentThisStackIs extends NativeComponent implements AwaitsAnOut
         $this->asking = $answer->offer;
         $this->approvedShapes = [];
 
-        if (! $answer->offer->changing()->isEmpty()) {
-            $this->askWhatComesDownInside($answer->offer->reach(), $this->storage, $this->interrupting);
-        }
+        $this->askWhatComesDownInside($answer->offer->reach(), $this->storage, $this->interrupting);
     }
 
     /**
@@ -246,14 +245,15 @@ final class HowCurrentThisStackIs extends NativeComponent implements AwaitsAnOut
     }
 
     /**
-     * The moves in place, and lemonfiber's own guards, the pending question would move.
+     * The moves in place, the plugin updates and lemonfiber's own guards the pending question would take, and whether the stack stops for a backup first.
      */
     public function wouldMove(): WhatTheUpdateWouldMove
     {
         return $this->asking instanceof TakingAnUpdate
             ? new WhatTheUpdateWouldMove(
-                new HowAMoveInPlaceReads()->offered($this->asking->movesInPlace(), HowAMoveInPlaceReads::WOULD_TAKE),
+                new HowAMoveInPlaceReads()->wouldTake($this->asking->movesInPlace()),
                 new HowAMoveInPlaceReads()->guards($this->asking->guards()),
+                $this->asking->approving(PluginLines::under('approved', ...$this->approvedShapes))->backsUpFirst(),
             )
             : new WhatTheUpdateWouldMove();
     }

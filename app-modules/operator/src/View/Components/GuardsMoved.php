@@ -10,7 +10,7 @@ use Modules\Operator\Internal\ViewModels\AMoveInPlaceAsShown;
 
 use function view;
 
-/** lemonfiber's own guards an act moved onto their plugins for good, one a row. */
+/** lemonfiber's own guards an act moved onto their plugins or updated, one a row. */
 final class GuardsMoved extends Component
 {
     /** @param list<AMoveInPlaceAsShown> $guards */

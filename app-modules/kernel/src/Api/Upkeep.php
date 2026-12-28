@@ -87,7 +87,7 @@ final readonly class Upkeep
         return $this->guards;
     }
 
-    /** The moves in place a confirmed update would take. */
+    /** The moves in place and the plugin updates a confirmed update would take. */
     public function movesInPlace(): TheMovesInPlace
     {
         return $this->moves;
@@ -193,17 +193,18 @@ final readonly class Upkeep
     /**
      * Whether there is an update to offer at all.
      *
-     * Three conditions. The stack said a service would move; at least one
-     * service would, once the changes it refused are left out; and the release
-     * that carries the pins has not been withdrawn, because moving onto a
-     * withdrawn release's pins is taking that release.
+     * The release that carries the pins has not been withdrawn, because moving
+     * onto a withdrawn release's pins is taking that release; and either the
+     * stack said a service would move, and one would once the changes it
+     * refused are left out, or it named a move in place or a plugin update it
+     * would take. Where the services stand is said of the stack's own services
+     * alone, so a stack that is current can still have one of those on offer.
      */
     public function hasSomethingToOffer(): bool
     {
         return TheActItDecides::isOffered($this->pins)
-            && $this->pins->hasAnUpdateToTake()
-            && ! $this->changing->isEmpty()
-            && ! $this->runningAWithdrawnRelease();
+            && ! $this->runningAWithdrawnRelease()
+            && $this->pins->leaveSomethingToTake($this->changing, $this->moves);
     }
 
     /** What became of each service the last applied update touched. */

@@ -456,6 +456,14 @@ return [
     'render' => [
         'heading' => 'Softwaretranscodering',
     ],
+    'left' => [
+        'outside_fence' => 'Buiten hun afscherming',
+        'outside_fence_means' => 'Deze draaien nog zoals voordat ze een afscherming hadden, dus niets houdt ze weg van de rest van je netwerk. Start de hele stack om elk achter zijn afscherming te zetten.',
+        'over' => 'Overgebleven diensten',
+        'over_means' => 'De stack heeft deze niet meer. lemonfiber laat ze zoals ze zijn, omdat er iets in kan zitten dat je wilt houden.',
+        'cut_off' => 'De stack had de adressen van zijn netwerk nodig, dus :service is afgesneden.',
+        'removed_with' => 'Voer dit uit in de terminal om hem te verwijderen:',
+    ],
     'came_to' => [
         'heading' => 'Laatste verzoek',
         'running' => 'De stack voert het uit.',

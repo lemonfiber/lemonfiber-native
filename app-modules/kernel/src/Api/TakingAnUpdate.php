@@ -45,7 +45,7 @@ final readonly class TakingAnUpdate implements AnAction
             throw NothingToTake::from($upkeep->againstThePins());
         }
 
-        return new self($upkeep->changing(), $upkeep->cannotBePutBack(), $upkeep->offer(), $upkeep->movesInPlace(), $upkeep->guards(), WhetherToWait::GoAheadNow, PluginLines::none());
+        return new self($upkeep->changing(), $upkeep->cannotBePutBack()->and($upkeep->movesInPlace()->takeable()->permanent()), $upkeep->offer(), $upkeep->movesInPlace(), $upkeep->guards(), WhetherToWait::GoAheadNow, PluginLines::none());
     }
 
     /**
@@ -132,10 +132,33 @@ final readonly class TakingAnUpdate implements AnAction
         return $this->waiting;
     }
 
-    /** What the stack is asked is still coming down inside the services it would change. */
+    /**
+     * What the stack is asked is still coming down inside.
+     *
+     * Everything it runs where the update makes a backup, because the whole
+     * stack stops for one; otherwise the services the moves in place stop.
+     */
     public function reach(): WhatAStopReaches
     {
-        return WhatAStopReaches::theServices(...$this->changing);
+        return $this->changing->isEmpty() && $this->moves->takeable()->updates()->isEmpty()
+            ? WhatAStopReaches::theServices(...$this->moves->inPlace()->services())
+            : WhatAStopReaches::theWholeStack();
+    }
+
+    /** Whether the whole stack stops for a backup, given what is approved: it does where a service of its own moves or a plugin is updated. */
+    public function backsUpFirst(): bool
+    {
+        if (! $this->changing->isEmpty()) {
+            return true;
+        }
+
+        foreach ($this->moves->takeable()->updates() as $update) {
+            if ($update->asks()->isGivenBy($this->approved)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Each of lemonfiber's own guards it would move, carried for the reason {@see changing()} is. */
@@ -144,7 +167,7 @@ final readonly class TakingAnUpdate implements AnAction
         return $this->guards;
     }
 
-    /** The moves in place it would take, carried for the reason {@see changing()} is. */
+    /** The moves in place and the plugin updates it would take, carried for the reason {@see changing()} is. */
     public function movesInPlace(): TheMovesInPlace
     {
         return $this->moves;

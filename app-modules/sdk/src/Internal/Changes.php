@@ -11,8 +11,8 @@ use function is_string;
 
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
-use Modules\Sdk\Api\Fields\UpdateField;
 use Modules\Sdk\Api\NamesAWireField;
+use Modules\Sdk\Api\PluginWireField;
 use Modules\Sdk\Api\UpkeepIsUnreadable;
 use Modules\Sdk\Api\WireField;
 
@@ -137,7 +137,7 @@ final readonly class Changes
      */
     private static function permanent(array $said, int $position): bool
     {
-        return self::yesOrNo($said, UpdateField::Irreversible, $position);
+        return self::yesOrNo($said, PluginWireField::Irreversible, $position);
     }
 
     /**

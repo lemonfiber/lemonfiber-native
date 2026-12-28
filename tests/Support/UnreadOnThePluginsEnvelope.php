@@ -330,6 +330,10 @@ final readonly class UnreadOnThePluginsEnvelope
             'because' => 'What else was placed for one of the plugin\'s services. Its id is read, to list the settings and secrets its services read (`N25-R12`, `N25-R13`); updating and removing name the services they stop from lists of their own, and nothing else here asks for this.',
         ],
         [
+            'path' => 'PluginsEnvelope.installed[].services[].memory_mib',
+            'because' => 'The memory a service expects to need, where its manifest declares it. The stack\'s estimate for a form is read off its rehearsal and drawn there; no `N` requirement asks an installed plugin to show one per service (`N1-R17`).',
+        ],
+        [
             'path' => 'PluginsEnvelope.installed[].services[].fields',
             'because' => 'What else was placed for one of the plugin\'s services. Its id is read, to list the settings and secrets its services read (`N25-R12`, `N25-R13`); updating and removing name the services they stop from lists of their own, and nothing else here asks for this.',
         ],
@@ -440,6 +444,10 @@ final readonly class UnreadOnThePluginsEnvelope
         [
             'path' => 'PluginsEnvelope.install.would.services[].digest',
             'because' => 'As `PluginsEnvelope.installed[].services[].digest`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.install.would.services[].memory_mib',
+            'because' => 'As `PluginsEnvelope.installed[].services[].memory_mib`: the record an install would settle is the record of an installed plugin, and the one reader reads both.',
         ],
         [
             'path' => 'PluginsEnvelope.install.would.services[].fields',
