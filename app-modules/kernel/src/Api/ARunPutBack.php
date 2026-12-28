@@ -30,6 +30,7 @@ final readonly class ARunPutBack
         private ChangesAndWhy $noted,
         private TheGrantsEnded $ended,
         private TheCredentialGrants $given,
+        private TheUpdatesUndone $updates,
     ) {}
 
     /** The report as the stack gave it. */
@@ -39,13 +40,25 @@ final readonly class ARunPutBack
         ChangesAndWhy $left,
         ChangesAndWhy $noted,
     ): self {
-        return new self($rehearsed, $reversed, $left, $noted, TheGrantsEnded::these(), TheCredentialGrants::of());
+        return new self($rehearsed, $reversed, $left, $noted, TheGrantsEnded::these(), TheCredentialGrants::of(), TheUpdatesUndone::these());
     }
 
     /** The same report, ending these grants and giving these again. */
     public function touchingGrants(TheGrantsEnded $ended, TheCredentialGrants $given): self
     {
-        return new self($this->rehearsed, $this->reversed, $this->left, $this->noted, $ended, $given);
+        return new self($this->rehearsed, $this->reversed, $this->left, $this->noted, $ended, $given, $this->updates);
+    }
+
+    /** The same report, undoing this update of a plugin. */
+    public function undoing(TheUpdatesUndone $updates): self
+    {
+        return new self($this->rehearsed, $this->reversed, $this->left, $this->noted, $this->ended, $this->given, $updates);
+    }
+
+    /** The update of a plugin going back undid, or would undo, or none. */
+    public function updatesUndone(): TheUpdatesUndone
+    {
+        return $this->updates;
     }
 
     /** Every grant to a third-party plugin going back ended, or would end. */

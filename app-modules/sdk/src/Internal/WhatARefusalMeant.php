@@ -291,6 +291,10 @@ final readonly class WhatARefusalMeant
         RefusalCode::RestartUnmet,
         RefusalCode::FenceUnheld,
         RefusalCode::ProjectUnreadable,
+        RefusalCode::CaptureLeftItDown,
+        RefusalCode::BackupNotMade,
+        RefusalCode::AnotherRuns,
+        RefusalCode::CutOff,
     ];
 
     /**

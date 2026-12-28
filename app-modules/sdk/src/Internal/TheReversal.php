@@ -62,7 +62,7 @@ final readonly class TheReversal
         )->touchingGrants(
             GrantRows::ended($data, static fn(NamesAWireField $field, int $position): UndoIsUnreadable => UndoIsUnreadable::entry(WireField::Ended, $field, $position)),
             GrantRows::given($data, static fn(NamesAWireField $field, int $position): UndoIsUnreadable => UndoIsUnreadable::entry(GrantWireField::Given, $field, $position)),
-        );
+        )->undoing(UpdatesUndoneSent::in($data, UndoIsUnreadable::missing(WireField::Update)));
     }
 
     /**

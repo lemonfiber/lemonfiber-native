@@ -297,3 +297,22 @@ it('stands in for a stack with a payload the contract would accept', function ()
         ],
     ]))->toBe([], "The payload this suite reads is not one a stack would send.\n");
 });
+
+it('reads the update of a plugin putting a change back undoes, and none where the stack said none', function (): void {
+    $update = ['plugin' => 'jellyfin', 'from' => '1.1.0', 'to' => '1.0.0', 'services' => [['service' => 'jellyfin', 'goes_back_to' => 1_790_142_000, 'accounts' => true]]];
+    [$undone] = [...theFirstChangeIn(Records::in(aRecordOf([[...aRecordedChange(), 'update' => $update]])))->updatesUndone()];
+    [$service] = [...$undone];
+
+    expect([$undone->plugin()->named(), $undone->from(), $undone->to()])->toBe(['jellyfin', '1.1.0', '1.0.0'])
+        ->and([$service->service()->named(), $service->backTo()->isSaid(), $service->takesTheAccountsBack()])->toBe(['jellyfin', true, true])
+        ->and(theFirstChangeIn(Records::in(aRecordOf([aRecordedChange()])))->updatesUndone()->isEmpty())->toBeTrue()
+        ->and(theFirstChangeIn(Records::in(aRecordOf([[...aRecordedChange(), 'update' => null]])))->updatesUndone()->isEmpty())->toBeTrue();
+});
+
+it('keeps the update a change undoes where putting it back stops short, and refuses one it cannot read', function (): void {
+    $update = ['plugin' => 'jellyfin', 'from' => '1.1.0', 'to' => '1.0.0', 'services' => []];
+    $short = theFirstChangeIn(Records::in(aRecordOf([[...aRecordedChange(), 'reversal' => 'partial', 'because' => 'The old library was deleted', 'update' => $update]])));
+
+    expect($short->updatesUndone()->isEmpty())->toBeFalse()
+        ->and(static fn(): TheRecord => Records::in(aRecordOf([[...aRecordedChange(), 'update' => 'jellyfin']])))->toThrow(HistoryIsUnreadable::class);
+});

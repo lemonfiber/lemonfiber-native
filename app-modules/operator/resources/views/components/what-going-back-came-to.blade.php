@@ -10,6 +10,8 @@
      has been told something false. --}}
 <x-operator::emphasis>{{ __($report->headline) }}</x-operator::emphasis>
 
+<x-operator::the-updates-undone :updates="$report->updates" />
+
 @forelse ($report->left as $left)
     <x-operator::entry>
         <x-operator::emphasis>{{ $left->target }}</x-operator::emphasis>

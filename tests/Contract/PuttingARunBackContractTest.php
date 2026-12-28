@@ -7,11 +7,13 @@ use Modules\Kernel\Api\AChangePutBack;
 use Modules\Kernel\Api\ACredentialGrant;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AMomentAsWritten;
+use Modules\Kernel\Api\AnUpdateUndone;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ARun;
 use Modules\Kernel\Api\ARunAgreedTo;
 use Modules\Kernel\Api\ARunPutBack;
+use Modules\Kernel\Api\AServiceGoingBack;
 use Modules\Kernel\Api\Change;
 use Modules\Kernel\Api\ChangesAndWhy;
 use Modules\Kernel\Api\Fingerprint;
@@ -30,9 +32,11 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\TheRecord;
+use Modules\Kernel\Api\TheUpdatesUndone;
 use Modules\Kernel\Api\WhatGoingBackDoes;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatWentBack;
+use Modules\Kernel\Api\WhenItSays;
 use Modules\Kernel\Api\WhenItWasMade;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Sdk\Api\PinnedClients;
@@ -507,3 +511,86 @@ it('reads a grant going back standing in a word this app has no word for as some
 
     expect(theGrantsPuttingARunBackTouched(new Reversers(new PinnedClients(), SequencedEntropy::counting())))->not->toEqual(KindOfObstacle::AnswerCouldNotBeRead->name);
 });
+
+it('comes away from a rehearsal with the job the stack named, having asked for nothing to be put back', function (): void {
+    foreach (everyWayOfPuttingARunBack(aRunTakenOn(), HowPuttingARunBackIsGoing::stillRunning()) as $which => $build) {
+        $said = $build()->rehearse(aStackARunIsPutBackOn(), Session::of('a-session-not-a-secret'), theRunAgreedTo())->either(
+            started: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('following %s', $job->shown())),
+            met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
+        )->said;
+
+        expect($said)->toBe(sprintf('following %s', AStackThatPutsRunsBack::THE_JOB), $which);
+    }
+
+    expect(MockClient::global()->getRecordedResponses()[0]->getPendingRequest()->body()?->all())->toBe(['at' => 1_790_150_000, 'dry_run' => true]);
+});
+
+/** What becomes of one service's data, as a line. */
+function aServiceGoingBackSaid(AServiceGoingBack $service): string
+{
+    $moment = $service->backTo()->either(
+        at: static fn(Instant $at): TheWordCarriedOut => new TheWordCarriedOut(sprintf('to %d', $at->epochSeconds())),
+        unsaid: static fn(): TheWordCarriedOut => new TheWordCarriedOut('stays'),
+    )->said;
+
+    return sprintf('%s %s%s', $service->service()->named(), $moment, $service->takesTheAccountsBack() ? ' with accounts' : '');
+}
+
+/** Each update a report undoes, its versions and what becomes of each service's data, as a line. */
+function theUpdatesAReportUndoes(ARunPutBack $report): string
+{
+    $said = [];
+
+    foreach ($report->updatesUndone() as $update) {
+        $said[] = sprintf('%s %s>%s', $update->plugin()->named(), $update->from(), $update->to());
+        $said = [...$said, ...array_map(aServiceGoingBackSaid(...), iterator_to_array($update, preserve_keys: false))];
+    }
+
+    return implode(', ', $said);
+}
+
+/** What asking after putting a run back says of the updates it undid, as a line. */
+function theUpdatesUndoneBy(PuttingARunBack $puttingBack): string
+{
+    return $puttingBack->whatBecameOf(aStackARunIsPutBackOn(), Session::of('a-session-not-a-secret'), Job::named(AStackThatPutsRunsBack::THE_JOB))->either(
+        stillRunning: static fn(): TheWordCarriedOut => new TheWordCarriedOut('still running'),
+        done: static fn(ARunPutBack $report): TheWordCarriedOut => new TheWordCarriedOut(theUpdatesAReportUndoes($report)),
+        refused: static fn(): TheWordCarriedOut => new TheWordCarriedOut('refused'),
+        ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
+        met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
+    )->said;
+}
+
+it('reads the update of a plugin going back undid, and what became of each service\'s data', function (): void {
+    $update = ['plugin' => 'jellyfin', 'from' => '1.1.0', 'to' => '1.0.0', 'services' => [
+        ['service' => 'jellyfin', 'goes_back_to' => 1_790_000_000, 'accounts' => true],
+        ['service' => 'jellyfin-cache', 'goes_back_to' => null, 'accounts' => true],
+        ['service' => 'jellyfin-web', 'accounts' => false],
+    ]];
+    $same = theSameRunPutBack()->undoing(TheUpdatesUndone::these(AnUpdateUndone::of(
+        APluginId::called('jellyfin'),
+        '1.1.0',
+        '1.0.0',
+        AServiceGoingBack::to(ServiceId::called('jellyfin'), WhenItSays::at(Instant::atEpochSeconds(1_790_000_000)))->holdingTheAccounts(),
+        AServiceGoingBack::to(ServiceId::called('jellyfin-cache'), WhenItSays::unsaid())->holdingTheAccounts(),
+        AServiceGoingBack::to(ServiceId::called('jellyfin-web'), WhenItSays::unsaid()),
+    )));
+
+    foreach (everyWayOfPuttingARunBack(MockResponse::make((string) json_encode(whatAStackSaysOfPuttingARunBack(['update' => $update]))), HowPuttingARunBackIsGoing::done($same)) as $which => $build) {
+        expect(theUpdatesUndoneBy($build()))->toBe('jellyfin 1.1.0>1.0.0, jellyfin to 1790000000 with accounts, jellyfin-cache stays, jellyfin-web stays', $which);
+    }
+});
+
+it('an update undone that this app cannot read is an answer it could not read', function (mixed $update): void {
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfPuttingARunBack(['update' => $update])))]);
+
+    expect(theUpdatesUndoneBy(new Reversers(new PinnedClients(), SequencedEntropy::counting())))->toBe(KindOfObstacle::AnswerCouldNotBeRead->name);
+})->with([
+    'not a table' => ['jellyfin'],
+    'no version it goes back to' => [['plugin' => 'jellyfin', 'from' => '1.1.0', 'services' => []]],
+    'services that are not a list' => [['plugin' => 'jellyfin', 'from' => '1.1.0', 'to' => '1.0.0', 'services' => 'jellyfin']],
+    'a service that is not a table' => [['plugin' => 'jellyfin', 'from' => '1.1.0', 'to' => '1.0.0', 'services' => ['jellyfin']]],
+    'a service that does not say of the accounts' => [['plugin' => 'jellyfin', 'from' => '1.1.0', 'to' => '1.0.0', 'services' => [['service' => 'jellyfin']]]],
+    'a moment in words' => [['plugin' => 'jellyfin', 'from' => '1.1.0', 'to' => '1.0.0', 'services' => [['service' => 'jellyfin', 'goes_back_to' => 'yesterday', 'accounts' => false]]]],
+]);

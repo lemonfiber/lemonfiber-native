@@ -23,6 +23,8 @@
                      nobody chose, so the count is on every card. --}}
                 <x-design::note>{{ trans_choice('stacks.record.alongside', $change->alongside) }}</x-design::note>
 
+                <x-operator::the-updates-undone :updates="$change->updates" />
+
                 @if ($change->because !== '')
                     {{-- Why putting it back stops short. Not why it was made:
                          the stack says the first and never the second. --}}

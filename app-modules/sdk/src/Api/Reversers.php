@@ -53,20 +53,12 @@ final readonly class Reversers implements PuttingARunBack
 
     public function putBack(Stack $stack, Session $session, ARunAgreedTo $agreed): Underway
     {
-        $client = GatedClient::of($this->clients, $stack, $session);
+        return $this->underway($stack, $session, new UndoAction(at: $agreed->run()->seconds()));
+    }
 
-        try {
-            $envelope = $client->act(
-                new UndoAction(at: $agreed->run()->seconds()),
-                IdempotencyKey::from($this->entropy->nonce())->sent(),
-            );
-
-            return Underway::as(Handles::in($envelope));
-        } catch (CertificateWasRefused|RequestFailed $why) {
-            return Underway::met(WhatARefusalMeant::obstacle($why));
-        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|HandleIsUnreadable|JobHasNoName $why) {
-            return Underway::met($this->clients->whatStoodInTheWay($stack, $why));
-        }
+    public function rehearse(Stack $stack, Session $session, ARunAgreedTo $asked): Underway
+    {
+        return $this->underway($stack, $session, new UndoAction(at: $asked->run()->seconds())->rehearsed());
     }
 
     public function whatBecameOf(Stack $stack, Session $session, Job $job): HowPuttingARunBackIsGoing
@@ -81,6 +73,20 @@ final readonly class Reversers implements PuttingARunBack
             );
         } catch (ApiVersionMismatch|Unreachable|UnreadableResponse|UnexpectedKind|UndoIsUnreadable $why) {
             return HowPuttingARunBackIsGoing::met($this->clients->whatStoodInTheWay($stack, $why));
+        }
+    }
+
+    /** Send the action, and come away with the job it is followed by. */
+    private function underway(Stack $stack, Session $session, UndoAction $action): Underway
+    {
+        $client = GatedClient::of($this->clients, $stack, $session);
+
+        try {
+            return Underway::as(Handles::in($client->act($action, IdempotencyKey::from($this->entropy->nonce())->sent())));
+        } catch (CertificateWasRefused|RequestFailed $why) {
+            return Underway::met(WhatARefusalMeant::obstacle($why));
+        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|HandleIsUnreadable|JobHasNoName $why) {
+            return Underway::met($this->clients->whatStoodInTheWay($stack, $why));
         }
     }
 

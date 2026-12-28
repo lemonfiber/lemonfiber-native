@@ -36,6 +36,7 @@ final readonly class Change
         private WhenItWasMade $when,
         private HowFarItGoesBack $reversal,
         private int $alongside,
+        private TheUpdatesUndone $updates,
         private ?WhereItStopsShort $short = null,
     ) {}
 
@@ -59,6 +60,7 @@ final readonly class Change
             $when,
             $reversal,
             $alongside,
+            TheUpdatesUndone::these(),
         );
     }
 
@@ -78,8 +80,30 @@ final readonly class Change
             $this->when,
             $this->reversal,
             $this->alongside,
+            $this->updates,
             $where,
         );
+    }
+
+    /** The same change, naming the update of a plugin putting it back undoes. */
+    public function undoing(TheUpdatesUndone $updates): self
+    {
+        return new self(
+            $this->did,
+            $this->operation,
+            $this->target,
+            $this->when,
+            $this->reversal,
+            $this->alongside,
+            $updates,
+            $this->short,
+        );
+    }
+
+    /** The update of a plugin putting it back undoes, while the earlier version is kept, or none. */
+    public function updatesUndone(): TheUpdatesUndone
+    {
+        return $this->updates;
     }
 
     /** What it did, in the operator's terms. */

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\Change;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\WhereItStopsShort;
+use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Operator\Internal\ViewModels\WhatOneRecordedChangeSays;
 use Modules\Operator\Internal\WhatARecordedChangeSuggests;
 
@@ -15,8 +17,8 @@ use Modules\Operator\Internal\WhatARecordedChangeSuggests;
  * Not {@see HowAChangeReads}, which is a setting being changed from this app.
  * This is a change the stack already made, read back.
  *
- * `F2` — the change is the only argument, so a row is read in a test by
- * stating one change and nothing else.
+ * `F2` — the change and the moment ages are measured against are the only
+ * arguments, so a row is read in a test by stating the two.
  */
 final readonly class HowARecordedChangeReads
 {
@@ -28,8 +30,10 @@ final readonly class HowARecordedChangeReads
      * here can only mean nothing stops the change short, or nothing is
      * suggested.
      */
-    public function in(Change $change): WhatOneRecordedChangeSays
+    public function in(Change $change, Instant $now): WhatOneRecordedChangeSays
     {
+        $updates = HowAnUpdateUndoneReads::told(WhetherItWasRehearsed::Rehearsed)->these($change->updatesUndone(), $now);
+
         return $change->stopsShort(
             there: static fn(WhereItStopsShort $where): WhatOneRecordedChangeSays => new WhatOneRecordedChangeSays(
                 did: $change->did(),
@@ -39,6 +43,7 @@ final readonly class HowARecordedChangeReads
                 alongside: $change->alongside(),
                 because: $where->why(),
                 instead: self::insteadOf($where),
+                updates: $updates,
             ),
             nowhere: static fn(): WhatOneRecordedChangeSays => new WhatOneRecordedChangeSays(
                 did: $change->did(),
@@ -48,6 +53,7 @@ final readonly class HowARecordedChangeReads
                 alongside: $change->alongside(),
                 because: '',
                 instead: '',
+                updates: $updates,
             ),
         );
     }

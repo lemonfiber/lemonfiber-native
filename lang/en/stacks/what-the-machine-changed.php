@@ -63,6 +63,27 @@ return [
         // reached. Asking after the same work is answered the same way.
         'refused' => 'Not put back',
         'refused_same_answer' => 'Asking again gets the same answer. The record says what is there now, and the run can be chosen there again once what the stack said has changed.',
+        // Asked first where putting a run back puts data back as well.
+        'rehearse' => 'Preview going back',
+        'rehearsing' => 'Asking the stack what goes back. Nothing is put back.',
+        'no_rehearsal' => 'The stack no longer has an answer for this rehearsal',
+        // An update of a plugin undone: its versions, and each service's data.
+        'update' => [
+            'would' => [
+                'versions' => ':plugin goes back from :from to :to',
+                'data_goes_back' => 'The data of :service goes back to how it was :ago',
+                'data_stays' => 'The data of :service stays as it is',
+                'set_aside' => 'What it stored since is set aside, and comes back if you undo this.',
+                'accounts' => 'It holds the household\'s accounts, so accounts, passwords and limits changed since go back too.',
+            ],
+            'did' => [
+                'versions' => ':plugin went back from :from to :to',
+                'data_goes_back' => 'The data of :service went back to how it was :ago',
+                'data_stays' => 'The data of :service stayed as it was',
+                'set_aside' => 'What it stored since is set aside, and comes back if you undo this.',
+                'accounts' => 'It holds the household\'s accounts, so accounts, passwords and limits changed since went back too.',
+            ],
+        ],
         // A rehearsal is said to be one, and nothing about it is in the past tense.
         'a_rehearsal_said' => 'Nothing has been put back.',
         // What was left leads, in the report's tense.

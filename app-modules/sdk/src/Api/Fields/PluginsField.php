@@ -50,7 +50,6 @@ enum PluginsField: string implements NamesAWireField
     /** Whether proving a plugin again cleared every answer kept against it. */
     case Cleared = 'cleared';
 
-
     /** Every check an install made worse. */
     case Broke = 'broke';
 
@@ -68,9 +67,6 @@ enum PluginsField: string implements NamesAWireField
 
     /** How each installed plugin's source stands, asked now. */
     case Sources = 'sources';
-
-    /** An update's own account, where the answer is about one. */
-    case Update = 'update';
 
     /** Every service that stops for an update or a removal, named before any does. */
     case Interrupts = 'interrupts';

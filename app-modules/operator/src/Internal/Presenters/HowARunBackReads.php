@@ -43,7 +43,7 @@ final readonly class HowARunBackReads
         $rows = [];
 
         foreach ($run as $change) {
-            $rows[] = new HowARecordedChangeReads()->in($change);
+            $rows[] = new HowARecordedChangeReads()->in($change, $now);
         }
 
         $when = $run->when(
@@ -64,6 +64,7 @@ final readonly class HowARunBackReads
             alongside: $run->alongside(),
             changes: $rows,
             notOffered: $run->needsAnUpdate() ? TheWordsForSomethingElse::NOT_OFFERED : '',
+            isRehearsedFirst: $run->undoesAnUpdate(),
         );
     }
 
@@ -113,6 +114,14 @@ final readonly class HowARunBackReads
     public function signedOut(): HowPuttingARunBackWent
     {
         return $this->following(WhereTheWorkStands::signedOut());
+    }
+
+    /** That report, with each update of a plugin it undid, or would, against the moment ages are measured from. */
+    public function report(ARunPutBack $report, TheNamesOfYours $names, Instant $now): HowPuttingARunBackWent
+    {
+        $updates = HowAnUpdateUndoneReads::told($report->rehearsed())->these($report->updatesUndone(), $now);
+
+        return $this->done($report, $names)->undoing(...$updates);
     }
 
     /** The stack's report of what putting it back came to, with a grant of the operator's own named by `$names`. */

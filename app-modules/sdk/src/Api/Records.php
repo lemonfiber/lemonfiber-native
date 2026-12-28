@@ -20,6 +20,7 @@ use Modules\Sdk\Api\Fields\HistoryField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheWord;
+use Modules\Sdk\Internal\UpdatesUndoneSent;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -157,7 +158,7 @@ final readonly class Records
             self::alongside($row, $position),
         );
 
-        return self::shortfall($change, $row, $position);
+        return self::shortfall($change->undoing(UpdatesUndoneSent::in($row, HistoryIsUnreadable::change($position))), $row, $position);
     }
 
     /**

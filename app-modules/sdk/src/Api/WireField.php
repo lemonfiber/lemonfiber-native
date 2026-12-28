@@ -997,4 +997,7 @@ enum WireField: string implements NamesAWireField
 
     /** What somebody has to do or avoid because of a release, a paragraph each. */
     case Notices = 'notices';
+
+    /** An update of a plugin: what one would change, and the one that putting a change back undoes. */
+    case Update = 'update';
 }

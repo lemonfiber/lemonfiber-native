@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\ViewModels;
 
+use function array_values;
+
 /**
  * What became of putting a run back, flattened for a template.
  *
@@ -36,6 +38,7 @@ final readonly class HowPuttingARunBackWent implements SaysWhereTheWorkStands
      * @param string                      $givenSaid   the key heading the grants going back gave again, or would give again, in the report's tense
      * @param list<AGrantAsShown>         $given       each grant to a third-party plugin going back gave again, or would give again
      * @param ?ARefusalAsShown             $refused     why the stack would not put the run back, in its words, and nothing unless it refused
+     * @param list<AnUpdateUndoneAsShown> $updates     each update of a plugin going back undid, or would undo
      */
     public function __construct(
         public WhereTheWorkStands $stands,
@@ -53,5 +56,18 @@ final readonly class HowPuttingARunBackWent implements SaysWhereTheWorkStands
         public string $givenSaid,
         public array $given,
         public ?ARefusalAsShown $refused,
+        public array $updates = [],
     ) {}
+
+    /** The same, undoing these updates of a plugin. */
+    public function undoing(AnUpdateUndoneAsShown ...$updates): self
+    {
+        return clone($this, ['updates' => array_values($updates)]);
+    }
+
+    /** Whether it is a rehearsal that promises all of it, so the run can be agreed to against it. */
+    public function promisesAllOfIt(): bool
+    {
+        return $this->rehearsed && $this->leftNothing;
+    }
 }

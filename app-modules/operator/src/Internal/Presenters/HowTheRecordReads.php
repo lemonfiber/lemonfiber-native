@@ -84,7 +84,7 @@ final readonly class HowTheRecordReads
             }
 
             $when = $change->when();
-            $rows[] = new HowARecordedChangeReads()->in($change);
+            $rows[] = new HowARecordedChangeReads()->in($change, $now);
         }
 
         if ($when instanceof WhenItWasMade) {

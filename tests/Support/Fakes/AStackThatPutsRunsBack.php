@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Support\Fakes;
 
+use function array_shift;
+
 use Closure;
+
+use function count;
+
 use Modules\Kernel\Api\ARunAgreedTo;
 use Modules\Kernel\Api\HowPuttingARunBackIsGoing;
 use Modules\Kernel\Api\Job;
@@ -29,6 +34,9 @@ final class AStackThatPutsRunsBack implements PuttingARunBack
     /** @var list<ARunAgreedTo> */
     private array $agreed = [];
 
+    /** @var list<ARunAgreedTo> */
+    private array $rehearsed = [];
+
     /** @var list<Job> */
     private array $followed = [];
 
@@ -50,6 +58,19 @@ final class AStackThatPutsRunsBack implements PuttingARunBack
         );
     }
 
+    /** A stack that takes both on and, asked after them in turn, says each of these, and the last from then on. */
+    public static function sayingInTurn(HowPuttingARunBackIsGoing $first, HowPuttingARunBackIsGoing ...$then): self
+    {
+        $left = [$first, ...$then];
+
+        return new self(
+            static fn(): Underway => Underway::as(Job::named(self::THE_JOB)),
+            static function () use (&$left): HowPuttingARunBackIsGoing {
+                return count($left) > 1 ? array_shift($left) : $left[0];
+            },
+        );
+    }
+
     /** A stack that meets every question with the same obstacle. */
     public static function met(Obstacle $why): self
     {
@@ -66,6 +87,13 @@ final class AStackThatPutsRunsBack implements PuttingARunBack
         return ($this->putting)();
     }
 
+    public function rehearse(Stack $stack, Session $session, ARunAgreedTo $asked): Underway
+    {
+        $this->rehearsed[] = $asked;
+
+        return ($this->putting)();
+    }
+
     public function whatBecameOf(Stack $stack, Session $session, Job $job): HowPuttingARunBackIsGoing
     {
         $this->followed[] = $job;
@@ -77,6 +105,12 @@ final class AStackThatPutsRunsBack implements PuttingARunBack
     public function agreed(): array
     {
         return $this->agreed;
+    }
+
+    /** @return list<ARunAgreedTo> every run a rehearsal was asked for, in order */
+    public function rehearsed(): array
+    {
+        return $this->rehearsed;
     }
 
     /** @return list<Job> every handle it was asked after by, in order */

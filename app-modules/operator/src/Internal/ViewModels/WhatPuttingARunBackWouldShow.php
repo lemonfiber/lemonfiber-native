@@ -7,9 +7,9 @@ namespace Modules\Operator\Internal\ViewModels;
 /**
  * What putting one run back would take with it, flattened for a template.
  *
- * Drawn from the record's own rows for the run and nothing else: the stack
- * offers no rehearsal of this, so the agreement is what the record already
- * says. Nothing here describes something that has happened.
+ * Drawn from the record's own rows for the run and nothing else. A run that
+ * updated a plugin is rehearsed before it is agreed to, and that report is
+ * {@see HowPuttingARunBackWent}. Nothing here describes something that has happened.
  */
 final readonly class WhatPuttingARunBackWouldShow
 {
@@ -23,6 +23,7 @@ final readonly class WhatPuttingARunBackWouldShow
      * @param int                             $alongside     how many changes go with the run, as the record's row says
      * @param list<WhatOneRecordedChangeSays> $changes       every change the record holds under the stamp, in its order
      * @param string                          $notOffered    the catalogue key said in place of the yes where a row says how far it goes back in a word this app has no word for, or empty
+     * @param bool                            $isRehearsedFirst whether it undoes an update of a plugin, so what goes back is rehearsed before the yes
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -34,5 +35,6 @@ final readonly class WhatPuttingARunBackWouldShow
         public int $alongside,
         public array $changes,
         public string $notOffered = '',
+        public bool $isRehearsedFirst = false,
     ) {}
 }

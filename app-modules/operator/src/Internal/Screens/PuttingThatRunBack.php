@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Screens;
 
+use Closure;
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ARun;
@@ -23,6 +24,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\TheRecord;
+use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\UndoSaysNothing;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhyTheWorkEnded;
@@ -43,10 +45,11 @@ use Native\Mobile\Edge\NativeComponent;
 /**
  * Putting back one run the record shows, agreed to against the record's own rows.
  *
- * **The agreement is the record.** The stack takes no yes for this and offers
- * no rehearsal of it over the wire, so what the operator agrees to is what the
- * record already says of the run: every change it holds under the run's stamp,
- * and how many changes go with it. Where a row says it cannot be put back, the
+ * **The agreement is the record.** The stack takes no yes for this, so what the
+ * operator agrees to is what the record already says of the run: every change
+ * it holds under the run's stamp, and how many changes go with it. A run that
+ * updated a plugin puts data back as well, so it is rehearsed first and agreed
+ * to only against that rehearsal. Where a row says it cannot be put back, the
  * stack would put none of the run back, and nothing is offered.
  *
  * **Putting it back answers a job,** followed by {@see FollowsOneJobAtATime}, as
@@ -93,8 +96,11 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
      */
     public ?ARunToPutBack $shown = null;
 
-    /** Whether the operator has agreed, which is which of the two readings a frame draws. */
+    /** Whether the stack was asked to put the run back or to rehearse it, which is which of the two readings a frame draws. */
     public bool $agreed = false;
+
+    /** Whether what it was asked last was the rehearsal. */
+    public bool $rehearsing = false;
 
     public function __construct(
         private readonly History $history,
@@ -120,7 +126,7 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
         return $this->answered ??= $this->read();
     }
 
-    /** Whether the operator has agreed to put the run back. */
+    /** Whether the stack was asked to put the run back, or to rehearse it. */
     public function wasAgreedTo(): bool
     {
         return $this->agreed;
@@ -137,31 +143,37 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
      *
      * Silent where no run is held that can go back: a frame that has not read
      * the record, a record holding nothing under the stamp, or one saying part
-     * of the run cannot go back. There is nothing to agree to.
+     * of the run cannot go back. There is nothing to agree to. Silent too for a
+     * run that undoes an update of a plugin, until a rehearsal promised all of it.
      */
     public function agree(): void
     {
         $shown = $this->shown;
 
-        if (! $shown instanceof ARunToPutBack || ! $shown->goesBack()) {
+        if (! $shown instanceof ARunToPutBack || ! $shown->goesBack() || ($shown->undoesAnUpdate() && ! $this->wasRehearsed())) {
             return;
         }
 
-        $stack = $this->stack();
-        $this->agreed = true;
-        $this->forget();
+        $this->rehearsing = false;
+        $this->send(fn(Stack $stack, Session $session): Underway => $this->puttingBack->putBack($stack, $session, ARunAgreedTo::by($shown)));
+    }
 
-        $this->reported($this->storage->resume($stack->id())->either(
-            held: fn(Session $session): HowPuttingARunBackWent => $this->puttingBack->putBack($stack, $session, ARunAgreedTo::by($shown))->either(
-                started: function (Job $job): HowPuttingARunBackWent {
-                    $this->follow($job);
+    /**
+     * Ask what putting the run back would do, putting nothing back.
+     *
+     * Silent where {@see agree()} is for want of a run, and for a run that
+     * undoes no update of a plugin, whose rows say all there is.
+     */
+    public function rehearse(): void
+    {
+        $shown = $this->shown;
 
-                    return new HowARunBackReads()->running();
-                },
-                met: $this->lettingGoIfRefused($stack, $session, new HowARunBackReads()->met(...)),
-            ),
-            notHeld: static fn(): HowPuttingARunBackWent => new HowARunBackReads()->signedOut(),
-        ));
+        if (! $shown instanceof ARunToPutBack || ! $shown->goesBack() || ! $shown->undoesAnUpdate()) {
+            return;
+        }
+
+        $this->rehearsing = true;
+        $this->send(fn(Stack $stack, Session $session): Underway => $this->puttingBack->rehearse($stack, $session, ARunAgreedTo::by($shown)));
     }
 
     /**
@@ -180,6 +192,7 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
         }
 
         $this->agreed = false;
+        $this->rehearsing = false;
         $this->shown = null;
         $this->answered = null;
     }
@@ -195,7 +208,7 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
     {
         return $this->puttingBack->whatBecameOf($stack, $session, $job)->either(
             stillRunning: static fn(): HowPuttingARunBackWent => new HowARunBackReads()->running(),
-            done: fn(ARunPutBack $report): HowPuttingARunBackWent => new HowARunBackReads()->done($report, $this->calledWhere($report->namesTheOperatorsOwn(), $stack, $session)),
+            done: fn(ARunPutBack $report): HowPuttingARunBackWent => new HowARunBackReads()->report($report, $this->calledWhere($report->namesTheOperatorsOwn(), $stack, $session), $this->clock->now()),
             refused: static fn(ARefusalInItsWords $why): HowPuttingARunBackWent => new HowARunBackReads()->refused($why),
             ended: static fn(?WhyTheWorkEnded $why): HowPuttingARunBackWent => new HowARunBackReads()->ended($why),
             met: $this->lettingGoIfRefused($stack, $session, new HowARunBackReads()->met(...)),
@@ -210,6 +223,36 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
     protected function withNoSessionHeld(): HowPuttingARunBackWent
     {
         return new HowARunBackReads()->signedOut();
+    }
+
+    /** Whether the last rehearsal asked for here promised all of the run. */
+    private function wasRehearsed(): bool
+    {
+        return $this->rehearsing && $this->done()->promisesAllOfIt();
+    }
+
+    /**
+     * Send one of the two, and follow the job it answers with.
+     *
+     * @param Closure(Stack, Session): Underway $asking
+     */
+    private function send(Closure $asking): void
+    {
+        $stack = $this->stack();
+        $this->agreed = true;
+        $this->forget();
+
+        $this->reported($this->storage->resume($stack->id())->either(
+            held: fn(Session $session): HowPuttingARunBackWent => $asking($stack, $session)->either(
+                started: function (Job $job): HowPuttingARunBackWent {
+                    $this->follow($job);
+
+                    return new HowARunBackReads()->running();
+                },
+                met: $this->lettingGoIfRefused($stack, $session, new HowARunBackReads()->met(...)),
+            ),
+            notHeld: static fn(): HowPuttingARunBackWent => new HowARunBackReads()->signedOut(),
+        ));
     }
 
     /** Resume the session and read what the record says of the run. */

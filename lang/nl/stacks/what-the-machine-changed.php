@@ -36,6 +36,25 @@ return [
         'no_outcome_action' => 'Misschien is het teruggezet. Het verslag zegt wat er nu is.',
         'refused' => 'Niet teruggezet',
         'refused_same_answer' => 'Opnieuw vragen geeft hetzelfde antwoord. Het verslag zegt wat er nu is, en daar kan het opnieuw worden gekozen zodra wat de stack zei veranderd is.',
+        'rehearse' => 'Bekijk wat teruggaat',
+        'rehearsing' => 'De stack wordt gevraagd wat teruggaat. Er wordt niets teruggezet.',
+        'no_rehearsal' => 'De stack heeft geen antwoord meer voor deze generale repetitie',
+        'update' => [
+            'would' => [
+                'versions' => ':plugin gaat terug van :from naar :to',
+                'data_goes_back' => 'De gegevens van :service gaan terug naar hoe ze :ago waren',
+                'data_stays' => 'De gegevens van :service blijven zoals ze zijn',
+                'set_aside' => 'Wat er sindsdien is opgeslagen, wordt apart gehouden en komt terug als je dit ongedaan maakt.',
+                'accounts' => 'Hierin staan de accounts van het huishouden, dus sindsdien gewijzigde accounts, wachtwoorden en limieten gaan mee terug.',
+            ],
+            'did' => [
+                'versions' => ':plugin is teruggegaan van :from naar :to',
+                'data_goes_back' => 'De gegevens van :service zijn terug naar hoe ze :ago waren',
+                'data_stays' => 'De gegevens van :service zijn gebleven zoals ze waren',
+                'set_aside' => 'Wat er sindsdien is opgeslagen, wordt apart gehouden en komt terug als je dit ongedaan maakt.',
+                'accounts' => 'Hierin staan de accounts van het huishouden, dus sindsdien gewijzigde accounts, wachtwoorden en limieten zijn mee teruggegaan.',
+            ],
+        ],
         'a_rehearsal_said' => 'Er is niets teruggezet.',
         'did' => [
             'all' => 'Alles ging terug.',
