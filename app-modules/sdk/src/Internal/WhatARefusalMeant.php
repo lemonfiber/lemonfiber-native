@@ -291,6 +291,11 @@ final readonly class WhatARefusalMeant
         RefusalCode::PlanChanged,
         RefusalCode::NoSuchPlan,
         RefusalCode::Held,
+        RefusalCode::RestartUnmet,
+        RefusalCode::FenceUnheld,
+        RefusalCode::ProjectUnreadable,
+        RefusalCode::CaptureLeftItDown,
+        RefusalCode::BackupNotMade,
     ];
 
     /**

@@ -47,6 +47,7 @@ return [
     'what_it_changed' => 'Wat :version veranderde',
     'history' => 'Releasegeschiedenis',
     'withdrawn' => 'Teruggetrokken',
+    'before_you_take_it' => 'Voordat je deze release neemt',
     'no_history' => 'De stack noemde geen releases.',
     'delivers_unsaid' => 'De stack heeft niet gezegd wat deze verandert',
 

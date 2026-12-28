@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use function iterator_to_array;
+
 use Modules\Kernel\Api\Release;
 use Modules\Operator\Internal\ViewModels\WhatOneReleaseSays;
 
@@ -23,12 +25,14 @@ final readonly class HowAReleaseReads
                 version: $release->version(),
                 theHouseholdWouldNotice: $release->theHouseholdWouldNotice(),
                 wasWithdrawn: $release->wasWithdrawn(),
+                notices: iterator_to_array($release->asks(), preserve_keys: false),
                 deliversSaid: $prose,
             ),
             saidNothing: static fn(): WhatOneReleaseSays => new WhatOneReleaseSays(
                 version: $release->version(),
                 theHouseholdWouldNotice: $release->theHouseholdWouldNotice(),
                 wasWithdrawn: $release->wasWithdrawn(),
+                notices: iterator_to_array($release->asks(), preserve_keys: false),
             ),
         );
     }

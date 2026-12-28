@@ -207,3 +207,21 @@ it('refuses a standing that is not a word, or none at all', function (array $cha
     'not a word' => [['state' => 3, 'releases' => []], '`state`'],
     'no state' => [['releases' => []], '`state`'],
 ]);
+
+it('reads what a release asks of whoever takes it, in its order, and nothing where it asks nothing', function (): void {
+    $asked = [];
+
+    foreach (Changelogs::history(aChangelogSaying(['releases' => [
+        oneReleaseTheRecordHolds(['notices' => ['Go back to 0.19.1 first.', 'Do not run `lemonfiber reset`.']]),
+        oneReleaseTheRecordHolds(['version' => '4.0.16']),
+    ]])) as $release) {
+        $asked[] = iterator_to_array($release->asks(), preserve_keys: false);
+    }
+
+    expect($asked)->toBe([['Go back to 0.19.1 first.', 'Do not run `lemonfiber reset`.'], []]);
+});
+
+it('refuses what a release asks where it is not a list of paragraphs, rather than dropping it', function (mixed $notices): void {
+    expect(fn(): Releases => Changelogs::history(aChangelogSaying(['releases' => [oneReleaseTheRecordHolds(['notices' => $notices])]])))
+        ->toThrow(ChangelogIsUnreadable::class, 'Release 1');
+})->with(['prose' => ['Go back first.'], 'a number in the list' => [[1]]]);

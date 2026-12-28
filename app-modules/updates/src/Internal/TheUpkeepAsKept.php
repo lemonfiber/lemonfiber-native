@@ -11,6 +11,7 @@ use InvalidArgumentException;
 use function is_array;
 use function is_bool;
 use function is_string;
+use function iterator_to_array;
 use function json_decode;
 use function json_encode;
 
@@ -30,6 +31,7 @@ use Modules\Kernel\Api\TheMovesInPlace;
 use Modules\Kernel\Api\TheStackEdits;
 use Modules\Kernel\Api\Unsealed;
 use Modules\Kernel\Api\Upkeep;
+use Modules\Kernel\Api\WhatAReleaseAsks;
 use Modules\Kernel\Api\WhatAReleaseDelivers;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 
@@ -149,6 +151,7 @@ final readonly class TheUpkeepAsKept
                 said: static fn(string $prose): Fields => new Fields([$prose]),
                 saidNothing: static fn(): Fields => new Fields([]),
             )->held,
+            'asks' => iterator_to_array($release->asks(), preserve_keys: false),
         ];
     }
 
@@ -161,12 +164,18 @@ final readonly class TheUpkeepAsKept
             $delivers = is_string($prose) ? WhatAReleaseDelivers::said($prose) : throw KeptUpkeepDoesNotRead::at('delivers');
         }
 
+        $asks = [];
+
+        foreach (self::listAt($fields, 'asks') as $notice) {
+            $asks[] = is_string($notice) ? $notice : throw KeptUpkeepDoesNotRead::at('asks');
+        }
+
         return Release::called(
             self::textAt($fields, 'version'),
             noticeable: self::flagAt($fields, 'noticeable'),
             withdrawn: self::flagAt($fields, 'withdrawn'),
             delivers: $delivers,
-        );
+        )->asking(WhatAReleaseAsks::these(...$asks));
     }
 
     /** @return list<string> */

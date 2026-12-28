@@ -994,4 +994,7 @@ enum WireField: string implements NamesAWireField
 
     /** Where one title stands in the house, or where a mark on a service left it. */
     case Stands = 'stands';
+
+    /** What somebody has to do or avoid because of a release, a paragraph each. */
+    case Notices = 'notices';
 }

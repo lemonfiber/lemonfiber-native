@@ -182,6 +182,8 @@
         <x-design::card>
             <x-design::strong>{{ __('updates.what_it_changed', ['version' => $this->answer()->inUse->version]) }}</x-design::strong>
 
+            <x-operator::what-a-release-asks :notices="$this->answer()->inUse->notices" />
+
             @if ($this->answer()->inUse->deliversSaid !== null)
                 <x-design::body>{{ $this->answer()->inUse->deliversSaid }}</x-design::body>
             @else
@@ -220,6 +222,8 @@
             @if ($release->wasWithdrawn)
                 <x-design::note>{{ __('updates.withdrawn') }}</x-design::note>
             @endif
+
+            <x-operator::what-a-release-asks :notices="$release->notices" />
 
             {{-- Said as the stack said it: this app composes nothing, and a
                  release the stack had nothing to say about says so rather than
