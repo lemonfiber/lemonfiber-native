@@ -108,7 +108,7 @@ final readonly class GatedClient
      * @throws Unreachable
      * @throws UnreadableResponse
      */
-    public function act(ActionRequest $action, ?string $idempotencyKey = null): Envelope
+    public function act(ActionRequest $action, string $idempotencyKey): Envelope
     {
         return $this->clients->towards($this->stack, $this->session, Ability::of($action->endpoint()))->act($action, $idempotencyKey);
     }
@@ -123,7 +123,7 @@ final readonly class GatedClient
      * @throws Unreachable
      * @throws UnreadableResponse
      */
-    public function repair(Repair $asked, ?string $idempotencyKey = null): Envelope
+    public function repair(Repair $asked, string $idempotencyKey): Envelope
     {
         return $this->clients->towards($this->stack, $this->session, Ability::of($asked->request()->endpoint()))->repair($asked, $idempotencyKey);
     }

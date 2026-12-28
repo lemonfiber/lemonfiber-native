@@ -124,7 +124,7 @@ function whatACallAskedTheGate(string $call): array
         $answered = match ($call) {
             'read' => $client->read(Api::STATUS_ENDPOINT),
             'act' => $client->act(new RestartAction(services: ['sonarr']), 'a-key'),
-            'repair' => $client->repair(Repair::offer()),
+            'repair' => $client->repair(Repair::offer(), 'a-key'),
             'logs' => $client->logs(Logs::ofService('sonarr', 3)),
             'follow' => $client->whatBecameOf('a-job'),
             'let go' => $client->letGoOf('a-job'),
