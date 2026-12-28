@@ -19,6 +19,7 @@ use Modules\Kernel\Api\Wanted;
 use Modules\Kernel\Api\WhereAMemberStands;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\TheWord;
+use Modules\Sdk\Internal\WhatTheHouseholdIsRemarkedOn;
 use Modules\Sdk\Internal\WhatWasAskedFor;
 use Modules\Sdk\Internal\Wire;
 
@@ -126,8 +127,9 @@ final readonly class Households
     /**
      * Everybody the media server holds an account for, and whether each has taken it up.
      *
-     * The same payload read for its people rather than its requests. Only the
-     * name and `claimed` are read: what a member may watch and ask for stays
+     * The same payload read for its people rather than its requests, with what
+     * the stack remarks about them. Of each member the name, `claimed` and
+     * `standing` are read: what a member may watch and ask for stays
      * the core's, for the reasons the unread rows give.
      *
      * @param Envelope<mixed> $envelope the `household` envelope, as the client returned it
@@ -150,7 +152,10 @@ final readonly class Households
             $members[] = self::member($row, $position);
         }
 
-        return TheMembers::of(...$members);
+        return TheMembers::of(...$members)->remarkedOn(
+            WhatTheHouseholdIsRemarkedOn::remarksIn($data),
+            WhatTheHouseholdIsRemarkedOn::inTheWayIn($data),
+        );
     }
 
     /**

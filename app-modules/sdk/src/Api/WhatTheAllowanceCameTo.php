@@ -8,13 +8,10 @@ use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\HouseholdEnvelope;
-use Modules\Kernel\Api\Sentence;
-use Modules\Kernel\Api\Sentences;
 use Modules\Kernel\Api\TheAllowanceAsChanged;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
-use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
-use Modules\Sdk\Internal\WhatEachObstacleSaid;
+use Modules\Sdk\Internal\WhatTheHouseholdIsRemarkedOn;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -26,21 +23,11 @@ final readonly class WhatTheAllowanceCameTo
     public static function in(Envelope $envelope): TheAllowanceAsChanged
     {
         $data = self::payload($envelope);
-        $inTheWay = [];
-        $noted = [];
-
-        foreach (InTheOrderSent::rows(Required::rows($data, WireField::Findings, HouseholdIsUnreadable::missing(WireField::Findings))) as $position => $obstacle) {
-            $inTheWay[] = WhatEachObstacleSaid::named($obstacle, HouseholdIsUnreadable::finding($position));
-        }
-
-        foreach (InTheOrderSent::rows(Required::rows($data, WireField::Noted, HouseholdIsUnreadable::missing(WireField::Noted))) as $position => $note) {
-            $noted[] = self::note($note, $position);
-        }
 
         return TheAllowanceAsChanged::said(
             WhetherItWasRehearsed::said(Required::flag($data, WireField::Rehearsed, HouseholdIsUnreadable::missing(WireField::Rehearsed))),
-            Sentences::of(...$noted),
-            ...$inTheWay,
+            WhatTheHouseholdIsRemarkedOn::remarksIn($data),
+            ...WhatTheHouseholdIsRemarkedOn::inTheWayIn($data),
         );
     }
 
@@ -63,14 +50,5 @@ final readonly class WhatTheAllowanceCameTo
     private static function data(Envelope $envelope): mixed
     {
         return HouseholdEnvelope::in($envelope)->data;
-    }
-
-    private static function note(mixed $note, int $position): Sentence
-    {
-        if (! Required::isText($note)) {
-            throw HouseholdIsUnreadable::note($position);
-        }
-
-        return Sentence::of($note);
     }
 }

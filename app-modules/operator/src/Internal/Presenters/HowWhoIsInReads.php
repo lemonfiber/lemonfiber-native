@@ -31,11 +31,17 @@ final readonly class HowWhoIsInReads
         foreach ($members as $member) {
             $rows[] = new AMemberAsShown(
                 name: $member->name(),
-                standingSaid: $member->stands()->saidOnTheScreen(),
+                standingSaid: $member->saidOnTheScreen(),
             );
         }
 
-        return new WhoIsInTurnedOutToBe(HowTheReadingWent::itCameBack(), $rows);
+        $remarks = [];
+
+        foreach ($members->remarks() as $remark) {
+            $remarks[] = $remark->shown();
+        }
+
+        return new WhoIsInTurnedOutToBe(HowTheReadingWent::itCameBack(), $rows, $remarks, new HowAnObstacleReads()->all($members->whatStoodInTheWay()));
     }
 
     /** It did not, and this is what the operator met. */

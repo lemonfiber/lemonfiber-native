@@ -375,6 +375,8 @@ return [
             'declined' => 'Invited, and they turned the invitation down',
             'active' => 'In the household',
             'suspended' => 'In the household, with their account switched off',
+            'unclaimed' => 'Has an account nobody has claimed yet',
+            'unclaimed_and_off' => 'Has an account nobody has claimed, and it is switched off',
         ],
         'nobody_in' => 'Nobody has an account on the media server yet',
         'would_take_it_off' => 'Reset :name\'s password',
@@ -434,6 +436,7 @@ return [
         'who' => 'For whom',
         'everybody' => 'The whole household',
         'one_member' => 'One member',
+        'not_claimed' => ':name (not claimed)',
         'members_unread' => 'The members could not be read, so only the whole household can be chosen.',
         'policy_is' => 'What happens to what is asked for: :choice',
         'policy' => [

@@ -26,6 +26,7 @@ use Modules\Kernel\Api\TheMembers;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatWasHeardFromAJob;
+use Modules\Kernel\Api\WhereAMemberStands;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\WhatTheHouseholdIsAllowed;
@@ -174,6 +175,18 @@ it('draws the members to choose from once somebody is chosen, and not once the w
 
     expect($somebody->offers())->toContain('alex', 'robin')
         ->and($everybody->offers())->not->toContain('alex');
+});
+
+it('offers a member whose account nobody has claimed too, marked as such, and chooses them by their name', function (): void {
+    $inviting = AStackThatInvites::answering()->holding(TheMembers::of(AMember::joined('alex'), AMember::stillInvited('sam', WhereAMemberStands::Active)));
+    $screen = theAllowanceChangeScreen(aStackThatChangesWhatIsAllowed(), $inviting);
+    $screen->forAMember();
+    $offers = WhatTheDeviceWouldDraw::by($screen)->offers();
+    $screen->forSomebody('sam');
+
+    expect($offers)->toContain('alex', __('stacks.allowance_change.not_claimed', ['name' => 'sam']))
+        ->and($offers)->not->toContain('sam', __('stacks.allowance_change.not_claimed', ['name' => 'alex']))
+        ->and($screen->who)->toBe('sam');
 });
 
 it('marks the policy chosen, and leaving it as it is on its own chip', function (): void {

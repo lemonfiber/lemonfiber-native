@@ -14,11 +14,13 @@ use function iterator_to_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\AMember;
+use Modules\Kernel\Api\AnObstacleNamed;
 use Modules\Kernel\Api\Code;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\KindOfRequest;
 use Modules\Kernel\Api\Requested;
 use Modules\Kernel\Api\RequestIsUnnamed;
+use Modules\Kernel\Api\Sentence;
 use Modules\Kernel\Api\TheMembers;
 use Modules\Kernel\Api\TurnedDown;
 use Modules\Kernel\Api\Waiting;
@@ -753,6 +755,30 @@ it('refuses to say who is in where the stack could not read the household, or th
         ->and(fn(): string => whoWasFoundIn(new Envelope(1, 'household', 'a house')))->toThrow(HouseholdIsUnreadable::class, 'no `data`')
         ->and(fn(): string => whoWasFoundIn(householdSaying(['available' => true])))->toThrow(HouseholdIsUnreadable::class, 'no `members`');
 });
+
+it('reads what the stack remarks about the household, and what it could not read of it, beside who is in', function (): void {
+    $data = [
+        ...aHouseholdOf([aMember('Robin', [])]),
+        'noted' => ['Nobody has claimed Sam\'s account.', 'Robin has used their limit.'],
+        'findings' => [['code' => 'HOUSE-1', 'said' => 'The requests could not be read.', 'remedy' => 'Start the request service']],
+    ];
+    $members = Households::whoIsIn(householdSaying($data));
+    $remarks = array_map(static fn(Sentence $remark): string => $remark->shown(), iterator_to_array($members->remarks(), preserve_keys: false));
+    $inTheWay = array_map(static fn(AnObstacleNamed $one): array => [$one->code()->shown(), $one->said()->shown(), $one->remedy()->action()], iterator_to_array($members->whatStoodInTheWay(), preserve_keys: false));
+
+    expect($remarks)->toBe(['Nobody has claimed Sam\'s account.', 'Robin has used their limit.'])
+        ->and($inTheWay)->toBe([['HOUSE-1', 'The requests could not be read.', 'Start the request service']])
+        ->and(WhatTheContractAccepts::complaintsAbout('HouseholdEnvelope', ['api_version' => 1, 'kind' => 'household', 'data' => $data]))->toBe([]);
+});
+
+it('refuses remarks or findings it cannot read, rather than leaving them out', function (array $spoiled, string $said): void {
+    expect(static fn(): TheMembers => Households::whoIsIn(householdSaying([...aHouseholdOf([]), ...$spoiled])))->toThrow(HouseholdIsUnreadable::class, $said);
+})->with([
+    'no remarks at all' => [['noted' => null], 'noted'],
+    'a remark that is not words' => [['noted' => ['fine', 3]], '1'],
+    'no findings at all' => [['findings' => null], 'findings'],
+    'a finding that is not one' => [['findings' => ['broken']], '0'],
+]);
 
 it('refuses a member it cannot tell by name, or cannot tell joined from invited, and says which', function (): void {
     $table = [

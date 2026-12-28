@@ -28,8 +28,12 @@
         </x-design::chips>
         @if ($this->choosingAMember)
             <x-design::chips>
-                @forelse ($this->whoMayBeChosen()->members as $name)
-                    <x-design::chip :label="$name" :tap="$this->tapping('forSomebody', $name)" :chosen="$this->who === $name" />
+                @forelse ($this->whoMayBeChosen()->members as $member)
+                    <x-design::chip
+                        :label="$member->claimed ? $member->name : __('stacks.allowance_change.not_claimed', ['name' => $member->name])"
+                        :tap="$this->tapping('forSomebody', $member->name)"
+                        :chosen="$this->who === $member->name"
+                    />
                 @empty
                     {{-- Nothing: the stack listed nobody, which the note below says where it could not read them. --}}
                 @endforelse
