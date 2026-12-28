@@ -18,19 +18,21 @@
     {{-- The count first, because it is the size of the evening, and then the
          names — an operator deciding at eleven at night reads *four services*
          before they read which four. --}}
-    <x-design::body>{{ trans_choice('updates.would_change', $this->wouldChange()) }}</x-design::body>
+    @if ($this->wouldChange() > 0)
+        <x-design::body>{{ trans_choice('updates.would_change', $this->wouldChange()) }}</x-design::body>
 
-    <x-design::section>
-        @forelse ($this->asking()->changing() as $service)
-            <x-design::row :headline="$service->named()" />
-        @empty
-            {{-- Unreachable while an offer needs a service that would move,
-                 and written anyway: `F6` wants the empty case to be the same
-                 edit as the loop, so a change to that rule cannot silently
-                 turn *it changes nothing* into a blank space. --}}
-            <x-design::row :headline="__('updates.changes_nothing')" />
-        @endforelse
-    </x-design::section>
+        <x-design::section>
+            @forelse ($this->asking()->changing() as $service)
+                <x-design::row :headline="$service->named()" />
+            @empty
+                {{-- Unreachable while the branch above guards it. --}}
+                <x-design::row :headline="__('updates.changes_nothing')" />
+            @endforelse
+        </x-design::section>
+    @endif
+    @if ($this->wouldMove()->backsUpFirst)
+        <x-design::note>{{ __('updates.backs_up_first') }}</x-design::note>
+    @endif
 
     <x-operator::moves-in-place :moves="$this->wouldMove()->moves" />
 
@@ -109,14 +111,24 @@
          operator to read silence, and silence is also what a screen that
          forgot the field produces. --}}
     @if ($this->answer()->offer !== null)
-        <x-design::heading>{{ trans_choice('updates.behind', $this->answer()->offer->changing()->count()) }}</x-design::heading>
-        <x-design::note>{{ __('updates.newer_in', ['version' => $this->answer()->running]) }}</x-design::note>
+        @if ($this->answer()->brings->services > 0)
+            <x-design::heading>{{ trans_choice('updates.behind', $this->answer()->brings->services) }}</x-design::heading>
+            <x-design::note>{{ __('updates.newer_in', ['version' => $this->answer()->running]) }}</x-design::note>
+        @else
+            {{-- Every service of the stack's own is where its pins name, and
+                 a plugin of it is not. --}}
+            <x-design::heading>{{ __('updates.pins.updates-available') }}</x-design::heading>
+            <x-design::note>{{ __('updates.running_on', ['version' => $this->answer()->running]) }}</x-design::note>
+        @endif
     @else
         <x-design::heading>{{ __($this->answer()->pinsSaid) }}</x-design::heading>
         <x-design::note>{{ __('updates.running_on', ['version' => $this->answer()->running]) }}</x-design::note>
         @if ($this->answer()->notOffered !== '')
             <x-design::note>{{ __($this->answer()->notOffered) }}</x-design::note>
         @endif
+        {{-- An update the stack named and will not take is said with its
+             reason here, since there is no confirmation to say it on. --}}
+        <x-operator::moves-in-place :moves="$this->answer()->stays" />
     @endif
 
     @if ($this->answer()->runningWasWithdrawn)
@@ -139,13 +151,22 @@
 
     @if ($this->answer()->offer !== null)
         {{-- One offer, for the stack: it moves each service onto the version
-             its build pins, and the confirmation names which services. --}}
+             its build pins and brings each plugin to its copy, and the
+             confirmation names which. --}}
         <x-design::card>
-            <x-design::body>{{ trans_choice('updates.would_change', $this->answer()->offer->changing()->count()) }}</x-design::body>
+            @if ($this->answer()->brings->services > 0)
+                <x-design::body>{{ trans_choice('updates.would_change', $this->answer()->brings->services) }}</x-design::body>
+            @endif
+            @if ($this->answer()->brings->updates > 0)
+                <x-design::body>{{ trans_choice('updates.plugins.behind', $this->answer()->brings->updates) }}</x-design::body>
+            @endif
+            @if ($this->answer()->brings->moves > 0)
+                <x-design::body>{{ trans_choice('updates.moves.waiting', $this->answer()->brings->moves) }}</x-design::body>
+            @endif
             {{-- Drawn whether or not it can be used, so a kept reading never
                  hides what a fresh one would offer; beside it, until then,
                  why it waits and how old the reading is. --}}
-            <x-operator::offered-action :label="trans_choice('updates.take_them', $this->answer()->offer->changing()->count())" tap="wouldYouLike()" :offer="$this->offered($this->answer()->offer)" :disabled="$this->answer()->keptAgo !== null" />
+            <x-operator::offered-action :label="$this->answer()->brings->bringsPlugins() ? __('updates.take_it') : trans_choice('updates.take_them', $this->answer()->brings->services)" tap="wouldYouLike()" :offer="$this->offered($this->answer()->offer)" :disabled="$this->answer()->keptAgo !== null" />
             @if ($this->answer()->keptAgo !== null)
                 <x-design::note>{{ __('connection.usable_once_the_stack_answers', ['ago' => trans_choice($this->answer()->keptAgo->said, $this->answer()->keptAgo->count)]) }}</x-design::note>
             @endif
@@ -163,6 +184,8 @@
              household will notice is what makes it a decision. --}}
         <x-design::card>
             <x-design::strong>{{ __('updates.what_it_changed', ['version' => $this->answer()->inUse->version]) }}</x-design::strong>
+
+            <x-operator::what-a-release-asks :notices="$this->answer()->inUse->notices" />
 
             @if ($this->answer()->inUse->deliversSaid !== null)
                 <x-design::body>{{ $this->answer()->inUse->deliversSaid }}</x-design::body>
@@ -202,6 +225,8 @@
             @if ($release->wasWithdrawn)
                 <x-design::note>{{ __('updates.withdrawn') }}</x-design::note>
             @endif
+
+            <x-operator::what-a-release-asks :notices="$release->notices" />
 
             {{-- Said as the stack said it: this app composes nothing, and a
                  release the stack had nothing to say about says so rather than
@@ -283,6 +308,31 @@
 
         <x-operator::guards-moved :guards="$this->lastUpdate()->took->guards" />
 
+        @forelse ($this->lastUpdate()->took->stillDown as $down)
+            <x-operator::entry>
+                @if ($loop->first)
+                    <x-design::heading>{{ __('updates.still_down.heading') }}</x-design::heading>
+                    <x-operator::note>{{ __('updates.still_down.why') }}</x-operator::note>
+                @endif
+                <x-design::body>{{ $down->service }}</x-design::body>
+                <x-operator::note>{{ $down->because }}</x-operator::note>
+            </x-operator::entry>
+        @empty
+            {{-- Everything it stopped for the backup started again. --}}
+        @endforelse
+
+        @forelse ($this->lastUpdate()->took->stoppedAgain as $service)
+            <x-operator::entry>
+                @if ($loop->first)
+                    <x-design::heading>{{ __('updates.stopped_again.heading') }}</x-design::heading>
+                    <x-operator::note>{{ __('updates.stopped_again.why') }}</x-operator::note>
+                @endif
+                <x-design::body>{{ $service }}</x-design::body>
+            </x-operator::entry>
+        @empty
+            {{-- Everything it started ran before the update. --}}
+        @endforelse
+
         @forelse ($this->lastUpdate()->took->applied as $took)
             <x-design::card>
                 <x-design::strong>{{ $took->service }}</x-design::strong>
@@ -310,7 +360,9 @@
                 @endif
             </x-design::card>
         @empty
-            <x-design::body>{{ __('updates.touched_nothing') }}</x-design::body>
+            @if (! $this->lastUpdate()->took->broughtAPlugin)
+                <x-design::body>{{ __('updates.touched_nothing') }}</x-design::body>
+            @endif
         @endforelse
     @endif
 

@@ -17,6 +17,7 @@ final readonly class TheWordsTurnedOutToBe
      * @param string|null        $askingMet   what stood in the way of asking for the word searched for, as a key, where something did
      * @param bool               $onAScreen   whether these are the words one screen draws, rather than the whole glossary
      * @param string             $notExplained the words that screen draws that the glossary has no entry for, as they came and listed, or nothing
+     * @param ?ARefusalAsShown   $askingRefused what the stack said, where it answered the asking with a problem
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -27,5 +28,6 @@ final readonly class TheWordsTurnedOutToBe
         public ?string $askingMet = null,
         public bool $onAScreen = false,
         public string $notExplained = '',
+        public ?ARefusalAsShown $askingRefused = null,
     ) {}
 }

@@ -6,6 +6,7 @@ namespace Modules\Sdk\Tests\Internal;
 
 use function array_column;
 use function array_filter;
+use function array_map;
 use function basename;
 use function count;
 use function dirname;
@@ -182,7 +183,7 @@ it('reads an answer holding no problem with a sentence in it as a stack that did
     expect(whatTheRefusalSaidInItsWords($why))->toEqual(KindOfObstacle::StackDidNotAnswer->name);
 })->with([
     'a sentence with no problem around it' => [RequestFailed::from('/api/actions/restore', 500, 'This machine would not supply the randomness a job needs to be named.')],
-    'a problem with a blank summary' => [aProblemTheStackSent(500, ['summary' => ' '])],
+    'a page from whatever stands in front of the stack' => [RequestFailed::from('/api/actions/restore', 502, '<html><body>Bad gateway</body></html>')],
     'a problem missing its remedies' => [aProblemTheStackSent(500, ['remedies' => null])],
     'nothing at all' => [refusedWith(500)],
 ]);
@@ -273,8 +274,8 @@ it('reads a code it does not know by the status it came with, and never as other
 
     expect($unknown(401)->kind())->toBe(KindOfObstacle::CredentialWasRefused)
         ->and($unknown(403)->kind())->toBe(KindOfObstacle::NotForThisAccount)
-        ->and($unknown(409)->kind())->toBe(KindOfObstacle::StackDidNotAnswer)
-        ->and($unknown(400)->kind())->toBe(KindOfObstacle::StackDidNotAnswer);
+        ->and($unknown(409)->kind())->toBe(KindOfObstacle::StackRefused)
+        ->and($unknown(400)->kind())->toBe(KindOfObstacle::StackRefused);
 });
 
 it('answers a conflict naming a code it does not know in the stack\'s own words', function (): void {
@@ -338,7 +339,7 @@ function whatTheRefusalOfAMovedYesSaid(RefusalCode $moved, CertificateWasRefused
 
 it('reads a yes refused with the code it is told means moved in the stack\'s words, and any other as what was met', function (): void {
     expect(whatTheRefusalOfAMovedYesSaid(RefusalCode::UpdateMoved, refusedFor(RefusalCode::UpdateMoved)))->toBe('moved: The stack said no.')
-        ->and(whatTheRefusalOfAMovedYesSaid(RefusalCode::UpdateMoved, refusedFor(RefusalCode::RestartMoved)))->toBe(KindOfObstacle::StackDidNotAnswer->name)
+        ->and(whatTheRefusalOfAMovedYesSaid(RefusalCode::UpdateMoved, refusedFor(RefusalCode::RestartMoved)))->toBe(KindOfObstacle::StackRefused->name)
         ->and(whatTheRefusalOfAMovedYesSaid(RefusalCode::UpdateMoved, CertificateWasRefused::whenAsking('/api/actions/update', str_repeat('b', 64), str_repeat('a', 64))))
         ->toBe(KindOfObstacle::StackIsNotTheOnePaired->name);
 });
@@ -353,4 +354,25 @@ it('decides every code the contract names in exactly one place', function (): vo
 
     expect($placedNames)->toEqualCanonicalizing(array_column(RefusalCode::cases(), 'name'))
         ->and($placed)->toHaveCount(count(RefusalCode::cases()));
+});
+
+it('says the stack refused it, by its code, where its problem carries no sentence, whatever status it came with', function (int $status): void {
+    $refused = WhatARefusalMeant::obstacle(aProblemTheStackSent($status, ['code' => 'NEWER-1', 'summary' => ' ']));
+
+    expect($refused)->toEqual(Obstacle::refusedAs('NEWER-1'))
+        ->and(whatTheRefusalSaidInItsWords(aProblemTheStackSent($status, ['code' => 'NEWER-1', 'summary' => ' '])))->toEqual(KindOfObstacle::StackRefused->name);
+})->with([400, 404, 409, 418, 429, 500, 502, 503]);
+
+it('never says silence of an answer that is the stack\'s own problem, whatever its status and code', function (): void {
+    $silent = [];
+
+    foreach ([400, 401, 403, 404, 409, 418, 429, 500, 502, 503] as $status) {
+        foreach ([...array_map(static fn(RefusalCode $code): string => $code->value, RefusalCode::cases()), 'NEWER-1'] as $code) {
+            if (WhatARefusalMeant::obstacle(aProblemTheStackSent($status, ['code' => $code]))->is(KindOfObstacle::StackDidNotAnswer)) {
+                $silent[] = sprintf('%s at %d', $code, $status);
+            }
+        }
+    }
+
+    expect($silent)->toBe([]);
 });

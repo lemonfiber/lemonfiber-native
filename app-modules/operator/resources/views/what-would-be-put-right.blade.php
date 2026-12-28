@@ -12,8 +12,7 @@
         {{-- Both sentences come off the obstacle, so this screen cannot
              describe a condition differently from the one next to it. --}}
         <x-design::notice tone="unknown">
-            <x-design::strong>{{ __($this->offer()->stands->went->met, $this->offer()->stands->went->filling()) }}</x-design::strong>
-            <x-design::body>{{ __($this->offer()->stands->went->remedy, $this->offer()->stands->went->filling()) }}</x-design::body>
+            <x-operator::what-was-met :went="$this->offer()->stands->went" />
         </x-design::notice>
 
         {{-- The action stays on the screen and the failure is reported
@@ -65,8 +64,7 @@
             <x-design::action :label="__('health.ask_again')" tap="askAgain()" tone="tonal" />
         @elseif (! $this->done()->stands->went->cameBack())
             <x-design::notice tone="unknown">
-                <x-design::strong>{{ __($this->done()->stands->went->met, $this->done()->stands->went->filling()) }}</x-design::strong>
-                <x-design::body>{{ __($this->done()->stands->went->remedy, $this->done()->stands->went->filling()) }}</x-design::body>
+                <x-operator::what-was-met :went="$this->done()->stands->went" />
             </x-design::notice>
 
             {{-- The sharper half of it: this obstacle stands

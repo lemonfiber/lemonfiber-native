@@ -191,9 +191,9 @@ trait ProposesAChange
     }
 
     /**
-     * The proposal, where it is about this row and came back: what a change
-     * agreed to once the downloads land came to, once it was made, and the
-     * review open for this row otherwise.
+     * The proposal, where it is about this row: what a change agreed to once
+     * the downloads land came to, once it was made, and the review open for
+     * this row otherwise, or what stood in the way of either.
      *
      * Asked per row rather than held once and compared in the template,
      * because a control inside a listing acts on the row it is drawn beside —
@@ -203,13 +203,18 @@ trait ProposesAChange
     public function proposalFor(string $key): ?WhatAChangeTurnedOutToBe
     {
         $landed = $this->landing();
-        $proposed = $landed->key === $key && $landed->came instanceof WhatAChangeTurnedOutToBe ? $landed->came : $this->proposed;
 
-        if (!$proposed instanceof WhatAChangeTurnedOutToBe || $proposed->key !== $key || ! $proposed->went->cameBack()) {
-            return null;
+        if ($landed->key === $key && $landed->came instanceof WhatAChangeTurnedOutToBe) {
+            return $landed->came;
         }
 
-        return $proposed;
+        $proposed = $this->proposed;
+
+        return match (true) {
+            ! $proposed instanceof WhatAChangeTurnedOutToBe => null,
+            $proposed->went->cameBack() => $proposed->key === $key ? $proposed : null,
+            default => $this->changing === $key ? $proposed : null,
+        };
     }
 
     /** What the setting holds to open it with, or nothing where this screen offers no control for it. */

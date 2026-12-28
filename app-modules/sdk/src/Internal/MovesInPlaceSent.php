@@ -13,8 +13,11 @@ use function is_array;
 
 use Modules\Kernel\Api\AMoveInPlace;
 use Modules\Kernel\Api\APluginId;
+use Modules\Kernel\Api\AVersionStep;
 use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\TheCopyInstalled;
 use Modules\Kernel\Api\TheMovesInPlace;
+use Modules\Kernel\Api\TheVersionSteps;
 use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Sdk\Api\NamesAWireField;
@@ -23,15 +26,15 @@ use Modules\Sdk\Api\WireField;
 use Modules\Sdk\Api\WireMoment;
 
 /**
- * Moves in place, read into the kernel's shape.
+ * Moves in place and plugin updates, read into the kernel's shape.
  *
- * On offer on a start and on an update, and as an update tried them, each
+ * On offer on a start and on an update, and as an act tried them, each
  * refused with the refusal the caller hands it.
  */
 final readonly class MovesInPlaceSent
 {
     /**
-     * The moves on offer, in the stack's order.
+     * The moves and the plugin updates on offer, in the stack's order.
      *
      * @param array<array-key, mixed> $data
      */
@@ -54,14 +57,14 @@ final readonly class MovesInPlaceSent
                 throw $refused;
             }
 
-            $moves[] = self::move($row, $refused);
+            $moves[] = self::onOffer($row, $refused);
         }
 
         return TheMovesInPlace::these(...$moves);
     }
 
     /**
-     * What became of each move an update tried, in the stack's order.
+     * What became of each move and each plugin update an update tried, in the stack's order.
      *
      * @param array<array-key, mixed> $data
      */
@@ -71,7 +74,7 @@ final readonly class MovesInPlaceSent
     }
 
     /**
-     * What became of each of lemonfiber's own guards an act moved, or on a rehearsal would move, in the stack's order.
+     * What became of each of lemonfiber's own guards an act moved or updated, or on a rehearsal would, in the stack's order.
      *
      * @param array<array-key, mixed> $data
      */
@@ -123,7 +126,60 @@ final readonly class MovesInPlaceSent
     }
 
     /**
-     * One move: the stack's own service, the plugin that would take its place, and what its install asks apart from the offer.
+     * One on offer: the move or the update, what its install asks apart from the offer, and what an update knows of the copy it replaces.
+     *
+     * @param array<array-key, mixed> $row
+     */
+    private static function onOffer(array $row, InvalidArgumentException $refused): AMoveInPlace
+    {
+        $move = self::move($row, $refused);
+
+        return $move->asking(ShapesTakenSent::apart($row, $refused))->updating(TheCopyInstalled::known(
+            $move->installed()->version(),
+            Optional::text($row, PluginWireField::ShippedIn, $refused),
+            Optional::text($row, WireField::Withdrawn, $refused),
+        )->moving(self::steps($row, $refused)));
+    }
+
+    /**
+     * Each service of the plugin the update moves to another version.
+     *
+     * @param array<array-key, mixed> $row
+     */
+    private static function steps(array $row, InvalidArgumentException $refused): TheVersionSteps
+    {
+        $steps = [];
+
+        foreach (Optional::rows($row, WireField::Changes, $refused) as $change) {
+            if (! is_array($change)) {
+                throw $refused;
+            }
+
+            $steps[] = self::step($change, $refused);
+        }
+
+        return TheVersionSteps::these(...$steps);
+    }
+
+    /**
+     * One service the update moves to another version, or that the stack will not move and why.
+     *
+     * @param array<array-key, mixed> $change
+     */
+    private static function step(array $change, InvalidArgumentException $refused): AVersionStep
+    {
+        $service = ServiceId::called(Required::text($change, WireField::Service, $refused));
+        $from = Required::text($change, PluginWireField::Current, $refused);
+        $to = Required::text($change, WireField::Target, $refused);
+        $step = Required::flag($change, WireField::Refused, $refused)
+            ? AVersionStep::refused($service, $from, $to, Required::text($change, WireField::Because, $refused))
+            : AVersionStep::of($service, $from, $to);
+
+        return Required::flag($change, PluginWireField::Irreversible, $refused) ? $step->permanently() : $step;
+    }
+
+    /**
+     * One move or one update: the service, the plugin, and the version the update replaces, or none where the plugin moves in place.
      *
      * @param array<array-key, mixed> $row
      */
@@ -132,6 +188,6 @@ final readonly class MovesInPlaceSent
         return AMoveInPlace::of(
             ServiceId::called(Required::text($row, WireField::Service, $refused)),
             APluginId::called(Required::text($row, WireField::Plugin, $refused)),
-        )->asking(ShapesTakenSent::apart($row, $refused));
+        )->updating(TheCopyInstalled::at(Optional::text($row, WireField::From, $refused)));
     }
 }

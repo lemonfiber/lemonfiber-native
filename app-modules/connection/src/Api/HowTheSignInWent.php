@@ -74,6 +74,9 @@ enum HowTheSignInWent: string
     /** Too many wrong attempts; the door has stopped listening for a while. */
     case TooManyAttempts = 'too_many_attempts';
 
+    /** The stack answered with a problem, so nothing is known about the password. */
+    case TheStackRefused = 'stack_refused';
+
     /** Nothing came back, so nothing is known about the password. */
     case StackDidNotAnswer = 'no_answer';
 
@@ -283,7 +286,7 @@ enum HowTheSignInWent: string
         return match ($this) {
             self::NotYet, self::SignedOut, self::SignedOutUnheard, self::CredentialWasRefused, self::ThePairWasRefused, self::InvitationWasNotOpen, self::ChosenPasswordWasTooShort => Standing::Actionable,
             self::SignedIn => Standing::Suppressed,
-            self::TooManyAttempts, self::StackDidNotAnswer, self::ConnectionWasTurnedAway, self::AnswerCouldNotBeRead, self::TheMediaServerDidNotAnswer => Standing::Guided,
+            self::TooManyAttempts, self::StackDidNotAnswer, self::TheStackRefused, self::ConnectionWasTurnedAway, self::AnswerCouldNotBeRead, self::TheMediaServerDidNotAnswer => Standing::Guided,
             self::NoStoreOnThisDevice, self::TheStoreWouldNotOpen => Standing::Actionable,
             // `Guided` rather than `Actionable`, which is the distinction that
             // makes the distinction worth having: the operator must act, and not here.
@@ -371,6 +374,7 @@ enum HowTheSignInWent: string
             KindOfObstacle::InvitationNotOpen => self::InvitationWasNotOpen,
             KindOfObstacle::ChosenPasswordTooShort => self::ChosenPasswordWasTooShort,
             KindOfObstacle::MediaServerDidNotAnswer => self::TheMediaServerDidNotAnswer,
+            KindOfObstacle::StackRefused => self::TheStackRefused,
             KindOfObstacle::StackDidNotAnswer,
             KindOfObstacle::DeviceHasNoNetwork,
             KindOfObstacle::VersionsDisagree,

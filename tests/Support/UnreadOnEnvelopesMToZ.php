@@ -160,12 +160,20 @@ final readonly class UnreadOnEnvelopesMToZ
             'because' => WhatThisAppDoesNotRead::NEVER_ASKED_FOR_A_REHEARSAL,
         ],
         [
+            'path' => 'UninstallEnvelope.removal.not_backed_up',
+            'because' => 'Whether no copy was made of the configuration it destroyed, because no file was there. No `N` requirement asks the app to say so, for `AdoptionEnvelope.not_backed_up`\'s reason.',
+        ],
+        [
             'path' => 'UninstallEnvelope.rehearsed',
             'because' => WhatThisAppDoesNotRead::NEVER_ASKED_FOR_A_REHEARSAL,
         ],
         [
             'path' => 'UpdateEnvelope.moves[].configured_by',
             'because' => 'As `LifecycleEnvelope.moves[].configured_by`: `N2-R31` asks an update\'s confirmation to name each move\'s service and the plugin that would take its place, which are read, and no `N` requirement asks it to name the adapter that writes the moved service\'s configuration (`N1-R17`).',
+        ],
+        [
+            'path' => 'UpdateEnvelope.moves[].changes[].jump',
+            'because' => 'As `LifecycleEnvelope.moves[].changes[].jump`: the versions the step moves between are read, and its size is not asked for (`N1-R17`).',
         ],
         [
             'path' => 'UpdateEnvelope.unvetted',

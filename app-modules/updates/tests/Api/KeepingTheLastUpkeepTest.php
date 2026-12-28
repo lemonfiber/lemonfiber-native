@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Modules\Updates\Tests\Api;
 
+use function array_map;
 use function expect;
 use function implode;
 use function it;
+use function iterator_to_array;
 
 use Modules\Kernel\Api\AgainstThePins;
+use Modules\Kernel\Api\AMoveInPlace;
+use Modules\Kernel\Api\APluginId;
+use Modules\Kernel\Api\AVersionStep;
 use Modules\Kernel\Api\Code;
 use Modules\Kernel\Api\HowServicesTookIt;
 use Modules\Kernel\Api\HowTheNotesStand;
@@ -19,13 +24,18 @@ use Modules\Kernel\Api\Release;
 use Modules\Kernel\Api\Releases;
 use Modules\Kernel\Api\SealedPayload;
 use Modules\Kernel\Api\SealedStack;
+use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Shape;
 use Modules\Kernel\Api\StackId;
+use Modules\Kernel\Api\TheCopyInstalled;
+use Modules\Kernel\Api\TheMovesInPlace;
 use Modules\Kernel\Api\TheStackEdits;
+use Modules\Kernel\Api\TheVersionSteps;
 use Modules\Kernel\Api\Unsealed;
 use Modules\Kernel\Api\Upkeep;
 use Modules\Kernel\Api\WhatAReleaseDelivers;
+use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Updates\Api\KeepingTheLastUpkeep;
 use Modules\Updates\Api\WhatWasKeptOfTheUpkeep;
 
@@ -34,6 +44,7 @@ use function str_repeat;
 
 use Tests\Support\Fakes\ASealInMemory;
 use Tests\Support\Fakes\ReadingsInMemory;
+use Tests\Support\TheUpkeepScreenOfTheLoft;
 use Tests\Support\WhatIsKeptOfUpdates;
 
 /** The moment a kept reading in these tests was read at. */
@@ -61,7 +72,7 @@ function secondsAfterTheUpkeepWasRead(int $seconds): Instant
 function everythingTheReleaseSays(Release $release): string
 {
     return sprintf(
-        '%s(%s%s,%s)',
+        '%s(%s%s,%s,asks[%s])',
         $release->version(),
         $release->theHouseholdWouldNotice() ? 'noticed' : 'unnoticed',
         $release->wasWithdrawn() ? ',withdrawn' : '',
@@ -69,6 +80,7 @@ function everythingTheReleaseSays(Release $release): string
             said: static fn(string $prose): Code => Code::of($prose),
             saidNothing: static fn(): Code => Code::of('nothing said'),
         )->shown(),
+        implode('|', iterator_to_array($release->asks(), preserve_keys: false)),
     );
 }
 
@@ -128,8 +140,8 @@ it('keeps a reading sealed, and hands it back whole on opening as of when it was
 
     expect(whetherTheUpkeepWasKept($kept->keeping->keep(theStackTheUpkeepIsKeptFor(), WhatIsKeptOfUpdates::aReadingWithEveryPart(), secondsAfterTheUpkeepWasRead(0))))->toBe('kept')
         ->and(whatTheUpdatesScreenOpensOn($kept->keeping->lastKept(theStackTheUpkeepIsKeptFor())))->toBe(
-            'as of 0: updates-available | stale | 4.1.0(noticed,Adds series search.) | 4.0.16(unnoticed,withdrawn,nothing said)'
-            . ' | [jellyfin,sonarr] | [sonarr] | edit(compose.yaml:- PUID=1001' . "\n" . '+ PUID=1000) | on 4.1.0(noticed,Adds series search.) | 0 took it',
+            'as of 0: updates-available | stale | 4.1.0(noticed,Adds series search.,asks[Go back to 4.0.16 first.|Do not reset it.]) | 4.0.16(unnoticed,withdrawn,nothing said,asks[])'
+            . ' | [jellyfin,sonarr] | [sonarr] | edit(compose.yaml:- PUID=1001' . "\n" . '+ PUID=1000) | on 4.1.0(noticed,Adds series search.,asks[]) | 0 took it',
         );
 });
 
@@ -139,6 +151,26 @@ it('keeps a stack that names no release as one that names none', function (): vo
 
     expect(whatTheUpdatesScreenOpensOn($kept->keeping->lastKept(theStackTheUpkeepIsKeptFor())))
         ->toBe('as of 0: current | current | [] | [] | on nothing named | 0 took it');
+});
+
+it('keeps each plugin the update would bring, moved or updated from which version, and none it would refuse', function (): void {
+    $kept = WhatIsKeptOfUpdates::onAPhoneThatSeals();
+    $refused = TheVersionSteps::these(AVersionStep::refused(ServiceId::called('radarr'), '6.0.0', '5.0.0', 'It has been through 6.0.0'));
+    $kept->keeping->keep(theStackTheUpkeepIsKeptFor(), TheUpkeepScreenOfTheLoft::anEveningWorthSpending()->moving(TheMovesInPlace::these(
+        AMoveInPlace::of(ServiceId::called('jellyfin'), APluginId::called('plugin-jellyfin')),
+        AMoveInPlace::of(ServiceId::called('seerr'), APluginId::called('plugin-seerr'))->updating(TheCopyInstalled::at('0.19.2')),
+        AMoveInPlace::of(ServiceId::called('radarr'), APluginId::called('plugin-radarr'))->updating(TheCopyInstalled::at('0.19.2')->moving($refused)),
+    ), WhatBecameOfTheMovesInPlace::none()), secondsAfterTheUpkeepWasRead(0));
+
+    $plugins = $kept->keeping->lastKept(theStackTheUpkeepIsKeptFor())->either(
+        kept: static fn(Upkeep $upkeep): Code => Code::of(implode(',', array_map(
+            static fn(AMoveInPlace $move): string => sprintf('%s:%s:%s', $move->plugin()->named(), $move->service()->named(), $move->installed()->version()),
+            [...$upkeep->movesInPlace()],
+        ))),
+        nothing: static fn(): Code => Code::of('nothing'),
+    )->shown();
+
+    expect($plugins)->toBe('plugin-jellyfin:jellyfin:,plugin-seerr:seerr:0.19.2');
 });
 
 it('keeps nothing the store could read, and names the stack only by its keyed hash', function (): void {
@@ -228,19 +260,22 @@ it('lets go of a kept reading that opens to something that is not a reading', fu
 })->with([
     'not written as fields at all' => ['not a reading'],
     'a word rather than fields' => ['"current"'],
-    'a field left out' => ['{"pins":"current","history":[],"changing":[],"permanent":[],"notes":"current","edits":[]}'],
-    'pins this build does not know' => ['{"pins":"ahead","history":[],"changing":[],"permanent":[],"notes":"current","edits":[],"running":[]}'],
-    'notes this build does not know' => ['{"pins":"current","history":[],"changing":[],"permanent":[],"notes":"lost","edits":[],"running":[]}'],
-    'pins that are not text' => ['{"pins":1,"history":[],"changing":[],"permanent":[],"notes":"current","edits":[],"running":[]}'],
-    'a history that is not a list' => ['{"pins":"current","history":"none","changing":[],"permanent":[],"notes":"current","edits":[],"running":[]}'],
-    'a release that is not fields' => ['{"pins":"current","history":["4.1.0"],"changing":[],"permanent":[],"notes":"current","edits":[],"running":[]}'],
-    'a release with a blank version' => ['{"pins":"current","history":[{"version":" ","noticeable":true,"withdrawn":false,"delivers":[]}],"changing":[],"permanent":[],"notes":"current","edits":[],"running":[]}'],
-    'a release noticed in a word' => ['{"pins":"current","history":[{"version":"4.1.0","noticeable":"yes","withdrawn":false,"delivers":[]}],"changing":[],"permanent":[],"notes":"current","edits":[],"running":[]}'],
-    'what a release delivers, not in words' => ['{"pins":"current","history":[{"version":"4.1.0","noticeable":true,"withdrawn":false,"delivers":[7]}],"changing":[],"permanent":[],"notes":"current","edits":[],"running":[]}'],
-    'a service that is not named' => ['{"pins":"current","history":[],"changing":[3],"permanent":[],"notes":"current","edits":[],"running":[]}'],
-    'a service named blank' => ['{"pins":"current","history":[],"changing":[" "],"permanent":[],"notes":"current","edits":[],"running":[]}'],
-    'an edit whose line carries no mark' => ['{"pins":"current","history":[],"changing":[],"permanent":[],"notes":"current","edits":[{"path":"compose.yaml","diff":"PUID=1000"}],"running":[]}'],
-    'a release running that is not fields' => ['{"pins":"current","history":[],"changing":[],"permanent":[],"notes":"current","edits":[],"running":["4.1.0"]}'],
+    'a field left out' => ['{"pins":"current","history":[],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[]}'],
+    'pins this build does not know' => ['{"pins":"ahead","history":[],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
+    'notes this build does not know' => ['{"pins":"current","history":[],"changing":[],"permanent":[],"plugins":[],"notes":"lost","edits":[],"running":[]}'],
+    'pins that are not text' => ['{"pins":1,"history":[],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
+    'a history that is not a list' => ['{"pins":"current","history":"none","changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
+    'a release that is not fields' => ['{"pins":"current","history":["4.1.0"],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
+    'a release with a blank version' => ['{"pins":"current","history":[{"version":" ","noticeable":true,"withdrawn":false,"delivers":[],"asks":[]}],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
+    'a release noticed in a word' => ['{"pins":"current","history":[{"version":"4.1.0","noticeable":"yes","withdrawn":false,"delivers":[],"asks":[]}],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
+    'what a release delivers, not in words' => ['{"pins":"current","history":[{"version":"4.1.0","noticeable":true,"withdrawn":false,"delivers":[7],"asks":[]}],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
+    'what a release asks, not in words' => ['{"pins":"current","history":[{"version":"4.1.0","noticeable":true,"withdrawn":false,"delivers":[],"asks":[7]}],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
+    'a service that is not named' => ['{"pins":"current","history":[],"changing":[3],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
+    'a service named blank' => ['{"pins":"current","history":[],"changing":[" "],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":[]}'],
+    'a plugin that is not fields' => ['{"pins":"current","history":[],"changing":[],"permanent":[],"plugins":["plugin-seerr"],"notes":"current","edits":[],"running":[]}'],
+    'a plugin with no version it is updated from' => ['{"pins":"current","history":[],"changing":[],"permanent":[],"plugins":[{"plugin":"plugin-seerr","service":"seerr"}],"notes":"current","edits":[],"running":[]}'],
+    'an edit whose line carries no mark' => ['{"pins":"current","history":[],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[{"path":"compose.yaml","diff":"PUID=1000"}],"running":[]}'],
+    'a release running that is not fields' => ['{"pins":"current","history":[],"changing":[],"permanent":[],"plugins":[],"notes":"current","edits":[],"running":["4.1.0"]}'],
 ]);
 
 it('lets go of the reading kept for one stack, and of no other\'s', function (): void {

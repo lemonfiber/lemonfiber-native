@@ -12,6 +12,7 @@ final readonly class WhyNothingWasSaid
     private function __construct(
         public string $met,
         public string $remedy,
+        public ?ARefusalAsShown $refused = null,
         private ?Obstacle $why = null,
     ) {}
 
@@ -22,7 +23,7 @@ final readonly class WhyNothingWasSaid
 
     public static function because(Obstacle $why): self
     {
-        return new self($why->said(), $why->remedy(), $why);
+        return new self($why->said(), $why->remedy(), ARefusalAsShown::in($why), $why);
     }
 
     /** Whether what stood in the way is put right on this app's page in the phone's settings. */

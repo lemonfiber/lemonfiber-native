@@ -35,6 +35,7 @@ use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhoseASettingIs;
 use Modules\Operator\Internal\Screens\HowCopiesRun;
 use Modules\Stacks\Api\AStacksScreen;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ASettingChangeAsReported;
 use Tests\Support\Fakes\AJobThatSays;
@@ -235,4 +236,19 @@ it('says what stood in the way of reading the settings, and asks nothing without
 
 it('is the screen its route names', function (): void {
     expect(AStacksScreen::CopiesRun->forTheStack(theStackWhoseCopiesAreSet()->id()))->toBe(sprintf('/stacks/%s/copy/settings', theStackWhoseCopiesAreSet()->id()->stored()));
+});
+
+it('draws the stack\'s own words and every way out where a change stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $tuning = AStackThatTunesItsSettings::answering(whatTheStackSetsCopiesTo(), WhatBecameOfTheWork::met($refused), WhatBecameOfTheWork::met($refused));
+    $screen = howCopiesRunOpened($tuning);
+    WhatTheDeviceWouldDraw::by($screen);
+    $screen->change(TheCopySettings::StalledAfter->value);
+    $screen->typed = '20';
+    $screen->rehearse();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

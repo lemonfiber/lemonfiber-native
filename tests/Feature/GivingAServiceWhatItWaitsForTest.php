@@ -36,6 +36,7 @@ use Modules\Kernel\Api\WhoseASettingIs;
 use Modules\Operator\Internal\Screens\WhatThisServiceWaitsFor;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ASettingChangeAsReported;
 use Tests\Support\Fakes\AJobThatSays;
@@ -265,4 +266,20 @@ it('draws what a setting waited for and each of its choices are for beside them,
         ->and($before->said())->not->toContain(__('plugins.settings.choice_means', ['value' => 'pia', 'description' => 'Private <i>Internet</i> Access, see https://pia.example']))
         ->and($choosing->said())->toContain(__('plugins.settings.choice_means', ['value' => 'pia', 'description' => 'Private <i>Internet</i> Access, see https://pia.example']))
         ->and($choosing->said())->not->toContain(__('plugins.settings.choice_means', ['value' => 'mullvad', 'description' => '']));
+});
+
+it('draws the stack\'s own words and every way out where a change stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $tuning = AStackThatTunesItsSettings::answering(theGuardHeldBack(), WhatBecameOfTheWork::met($refused), WhatBecameOfTheWork::met($refused));
+    $screen = thePageAboutWhatItWaitsFor($tuning);
+    WhatTheDeviceWouldDraw::by($screen);
+    WhatTheDeviceWouldDraw::by($screen);
+    $screen->change('vpn.provider');
+    $screen->choose('vpn.provider', 'pia');
+    $screen->rehearse();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

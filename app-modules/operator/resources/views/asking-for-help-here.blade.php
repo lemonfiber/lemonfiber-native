@@ -136,6 +136,13 @@
         <x-design::body>{{ __('stacks.help.holds_no_files') }}</x-design::body>
     @endforelse
 
+    {{-- What the stack leaves readable, said before the bundle is written and
+         again before it is handed over. --}}
+    <x-design::notice>
+        <x-design::strong>{{ __('stacks.help.can_stay_in') }}</x-design::strong>
+        <x-design::body>{{ __('stacks.help.send_to_one') }}</x-design::body>
+    </x-design::notice>
+
     @if ($this->answer()->isWritten)
         {{-- The operator's own act, below everything the bundle holds: the
              file goes to the phone's own sharing and they choose where it
@@ -148,7 +155,11 @@
 
     @if ($this->handing !== '')
         <x-design::card>
-            <x-design::strong>{{ __($this->handing) }}</x-design::strong>
+            @if ($this->handingRefused !== null)
+                <x-operator::refused-in-its-words :refused="$this->handingRefused" />
+            @else
+                <x-design::strong>{{ __($this->handing) }}</x-design::strong>
+            @endif
             <x-design::body>{{ __($this->handingLeaves) }}</x-design::body>
         </x-design::card>
     @endif

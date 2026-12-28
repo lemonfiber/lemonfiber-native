@@ -7,6 +7,7 @@ use Modules\Kernel\Api\AMoveInPlace;
 use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\AStackEdit;
+use Modules\Kernel\Api\AVersionStep;
 use Modules\Kernel\Api\HowServicesTookIt;
 use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\NothingToTake;
@@ -15,8 +16,10 @@ use Modules\Kernel\Api\Releases;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\TakingAnUpdate;
+use Modules\Kernel\Api\TheCopyInstalled;
 use Modules\Kernel\Api\TheMovesInPlace;
 use Modules\Kernel\Api\TheStackEdits;
+use Modules\Kernel\Api\TheVersionSteps;
 use Modules\Kernel\Api\Upkeep;
 use Modules\Kernel\Api\WhatAReleaseDelivers;
 use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
@@ -43,6 +46,12 @@ function aReadingWhosePinsSay(AgainstThePins $pins, Services $changing, bool $ru
     )->runningOn(aReleaseInTheRecord('4.1.0', $runningWithdrawn));
 }
 
+/** The plugin that runs seerr. */
+function aPluginOfSeerr(): AMoveInPlace
+{
+    return AMoveInPlace::of(ServiceId::called('seerr'), APluginId::called('plugin-seerr'));
+}
+
 it('says there is an update to take only where the pins say one is available', function (): void {
     $taking = [];
 
@@ -64,6 +73,31 @@ it('offers nothing where the stack said every service is on its pin', function (
     expect($current->hasSomethingToOffer())->toBeFalse()
         ->and($current->history()->count())->toBe(2)
         ->and(fn(): TakingAnUpdate => TakingAnUpdate::offeredBy($current))->toThrow(NothingToTake::class, 'current');
+});
+
+it('offers a move in place or a plugin update where only plugins are behind', function (): void {
+    foreach ([aPluginOfSeerr(), aPluginOfSeerr()->updating(TheCopyInstalled::at('0.19.2'))] as $move) {
+        $behind = aReadingWhosePinsSay(AgainstThePins::UpdatesAvailable, Services::none())->moving(TheMovesInPlace::these($move), WhatBecameOfTheMovesInPlace::none());
+
+        expect($behind->hasSomethingToOffer())->toBeTrue()
+            ->and([...TakingAnUpdate::offeredBy($behind)->movesInPlace()])->toBe([$move]);
+    }
+});
+
+it('offers no plugin update the stack will not take, none onto a withdrawn release, and none off a run\'s own report', function (): void {
+    $update = TheMovesInPlace::these(aPluginOfSeerr()->updating(TheCopyInstalled::at('0.19.2')));
+    $refused = TheMovesInPlace::these(aPluginOfSeerr()->updating(TheCopyInstalled::at('0.19.2')->moving(TheVersionSteps::these(
+        AVersionStep::refused(ServiceId::called('seerr'), '3.3.0', '3.2.0', 'It has been through 3.3.0'),
+    ))));
+    $offers = static fn(Upkeep $upkeep, TheMovesInPlace $moves): bool => $upkeep->moving($moves, WhatBecameOfTheMovesInPlace::none())->hasSomethingToOffer();
+
+    expect($offers(aReadingWhosePinsSay(AgainstThePins::UpdatesAvailable, Services::none()), $refused))->toBeFalse()
+        ->and($offers(aReadingWhosePinsSay(AgainstThePins::UpdatesAvailable, Services::none(), runningWithdrawn: true), $update))->toBeFalse()
+        ->and($offers(aReadingWhosePinsSay(AgainstThePins::Something, Services::none()), $update))->toBeFalse();
+
+    foreach ([AgainstThePins::Current, AgainstThePins::Updated, AgainstThePins::Partial, AgainstThePins::Failed] as $said) {
+        expect($offers(aReadingWhosePinsSay($said, Services::none()), $update))->toBeFalse();
+    }
 });
 
 it('offers nothing where the pins stand in a word this app has no word for, and says so in the shared word', function (): void {

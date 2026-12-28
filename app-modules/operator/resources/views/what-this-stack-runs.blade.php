@@ -209,8 +209,7 @@
                 <x-design::notice tone="unknown">
                     <x-design::strong>{{ __('stacks.switch.unread') }}</x-design::strong>
                     @if ($this->howTheSwitchIsGoing()->stands->went->isSignedIn)
-                        <x-design::body>{{ __($this->howTheSwitchIsGoing()->stands->went->met, $this->howTheSwitchIsGoing()->stands->went->filling()) }}</x-design::body>
-                        <x-design::body>{{ __($this->howTheSwitchIsGoing()->stands->went->remedy, $this->howTheSwitchIsGoing()->stands->went->filling()) }}</x-design::body>
+                        <x-operator::what-was-met :went="$this->howTheSwitchIsGoing()->stands->went" />
                     @else
                         <x-design::body>{{ __('connection.session_has_ended') }}</x-design::body>
                     @endif

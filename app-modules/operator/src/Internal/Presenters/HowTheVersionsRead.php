@@ -76,6 +76,7 @@ final readonly class HowTheVersionsRead
             $release->version(),
             $release->theHouseholdWouldNotice() ? 'updates.would_be_noticed' : 'updates.would_not_be_noticed',
             $release->wasWithdrawn(),
+            [...$release->asks()],
             $groups,
         );
     }

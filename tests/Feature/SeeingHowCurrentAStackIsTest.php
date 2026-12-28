@@ -22,6 +22,7 @@ use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\TakingAnUpdate;
 use Modules\Kernel\Api\TheStackEdits;
 use Modules\Kernel\Api\Upkeep;
+use Modules\Kernel\Api\WhatAReleaseAsks;
 use Modules\Kernel\Api\WhatAReleaseDelivers;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\HowCurrentThisStackIs;
@@ -744,4 +745,19 @@ it('offers nothing to put back a file the operator edited: the screen offers wha
 
     expect($edited->said())->toContain(__('stacks.edits.kept', ['path' => 'compose.yaml']))
         ->and($edited->offers())->not->toBe([])->toBe($untouched->offers());
+});
+
+it('says what a release asks above what it changed, for the one in use and in the history, and nothing for one that asks nothing', function (): void {
+    $asks = Release::called('4.1.0', noticeable: true, withdrawn: false, delivers: WhatAReleaseDelivers::said('Adds series search.'))->asking(WhatAReleaseAsks::these('Go back to 4.0.16 first.'));
+    $quiet = Release::called('4.0.16', noticeable: false, withdrawn: false, delivers: WhatAReleaseDelivers::said('Fixes a stuck download.'));
+    $upkeep = Upkeep::reported(AgainstThePins::Current, Releases::these($asks, $quiet), Services::none(), Services::none(), HowServicesTookIt::none(), HowTheNotesStand::Current, TheStackEdits::none())->runningOn($asks);
+    $before = __('updates.before_you_take_it');
+    $lines = [$before, 'Go back to 4.0.16 first.', 'Adds series search.', 'Fixes a stuck download.'];
+    $said = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::theUpkeepScreen(AStackThatKeepsCurrent::with($upkeep)))->said();
+
+    expect(array_values(array_filter($said, static fn(string $line): bool => in_array($line, $lines, strict: true))))->toBe([
+        $before, 'Go back to 4.0.16 first.', 'Adds series search.',
+        $before, 'Go back to 4.0.16 first.', 'Adds series search.',
+        'Fixes a stuck download.',
+    ]);
 });

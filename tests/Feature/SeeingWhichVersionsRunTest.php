@@ -14,6 +14,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\WhatAReleaseAsks;
 use Modules\Kernel\Api\WhatAReleaseDelivers;
 use Modules\Kernel\Api\WhatRunsHere;
 use Modules\Kernel\Api\Whose;
@@ -231,4 +232,15 @@ it('the way here and the way back are routes', function (): void {
 
 it('renders its own view', function (): void {
     expect(theVersionsScreen(AStackThatNamesItsVersions::with(versionsWithTheirNotes()))->render()->name())->toBe('operator::which-versions-run-here');
+});
+
+it('says what the running release asks before what it changed, and nothing where it asks nothing', function (): void {
+    $asks = Release::called('0.16.0', noticeable: true, withdrawn: false, delivers: WhatAReleaseDelivers::saidNothing())->asking(WhatAReleaseAsks::these('Go back to 0.15.2 first.'));
+    $runs = WhatRunsHere::reported('0.16.0', '0.9.0', '', HowTheNotesStand::Current, $asks, AGroupOfChanges::titled('New', 'Plugins can be installed'));
+    $asked = WhatTheDeviceWouldDraw::by(theVersionsScreen(AStackThatNamesItsVersions::with($runs)))->said();
+    $quiet = WhatTheDeviceWouldDraw::by(theVersionsScreen(AStackThatNamesItsVersions::with(versionsWithTheirNotes())))->said();
+    $lines = [__('updates.before_you_take_it'), 'Go back to 0.15.2 first.', 'Plugins can be installed'];
+
+    expect(array_values(array_filter($asked, static fn(string $line): bool => in_array($line, $lines, strict: true))))->toBe($lines)
+        ->and($quiet)->not->toContain(__('updates.before_you_take_it'));
 });

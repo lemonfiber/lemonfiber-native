@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use function count;
+
 use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
@@ -13,6 +15,7 @@ use Modules\Kernel\Api\TheActItDecides;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\Upkeep;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
+use Modules\Operator\Internal\ViewModels\WhatAnUpdateWouldBringAsShown;
 use Modules\Operator\Internal\ViewModels\WhatTheStackIsOn;
 use Modules\Operator\Internal\ViewModels\WhatTheUpkeepTurnedOutToBe;
 
@@ -80,6 +83,8 @@ final readonly class HowUpkeepReads
             unstated: static fn(): WhatTheStackIsOn => new HowTheVersionInUseReads()->notNamed(),
         );
 
+        $offer = $upkeep->hasSomethingToOffer() ? TakingAnUpdate::offeredBy($upkeep) : null;
+
         return new WhatTheUpkeepTurnedOutToBe(
             went: HowTheReadingWent::itCameBack(),
             pinsSaid: $upkeep->againstThePins()->saidOnTheScreen(),
@@ -89,11 +94,21 @@ final readonly class HowUpkeepReads
             notesWithheld: new HowWithheldNotesRead()->of($upkeep->notes()),
             editsKept: new HowAStackEditReads()->these($upkeep->editsKept()),
             history: $history,
-            offer: $upkeep->hasSomethingToOffer() ? TakingAnUpdate::offeredBy($upkeep) : null,
+            offer: $offer,
             askedNow: $askedNow,
             keptAgo: $keptAgo,
             notOffered: TheActItDecides::isOffered($upkeep->againstThePins()) ? '' : TheWordsForSomethingElse::NOT_OFFERED,
+            brings: $offer instanceof TakingAnUpdate ? $this->brings($offer) : null,
+            stays: ! $offer instanceof TakingAnUpdate && $upkeep->againstThePins()->hasAnUpdateToTake() ? new HowAMoveInPlaceReads()->wouldTake($upkeep->movesInPlace()->refused()) : [],
         );
+    }
+
+    /** What an update would bring, counted: the services that move, the plugins it updates and the parts that move onto theirs. */
+    private function brings(TakingAnUpdate $offer): WhatAnUpdateWouldBringAsShown
+    {
+        $plugins = $offer->movesInPlace()->takeable();
+
+        return new WhatAnUpdateWouldBringAsShown(services: $offer->changing()->count(), updates: count($plugins->updates()), moves: count($plugins->inPlace()));
     }
 
     /** A reading that did not happen, which says nothing about the stack. */

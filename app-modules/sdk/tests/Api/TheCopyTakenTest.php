@@ -31,6 +31,7 @@ function aBackupReportSaying(array $changed = []): array
     return [
         'scope' => ['scope' => 'service', 'name' => 'sonarr'],
         'path' => '/srv/lemonfiber/backups/lemonfiber-20260925-0300-sonarr.tar.zst',
+        'missing' => [],
         'pruned' => ['lemonfiber-20260901-0300-sonarr'],
         'pace' => ['moved' => 1_200, 'budget' => 629_145_600, 'brisk' => true],
         'rehearsed' => false,

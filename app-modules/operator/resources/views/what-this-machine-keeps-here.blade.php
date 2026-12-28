@@ -76,8 +76,7 @@
         <x-design::notice tone="unknown">
             <x-design::strong>{{ __('stacks.keeps.copies_unread') }}</x-design::strong>
             @if ($this->copies()->went->isSignedIn)
-                <x-design::body>{{ __($this->copies()->went->met, $this->copies()->went->filling()) }}</x-design::body>
-                <x-design::body>{{ __($this->copies()->went->remedy, $this->copies()->went->filling()) }}</x-design::body>
+                <x-operator::what-was-met :went="$this->copies()->went" />
             @else
                 <x-design::body>{{ __('connection.session_has_ended') }}</x-design::body>
             @endif
@@ -168,8 +167,7 @@
         <x-design::notice tone="unknown">
             <x-design::strong>{{ __('stacks.forget.unread') }}</x-design::strong>
             @if ($this->howForgettingIsGoing()->stands->went->isSignedIn)
-                <x-design::body>{{ __($this->howForgettingIsGoing()->stands->went->met, $this->howForgettingIsGoing()->stands->went->filling()) }}</x-design::body>
-                <x-design::body>{{ __($this->howForgettingIsGoing()->stands->went->remedy, $this->howForgettingIsGoing()->stands->went->filling()) }}</x-design::body>
+                <x-operator::what-was-met :went="$this->howForgettingIsGoing()->stands->went" />
             @else
                 <x-design::body>{{ __('connection.session_has_ended') }}</x-design::body>
             @endif

@@ -9,8 +9,7 @@
     {{-- What stood in the way and what to do about it, both off the obstacle —
          so no screen describes a condition differently from the one beside
          it. --}}
-    <x-operator::emphasis>{{ __($went->met, $went->filling()) }}</x-operator::emphasis>
-    <x-design::body>{{ __($went->remedy, $went->filling()) }}</x-design::body>
+    <x-operator::what-was-met :went="$went" />
 
     {{-- The address that was tried, where the stack was not reached: a stale
          or wrong one is often the whole story, and the operator cannot see

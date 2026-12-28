@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     // A stack's refusal in its own words, on whichever screen asked.
     'refusal' => [
+        'code' => 'Its code for this: :code',
         'named' => 'It names :named',
         'remedy' => 'What to do: :remedy',
         'or' => 'Or: :remedy',
@@ -186,6 +187,8 @@ return [
         'nothing_missing' => 'Everything was collected',
         'holds_no_files' => 'It holds no files',
         'write' => 'Write this bundle',
+        'can_stay_in' => 'Service logs, and what the checks quote, can hold a password that nothing marks as one, titles, addresses, and names of people and devices. Those can stay readable. Read all of it before you share it.',
+        'send_to_one' => 'Send it to the person who helps you. Don\'t post it where anyone can read it.',
         'hand_over' => 'Hand it over',
         'handed_over' => 'The bundle is in your phone\'s sharing.',
         'yours_to_send' => 'Where it goes is yours to choose. This app sent it nowhere.',

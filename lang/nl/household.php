@@ -108,6 +108,8 @@ return [
     'turning_down' => ':title afwijzen',
     'turning_down_owes' => ':who ziet wat je hier schrijft, dus zeg genoeg zodat diegene het niet hoeft te komen vragen.',
     'reason_label' => 'Waarom niet',
+    'decision_not_taken' => 'Je antwoord is niet aangenomen',
+    'decision_unsure' => 'Je antwoord is misschien niet aangekomen',
     'reason_placeholder' => 'Deze maand is er geen ruimte voor',
     'reason_is_shown' => 'Zichtbaar voor wie erom vroeg.',
     'turn_it_down' => 'Afwijzen',
@@ -359,6 +361,8 @@ return [
         'not_on_this_stack_action' => 'Wie het huis beheert, kan het bijwerken.',
         'answer_unreadable' => 'Het huis is nu niet te bereiken.',
         'answer_unreadable_action' => 'Probeer het later nog eens. Blijft het zo, laat het dan weten aan wie het huis beheert.',
+        'stack_refused' => 'Het huis zei hier nee op.',
+        'stack_refused_action' => 'Laat het weten aan wie het huis beheert als het zo blijft.',
     ],
     'medium' => [
         'film' => 'Film',

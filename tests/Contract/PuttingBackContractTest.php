@@ -444,7 +444,7 @@ it('a restore the stack stopped on a problem is its refusal, in its words, with 
     }
 });
 
-it('a restore refused with no problem the stack wrote, or at a status that says who may ask, is what was met', function (MockResponse $answered, Obstacle $why): void {
+it('a restore refused with no sentence the stack wrote, or at a status that says who may ask, is what was met', function (MockResponse $answered, Obstacle $why): void {
     MockClient::destroyGlobal();
     MockClient::global([$answered]);
 
@@ -452,7 +452,7 @@ it('a restore refused with no problem the stack wrote, or at a status that says 
 })->with([
     'a problem to a refused session' => [MockResponse::make((string) json_encode(aRestoreProblemSaying('not unpacked')), 401), Obstacle::of(KindOfObstacle::CredentialWasRefused)],
     'a problem to an account that may not ask' => [MockResponse::make((string) json_encode(aRestoreProblemSaying('not unpacked')), 403), Obstacle::of(KindOfObstacle::NotForThisAccount)],
-    'a problem with a blank summary' => [MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'error', 'data' => ['code' => 'RESTORE-6', 'severity' => 'error', 'state' => 'actionable', 'summary' => ' ', 'meaning' => 'Stopped part-way.', 'remedies' => []]]), 500), Obstacle::of(KindOfObstacle::StackDidNotAnswer)],
+    'a problem with a blank summary' => [MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'error', 'data' => ['code' => 'RESTORE-6', 'severity' => 'error', 'state' => 'actionable', 'summary' => ' ', 'meaning' => 'Stopped part-way.', 'remedies' => []]]), 500), Obstacle::refusedAs('RESTORE-6')],
     'a problem missing its remedies' => [MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'error', 'data' => ['code' => 'RESTORE-6', 'severity' => 'error', 'state' => 'actionable', 'summary' => 'The backup could not be unpacked', 'meaning' => 'Stopped part-way.']]), 500), Obstacle::of(KindOfObstacle::StackDidNotAnswer)],
 ]);
 

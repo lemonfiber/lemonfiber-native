@@ -211,12 +211,12 @@ it('reads a restart refused because what it would restart moved as that, in the 
     }
 });
 
-it('reads any other refusal that ends a verb as what was met, not as a moved offer', function (): void {
+it('reads any other refusal that ends a verb as the stack refusing it, not as a moved offer', function (): void {
     MockClient::destroyGlobal();
     MockClient::global([WhatAMovedOfferSays::endedOn(RefusalCode::UpdateMoved)]);
 
     expect(whatBecameOfTheVerb(new Supervisors(new PinnedClients(), SequencedEntropy::counting())))
-        ->toBe(KindOfObstacle::StackDidNotAnswer->value);
+        ->toBe(KindOfObstacle::StackRefused->value);
 });
 
 it('comes away from a rehearsal with the name the stack gave what it would restart', function (): void {

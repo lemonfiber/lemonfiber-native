@@ -24,7 +24,7 @@ final readonly class HowTheVerbWent implements SaysWhereTheWorkStands
      * @param list<AServiceLeftOutAsShown> $leftOut                 the services the plan left out, each with what it needed
      * @param list<APortHeldAsShown>       $portsHeld               the ports it wanted that something else holds, each naming what holds it
      * @param list<AnEditAsShown>          $editsKept               the stack files the operator edited, which it left as they set them
-     * @param list<AMoveInPlaceAsShown>    $movesOnOffer            the moves in place on offer, which the verb did not take
+     * @param list<AMoveInPlaceAsShown>    $movesOnOffer            the moves in place and the plugin updates on offer, which the verb did not take
      * @param list<AMoveInPlaceAsShown>    $guards                  each of lemonfiber's own guards it moved, would move or could not
      * @param list<AnInstallOfferedAsShown> $installs               each part a start offers to install, which nobody has said yes to
      * @param string                       $installOffer            the name the stack gave those installs, which a yes carries back, or empty where it answered none
@@ -33,6 +33,7 @@ final readonly class HowTheVerbWent implements SaysWhereTheWorkStands
      * @param ?string                      $commandSaid             the catalogue key for the command, in the tense the report allows, or null where nothing ran
      * @param string                       $command                 the command line the stack ran, or would run, as somebody would type it
      * @param TheProofsOwedAsShown         $proofs                  what it came to for each service it started for the first time
+     * @param WhatAVerbLeftAsShown         $left                    what it left running that is not as the stack is written
      */
     public function __construct(
         public WhereTheWorkStands $stands,
@@ -55,5 +56,6 @@ final readonly class HowTheVerbWent implements SaysWhereTheWorkStands
         public ?string $commandSaid,
         public string $command,
         public TheProofsOwedAsShown $proofs,
+        public WhatAVerbLeftAsShown $left = new WhatAVerbLeftAsShown(),
     ) {}
 }

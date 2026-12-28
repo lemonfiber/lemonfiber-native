@@ -460,6 +460,14 @@ return [
     'render' => [
         'heading' => 'Software transcoding',
     ],
+    'left' => [
+        'outside_fence' => 'Outside their fence',
+        'outside_fence_means' => 'These still run as they did before they had one, so nothing keeps them from the rest of your network. Start the whole stack to put each behind its fence.',
+        'over' => 'Left-over services',
+        'over_means' => 'The stack no longer has these. lemonfiber leaves them as they are, because one may hold something you want to keep.',
+        'cut_off' => 'The stack needed the addresses of its network, so :service is cut off.',
+        'removed_with' => 'To remove it, run this at the terminal:',
+    ],
     'came_to' => [
         'heading' => 'Last request',
         'running' => 'The stack is carrying it out.',

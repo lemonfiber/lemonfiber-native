@@ -19,6 +19,7 @@ use Modules\Kernel\Api\Settings;
 use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\WhatAChangeComesTo;
 use Modules\Kernel\Api\WhatASettingHolds;
+use Modules\Kernel\Api\WhatAStopReaches;
 use Modules\Kernel\Api\WhatItHoldsNow;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatToDoWithIt;
@@ -34,6 +35,7 @@ use Modules\Operator\Internal\RepairsFollowed;
 use Modules\Operator\Internal\Screens\WhatThisStackIsSetTo;
 use Modules\Operator\Internal\Screens\WhatToDoWithThis;
 use Modules\Operator\Internal\ViewModels\SaysWhereTheWorkStands;
+use Tests\Support\AProblemSent;
 use Tests\Support\Catalogue;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
@@ -201,7 +203,7 @@ it('forgets what was coming down when the stop is put away', function (): void {
     expect($screen->comingDown)->toBeNull();
 });
 
-it('names what an update would interrupt inside the services it changes, and takes it with wait where they are let finish', function (): void {
+it('names what an update would interrupt anywhere in the stack, which all stops for its snapshot, and takes it with wait where they are let finish', function (): void {
     $keeping = AStackThatKeepsCurrent::with(TheUpkeepScreenOfTheLoft::anEveningWorthSpending());
     $comingDown = AStackThatSaysWhatIsComingDown::these(ADownloadItWouldInterrupt::inFlight('A film', HowADownloadComes::Usenet, 40));
     $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen($keeping, comingDown: $comingDown);
@@ -211,7 +213,7 @@ it('names what an update would interrupt inside the services it changes, and tak
 
     $screen->agree('for_the_downloads');
 
-    expect(namesIn($comingDown->asked()[0]->services()))->toBe(['jellyfin', 'sonarr'])
+    expect($comingDown->asked())->toEqual([WhatAStopReaches::theWholeStack()])
         ->and($drawn->said())->toContain(__('health.coming.line', ['name' => 'A film', 'progress' => 40, 'by' => Catalogue::words()->for('health.coming.by.usenet')]))
         ->and($drawn->offers())->toContain(__('health.coming.let_them_finish'), __('health.coming.go_ahead_now'))
         ->and($keeping->taken())->toHaveCount(1)
@@ -358,7 +360,7 @@ it('says what stood in the way where the waiting could not be started or followe
         ->and($refused->proposed?->went->cameBack())->toBeFalse()
         ->and($followed->awaitsAnOutcome())->toBeFalse()
         ->and($followed->landing()->stands->went->cameBack())->toBeFalse()
-        ->and($followed->proposalFor('LIBRARY_PATH'))->toBeNull();
+        ->and($followed->proposalFor('LIBRARY_PATH')?->went->cameBack())->toBeFalse();
 });
 
 it('waits on nothing where what is let finish is not the setting open or nothing was typed into it', function (string $key, ?string $typed): void {
@@ -402,3 +404,16 @@ it('answers for the change to the store and the landing, and for no other job it
     expect($screen->whileItRuns(...))->toThrow(NotAJobItFollows::class)
         ->and(static fn(): SaysWhereTheWorkStands => $unfollowed($screen))->toThrow(NotAJobItFollows::class);
 })->with(['signed in' => [true], 'signed out' => [false]]);
+
+it('draws the stack\'s own words and every way out where the change waiting for the downloads stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $adjusting = AStackToldToChangeSomething::saying(aChangeThatInterruptsAFilm());
+    $screen = aChangeAskedAbout($adjusting);
+    $screen->agree('LIBRARY_PATH', 'for_the_downloads');
+    $adjusting->thenBecomes(HowAgreedWorkIsGoing::met($refused));
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::onTheThirdFrame($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
+});

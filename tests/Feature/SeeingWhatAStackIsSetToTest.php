@@ -38,6 +38,7 @@ use Modules\Kernel\Api\WhoPutItThere;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\WhatThisStackIsSetTo;
 use Modules\Stacks\Api\AStacksScreen;
+use Tests\Support\AProblemSent;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AShareSheetThatWasOffered;
 use Tests\Support\Fakes\AStackThatIsSet;
@@ -646,7 +647,7 @@ it('shows a proposal only under the row it is about', function (): void {
         ->and($screen->proposalFor('API_KEY'))->toBeNull();
 });
 
-it('shows no proposal under any row when the reading did not come back', function (): void {
+it('says what stood in the way of a change under the row it is of, and under no other', function (): void {
     $screen = theSettingsScreen(
         AStackThatIsSet::to(whatTheLoftIsSetTo()),
         AStackToldToChangeSomething::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)),
@@ -655,11 +656,10 @@ it('shows no proposal under any row when the reading did not come back', functio
     $screen->change('LIBRARY_PATH');
     $screen->wouldBe('LIBRARY_PATH');
 
-    // The obstacle is reported by the screen's own branch rather than drawn
-    // as a review under the row, so this returns nothing while
-    // `proposal()` still carries what stood in the way.
-    expect($screen->proposalFor('LIBRARY_PATH'))->toBeNull()
-        ->and($screen->proposed?->went->cameBack())->toBeFalse();
+    expect($screen->proposalFor('LIBRARY_PATH')?->went->cameBack())->toBeFalse()
+        ->and($screen->proposalFor('BIND'))->toBeNull()
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__(KindOfObstacle::StackDidNotAnswer->said()))
+        ->and(WhatTheDeviceWouldDraw::by($screen)->offers())->toContain(__('config.what_would_happen'));
 });
 
 it('says nothing happened when the session went between the reading and the tap', function (): void {
@@ -855,4 +855,15 @@ it('says on the settings that nothing is declared, that the stack does not say, 
 
 it('draws no section on what is left alone where the settings could not be read', function (): void {
     expect(whatTheSectionOnWhatIsLeftAloneSays(theSettingsScreen(AStackThatIsSet::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)))))->toBe([]);
+});
+
+it('draws the stack\'s own words and every way out where a change stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $screen = theSettingsScreen(AStackThatIsSet::to(whatTheLoftIsSetTo()), AStackToldToChangeSomething::met($refused));
+    $screen->change('LIBRARY_PATH');
+    $screen->wouldBe('LIBRARY_PATH');
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

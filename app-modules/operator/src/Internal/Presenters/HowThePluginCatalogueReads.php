@@ -10,6 +10,7 @@ use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\ThePluginCatalogue;
 use Modules\Operator\Internal\ViewModels\ACatalogueEntryAsShown;
+use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\ThePluginCatalogueAsShown;
 
@@ -42,7 +43,7 @@ final readonly class HowThePluginCatalogueReads
     {
         $went = HowTheReadingWent::somethingStopped($why);
 
-        return $this->shown(listed: false, said: $went->met, filling: $went->filling(), remedy: $went->remedy);
+        return $this->shown(listed: false, said: $went->met, filling: $went->filling(), remedy: $went->remedy, refused: $went->refused);
     }
 
     /** @param list<ACatalogueEntry> $entries */
@@ -73,8 +74,8 @@ final readonly class HowThePluginCatalogueReads
     }
 
     /** @param array<string, int|string> $filling */
-    private function shown(bool $listed, string $said, array $filling = [], string $remedy = '', string $reach = ''): ThePluginCatalogueAsShown
+    private function shown(bool $listed, string $said, array $filling = [], string $remedy = '', string $reach = '', ?ARefusalAsShown $refused = null): ThePluginCatalogueAsShown
     {
-        return new ThePluginCatalogueAsShown($listed, $said, $filling, $remedy, entries: [], published: AgoAsShown::saysNothing(), unreadable: 0, reach: $reach, newer: []);
+        return new ThePluginCatalogueAsShown($listed, $said, $filling, $remedy, entries: [], published: AgoAsShown::saysNothing(), unreadable: 0, reach: $reach, newer: [], refused: $refused);
     }
 }

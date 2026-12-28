@@ -33,6 +33,7 @@ use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\StackEditsSent;
 use Modules\Sdk\Internal\TheProofsOwedRead;
 use Modules\Sdk\Internal\TheWord;
+use Modules\Sdk\Internal\WhatAVerbLeftSent;
 use Modules\Sdk\Internal\WhatWasLeftOut;
 use Modules\Sdk\Internal\Wire;
 use Throwable;
@@ -87,7 +88,7 @@ final readonly class Lifecycles
     }
 
     /**
-     * What the report says beside the verb, with what it came to for each service it started for the first time.
+     * What the report says beside the verb, with what it came to for each service it started for the first time and what it left as it was.
      *
      * @param array<mixed> $data
      */
@@ -104,7 +105,7 @@ final readonly class Lifecycles
             InstallsOfferedSent::in($data),
             PluginLines::under(LifecycleField::Unrendered->value, ...$unrendered),
             Optional::text($data, LifecycleField::Rendering, LifecycleIsUnreadable::missing(LifecycleField::Rendering)),
-        )->proving(TheProofsOwedRead::ifSaid($data, '', static fn(string $where): LifecycleIsUnreadable => LifecycleIsUnreadable::at($where), static fn(string $where, string $said, string ...$accepted): LifecycleIsUnreadable => LifecycleIsUnreadable::word($where, $said, ...$accepted)));
+        )->proving(TheProofsOwedRead::ifSaid($data, '', static fn(string $where): LifecycleIsUnreadable => LifecycleIsUnreadable::at($where), static fn(string $where, string $said, string ...$accepted): LifecycleIsUnreadable => LifecycleIsUnreadable::word($where, $said, ...$accepted)))->leaving(WhatAVerbLeftSent::in($data));
     }
 
     /**

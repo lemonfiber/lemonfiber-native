@@ -14,7 +14,6 @@ use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\Decided;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\ItsContent;
-use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Requested;
 use Modules\Kernel\Api\RequestId;
@@ -24,7 +23,6 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\Wanting;
 use Modules\Kernel\Api\WhatItShowsDoes;
-use Modules\Operator\Internal\AsText;
 use Modules\Operator\Internal\LooksAgainWhileOpen;
 use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\HowTheHouseholdsAskingReads;
@@ -112,6 +110,9 @@ final class WhatTheHouseholdAsked extends NativeComponent
      * the field looking filled while this held nothing.
      */
     public ?string $because = null;
+
+    /** What stood in the way of the last decision, held until the next is sent, or nothing where the stack took it. */
+    public ?HowTheReadingWent $decisionMet = null;
 
     public function __construct(
         private readonly Wanting $wanting,
@@ -303,18 +304,19 @@ final class WhatTheHouseholdAsked extends NativeComponent
      * Tell the stack, and forget what was read.
      *
      * The listing in front of the operator is about the household as it was
-     * before they decided anything, so the next accessor asks again. What the
-     * decision answered is not kept: what an operator wants to know is where
-     * the request stands, which the next reading says.
+     * before they decided anything, so the next accessor asks again: where the
+     * request stands is the next reading's to say. A decision the stack would
+     * not take is kept, with why.
      */
     private function send(Decided $decided): void
     {
         $stack = $this->stack();
 
-        $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): AsText => $this->tell($stack, $session, $decided),
-            notHeld: static fn(): AsText => AsText::nothing(),
+        $went = $this->storage->resume($stack->id())->either(
+            held: fn(Session $session): HowTheReadingWent => $this->tell($stack, $session, $decided),
+            notHeld: HowTheReadingWent::theSessionEnded(...),
         );
+        $this->decisionMet = $went->cameBack() ? null : $went;
 
         $this->answered = null;
     }
@@ -326,14 +328,14 @@ final class WhatTheHouseholdAsked extends NativeComponent
      * closure that assigned a property in one of them would be doing the work
      * where the shape is being decided.
      */
-    private function tell(Stack $stack, Session $session, Decided $decided): AsText
+    private function tell(Stack $stack, Session $session, Decided $decided): HowTheReadingWent
     {
         return $this->wanting->decided($stack, $session, $decided)->either(
-            started: static fn(Job $job): AsText => AsText::of($job->shown()),
-            met: function (Obstacle $why) use ($stack, $session): AsText {
+            started: HowTheReadingWent::itCameBack(...),
+            met: function (Obstacle $why) use ($stack, $session): HowTheReadingWent {
                 $this->letGoOfTheSession($why, $stack, $session);
 
-                return AsText::of($why->said());
+                return HowTheReadingWent::somethingStopped($why);
             },
         );
     }

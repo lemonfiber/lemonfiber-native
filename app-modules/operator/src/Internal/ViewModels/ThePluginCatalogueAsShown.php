@@ -27,6 +27,7 @@ final readonly class ThePluginCatalogueAsShown
      * @param int                          $unreadable how many entries the index holds that could not be listed
      * @param string                       $reach      the setting that turns reaching it on, where it is switched off, or empty
      * @param array<string, string>        $newer      the catalogue's version, by the id of each installed plugin it is newer than
+     * @param ?ARefusalAsShown             $refused    what the stack said, where it answered with a problem
      */
     public function __construct(
         public bool $listed,
@@ -38,6 +39,7 @@ final readonly class ThePluginCatalogueAsShown
         public int $unreadable,
         public string $reach,
         public array $newer,
+        public ?ARefusalAsShown $refused = null,
     ) {}
 
     /** Whether it is still to be read, which draws nothing. */

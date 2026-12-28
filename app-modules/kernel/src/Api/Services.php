@@ -56,6 +56,18 @@ final readonly class Services implements IteratorAggregate
         return $this->services === [];
     }
 
+    /** These and then those not among them already, in order. */
+    public function and(self $those): self
+    {
+        $both = $this;
+
+        foreach ($those as $service) {
+            $both = $both->includes($service) ? $both : new self([...$both->services, $service]);
+        }
+
+        return $both;
+    }
+
     /** Whether this service is among them. */
     public function includes(ServiceId $service): bool
     {

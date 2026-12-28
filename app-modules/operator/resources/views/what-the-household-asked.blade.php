@@ -33,6 +33,20 @@
         <x-design::note>{{ __('connection.usable_once_the_stack_answers', ['ago' => trans_choice($this->answer()->readAgo->said, $this->answer()->readAgo->count)]) }}</x-design::note>
     @endif
 
+    @if ($this->decisionMet !== null)
+        {{-- The last yes or no: turned away by the stack, or sent with no
+             answer, which leaves open whether it arrived. --}}
+        <x-design::notice>
+            <x-design::strong>{{ $this->decisionMet->refused !== null || ! $this->decisionMet->isSignedIn ? __('household.decision_not_taken') : __('household.decision_unsure') }}</x-design::strong>
+            <x-operator::what-stood-in-the-way
+                :settings-would-not-open="$this->theSettingsWouldNotOpen"
+                :went="$this->decisionMet"
+                ask-again=""
+                :goes="$this->goes()"
+            />
+        </x-design::notice>
+    @endif
+
     @if ($this->turningDown() !== null)
         {{-- A refusal owes the person who asked a sentence, and this is
              where it is written. Its own frame rather than a field on the row,

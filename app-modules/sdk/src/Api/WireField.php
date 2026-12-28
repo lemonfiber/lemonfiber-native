@@ -264,7 +264,7 @@ enum WireField: string implements NamesAWireField
     /** Whether a replaced value is withheld because the setting holds a credential. */
     case Withheld = 'withheld';
 
-    /** Where something was before: a setting's value before a proposed change, absent where it holds nothing and never read as blank, or where a value a plugin replaced came from. */
+    /** Where something was before: a setting's value before a proposed change, absent where it holds nothing and never read as blank, where a value a plugin replaced came from, or the version of a plugin an update replaces. */
     case From = 'from';
 
     /**
@@ -994,4 +994,7 @@ enum WireField: string implements NamesAWireField
 
     /** Where one title stands in the house, or where a mark on a service left it. */
     case Stands = 'stands';
+
+    /** What somebody has to do or avoid because of a release, a paragraph each. */
+    case Notices = 'notices';
 }

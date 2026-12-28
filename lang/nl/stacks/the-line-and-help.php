@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'refusal' => [
+        'code' => 'De code hiervoor: :code',
         'named' => 'Hij noemt :named',
         'remedy' => 'Wat te doen: :remedy',
         'or' => 'Of: :remedy',
@@ -178,6 +179,8 @@ return [
         'nothing_missing' => 'Alles is verzameld',
         'holds_no_files' => 'Er zitten geen bestanden in',
         'write' => 'Schrijf deze bundel',
+        'can_stay_in' => 'In de logs van services, en in wat de controles aanhalen, kunnen een wachtwoord dat nergens als wachtwoord herkenbaar is, titels, adressen en namen van mensen en apparaten staan. Die kunnen leesbaar blijven. Lees alles voordat je het deelt.',
+        'send_to_one' => 'Stuur het naar degene die je helpt. Zet het niet op een plek waar iedereen het kan lezen.',
         'hand_over' => 'Geef hem door',
         'handed_over' => 'De bundel staat klaar in het deelmenu van je telefoon.',
         'yours_to_send' => 'Waar hij heen gaat, kies jij. Deze app heeft hem nergens heen gestuurd.',

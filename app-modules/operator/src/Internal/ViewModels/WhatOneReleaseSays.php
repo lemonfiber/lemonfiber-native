@@ -18,10 +18,12 @@ namespace Modules\Operator\Internal\ViewModels;
  */
 final readonly class WhatOneReleaseSays
 {
+    /** @param list<string> $notices what somebody has to do or avoid because of it, in the stack's words */
     public function __construct(
         public string $version,
         public bool $theHouseholdWouldNotice,
         public bool $wasWithdrawn,
+        public array $notices,
         public ?string $deliversSaid = null,
     ) {}
 }

@@ -43,6 +43,22 @@ final readonly class AProblemSent
         return ARefusalInItsWords::said($summary, self::MEANING, WhatTheRefusalNamed::nothing(), Remedy::of(self::FIRST), Remedy::pointing(self::SECOND, self::COMMAND));
     }
 
+    /**
+     * What a screen owes the operator of it: its sentence, what it means, and both ways out with the command.
+     *
+     * @return list<string>
+     */
+    public static function drawnAs(string $summary): array
+    {
+        return [
+            $summary,
+            self::MEANING,
+            Catalogue::line('stacks.refusal.remedy', ['remedy' => self::FIRST]),
+            Catalogue::line('stacks.refusal.or', ['remedy' => self::SECOND]),
+            self::COMMAND,
+        ];
+    }
+
     /** All it says, as one line a contract compares. */
     public static function whole(ARefusalInItsWords $why): string
     {

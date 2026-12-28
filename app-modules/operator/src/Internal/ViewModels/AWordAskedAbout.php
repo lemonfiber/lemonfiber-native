@@ -16,10 +16,12 @@ final readonly class AWordAskedAbout
      * @param string $word        the word as it was asked for
      * @param bool   $unexplained whether the stack has no entry for it either
      * @param string|null $met    what stood in the way of asking, as a key, where something did
+     * @param ?ARefusalAsShown $refused what the stack said, where it answered the asking with a problem
      */
     public function __construct(
         public string $word,
         public bool $unexplained,
         public ?string $met,
+        public ?ARefusalAsShown $refused = null,
     ) {}
 }

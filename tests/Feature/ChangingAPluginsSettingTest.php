@@ -68,6 +68,7 @@ use Modules\Operator\Internal\TheOnlyJob;
 use Modules\Operator\Internal\ViewModels\ALineToSay;
 use Modules\Operator\Internal\ViewModels\TheSecretEntryTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheSettingChangeTurnedOutToBe;
+use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ASettingChangeAsReported;
 use Tests\Support\Fakes\AJobThatSays;
@@ -696,4 +697,13 @@ it('lists a credential of the operator\'s own granted to the plugin or waiting f
         ->and($holding->said())->not->toContain(__('stacks.credentials.grants.why_yours', ['plugin' => 'gluetun']))
         ->and($waiting->said())->toContain(__('plugins.settings.waiting'), $theirs, __('stacks.credentials.grants.why_yours', ['plugin' => 'gluetun']))
         ->and(array_keys($waiting->offers(), __('stacks.credentials.grants.give_it', ['credential' => YoursOnAPlugin::NAME, 'plugin' => 'gluetun']), strict: true))->toHaveCount(1);
+});
+
+it('draws the stack\'s own words and every way out where a change stopped on a problem', function (): void {
+    $refused = Obstacle::refusedSaying(AProblemSent::read('A folder was left behind at the mount point'));
+    $screen = aRehearsalOfGermany(AStackThatTunesItsSettings::sayingAtOnce(WhatWasFoundOfTheSettings::found(theMachinesSettings()), WhatBecameOfTheWork::met($refused)));
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
+        ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });

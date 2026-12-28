@@ -4,21 +4,33 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
-/** A move in place: the stack's own service, and the first-party plugin that would take its place. */
+/** What an update of the stack brings to this release's copy: a first-party plugin that would take the place of the stack's own service, or one installed at another copy. */
 final readonly class AMoveInPlace
 {
-    private function __construct(private ServiceId $service, private APluginId $plugin, private WhatIsApprovedApart $asks) {}
+    private function __construct(private ServiceId $service, private APluginId $plugin, private WhatIsApprovedApart $asks, private TheCopyInstalled $installed) {}
 
-    /** The stack's own service, and the plugin that would take its place. */
+    /** The stack's own service, and the plugin that would take its place; for a plugin installed already, its first service. */
     public static function of(ServiceId $service, APluginId $plugin): self
     {
-        return new self($service, $plugin, WhatIsApprovedApart::nothing());
+        return new self($service, $plugin, WhatIsApprovedApart::nothing(), TheCopyInstalled::none());
     }
 
     /** The same move, whose install asks these apart from the offer. */
     public function asking(WhatIsApprovedApart $asks): self
     {
-        return new self($this->service, $this->plugin, $asks);
+        return new self($this->service, $this->plugin, $asks, $this->installed);
+    }
+
+    /** The same plugin, updated from this copy rather than moved in place. */
+    public function updating(TheCopyInstalled $installed): self
+    {
+        return new self($this->service, $this->plugin, $this->asks, $installed);
+    }
+
+    /** The copy the update replaces, or none where the plugin moves in place. */
+    public function installed(): TheCopyInstalled
+    {
+        return $this->installed;
     }
 
     /** What its install asks apart from the offer. */
@@ -27,13 +39,13 @@ final readonly class AMoveInPlace
         return $this->asks;
     }
 
-    /** The stack's own service. */
+    /** The stack's own service, or the first service of a plugin installed already. */
     public function service(): ServiceId
     {
         return $this->service;
     }
 
-    /** The plugin that would take its place. */
+    /** The plugin. */
     public function plugin(): APluginId
     {
         return $this->plugin;

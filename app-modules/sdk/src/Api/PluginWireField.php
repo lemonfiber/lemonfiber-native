@@ -26,4 +26,19 @@ enum PluginWireField: string implements NamesAWireField
 
     /** Every service an install would have take a privileged shape: a plugin's own, a part a start offers, and a move an update offers. */
     case Taking = 'taking';
+
+    /** The lemonfiber release the installed copy of a plugin came with, where one pinned it. */
+    case ShippedIn = 'shipped_in';
+
+    /** The version a service of a plugin runs, where an update moves it to another. */
+    case Current = 'current';
+
+    /**
+     * Whether one of the changes an update makes cannot be put back.
+     *
+     * A property of the change rather than of the release: an update can move
+     * four services and be undoable for three of them, so this is read per
+     * change and the services it is true of are named on their own.
+     */
+    case Irreversible = 'irreversible';
 }

@@ -65,7 +65,7 @@ function everyMoveWithTwoOfEverything(): array
     $limit = ['what' => 'sonarr', 'because' => 'its indexers could not be read'];
 
     return [
-        'adoption' => ['project' => 'media', 'stance' => 'applied', 'upgrades' => [$upgrade, [...$upgrade, 'service' => 'radarr', 'backup_first' => false, 'refused' => true]], 'back_up' => ['/srv/sonarr', '/srv/radarr'], 'backed_up' => '/srv/copy.tar', 'rehearsed' => false],
+        'adoption' => ['project' => 'media', 'stance' => 'applied', 'upgrades' => [$upgrade, [...$upgrade, 'service' => 'radarr', 'backup_first' => false, 'refused' => true]], 'back_up' => ['/srv/sonarr', '/srv/radarr'], 'backed_up' => '/srv/copy.tar', 'not_backed_up' => [], 'rehearsed' => false],
         'import' => ['project' => 'media', 'stance' => 'applied', 'carried' => [$record, [...$record, 'name' => 'SD']], 'would_carry' => [$record, $record], 'not_carried' => [$limit, [...$limit, 'what' => 'radarr']], 'rehearsed' => false],
         'beside' => ['stance' => 'applied', 'ports' => [['service' => 'sonarr', 'from' => 8989, 'to' => 8990], ['service' => 'radarr', 'from' => 7878, 'to' => 7879]], 'written' => '/srv/beside.yml', 'rehearsed' => false],
         'replacement' => ['project' => 'media', 'stance' => 'applied', 'would_stop' => ['sonarr', 'radarr'], 'stopped' => ['sonarr', 'radarr'], 'still_running' => ['tautulli', 'bazarr'], 'agreement' => '5c3a1d20', 'rehearsed' => false],

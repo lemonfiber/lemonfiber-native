@@ -32,6 +32,7 @@ use Modules\Operator\Internal\FollowsOneJobAtATime;
 use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\HowABundleReads;
 use Modules\Operator\Internal\ViewModels\ABundleAsShown;
+use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheBundleWent;
 use Modules\Operator\Internal\WhatHandingOverCameTo;
 use Modules\Wayfinding\Api\Screens\AsksTheStackAgain;
@@ -105,6 +106,9 @@ final class AskingForHelpHere extends NativeComponent implements AwaitsAnOutcome
     /** The key for what stands after it, beside {@see $handing}. */
     public string $handingLeaves = '';
 
+    /** What the stack said where it answered the fetching with a problem, or nothing. */
+    public ?ARefusalAsShown $handingRefused = null;
+
     public function __construct(
         private readonly AskingForHelp $helping,
         private readonly SecureStorage $storage,
@@ -166,7 +170,7 @@ final class AskingForHelpHere extends NativeComponent implements AwaitsAnOutcome
                 met: function (Obstacle $why) use ($stack, $session): WhatHandingOverCameTo {
                     $this->letGoOfTheSession($why, $stack, $session);
 
-                    return WhatHandingOverCameTo::stoppedBy($why->said());
+                    return WhatHandingOverCameTo::met($why);
                 },
             ),
             notHeld: function (): WhatHandingOverCameTo {
@@ -178,6 +182,7 @@ final class AskingForHelpHere extends NativeComponent implements AwaitsAnOutcome
 
         $this->handing = $came->said;
         $this->handingLeaves = $came->leaves;
+        $this->handingRefused = $came->refused;
     }
 
     /** Go back to the choices, keeping them, and forget the bundle followed. */
@@ -188,6 +193,7 @@ final class AskingForHelpHere extends NativeComponent implements AwaitsAnOutcome
         $this->forget();
         $this->handing = '';
         $this->handingLeaves = '';
+        $this->handingRefused = null;
     }
 
     /** Ask the stack again what became of the bundle. */
@@ -262,6 +268,7 @@ final class AskingForHelpHere extends NativeComponent implements AwaitsAnOutcome
         $this->forget();
         $this->handing = '';
         $this->handingLeaves = '';
+        $this->handingRefused = null;
 
         return $this->storage->resume($stack->id())->either(
             held: fn(Session $session): HowTheBundleWent => $this->helping->ask($stack, $session, $asked)->either(

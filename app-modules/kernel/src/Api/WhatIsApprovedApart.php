@@ -48,6 +48,12 @@ final readonly class WhatIsApprovedApart
         return false;
     }
 
+    /** Whether these approvals give everything it asks. */
+    public function isGivenBy(PluginLines $approved): bool
+    {
+        return $this->approvals->apartFrom($approved)->isEmpty();
+    }
+
     /** These and then those, in order. */
     public function and(self $those): self
     {

@@ -124,8 +124,7 @@
             @if ($this->minted?->met !== null)
                 <x-design::notice tone="unknown">
                     <x-design::strong>{{ __('stacks.mint.no_key_made') }}</x-design::strong>
-                    <x-design::body>{{ __($this->minted->met->met, $this->minted->met->filling()) }}</x-design::body>
-                    <x-design::body>{{ __($this->minted->met->remedy, $this->minted->met->filling()) }}</x-design::body>
+                    <x-operator::what-was-met :went="$this->minted->met" />
                 </x-design::notice>
             @endif
 
@@ -183,8 +182,7 @@
         <x-design::notice tone="unknown">
             <x-design::strong>{{ __('stacks.phone_keys.unread') }}</x-design::strong>
             @if ($this->phoneKeys()->went->isSignedIn)
-                <x-design::body>{{ __($this->phoneKeys()->went->met, $this->phoneKeys()->went->filling()) }}</x-design::body>
-                <x-design::body>{{ __($this->phoneKeys()->went->remedy, $this->phoneKeys()->went->filling()) }}</x-design::body>
+                <x-operator::what-was-met :went="$this->phoneKeys()->went" />
             @else
                 <x-design::body>{{ __('connection.session_has_ended') }}</x-design::body>
             @endif

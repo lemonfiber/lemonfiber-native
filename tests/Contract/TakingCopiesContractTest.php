@@ -63,6 +63,7 @@ function whatAStackReportsOfACopy(array $changed = []): array
     return ['api_version' => 1, 'kind' => 'backup', 'data' => [
         'scope' => ['scope' => 'whole_stack'],
         'path' => '/srv/lemonfiber/backups/lemonfiber-20260925-0300-full.tar.zst',
+        'missing' => [],
         'pruned' => ['lemonfiber-20260901-0300-full', 'lemonfiber-20260902-0300-full'],
         'pace' => ['moved' => 1_200_000_000, 'budget' => 629_145_600, 'brisk' => false],
         'rehearsed' => false,

@@ -23,12 +23,14 @@ final readonly class HowAReleaseReads
                 version: $release->version(),
                 theHouseholdWouldNotice: $release->theHouseholdWouldNotice(),
                 wasWithdrawn: $release->wasWithdrawn(),
+                notices: [...$release->asks()],
                 deliversSaid: $prose,
             ),
             saidNothing: static fn(): WhatOneReleaseSays => new WhatOneReleaseSays(
                 version: $release->version(),
                 theHouseholdWouldNotice: $release->theHouseholdWouldNotice(),
                 wasWithdrawn: $release->wasWithdrawn(),
+                notices: [...$release->asks()],
             ),
         );
     }

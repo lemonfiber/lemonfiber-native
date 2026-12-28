@@ -52,7 +52,7 @@ enum AStandInStack: string
      *
      * `503` rather than a refused connection, because the two arrive at the
      * same place — {@see \Modules\Sdk\Internal\WhatARefusalMeant} reads a
-     * failure carrying no refusal of who is asking as `StackDidNotAnswer` — and
+     * failure carrying no problem document as `StackDidNotAnswer` — and
      * a status is a thing a stand-in can produce exactly, where a dropped socket
      * is a thing it can only approximate.
      */
