@@ -133,7 +133,7 @@ final class WhatIsAlreadyOnThisMachine extends NativeComponent implements Awaits
      * Ask what moving in this way would come to, doing nothing.
      *
      * **Refuses a mode the survey did not list**, for
-     * {@see AskingSomebodyIn::wouldTakeThePasswordOff()}'s reason: the control
+     * {@see AskingSomebodyIn::wouldGiveANewWayIn()}'s reason: the control
      * is drawn only beside a listed mode, and a screen whose guarantee lived
      * in its template would ask about whatever a tap named.
      */

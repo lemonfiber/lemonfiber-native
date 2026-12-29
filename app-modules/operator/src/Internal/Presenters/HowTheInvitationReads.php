@@ -8,6 +8,7 @@ use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationToHand;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatWasGranted;
@@ -17,6 +18,7 @@ use Modules\Operator\Internal\ViewModels\ALineToSay;
 use Modules\Operator\Internal\ViewModels\AnInvitationAsShown;
 use Modules\Operator\Internal\ViewModels\AnInvitationToHandAsShown;
 use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
+use Modules\Operator\Internal\ViewModels\AWayInAsShown;
 use Modules\Operator\Internal\ViewModels\TheAddressesToHandOver;
 use Modules\Operator\Internal\ViewModels\TheInvitationTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\WhatWasGrantedAsShown;
@@ -79,7 +81,7 @@ final readonly class HowTheInvitationReads
      * The codes are passed in rather than made here, because making one is a
      * port's work and a presenter asks nothing of anybody.
      */
-    public function answered(AnInvitation $invitation, TheCodesDrawn $drawn): TheInvitationTurnedOutToBe
+    public function answered(AnInvitation $invitation, TheCodesDrawn $drawn, Instant $now): TheInvitationTurnedOutToBe
     {
         $toHand = $invitation->toHand();
         $somethingToHand = $invitation->standing()->leavesSomethingToHandOver();
@@ -105,8 +107,16 @@ final readonly class HowTheInvitationReads
                 withdrawnSaid: $invitation->wasRehearsed() ? 'stacks.invitation.would_withdraw' : 'stacks.invitation.withdrew',
                 suspended: $this->listed($invitation->suspended()),
                 suspendedSaid: $invitation->wasRehearsed() ? 'stacks.invitation.would_switch_off' : 'stacks.invitation.switched_off',
+                wayIn: $this->wayIn($invitation, $drawn, $now),
+                signedOut: new HowSigningOutReads()->of($invitation),
             ),
         );
+    }
+
+    /** What they get in with, or nothing where nothing is handed over. */
+    private function wayIn(AnInvitation $invitation, TheCodesDrawn $drawn, Instant $now): ?AWayInAsShown
+    {
+        return $invitation->wasRehearsed() || ! $invitation->standing()->leavesSomethingToHandOver() ? null : new HowAWayInReads()->handed($invitation, $drawn, $now);
     }
 
     /** What is handed over, with each address and the code of it; it lapses, since anybody it is handed to has not joined. */

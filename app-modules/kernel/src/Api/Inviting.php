@@ -42,11 +42,18 @@ interface Inviting
     public function invite(Stack $stack, Session $session, AnInvitationAgreed $agreed): WhatBecameOfTheWork;
 
     /**
+     * Say where a reset for a lost device would sign somebody out, doing nothing.
+     *
+     * @return WhatBecameOfTheWork<AnInvitation>
+     */
+    public function wouldGiveANewWayIn(Stack $stack, Session $session, ANewWayIn $asked): WhatBecameOfTheWork;
+
+    /**
      * Take the password off their account, so they choose a new one; answered with an invitation to hand over.
      *
      * @return WhatBecameOfTheWork<AnInvitation>
      */
-    public function takeThePasswordOff(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheWork;
+    public function giveANewWayIn(Stack $stack, Session $session, ANewWayInAgreed $agreed): WhatBecameOfTheWork;
 
     /**
      * What became of work one of the three started, by the handle it answered with.

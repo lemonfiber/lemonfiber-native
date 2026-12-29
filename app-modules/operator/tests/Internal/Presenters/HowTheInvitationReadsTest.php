@@ -10,6 +10,7 @@ use function it;
 use Modules\Kernel\Api\AnAddressToHand;
 use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationToHand;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\WhereTheInvitationStands;
 use Modules\Kernel\Api\WhetherTheyCanAsk;
 use Modules\Kernel\Api\WhoWasSwitchedOff;
@@ -44,7 +45,7 @@ it('names nobody where what was typed could not be asked, since nothing was', fu
 
 it('draws the code square for square, dark where the code is dark', function (): void {
     $address = annasInvitationCarriedOut()->toHand()->address();
-    $read = new HowTheInvitationReads()->answered(annasInvitationCarriedOut(), TheCodesDrawn::of(ACodeOfWhatItWasGiven::working(), $address, $address->declining()));
+    $read = new HowTheInvitationReads()->answered(annasInvitationCarriedOut(), TheCodesDrawn::of(ACodeOfWhatItWasGiven::working(), $address, $address->declining()), Instant::atEpochSeconds(1798466400));
 
     expect($read->invitation?->toHand->handed?->code)->toBe([[true, false, true], [false, true, false], [true, false, true]])
         ->and($read->invitation?->toHand->handed?->declines)->toBe('')
@@ -64,7 +65,7 @@ it('hands over the address that turns it down, with a code of its own', function
     );
     $encoding = ACodeOfWhatItWasGiven::working();
 
-    $read = new HowTheInvitationReads()->answered($invitation, TheCodesDrawn::of($encoding, $address, $address->declining()));
+    $read = new HowTheInvitationReads()->answered($invitation, TheCodesDrawn::of($encoding, $address, $address->declining()), Instant::atEpochSeconds(1798466400));
 
     expect($read->invitation?->toHand->handed?->declines)->toBe('http://loft.local:5056/decline/abc')
         ->and($read->invitation?->toHand->handed?->declineCode)->not->toBe([])
@@ -78,8 +79,8 @@ it('names what went on the way past as what would, on a rehearsal, and as what d
         WhetherTheyCanAsk::NotTried,
         WhoWasTakenBack::of(),
         WhoWasSwitchedOff::of(),
-    ), TheCodesDrawn::of(ACodeOfWhatItWasGiven::working()));
-    $carriedOut = new HowTheInvitationReads()->answered(annasInvitationCarriedOut(), TheCodesDrawn::of(ACodeOfWhatItWasGiven::working()));
+    ), TheCodesDrawn::of(ACodeOfWhatItWasGiven::working()), Instant::atEpochSeconds(1798466400));
+    $carriedOut = new HowTheInvitationReads()->answered(annasInvitationCarriedOut(), TheCodesDrawn::of(ACodeOfWhatItWasGiven::working()), Instant::atEpochSeconds(1798466400));
 
     expect([$rehearsed->invitation?->withdrawnSaid, $rehearsed->invitation?->suspendedSaid])
         ->toBe(['stacks.invitation.would_withdraw', 'stacks.invitation.would_switch_off'])

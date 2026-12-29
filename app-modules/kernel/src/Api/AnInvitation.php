@@ -29,6 +29,8 @@ final readonly class AnInvitation
         private WhoWasSwitchedOff $suspended,
         private bool $rehearsed,
         private ?WhatWasGranted $granted = null,
+        private ?AWayIn $wayIn = null,
+        private ?WhereTheyWereSignedOut $signedOut = null,
     ) {}
 
     /** What inviting them would come to, with nothing made, taken back or switched off. */
@@ -56,7 +58,31 @@ final readonly class AnInvitation
     /** The same answer, with what it wrote, or would write, on the account. */
     public function granting(WhatWasGranted $granted): self
     {
-        return new self($this->toHand, $this->standing, $this->linked, $this->withdrawn, $this->suspended, $this->rehearsed, $granted);
+        return new self($this->toHand, $this->standing, $this->linked, $this->withdrawn, $this->suspended, $this->rehearsed, $granted, $this->wayIn, $this->signedOut);
+    }
+
+    /** The same, with what it hands them to get in with. */
+    public function lettingInBy(AWayIn $wayIn): self
+    {
+        return new self($this->toHand, $this->standing, $this->linked, $this->withdrawn, $this->suspended, $this->rehearsed, $this->granted, $wayIn, $this->signedOut);
+    }
+
+    /** The same, with each place it signs them out of. */
+    public function signingOut(WhereTheyWereSignedOut $signedOut): self
+    {
+        return new self($this->toHand, $this->standing, $this->linked, $this->withdrawn, $this->suspended, $this->rehearsed, $this->granted, $this->wayIn, $signedOut);
+    }
+
+    /** What it hands them to get in with, or nothing. */
+    public function wayIn(): AWayIn
+    {
+        return $this->wayIn ?? AWayIn::none();
+    }
+
+    /** Where it signed them out, or on a rehearsal would; none where it signs them out nowhere. */
+    public function signedOut(): WhereTheyWereSignedOut
+    {
+        return $this->signedOut ?? WhereTheyWereSignedOut::of();
     }
 
     /** The name, the address and how long it stands. */

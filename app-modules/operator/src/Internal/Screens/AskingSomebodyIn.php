@@ -6,16 +6,13 @@ namespace Modules\Operator\Internal\Screens;
 
 use Closure;
 use Illuminate\Contracts\Translation\Translator;
-
-use function is_string;
-
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationAgreed;
 use Modules\Kernel\Api\AnInvitationAskedFor;
-use Modules\Kernel\Api\AnInvitationToPassOn;
 use Modules\Kernel\Api\ARefusalInItsWords;
+use Modules\Kernel\Api\Clock;
 use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\Encoding;
 use Modules\Kernel\Api\HearingTheJobs;
@@ -26,18 +23,21 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Sharing;
-use Modules\Kernel\Api\SomebodyInTheHousehold;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\TheMembers;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatItShowsDoes;
+use Modules\Kernel\Api\WhetherACodeIsWanted;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AwaitsAnOutcome;
 use Modules\Operator\Internal\ChoosesWhatAnInvitationAsks;
 use Modules\Operator\Internal\FollowsOneJobAtATime;
+use Modules\Operator\Internal\GivesANewWayIn;
 use Modules\Operator\Internal\NamesTheWordsItDraws;
 use Modules\Operator\Internal\OffersTheAppsSettings;
+use Modules\Operator\Internal\PassesAnInvitationOn;
+use Modules\Operator\Internal\Presenters\HowAWayInReads;
 use Modules\Operator\Internal\Presenters\HowTheInvitationReads;
 use Modules\Operator\Internal\Presenters\HowWhoIsInReads;
 use Modules\Operator\Internal\TheCodesDrawn;
@@ -45,7 +45,6 @@ use Modules\Operator\Internal\ViewModels\TheInvitationTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\WherePeopleSignInAsShown;
 use Modules\Operator\Internal\ViewModels\WhoIsInTurnedOutToBe;
 use Modules\Operator\Internal\WhatTheInvitationIsAskedWith;
-use Modules\Operator\Internal\WhatTheSheetSaid;
 use Modules\Wayfinding\Api\Screens\AsksTheStackAgain;
 use Modules\Wayfinding\Api\Screens\DrawsItsTemplate;
 use Modules\Wayfinding\Api\TheWayAround;
@@ -77,8 +76,8 @@ use function trim;
  * scans off this one's screen, and through the device's own sharing with the
  * stack's caution beside it. Nothing here sends anything to anybody.
  *
- * **A password is taken off by naming the person and nothing else**, and only a
- * person the reading listed. Nothing on this screen shows, sets or carries one.
+ * **A new way in is given by picking the person**, and only a person the
+ * reading listed. Nothing on this screen shows, sets or carries a password.
  *
  * `Concealed` for the reason every stack-facing screen here is, and because an
  * invitation's address is a way in to somebody's household.
@@ -93,6 +92,8 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
     use AsksTheStackAgain;
     use OffersTheAppsSettings;
     use ChoosesWhatAnInvitationAsks;
+    use GivesANewWayIn;
+    use PassesAnInvitationOn;
     use LetsGoOfARefusedSession;
     use DrawsItsTemplate;
     /** @use FollowsOneJobAtATime<TheInvitationTurnedOutToBe> */
@@ -101,14 +102,6 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
     }
 
     public const string TEMPLATE = 'operator::asking-somebody-in';
-    /** The sentence the text handed over leads to the address that turns the invitation down with. */
-    private const string DECLINING = 'stacks.invitation.declining';
-
-    /** The sentence that leads to the invitation's join link in what is handed over. */
-    private const string JOINING = 'stacks.invitation.joining';
-
-    /** Whose password the operator has asked to take off and not yet said yes to, or empty. */
-    public string $member = '';
 
     /** What the last invitation was asked with, which is what a yes sends. */
     public ?AnInvitationAskedFor $asked = null;
@@ -118,9 +111,6 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
 
     /** Who the work in hand is about, which every report on it is drawn with. */
     public string $about = '';
-
-    /** The catalogue key for what handing it over came to, where it has been. */
-    public ?string $passedOn = null;
 
     /** Who is in, once this frame has asked. Public for {@see WhatIsRunningHere::$answered}'s reason. */
     public ?WhoIsInTurnedOutToBe $answered = null;
@@ -135,6 +125,7 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
         protected readonly TheAppsSettings $settings,
         protected readonly WhatItListensWith $listening,
         protected readonly HearingTheJobs $hearingTheJobs,
+        private readonly Clock $clock,
     ) {}
 
     /**
@@ -170,7 +161,9 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
         $this->asked = null;
         $this->invitation = null;
         $this->passedOn = null;
-        $this->member = '';
+        $this->theCodeGoesAlong = false;
+        $this->reset = null;
+        $this->neverMind();
         $this->forget();
     }
 
@@ -192,9 +185,9 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
             asked: fn(AnInvitationAskedFor $asked): TheInvitationTurnedOutToBe => $this->put(
                 $asked->name(),
                 function (Stack $stack, Session $session) use ($asked): WhatBecameOfTheWork {
-                    $this->asked = $asked;
+                    $this->asked = $asked->giving($this->inviteGivesACode ? WhetherACodeIsWanted::Wanted : WhetherACodeIsWanted::Unwanted);
 
-                    return $this->inviting->wouldInvite($stack, $session, $asked);
+                    return $this->inviting->wouldInvite($stack, $session, $this->asked);
                 },
             ),
             notAskable: static fn(string $why): TheInvitationTurnedOutToBe => new HowTheInvitationReads()->notAskable($why),
@@ -226,83 +219,6 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
         ));
     }
 
-    /**
-     * Ask to take this member's password off, which is said before it is done.
-     *
-     * **Refuses a name the reading did not list**, for
-     * {@see WhatThisStackIsSetTo::change()}'s reason: the control is drawn only
-     * beside a listed member, and a screen whose guarantee lived in its
-     * template would take a password off whoever a tap named.
-     */
-    public function wouldTakeThePasswordOff(string $name): void
-    {
-        foreach ($this->answer()->members as $member) {
-            if ($member->name === $name) {
-                $this->member = $name;
-
-                return;
-            }
-        }
-
-        $this->neverMind();
-    }
-
-    /** Leave their password where it is. */
-    public function neverMind(): void
-    {
-        $this->member = '';
-    }
-
-    /** Take the named member's password off, so they choose the next one at the media server. */
-    public function takeThePasswordOff(): void
-    {
-        if ($this->member === '') {
-            return;
-        }
-
-        $who = SomebodyInTheHousehold::called($this->member);
-        $this->startAgain();
-        $this->reported($this->put(
-            $who->name(),
-            fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->inviting->takeThePasswordOff($stack, $session, $who),
-        ));
-    }
-
-    /**
-     * Hand the invitation over through the device's own sharing.
-     *
-     * Only an invitation the stack carried out, with an address to hand over,
-     * is offered; the sheet is the platform's and where it goes is the
-     * operator's choice.
-     */
-    public function passOn(): void
-    {
-        $invitation = $this->invitation;
-
-        if (! $invitation instanceof AnInvitation || $invitation->wasRehearsed() || ! $invitation->standing()->leavesSomethingToHandOver()) {
-            return;
-        }
-
-        $toHand = $invitation->toHand();
-
-        $covering = $this->catalogue->choice('stacks.invitation.covering', $toHand->hours(), [
-            'name' => $toHand->name(),
-            'stack' => $this->stack()->name()->shown(),
-        ]);
-        $joining = $this->catalogue->get(self::JOINING);
-        $declining = $this->catalogue->get(self::DECLINING);
-
-        $this->passedOn = $this->sharing->passOn(AnInvitationToPassOn::of(
-            $toHand,
-            $covering,
-            is_string($joining) ? $joining : self::JOINING,
-            is_string($declining) ? $declining : self::DECLINING,
-        ))->either(
-            over: static fn(): WhatTheSheetSaid => new WhatTheSheetSaid('stacks.invitation.passed_on'),
-            refused: static fn(): WhatTheSheetSaid => new WhatTheSheetSaid('stacks.invitation.not_passed_on'),
-        )->said;
-    }
-
     /** Who is in, asked once per frame. */
     public function answer(): WhoIsInTurnedOutToBe
     {
@@ -314,7 +230,7 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
                 $there = $found->wherePeopleSignIn();
 
                 return new HowWhoIsInReads()->signingIn($found->either(
-                    found: static fn(TheMembers $members): WhoIsInTurnedOutToBe => new HowWhoIsInReads()->these($members),
+                    found: fn(TheMembers $members): WhoIsInTurnedOutToBe => new HowWhoIsInReads()->these($members, $this->clock->now()),
                     met: $this->lettingGoIfRefused($stack, $session, new HowWhoIsInReads()->met(...)),
                 ), $there, TheCodesDrawn::of($this->encoding, $there->address()));
             },
@@ -326,6 +242,11 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
     public function howItIsGoing(): TheInvitationTurnedOutToBe
     {
         return $this->whatBecameOfTheJob();
+    }
+
+    protected function ask(string $name, Closure $asking): void
+    {
+        $this->reported($this->put($name, $asking));
     }
 
     protected function whatTheJobCameTo(Stack $stack, Session $session, Job $job): TheInvitationTurnedOutToBe
@@ -379,7 +300,7 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
                     $this->answered = null;
                 }
 
-                return new HowTheInvitationReads()->answered($invitation, TheCodesDrawn::of($this->encoding, $invitation->toHand()->address()->joining(), $invitation->toHand()->address(), $invitation->toHand()->address()->declining()));
+                return new HowTheInvitationReads()->answered($invitation, TheCodesDrawn::of($this->encoding, new HowAWayInReads()->page($invitation), $invitation->toHand()->address()->joining(), $invitation->toHand()->address(), $invitation->toHand()->address()->declining()), $this->clock->now());
             },
             ended: static fn(?WhyTheWorkEnded $why): TheInvitationTurnedOutToBe => new HowTheInvitationReads()->ended($why, $name),
             refused: static fn(ARefusalInItsWords $because): TheInvitationTurnedOutToBe => new HowTheInvitationReads()->refused($because, $name),

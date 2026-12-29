@@ -27,6 +27,8 @@ final readonly class AnInvitationAsShown
      * @param string                    $withdrawnSaid the catalogue key for what those are: taken back, or that would be
      * @param list<string>              $suspended     the lapsed resets switched off on the way past and kept, or that would be
      * @param string                    $suspendedSaid the catalogue key for what those are: switched off, or that would be
+     * @param AWayInAsShown|null            $wayIn     what they get in with, or nothing where nothing is handed over
+     * @param WhereTheyWereSignedOutAsShown $signedOut where a reset signs them out, or would
      */
     public function __construct(
         public bool $rehearsed,
@@ -40,5 +42,7 @@ final readonly class AnInvitationAsShown
         public string $withdrawnSaid,
         public array $suspended,
         public string $suspendedSaid,
+        public ?AWayInAsShown $wayIn,
+        public WhereTheyWereSignedOutAsShown $signedOut,
     ) {}
 }

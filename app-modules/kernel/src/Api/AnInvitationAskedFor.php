@@ -28,6 +28,7 @@ final readonly class AnInvitationAskedFor
         private TheLibraries $libraries,
         private ?int $age = null,
         private ?WhatBecomesOfUnrated $unrated = null,
+        private WhetherACodeIsWanted $code = WhetherACodeIsWanted::Unwanted,
     ) {}
 
     /** An invitation for this person to these libraries, with no age limit; a blank name is refused. */
@@ -53,7 +54,19 @@ final readonly class AnInvitationAskedFor
             throw NotAWordToSend::for('rule for unrated material');
         }
 
-        return new self($this->name, $this->libraries, $this->age, $unrated);
+        return new self($this->name, $this->libraries, $this->age, $unrated, $this->code);
+    }
+
+    /** The same, as this says about a one-time code. */
+    public function giving(WhetherACodeIsWanted $code): self
+    {
+        return new self($this->name, $this->libraries, $this->age, $this->unrated, $code);
+    }
+
+    /** Whether a one-time code is asked for beside the personal link. */
+    public function code(): WhetherACodeIsWanted
+    {
+        return $this->code;
     }
 
     /** The name they will sign in as. */

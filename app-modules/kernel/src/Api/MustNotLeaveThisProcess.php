@@ -158,6 +158,12 @@ final class MustNotLeaveThisProcess extends LogicException
         return new self('An address to hand over may not be serialised. It is where a stack lives, and an invitation\'s join link or decline address acts on that invitation for whoever follows it.');
     }
 
+    /** Somebody's personal link and one-time code. */
+    public static function aWayIn(): self
+    {
+        return new self('A way in may not be serialised. Whoever holds a personal link chooses that person\'s password, and whoever holds a one-time code is signed in as them; both are held on the screen that made them and nowhere else.');
+    }
+
     /** The handle a sign-in code is finished by. */
     public static function aWaitingCode(): self
     {

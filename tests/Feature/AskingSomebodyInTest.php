@@ -13,6 +13,7 @@ use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Code;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
@@ -51,6 +52,7 @@ use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AShareSheetThatWasOffered;
 use Tests\Support\Fakes\AStackThatInvites;
+use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheDeviceWouldDraw;
@@ -134,6 +136,7 @@ function theInvitationScreen(
         new AppsSettingsThatOpen(),
         AroundThePhone::listening(),
         AJobThatSays::nothing(),
+        FrozenClock::at(Instant::atEpochSeconds(1798466400)),
     );
     $screen->setParams(['stack' => $stack->id()->stored()]);
 
@@ -570,10 +573,10 @@ it('drops what was handed over and a password about to be taken off when startin
     $screen->name = 'anna';
     $screen->offer();
     $screen->passOn();
-    $screen->wouldTakeThePasswordOff('anna');
+    $screen->wouldGiveANewWayIn('anna');
     $screen->startAgain();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
-    $screen->takeThePasswordOff();
+    $screen->giveANewWayIn();
     $screen->offer();
     $handedOverAgain = WhatTheDeviceWouldDraw::by($screen);
 
@@ -612,9 +615,9 @@ it('sends nothing where what was asked, or what was offered, is no longer held',
 it('lets go of the one picked when a name the reading did not list is picked after them', function (): void {
     $inviting = AStackThatInvites::answering()->holding(TheMembers::of(AMember::joined('anna')));
     $screen = theInvitationScreen($inviting);
-    $screen->wouldTakeThePasswordOff('anna');
-    $screen->wouldTakeThePasswordOff('somebody not listed');
-    $screen->takeThePasswordOff();
+    $screen->wouldGiveANewWayIn('anna');
+    $screen->wouldGiveANewWayIn('somebody not listed');
+    $screen->giveANewWayIn();
 
     expect($screen->member)->toBe('')
         ->and($inviting->asked())->toBe([]);
@@ -747,13 +750,13 @@ it('takes a password off only once asked twice, for somebody listed, naming them
     $inviting = AStackThatInvites::answering(...theWorkThenIts(annasInvitation(rehearsed: false, standing: WhereTheInvitationStands::Reset)))
         ->holding(TheMembers::of(AMember::joined('anna')));
     $screen = theInvitationScreen($inviting);
-    $screen->takeThePasswordOff();
-    $screen->wouldTakeThePasswordOff('somebody not listed');
+    $screen->giveANewWayIn();
+    $screen->wouldGiveANewWayIn('somebody not listed');
     $notListed = $screen->member;
-    $screen->takeThePasswordOff();
-    $screen->wouldTakeThePasswordOff('anna');
+    $screen->giveANewWayIn();
+    $screen->wouldGiveANewWayIn('anna');
     $asking = WhatTheDeviceWouldDraw::by($screen);
-    $screen->takeThePasswordOff();
+    $screen->giveANewWayIn();
     $screen->whileItRuns();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
@@ -762,7 +765,7 @@ it('takes a password off only once asked twice, for somebody listed, naming them
         ->and($asking->offers())->toContain(__('stacks.invitation.take_it_off', ['name' => 'anna']))
         ->and($asking->offers())->not->toContain(__('stacks.invitation.would_take_it_off', ['name' => 'anna']))
         ->and($inviting->asked())->toBe(['reset', 'after:j-1'])
-        ->and($inviting->tookTheirsOff()?->name())->toBe('anna')
+        ->and($inviting->resetWith()?->who()->name())->toBe('anna')
         ->and($screen->member)->toBe('')
         ->and($drawn->said())->toContain(__(WhereTheInvitationStands::Reset->saidOnTheScreen(), ['name' => 'anna']))
         ->and($drawn->said())->toContain('http://192.168.1.42:8096');
@@ -771,9 +774,9 @@ it('takes a password off only once asked twice, for somebody listed, naming them
 it('leaves a password where it is when the operator says never mind', function (): void {
     $inviting = AStackThatInvites::answering()->holding(TheMembers::of(AMember::joined('anna')));
     $screen = theInvitationScreen($inviting);
-    $screen->wouldTakeThePasswordOff('anna');
+    $screen->wouldGiveANewWayIn('anna');
     $screen->neverMind();
-    $screen->takeThePasswordOff();
+    $screen->giveANewWayIn();
 
     expect($inviting->asked())->toBe([])
         ->and($screen->member)->toBe('')

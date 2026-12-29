@@ -7,6 +7,8 @@ namespace Tests\Support\Fakes;
 use function array_shift;
 use function array_values;
 
+use Modules\Kernel\Api\ANewWayIn;
+use Modules\Kernel\Api\ANewWayInAgreed;
 use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationAgreed;
 use Modules\Kernel\Api\AnInvitationAskedFor;
@@ -14,7 +16,6 @@ use Modules\Kernel\Api\Inviting;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
-use Modules\Kernel\Api\SomebodyInTheHousehold;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheMembers;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
@@ -35,14 +36,14 @@ use function sprintf;
  */
 final class AStackThatInvites implements Inviting
 {
-    /** @var list<string> each thing asked, in order: `would`, `invite`, `reset` or `after:<job>` */
+    /** @var list<string> each thing asked, in order: `would`, `invite`, `would-reset`, `reset` or `after:<job>` */
     private array $asked = [];
 
     private ?AnInvitationAskedFor $rehearsed = null;
 
     private ?AnInvitationAgreed $agreed = null;
 
-    private ?SomebodyInTheHousehold $who = null;
+    private ?ANewWayIn $reset = null;
 
     /** How many times who is in was read, which is how a screen that polls is caught. */
     private int $readings = 0;
@@ -115,10 +116,10 @@ final class AStackThatInvites implements Inviting
         return $this->agreed;
     }
 
-    /** Whose password was last taken off, or nobody's. */
-    public function tookTheirsOff(): ?SomebodyInTheHousehold
+    /** What the last reset was asked or rehearsed with, or nothing where none was. */
+    public function resetWith(): ?ANewWayIn
     {
-        return $this->who;
+        return $this->reset;
     }
 
     /** @return WhatBecameOfTheWork<AnInvitation> */
@@ -140,10 +141,19 @@ final class AStackThatInvites implements Inviting
     }
 
     /** @return WhatBecameOfTheWork<AnInvitation> */
-    public function takeThePasswordOff(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheWork
+    public function wouldGiveANewWayIn(Stack $stack, Session $session, ANewWayIn $asked): WhatBecameOfTheWork
+    {
+        $this->asked[] = 'would-reset';
+        $this->reset = $asked;
+
+        return $this->next();
+    }
+
+    /** @return WhatBecameOfTheWork<AnInvitation> */
+    public function giveANewWayIn(Stack $stack, Session $session, ANewWayInAgreed $agreed): WhatBecameOfTheWork
     {
         $this->asked[] = 'reset';
-        $this->who = $who;
+        $this->reset = $agreed->asked();
 
         return $this->next();
     }

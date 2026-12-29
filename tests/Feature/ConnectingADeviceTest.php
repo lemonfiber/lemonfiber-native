@@ -366,6 +366,7 @@ it('is offered on each member\'s card, told apart by their name', function (): v
         new AppsSettingsThatOpen(),
         AroundThePhone::listening(),
         AJobThatSays::nothing(),
+        FrozenClock::at(Instant::atEpochSeconds(1798466400)),
     );
     $household->setParams(['stack' => theStackADeviceConnectsTo()->id()->stored()]);
     $offers = WhatTheDeviceWouldDraw::by($household)->offers();
@@ -385,6 +386,7 @@ it('opens asking somebody in with the name it was sent with already typed', func
         new AppsSettingsThatOpen(),
         AroundThePhone::listening(),
         AJobThatSays::nothing(),
+        FrozenClock::at(Instant::atEpochSeconds(1798466400)),
     );
     $household->mount('Sam');
     $blank = clone $household;

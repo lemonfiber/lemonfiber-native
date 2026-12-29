@@ -21,7 +21,7 @@ use function trim;
  */
 final readonly class AnInvitationToPassOn
 {
-    private function __construct(private AnInvitationToHand $toHand, private string $covering, private string $joining, private string $declining) {}
+    private function __construct(private AnInvitationToHand $toHand, private string $covering, private string $joining, private string $declining, private AWayIn $wayIn, private string $after = '', private string $typing = '') {}
 
     /**
      * The invitation, under a covering sentence, with the sentences that lead to
@@ -35,7 +35,22 @@ final readonly class AnInvitationToPassOn
             }
         }
 
-        return new self($toHand, $covering, $joining, $declining);
+        return new self($toHand, $covering, $joining, $declining, AWayIn::none());
+    }
+
+    /**
+     * The same, opening the personal link instead of the address, which follows under a sentence of its own.
+     *
+     * The one-time code goes along only under a sentence of its own, and stays
+     * out where that sentence is empty; a blank sentence before the address is refused.
+     */
+    public function openingThePage(AWayIn $wayIn, string $after, string $typing = ''): self
+    {
+        if (trim($after) === '') {
+            throw InvitationSaysNothing::about('after');
+        }
+
+        return new self($this->toHand, $this->covering, $this->joining, $this->declining, $wayIn, $after, $typing);
     }
 
     /** What the sheet shows it as, which is the name it is for. */
@@ -45,14 +60,21 @@ final readonly class AnInvitationToPassOn
     }
 
     /**
-     * The whole of what is handed over: the covering sentence, the address, its
+     * The whole of what is handed over: the covering sentence, what it opens, its
      * caution, its join link, and the address that turns the invitation down,
-     * each where the stack gave one.
+     * each where the stack gave one. The page a personal link opens turns the
+     * invitation down itself, so no address does beside it.
      */
     public function text(): string
     {
         $address = $this->toHand->address();
-        $parts = [$this->covering, $address->url()];
+        $page = $this->wayIn->link(
+            by: static fn(string $link): AnAddressToHand => AnAddressToHand::at($link, ''),
+            none: AnAddressToHand::none(...),
+        )->url();
+        $parts = $page === ''
+            ? [$this->covering, $address->url()]
+            : [$this->covering, $page, sprintf("%s\n%s", $this->after, $address->url())];
 
         if ($address->caution() !== '') {
             $parts[] = $address->caution();
@@ -62,8 +84,12 @@ final readonly class AnInvitationToPassOn
             $parts[] = sprintf("%s\n%s", $this->joining, $address->join());
         }
 
-        if ($address->decline() !== '') {
+        if ($page === '' && $address->decline() !== '') {
             $parts[] = sprintf("%s\n%s", $this->declining, $address->decline());
+        }
+
+        if ($this->typing !== '' && $this->wayIn->code() !== '') {
+            $parts[] = sprintf("%s\n%s", $this->typing, $this->wayIn->code());
         }
 
         return implode("\n\n", $parts);

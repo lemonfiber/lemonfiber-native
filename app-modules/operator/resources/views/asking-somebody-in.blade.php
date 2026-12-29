@@ -12,8 +12,7 @@
              the invitation's place, the stack's words on where an account is
              made, and the address as text and as a code. --}}
         <x-operator::where-people-sign-in :there="$this->answer()->signsIn" />
-    @else
-
+    @elseif ($this->reset === null)
     {{-- The whole decision, in the stack's terms: a name, the libraries,
          an age, and what becomes of material with no rating. Nothing about
          how the media server stores any of it. --}}
@@ -32,6 +31,9 @@
                 {{-- Nothing: every case of the choice is always offered. --}}
             @endforelse
         </x-design::chips>
+
+        <x-design::toggle :label="__('stacks.invitation.one_time.ask')" :on="$this->inviteGivesACode" tap="inviteCodeTurned()" />
+        <x-design::note>{{ __('stacks.invitation.one_time.ask_is') }}</x-design::note>
     </x-design::card>
     @endif
 
@@ -63,17 +65,26 @@
                 <x-design::strong>{{ __('stacks.invitation.refused', ['name' => $this->howItIsGoing()->askedFor]) }}</x-design::strong>
                 <x-operator::refused-in-its-words :refused="$this->howItIsGoing()->refusal" />
             </x-design::notice>
-            <x-design::action :label="__('stacks.invitation.start_again')" tap="startAgain()" />
+            @if ($this->isForALostDevice())
+                <x-design::action :label="__('stacks.invitation.lost.again')" tap="resetAgain()" />
+            @endif
+            <x-design::action :label="__('stacks.invitation.start_again')" tap="startAgain()" :tone="$this->isForALostDevice() ? 'tonal' : 'primary'" />
         @elseif ($this->howItIsGoing()->invitation !== null)
             @if ($this->howItIsGoing()->invitation->rehearsed)
                 {{-- A rehearsal, said to be one before anything else, and never
                      drawn as an account that exists. --}}
                 <x-design::notice>
-                    <x-design::strong>{{ __('stacks.invitation.rehearsed', ['name' => $this->howItIsGoing()->invitation->toHand->name]) }}</x-design::strong>
+                    <x-design::strong>{{ __($this->reset === null ? 'stacks.invitation.rehearsed' : 'stacks.invitation.lost.rehearsed', ['name' => $this->howItIsGoing()->invitation->toHand->name]) }}</x-design::strong>
                 </x-design::notice>
             @endif
             <x-design::heading>{{ __($this->howItIsGoing()->invitation->standingSaid, ['name' => $this->howItIsGoing()->invitation->toHand->name]) }}</x-design::heading>
 
+            <x-operator::where-they-were-signed-out :signed-out="$this->howItIsGoing()->invitation->signedOut" />
+            @if ($this->howItIsGoing()->invitation->signedOut->stillIn !== [] && ! $this->isForALostDevice())
+                <x-design::note>{{ __('stacks.invitation.lost.if_lost') }}</x-design::note>
+            @endif
+
+            @if ($this->reset === null)
             {{-- What it grants, before it is sent. What a limit is and is not
                  goes under the limit it is about. --}}
             <x-design::section :label="__('stacks.invitation.grants')">
@@ -101,11 +112,12 @@
 
             {{-- Whether they can ask yet, which is a second service's answer. --}}
             <x-design::body>{{ __($this->howItIsGoing()->invitation->askingSaid) }}</x-design::body>
+            @endif
 
             @if ($this->howItIsGoing()->invitation->toHand->lapses)
                 {{-- When it lapses, and what lapsing does. --}}
                 <x-design::notice>
-                    <x-design::strong>{{ trans_choice('stacks.invitation.lapses', $this->howItIsGoing()->invitation->toHand->hours) }}</x-design::strong>
+                    <x-design::strong>{{ trans_choice($this->reset === null ? 'stacks.invitation.lapses' : 'stacks.invitation.reset_lapses', $this->howItIsGoing()->invitation->toHand->hours) }}</x-design::strong>
                 </x-design::notice>
             @endif
 
@@ -113,7 +125,13 @@
                 <x-design::note>{{ __($this->howItIsGoing()->invitation->notOffered) }}</x-design::note>
             @endif
 
-            @if ($this->howItIsGoing()->invitation->mayBeSent && $this->answer()->signsIn === null)
+            @if ($this->howItIsGoing()->invitation->rehearsed && $this->aCodeComes())
+                <x-design::note>{{ __('stacks.invitation.one_time.comes') }}</x-design::note>
+            @endif
+
+            @if ($this->reset !== null && $this->howItIsGoing()->invitation->rehearsed)
+                <x-operator::offered-action :label="__('stacks.invitation.take_it_off')" tap="agreeToTheReset()" :offer="$this->offered(AskingThemIn::TakeThePasswordOff)" />
+            @elseif ($this->howItIsGoing()->invitation->mayBeSent && $this->answer()->signsIn === null)
                 <x-operator::offered-action :label="__('stacks.invitation.send', ['name' => $this->howItIsGoing()->invitation->toHand->name])" tap="send()" :offer="$this->offered(AskingThemIn::Invite)" />
             @endif
 
@@ -124,41 +142,55 @@
             @endif
 
             @if ($this->howItIsGoing()->invitation->toHand->handed !== null)
-                {{-- The join link first where there is one, as the stack sent it
-                     and as the first code another phone scans off this screen;
-                     then the address exactly as the stack sent it, its caution
-                     beside it, the same address as a code, and the device's own
-                     sharing to pass it on. --}}
+                {{-- With a personal link: the app's link, the page's and the
+                     one-time code, then the address they sign in at afterwards.
+                     Without one: the join link first where there is one, then the
+                     address exactly as the stack sent it, its caution beside it,
+                     and the same address as a code. --}}
                 <x-design::heading>{{ __('stacks.invitation.to_hand_over') }}</x-design::heading>
-                @if ($this->howItIsGoing()->invitation->toHand->handed->joins !== '')
+                @if ($this->howItIsGoing()->invitation->wayIn?->web !== null)
+                    <x-operator::a-way-in :in="$this->howItIsGoing()->invitation->wayIn" />
                     <x-design::card>
-                        <x-design::strong>{{ __('stacks.invitation.to_join') }}</x-design::strong>
-                        <x-design::verbatim>{{ $this->howItIsGoing()->invitation->toHand->handed->joins }}</x-design::verbatim>
-                        <x-design::scannable :rows="$this->howItIsGoing()->invitation->toHand->handed->joinCode" :missing="__('stacks.invitation.no_code')" />
-                        @if ($this->howItIsGoing()->invitation->toHand->handed->joinCode !== [])
-                            <x-design::note>{{ __('stacks.invitation.join_code') }}</x-design::note>
+                        <x-design::strong>{{ __('stacks.invitation.page.they_sign_in') }}</x-design::strong>
+                        <x-design::verbatim>{{ $this->howItIsGoing()->invitation->toHand->url }}</x-design::verbatim>
+                        @if ($this->howItIsGoing()->invitation->toHand->caution !== '')
+                            <x-design::note>{{ $this->howItIsGoing()->invitation->toHand->caution }}</x-design::note>
                         @endif
                     </x-design::card>
+                @else
+                    @if ($this->howItIsGoing()->invitation->toHand->handed->joins !== '')
+                        <x-design::card>
+                            <x-design::strong>{{ __('stacks.invitation.to_join') }}</x-design::strong>
+                            <x-design::verbatim>{{ $this->howItIsGoing()->invitation->toHand->handed->joins }}</x-design::verbatim>
+                            <x-design::scannable :rows="$this->howItIsGoing()->invitation->toHand->handed->joinCode" :missing="__('stacks.invitation.no_code')" />
+                            @if ($this->howItIsGoing()->invitation->toHand->handed->joinCode !== [])
+                                <x-design::note>{{ __('stacks.invitation.join_code') }}</x-design::note>
+                            @endif
+                        </x-design::card>
+                    @endif
+                    <x-design::card>
+                        <x-design::verbatim>{{ $this->howItIsGoing()->invitation->toHand->url }}</x-design::verbatim>
+                        @if ($this->howItIsGoing()->invitation->toHand->caution !== '')
+                            <x-design::note>{{ $this->howItIsGoing()->invitation->toHand->caution }}</x-design::note>
+                        @endif
+                        <x-design::scannable :rows="$this->howItIsGoing()->invitation->toHand->handed->code" :missing="__('stacks.invitation.no_code')" />
+                        @if ($this->howItIsGoing()->invitation->toHand->handed->code !== [])
+                            <x-design::note>{{ __('stacks.invitation.code') }}</x-design::note>
+                        @endif
+                    </x-design::card>
+                    @if ($this->howItIsGoing()->invitation->toHand->handed->declines !== '')
+                        <x-design::card>
+                            <x-design::strong>{{ __('stacks.invitation.to_turn_down') }}</x-design::strong>
+                            <x-design::verbatim>{{ $this->howItIsGoing()->invitation->toHand->handed->declines }}</x-design::verbatim>
+                            <x-design::scannable :rows="$this->howItIsGoing()->invitation->toHand->handed->declineCode" :missing="__('stacks.invitation.no_code')" />
+                            @if ($this->howItIsGoing()->invitation->toHand->handed->declineCode !== [])
+                                <x-design::note>{{ __('stacks.invitation.decline_code') }}</x-design::note>
+                            @endif
+                        </x-design::card>
+                    @endif
                 @endif
-                <x-design::card>
-                    <x-design::verbatim>{{ $this->howItIsGoing()->invitation->toHand->url }}</x-design::verbatim>
-                    @if ($this->howItIsGoing()->invitation->toHand->caution !== '')
-                        <x-design::note>{{ $this->howItIsGoing()->invitation->toHand->caution }}</x-design::note>
-                    @endif
-                    <x-design::scannable :rows="$this->howItIsGoing()->invitation->toHand->handed->code" :missing="__('stacks.invitation.no_code')" />
-                    @if ($this->howItIsGoing()->invitation->toHand->handed->code !== [])
-                        <x-design::note>{{ __('stacks.invitation.code') }}</x-design::note>
-                    @endif
-                </x-design::card>
-                @if ($this->howItIsGoing()->invitation->toHand->handed->declines !== '')
-                    <x-design::card>
-                        <x-design::strong>{{ __('stacks.invitation.to_turn_down') }}</x-design::strong>
-                        <x-design::verbatim>{{ $this->howItIsGoing()->invitation->toHand->handed->declines }}</x-design::verbatim>
-                        <x-design::scannable :rows="$this->howItIsGoing()->invitation->toHand->handed->declineCode" :missing="__('stacks.invitation.no_code')" />
-                        @if ($this->howItIsGoing()->invitation->toHand->handed->declineCode !== [])
-                            <x-design::note>{{ __('stacks.invitation.decline_code') }}</x-design::note>
-                        @endif
-                    </x-design::card>
+                @if (($this->howItIsGoing()->invitation->wayIn?->code ?? '') !== '')
+                    <x-design::toggle :label="__('stacks.invitation.one_time.go_along')" :on="$this->theCodeGoesAlong" tap="theCodeGoesAlongTurned()" />
                 @endif
                 <x-design::action :label="__('stacks.invitation.pass_on')" tap="passOn()" />
                 @if ($this->passedOn !== null)
@@ -166,6 +198,7 @@
                 @endif
             @endif
 
+            @if ($this->reset === null)
             {{-- Taken back on the way past, with the answer they arrived on. --}}
             <x-design::section :label="__($this->howItIsGoing()->invitation->withdrawnSaid)">
                 @forelse ($this->howItIsGoing()->invitation->withdrawn as $withdrawn)
@@ -187,6 +220,7 @@
                     <x-design::row :headline="__('stacks.invitation.nobody_switched_off')" />
                 @endforelse
             </x-design::section>
+            @endif
 
             <x-design::action :label="__('stacks.invitation.start_again')" tap="startAgain()" tone="tonal" />
         @elseif ($this->answer()->signsIn === null)
@@ -223,10 +257,17 @@
     @forelse ($this->answer()->members as $member)
         <x-design::card>
             <x-design::strong>{{ $member->name }}</x-design::strong>
-            <x-design::note>{{ __($member->standingSaid) }}</x-design::note>
+            @if ($member->standingSaid !== '')
+                <x-design::note>{{ __($member->standingSaid) }}</x-design::note>
+            @endif
+            <x-operator::how-they-get-in :gets-in="$member->getsIn" />
             @if ($this->member === $member->name)
                 <x-design::body>{{ __('stacks.invitation.taking_it_off_means', ['name' => $member->name]) }}</x-design::body>
-                <x-operator::offered-action :label="__('stacks.invitation.take_it_off', ['name' => $member->name])" tap="takeThePasswordOff()" :offer="$this->offered(AskingThemIn::TakeThePasswordOff)" />
+                <x-design::toggle :label="__('stacks.invitation.one_time.ask')" :answers-to="__('stacks.invitation.one_time.ask_for', ['name' => $member->name])" :on="$this->resetGivesACode" tap="resetCodeTurned()" />
+                <x-design::note>{{ __('stacks.invitation.one_time.ask_is') }}</x-design::note>
+                <x-design::toggle :label="__('stacks.invitation.lost.ask')" :on="$this->aDeviceIsLost" tap="lostDeviceTurned()" />
+                <x-design::note>{{ __('stacks.invitation.lost.ask_is') }}</x-design::note>
+                <x-operator::offered-action :label="__('stacks.invitation.take_it_off')" tap="giveANewWayIn()" :offer="$this->offered(AskingThemIn::TakeThePasswordOff)" />
                 <x-design::action
                     :label="__('stacks.invitation.never_mind')"
                     :answers-to="__('stacks.invitation.never_mind_for', ['name' => $member->name])"
@@ -236,7 +277,7 @@
             @else
                 <x-operator::offered-action
                     :label="__('stacks.invitation.would_take_it_off', ['name' => $member->name])"
-                    :tap="$this->tapping('wouldTakeThePasswordOff', $member->name)"
+                    :tap="$this->tapping('wouldGiveANewWayIn', $member->name)"
                     :offer="$this->offered(AskingThemIn::TakeThePasswordOff)"
                     drawn="link"
                 />

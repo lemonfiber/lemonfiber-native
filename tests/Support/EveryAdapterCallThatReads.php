@@ -42,6 +42,8 @@ use Modules\Kernel\Api\AnAddressToHand;
 use Modules\Kernel\Api\AnAllowanceChange;
 use Modules\Kernel\Api\AnAttestation;
 use Modules\Kernel\Api\AnEndpoint;
+use Modules\Kernel\Api\ANewWayIn;
+use Modules\Kernel\Api\ANewWayInAgreed;
 use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationAgreed;
 use Modules\Kernel\Api\AnInvitationAskedFor;
@@ -728,8 +730,10 @@ final readonly class EveryAdapterCallThatReads
                 => new Ushers($clients, $entropy)->wouldInvite($stack, $session, AnInvitationAskedFor::for('anna', TheLibraries::of())),
             'Ushers::invite' => static fn(): object
                 => new Ushers($clients, $entropy)->invite($stack, $session, self::anInvitationToSpoilTheAnswerTo()),
-            'Ushers::takeThePasswordOff' => static fn(): object
-                => new Ushers($clients, $entropy)->takeThePasswordOff($stack, $session, SomebodyInTheHousehold::called('anna')),
+            'Ushers::wouldGiveANewWayIn' => static fn(): object
+                => new Ushers($clients, $entropy)->wouldGiveANewWayIn($stack, $session, ANewWayIn::for(SomebodyInTheHousehold::called('anna'))),
+            'Ushers::giveANewWayIn' => static fn(): object
+                => new Ushers($clients, $entropy)->giveANewWayIn($stack, $session, ANewWayInAgreed::plainly(ANewWayIn::for(SomebodyInTheHousehold::called('anna')))),
             'Ushers::whatBecameOf' => static fn(): object
                 => new Ushers($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
         ];

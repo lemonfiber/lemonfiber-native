@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheMembers;
 use Modules\Kernel\Api\WherePeopleSignIn;
@@ -27,14 +28,15 @@ final readonly class HowWhoIsInReads
     }
 
     /** The stack answered, and these are its members. */
-    public function these(TheMembers $members): WhoIsInTurnedOutToBe
+    public function these(TheMembers $members, Instant $now): WhoIsInTurnedOutToBe
     {
         $rows = [];
 
         foreach ($members as $member) {
             $rows[] = new AMemberAsShown(
                 name: $member->name(),
-                standingSaid: $member->saidOnTheScreen(),
+                standingSaid: $member->standingSaysMore() ? $member->saidOnTheScreen() : '',
+                getsIn: new HowTheyGetInReads()->at($member->getsIn(), $now),
             );
         }
 

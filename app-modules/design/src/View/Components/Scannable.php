@@ -8,6 +8,11 @@ use function count;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
+
+use function intdiv;
+use function max;
+use function min;
+
 use Modules\Design\View\ADarkRun;
 
 use function view;
@@ -26,8 +31,13 @@ use function view;
  */
 final class Scannable extends Component
 {
+    /** How wide a card's inside is on the narrowest screen the app is drawn on, in points. */
+    private const int INSIDE_A_CARD = 236;
     /** @var list<ADarkRun> every run of dark squares, row by row */
     public readonly array $runs;
+
+    /** How wide and tall one square is drawn, in points. */
+    public readonly int $square;
 
     /** How wide and tall the code is drawn with its margin, in points. */
     public readonly int $side;
@@ -38,16 +48,18 @@ final class Scannable extends Component
     /**
      * @param list<list<bool>> $rows    the code's rows, top to bottom, dark where true
      * @param string           $missing what is said where there is no code to draw
-     * @param int              $square  how wide and tall one square is drawn, in points
+     * @param int              $widest  how wide and tall one square is drawn at most, in points; a code of more squares than fit is drawn with smaller ones
      * @param int              $margin  how many squares of the accent surround the code
      */
     public function __construct(
         array $rows,
         public readonly string $missing,
-        public readonly int $square = 4,
+        int $widest = 4,
         int $margin = 4,
     ) {
-        $this->side = (count($rows) + 2 * $margin) * $square;
+        $across = count($rows) + 2 * $margin;
+        $this->square = max(1, min($widest, intdiv(self::INSIDE_A_CARD, $across)));
+        $this->side = $across * $this->square;
         $runs = [];
 
         foreach ($rows as $y => $row) {

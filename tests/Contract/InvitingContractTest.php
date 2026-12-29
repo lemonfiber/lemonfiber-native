@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AMember;
 use Modules\Kernel\Api\AnAddressToHand;
+use Modules\Kernel\Api\ANewWayIn;
+use Modules\Kernel\Api\ANewWayInAgreed;
 use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationAgreed;
 use Modules\Kernel\Api\AnInvitationAskedFor;
@@ -171,7 +173,7 @@ it('takes a password off, and follows the work to the invitation to hand over', 
 
     foreach (everyWayOfInviting($handle, $done) as $which => $make) {
         $inviting = $make();
-        $started = $inviting->takeThePasswordOff(aStackToInviteSomebodyTo(), Session::of('a-session-not-a-secret'), SomebodyInTheHousehold::called('anna'));
+        $started = $inviting->giveANewWayIn(aStackToInviteSomebodyTo(), Session::of('a-session-not-a-secret'), ANewWayInAgreed::plainly(ANewWayIn::for(SomebodyInTheHousehold::called('anna'))));
         $finished = $inviting->whatBecameOf(aStackToInviteSomebodyTo(), Session::of('a-session-not-a-secret'), Job::named('j-1'));
 
         expect(everythingTheInvitingSays($started))->toBe('underway j-1', $which)
@@ -209,7 +211,7 @@ it('tells a session that has ended from a stack that is not answering', function
         ];
 
         foreach ($ways as $which => $make) {
-            expect(everythingTheInvitingSays($make()->takeThePasswordOff(aStackToInviteSomebodyTo(), Session::of('a-session-not-a-secret'), SomebodyInTheHousehold::called('anna'))))
+            expect(everythingTheInvitingSays($make()->giveANewWayIn(aStackToInviteSomebodyTo(), Session::of('a-session-not-a-secret'), ANewWayInAgreed::plainly(ANewWayIn::for(SomebodyInTheHousehold::called('anna'))))))
                 ->toBe($why->kind()->value, sprintf('%s / %s', $which, $why->kind()->value));
         }
     }
@@ -223,7 +225,7 @@ it('hands on a refusal in the stack\'s own words', function (): void {
     ];
 
     foreach ($ways as $which => $make) {
-        expect(everythingTheInvitingSays($make()->takeThePasswordOff(aStackToInviteSomebodyTo(), Session::of('a-session-not-a-secret'), SomebodyInTheHousehold::called('bob'))))
+        expect(everythingTheInvitingSays($make()->giveANewWayIn(aStackToInviteSomebodyTo(), Session::of('a-session-not-a-secret'), ANewWayInAgreed::plainly(ANewWayIn::for(SomebodyInTheHousehold::called('bob'))))))
             ->toBe('refused Nobody is called bob here / Nothing was changed. / Look at what is there now | Do it at the terminal (lemonfiber doctor)', $which);
     }
 });

@@ -9,6 +9,7 @@ use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationToHand;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Session;
@@ -33,6 +34,7 @@ use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AShareSheetThatWasOffered;
 use Tests\Support\Fakes\AStackThatInvites;
+use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
 
@@ -76,6 +78,7 @@ function annaRehearsedInAnUnnamedWord(AStackThatInvites $inviting): AskingSomebo
         new AppsSettingsThatOpen(),
         AroundThePhone::listening(),
         AJobThatSays::nothing(),
+        FrozenClock::at(Instant::atEpochSeconds(1798466400)),
     );
     $screen->setParams(['stack' => $stack->id()->stored()]);
     $screen->name = 'anna';

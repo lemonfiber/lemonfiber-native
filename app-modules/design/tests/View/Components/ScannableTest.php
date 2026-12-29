@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Design\Api\ThemeToken;
 use Modules\Design\Api\WhoseTheme;
+use Modules\Design\View\Components\Scannable;
 use Tests\Support\WhatMarkupDraws;
 use Tests\TestCase;
 
@@ -54,4 +55,17 @@ it('says the words it is given where there is no code, rather than drawing an em
     'no rows' => [[]],
     'a row with nothing in it' => [[[]]],
     'no dark square' => [[[false, false], [false, false]]],
+]);
+
+it('draws a code with smaller squares where four points a square would not fit a narrow screen, and never wider than that', function (int $modules, int $square, int $side): void {
+    $drawn = new Scannable(array_fill(0, $modules, array_fill(0, $modules, true)), 'none');
+
+    expect([$drawn->square, $drawn->side])->toBe([$square, $side])
+        ->and($drawn->runs[0]->width)->toBe($modules * $square);
+})->with([
+    'fits at four points' => [51, 4, 236],
+    'one square too many' => [52, 3, 180],
+    'an address with a claim' => [69, 3, 231],
+    'more than three points allow' => [73, 2, 162],
+    'more squares than points' => [300, 1, 308],
 ]);

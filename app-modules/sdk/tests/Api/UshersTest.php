@@ -16,6 +16,8 @@ use Lemonfiber\Sdk\Contract\Api;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AnAddressToHand;
+use Modules\Kernel\Api\ANewWayIn;
+use Modules\Kernel\Api\ANewWayInAgreed;
 use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationAgreed;
 use Modules\Kernel\Api\AnInvitationAskedFor;
@@ -266,7 +268,7 @@ it('takes a password off by naming the person and nothing else, under a key', fu
     $ushers = theUshersAnswering(aHandleNamedJ1());
     $mock = theMockTheUshersAsk();
 
-    expect(whereItGot($ushers->takeThePasswordOff(theStackSomebodyIsAskedInTo(), Session::of('a-session-not-a-secret'), SomebodyInTheHousehold::called('anna'))))->toBe('underway:j-1')
+    expect(whereItGot($ushers->giveANewWayIn(theStackSomebodyIsAskedInTo(), Session::of('a-session-not-a-secret'), ANewWayInAgreed::plainly(ANewWayIn::for(SomebodyInTheHousehold::called('anna'))))))->toBe('underway:j-1')
         ->and(theLastRequestSent($mock)->getUrl())->toEndWith('/api/actions/reissue')
         ->and(theBodySent($mock))->toBe(['name' => 'anna'])
         ->and(itNamedTheAttempt($mock))->toBeTrue();
@@ -299,7 +301,7 @@ it('hands on the stack\'s own words where it answers with a problem, and an obst
 
         expect(whereItGot(theUshersAnswering($answer)->wouldInvite($stack, $session, anInvitationForAnnaAsked())))->toBe($expected, sprintf('rehearsing: %s', $expected))
             ->and(whereItGot(theUshersAnswering($answer)->invite($stack, $session, $agreed)))->toBe($expected, sprintf('inviting: %s', $expected))
-            ->and(whereItGot(theUshersAnswering($answer)->takeThePasswordOff($stack, $session, SomebodyInTheHousehold::called('anna'))))->toBe($expected, sprintf('resetting: %s', $expected));
+            ->and(whereItGot(theUshersAnswering($answer)->giveANewWayIn($stack, $session, ANewWayInAgreed::plainly(ANewWayIn::for(SomebodyInTheHousehold::called('anna'))))))->toBe($expected, sprintf('resetting: %s', $expected));
     }
 });
 

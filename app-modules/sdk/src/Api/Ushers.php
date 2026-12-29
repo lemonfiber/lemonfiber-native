@@ -14,6 +14,9 @@ use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\InviteAction;
 use Lemonfiber\Sdk\Generated\ReissueAction;
+use LogicException;
+use Modules\Kernel\Api\ANewWayIn;
+use Modules\Kernel\Api\ANewWayInAgreed;
 use Modules\Kernel\Api\AnInvitation;
 use Modules\Kernel\Api\AnInvitationAgreed;
 use Modules\Kernel\Api\AnInvitationAskedFor;
@@ -22,11 +25,12 @@ use Modules\Kernel\Api\InvitationSaysNothing;
 use Modules\Kernel\Api\Inviting;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Session;
-use Modules\Kernel\Api\SomebodyInTheHousehold;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Kernel\Api\WhatWasFoundOfTheMembers;
+use Modules\Kernel\Api\WhetherACodeIsWanted;
+use Modules\Kernel\Api\WhetherADeviceIsLost;
 use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\TheWorkAsked;
 use Modules\Sdk\Internal\WhatARefusalMeant;
@@ -89,9 +93,15 @@ final readonly class Ushers implements Inviting
     }
 
     /** @return WhatBecameOfTheWork<AnInvitation> */
-    public function takeThePasswordOff(Stack $stack, Session $session, SomebodyInTheHousehold $who): WhatBecameOfTheWork
+    public function wouldGiveANewWayIn(Stack $stack, Session $session, ANewWayIn $asked): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, WhoseYes::APersons, new ReissueAction(name: $who->name()));
+        return $this->work()->sent($stack, $session, WhoseYes::Nobodys, $this->reset($asked));
+    }
+
+    /** @return WhatBecameOfTheWork<AnInvitation> */
+    public function giveANewWayIn(Stack $stack, Session $session, ANewWayInAgreed $agreed): WhatBecameOfTheWork
+    {
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, $this->reset($agreed->asked()));
     }
 
     /** @return WhatBecameOfTheWork<AnInvitation> */
@@ -102,6 +112,15 @@ final readonly class Ushers implements Inviting
         } catch (InvitationIsUnreadable|InvitationSaysNothing $why) {
             return WhatBecameOfTheWork::met($this->clients->whatStoodInTheWay($stack, $why));
         }
+    }
+
+    private function reset(ANewWayIn $asked): ReissueAction
+    {
+        if ($asked->code() === WhetherACodeIsWanted::Wanted || $asked->device() === WhetherADeviceIsLost::Lost) {
+            throw new LogicException('AWAITS THE PIN: ReissueAction carries neither yet.');
+        }
+
+        return new ReissueAction(name: $asked->who()->name());
     }
 
     /**

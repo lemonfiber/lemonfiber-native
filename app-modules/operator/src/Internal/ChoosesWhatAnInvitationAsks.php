@@ -40,6 +40,14 @@ trait ChoosesWhatAnInvitationAsks
     /** What becomes of unrated material, as one of {@see WhatBecomesOfUnrated}'s words, or empty to leave it to the stack. */
     public string $unrated = '';
 
+    /** Whether a one-time code is asked for beside the invitation's link. */
+    public bool $inviteGivesACode = false;
+
+    public function inviteCodeTurned(): void
+    {
+        $this->inviteGivesACode = ! $this->inviteGivesACode;
+    }
+
     /** Say what becomes of unrated material: `held-back`, `let-through`, or anything else to leave it to the stack. */
     public function unratedIs(string $word): void
     {

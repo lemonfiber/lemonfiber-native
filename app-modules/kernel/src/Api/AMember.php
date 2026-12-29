@@ -22,18 +22,36 @@ final readonly class AMember
     /** The same, where it is switched off. */
     private const string UNCLAIMED_AND_OFF = 'stacks.invitation.member.unclaimed_and_off';
 
-    private function __construct(private string $name, private bool $joined, private WhereAMemberStands $stands) {}
+    private function __construct(private string $name, private bool $joined, private WhereAMemberStands $stands, private HowAMemberGetsIn $getsIn) {}
 
     /** Somebody who has claimed their account, standing where the stack said; a blank name is refused. */
     public static function joined(string $name, WhereAMemberStands $stands = WhereAMemberStands::Active): self
     {
-        return new self(self::named($name), joined: true, stands: $stands);
+        return new self(self::named($name), joined: true, stands: $stands, getsIn: HowAMemberGetsIn::unsaid());
     }
 
     /** An account nobody has claimed, standing where the stack said; a blank name is refused. */
     public static function stillInvited(string $name, WhereAMemberStands $stands = WhereAMemberStands::Invited): self
     {
-        return new self(self::named($name), joined: false, stands: $stands);
+        return new self(self::named($name), joined: false, stands: $stands, getsIn: HowAMemberGetsIn::unsaid());
+    }
+
+    /** The same member, getting in that way. */
+    public function gettingIn(HowAMemberGetsIn $getsIn): self
+    {
+        return new self($this->name, $this->joined, $this->stands, $getsIn);
+    }
+
+    /** Whether where they stand is more than how they get in already says: a lapsed, declined or switched-off account, or no word on how. */
+    public function standingSaysMore(): bool
+    {
+        return $this->getsIn->inTheStacksWords() === '' || $this->stands !== ($this->joined ? WhereAMemberStands::Active : WhereAMemberStands::Invited);
+    }
+
+    /** How they get in, as only the operator is told it. */
+    public function getsIn(): HowAMemberGetsIn
+    {
+        return $this->getsIn;
     }
 
     /** The name their account is held under. */
