@@ -233,7 +233,7 @@ return [
     ],
     'forget' => [
         'title' => 'Forget this stack',
-        'untouched' => 'Your library, your downloads and the running containers are not touched. Only what lemonfiber itself keeps on this machine goes.',
+        'untouched' => 'Your library and your downloads are not touched. What lemonfiber keeps on this machine goes, with the files of each service and the backups in it.',
         'ends_this_session' => 'It also removes what lets this app in, so this app\'s session with the stack ends when it runs.',
         'what_would_go' => 'See what goes',
         'would_go' => 'Nothing has gone yet. This is what the stack says would go.',
@@ -247,5 +247,11 @@ return [
         'gone' => 'Gone',
         'nothing_gone' => 'Nothing went',
         'left' => 'Still there: :where',
+        'services' => 'Files of services that go',
+        'no_services' => 'No service keeps files here',
+        'only_backups' => 'Only your backups are left, and they go too',
+        'still_runs' => 'Stop these first, then look again',
+        'nothing_runs' => 'No service is running',
+        'running_untold' => 'The stack cannot tell whether a service still runs',
     ],
 ];

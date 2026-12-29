@@ -45,6 +45,12 @@ enum UninstallField: string implements NamesAWireField
     /** Whether a copy is taken before configuration is destroyed, and how. */
     case Backup = 'backup';
 
+    /** The backups a removal leaves, before it and after. */
+    case Backups = 'backups';
+
+    /** The archive made last, by its path. */
+    case Newest = 'newest';
+
     /** Which of the four sorts of thing one line is. */
     case Sort = 'sort';
 

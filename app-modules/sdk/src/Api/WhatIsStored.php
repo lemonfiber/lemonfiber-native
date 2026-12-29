@@ -19,6 +19,7 @@ use Modules\Kernel\Api\WhatThisMachineKeeps;
 use Modules\Kernel\Api\WhereThingsAreKept;
 use Modules\Kernel\Api\WhetherItHoldsASecret;
 use Modules\Sdk\Api\Fields\StoredField;
+use Modules\Sdk\Internal\ForgettingSent;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\Wire;
@@ -57,7 +58,7 @@ final readonly class WhatIsStored
             TheRoots::of(...self::roots($data)),
             WhatIsKept::of(...self::kept($data)),
             WhatIsBeside::of(...self::beside($data)),
-        );
+        )->whereForgetting(ForgettingSent::in($data));
     }
 
     /**

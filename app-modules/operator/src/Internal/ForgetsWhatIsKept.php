@@ -32,7 +32,7 @@ trait ForgetsWhatIsKept
     /** @use FollowsOneJobAtATime<TheForgettingTurnedOutToBe> */
     use FollowsOneJobAtATime;
 
-    /** The list of what would go, while it is on the screen to be agreed to. */
+    /** The list of what would go, while it is on the screen to be agreed to; none while a service the stack names still runs, so asking again is what is offered. */
     public ?TheForgetting $shownToForget = null;
 
     /** Whether the yes has been sent. */
@@ -106,7 +106,7 @@ trait ForgetsWhatIsKept
                 return new HowForgettingReads()->running();
             },
             answered: function (TheForgetting $forgetting): TheForgettingTurnedOutToBe {
-                $this->shownToForget = $forgetting->got()->awaitsTheYes() && ! $this->forgettingAgreed ? $forgetting : null;
+                $this->shownToForget = $forgetting->got()->awaitsTheYes() && ! $this->forgettingAgreed && ! $forgetting->listed()->takes()->running()->namesAny() ? $forgetting : null;
 
                 return new HowForgettingReads()->answered($forgetting);
             },

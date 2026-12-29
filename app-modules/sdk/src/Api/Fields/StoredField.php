@@ -19,4 +19,7 @@ enum StoredField: string implements NamesAWireField
 
     /** The directories everything a stack keeps sits under. */
     case Roots = 'roots';
+
+    /** The backups, where they are all that is left. */
+    case OnlyBackups = 'only_backups';
 }

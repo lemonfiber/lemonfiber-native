@@ -130,4 +130,10 @@ final readonly class WhatTakingItOffComesTo
     {
         return $this->first->copyFirst();
     }
+
+    /** The backups the removal leaves, or none where the stack said nothing of them. */
+    public function backups(): TheBackupsThatStay
+    {
+        return $this->first->backups();
+    }
 }

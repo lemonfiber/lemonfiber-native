@@ -20,6 +20,7 @@ final readonly class WhatToKnowFirst
         private WhatItCannotTake $outside,
         private string $volume,
         private string $copyFirst,
+        private TheBackupsThatStay $backups,
     ) {}
 
     /** These, as the stack said them; a sentence it did not say is empty. */
@@ -29,8 +30,9 @@ final readonly class WhatToKnowFirst
         WhatItCannotTake $outside,
         string $volume = '',
         string $copyFirst = '',
+        ?TheBackupsThatStay $backups = null,
     ): self {
-        return new self($foreign, $coming, $outside, $volume, $copyFirst);
+        return new self($foreign, $coming, $outside, $volume, $copyFirst, $backups ?? TheBackupsThatStay::none());
     }
 
     /** What beneath the data location is not lemonfiber's. */
@@ -61,5 +63,11 @@ final readonly class WhatToKnowFirst
     public function copyFirst(): string
     {
         return $this->copyFirst;
+    }
+
+    /** The backups the removal leaves, or none where the stack said nothing of them. */
+    public function backups(): TheBackupsThatStay
+    {
+        return $this->backups;
     }
 }

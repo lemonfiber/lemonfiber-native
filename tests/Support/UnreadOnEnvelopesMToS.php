@@ -238,6 +238,11 @@ final readonly class UnreadOnEnvelopesMToS
                 . 'so no answer it asks for carries one.',
         ],
         [
+            'path' => 'PreviewEnvelope.restarts',
+            'because' => 'Each running service of another part a start would stop and start again, which a start answers '
+                . 'with at the top of `lifecycle`, for `PreviewEnvelope.installing`\'s reason.',
+        ],
+        [
             'path' => 'PreviewEnvelope.installing',
             'because' => 'Each part this build would install, offered before a start writes anything. A start '
                 . 'answers with the same parts at the top of `lifecycle`, under `installing` and `offer`, '
@@ -538,32 +543,24 @@ final readonly class UnreadOnEnvelopesMToS
             'because' => 'As `WiringEnvelope.unfilled[].media_types`: a capability the substitution leaves unanswered is drawn as lost, which it is, and no requirement asks which media its ask names.',
         ],
         [
-            'path' => 'PreviewEnvelope.restarts',
-            'because' => 'As `LifecycleEnvelope.plan.restarts`, for what a start would do.',
-        ],
-        [
             'path' => 'RestoreEnvelope.data_location',
             'because' => 'The data location the settings put back name, and whether it is there. `N2-R52` asks the app to show what is left to do after a restore, and no reader takes it up yet.',
         ],
         [
-            'path' => 'StoredEnvelope.services',
-            'because' => 'Each service whose own files lie in the directories a removal takes. `N13-R22` asks the app to say what goes before the yes, and no reader takes it up yet.',
-        ],
-        [
-            'path' => 'StoredEnvelope.running',
-            'because' => 'Each service still running, which a removal is refused for, as `StoredEnvelope.services`. The refusal itself is drawn in the stack\'s words.',
-        ],
-        [
-            'path' => 'StoredEnvelope.backup',
-            'because' => 'That a removal makes no backup and how to keep what it takes, as `StoredEnvelope.services`.',
-        ],
-        [
-            'path' => 'StoredEnvelope.only_backups',
-            'because' => 'The backups, where they are all that is left, as `StoredEnvelope.services`.',
-        ],
-        [
             'path' => 'SettingsEnvelope.settings[].note',
             'because' => 'What the value recorded has its readers do, where the stack finds that worth saying. The value and the services that read it are drawn, and no `N` requirement asks for this beside them (`N1-R17`).',
+        ],
+        [
+            'path' => 'StoredEnvelope.only_backups.alone',
+            'because' => 'Whether the backups are all that is left. Where they are, `StoredEnvelope.only_backups` carries them, which is read.',
+        ],
+        [
+            'path' => 'StoredEnvelope.only_backups.marked',
+            'because' => 'Each archive a new install leaves when it prunes its own. No `N` requirement asks the app to name them (`N1-R17`).',
+        ],
+        [
+            'path' => 'StoredEnvelope.only_backups.newest_made',
+            'because' => 'When the newest archive was made. `N13-R22` asks how one is put back, which its path answers, and not when it was made (`N1-R17`).',
         ],
     ];
 }

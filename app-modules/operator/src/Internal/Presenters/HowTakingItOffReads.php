@@ -91,13 +91,14 @@ final readonly class HowTakingItOffReads
     public function answered(AnUninstall $uninstall, bool $agreed): TakingItOffTurnedOutToBe
     {
         $manifest = $uninstall->manifest();
+        $backups = new HowTheBackupsRead()->this($uninstall->removal()->backups());
         $did = $uninstall->removal()->either(
             surveyed: static fn(): AsText => AsText::nothing(),
             rehearsed: static fn(): WhatTakingItOffDidAsShown => new WhatTakingItOffDidAsShown('uninstall.did.rehearsed', isFinished: false, gone: [], credentials: [], left: []),
             complete: fn(NamedOnTheManifest $gone, NamedOnTheManifest $credentials): WhatTakingItOffDidAsShown
-                => new WhatTakingItOffDidAsShown('uninstall.did.complete', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: []),
+                => new WhatTakingItOffDidAsShown('uninstall.did.complete', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: [], backups: $backups),
             partial: fn(NamedOnTheManifest $gone, NamedOnTheManifest $credentials, WhatWasLeftBehind $left): WhatTakingItOffDidAsShown
-                => new WhatTakingItOffDidAsShown('uninstall.did.partial', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: $this->left($left)),
+                => new WhatTakingItOffDidAsShown('uninstall.did.partial', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: $this->left($left), backups: $backups),
             something: static fn(): WhatTakingItOffDidAsShown => new WhatTakingItOffDidAsShown(TheWordsForSomethingElse::SAID, isFinished: false, gone: [], credentials: [], left: []),
         );
 
@@ -163,6 +164,7 @@ final readonly class HowTakingItOffReads
             outside: $outside,
             volume: $manifest->volume(),
             copyFirst: $manifest->copyFirst(),
+            backups: new HowTheBackupsRead()->this($manifest->backups()),
             notOffered: $manifest->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
         );
     }
