@@ -38,6 +38,6 @@ final readonly class WhatThisAppDoesNotRead
      */
     public static function rows(): array
     {
-        return [...UnreadOnEnvelopesAToL::ROWS, ...UnreadOnEnvelopesMToZ::ROWS, ...UnreadOnThePluginsEnvelope::ROWS, ...UnreadOnThePluginUpdates::ROWS, ...UnreadOnThePluginRollbacks::ROWS, ...UnreadOnWhatAFirstStartCameTo::ROWS];
+        return [...UnreadOnEnvelopesAToL::ROWS, ...UnreadOnEnvelopesMToS::ROWS, ...UnreadOnEnvelopesTToZ::ROWS, ...UnreadOnThePluginsEnvelope::ROWS, ...UnreadOnThePluginUpdates::ROWS, ...UnreadOnThePluginRollbacks::ROWS, ...UnreadOnWhatAFirstStartCameTo::ROWS];
     }
 }
