@@ -225,6 +225,7 @@ return [
         'refused' => 'De stack heeft niets verwijderd',
         'unread' => 'De stack kon niet worden gevraagd wat alles verwijderen zou meenemen.',
         'done' => 'Verwijderd. Dit is wat verdween.',
+        'done_in_part' => 'Niet alles is weg. Dit is wat verdween, en wat er nog staat.',
         'gone' => 'Verdwenen',
         'nothing_gone' => 'Er is niets verdwenen',
         'left' => 'Nog aanwezig: :where',

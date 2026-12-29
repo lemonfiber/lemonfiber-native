@@ -16,10 +16,12 @@ final readonly class HowPausingWent implements SaysWhereTheWorkStands
      * @param WhereTheWorkStands            $stands         where the work stands, and whether the stack could be asked at all
      * @param ?WhatTheClientsSaid          $said         every client, what it said before and what it read back after, where the stack reported
      * @param ?bool                        $wasRehearsed whether what it reported was a rehearsal, which asked no client anything
+     * @param bool                         $everyClientDid whether every client then read back what was asked of it
      */
     public function __construct(
         public WhereTheWorkStands $stands,
         public ?WhatTheClientsSaid $said = null,
         public ?bool $wasRehearsed = null,
+        public bool $everyClientDid = false,
     ) {}
 }

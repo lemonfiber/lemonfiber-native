@@ -29,6 +29,7 @@ use Modules\Kernel\Api\WhatItWouldBreak;
 use Modules\Kernel\Api\WhatTheChangeReaches;
 use Modules\Kernel\Api\WhatTheProofsOwedCameTo;
 use Modules\Kernel\Api\WhereAConnectionStands;
+use Tests\Support\AProofNotHeld;
 
 it('keeps each proof asked, each service stopped again or left running, and why they went unasked, as the stack said them', function (): void {
     $proved = TheProofs::these(AProof::of('answers', 'It answers on its port', 'GET /ping', '', WhatAProofCameTo::passed())->askedOf(ServiceId::called('sonarr')));
@@ -97,3 +98,8 @@ it('keeps a part by its service, the adapter asked or none, and the stack\'s rea
         ->and(APartInFront::said(ServiceId::called('sonarr'), '', 'held')->adapter())->toBe('')
         ->and(static fn(): APartInFront => APartInFront::said(ServiceId::called('sonarr'), 'arr', ' '))->toThrow(TheWiringSaysNothing::class, '`why`');
 });
+
+it('held throughout only where every part was claimed, every proof asked and nothing stopped again or left running', function (string $how): void {
+    expect(WhatTheProofsOwedCameTo::nothing()->heldThroughout())->toBeTrue()
+        ->and(AProofNotHeld::named($how)->heldThroughout())->toBeFalse();
+})->with(AProofNotHeld::everyWay());

@@ -11,9 +11,9 @@
     <native:column class="w-10 h-10" />
     @endif
     <native:column class="flex-1 gap-1">
-        <native:text class="text-[15] font-extrabold text-theme-text" font="GolosText-ExtraBold">{{ $name }}</native:text>
+        <native:text class="whitespace-pre-wrap text-[15] font-extrabold text-theme-text" font="GolosText-ExtraBold">{{ $name }}</native:text>
         @if ($said !== '')
-        <native:text class="text-[13] font-medium text-theme-muted" font="GolosText-Medium">{{ $said }}</native:text>
+        <native:text class="whitespace-pre-wrap text-[13] font-medium text-theme-muted" font="GolosText-Medium">{{ $said }}</native:text>
         @endif
     </native:column>
     @if ($figure !== '')
@@ -29,9 +29,9 @@
     <native:column class="w-10 h-10" />
     @endif
     <native:column class="flex-1 gap-1">
-        <native:text class="text-[15] font-extrabold text-theme-text" font="GolosText-ExtraBold">{{ $name }}</native:text>
+        <native:text class="whitespace-pre-wrap text-[15] font-extrabold text-theme-text" font="GolosText-ExtraBold">{{ $name }}</native:text>
         @if ($said !== '')
-        <native:text class="text-[13] font-medium text-theme-muted" font="GolosText-Medium">{{ $said }}</native:text>
+        <native:text class="whitespace-pre-wrap text-[13] font-medium text-theme-muted" font="GolosText-Medium">{{ $said }}</native:text>
         @endif
     </native:column>
     @if ($figure !== '')
@@ -47,9 +47,9 @@
     <native:column class="w-10 h-10" />
     @endif
     <native:column class="flex-1 gap-1">
-        <native:text class="text-[15] font-extrabold text-theme-text" font="GolosText-ExtraBold">{{ $name }}</native:text>
+        <native:text class="whitespace-pre-wrap text-[15] font-extrabold text-theme-text" font="GolosText-ExtraBold">{{ $name }}</native:text>
         @if ($said !== '')
-        <native:text class="text-[13] font-medium text-theme-muted" font="GolosText-Medium">{{ $said }}</native:text>
+        <native:text class="whitespace-pre-wrap text-[13] font-medium text-theme-muted" font="GolosText-Medium">{{ $said }}</native:text>
         @endif
     </native:column>
     @if ($figure !== '')

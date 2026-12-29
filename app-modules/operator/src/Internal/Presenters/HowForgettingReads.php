@@ -79,12 +79,15 @@ final readonly class HowForgettingReads
                     $places[] = $place;
                 }
 
+                $jobs = new HowWhatForgettingTakesReads()->stayed($forgetting->listed()->takes()->jobs());
+
                 return new TheForgettingTurnedOutToBe(
                     stands: WhereTheWorkStands::answered(),
                     removed: new WhatForgettingRemoved(
+                        said: $left === [] && $jobs->jobs === [] ? 'stacks.forget.done' : 'stacks.forget.done_in_part',
                         gone: $places,
                         left: array_map(static fn(APathLeft $one): APlaceLeftAsShown => new APlaceLeftAsShown(where: $one->where(), why: $one->why()), array_values($left)),
-                        jobs: new HowWhatForgettingTakesReads()->stayed($forgetting->listed()->takes()->jobs()),
+                        jobs: $jobs,
                     ),
                 );
             },

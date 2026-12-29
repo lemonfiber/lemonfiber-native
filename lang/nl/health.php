@@ -491,6 +491,7 @@ return [
         'unstarted' => 'Er is niets geschreven of gestart: dit starten installeert wat hier staat, en niemand heeft daarmee ingestemd.',
         'everything_back' => 'Alles wat het moest opstarten draait.',
         'not_everything_back' => 'Het heeft niet alles teruggebracht.',
+        'not_all_as_it_should' => 'Niet alles wat het startte is zoals het hoort. Wat niet, staat hieronder.',
         'failed' => 'Het is mislukt.',
         'stopped' => 'De stack heeft de stop uitgevoerd.',
         'fetched' => 'De stack heeft opgehaald wat hij kon. Wat het volgens hem opleverde staat hieronder.',

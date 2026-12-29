@@ -47,6 +47,7 @@ use Modules\Kernel\Api\WhoseASettingIs;
 use Modules\Operator\Internal\Screens\WhatThisServiceWaitsFor;
 use Modules\Operator\Internal\Screens\WhatThisStackRuns;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
+use Tests\Support\AProofNotHeld;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ASettingChangeAsReported;
 use Tests\Support\AStepLeftUnsettled;
@@ -340,3 +341,21 @@ it('claims nothing of a secret the stack holds no value for, beside a step that 
     expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
         ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
 });
+
+it('claims nothing of a secret after which a service did not restart or come out as it should', function (string $how): void {
+    $reaches = WhatTheChangeReaches::said(Services::none(), Services::none(), Services::none(), TheServicesWaiting::none(), $how === 'not restarted' ? 'the engine did not answer' : '');
+    $entered = TheSecretAsEntered::said(
+        'vpn.key',
+        WhoseASettingIs::theNamespaces('gluetun'),
+        held: true,
+        reaches: $how === 'not restarted' ? $reaches : $reaches->proving(AProofNotHeld::named($how)),
+        settings: TheServicesSettings::of(TheSettingsRead::these(theProviderTheGuardReads()), TheSecretsRead::these()),
+    )->followedBy(AStepLeftUnsettled::afterTheAct());
+    $screen = thePageTheKeyIsEnteredOn(AStackThatTakesASecret::sayingAtOnce(WhatBecameOfTheWork::answered($entered)));
+
+    theKeyTypedAndEntered($screen);
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
+})->with(['not restarted', ...AProofNotHeld::everyWay()]);

@@ -74,7 +74,7 @@ final readonly class HowEnteringASecretReads
                 unrestarted: $entered->reaches()->unrestarted(),
                 proofs: HowTheProofsOwedRead::afterAValueGiven()->came($entered->reaches()->proofs()),
                 guards: new HowAMoveInPlaceReads()->guards($entered->followed()->guards()),
-                unsettled: new HowStepsUnsettledRead()->after($entered->isHeld(), $entered->followed()->unsettled()),
+                unsettled: new HowStepsUnsettledRead()->after($entered->isHeld() && $entered->reaches()->heldThroughout(), $entered->followed()->unsettled()),
             ),
         );
     }

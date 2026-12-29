@@ -495,6 +495,7 @@ return [
         'unstarted' => 'Nothing was written or started: starting this installs what is listed here, and nobody has agreed to it.',
         'everything_back' => 'Everything it was to bring up is running.',
         'not_everything_back' => 'It did not bring everything back.',
+        'not_all_as_it_should' => 'Not everything it started came out as it should. What did not is named here.',
         'failed' => 'It failed.',
         'stopped' => 'The stack carried out the stop.',
         'fetched' => 'The stack fetched what it could. What it says it came to is below.',

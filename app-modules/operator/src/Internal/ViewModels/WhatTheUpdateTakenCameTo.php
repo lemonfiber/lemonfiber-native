@@ -18,6 +18,7 @@ final readonly class WhatTheUpdateTakenCameTo
      * @param list<string>                   $stoppedAgain       each service it started and stopped again, because it did not run before
      * @param list<AServiceStillDownAsShown> $stillDown          each service it stopped for its backup and did not start again
      * @param TheStepsUnsettledAsShown $unsettled each step after it that did not come through
+     * @param string $halted why the stack is not as the update found it and what to do, in its words, or empty where it is
      */
     public function __construct(
         public array $applied,
@@ -27,6 +28,7 @@ final readonly class WhatTheUpdateTakenCameTo
         public TheProofsOwedAsShown $proofs,
         public array $guards = [],
         public TheStepsUnsettledAsShown $unsettled = new TheStepsUnsettledAsShown(),
+        public string $halted = '',
         public bool $broughtAPlugin = false,
         public array $stoppedAgain = [],
         public array $stillDown = [],

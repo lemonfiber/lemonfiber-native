@@ -45,6 +45,7 @@ return [
     'nothing_applied' => 'Neem hier een update en hier staat wat er met elke dienst gebeurde.',
     'still_updating' => 'De update loopt.',
     'no_outcome' => 'De stack heeft geen uitkomst meer voor die update.',
+    'halted' => 'De stack is niet terug zoals hij was',
     'no_outcome_action' => 'Misschien is hij klaar. Vraag opnieuw om te zien waar de diensten nu staan.',
     'touched_nothing' => 'De update is klaar en heeft geen dienst veranderd.',
     'running_on' => 'Draait :version',

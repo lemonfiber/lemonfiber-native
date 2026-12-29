@@ -81,7 +81,7 @@ final readonly class HowASettingChangeReads
                 unrestarted: $report->reaches()->unrestarted(),
                 proofs: HowTheProofsOwedRead::afterAValueGiven()->came($report->reaches()->proofs()),
                 guards: new HowAMoveInPlaceReads()->guards($report->followed()->guards()),
-                unsettled: new HowStepsUnsettledRead()->after($report->did() === WhatTheSettingRunDid::Applied, $report->followed()->unsettled()),
+                unsettled: new HowStepsUnsettledRead()->after($report->did() === WhatTheSettingRunDid::Applied && $report->reaches()->heldThroughout(), $report->followed()->unsettled()),
             ),
         );
     }

@@ -12,9 +12,11 @@ use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\SubstitutionEnvelope;
 use Modules\Kernel\Api\AFill;
 use Modules\Kernel\Api\ALeftBehind;
+use Modules\Kernel\Api\AServiceNotMoved;
 use Modules\Kernel\Api\Capability;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
+use Modules\Kernel\Api\TheServicesNotMoved;
 use Modules\Kernel\Api\Unfilled;
 use Modules\Kernel\Api\WhatNothingFills;
 use Modules\Kernel\Api\WhatStaysBehind;
@@ -22,6 +24,7 @@ use Modules\Kernel\Api\WhatTheChoiceLeaves;
 use Modules\Sdk\Api\Fields\SubstitutionField;
 use Modules\Sdk\Internal\GrantRows;
 use Modules\Sdk\Internal\InTheOrderSent;
+use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\WhatFollowedSent;
 use Modules\Sdk\Internal\Wire;
@@ -64,8 +67,27 @@ final readonly class Substitutions
             WhatTheChoiceLeaves::of(WhatNothingFills::these(...self::unfilled($choice)), WhatStaysBehind::these(...self::behind($choice))),
             self::optional($choice, WireField::Why),
             self::text($data, WireField::Agreement),
-        )->followedBy(WhatFollowedSent::in($data, SubstitutionIsUnreadable::missing(PluginWireField::Guards), SubstitutionIsUnreadable::missing(WireAftermath::Unsettled)))
+        )->followedBy(WhatFollowedSent::in($data, SubstitutionIsUnreadable::missing(PluginWireField::Guards), SubstitutionIsUnreadable::missing(WireAftermath::Unsettled))->without(self::notMoved($data)))
             ->ending(GrantRows::ended($data, static fn(NamesAWireField $field, int $position): SubstitutionIsUnreadable => SubstitutionIsUnreadable::entry(WireField::Ended, $field, $position)));
+    }
+
+    /**
+     * Each service the choice was to stop or start and could not, with why.
+     *
+     * @param array<mixed> $data
+     */
+    private static function notMoved(array $data): TheServicesNotMoved
+    {
+        $refused = SubstitutionIsUnreadable::missing(SubstitutionField::Unran);
+        $services = [];
+
+        foreach (Optional::rows($data, SubstitutionField::Unran, $refused) as $row) {
+            $services[] = is_array($row)
+                ? AServiceNotMoved::because(ServiceId::called(Required::text($row, WireField::Service, $refused)), Required::text($row, WireField::Because, $refused))
+                : throw $refused;
+        }
+
+        return TheServicesNotMoved::these(...$services);
     }
 
     /**

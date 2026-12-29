@@ -167,8 +167,10 @@ it('draws what went and what was left, where the stack could still say', functio
     $screen->forgetEverything();
     $screen->whileItRuns();
 
-    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(
-        __('stacks.forget.done'),
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->not->toContain(__('stacks.forget.done'))->and($drawn)->toContain(
+        __('stacks.forget.done_in_part'),
         '/home/op/.config/lemonfiber',
         __('stacks.forget.left', ['where' => '/home/op/.local/share/lemonfiber']),
         'permission denied',
@@ -264,17 +266,17 @@ it('names each job on the machine that goes and why one stays, that there are no
     'not read' => [TheJobsOnTheMachine::unread(), fn(): array => [__('stacks.forget.jobs_unread')]],
 ]);
 
-it('names each job that stayed after everything kept was removed, that they could not be read, and nothing where none stayed', function (TheJobsOnTheMachine $jobs, array $said, array $notSaid): void {
+it('names each job that stayed after everything kept was removed, that they could not be read, and nothing where none stayed', function (TheJobsOnTheMachine $jobs, string $headed, array $said, array $notSaid): void {
     $listed = whatWouldGoFromTheLoft()->whereForgetting(WhatForgettingTakes::said('A removal makes no backup.', WhatStillRuns::these(Services::none()), TheBackupsThatStay::none())->takingOff($jobs));
     $screen = theListShownToForget(aStackThatListsThenRemoves(WhatBecameOfTheWork::answered(TheForgetting::said($listed, WhereForgettingGot::done(ThePlacesGone::of('/home/op/.config/lemonfiber'))))));
     $screen->forgetEverything();
     $screen->whileItRuns();
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
-    expect($drawn)->toContain(__('stacks.forget.done'), ...$said)
+    expect($drawn)->toContain(__($headed), ...$said)
         ->and($drawn)->not->toContain(...$notSaid);
 })->with([
-    'one stayed' => [TheJobsOnTheMachine::these(AJobOnTheMachine::said('boot', 'Starts the stack', ''), AJobOnTheMachine::said('boot-2', 'Starts the other', 'It is in /srv/other')), fn(): array => [__('stacks.forget.jobs_stayed'), 'Starts the other', 'It is in /srv/other'], fn(): array => ['Starts the stack']],
-    'none stayed' => [TheJobsOnTheMachine::these(AJobOnTheMachine::said('boot', 'Starts the stack', '')), fn(): array => [], fn(): array => [__('stacks.forget.jobs_stayed'), __('stacks.forget.jobs_unread'), 'Starts the stack']],
-    'not read' => [TheJobsOnTheMachine::unread(), fn(): array => [__('stacks.forget.jobs_unread')], fn(): array => [__('stacks.forget.jobs_stayed')]],
+    'one stayed' => [TheJobsOnTheMachine::these(AJobOnTheMachine::said('boot', 'Starts the stack', ''), AJobOnTheMachine::said('boot-2', 'Starts the other', 'It is in /srv/other')), 'stacks.forget.done_in_part', fn(): array => [__('stacks.forget.jobs_stayed'), 'Starts the other', 'It is in /srv/other'], fn(): array => ['Starts the stack']],
+    'none stayed' => [TheJobsOnTheMachine::these(AJobOnTheMachine::said('boot', 'Starts the stack', '')), 'stacks.forget.done', fn(): array => [], fn(): array => [__('stacks.forget.jobs_stayed'), __('stacks.forget.jobs_unread'), 'Starts the stack']],
+    'not read' => [TheJobsOnTheMachine::unread(), 'stacks.forget.done', fn(): array => [__('stacks.forget.jobs_unread')], fn(): array => [__('stacks.forget.jobs_stayed')]],
 ]);

@@ -8,6 +8,7 @@ return [
     'command' => [
         'ran' => 'The command it ran',
         'will_run' => 'The command it will run',
+        'was_to_run' => 'The command it was to run',
         'unread' => 'The stack could not say which command it will run',
     ],
 
@@ -30,6 +31,7 @@ return [
         'heading' => 'Restoring the configuration',
         'a_preview' => 'A preview. Nothing has been put back.',
         'put_back' => 'The configuration was put back.',
+        'put_back_in_part' => 'Not all of the configuration was put back.',
         'would_revert_files' => 'These files would go back to lemonfiber\'s own. Lines marked - are edits that would be lost; lines marked + are what lemonfiber would write.',
         'reverted_files' => 'These files went back to lemonfiber\'s own. Lines marked - are edits that were lost; lines marked + are what lemonfiber wrote.',
         'would_revert_no_file' => 'No file would go back.',
@@ -43,6 +45,8 @@ return [
         'not_put_back' => 'Not put back',
         'would_change_nothing' => 'Nothing would change. No file and no connection differs from lemonfiber\'s own.',
         'changed_nothing' => 'Nothing changed. No file and no connection differed from lemonfiber\'s own.',
+        'nothing_would_go_back' => 'No file and no connection would go back.',
+        'nothing_went_back' => 'No file and no connection went back.',
         'put_them_back' => 'Put these back',
         'asking' => 'The stack is working out what putting the configuration back would change.',
         'putting_back' => 'The stack is putting the configuration back.',

@@ -118,6 +118,7 @@ return [
         'working_it_out' => 'Asking every download client what it is doing',
         'offer_ended' => 'The stack no longer knows what the download clients were doing. Ask again to hear it afresh.',
         'no_clients' => 'This stack runs no download client',
+        'not_every_client' => 'Not every download client did this. This is what each one said.',
         'unreached' => 'Could not be reached',
         'unreached_no_reason' => 'It gave no reason',
         'before_and_after' => 'Before: :was. Now: :now.',
@@ -167,7 +168,8 @@ return [
         'did' => [
             'rehearsed' => 'A rehearsal: nothing has moved yet. This is what the switch would do.',
             'carried_out' => 'Switched. This is what moved.',
-            'failed' => 'The switch failed. This is what the stack reports.',
+            'failed' => 'The switch failed. This is what it was to move.',
+            'unmoved' => 'Nothing moved. Switching installs what is listed here, and nobody has agreed to it.',
         ],
         'stops' => 'Stops',
         'starts' => 'Starts',

@@ -19,12 +19,25 @@ final readonly class TheSwitch
         private TheServicesNamed $started,
         private TheServicesNamed $kept,
         private ?TheCommandLine $stoppedWith,
+        private bool $moved = true,
     ) {}
 
     /** The stack's report, each list in the order it gave, with what starting the new set came to. */
     public static function said(WhatTheVerbCameTo $start, TheServicesNamed $stopped, TheServicesNamed $started, TheServicesNamed $kept): self
     {
         return new self($start, $stopped, $started, $kept, null);
+    }
+
+    /** A switch that moved nothing, for want of a yes to the parts it offers to install. */
+    public static function unmoved(WhatTheVerbCameTo $start): self
+    {
+        return new self($start, TheServicesNamed::of(), TheServicesNamed::of(), TheServicesNamed::of(), null, moved: false);
+    }
+
+    /** Whether it moved anything, or on a rehearsal would. */
+    public function movedAnything(): bool
+    {
+        return $this->moved;
     }
 
     /** What starting the new set came to, as a start of a form reports it. */
@@ -70,7 +83,7 @@ final readonly class TheSwitch
     /** The same report, with the command that stops what falls outside the new set. */
     public function stoppingWith(TheCommandLine $command): self
     {
-        return new self($this->start, $this->stopped, $this->started, $this->kept, $command);
+        return new self($this->start, $this->stopped, $this->started, $this->kept, $command, $this->moved);
     }
 
     public function did(): WhetherItWasRehearsed

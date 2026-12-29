@@ -21,6 +21,7 @@ final readonly class TheChoiceTurnedOutToBe
      * @param list<AMoveInPlaceAsShown> $guards each of lemonfiber's own guards it moved, would move or could not
      * @param list<AGrantEndedAsShown>  $ended  each grant to a plugin it ended or would end, with what ending it leaves with the plugin
      * @param TheStepsUnsettledAsShown $unsettled each step after it that did not come through
+     * @param list<AServiceNotMovedAsShown> $notMoved each service that did not stop, start or become healthy as the choice asked
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -30,6 +31,7 @@ final readonly class TheChoiceTurnedOutToBe
         public ?ARefusalAsShown $refused = null,
         public array $guards = [],
         public TheStepsUnsettledAsShown $unsettled = new TheStepsUnsettledAsShown(),
+        public array $notMoved = [],
         public array $ended = [],
     ) {}
 }

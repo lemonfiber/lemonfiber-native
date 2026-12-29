@@ -34,4 +34,7 @@ enum UpdateField: string implements NamesAWireField
 
     /** The service an update stops that answers at the household's names. */
     case Proxy = 'proxy';
+
+    /** Why the stack is not as the update found it, where it is not. */
+    case Halted = 'halted';
 }

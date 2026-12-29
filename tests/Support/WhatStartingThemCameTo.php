@@ -56,8 +56,8 @@ final readonly class WhatStartingThemCameTo
         return $was === WhetherItWasRehearsed::CarriedOut ? $came->amountingTo(HowTheStackIsRunning::Active) : $came;
     }
 
-    /** A start whose command failed, with the last line it wrote and a step left by what was done before it. */
-    public static function failing(): WhatTheVerbCameTo
+    /** A start whose command failed, with what it wrote and a step left by what was done before it. */
+    public static function failing(string $wrote = self::WHAT_IT_WROTE): WhatTheVerbCameTo
     {
         return WhatTheVerbCameTo::reported(
             WhetherItWasRehearsed::CarriedOut,
@@ -66,7 +66,7 @@ final readonly class WhatStartingThemCameTo
             ThePortsHeld::of(),
             TheStackEdits::none(),
             TheCommandLine::of('docker', 'compose', 'up', '-d'),
-            HowTheCommandEnded::failed(self::WHAT_IT_WROTE),
+            HowTheCommandEnded::failed($wrote),
         )->saying(WhatElseAVerbSaid::these(AStepLeftUnsettled::afterTheAct(), TheInstallsAStartOffers::these(), PluginLines::none(), ''));
     }
 

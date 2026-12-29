@@ -65,4 +65,10 @@ final readonly class WhatTheChangeReaches
     {
         return $this->unrestarted;
     }
+
+    /** Whether everything it restarts did, and every service it starts came out as it should. */
+    public function heldThroughout(): bool
+    {
+        return $this->unrestarted === '' && $this->proofs->heldThroughout();
+    }
 }

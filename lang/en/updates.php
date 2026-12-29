@@ -50,6 +50,7 @@ return [
     'nothing_applied' => 'Take an update here and what became of each service is shown here.',
     'still_updating' => 'The update is running.',
     'no_outcome' => 'The stack no longer has an outcome for that update.',
+    'halted' => 'The stack is not back as it was',
     'no_outcome_action' => 'It may have finished. Ask again to see where the services stand now.',
     'touched_nothing' => 'The update finished without changing any service.',
     'running_on' => 'Running :version',

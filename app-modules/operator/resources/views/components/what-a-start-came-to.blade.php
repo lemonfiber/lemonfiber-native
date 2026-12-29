@@ -5,9 +5,11 @@
     {{-- The failure ahead of everything else, with what the command wrote. --}}
     <x-design::notice tone="trouble">
         <x-design::strong>{{ __($came->cameToSaid) }}</x-design::strong>
-        @if ($came->commandWrote !== '')
-            <x-design::verbatim>{{ $came->commandWrote }}</x-design::verbatim>
-        @endif
+        @forelse ($came->commandWrote as $line)
+            <x-design::verbatim>{{ $line }}</x-design::verbatim>
+        @empty
+            {{-- The stack gave none of what the command wrote. --}}
+        @endforelse
     </x-design::notice>
     <x-operator::what-the-proofs-came-to :proofs="$came->proofs" />
 @else

@@ -67,7 +67,7 @@ final readonly class Endings
             ++$position;
         }
 
-        return HowServicesTookIt::these(...$services)->stoppingAgain(self::stoppedAgain($data))->leavingDown(self::stillDown($data))->proving(TheProofsOwedRead::ifSaid($data, '', static fn(string $where): UpkeepIsUnreadable => UpkeepIsUnreadable::at($where), static fn(string $where, string $said, string ...$accepted): UpkeepIsUnreadable => UpkeepIsUnreadable::word($where, $said, ...$accepted)));
+        return HowServicesTookIt::these(...$services)->stoppingAgain(self::stoppedAgain($data))->leavingDown(self::stillDown($data))->halting(Optional::text($data, UpdateField::Halted, UpkeepIsUnreadable::missing(UpdateField::Halted)))->proving(TheProofsOwedRead::ifSaid($data, '', static fn(string $where): UpkeepIsUnreadable => UpkeepIsUnreadable::at($where), static fn(string $where, string $said, string ...$accepted): UpkeepIsUnreadable => UpkeepIsUnreadable::word($where, $said, ...$accepted)));
     }
 
     /**

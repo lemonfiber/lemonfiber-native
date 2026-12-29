@@ -178,7 +178,7 @@
             @endif
         @elseif ($this->howForgettingIsGoing()->removed !== null)
             <x-design::notice>
-                <x-design::strong>{{ __('stacks.forget.done') }}</x-design::strong>
+                <x-design::strong>{{ __($this->howForgettingIsGoing()->removed->said) }}</x-design::strong>
             </x-design::notice>
             <x-design::section :label="__('stacks.forget.gone')">
                 @forelse ($this->howForgettingIsGoing()->removed->gone as $place)

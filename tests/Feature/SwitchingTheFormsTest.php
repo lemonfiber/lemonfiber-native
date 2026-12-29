@@ -492,9 +492,23 @@ it('says a switch whose start failed as failed, first, and never as made', funct
     $drawn = whatASwitchDrew(WhatStartingThemCameTo::failing());
     $steps = array_keys($drawn, __('health.unsettled.failed.heading'), strict: true);
 
-    expect($drawn)->toContain(__('stacks.switch.did.failed'), WhatStartingThemCameTo::WHAT_IT_WROTE, ...AStepLeftUnsettled::drawnAfterItFailed())
+    expect($drawn)->toContain(__('stacks.command.was_to_run'), __('stacks.switch.did.failed'), WhatStartingThemCameTo::WHAT_IT_WROTE, ...AStepLeftUnsettled::drawnAfterItFailed())
         ->and($drawn)->not->toContain(__('stacks.switch.did.carried_out'))
+        ->and($drawn)->not->toContain(__('stacks.command.ran'))
         ->and($drawn)->not->toContain(__('health.unsettled.held.means'))
         ->and($steps)->toHaveCount(1)
         ->and($steps[0])->toBeGreaterThan((int) array_search(__('stacks.switch.did.failed'), $drawn, strict: true));
+});
+
+it('says nothing moved where the stack answered a yes with the installs it still offers, and lists nothing as moved', function (): void {
+    $made = WhatBecameOfTheWork::answered(TheSwitch::unmoved(WhatStartingThemCameTo::plainly(WhetherItWasRehearsed::CarriedOut)));
+    $screen = aRehearsedSwitchToTheLibrary(aStackThatSwitchesItsForms(switch: $made));
+    $screen->makeTheSwitch();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(__('stacks.switch.did.unmoved'))
+        ->and($drawn)->not->toContain(__('stacks.switch.did.carried_out'))
+        ->and($drawn)->not->toContain(__('stacks.switch.nothing_stops'))
+        ->and($drawn)->not->toContain(__('stacks.switch.nothing_starts'));
 });

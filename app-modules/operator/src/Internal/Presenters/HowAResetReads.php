@@ -80,7 +80,7 @@ final readonly class HowAResetReads
             isReported: true,
             changesNothing: $reset->changesNothing(),
             mayBeAgreedTo: ! $this->afterTheYes && $reset->mayBeAgreedTo(),
-            words: $this->words($reset->wasCarriedOut()),
+            words: $this->words($reset->wasCarriedOut(), everythingWentBack: count($reset->notPutBack()) === 0),
             edits: new HowAStackEditReads()->these($reset->edits()),
             connections: [...$reset->connections()],
             guards: new HowAMoveInPlaceReads()->guards($reset->followed()->guards()),
@@ -94,9 +94,10 @@ final readonly class HowAResetReads
      * Every sentence's key: the report's in its own tense, and the following's in this presenter's.
      *
      * `$carriedOut` is the report's `confirmed` where there is a report, and
-     * the side of the yes this presenter is on where there is none.
+     * the side of the yes this presenter is on where there is none. A report
+     * that names a connection not put back never says that none differed.
      */
-    private function words(bool $carriedOut): AResetAsWorded
+    private function words(bool $carriedOut, bool $everythingWentBack = true): AResetAsWorded
     {
         [$working, $ended, $refusal] = $this->afterTheYes
             ? ['stacks.reset.putting_back', 'stacks.reset.no_outcome', 'stacks.reset.refused']
@@ -104,13 +105,13 @@ final readonly class HowAResetReads
 
         [$heading, $files, $noFile, $noLine, $connections, $noConnection, $nothing] = $carriedOut
             ? [
-                'stacks.reset.put_back',
+                $everythingWentBack ? 'stacks.reset.put_back' : 'stacks.reset.put_back_in_part',
                 'stacks.reset.reverted_files',
                 'stacks.reset.reverted_no_file',
                 'stacks.reset.differed_in_no_line',
                 'stacks.reset.reverted_connections',
                 'stacks.reset.reverted_no_connection',
-                'stacks.reset.changed_nothing',
+                $everythingWentBack ? 'stacks.reset.changed_nothing' : 'stacks.reset.nothing_went_back',
             ]
             : [
                 'stacks.reset.a_preview',
@@ -119,7 +120,7 @@ final readonly class HowAResetReads
                 'stacks.reset.differs_in_no_line',
                 'stacks.reset.would_revert_connections',
                 'stacks.reset.would_revert_no_connection',
-                'stacks.reset.would_change_nothing',
+                $everythingWentBack ? 'stacks.reset.would_change_nothing' : 'stacks.reset.nothing_would_go_back',
             ];
 
         return new AResetAsWorded(

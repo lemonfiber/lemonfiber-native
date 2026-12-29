@@ -658,3 +658,12 @@ it('reads each step after an update that did not come through', function (): voi
     expect($answer(AStepLeftUnsettled::onTheWire())->followed()->unsettled())->toEqual(AStepLeftUnsettled::steps())
         ->and(static fn(): Upkeep => $answer('the routes'))->toThrow(UpkeepIsUnreadable::class, '`unsettled`');
 });
+
+it('reads why the stack is not as an update found it, blank where it is, and refuses a reason it cannot read', function (): void {
+    $why = static fn(mixed $halted): string => Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: ['halted' => $halted])))->howItWent()->whyItHalted();
+
+    expect($why('The stack would not start again.'))->toBe('The stack would not start again.')
+        ->and($why(null))->toBe('')
+        ->and(Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep()))->howItWent()->whyItHalted())->toBe('')
+        ->and(static fn(): string => $why(7))->toThrow(UpkeepIsUnreadable::class, '`halted`');
+});

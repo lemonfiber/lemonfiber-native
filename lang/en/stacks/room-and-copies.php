@@ -244,6 +244,7 @@ return [
         'refused' => 'The stack did not remove anything',
         'unread' => 'The stack could not be asked what removing everything would take.',
         'done' => 'Removed. This is what went.',
+        'done_in_part' => 'Not everything went. This is what did, and what is still there.',
         'gone' => 'Gone',
         'nothing_gone' => 'Nothing went',
         'left' => 'Still there: :where',

@@ -9,6 +9,7 @@ return [
     'command' => [
         'ran' => 'De opdracht die is uitgevoerd',
         'will_run' => 'De opdracht die wordt uitgevoerd',
+        'was_to_run' => 'De opdracht die het zou uitvoeren',
         'unread' => 'De stack kon niet zeggen welke opdracht wordt uitgevoerd',
     ],
 
@@ -32,6 +33,7 @@ return [
         'heading' => 'Configuratie terugzetten',
         'a_preview' => 'Een voorproef. Er is niets teruggezet.',
         'put_back' => 'De configuratie is teruggezet.',
+        'put_back_in_part' => 'Niet de hele configuratie is teruggezet.',
         'would_revert_files' => 'Deze bestanden zouden teruggaan naar die van lemonfiber. Regels met - zijn bewerkingen die verloren zouden gaan; regels met + zijn wat lemonfiber zou schrijven.',
         'reverted_files' => 'Deze bestanden gingen terug naar die van lemonfiber. Regels met - zijn bewerkingen die verloren gingen; regels met + zijn wat lemonfiber schreef.',
         'would_revert_no_file' => 'Er zou geen bestand teruggaan.',
@@ -45,6 +47,8 @@ return [
         'not_put_back' => 'Niet teruggezet',
         'would_change_nothing' => 'Er zou niets veranderen. Geen bestand en geen verbinding verschilt van die van lemonfiber.',
         'changed_nothing' => 'Er veranderde niets. Geen bestand en geen verbinding verschilde van die van lemonfiber.',
+        'nothing_would_go_back' => 'Er zou geen bestand en geen verbinding teruggaan.',
+        'nothing_went_back' => 'Er is geen bestand en geen verbinding teruggegaan.',
         'put_them_back' => 'Zet deze terug',
         'asking' => 'De stack zoekt uit wat het terugzetten van de configuratie zou veranderen.',
         'putting_back' => 'De stack zet de configuratie terug.',

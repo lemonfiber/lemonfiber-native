@@ -218,3 +218,12 @@ it('says a stop whose command failed as failed, and never as carried out', funct
         ->and($drawn)->toContain(__('health.came_to.failed'), WhatStartingThemCameTo::WHAT_IT_WROTE)
         ->and($drawn)->not->toContain(__('health.came_to.stopped'));
 });
+
+it('draws each line a failed command wrote on its own, with the spaces it wrote', function (): void {
+    $wrote = "NAME      STATUS\n\nsonarr    Exited (1)";
+    $came = WhatStartingThemCameTo::failing($wrote);
+    $drawn = TheThingScreenOfTheShed::whatStartingSonarrDrew(TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done($came))));
+
+    expect($drawn)->toContain('NAME      STATUS', 'sonarr    Exited (1)')
+        ->and($drawn)->not->toContain($wrote);
+});

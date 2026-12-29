@@ -69,6 +69,7 @@ use Modules\Operator\Internal\ViewModels\ALineToSay;
 use Modules\Operator\Internal\ViewModels\TheSecretEntryTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheSettingChangeTurnedOutToBe;
 use Tests\Support\AProblemSent;
+use Tests\Support\AProofNotHeld;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ASettingChangeAsReported;
 use Tests\Support\AStepLeftUnsettled;
@@ -728,3 +729,21 @@ it('claims nothing of a change that was not written, beside a step that did not 
     expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
         ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
 });
+
+it('claims nothing of a change after which a service did not restart or come out as it should', function (string $how): void {
+    $reaches = WhatTheChangeReaches::said(Services::none(), Services::none(), Services::none(), TheServicesWaiting::none(), $how === 'not restarted' ? 'the engine did not answer' : '');
+    $changed = TheSettingAsChanged::said(
+        ASettingChangeAsReported::moves(ASettingChange::toHold('vpn.countries', 'Germany'), ASettingValue::value('Belgium'), '', WhatASettingFallsBackTo::declared('Netherlands')),
+        $how === 'not restarted' ? $reaches : $reaches->proving(AProofNotHeld::named($how)),
+        WhatTheSettingRunDid::Applied,
+        AnOffer::named('settings-set:vpn.countries:7'),
+        theMachinesSettings('Germany'),
+    )->followedBy(AStepLeftUnsettled::afterTheAct());
+    $screen = aRehearsalOfGermany(aStackThatSetsTheGuard(change: WhatBecameOfTheWork::answered($changed)));
+    $screen->agree();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
+})->with(['not restarted', ...AProofNotHeld::everyWay()]);

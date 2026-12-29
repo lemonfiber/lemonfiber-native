@@ -153,30 +153,32 @@
                     <x-design::notice :tone="$this->howTheSwitchIsGoing()->change->start->failed ? 'trouble' : 'attention'">
                         <x-design::strong>{{ __($this->howTheSwitchIsGoing()->change->didSaid) }}</x-design::strong>
                     </x-design::notice>
-                    <x-design::section :label="__('stacks.switch.stops')">
-                        @forelse ($this->howTheSwitchIsGoing()->change->stopped as $name)
-                            <x-design::row :headline="$name" />
-                        @empty
-                            <x-design::row :headline="__('stacks.switch.nothing_stops')" />
-                        @endforelse
-                    </x-design::section>
-                    <x-design::section :label="__('stacks.switch.starts')">
-                        @forelse ($this->howTheSwitchIsGoing()->change->started as $name)
-                            <x-design::row :headline="$name" />
-                        @empty
-                            <x-design::row :headline="__('stacks.switch.nothing_starts')" />
-                        @endforelse
-                    </x-design::section>
-                    <x-design::section :label="__('stacks.switch.keeps')">
-                        @forelse ($this->howTheSwitchIsGoing()->change->kept as $name)
-                            <x-design::row :headline="$name" :supporting="__('stacks.switch.not_restarted')" />
-                        @empty
-                            <x-design::row :headline="__('stacks.switch.nothing_kept')" />
-                        @endforelse
-                    </x-design::section>
-                    @if ($this->howTheSwitchIsGoing()->change->stopCommand !== '')
-                        <x-design::note>{{ __('stacks.switch.stopped_with') }}</x-design::note>
-                        <x-design::verbatim>{{ $this->howTheSwitchIsGoing()->change->stopCommand }}</x-design::verbatim>
+                    @if ($this->howTheSwitchIsGoing()->change->movedAnything)
+                        <x-design::section :label="__('stacks.switch.stops')">
+                            @forelse ($this->howTheSwitchIsGoing()->change->stopped as $name)
+                                <x-design::row :headline="$name" />
+                            @empty
+                                <x-design::row :headline="__('stacks.switch.nothing_stops')" />
+                            @endforelse
+                        </x-design::section>
+                        <x-design::section :label="__('stacks.switch.starts')">
+                            @forelse ($this->howTheSwitchIsGoing()->change->started as $name)
+                                <x-design::row :headline="$name" />
+                            @empty
+                                <x-design::row :headline="__('stacks.switch.nothing_starts')" />
+                            @endforelse
+                        </x-design::section>
+                        <x-design::section :label="__('stacks.switch.keeps')">
+                            @forelse ($this->howTheSwitchIsGoing()->change->kept as $name)
+                                <x-design::row :headline="$name" :supporting="__('stacks.switch.not_restarted')" />
+                            @empty
+                                <x-design::row :headline="__('stacks.switch.nothing_kept')" />
+                            @endforelse
+                        </x-design::section>
+                        @if ($this->howTheSwitchIsGoing()->change->stopCommand !== '')
+                            <x-design::note>{{ __('stacks.switch.stopped_with') }}</x-design::note>
+                            <x-design::verbatim>{{ $this->howTheSwitchIsGoing()->change->stopCommand }}</x-design::verbatim>
+                        @endif
                     @endif
                     <x-design::card>
                         <x-operator::what-a-start-came-to :came="$this->howTheSwitchIsGoing()->change->start" />

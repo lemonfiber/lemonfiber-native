@@ -5,13 +5,11 @@
          the new value: somebody deciding is deciding between
          two things, and a screen showing one is asking them
          to remember the other correctly. --}}
-    <x-design::note>
-        @if ($proposal->holdsNothingYet)
-            {{ __('config.holds_nothing_yet') }}
-        @else
-            {{ __('config.holds_now', ['value' => $proposal->fromSaid]) }}
-        @endif
-    </x-design::note>
+    @if ($proposal->holdsNothingYet)
+        <x-design::note>{{ __('config.holds_nothing_yet') }}</x-design::note>
+    @else
+        <x-design::note>{{ __('config.holds_now', ['value' => $proposal->fromSaid]) }}</x-design::note>
+    @endif
     {{-- Both sides of the difference, and this is the half
          the input does not already show: what the stack
          understood it to be. An operator agreeing is agreeing

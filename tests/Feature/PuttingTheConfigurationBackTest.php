@@ -650,7 +650,15 @@ it('names each connection a reset could not put back and each service it could n
         ->and($drawn)->toContain(__('stacks.reset.reverted_connections'));
 });
 
-it('names what a reset that changed nothing could not put back or stop again, beside saying it changed nothing', function (): void {
+it('says a preview would put nothing back, and not that nothing differs, where it names a connection it could not', function (): void {
+    $preview = aPreviewRevertingNothing()->leaving(TheConnections::these(AConnection::of('sonarr → qbittorrent', WhatItWouldBreak::nothing(), HowAConnectionEnded::failed('the service refused it'))), TheServicesLeftRunning::these());
+    $drawn = WhatTheDeviceWouldDraw::by(thePuttingItAllBackScreen(AStackThatResets::previewing(HowTheResetIsGoing::done($preview), HowTheResetIsGoing::stillRunning())))->said();
+
+    expect($drawn)->toContain(__('stacks.reset.nothing_would_go_back'), 'sonarr → qbittorrent')
+        ->and($drawn)->not->toContain(__('stacks.reset.would_change_nothing'));
+});
+
+it('names what a reset that changed nothing could not put back or stop again, and never that nothing differed or that it was put back', function (): void {
     $leaving = TheReset::carriedOut(TheStackEdits::these(), ConnectionsReverted::these())->leaving(
         TheConnections::these(AConnection::of('sonarr → qbittorrent', WhatItWouldBreak::nothing(), HowAConnectionEnded::failed('the service refused it'))),
         TheServicesLeftRunning::these(),
@@ -661,7 +669,9 @@ it('names what a reset that changed nothing could not put back or stop again, be
     $screen->whileItRuns();
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
-    expect($drawn)->toContain(__('stacks.reset.changed_nothing'), __('stacks.reset.not_put_back'), 'sonarr → qbittorrent')
+    expect($drawn)->toContain(__('stacks.reset.put_back_in_part'), __('stacks.reset.nothing_went_back'), __('stacks.reset.not_put_back'), 'sonarr → qbittorrent')
+        ->and($drawn)->not->toContain(__('stacks.reset.changed_nothing'))
+        ->and($drawn)->not->toContain(__('stacks.reset.put_back'))
         ->and($drawn)->not->toContain(__('plugins.proved.left_running'));
 });
 

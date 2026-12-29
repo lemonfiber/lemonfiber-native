@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use function count;
+
 use Modules\Kernel\Api\AFill;
 use Modules\Kernel\Api\AFillTurnedDown;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheServicesNotMoved;
 use Modules\Kernel\Api\WhyTheFillWasTurnedDown;
 use Modules\Operator\Internal\TheNamesOfYours;
 use Modules\Operator\Internal\ViewModels\ALineToSay;
+use Modules\Operator\Internal\ViewModels\AServiceNotMovedAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\TheChoiceAsShown;
 use Modules\Operator\Internal\ViewModels\TheChoiceTurnedOutToBe;
@@ -44,11 +48,14 @@ final readonly class HowTheChoiceReads
     /** The stack made the choice. */
     public function made(AFill $fill, TheNamesOfYours $names): TheChoiceTurnedOutToBe
     {
+        $everythingMoved = count($fill->followed()->notMoved()) === 0;
+
         return new TheChoiceTurnedOutToBe(
             HowTheReadingWent::itCameBack(),
-            said: new ALineToSay('stacks.wiring.fills.made', ['service' => $fill->now()->named(), 'capability' => $fill->capability()->named()]),
+            said: new ALineToSay($everythingMoved ? 'stacks.wiring.fills.made' : 'stacks.wiring.fills.made_in_part', ['service' => $fill->now()->named(), 'capability' => $fill->capability()->named()]),
             guards: new HowAMoveInPlaceReads()->guards($fill->followed()->guards()),
-            unsettled: new HowStepsUnsettledRead()->afterItHeld($fill->followed()->unsettled()),
+            unsettled: new HowStepsUnsettledRead()->after($everythingMoved, $fill->followed()->unsettled()),
+            notMoved: $this->notMoved($fill->followed()->notMoved()),
             ended: new HowGrantsEndedRead($names)->ended($fill->ended()),
         );
     }
@@ -82,6 +89,18 @@ final readonly class HowTheChoiceReads
     public function met(Obstacle $why): TheChoiceTurnedOutToBe
     {
         return new TheChoiceTurnedOutToBe(HowTheReadingWent::somethingStopped($why));
+    }
+
+    /** @return list<AServiceNotMovedAsShown> */
+    private function notMoved(TheServicesNotMoved $services): array
+    {
+        $shown = [];
+
+        foreach ($services as $service) {
+            $shown[] = new AServiceNotMovedAsShown($service->service()->named(), $service->why());
+        }
+
+        return $shown;
     }
 
     /** The words for one refusal of a choice. */

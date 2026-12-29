@@ -138,6 +138,7 @@ final readonly class HowPausingReads
             stands: WhereTheWorkStands::answered(),
             said: new WhatTheClientsSaid($this->clients($report), $report->caution()),
             wasRehearsed: $report->wasRehearsed() === WhetherItWasRehearsed::Rehearsed,
+            everyClientDid: $report->everyClientDid(),
         );
     }
 

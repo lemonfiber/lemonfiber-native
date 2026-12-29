@@ -411,12 +411,6 @@ final readonly class UnreadOnEnvelopesTToZ
                 . 'own flag would let a confirmation somewhere else stand in for the one this app asked for.',
         ],
         [
-            'path' => 'UpdateEnvelope.halted',
-            'because' => 'Why the stack is not as a run found it, where a run stopped part way or left it down. '
-                . '`N2-R18` reports what became of each service, which is what an operator acts on; a '
-                . 'sentence about the run as a whole is a second answer and no requirement asks for one.',
-        ],
-        [
             'path' => 'UpdateEnvelope.interrupted',
             'because' => 'Each download a run interrupted. `N2-R42` has the operator read each one by name before going ahead over it; no `N` requirement asks for them again afterwards (`N1-R17`).',
         ],

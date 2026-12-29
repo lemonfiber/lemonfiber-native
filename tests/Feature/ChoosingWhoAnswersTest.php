@@ -13,6 +13,7 @@ use Modules\Kernel\Api\ALink;
 use Modules\Kernel\Api\AMomentAsWritten;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ARefusalInItsWords;
+use Modules\Kernel\Api\AServiceNotMoved;
 use Modules\Kernel\Api\Capability;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowItReaches;
@@ -28,6 +29,7 @@ use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheClaimants;
 use Modules\Kernel\Api\TheGrantsEnded;
 use Modules\Kernel\Api\TheLinks;
+use Modules\Kernel\Api\TheServicesNotMoved;
 use Modules\Kernel\Api\Unfilled;
 use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Kernel\Api\WhatBecameOfTheFill;
@@ -410,4 +412,16 @@ it('says what did not come through after a choice was made', function (): void {
 
     expect(WhatTheDeviceWouldDraw::onTheSecondFrame($screen)->said())->toContain(__('stacks.wiring.fills.made', ['service' => 'plex', 'capability' => 'media-server']), ...AStepLeftUnsettled::drawnAfterItHeld())
         ->and($before)->not->toContain(__('health.unsettled.held.heading'));
+});
+
+it('names each service that did not move after a choice and why, and never says the choice came through whole', function (): void {
+    $followed = AStepLeftUnsettled::afterTheAct()->without(TheServicesNotMoved::these(AServiceNotMoved::because(ServiceId::called('emby'), 'it never became healthy')));
+    $screen = theScreenChoosingAFiller(AStackThatChoosesFillers::answering(WhatBecameOfTheFill::fill(plexForTheMediaServer()), WhatBecameOfTheFill::fill(plexForTheMediaServer(made: true)->followedBy($followed))));
+    $screen->choose('media-server', 'plex');
+    $screen->agree();
+    $drawn = WhatTheDeviceWouldDraw::onTheSecondFrame($screen)->said();
+
+    expect($drawn)->toContain(__('stacks.wiring.fills.made_in_part', ['service' => 'plex', 'capability' => 'media-server']), __('stacks.wiring.fills.not_moved'), 'emby', 'it never became healthy', ...AStepLeftUnsettled::drawn())
+        ->and($drawn)->not->toContain(__('stacks.wiring.fills.made', ['service' => 'plex', 'capability' => 'media-server']))
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
 });

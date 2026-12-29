@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Tests\Api;
 
+use function array_map;
 use function expect;
 use function is_array;
 use function it;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\AFill;
+use Modules\Kernel\Api\AServiceNotMoved;
 use Modules\Sdk\Api\SubstitutionIsUnreadable;
 use Modules\Sdk\Api\Substitutions;
 
@@ -105,4 +107,20 @@ it('reads each step after a choice that did not come through', function (): void
 
     expect($answer(AStepLeftUnsettled::onTheWire())->followed()->unsettled())->toEqual(AStepLeftUnsettled::steps())
         ->and(static fn(): AFill => $answer('the routes'))->toThrow(SubstitutionIsUnreadable::class, '`unsettled`');
+});
+
+it('reads each service a choice did not move and why, and refuses one it cannot read', function (): void {
+    $data = aChoiceSaying([])->data;
+    $data = is_array($data) ? $data : [];
+    $answer = static fn(mixed $sent): array => array_map(
+        static fn(AServiceNotMoved $service): array => [$service->service()->named(), $service->why()],
+        [...Substitutions::fillIn(new Envelope(1, 'substitution', [...$data, 'unran' => $sent]))->followed()->notMoved()],
+    );
+
+    expect($answer([['service' => 'emby', 'because' => 'it never became healthy']]))->toBe([['emby', 'it never became healthy']])
+        ->and($answer(null))->toBe([]);
+
+    foreach (['emby', ['emby'], [['service' => 'emby']], [['because' => 'it never became healthy']]] as $unreadable) {
+        expect(static fn(): array => $answer($unreadable))->toThrow(SubstitutionIsUnreadable::class, '`unran`');
+    }
 });

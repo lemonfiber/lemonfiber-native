@@ -26,7 +26,13 @@ final readonly class HowStepsUnsettledRead
     /** These after what an operator asked for, said to be done only where it held. */
     public function after(bool $held, TheStepsUnsettled $steps): TheStepsUnsettledAsShown
     {
-        return $held ? $this->afterItHeld($steps) : new TheStepsUnsettledAsShown($this->rows($steps), under: true);
+        return $held ? $this->afterItHeld($steps) : $this->under($steps);
+    }
+
+    /** These under what an act came to, with nothing said of whether it was done. */
+    public function under(TheStepsUnsettled $steps): TheStepsUnsettledAsShown
+    {
+        return new TheStepsUnsettledAsShown($this->rows($steps), under: true);
     }
 
     /** These after an act that failed, left by what was done before it did. */

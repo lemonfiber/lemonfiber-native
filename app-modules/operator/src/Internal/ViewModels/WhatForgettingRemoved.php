@@ -8,11 +8,13 @@ namespace Modules\Operator\Internal\ViewModels;
 final readonly class WhatForgettingRemoved
 {
     /**
+     * @param string                  $said the key for whether everything went
      * @param list<string>            $gone each place that went
      * @param list<APlaceLeftAsShown> $left each place it could not remove, and why
      * @param TheJobsAsShown          $jobs each job that stayed on the machine and why, or that they could not be read; nothing said where none stayed
      */
     public function __construct(
+        public string $said,
         public array $gone,
         public array $left,
         public TheJobsAsShown $jobs,

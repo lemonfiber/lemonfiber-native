@@ -14,6 +14,7 @@ use Modules\Kernel\Api\TheCommandLine;
 use Modules\Kernel\Api\TheServicesNamed;
 use Modules\Kernel\Api\TheSwitch;
 use Modules\Sdk\Api\Fields\LifecycleField;
+use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\Wire;
 
@@ -28,6 +29,11 @@ final readonly class WhatTheSwitchCameTo
     public static function in(Envelope $envelope): TheSwitch
     {
         $data = self::payload($envelope);
+
+        if (Optional::rows($data, LifecycleField::Switched, LifecycleIsUnreadable::missing(LifecycleField::Switched)) === [] && Required::rows($data, WireField::Command, LifecycleIsUnreadable::missing(WireField::Command)) === []) {
+            return TheSwitch::unmoved(Lifecycles::in($envelope));
+        }
+
         $switched = Required::rows($data, LifecycleField::Switched, LifecycleIsUnreadable::missing(LifecycleField::Switched));
         $report = TheSwitch::said(
             Lifecycles::in($envelope),

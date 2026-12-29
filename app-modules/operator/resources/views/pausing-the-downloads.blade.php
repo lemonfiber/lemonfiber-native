@@ -30,7 +30,7 @@
             <x-operator::heading>{{ __('stacks.a_rehearsal') }}</x-operator::heading>
             <x-design::body>{{ __('stacks.pausing.a_rehearsal_said') }}</x-design::body>
         @else
-            <x-operator::heading>{{ __($this->says()->done) }}</x-operator::heading>
+            <x-operator::heading>{{ __($this->done()->everyClientDid ? $this->says()->done : 'stacks.pausing.not_every_client') }}</x-operator::heading>
         @endif
 
         @forelse ($this->done()->said->clients as $client)

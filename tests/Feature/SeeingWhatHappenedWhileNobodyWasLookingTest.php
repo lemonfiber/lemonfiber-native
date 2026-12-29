@@ -8,6 +8,7 @@ use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowItIsHosted;
 use Modules\Kernel\Api\HowLongItHasFailed;
 use Modules\Kernel\Api\HowTheCheckAfterAStartEnded;
+use Modules\Kernel\Api\HowTheTunnelCameBack;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
@@ -210,15 +211,25 @@ it('asks both again when the operator asks again', function (): void {
     expect($asking->askings())->toBe(2);
 });
 
-it('says what did not come through after the machine started, and claims nobody asked for it, whether the stack came back or not', function (HowTheCheckAfterAStartEnded $ended): void {
+it('says what did not come through after the machine started, and claims nobody asked for it, and puts it down to the start only where the start failed', function (HowTheCheckAfterAStartEnded $ended, HowTheTunnelCameBack $came, bool $startFailed): void {
+    $tunnel = match ($came) {
+        HowTheTunnelCameBack::Held => TheTunnelAfterAStart::held(),
+        HowTheTunnelCameBack::NotChecked => TheTunnelAfterAStart::notChecked(),
+        HowTheTunnelCameBack::NotEstablished => TheTunnelAfterAStart::notEstablished('no handshake'),
+        HowTheTunnelCameBack::Something => TheTunnelAfterAStart::something(),
+    };
     $started = WhenItSays::at(Instant::atEpochSeconds(WHEN_THE_RESTARTS_ARE_READ - 7_200));
-    $check = TheCheckKept::this(ACheckAfterAStart::ran(Instant::atEpochSeconds(WHEN_THE_RESTARTS_ARE_READ - 3_600), $ended, TheServicesNamed::of(), TheTunnelAfterAStart::held(), ThePortAfterAStart::notForwarded(), '')->leavingUnsettled(AStepLeftUnsettled::steps()));
+    $check = TheCheckKept::this(ACheckAfterAStart::ran(Instant::atEpochSeconds(WHEN_THE_RESTARTS_ARE_READ - 3_600), $ended, TheServicesNamed::of(), $tunnel, ThePortAfterAStart::notForwarded(), '')->leavingUnsettled(AStepLeftUnsettled::steps()));
     $said = whatTwoFramesSay(theRestartScreen(AStackThatSaysHowItCameBack::with(WhatTheLastStartCameTo::said($started, $check, $check, '', HowLongItHasFailed::notFailing()))));
 
     $failed = $ended === HowTheCheckAfterAStartEnded::Failed;
     $outcome = Catalogue::words()->for($ended->saidOnTheScreen());
 
-    expect($said)->toContain($outcome, ...($failed ? AStepLeftUnsettled::drawnAfterItFailed() : AStepLeftUnsettled::drawn()))
+    expect($said)->toContain($outcome, ...($startFailed ? AStepLeftUnsettled::drawnAfterItFailed() : AStepLeftUnsettled::drawn()))
         ->and((int) array_search($outcome, $said, strict: true) < (int) array_search(AStepLeftUnsettled::drawn()[2], $said, strict: true))->toBe($failed)
         ->and($said)->not->toContain(__('health.unsettled.held.means'));
-})->with([HowTheCheckAfterAStartEnded::Passed, HowTheCheckAfterAStartEnded::Failed]);
+})->with([
+    'the stack came back' => [HowTheCheckAfterAStartEnded::Passed, HowTheTunnelCameBack::Held, false],
+    'the start failed' => [HowTheCheckAfterAStartEnded::Failed, HowTheTunnelCameBack::NotChecked, true],
+    'the start held and the tunnel did not' => [HowTheCheckAfterAStartEnded::Failed, HowTheTunnelCameBack::NotEstablished, false],
+]);
