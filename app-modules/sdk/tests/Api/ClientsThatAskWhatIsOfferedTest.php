@@ -17,27 +17,18 @@ use Lemonfiber\Sdk\Contract\Api;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Modules\Kernel\Api\Ability;
 use Modules\Kernel\Api\Address;
-use Modules\Kernel\Api\AgainstThePins;
 use Modules\Kernel\Api\AgreedTo;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Form;
-use Modules\Kernel\Api\HowServicesTookIt;
-use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
-use Modules\Kernel\Api\Releases;
-use Modules\Kernel\Api\ServiceId;
-use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
-use Modules\Kernel\Api\TakingAnUpdate;
 use Modules\Kernel\Api\TheReadingWaitsAFrame;
-use Modules\Kernel\Api\TheStackEdits;
-use Modules\Kernel\Api\Upkeep;
 use Modules\Kernel\Api\WhatToDoWithIt;
 use Modules\Sdk\Api\ClientsThatAskWhatIsOffered;
 use Modules\Sdk\Api\PinnedClients;
@@ -92,39 +83,6 @@ function theSessionAtTheGate(): Session
 function whatTheStackAtTheGateDeclares(array $capabilities): MockResponse
 {
     return MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'capabilities', 'data' => ['scope' => 'operator', 'capabilities' => $capabilities]]));
-}
-
-/** A stack older than the declaration. */
-function aStackAtTheGateWithNoDeclaration(): MockResponse
-{
-    return MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'error', 'data' => aRefusalOfAPathNobodyServes()]), 404);
-}
-
-/** @return array<string, mixed> */
-function aRefusalOfAPathNobodyServes(): array
-{
-    return [
-        'code' => 'ASK-9',
-        'severity' => 'error',
-        'state' => 'guided',
-        'summary' => 'There is nothing at that path',
-        'meaning' => 'This lemonfiber serves no request there.',
-        'remedies' => [['action' => 'Check the path against the API this lemonfiber serves']],
-    ];
-}
-
-/** An update a reading offered. */
-function anUpdateAtTheGate(): TakingAnUpdate
-{
-    return TakingAnUpdate::offeredBy(Upkeep::reported(
-        AgainstThePins::UpdatesAvailable,
-        Releases::none(),
-        Services::these(ServiceId::called('jellyfin')),
-        Services::none(),
-        HowServicesTookIt::none(),
-        HowTheNotesStand::Current,
-        TheStackEdits::none(),
-    ));
 }
 
 /** The clients that ship, asking first, over a stack that declares this. */
@@ -219,14 +177,6 @@ it('gives the request that asked a silent stack that silence, and lets the next 
         ->and(MockClient::global()->getRecordedResponses())->toHaveCount(0);
 });
 
-it('lets taking an update through on a stack too old to say what it serves, and nothing else', function (): void {
-    $clients = clientsAskingAStackThatDeclares(aStackAtTheGateWithNoDeclaration());
-
-    expect(whatTheGateSaidOf($clients, Api::action(anUpdateAtTheGate()->asked())))->toBe('waits a frame')
-        ->and(whatTheGateSaidOf($clients, Api::action(anUpdateAtTheGate()->asked())))->toBe('let through')
-        ->and(whatTheGateSaidOfARestart($clients))->toBe(KindOfObstacle::NotOnThisStack->name);
-});
-
 it('hands out a client for what is not a request it offers without asking', function (): void {
     /** @var ArrayObject<int, string> $asked */
     $asked = new ArrayObject();
@@ -261,12 +211,10 @@ it('never sends an adapter\'s action to a stack too old for it, and says why on 
         ->and(MockClient::global()->getRecordedResponses())->toHaveCount(1);
 });
 
-it('stands in for a stack with a declaration and a refusal the contract would accept', function (): void {
+it('stands in for a stack with a declaration the contract would accept', function (): void {
     $declaration = ['api_version' => 1, 'kind' => 'capabilities', 'data' => ['scope' => 'operator', 'capabilities' => [
         Api::action(WhatToDoWithIt::Restart->asked()) => 'unpermitted',
     ]]];
-    $refusal = ['api_version' => 1, 'kind' => 'error', 'data' => aRefusalOfAPathNobodyServes()];
 
-    expect(WhatTheContractAccepts::complaintsAbout('CapabilitiesEnvelope', $declaration))->toBe([])
-        ->and(WhatTheContractAccepts::complaintsAbout('ErrorEnvelope', $refusal))->toBe([]);
+    expect(WhatTheContractAccepts::complaintsAbout('CapabilitiesEnvelope', $declaration))->toBe([]);
 });

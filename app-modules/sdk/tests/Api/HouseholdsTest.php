@@ -50,7 +50,7 @@ use Tests\Support\WhatTheTimestampNamed;
  */
 function householdSaying(array $data): Envelope
 {
-    return new Envelope(1, 'household', $data);
+    return new Envelope(1, 'household', ['available' => true, ...$data]);
 }
 
 /**
@@ -177,6 +177,14 @@ it('refuses a house with no members key rather than inventing an empty one', fun
     expect(fn(): Requested => Households::in(householdSaying([])))
         ->toThrow(HouseholdIsUnreadable::class, 'members');
 });
+
+it('refuses a house without saying whether it could be read', function (array $said): void {
+    expect(fn(): Requested => Households::in(new Envelope(1, 'household', ['members' => [], ...$said])))
+        ->toThrow(HouseholdIsUnreadable::class, '`available`');
+})->with([
+    'left out' => [[]],
+    'not a yes or a no' => [['available' => 'yes']],
+]);
 
 it('refuses members that are not a list at all', function (): void {
     expect(fn(): Requested => Households::in(householdSaying(['members' => 'nobody'])))
@@ -752,6 +760,7 @@ it('reads everybody in the house, joined or still invited, in the stack\'s order
 
 it('refuses to say who is in where the stack could not read the household, or the payload is not one', function (): void {
     expect(fn(): string => whoWasFoundIn(householdSaying([...aHouseholdOf([]), 'available' => false])))->toThrow(HouseholdWentUnread::class, 'could not read the household')
+        ->and(fn(): string => whoWasFoundIn(new Envelope(1, 'household', array_diff_key(aHouseholdOf([]), ['available' => true]))))->toThrow(HouseholdIsUnreadable::class, 'no `available`')
         ->and(fn(): string => whoWasFoundIn(new Envelope(1, 'household', 'a house')))->toThrow(HouseholdIsUnreadable::class, 'no `data`')
         ->and(fn(): string => whoWasFoundIn(householdSaying(['available' => true])))->toThrow(HouseholdIsUnreadable::class, 'no `members`');
 });

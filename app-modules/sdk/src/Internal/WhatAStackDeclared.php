@@ -15,16 +15,15 @@ use Modules\Kernel\Api\WhetherItIsOffered;
 /**
  * What one stack said it can do, when, and to which session.
  *
- * Three ways asking can end, and each answers a path differently: the stack
- * declared what it serves; it is too old to have a declaration at all; or it
- * could not be asked. Held with the moment it was asked and the session it was
+ * Asking ends one of two ways, and each answers a path differently: the stack
+ * declared what it serves, or it could not be asked. Held with the moment it was asked and the session it was
  * asked with, because what an account may ask for is part of the answer, and
  * an answer is an opinion once it is old.
  */
 final readonly class WhatAStackDeclared
 {
     private function __construct(
-        private Capabilities|WhyNothingWasDeclared $said,
+        private ?Capabilities $said,
         private Session $askedWith,
         private Instant $at,
     ) {}
@@ -35,34 +34,21 @@ final readonly class WhatAStackDeclared
         return new self($declared, $askedWith, $at);
     }
 
-    /** The stack has no way to say what it serves, so it is older than the declaration. */
-    public static function tooOldToSay(Session $askedWith, Instant $at): self
-    {
-        return new self(WhyNothingWasDeclared::TooOldToSay, $askedWith, $at);
-    }
-
     /** The stack could not be asked, or what it said could not be read. */
     public static function unasked(Session $askedWith, Instant $at): self
     {
-        return new self(WhyNothingWasDeclared::Unasked, $askedWith, $at);
+        return new self(null, $askedWith, $at);
     }
 
     /**
      * What a request at this path is, on this stack.
      *
-     * A stack too old to say offers nothing but the way out, which
-     * {@see WhatAnOldStackIsStillAsked} names with why. One that could not be
-     * asked offers everything, and asking reports why it could not.
+     * One that could not be asked offers everything, and asking reports why it
+     * could not.
      */
     public function at(Ability $path): WhetherItIsOffered
     {
-        if ($this->said instanceof Capabilities) {
-            return $this->said->whetherItOffers($path);
-        }
-
-        return $this->said === WhyNothingWasDeclared::TooOldToSay && ! WhatAnOldStackIsStillAsked::at($path)
-            ? WhetherItIsOffered::NeedsANewerLemonfiber
-            : WhetherItIsOffered::NotKnown;
+        return $this->said instanceof Capabilities ? $this->said->whetherItOffers($path) : WhetherItIsOffered::NotKnown;
     }
 
     /** Which of the session's own acts the stack said are not working; none where it declared nothing. */
@@ -87,9 +73,9 @@ final readonly class WhatAStackDeclared
      */
     public function isOlderThanABreakAt(Instant $now): bool
     {
-        $lasts = $this->said === WhyNothingWasDeclared::Unasked
-            ? HowOftenAScreenLooks::AfterABreak
-            : HowOftenAScreenLooks::WhileOpen;
+        $lasts = $this->said instanceof Capabilities
+            ? HowOftenAScreenLooks::WhileOpen
+            : HowOftenAScreenLooks::AfterABreak;
 
         return $now->epochSeconds() - $this->at->epochSeconds() >= $lasts->seconds();
     }

@@ -19,8 +19,6 @@ use Modules\Operator\Internal\ViewModels\TheAreasLeftAloneAsShown;
 /** What the stack said it was told to leave alone, turned into what a screen draws. */
 final readonly class HowTheAreasLeftAloneRead
 {
-    private const string NOT_CARRIED = 'stacks.left_alone.not_carried';
-
     private const string NONE = 'stacks.left_alone.none';
 
     private const string DECLARED = 'stacks.left_alone.declared';
@@ -34,14 +32,8 @@ final readonly class HowTheAreasLeftAloneRead
     {
         return $found->either(
             listed: $this->these(...),
-            notCarried: $this->notCarried(...),
             met: $this->met(...),
         );
-    }
-
-    public function notCarried(): TheAreasLeftAloneAsShown
-    {
-        return new TheAreasLeftAloneAsShown(HowTheReadingWent::itCameBack(), self::NOT_CARRIED, 0, [], 0);
     }
 
     public function met(Obstacle $why): TheAreasLeftAloneAsShown

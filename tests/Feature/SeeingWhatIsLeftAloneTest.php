@@ -122,7 +122,7 @@ it('says one declaration in the singular, with nothing more to count', function 
     ]);
 });
 
-it('says nothing is declared, and never that the stack is too old to say', function (): void {
+it('says nothing is declared where nothing is', function (): void {
     expect(whatTheLeftAloneScreenSays(theLeftAloneScreen(AStackThatSaysWhatIsLeftAlone::with(TheAreasLeftAlone::these(0))), 7))->toBe([
         __('stacks.left_alone.heading'),
         __('stacks.left_alone.intro'),
@@ -132,20 +132,6 @@ it('says nothing is declared, and never that the stack is too old to say', funct
         __('stacks.left_alone.to_the_settings'),
         __('health.ask_again'),
     ]);
-});
-
-it('says an older stack does not say, never that nothing is declared, and leads to its settings', function (): void {
-    $screen = theLeftAloneScreen(AStackThatSaysWhatIsLeftAlone::tooOldToSay());
-
-    expect(whatTheLeftAloneScreenSays($screen, 7))->toBe([
-        __('stacks.left_alone.heading'),
-        __('stacks.left_alone.intro'),
-        __('stacks.left_alone.not_carried'),
-        __('stacks.left_alone.one_setting'),
-        __('stacks.left_alone.to_the_settings'),
-        __('stacks.left_alone.to_the_settings'),
-        __('health.ask_again'),
-    ])->and(WhatTheDeviceWouldDraw::by($screen)->offers())->toContain(__('stacks.left_alone.to_the_settings'));
 });
 
 it('draws markup, a template and an address the operator wrote as the words they are', function (): void {
@@ -186,8 +172,7 @@ it('says what stood in the way rather than an empty list', function (): void {
 
     expect([$answer->went->isSignedIn, $answer->went->met, $answer->said, $answer->howMany, $answer->areas, $answer->more])
         ->toBe([true, KindOfObstacle::StackDidNotAnswer->said(), '', 0, [], 0])
-        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('stacks.left_alone.none'))
-        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('stacks.left_alone.not_carried'));
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('stacks.left_alone.none'));
 });
 
 it('does not ask a stack this phone is no longer signed into', function (): void {

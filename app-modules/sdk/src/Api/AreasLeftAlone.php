@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Api;
 
-use function array_key_exists;
 use function is_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -21,7 +20,7 @@ use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
-/** The `config` envelope, read as every area the operator told the stack to leave alone, or as a stack too old to say. */
+/** The `config` envelope, read as every area the operator told the stack to leave alone. */
 final readonly class AreasLeftAlone
 {
     /** @param Envelope<mixed> $envelope the `config` envelope */
@@ -31,10 +30,6 @@ final readonly class AreasLeftAlone
 
         if (! is_array($data)) {
             throw SettingIsUnreadable::missing(ConfigField::Unmanaged);
-        }
-
-        if (! array_key_exists(ConfigField::Unmanaged->value, $data)) {
-            return WhatWasFoundOfTheAreasLeftAlone::notCarried();
         }
 
         $refused = SettingIsUnreadable::missing(ConfigField::Unmanaged);
@@ -47,11 +42,7 @@ final readonly class AreasLeftAlone
         return WhatWasFoundOfTheAreasLeftAlone::listed(TheAreasLeftAlone::these(Required::count($data, ConfigField::UnmanagedMore, $refused), ...$areas));
     }
 
-    /**
-     * The `config` payload, read as the stack sent it, so a field an older stack does not send is told apart.
-     *
-     * @param Envelope<mixed> $envelope
-     */
+    /** @param Envelope<mixed> $envelope the `config` envelope */
     private static function payload(Envelope $envelope): mixed
     {
         return ConfigEnvelope::in(Wire::checked($envelope))->data;

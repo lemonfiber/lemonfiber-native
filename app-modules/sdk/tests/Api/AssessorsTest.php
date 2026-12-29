@@ -221,15 +221,6 @@ it('says what the stack declares of each action, absence included', function ():
         ->and(whatTheButtonSays($assessor, WhatToDoWithIt::Stop))->toBe(WhetherItIsOffered::NeedsANewerLemonfiber->name);
 });
 
-it('reads a stack with no declaration as too old for everything but taking an update', function (): void {
-    everyStackAnswering(static fn(): MockResponse => noEndpointThere());
-    $assessor = anAssessor(aClockAtTheFirstLook());
-    whatTheButtonSays($assessor, WhatToDoWithIt::Restart);
-
-    expect(whatTheButtonSays($assessor, WhatToDoWithIt::Restart))->toBe(WhetherItIsOffered::NeedsANewerLemonfiber->name)
-        ->and(whatTheButtonSays($assessor, anUpdateToTake()))->toBe(WhetherItIsOffered::NotKnown->name);
-});
-
 it('offers everything of a stack it could not ask, and of one whose answer it could not read', function (MockResponse $answer): void {
     everyStackAnswering(static fn(): MockResponse => $answer);
     $assessor = anAssessor(aClockAtTheFirstLook());
@@ -239,6 +230,7 @@ it('offers everything of a stack it could not ask, and of one whose answer it co
 })->with([
     'a stack that did not answer' => [MockResponse::make()->throw(static fn(PendingRequest $asked): Unreachable
         => Unreachable::whenAsking($asked->getRequest()->resolveEndpoint(), 'Connection refused'))],
+    'a refusal of the path itself' => [noEndpointThere()],
     'a refusal that is not about the path' => [MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'error', 'data' => ['code' => 'AUTH-1', 'severity' => 'error', 'state' => 'guided', 'summary' => 'No']]), 401)],
     // `status` is stood in for and not judged: the case is an answer of the wrong kind, which is refused before anything in it is read.
     'an answer of another kind' => [MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'status', 'data' => []]))],
@@ -278,17 +270,6 @@ it('asks a stack it could not ask again where a screen opens as soon as a broken
     $clock->moveTo(Instant::atEpochSeconds(THE_FIRST_LOOK + HowOftenAScreenLooks::AfterABreak->seconds()));
 
     expect($assessor->aScreenOpens())->toEqual(Forgotten::rows(1));
-});
-
-it('holds a stack too old to say for as long as one that said', function (): void {
-    everyStackAnswering(static fn(): MockResponse => noEndpointThere());
-    $clock = aClockAtTheFirstLook();
-    $assessor = anAssessor($clock);
-    whatTheButtonSays($assessor, WhatToDoWithIt::Restart);
-
-    $clock->moveTo(Instant::atEpochSeconds(THE_FIRST_LOOK + HowOftenAScreenLooks::WhileOpen->seconds() - 1));
-
-    expect($assessor->aScreenOpens())->toEqual(Forgotten::nothing());
 });
 
 it('asks again for another session, whose account may be another', function (): void {

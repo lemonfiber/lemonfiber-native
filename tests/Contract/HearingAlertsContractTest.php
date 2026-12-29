@@ -216,7 +216,7 @@ it('says some alerts may be missing where a stream opened after an event first s
     expect(whetherAlertsMayBeMissing('run-0', aReplayEvent('partial'), anAlertEvent()))->toBe('missing then whole');
 });
 
-it('says some alerts may be missing where a stream opened after an event says nothing of its replay first, as a stack too old to say so does', function (string $first): void {
+it('says some alerts may be missing where a stream opened after an event says nothing of its replay first', function (string $first): void {
     expect(whetherAlertsMayBeMissing('run-0', $first, anAlertEvent()))->toBe('missing then whole');
 })->with([
     'an alert' => [anAlertEvent()],

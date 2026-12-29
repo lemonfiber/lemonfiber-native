@@ -16,7 +16,6 @@ use Lemonfiber\Sdk\Exception\RequestFailed;
 use Lemonfiber\Sdk\Exception\UnexpectedKind;
 use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
-use Lemonfiber\Sdk\Generated\RefusalCode;
 use Modules\Kernel\Api\Ability;
 use Modules\Kernel\Api\EnvelopeIsNotRead;
 use Modules\Kernel\Api\Instant;
@@ -40,10 +39,8 @@ use Modules\Sdk\Api\CapabilitiesAreUnreadable;
  * While a screen is open it is never let go of by age, so an open screen never
  * stops to ask again.
  *
- * **Three ways asking ends.** The stack declares what it serves; it refuses
- * the request for the declaration as a path it has no endpoint at, which is a
- * stack older than the declaration; or it cannot be asked, and then every
- * action stays offered. A stack that did not answer at all has that silence
+ * **Asking ends one of two ways.** The stack declares what it serves; or it
+ * cannot be asked, and then every action stays offered. A stack that did not answer at all has that silence
  * given to the request that asked, rather than the request sent to wait as
  * long again for the same silence. A version number is never read to decide
  * any of it.
@@ -192,11 +189,7 @@ final class WhatEachStackOffers
     {
         try {
             return WhatAStackDeclared::declared(Abilities::in($client->read(Api::CAPABILITIES_ENDPOINT), $stack->id()), $session, $now);
-        } catch (RequestFailed $why) {
-            return $why->code() === RefusalCode::NoEndpoint
-                ? WhatAStackDeclared::tooOldToSay($session, $now)
-                : WhatAStackDeclared::unasked($session, $now);
-        } catch (ApiVersionMismatch|UnreadableResponse|UnexpectedKind|EnvelopeIsNotRead|CapabilitiesAreUnreadable) {
+        } catch (RequestFailed|ApiVersionMismatch|UnreadableResponse|UnexpectedKind|EnvelopeIsNotRead|CapabilitiesAreUnreadable) {
             return WhatAStackDeclared::unasked($session, $now);
         }
     }

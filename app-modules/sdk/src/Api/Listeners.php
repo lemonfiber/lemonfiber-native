@@ -87,9 +87,8 @@ use Psr\Log\LoggerInterface;
  * after a stream that broke, after another screen, after the app was away, and
  * after a launch. They arrive as the stack hands them back, and only `alert`
  * events among them are told. A stack says first whether that is every alert
- * it raised since; where it says `partial`, or says nothing, which is how a
- * stack too old to say it answers, what was heard says some alerts may be
- * missing, so nothing here calls what arrived everything.
+ * it raised since; where it says `partial`, or says nothing first, what
+ * was heard says some alerts may be missing, so nothing here calls what arrived everything.
  *
  * **A stream that ends is said to have ended once.** The call that finds the
  * end hands back what arrived before it, and the next hands back `closed`

@@ -842,14 +842,13 @@ it('counts what the operator told lemonfiber to leave alone above the settings, 
         ->and($arranging->askings())->toBe(1);
 });
 
-it('says on the settings that nothing is declared, that the stack does not say, or that its list could not be read, and keeps the settings', function (WhatWasFoundOfTheAreasLeftAlone $found, string $line): void {
+it('says on the settings that nothing is declared, or that its list could not be read, and keeps the settings', function (WhatWasFoundOfTheAreasLeftAlone $found, string $line): void {
     $screen = theSettingsScreen(AStackThatIsSet::to(whatTheLoftIsSetTo())->leaving($found));
 
     expect(whatTheSectionOnWhatIsLeftAloneSays($screen))->toBe([__('stacks.left_alone.heading'), __($line), __('stacks.left_alone.open')])
         ->and($screen->answer()->howMany())->toBe(3);
 })->with([
     'nothing declared' => [WhatWasFoundOfTheAreasLeftAlone::listed(TheAreasLeftAlone::these(0)), 'stacks.left_alone.none'],
-    'an older stack' => [WhatWasFoundOfTheAreasLeftAlone::notCarried(), 'stacks.left_alone.not_carried'],
     'unreadable' => [WhatWasFoundOfTheAreasLeftAlone::met(Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead)), 'stacks.left_alone.unread'],
 ]);
 

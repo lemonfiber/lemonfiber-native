@@ -79,7 +79,7 @@ function whatRemembersTheCellar(bool $marked): AlertsThatMayBeMissing
     return $missing;
 }
 
-/** What a stream resumed in front of the operator hears from a stack too old to say whether every alert came back. */
+/** What a stream resumed in front of the operator hears where the stack does not say whether every alert came back. */
 function aResumedStreamThatSaysNothingOfItsReplay(): AStackThatSpeaksUp
 {
     return AStackThatSpeaksUp::holdingOpen(

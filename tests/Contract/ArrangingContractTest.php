@@ -285,7 +285,6 @@ it('HowItIsSet reaches the arm the answer calls for, and hands it what it was gi
         told: static fn(Settings $set, WhatWasFoundOfTheAreasLeftAlone $leftAlone): TheWordCarriedOut => new TheWordCarriedOut(
             sprintf('told:%d:%s', count($set), $leftAlone->either(
                 listed: static fn(TheAreasLeftAlone $areas): TheWordCarriedOut => new TheWordCarriedOut(sprintf('listed %d', count($areas))),
-                notCarried: static fn(): TheWordCarriedOut => new TheWordCarriedOut('not carried'),
                 met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
             )->said),
         ),
@@ -294,7 +293,7 @@ it('HowItIsSet reaches the arm the answer calls for, and hands it what it was gi
         ),
     )->said;
 
-    expect($whichArm(HowItIsSet::told(Settings::none(), WhatWasFoundOfTheAreasLeftAlone::notCarried())))->toBe('told:0:not carried')
+    expect($whichArm(HowItIsSet::told(Settings::none(), WhatWasFoundOfTheAreasLeftAlone::met(Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead)))))->toBe('told:0:answer_unreadable')
         ->and($whichArm(HowItIsSet::told(theSameSettings(), WhatWasFoundOfTheAreasLeftAlone::listed(TheAreasLeftAlone::these(0)))))->toBe('told:2:listed 0')
         ->and($whichArm(HowItIsSet::refused(Obstacle::of(KindOfObstacle::StackDidNotAnswer))))->toBe('refused:no_answer');
 });

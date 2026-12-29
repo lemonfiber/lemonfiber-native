@@ -109,7 +109,6 @@ function whatWasFoundOfTheAreasAsText(WhatWasFoundOfTheAreasLeftAlone $found): s
 
             return new TheWordCarriedOut(sprintf('listed:%s+%d', implode(',', $rows), $areas->more()));
         },
-        notCarried: static fn(): TheWordCarriedOut => new TheWordCarriedOut('not carried'),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('met:%s', $why->kind()->value)),
     )->said;
 }
@@ -141,13 +140,12 @@ it('reads the same areas beside the settings, from the one answer', function ():
     expect(howWhatIsLeftAloneReadsBesideTheSettings(theLeftAloneAdapterAnswering(whatAStackSendsAboutWhatItLeavesAlone([], 0))))->toBe('1 settings, listed:+0');
 });
 
-it('tells a stack with nothing declared from one too old to say', function (): void {
-    $older = aConfigAnswerWith([]);
+it('tells a stack with nothing declared from an answer that leaves the list out, which is refused', function (): void {
+    $without = aConfigAnswerWith([]);
 
     expect(howWhatIsLeftAloneReadsAsText(theLeftAloneAdapterAnswering(whatAStackSendsAboutWhatItLeavesAlone([], 0))))->toBe('listed:+0')
-        ->and(howWhatIsLeftAloneReadsAsText(theLeftAloneAdapterAnswering($older)))->toBe('not carried')
-        ->and(howWhatIsLeftAloneReadsBesideTheSettings(theLeftAloneAdapterAnswering($older)))->toBe('1 settings, not carried')
-        ->and(howWhatIsLeftAloneReadsAsText(AStackThatSaysWhatIsLeftAlone::tooOldToSay()))->toBe('not carried');
+        ->and(howWhatIsLeftAloneReadsAsText(theLeftAloneAdapterAnswering($without)))->toBe('met:answer_unreadable')
+        ->and(howWhatIsLeftAloneReadsBesideTheSettings(theLeftAloneAdapterAnswering($without)))->toBe('1 settings, met:answer_unreadable');
 });
 
 it('the fake and the adapter both say what stood in the way rather than answer with nothing', function (): void {
@@ -158,8 +156,7 @@ it('the fake and the adapter both say what stood in the way rather than answer w
 it('says a member is refused the list, as the stack refuses them the read', function (): void {
     $refused = ['api_version' => 1, 'kind' => 'error', 'data' => ['code' => 'forbidden', 'message' => 'This read is the operator\'s.']];
 
-    expect(howWhatIsLeftAloneReadsAsText(theLeftAloneAdapterAnswering($refused, 403)))->toStartWith('met:')
-        ->and(howWhatIsLeftAloneReadsAsText(theLeftAloneAdapterAnswering($refused, 403)))->not->toBe('not carried');
+    expect(howWhatIsLeftAloneReadsAsText(theLeftAloneAdapterAnswering($refused, 403)))->toStartWith('met:');
 });
 
 it('reads a covered thing of a kind this app has no word for as something, with its name and the area around it as they came', function (): void {

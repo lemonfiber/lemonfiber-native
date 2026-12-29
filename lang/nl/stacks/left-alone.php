@@ -6,7 +6,6 @@ return [
     'left_alone' => [
         'heading' => 'Met rust gelaten',
         'intro' => 'lemonfiber houdt deze delen van de stack in het oog en verandert ze nooit.',
-        'not_carried' => 'Deze stack zegt niet wat hij met rust moet laten. Zijn instellingen bevatten het wel.',
         'none' => 'Je hebt lemonfiber niet gevraagd iets met rust te laten.',
         'declared' => '{1} Je vroeg lemonfiber één onderdeel met rust te laten.|[2,*] Je vroeg lemonfiber :count onderdelen met rust te laten.',
         'area_cut' => 'De stack heeft dit onderdeel ingekort.',

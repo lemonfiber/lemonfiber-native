@@ -29,17 +29,13 @@ use Modules\Sdk\Api\WireField;
 final readonly class ShapesTakenSent
 {
     /**
-     * Each service a row's install would have take a shape, or none where the row says nothing of it.
+     * Each service a row's install would have take a shape, in the order sent.
      *
      * @param array<mixed>                                            $row
      * @param Closure(NamesAWireField, int): InvalidArgumentException $entry the refusal of one field of the entry at a place
      */
     public static function in(array $row, InvalidArgumentException $unlisted, Closure $entry): TheShapesTaken
     {
-        if (! array_key_exists(PluginWireField::Taking->value, $row)) {
-            return TheShapesTaken::these();
-        }
-
         $found = [];
 
         foreach (InTheOrderSent::rows(Required::rows($row, PluginWireField::Taking, $unlisted)) as $position => $taking) {
@@ -54,7 +50,7 @@ final readonly class ShapesTakenSent
     }
 
     /**
-     * What a row's install asks apart from its offer: each shape taken, and every approval listed.
+     * What a row's install asks apart from its offer: each shape taken, and every approval listed, none where its install was not read.
      *
      * @param array<mixed> $row
      */
@@ -67,7 +63,9 @@ final readonly class ShapesTakenSent
         }
 
         return WhatIsApprovedApart::of(
-            self::in($row, $refused, static fn(): InvalidArgumentException => $refused),
+            array_key_exists(PluginWireField::Taking->value, $row)
+                ? self::in($row, $refused, static fn(): InvalidArgumentException => $refused)
+                : TheShapesTaken::these(),
             PluginLines::under(WireField::Approvals->value, ...$approvals),
         );
     }

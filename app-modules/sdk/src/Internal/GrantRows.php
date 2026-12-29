@@ -186,26 +186,27 @@ final readonly class GrantRows
     }
 
     /**
-     * Each credential, another service's or the operator's own, an install would hand the plugin, each with the line it is approved by; none where a stack says nothing of it.
+     * Each credential, another service's or the operator's own, an install would hand the plugin, each with the line it is approved by.
      *
      * @param  array<mixed>      $install
      * @return list<AGrantAsked>
      */
     public static function askedBy(array $install, APluginId $plugin): array
     {
-        if (! array_key_exists(PluginsField::Granting->value, $install)) {
-            return [];
-        }
-
-        if (! is_array($install[PluginsField::Granting->value])) {
-            throw PluginsAreUnreadable::missing(PluginsField::Granting);
-        }
-
         $found = [];
 
-        foreach (InTheOrderSent::rows($install[PluginsField::Granting->value]) as $at => $asked) {
+        foreach (InTheOrderSent::rows(Required::rows($install, PluginsField::Granting, PluginsAreUnreadable::missing(PluginsField::Granting))) as $at => $asked) {
             $unreadable = static fn(NamesAWireField $field): PluginsAreUnreadable => PluginsAreUnreadable::entry(PluginsField::Granting, $field, $at);
-            $found[] = is_array($asked) ? AGrantAsked::of(self::one($asked, $plugin, $unreadable), self::text($asked, WireField::Approval, $unreadable)) : throw $unreadable(WireField::Credential);
+
+            if (! is_array($asked)) {
+                throw $unreadable(WireField::Credential);
+            }
+
+            if (! self::says($asked, WhoseWireField::Owner)) {
+                throw $unreadable(WhoseWireField::Owner);
+            }
+
+            $found[] = AGrantAsked::of(self::one($asked, $plugin, $unreadable), self::text($asked, WireField::Approval, $unreadable));
         }
 
         return $found;

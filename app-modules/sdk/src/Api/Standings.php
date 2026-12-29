@@ -20,7 +20,7 @@ use Modules\Sdk\Internal\Changelogs;
 use Modules\Sdk\Internal\Changes;
 use Modules\Sdk\Internal\Endings;
 use Modules\Sdk\Internal\MovesInPlaceSent;
-use Modules\Sdk\Internal\Optional;
+use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\StackEditsSent;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatFollowedSent;
@@ -64,7 +64,7 @@ final readonly class Standings
 
         $upkeep = Upkeep::reported($pins, $history, $changing, $stuck, $went, $notes, $edits)
             ->offering(AnUpdateOnOffer::under(
-                AnOffer::named(Optional::text($data, WireField::Offer, UpkeepIsUnreadable::missing(WireField::Offer))),
+                AnOffer::named(Required::textOrBlank($data, WireField::Offer, UpkeepIsUnreadable::missing(WireField::Offer))),
                 MovesInPlaceSent::stopped($data, UpkeepIsUnreadable::missing(UpdateField::BacksUp)),
             ))
             ->moving(
