@@ -29,6 +29,7 @@ use Modules\Operator\Internal\NamesTheWordsItDraws;
 use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\AgoAsShown;
 use Modules\Operator\Internal\Presenters\HowAMoveInPlaceReads;
+use Modules\Operator\Internal\Presenters\HowAnUpdateStopsReads;
 use Modules\Operator\Internal\Presenters\HowUpkeepReads;
 use Modules\Operator\Internal\SaysWhatAStopWouldInterrupt;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
@@ -211,6 +212,7 @@ final class HowCurrentThisStackIs extends NativeComponent implements AwaitsAnOut
         }
 
         $approved = $this->theShapesApproved();
+        $taking = $this->comingDown?->mayInterrupt() === true ? $taking->overTheDownloads() : $taking;
         $this->asking = null;
         $this->comingDown = null;
 
@@ -245,7 +247,7 @@ final class HowCurrentThisStackIs extends NativeComponent implements AwaitsAnOut
     }
 
     /**
-     * The moves in place, the plugin updates and lemonfiber's own guards the pending question would take, and whether the stack stops for a backup first.
+     * The moves in place, the plugin updates and lemonfiber's own guards the pending question would take, and what it stops.
      */
     public function wouldMove(): WhatTheUpdateWouldMove
     {
@@ -253,7 +255,7 @@ final class HowCurrentThisStackIs extends NativeComponent implements AwaitsAnOut
             ? new WhatTheUpdateWouldMove(
                 new HowAMoveInPlaceReads()->wouldTake($this->asking->movesInPlace()),
                 new HowAMoveInPlaceReads()->guards($this->asking->guards()),
-                $this->asking->approving(PluginLines::under('approved', ...$this->approvedShapes))->backsUpFirst(),
+                new HowAnUpdateStopsReads()->of($this->asking->approving(PluginLines::under('approved', ...$this->approvedShapes))->stops()),
             )
             : new WhatTheUpdateWouldMove();
     }

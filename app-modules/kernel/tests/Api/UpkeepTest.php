@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Kernel\Api\AgainstThePins;
 use Modules\Kernel\Api\AMoveInPlace;
 use Modules\Kernel\Api\AnOffer;
+use Modules\Kernel\Api\AnUpdateOnOffer;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\AStackEdit;
 use Modules\Kernel\Api\AVersionStep;
@@ -21,6 +22,7 @@ use Modules\Kernel\Api\TheMovesInPlace;
 use Modules\Kernel\Api\TheStackEdits;
 use Modules\Kernel\Api\TheVersionSteps;
 use Modules\Kernel\Api\Upkeep;
+use Modules\Kernel\Api\WhatAnUpdateStops;
 use Modules\Kernel\Api\WhatAReleaseDelivers;
 use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
@@ -198,13 +200,13 @@ it('keeps the moves in place and what became of them, whatever else it is told',
     $moves = TheMovesInPlace::these($move);
     $moved = WhatBecameOfTheMovesInPlace::these(WhatBecameOfAMoveInPlace::notTaken($move, 'The plugin would not install.'));
     $reading = aReadingWhosePinsSay(AgainstThePins::UpdatesAvailable, Services::these(ServiceId::called('sonarr')));
-    $told = $reading->moving($moves, $moved)->runningOn(aReleaseInTheRecord('4.1.1'))->offering(AnOffer::named('3f2a91c0'));
+    $told = $reading->moving($moves, $moved)->runningOn(aReleaseInTheRecord('4.1.1'))->offering(AnUpdateOnOffer::under(AnOffer::named('3f2a91c0'), WhatAnUpdateStops::nothing()));
 
     expect($told->movesInPlace())->toBe($moves)
         ->and($told->whatBecameOfTheMoves())->toBe($moved)
         ->and($reading->movesInPlace())->toHaveCount(0)
         ->and($reading->whatBecameOfTheMoves())->toHaveCount(0)
-        ->and($reading->offering(AnOffer::named('3f2a91c0'))->moving($moves, $moved)->offer())->toEqual(AnOffer::named('3f2a91c0'))
+        ->and($reading->offering(AnUpdateOnOffer::under(AnOffer::named('3f2a91c0'), WhatAnUpdateStops::nothing()))->moving($moves, $moved)->offer()->name())->toEqual(AnOffer::named('3f2a91c0'))
         ->and($reading->moving($moves, $moved)->changing())->toEqual($reading->changing())
         ->and($reading->moving($moves, $moved)->hasSomethingToOffer())->toBeTrue();
 });

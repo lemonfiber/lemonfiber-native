@@ -815,6 +815,10 @@ final readonly class UnreadOnEnvelopesMToZ
                 . 'sentence about the run as a whole is a second answer and no requirement asks for one.',
         ],
         [
+            'path' => 'UpdateEnvelope.interrupted',
+            'because' => 'Each download a run interrupted. `N2-R42` has the operator read each one by name before going ahead over it; no `N` requirement asks for them again afterwards (`N1-R17`).',
+        ],
+        [
             'path' => 'UpdateEnvelope.in_flight',
             'because' => 'What the download clients are still transferring, named so an operator can tell '
                 . 'whether what they are waiting for is among them. `E1-R12` has an update report these '
@@ -992,6 +996,42 @@ final readonly class UnreadOnEnvelopesMToZ
         [
             'path' => 'WiringEnvelope.wired[].reaches.media_types',
             'because' => 'The media the fillers an ask reaches file, where the ask is narrowed to those. The screen names the service the ask reaches, and no requirement asks which media it files.',
+        ],
+        [
+            'path' => 'PreviewEnvelope.restarts',
+            'because' => 'As `LifecycleEnvelope.plan.restarts`, for what a start would do.',
+        ],
+        [
+            'path' => 'RestoreEnvelope.data_location',
+            'because' => 'The data location the settings put back name, and whether it is there. `N2-R52` asks the app to show what is left to do after a restore, and no reader takes it up yet.',
+        ],
+        [
+            'path' => 'StoredEnvelope.services',
+            'because' => 'Each service whose own files lie in the directories a removal takes. `N13-R22` asks the app to say what goes before the yes, and no reader takes it up yet.',
+        ],
+        [
+            'path' => 'StoredEnvelope.running',
+            'because' => 'Each service still running, which a removal is refused for, as `StoredEnvelope.services`. The refusal itself is drawn in the stack\'s words.',
+        ],
+        [
+            'path' => 'StoredEnvelope.backup',
+            'because' => 'That a removal makes no backup and how to keep what it takes, as `StoredEnvelope.services`.',
+        ],
+        [
+            'path' => 'StoredEnvelope.only_backups',
+            'because' => 'The backups, where they are all that is left, as `StoredEnvelope.services`.',
+        ],
+        [
+            'path' => 'UninstallEnvelope.manifest.backups',
+            'because' => 'The directory the backups stay in, how many it holds and their size. `N13-R22` asks the app to name them before the yes, and no reader takes them up yet.',
+        ],
+        [
+            'path' => 'UninstallEnvelope.removal.backups',
+            'because' => 'As `UninstallEnvelope.manifest.backups`, in what an uninstall came to.',
+        ],
+        [
+            'path' => 'SettingsEnvelope.settings[].note',
+            'because' => 'What the value recorded has its readers do, where the stack finds that worth saying. The value and the services that read it are drawn, and no `N` requirement asks for this beside them (`N1-R17`).',
         ],
     ];
 }

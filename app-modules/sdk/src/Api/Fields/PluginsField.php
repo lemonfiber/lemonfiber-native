@@ -72,9 +72,6 @@ enum PluginsField: string implements NamesAWireField
     /** An update's own account, where the answer is about one. */
     case Update = 'update';
 
-    /** Every service that stops for an update or a removal, named before any does. */
-    case Interrupts = 'interrupts';
-
     /** What putting the installed version's changes back came to, or would. */
     case WentBack = 'went_back';
 

@@ -962,5 +962,13 @@ final readonly class UnreadOnEnvelopesAToL
             'path' => 'LifecycleEnvelope.installing[].offer',
             'because' => 'The name one part\'s install offer goes by. The report\'s own `offer` answers them all, and the web API\'s `up` takes no offer, so the phone gives no yes to it (`N2-R36`).',
         ],
+        [
+            'path' => 'LifecycleEnvelope.plan.restarts',
+            'because' => 'The running services a start that installs parts stops and starts again. `N25-R51` asks the app to name them before the yes, and no reader takes them up yet.',
+        ],
+        [
+            'path' => 'LifecycleEnvelope.restarts',
+            'because' => 'As `LifecycleEnvelope.plan.restarts`, for the start itself and for a switch of forms.',
+        ],
     ];
 }

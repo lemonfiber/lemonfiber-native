@@ -31,6 +31,7 @@ use Modules\Kernel\Api\TakingAnUpdate;
 use Modules\Kernel\Api\TheStackEdits;
 use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\Upkeep;
+use Modules\Kernel\Api\WhetherToWait;
 use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\Upkeepers;
 use RuntimeException;
@@ -228,8 +229,26 @@ it('confirms the update and names no services the action would refuse', function
         theUpdateTheAdapterIsHanded(),
     );
 
-    expect(whatWasSentAgreeing($mock))->toBe(['wait' => false, 'service' => null, 'offer' => null, 'confirm' => true, 'approved' => []]);
+    expect(whatWasSentAgreeing($mock))->toBe(['wait' => false, 'interrupt' => false, 'service' => null, 'offer' => null, 'confirm' => true, 'approved' => []]);
 });
+
+it('asks to interrupt what is still coming down only where that was agreed to, and never beside waiting', function (WhetherToWait $letting, bool $over, bool $wait, bool $interrupt): void {
+    MockClient::destroyGlobal();
+    $mock = MockClient::global([aTakingWasStarted()]);
+    $update = $over ? theUpdateTheAdapterIsHanded()->overTheDownloads() : theUpdateTheAdapterIsHanded();
+
+    new Upkeepers(new PinnedClients(), SequencedEntropy::counting())->take(
+        theStackWhoseUpkeepTheAdapterAsksAfter(),
+        Session::of('a-session-not-a-secret'),
+        $update->letting($letting),
+    );
+
+    expect(whatWasSentAgreeing($mock))->toBe(['wait' => $wait, 'interrupt' => $interrupt, 'service' => null, 'offer' => null, 'confirm' => true, 'approved' => []]);
+})->with([
+    'going ahead over a download' => [WhetherToWait::GoAheadNow, true, false, true],
+    'letting them finish' => [WhetherToWait::ForTheDownloads, true, true, false],
+    'nothing coming down' => [WhetherToWait::GoAheadNow, false, false, false],
+]);
 
 it('carries every shape approved apart from the offer with the update taken, as the stack spells each', function (): void {
     MockClient::destroyGlobal();
@@ -241,7 +260,7 @@ it('carries every shape approved apart from the offer with the update taken, as 
         theUpdateTheAdapterIsHanded()->approving(PluginLines::under('approved', 'egress-guard@gluetun')),
     );
 
-    expect(whatWasSentAgreeing($mock))->toBe(['wait' => false, 'service' => null, 'offer' => null, 'confirm' => true, 'approved' => ['egress-guard@gluetun']]);
+    expect(whatWasSentAgreeing($mock))->toBe(['wait' => false, 'interrupt' => false, 'service' => null, 'offer' => null, 'confirm' => true, 'approved' => ['egress-guard@gluetun']]);
 });
 
 it('carries the agreement through to the job the stack started', function (): void {

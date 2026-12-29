@@ -20,6 +20,7 @@ use Modules\Sdk\Api\Fields\PluginsField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginsAreUnreadable;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireList;
 
 /**
  * An update or a removal a `plugins` answer is about: what it would do, or did.
@@ -46,7 +47,7 @@ final readonly class PluginUpdatesAndRemovals
         return AnUpdate::reported(
             self::text($update, WireField::Plugin),
             TheVersionsItMovesBetween::of(self::text($update, WireField::From), self::text($update, WireField::To)),
-            self::words($update, PluginsField::Interrupts),
+            self::words($update, WireList::Interrupts),
             PluginInstallReports::in($update[PluginsField::Install->value]),
             TheReversal::from(self::table($update, PluginsField::WentBack)),
             self::optional($update, WireField::Stopped),
@@ -67,7 +68,7 @@ final readonly class PluginUpdatesAndRemovals
 
         return APluginRemoval::reported(
             self::text($removal, WireField::Plugin),
-            self::words($removal, PluginsField::Interrupts),
+            self::words($removal, WireList::Interrupts),
             TheCapabilitiesLeftUnfilled::these(...self::leaves($removal)),
             $removal[WireField::Removed->value],
             TheReversal::from(self::table($removal, PluginsField::WentBack)),

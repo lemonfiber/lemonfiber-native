@@ -12,8 +12,10 @@ use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\UpdateEnvelope;
 use Modules\Kernel\Api\AgainstThePins;
 use Modules\Kernel\Api\AnOffer;
+use Modules\Kernel\Api\AnUpdateOnOffer;
 use Modules\Kernel\Api\Release;
 use Modules\Kernel\Api\Upkeep;
+use Modules\Sdk\Api\Fields\UpdateField;
 use Modules\Sdk\Internal\Changelogs;
 use Modules\Sdk\Internal\Changes;
 use Modules\Sdk\Internal\Endings;
@@ -60,7 +62,10 @@ final readonly class Standings
         $edits = StackEditsSent::in($data, WireField::StackEdits);
 
         $upkeep = Upkeep::reported($pins, $history, $changing, $stuck, $went, $notes, $edits)
-            ->offering(AnOffer::named(Optional::text($data, WireField::Offer, UpkeepIsUnreadable::missing(WireField::Offer))))
+            ->offering(AnUpdateOnOffer::under(
+                AnOffer::named(Optional::text($data, WireField::Offer, UpkeepIsUnreadable::missing(WireField::Offer))),
+                MovesInPlaceSent::stopped($data, UpkeepIsUnreadable::missing(UpdateField::BacksUp)),
+            ))
             ->moving(
                 MovesInPlaceSent::offered($data, UpkeepIsUnreadable::missing(WireField::Moves)),
                 MovesInPlaceSent::tried($data, UpkeepIsUnreadable::missing(WireField::Moved)),

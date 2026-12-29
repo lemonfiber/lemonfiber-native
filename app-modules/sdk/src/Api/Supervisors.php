@@ -169,7 +169,7 @@ final readonly class Supervisors implements Supervising
         try {
             return $this->outcome($stack, $session, $job);
         } catch (CertificateWasRefused|RequestFailed $why) {
-            return WhatARefusalMeant::whereItMoved(RefusalCode::RestartMoved, $why, HowAgreedWorkIsGoing::moved(...), HowAgreedWorkIsGoing::met(...));
+            return WhatARefusalMeant::whereItMoved([RefusalCode::RestartMoved], $why, HowAgreedWorkIsGoing::moved(...), HowAgreedWorkIsGoing::met(...));
         } catch (ApiVersionMismatch|Unreachable|UnreadableResponse|UnexpectedKind|LifecycleIsUnreadable|StackEditsAreUnreadable|AStackEditCannotBeShown $why) {
             return HowAgreedWorkIsGoing::met($this->clients->whatStoodInTheWay($stack, $why));
         }

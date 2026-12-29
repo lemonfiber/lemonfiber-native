@@ -17,4 +17,7 @@ enum WireList: string implements NamesAWireField
 
     /** Episodes: one season's, or those one file a cleanup rule chose holds. */
     case Episodes = 'episodes';
+
+    /** Every service that stops for an update or a removal, named before any does. */
+    case Interrupts = 'interrupts';
 }

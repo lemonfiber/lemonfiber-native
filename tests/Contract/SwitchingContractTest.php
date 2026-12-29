@@ -78,6 +78,7 @@ function whatAStackSaysOfASwitch(array $switched = [], bool $rehearsed = true, a
             'footprint' => ['estimated_mib' => 600, 'unestimated' => []],
         ],
         'rehearsed' => $rehearsed,
+        'restarts' => [],
         'services' => [],
         'stack_edits' => [],
         'switched' => [

@@ -28,4 +28,10 @@ enum UpdateField: string implements NamesAWireField
 
     /** Each service an update stopped for its backup and did not start again, with why. */
     case StayedDown = 'stayed_down';
+
+    /** Whether everything running stops while an update makes its backup. */
+    case BacksUp = 'backs_up';
+
+    /** The service an update stops that answers at the household's names. */
+    case Proxy = 'proxy';
 }

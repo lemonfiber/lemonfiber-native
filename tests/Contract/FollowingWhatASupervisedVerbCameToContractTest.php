@@ -75,6 +75,7 @@ function whatAStackReportsOfARestart(array $changed = []): array
         ],
         'port_conflicts' => [['port' => 8096, 'wanted_by' => 'jellyfin', 'held_by' => 'media-server']],
         'rehearsed' => false,
+        'restarts' => [],
         'services' => [
             [
                 'id' => 'jellyfin',

@@ -24,7 +24,7 @@ return [
         'restore' => 'Can be undone by putting back the snapshot taken first',
     ],
     'about_to_take' => 'About to update the services',
-    'would_change' => '{1} One service will stop and start again|[2,*] :count services will stop and start again',
+    'would_change' => '{1} One service moves to another version|[2,*] :count services move to another version',
     'changes_nothing' => 'This release changes no service on this machine.',
 
     // Said before the yes rather than after it, and against the services it is
@@ -33,7 +33,14 @@ return [
     // the evening.
     'cannot_be_put_back' => '{1} One of these cannot be put back|[2,*] :count of these cannot be put back',
     'cannot_be_put_back_after' => 'Undoing the update afterwards will not reverse this.',
-    'backs_up_first' => 'The stack stops while a snapshot is taken. What ran then starts again.',
+    'stops' => [
+        'heading' => 'What stops',
+        'for_the_backup' => 'Everything below stops while the backup is made. Each starts again after it, unless a plugin takes its place.',
+        'for_a_move' => 'Each of these stops, and its plugin starts in its place.',
+        'once_more' => 'Stops once more after the backup: :services',
+        'the_names' => ':service answers at the names your household opens. While it is stopped, none of them answers.',
+        'this_phone' => 'A phone that reaches the stack by one of those names loses it for that time too.',
+    ],
     'take_it' => 'Update the stack',
     'take_them' => '{1} Update 1 service|[2,*] Update :count services',
     'last_update' => 'The last update',

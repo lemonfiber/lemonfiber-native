@@ -667,5 +667,9 @@ final readonly class UnreadOnThePluginsEnvelope
             'path' => 'PluginsEnvelope.install.would.declared.secrets[].why',
             'because' => 'As `PluginsEnvelope.installed[].declared.secrets[].why`: an install\'s rehearsal lists no secret from here.',
         ],
+        [
+            'path' => 'PluginsEnvelope.install.restarts',
+            'because' => 'As `LifecycleEnvelope.plan.restarts`, for an install of a plugin.',
+        ],
     ];
 }

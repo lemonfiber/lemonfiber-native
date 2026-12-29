@@ -200,6 +200,7 @@ final readonly class APluginAsItArrives
             'overrides' => [['setting' => 'sonarr.rename', 'why' => 'Tdarr renames what it transcodes']],
             'asks' => [['by' => 'tdarr', 'origin' => ['origin' => 'plugin', 'named' => 'tdarr'], 'reaches' => ['how' => 'asked', 'capability' => 'media-server', 'services' => ['jellyfin'], 'settled' => ['settled' => 'outright'], 'origins' => ['jellyfin' => ['origin' => 'bundled']]]]],
             'recipes_ran' => [],
+            'restarts' => [],
             'taking' => [],
             'granting' => [],
             'sharing' => [],

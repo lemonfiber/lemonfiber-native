@@ -371,5 +371,9 @@ final readonly class UnreadOnThePluginUpdates
             'path' => 'PluginsEnvelope.update.install.would.declared.secrets[].why',
             'because' => 'As `PluginsEnvelope.installed[].declared.secrets[].why`: an update carries the new version\'s install account whole, and the one reader reads both.',
         ],
+        [
+            'path' => 'PluginsEnvelope.update.install.restarts',
+            'because' => 'As `LifecycleEnvelope.plan.restarts`, for an update of a plugin.',
+        ],
     ];
 }

@@ -10,6 +10,7 @@ use function it;
 use Modules\Kernel\Api\AgainstThePins;
 use Modules\Kernel\Api\AMoveInPlace;
 use Modules\Kernel\Api\AnOffer;
+use Modules\Kernel\Api\AnUpdateOnOffer;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\AVersionStep;
 use Modules\Kernel\Api\HowServicesTookIt;
@@ -25,6 +26,7 @@ use Modules\Kernel\Api\TheShapesTaken;
 use Modules\Kernel\Api\TheStackEdits;
 use Modules\Kernel\Api\TheVersionSteps;
 use Modules\Kernel\Api\Upkeep;
+use Modules\Kernel\Api\WhatAnUpdateStops;
 use Modules\Kernel\Api\WhatAStopReaches;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Kernel\Api\WhatIsApprovedApart;
@@ -41,7 +43,7 @@ function anUpdateOffered(AnOffer $offer): Upkeep
         HowServicesTookIt::none(),
         HowTheNotesStand::Current,
         TheStackEdits::none(),
-    )->offering($offer);
+    )->offering(AnUpdateOnOffer::under($offer, WhatAnUpdateStops::nothing()));
 }
 
 /** The offer an update carries back, as a word. */
@@ -91,7 +93,13 @@ function anUpdateOfSeerr(?AVersionStep $step = null, string ...$approvals): AMov
 /** The update a stack with none of its own services behind offers, bringing these plugins. */
 function anUpdateBringing(AMoveInPlace ...$moves): TakingAnUpdate
 {
-    return TakingAnUpdate::offeredBy(Upkeep::reported(
+    return TakingAnUpdate::offeredBy(aStackBringing(...$moves));
+}
+
+/** The reading that offers it. */
+function aStackBringing(AMoveInPlace ...$moves): Upkeep
+{
+    return Upkeep::reported(
         AgainstThePins::UpdatesAvailable,
         Releases::none(),
         Services::none(),
@@ -99,7 +107,13 @@ function anUpdateBringing(AMoveInPlace ...$moves): TakingAnUpdate
         HowServicesTookIt::none(),
         HowTheNotesStand::Current,
         TheStackEdits::none(),
-    )->moving(TheMovesInPlace::these(...$moves), WhatBecameOfTheMovesInPlace::none()));
+    )->moving(TheMovesInPlace::these(...$moves), WhatBecameOfTheMovesInPlace::none());
+}
+
+/** The same, offered with what it stops. */
+function anUpdateStopping(WhatAnUpdateStops $stops, AMoveInPlace ...$moves): TakingAnUpdate
+{
+    return TakingAnUpdate::offeredBy(aStackBringing(...$moves)->offering(AnUpdateOnOffer::under(AnOffer::none(), $stops)));
 }
 
 /** @return list<string> */
@@ -114,23 +128,43 @@ function theServicesNamed(Services $services): array
     return $named;
 }
 
-it('stops the whole stack for a service of its own or a plugin update, and only the services it moves in place otherwise', function (): void {
+/** What an update stops: the proxy and seerr for a backup, or jellyfin alone. */
+function whatIsStopped(bool $backsUp): WhatAnUpdateStops
+{
+    $proxy = ServiceId::called('traefik');
+
+    return $backsUp
+        ? WhatAnUpdateStops::these(Services::these($proxy, ServiceId::called('jellyfin'), ServiceId::called('seerr')), Services::these($proxy))->forABackup()
+        : WhatAnUpdateStops::these(Services::these(ServiceId::called('jellyfin')), Services::none());
+}
+
+it('asks about the whole stack where the stack backs up, and otherwise about the services it stops or moves in place', function (): void {
     $inPlace = AMoveInPlace::of(ServiceId::called('jellyfin'), APluginId::called('plugin-jellyfin'));
 
-    expect(TakingAnUpdate::offeredBy(anUpdateOffered(AnOffer::none()))->reach())->toEqual(WhatAStopReaches::theWholeStack())
-        ->and(anUpdateBringing($inPlace, anUpdateOfSeerr())->reach())->toEqual(WhatAStopReaches::theWholeStack())
+    expect(anUpdateStopping(whatIsStopped(backsUp: true), $inPlace)->reach())->toEqual(WhatAStopReaches::theWholeStack())
+        ->and(anUpdateStopping(whatIsStopped(backsUp: false), $inPlace)->reach())->toEqual(WhatAStopReaches::theServices(ServiceId::called('jellyfin')))
         ->and(anUpdateBringing($inPlace)->reach())->toEqual(WhatAStopReaches::theServices(ServiceId::called('jellyfin')));
 });
 
-it('stops for a backup first where a service of its own moves, or a plugin is updated with every approval it asks given', function (): void {
-    $inPlace = AMoveInPlace::of(ServiceId::called('jellyfin'), APluginId::called('plugin-jellyfin'));
-    $asking = anUpdateBringing(anUpdateOfSeerr(null, 'render@seerr'));
+it('stops what the stack named where a plugin update is approved, and only what the approved moves in place stop otherwise', function (): void {
+    $jellyfin = Services::these(ServiceId::called('jellyfin'));
+    $inPlace = AMoveInPlace::of(ServiceId::called('jellyfin'), APluginId::called('plugin-jellyfin'))->stopping($jellyfin);
+    $asking = anUpdateStopping(whatIsStopped(backsUp: true), $inPlace, anUpdateOfSeerr(null, 'render@seerr'));
+    $approved = $asking->approving(PluginLines::under('approved', 'render@seerr'))->stops();
 
-    expect(TakingAnUpdate::offeredBy(anUpdateOffered(AnOffer::none()))->backsUpFirst())->toBeTrue()
-        ->and(anUpdateBringing($inPlace)->backsUpFirst())->toBeFalse()
-        ->and(anUpdateBringing(anUpdateOfSeerr())->backsUpFirst())->toBeTrue()
-        ->and($asking->backsUpFirst())->toBeFalse()
-        ->and($asking->approving(PluginLines::under('approved', 'render@seerr'))->backsUpFirst())->toBeTrue();
+    expect(theServicesNamed($asking->stops()->services()))->toBe(['jellyfin'])
+        ->and($asking->stops()->answering()->isEmpty())->toBeTrue()
+        ->and($asking->stops()->backsUp())->toBeFalse()
+        ->and(theServicesNamed($approved->services()))->toBe(['traefik', 'jellyfin', 'seerr'])
+        ->and(theServicesNamed($approved->answering()))->toBe(['traefik'])
+        ->and($approved->backsUp())->toBeTrue();
+});
+
+it('stops everything the stack named where a service of its own moves', function (): void {
+    $stops = TakingAnUpdate::offeredBy(anUpdateOffered(AnOffer::none())->offering(AnUpdateOnOffer::under(AnOffer::none(), whatIsStopped(backsUp: true))))->stops();
+
+    expect(theServicesNamed($stops->services()))->toBe(['traefik', 'jellyfin', 'seerr'])
+        ->and($stops->backsUp())->toBeTrue();
 });
 
 it('names a service a plugin update moves for good among those that cannot be put back, once, and none it will not move', function (): void {

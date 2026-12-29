@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Kernel\Api;
 
 use function array_any;
+use function array_filter;
 use function array_values;
 
 use ArrayIterator;
@@ -66,6 +67,12 @@ final readonly class Services implements IteratorAggregate
         }
 
         return $both;
+    }
+
+    /** Those of these that are among the others too, in this order. */
+    public function among(self $others): self
+    {
+        return new self(array_values(array_filter($this->services, $others->includes(...))));
     }
 
     /** Whether this service is among them. */

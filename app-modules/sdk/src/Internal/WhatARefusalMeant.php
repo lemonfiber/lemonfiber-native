@@ -276,6 +276,9 @@ final readonly class WhatARefusalMeant
         RefusalCode::GivenRejected,
         RefusalCode::GivenUnanswered,
         RefusalCode::UpdateMoved,
+        RefusalCode::StillTransferring,
+        RefusalCode::NoSuchService,
+        RefusalCode::InUse,
         RefusalCode::PausingMoved,
         RefusalCode::RemovalMoved,
         RefusalCode::ResetMoved,
@@ -473,7 +476,7 @@ final readonly class WhatARefusalMeant
     }
 
     /**
-     * A yes the stack turned down, read as moved where the refusal is `$moved`.
+     * A yes the stack turned down, read as moved where the refusal is one of `$moved`.
      *
      * A yes refused because what it was given for has moved is an answer to
      * offer again on, so it is read in the stack's words; every other refusal
@@ -482,14 +485,15 @@ final readonly class WhatARefusalMeant
      * @template TMoved of object
      * @template TMet of object
      *
+     * @param list<RefusalCode>                   $moved
      * @param Closure(ARefusalInItsWords): TMoved $refused
      * @param Closure(Obstacle): TMet             $met
      *
      * @return TMoved|TMet
      */
-    public static function whereItMoved(RefusalCode $moved, CertificateWasRefused|RequestFailed $why, Closure $refused, Closure $met): object
+    public static function whereItMoved(array $moved, CertificateWasRefused|RequestFailed $why, Closure $refused, Closure $met): object
     {
-        return $why instanceof RequestFailed && $why->code() === $moved
+        return $why instanceof RequestFailed && in_array($why->code(), $moved, strict: true)
             ? self::inItsWords($why, $refused, $met)
             : $met(self::obstacle($why));
     }

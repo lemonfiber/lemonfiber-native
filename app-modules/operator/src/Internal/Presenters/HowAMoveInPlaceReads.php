@@ -169,6 +169,12 @@ final readonly class HowAMoveInPlaceReads
             $steps[] = new AVersionStepAsShown($step->service()->named(), $step->from(), $step->to(), $step->refusal());
         }
 
+        $stops = [];
+
+        foreach ($move->stops() as $service) {
+            $stops[] = $service->named();
+        }
+
         return new AMoveInPlaceAsShown(
             said: $said,
             service: $move->service()->named(),
@@ -180,6 +186,7 @@ final readonly class HowAMoveInPlaceReads
             cameWith: $installed->release(),
             withdrawnBecause: $installed->whyWithdrawn(),
             steps: $steps,
+            stopsOnceMore: $installed->isInstalled() && ! $installed->steps()->areRefused() ? $stops : [],
         );
     }
 }
