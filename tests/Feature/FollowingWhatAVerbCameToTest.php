@@ -13,6 +13,7 @@ use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\HowAgreedWorkIsGoing;
 use Modules\Kernel\Api\HowAServiceRuns;
+use Modules\Kernel\Api\HowTheCommandEnded;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
@@ -231,6 +232,7 @@ it('labels a rehearsal as one, in the tense of what would happen, and names noth
         ThePortsHeld::of(),
         TheStackEdits::none(),
         TheCommandLine::of('docker', 'compose', 'up', '-d'),
+        HowTheCommandEnded::succeeded(),
     );
 
     $screen = TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done($rehearsed)));
@@ -279,6 +281,7 @@ it('names what the plan left out with what each needed, and what holds each port
         ThePortsHeld::of(APortHeld::of(8989, 'sonarr', 'media-server')),
         TheStackEdits::none(),
         TheCommandLine::of('docker', 'compose', 'up', '-d'),
+        HowTheCommandEnded::succeeded(),
     )->amountingTo(HowTheStackIsRunning::Active);
 
     $drawn = TheThingScreenOfTheShed::whatStartingSonarrDrew(TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done($started))));
@@ -651,6 +654,7 @@ it('says a file the operator edited is kept, with what lemonfiber would change i
             AStackEdit::at('env/sonarr.env', ''),
         ),
         TheCommandLine::of('docker', 'compose', 'up', '-d'),
+        HowTheCommandEnded::succeeded(),
     );
 
     $drawn = TheThingScreenOfTheShed::whatStartingSonarrDrew(TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done($started))));
@@ -765,6 +769,7 @@ it('offers nothing to put back a file the operator edited: the outcome offers wh
         ThePortsHeld::of(),
         $edits,
         TheCommandLine::of('docker', 'compose', 'up', '-d'),
+        HowTheCommandEnded::succeeded(),
     );
     $edited = TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done($starting(TheStackEdits::these(AStackEdit::at('compose.yaml', "- image: mine\n+ image: ours\n"))))));
     $untouched = TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done($starting(TheStackEdits::none()))));

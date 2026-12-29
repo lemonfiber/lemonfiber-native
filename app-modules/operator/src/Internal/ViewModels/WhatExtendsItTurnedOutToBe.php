@@ -26,7 +26,7 @@ final readonly class WhatExtendsItTurnedOutToBe implements SaysWhereTheWorkStand
      * @param APluginReproofAsShown|null $proof     what proving a plugin again would ask or came to, where the answer is about that
      * @param ARecipeRunAsShown|null     $run       what running a demand recipe would do or came to, where the answer is about that
      * @param list<AMoveInPlaceAsShown>  $guards    each of lemonfiber's own guards the act moved, would move or could not
-     * @param list<AStepUnsettledAsShown> $unsettled each step after it that did not come through, while it held
+     * @param TheStepsUnsettledAsShown $unsettled each step after it that did not come through
      */
     public function __construct(
         public WhereTheWorkStands $stands,
@@ -39,6 +39,6 @@ final readonly class WhatExtendsItTurnedOutToBe implements SaysWhereTheWorkStand
         public ?APluginReproofAsShown $proof = null,
         public ?ARecipeRunAsShown $run = null,
         public array $guards = [],
-        public array $unsettled = [],
+        public TheStepsUnsettledAsShown $unsettled = new TheStepsUnsettledAsShown(),
     ) {}
 }

@@ -20,7 +20,7 @@ final readonly class TheChoiceTurnedOutToBe
      * @param ?ARefusalAsShown  $refused a refusal of another kind, in the stack's words
      * @param list<AMoveInPlaceAsShown> $guards each of lemonfiber's own guards it moved, would move or could not
      * @param list<AGrantEndedAsShown>  $ended  each grant to a plugin it ended or would end, with what ending it leaves with the plugin
-     * @param list<AStepUnsettledAsShown> $unsettled each step after it that did not come through, while it held
+     * @param TheStepsUnsettledAsShown $unsettled each step after it that did not come through
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -29,7 +29,7 @@ final readonly class TheChoiceTurnedOutToBe
         public ?string $meaning = null,
         public ?ARefusalAsShown $refused = null,
         public array $guards = [],
-        public array $unsettled = [],
+        public TheStepsUnsettledAsShown $unsettled = new TheStepsUnsettledAsShown(),
         public array $ended = [],
     ) {}
 }

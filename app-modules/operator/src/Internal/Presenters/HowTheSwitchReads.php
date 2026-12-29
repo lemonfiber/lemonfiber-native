@@ -32,6 +32,9 @@ final readonly class HowTheSwitchReads
     /** What a switch that was made is headed with. */
     private const string CARRIED_OUT = 'stacks.switch.did.carried_out';
 
+    /** What a switch whose start failed is headed with. */
+    private const string FAILED = 'stacks.switch.did.failed';
+
     public function notAsked(): TheSwitchTurnedOutToBe
     {
         return new TheSwitchTurnedOutToBe(WhereTheWorkStands::notAsked());
@@ -79,7 +82,11 @@ final readonly class HowTheSwitchReads
         return new TheSwitchTurnedOutToBe(
             stands: WhereTheWorkStands::answered(),
             change: new TheSwitchAsShown(
-                didSaid: $rehearsed ? self::REHEARSED : self::CARRIED_OUT,
+                didSaid: match (true) {
+                    $rehearsed => self::REHEARSED,
+                    $switch->start()->ended()->hasFailed() => self::FAILED,
+                    default => self::CARRIED_OUT,
+                },
                 mayBeApplied: $rehearsed && $switch->mayBeAgreed(),
                 stopped: $this->names($switch->stopped()),
                 started: $this->names($switch->started()),

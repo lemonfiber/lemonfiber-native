@@ -716,5 +716,15 @@ it('says what did not come through after a setting was changed', function (): vo
     $screen->whileItRuns();
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
-    expect($drawn)->toContain(__(WhatTheSettingRunDid::Applied->saidOnTheScreen()), ...AStepLeftUnsettled::drawn());
+    expect($drawn)->toContain(__(WhatTheSettingRunDid::Applied->saidOnTheScreen()), ...AStepLeftUnsettled::drawnAfterItHeld());
+});
+
+it('claims nothing of a change that was not written, beside a step that did not come through', function (): void {
+    $screen = aRehearsalOfGermany(aStackThatSetsTheGuard(change: WhatBecameOfTheWork::answered(aChangeToTheCountries(WhatTheSettingRunDid::NotWritten)->followedBy(AStepLeftUnsettled::afterTheAct()))));
+    $screen->agree();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
 });

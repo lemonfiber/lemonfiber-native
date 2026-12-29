@@ -167,6 +167,7 @@ return [
         'did' => [
             'rehearsed' => 'A rehearsal: nothing has moved yet. This is what the switch would do.',
             'carried_out' => 'Switched. This is what moved.',
+            'failed' => 'The switch failed. This is what the stack reports.',
         ],
         'stops' => 'Stops',
         'starts' => 'Starts',

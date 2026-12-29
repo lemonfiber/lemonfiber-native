@@ -20,7 +20,7 @@ final readonly class TheSettingChangeAsShown
      * @param string                       $unrestarted why the services it restarts were not restarted, blank where they were
      * @param TheProofsOwedAsShown         $proofs      what the proofs owed the services it started came to
      * @param list<AMoveInPlaceAsShown>    $guards      each of lemonfiber's own guards it moved, would move or could not
-     * @param list<AStepUnsettledAsShown> $unsettled each step after it that did not come through, while it held
+     * @param TheStepsUnsettledAsShown $unsettled each step after it that did not come through
      */
     public function __construct(
         public string $didSaid,
@@ -35,6 +35,6 @@ final readonly class TheSettingChangeAsShown
         public string $unrestarted,
         public TheProofsOwedAsShown $proofs,
         public array $guards = [],
-        public array $unsettled = [],
+        public TheStepsUnsettledAsShown $unsettled = new TheStepsUnsettledAsShown(),
     ) {}
 }

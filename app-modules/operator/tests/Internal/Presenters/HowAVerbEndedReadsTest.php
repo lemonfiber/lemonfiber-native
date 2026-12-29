@@ -16,6 +16,7 @@ use Modules\Kernel\Api\AStackEdit;
 use Modules\Kernel\Api\Form;
 use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\HowAServiceRuns;
+use Modules\Kernel\Api\HowTheCommandEnded;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
@@ -48,7 +49,9 @@ use Modules\Operator\Internal\ViewModels\AServiceLeftOutAsShown;
 use Modules\Operator\Internal\ViewModels\AServiceNotBackAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheVerbWent;
 use Modules\Operator\Internal\ViewModels\TheProofsOwedAsShown;
+use Modules\Operator\Internal\ViewModels\TheStepsUnsettledAsShown;
 use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
+use Tests\Support\WhatStartingThemCameTo;
 
 /** Everything a state with no report to draw holds, beside how the reading went and which of the three it is. */
 function aVerbWithNoReport(WhereTheWorkStands $stands): HowTheVerbWent
@@ -91,6 +94,7 @@ function aRestartThatLeftOneBehind(WhetherItWasRehearsed $was): WhatTheVerbCameT
         ThePortsHeld::of(APortHeld::of(8989, 'sonarr', 'media-server')),
         TheStackEdits::these(AStackEdit::at('compose.yaml', "- image: mine\n+ image: ours\n")),
         TheCommandLine::of('docker', 'compose', 'up', '-d'),
+        HowTheCommandEnded::succeeded(),
     )->amountingTo(HowTheStackIsRunning::Partial)
         ->naming(TheMovesInPlace::these(AMoveInPlace::of(ServiceId::called('jellyfin'), APluginId::called('plugin-jellyfin'))));
 }
@@ -131,6 +135,7 @@ it('draws a restart that left one behind whole, naming it with where it stood', 
         commandSaid: 'stacks.command.ran',
         command: 'docker compose up -d',
         proofs: TheProofsOwedAsShown::none(),
+        unsettled: new TheStepsUnsettledAsShown(under: true),
     ));
 });
 
@@ -185,6 +190,7 @@ it('says a start that brought everything back did, with nothing to name, and say
         ThePortsHeld::of(),
         TheStackEdits::none(),
         TheCommandLine::of('docker', 'compose', 'up', '-d'),
+        HowTheCommandEnded::succeeded(),
     );
     $complete = new HowAVerbEndedReads()->done($everything->amountingTo(HowTheStackIsRunning::Active), WhatToDoWithIt::Start);
     $unsaid = new HowAVerbEndedReads()->done($everything, WhatToDoWithIt::Start);
@@ -209,3 +215,10 @@ it('draws what a start came to for each service it started for the first time, w
         ->and($read->proofs->kept)->toBe('')
         ->and($read->proofs->unclaimed[0]->said)->toBe('plugins.proved.unclaimed_stopped');
 });
+
+it('says every verb whose command failed as failed, with what it wrote, and none of them as carried out', function (WhatToDoWithIt $verb): void {
+    $read = new HowAVerbEndedReads()->done(WhatStartingThemCameTo::failing(), $verb);
+
+    expect([$read->cameToSaid, $read->failed, $read->commandWrote, $read->unsettled->under, $read->unsettled->means])
+        ->toBe(['health.came_to.failed', true, WhatStartingThemCameTo::WHAT_IT_WROTE, true, 'health.unsettled.failed.means']);
+})->with(WhatToDoWithIt::cases());

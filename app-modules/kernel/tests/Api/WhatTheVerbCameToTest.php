@@ -15,6 +15,7 @@ use Modules\Kernel\Api\AServiceLeftOut;
 use Modules\Kernel\Api\Form;
 use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\HowAServiceRuns;
+use Modules\Kernel\Api\HowTheCommandEnded;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheCommandLine;
@@ -43,6 +44,7 @@ function aRestartReported(WhereAServiceEndedUp ...$services): WhatTheVerbCameTo
         ThePortsHeld::of(),
         TheStackEdits::none(),
         TheCommandLine::of('docker', 'compose', 'up', '-d'),
+        HowTheCommandEnded::succeeded(),
     );
 }
 
@@ -133,7 +135,7 @@ it('carries whether it was rehearsed, what was left out and which ports are held
     $leftOut = TheServicesLeftOut::of(AServiceLeftOut::needing(ServiceId::called('qbittorrent'), 'qBittorrent', WhatItWouldNeed::Torrent, Forms::these(Form::called('hunt'))));
     $ports = ThePortsHeld::of(APortHeld::of(8096, 'jellyfin', 'media'));
     $reports = [
-        WhatTheVerbCameTo::reported(WhetherItWasRehearsed::Rehearsed, WhereTheServicesEndedUp::of(), $leftOut, $ports, TheStackEdits::none(), TheCommandLine::of('docker', 'compose', 'up', '-d'))->amountingTo(HowTheStackIsRunning::Active),
+        WhatTheVerbCameTo::reported(WhetherItWasRehearsed::Rehearsed, WhereTheServicesEndedUp::of(), $leftOut, $ports, TheStackEdits::none(), TheCommandLine::of('docker', 'compose', 'up', '-d'), HowTheCommandEnded::succeeded())->amountingTo(HowTheStackIsRunning::Active),
         WhatTheVerbCameTo::declined(WhetherItWasRehearsed::Rehearsed, WhereTheServicesEndedUp::of(), $leftOut, $ports, 'Autostart was never asked for.', TheStackEdits::none())->amountingTo(HowTheStackIsRunning::Active),
     ];
 

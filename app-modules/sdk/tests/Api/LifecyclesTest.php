@@ -17,6 +17,7 @@ use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheCommandLine;
+use Modules\Kernel\Api\TheMovesInPlace;
 use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Kernel\Api\WhatTheVerbCameTo;
 use Modules\Sdk\Api\LifecycleIsUnreadable;
@@ -534,4 +535,23 @@ it('refuses what a start left that it cannot read', function (string $field, mix
     'a container that is not a table' => ['left_over', ['readarr']],
     'a container with no command' => ['left_over', [['service' => 'readarr']]],
     'a container cut off in a word' => ['left_over', [['service' => 'readarr', 'remove' => 'docker rm', 'cut_off' => 'yes']]],
+]);
+
+it('reads a command as failed for any status but zero, with what it wrote, and never for a rehearsal', function (array $sent, bool $failed, string $wrote): void {
+    $came = Lifecycles::in(lifecycleSaying([...aRestartInFull(), ...$sent]))->naming(TheMovesInPlace::none())->ended();
+
+    expect([$came->hasFailed(), $came->wrote()])->toBe([$failed, $wrote]);
+})->with([
+    'zero' => [['status' => 0], false, ''],
+    'one, with what it wrote' => [['status' => 1, 'compose_said' => 'no such image'], true, 'no such image'],
+    'one, with nothing written' => [['status' => 1], true, ''],
+    'none, a signal having ended it' => [['status' => null], true, ''],
+    'a rehearsal' => [['rehearsed' => true, 'status' => null], false, ''],
+]);
+
+it('refuses a status or a last word of the command it cannot read', function (array $sent, string $field): void {
+    expect(static fn(): WhatTheVerbCameTo => Lifecycles::in(lifecycleSaying([...aRestartInFull(), ...$sent])))->toThrow(LifecycleIsUnreadable::class, $field);
+})->with([
+    'a status that is not a number' => [['status' => 'one'], '`status`'],
+    'words that are not text' => [['status' => 1, 'compose_said' => 3], '`compose_said`'],
 ]);

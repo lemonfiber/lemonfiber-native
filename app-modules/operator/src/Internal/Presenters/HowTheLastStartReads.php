@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\ACheckAfterAStart;
+use Modules\Kernel\Api\HowTheCheckAfterAStartEnded;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\ThePortAfterAStart;
@@ -97,7 +98,7 @@ final readonly class HowTheLastStartReads
             port: self::port($check->port()),
             notEveryClient: ! $check->port()->everyClientTakesIt(),
             said: $check->said(),
-            unsettled: new HowStepsUnsettledRead()->these($check->unsettled()),
+            unsettled: $check->ended() === HowTheCheckAfterAStartEnded::Failed ? new HowStepsUnsettledRead()->afterItFailed($check->unsettled()) : new HowStepsUnsettledRead()->these($check->unsettled()),
         );
     }
 

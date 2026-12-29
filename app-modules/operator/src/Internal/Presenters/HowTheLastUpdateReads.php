@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use function array_all;
+
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Upkeep;
+use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\ViewModels\AServiceStillDownAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheLastUpdateWent;
@@ -87,11 +90,24 @@ final readonly class HowTheLastUpdateReads
                 moved: new HowAMoveInPlaceReads()->tried($report->whatBecameOfTheMoves()),
                 proofs: HowTheProofsOwedRead::afterAStartOrAnUpdate()->came($report->howItWent()->proofs()),
                 guards: new HowAMoveInPlaceReads()->guards($report->followed()->guards()),
-                unsettled: new HowStepsUnsettledRead()->these($report->followed()->unsettled()),
+                unsettled: new HowStepsUnsettledRead()->after($this->held($report, $stillDown), $report->followed()->unsettled()),
                 broughtAPlugin: $report->whatBecameOfTheMoves()->anyTaken() || $report->followed()->guards()->anyTaken(),
                 stoppedAgain: $stoppedAgain,
                 stillDown: $stillDown,
             ),
         );
+    }
+
+    /**
+     * Whether everything the update was to bring arrived and answers.
+     *
+     * @param list<AServiceStillDownAsShown> $stillDown
+     */
+    private function held(Upkeep $report, array $stillDown): bool
+    {
+        return $stillDown === []
+            && $report->howItWent()->thatDidNotArrive()->isEmpty()
+            && ! $report->howItWent()->anythingUnanswered()
+            && array_all([...$report->whatBecameOfTheMoves()], static fn(WhatBecameOfAMoveInPlace $went): bool => $went->wasTaken());
     }
 }

@@ -12,6 +12,7 @@ use Modules\Kernel\Api\AStackEdit;
 use Modules\Kernel\Api\Form;
 use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\HowAServiceRuns;
+use Modules\Kernel\Api\HowTheCommandEnded;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\ServiceId;
@@ -36,6 +37,9 @@ use Modules\Kernel\Api\WhetherItWasRehearsed;
  */
 final readonly class WhatStartingThemCameTo
 {
+    /** The last line the command of a start that failed wrote. */
+    public const string WHAT_IT_WROTE = 'no such image: sonarr';
+
     /** A start with nothing more to say of it: one carried out brought everything up. */
     public static function plainly(WhetherItWasRehearsed $was): WhatTheVerbCameTo
     {
@@ -46,9 +50,24 @@ final readonly class WhatStartingThemCameTo
             ThePortsHeld::of(),
             TheStackEdits::none(),
             TheCommandLine::of('docker', 'compose', 'up', '-d'),
+            HowTheCommandEnded::succeeded(),
         );
 
         return $was === WhetherItWasRehearsed::CarriedOut ? $came->amountingTo(HowTheStackIsRunning::Active) : $came;
+    }
+
+    /** A start whose command failed, with the last line it wrote and a step left by what was done before it. */
+    public static function failing(): WhatTheVerbCameTo
+    {
+        return WhatTheVerbCameTo::reported(
+            WhetherItWasRehearsed::CarriedOut,
+            WhereTheServicesEndedUp::of(),
+            TheServicesLeftOut::of(),
+            ThePortsHeld::of(),
+            TheStackEdits::none(),
+            TheCommandLine::of('docker', 'compose', 'up', '-d'),
+            HowTheCommandEnded::failed(self::WHAT_IT_WROTE),
+        )->saying(WhatElseAVerbSaid::these(AStepLeftUnsettled::afterTheAct(), TheInstallsAStartOffers::these(), PluginLines::none(), ''));
     }
 
     /** A rehearsal of a start that offers these installs. */
@@ -69,6 +88,7 @@ final readonly class WhatStartingThemCameTo
             ThePortsHeld::of(APortHeld::of(8989, 'sonarr', 'media-server')),
             TheStackEdits::these(AStackEdit::at('compose.yaml', "- image: mine\n+ image: ours\n")),
             TheCommandLine::of('docker', 'compose', '--profile', 'library', 'up', '-d'),
+            HowTheCommandEnded::succeeded(),
         )->amountingTo(HowTheStackIsRunning::Partial)->saying(
             WhatElseAVerbSaid::these(AStepLeftUnsettled::afterTheAct(), TheInstallsAStartOffers::these(), PluginLines::under('unrendered', 'jellyfin'), 'the render group was not asked')
                 ->proving(WhatAFirstStartClaimed::asHeld())

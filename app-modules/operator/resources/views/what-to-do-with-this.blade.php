@@ -189,6 +189,7 @@
                     <x-design::strong>{{ __('health.came_to.a_rehearsal') }}</x-design::strong>
                 @endif
 
+                <x-operator::the-steps-unsettled :steps="$this->whatItCameTo()->unsettled" />
                 <x-operator::what-a-start-came-to :came="$this->whatItCameTo()" />
             @endif
         </x-design::card>

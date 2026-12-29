@@ -328,5 +328,15 @@ it('says what did not come through after a secret was entered, and each guard en
 
     theKeyTypedAndEntered($screen);
 
-    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('plugins.waiting.entered', ['secret' => 'vpn.key']), __('updates.guards.heading'), ...AStepLeftUnsettled::drawn());
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('plugins.waiting.entered', ['secret' => 'vpn.key']), __('updates.guards.heading'), ...AStepLeftUnsettled::drawnAfterItHeld());
+});
+
+it('claims nothing of a secret the stack holds no value for, beside a step that did not come through', function (): void {
+    $screen = thePageTheKeyIsEnteredOn(AStackThatTakesASecret::sayingAtOnce(WhatBecameOfTheWork::answered(theKeyAsEntered(held: false)->followedBy(AStepLeftUnsettled::afterTheAct()))));
+
+    theKeyTypedAndEntered($screen);
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
 });

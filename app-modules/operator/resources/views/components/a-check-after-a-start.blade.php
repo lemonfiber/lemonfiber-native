@@ -20,3 +20,5 @@
     {{-- The sentence the run raised, in the stack's words. --}}
     <x-design::note>{{ $check->said }}</x-design::note>
 @endif
+
+<x-operator::the-steps-unsettled :steps="$check->unsettled" under />

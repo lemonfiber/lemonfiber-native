@@ -390,6 +390,17 @@ it('says what did not come through after an update, ahead of what it came to', f
 
     $updated = __(HowAMoveInPlaceReads::UPDATED, ['plugin' => 'seerr', 'from' => '0.19.2']);
 
-    expect($drawn)->toContain($updated, ...AStepLeftUnsettled::drawn())
-        ->and(array_search(__('health.unsettled.heading'), $drawn, strict: true))->toBeLessThan((int) array_search($updated, $drawn, strict: true));
+    expect($drawn)->toContain($updated, ...AStepLeftUnsettled::drawnAfterItHeld())
+        ->and(array_search(__('health.unsettled.held.heading'), $drawn, strict: true))->toBeLessThan((int) array_search($updated, $drawn, strict: true));
 });
+
+it('claims nothing of an update that did not bring everything, beside a step that did not come through', function (HowServicesTookIt $went, WhatBecameOfAMoveInPlace $move): void {
+    $came = HowAgreedWorkIsGoing::done(whatAnUpdateCameTo($went, $move)->followedBy(AStepLeftUnsettled::afterTheAct()));
+    $drawn = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::aScreenThatTookTheUpdate(AStackThatKeepsCurrent::whichTook(aStackBehindOnlyOnPlugins(seerrBehind()), $came)))->said();
+
+    expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
+})->with([
+    'a plugin that was not updated' => [HowServicesTookIt::none(), fn(): WhatBecameOfAMoveInPlace => WhatBecameOfAMoveInPlace::notTaken(seerrBehind(), 'its update was put back')],
+    'a service still down' => [fn(): HowServicesTookIt => HowServicesTookIt::none()->leavingDown(TheServicesStillDown::these(AServiceStillDown::because(ServiceId::called('bazarr'), 'Bazarr waits for a key.'))), fn(): WhatBecameOfAMoveInPlace => WhatBecameOfAMoveInPlace::taken(seerrBehind())],
+]);

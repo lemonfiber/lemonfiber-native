@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use function __;
+use function array_search;
 use function expect;
+use function in_array;
 use function it;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
@@ -30,6 +32,7 @@ use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Kernel\Api\WhatElseAVerbSaid;
 use Modules\Kernel\Api\WhatFollowedTheAct;
 use Modules\Kernel\Api\WhatTheVerbCameTo;
+use Modules\Kernel\Api\WhatToDoWithIt;
 use Modules\Kernel\Api\WhereASecretCameFrom;
 use Modules\Kernel\Api\WhereAServiceEndedUp;
 use Modules\Kernel\Api\WhereTheServicesEndedUp;
@@ -44,9 +47,13 @@ use Modules\Sdk\Api\WhatAResetReverts;
 use function sprintf;
 
 use Tests\Support\AStepLeftUnsettled;
+use Tests\Support\Fakes\AStackThatSupervises;
 use Tests\Support\TheThingScreenOfTheShed;
+use Tests\Support\WhatAMachineRuns;
 use Tests\Support\WhatAResetSays;
+use Tests\Support\WhatStartingThemCameTo;
 use Tests\Support\WhatTheContractAccepts;
+use Tests\Support\WhatTheDeviceWouldDraw;
 
 /**
  * A reset report naming a guard it moved.
@@ -174,4 +181,40 @@ it('reads each step after a reset that did not come through', function (): void 
         ->and(WhatTheContractAccepts::complaintsAbout('ResetEnvelope', $sent))->toBe([])
         ->and(static fn(): TheReset => WhatAResetReverts::in(new Envelope(1, 'reset', WhatAResetSays::envelope(confirmed: true, changed: ['unsettled' => 'the routes'])['data'])))
         ->toThrow(ResetIsUnreadable::class, '`unsettled`');
+});
+
+it('says a start was done beside a step that did not come through only where it brought everything back, and ahead of what it came to only there', function (WhatTheVerbCameTo $came, bool $held): void {
+    $report = $came->saying(WhatElseAVerbSaid::these(AStepLeftUnsettled::afterTheAct(), TheInstallsAStartOffers::these(), PluginLines::none(), ''));
+    $drawn = TheThingScreenOfTheShed::whatStartingSonarrDrew(TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done($report))));
+
+    expect($drawn)->toContain(...($held ? AStepLeftUnsettled::drawnAfterItHeld() : AStepLeftUnsettled::drawn()))
+        ->and(in_array(__('health.unsettled.held.means'), $drawn, strict: true))->toBe($held)
+        ->and((int) array_search(AStepLeftUnsettled::drawn()[2], $drawn, strict: true) < (int) array_search(__($held ? 'health.came_to.everything_back' : 'health.came_to.not_everything_back'), $drawn, strict: true))->toBe($held);
+})->with([
+    'everything back' => [fn(): WhatTheVerbCameTo => WhatStartingThemCameTo::plainly(WhetherItWasRehearsed::CarriedOut), true],
+    'not everything back' => [WhatStartingThemCameTo::withEverythingToSay(), false],
+]);
+
+it('says a start failed first, with what its command wrote, and each step left by what was done before it after that', function (): void {
+    $drawn = TheThingScreenOfTheShed::whatStartingSonarrDrew(TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done(WhatStartingThemCameTo::failing()))));
+    $at = static fn(mixed $line): int => (int) array_search($line, $drawn, strict: true);
+
+    expect($drawn)->toContain(__('health.came_to.failed'), WhatStartingThemCameTo::WHAT_IT_WROTE, ...AStepLeftUnsettled::drawnAfterItFailed())
+        ->and($at(__('health.came_to.failed')))->toBeLessThan($at(WhatStartingThemCameTo::WHAT_IT_WROTE))
+        ->and($at(WhatStartingThemCameTo::WHAT_IT_WROTE))->toBeLessThan($at(__('health.unsettled.failed.heading')))
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'))
+        ->and($drawn)->not->toContain(__('health.came_to.everything_back'));
+});
+
+it('says a stop whose command failed as failed, and never as carried out', function (): void {
+    $supervising = AStackThatSupervises::with(WhatAMachineRuns::twoThings())->whichCameTo(HowAgreedWorkIsGoing::done(WhatStartingThemCameTo::failing()));
+    $screen = TheThingScreenOfTheShed::theScreen($supervising);
+    $screen->wouldYouLike(WhatToDoWithIt::Stop->value);
+    $screen->agree();
+    TheThingScreenOfTheShed::aWakeOf($screen);
+    $drawn = WhatTheDeviceWouldDraw::onTheSecondFrame($screen)->said();
+
+    expect($screen->whatItCameTo()->failed)->toBeTrue()
+        ->and($drawn)->toContain(__('health.came_to.failed'), WhatStartingThemCameTo::WHAT_IT_WROTE)
+        ->and($drawn)->not->toContain(__('health.came_to.stopped'));
 });

@@ -22,9 +22,9 @@
     <x-operator::refused-in-its-words :refused="$this->answer()->refused" />
 @else
     {{-- Worded in the stack's own tense: a preview in the conditional, and
-         only a report the stack says it carried out in the past. Every
-         service a stop of a part it could not claim back left running is
-         said first, and each connection it could not put back beside it. --}}
+         only a report the stack says it carried out in the past. Each
+         service it left running and each connection it could not put back
+         goes right under the heading. --}}
     <x-operator::the-steps-unsettled :steps="$this->answer()->unsettled" />
     <x-operator::emphasis>{{ __($this->answer()->words->heading) }}</x-operator::emphasis>
     <x-operator::services-left-running :groups="$this->answer()->leftRunning" />
@@ -37,6 +37,7 @@
         </x-operator::entry>
     @empty
     @endforelse
+    <x-operator::the-steps-unsettled :steps="$this->answer()->unsettled" under />
 
     @if ($this->answer()->changesNothing)
         {{-- Said in as many words, and nothing is offered: a yes here would

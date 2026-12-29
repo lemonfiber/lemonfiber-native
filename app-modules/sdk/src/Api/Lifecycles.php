@@ -14,6 +14,7 @@ use Lemonfiber\Sdk\Generated\LifecycleEnvelope;
 use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\APortHeld;
 use Modules\Kernel\Api\HowAServiceRuns;
+use Modules\Kernel\Api\HowTheCommandEnded;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\TheCommandLine;
@@ -55,6 +56,9 @@ use function trim;
  */
 final readonly class Lifecycles
 {
+    /** The exit status of a command that succeeded. */
+    private const int SUCCEEDED = 0;
+
     /**
      * What the verb came to, in the order the stack gave it.
      *
@@ -79,7 +83,7 @@ final readonly class Lifecycles
         $report = match (true) {
             self::carries($data, WireField::Held) => WhatTheVerbCameTo::declined($was, $services, $leftOut, $portsHeld, Required::text($data, WireField::Held, LifecycleIsUnreadable::missing(WireField::Held)), $edits),
             count($else->installs()) > 0 && self::ranNothing($data) => WhatTheVerbCameTo::unstarted($was, $services, $leftOut, $portsHeld, $edits),
-            default => WhatTheVerbCameTo::reported($was, $services, $leftOut, $portsHeld, $edits, self::command($data)),
+            default => WhatTheVerbCameTo::reported($was, $services, $leftOut, $portsHeld, $edits, self::command($data), self::ended($data, $was)),
         };
 
         return self::condition($data, $report)
@@ -118,6 +122,20 @@ final readonly class Lifecycles
     private static function listedOrNone(array $data, NamesAWireField $list): array
     {
         return self::carries($data, $list) ? InTheOrderSent::rows(Required::rows($data, $list, LifecycleIsUnreadable::missing($list))) : [];
+    }
+
+    /**
+     * How the command ended: any status but zero is a failure, a process a signal ended without one included, and a rehearsal ran nothing.
+     *
+     * @param array<mixed> $data
+     */
+    private static function ended(array $data, WhetherItWasRehearsed $was): HowTheCommandEnded
+    {
+        $status = Optional::number($data, LifecycleField::Status, LifecycleIsUnreadable::missing(LifecycleField::Status));
+
+        return $was === WhetherItWasRehearsed::Rehearsed || $status === self::SUCCEEDED
+            ? HowTheCommandEnded::succeeded()
+            : HowTheCommandEnded::failed(Optional::text($data, LifecycleField::ComposeSaid, LifecycleIsUnreadable::missing(LifecycleField::ComposeSaid)));
     }
 
     /**

@@ -9,6 +9,7 @@ use Modules\Kernel\Api\HowAServiceRuns;
 use Modules\Kernel\Api\HowAServiceTookIt;
 use Modules\Kernel\Api\HowItEnded;
 use Modules\Kernel\Api\HowServicesTookIt;
+use Modules\Kernel\Api\HowTheCommandEnded;
 use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\HowToUndoIt;
 use Modules\Kernel\Api\Job;
@@ -131,6 +132,7 @@ it('reads what a start came to for each service it started for the first time', 
         ThePortsHeld::of(),
         TheStackEdits::none(),
         TheCommandLine::of('docker', 'compose', 'up', '-d'),
+        HowTheCommandEnded::succeeded(),
     )->saying(WhatElseAVerbSaid::nothing()->proving(WhatAFirstStartClaimed::asHeld()));
     $ways = [
         'the fake' => static fn(): Supervising => AStackThatSupervises::with(TheStackSupervised::theSameRunning())->whichCameTo(HowAgreedWorkIsGoing::done($reported)),

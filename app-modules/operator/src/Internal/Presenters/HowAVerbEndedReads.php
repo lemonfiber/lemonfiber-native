@@ -22,6 +22,7 @@ use Modules\Operator\Internal\ViewModels\APortHeldAsShown;
 use Modules\Operator\Internal\ViewModels\AServiceNotBackAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheVerbWent;
 use Modules\Operator\Internal\ViewModels\TheProofsOwedAsShown;
+use Modules\Operator\Internal\ViewModels\TheStepsUnsettledAsShown;
 use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
 
 use function sprintf;
@@ -83,6 +84,8 @@ final readonly class HowAVerbEndedReads
         )->said;
         $unstarted = $this->isUnstarted($report);
         $ran = $because === '' && ! $unstarted;
+        $failed = $ran && $report->ended()->hasFailed();
+        $wasToBringUp = $ran && ! $rehearsed && $verb->bringsSomethingUp();
         $command = $report->whetherItRan(
             ran: static fn(TheCommandLine $command): AsText => AsText::of($command->asTyped()),
             declined: static fn(): AsText => AsText::nothing(),
@@ -101,7 +104,7 @@ final readonly class HowAVerbEndedReads
                 said: static fn(HowTheStackIsRunning $condition): AsText => AsText::of($condition->saidOnTheScreen()),
                 unsaid: static fn(): AsText => AsText::nothing(),
             )->said,
-            namesWhatDidNotComeBack: $ran && ! $rehearsed && $verb->bringsSomethingUp() && ! $report->broughtEverythingBack(),
+            namesWhatDidNotComeBack: $wasToBringUp && ! $report->broughtEverythingBack(),
             notBack: $this->notBack($report->whatDidNotComeBack()),
             leftOutSaid: $rehearsed ? 'health.came_to.would_be_left_out' : 'health.came_to.left_out',
             leftOut: new HowWhatWasLeftOutReads()->of($report->leftOut()),
@@ -118,7 +121,9 @@ final readonly class HowAVerbEndedReads
             command: $command,
             proofs: HowTheProofsOwedRead::afterAStartOrAnUpdate()->came($report->besides()->proofs()),
             left: new HowWhatAVerbLeftReads()->of($report->besides()->left()),
-            unsettled: new HowStepsUnsettledRead()->these($report->besides()->followed()->unsettled()),
+            unsettled: $this->unsettled($report, $verb),
+            failed: $failed,
+            commandWrote: $report->ended()->wrote(),
         );
     }
 
@@ -173,11 +178,22 @@ final readonly class HowAVerbEndedReads
         };
     }
 
+    /** Each step after it that did not come through, worded by whether it failed, held or cannot be said to have. */
+    private function unsettled(WhatTheVerbCameTo $report, WhatToDoWithIt $verb): TheStepsUnsettledAsShown
+    {
+        $steps = $report->besides()->followed()->unsettled();
+
+        return $report->ended()->hasFailed()
+            ? new HowStepsUnsettledRead()->afterItFailed($steps)
+            : new HowStepsUnsettledRead()->after(! $verb->bringsSomethingUp() || $report->broughtEverythingBack(), $steps);
+    }
+
     /** What a verb that ran came to, in the tense the report allows. */
     private function cameTo(WhatTheVerbCameTo $report, WhatToDoWithIt $verb, bool $rehearsed): string
     {
         return match (true) {
             $rehearsed => 'health.came_to.rehearsed',
+            $report->ended()->hasFailed() => 'health.came_to.failed',
             $verb->fetchesAhead() => 'health.came_to.fetched',
             ! $verb->bringsSomethingUp() => 'health.came_to.stopped',
             $report->broughtEverythingBack() => 'health.came_to.everything_back',

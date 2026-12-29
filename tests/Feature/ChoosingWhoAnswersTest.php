@@ -408,6 +408,6 @@ it('says what did not come through after a choice was made', function (): void {
     $before = WhatTheDeviceWouldDraw::onTheSecondFrame($screen)->said();
     $screen->agree();
 
-    expect(WhatTheDeviceWouldDraw::onTheSecondFrame($screen)->said())->toContain(__('stacks.wiring.fills.made', ['service' => 'plex', 'capability' => 'media-server']), ...AStepLeftUnsettled::drawn())
-        ->and($before)->not->toContain(__('health.unsettled.heading'));
+    expect(WhatTheDeviceWouldDraw::onTheSecondFrame($screen)->said())->toContain(__('stacks.wiring.fills.made', ['service' => 'plex', 'capability' => 'media-server']), ...AStepLeftUnsettled::drawnAfterItHeld())
+        ->and($before)->not->toContain(__('health.unsettled.held.heading'));
 });

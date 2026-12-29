@@ -461,8 +461,16 @@ return [
         'heading' => 'Software transcoding',
     ],
     'unsettled' => [
-        'heading' => 'Not everything after it worked',
-        'means' => 'What you asked for was done and stays done. A step after it did not work:',
+        'heading' => 'Not everything worked',
+        'means' => 'This did not come through:',
+        'held' => [
+            'heading' => 'Not everything after it worked',
+            'means' => 'What you asked for was done and stays done. A step after it did not work:',
+        ],
+        'failed' => [
+            'heading' => 'Also unfinished',
+            'means' => 'What was done before it failed left this:',
+        ],
     ],
     'still_going' => [
         'heading' => 'Still running',
@@ -487,6 +495,7 @@ return [
         'unstarted' => 'Nothing was written or started: starting this installs what is listed here, and nobody has agreed to it.',
         'everything_back' => 'Everything it was to bring up is running.',
         'not_everything_back' => 'It did not bring everything back.',
+        'failed' => 'It failed.',
         'stopped' => 'The stack carried out the stop.',
         'fetched' => 'The stack fetched what it could. What it says it came to is below.',
         'not_back' => ':name did not come back: :runs',

@@ -12,6 +12,7 @@ use Modules\Kernel\Api\Form;
 use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\HowAgreedWorkIsGoing;
 use Modules\Kernel\Api\HowAServiceRuns;
+use Modules\Kernel\Api\HowTheCommandEnded;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
@@ -118,6 +119,7 @@ function theSameRestartReported(): WhatTheVerbCameTo
         ThePortsHeld::of(APortHeld::of(8096, 'jellyfin', 'media-server')),
         TheStackEdits::none(),
         TheCommandLine::of('docker', 'compose', '--profile', 'media', 'restart'),
+        HowTheCommandEnded::succeeded(),
     )->amountingTo(HowTheStackIsRunning::Partial);
 }
 
@@ -229,6 +231,7 @@ it('comes away from a rehearsal with the name the stack gave what it would resta
         ThePortsHeld::of(),
         TheStackEdits::none(),
         TheCommandLine::of('docker', 'compose', 'restart'),
+        HowTheCommandEnded::succeeded(),
     )->offering(AnOffer::named(TheStackSupervised::THE_RESTART_OFFERED));
 
     foreach (everyWayOfFollowingAVerb($rehearsed, HowAgreedWorkIsGoing::done($reported)) as $which => $build) {

@@ -100,7 +100,7 @@ final readonly class HowTakingItOffReads
                 => new WhatTakingItOffDidAsShown('uninstall.did.complete', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: [], backups: $backups, stillGoing: $stillGoing),
             partial: fn(NamedOnTheManifest $gone, NamedOnTheManifest $credentials, WhatWasLeftBehind $left): WhatTakingItOffDidAsShown
                 => new WhatTakingItOffDidAsShown('uninstall.did.partial', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: $this->left($left), backups: $backups, stillGoing: $stillGoing),
-            something: static fn(): WhatTakingItOffDidAsShown => new WhatTakingItOffDidAsShown(TheWordsForSomethingElse::SAID, isFinished: false, gone: [], credentials: [], left: []),
+            something: static fn(): WhatTakingItOffDidAsShown => new WhatTakingItOffDidAsShown(TheWordsForSomethingElse::SAID, isFinished: false, gone: [], credentials: [], left: [], backups: $backups, stillGoing: $stillGoing),
         );
 
         $did = $did instanceof WhatTakingItOffDidAsShown ? $did : null;

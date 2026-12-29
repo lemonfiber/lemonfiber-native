@@ -81,6 +81,7 @@ function whatAStackSaysOfASwitch(array $switched = [], bool $rehearsed = true, a
         'restarts' => [],
         'services' => [],
         'stack_edits' => [],
+        'status' => $rehearsed ? null : 0,
         'switched' => [
             'stopped' => ['qbittorrent'],
             'started' => ['jellyseerr'],

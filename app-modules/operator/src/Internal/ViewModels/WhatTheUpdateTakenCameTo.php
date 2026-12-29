@@ -17,7 +17,7 @@ final readonly class WhatTheUpdateTakenCameTo
      * @param bool                           $broughtAPlugin     whether it moved or updated a plugin, so it changed something where it touched no service of the stack's own
      * @param list<string>                   $stoppedAgain       each service it started and stopped again, because it did not run before
      * @param list<AServiceStillDownAsShown> $stillDown          each service it stopped for its backup and did not start again
-     * @param list<AStepUnsettledAsShown> $unsettled each step after it that did not come through, while it held
+     * @param TheStepsUnsettledAsShown $unsettled each step after it that did not come through
      */
     public function __construct(
         public array $applied,
@@ -26,7 +26,7 @@ final readonly class WhatTheUpdateTakenCameTo
         public array $moved,
         public TheProofsOwedAsShown $proofs,
         public array $guards = [],
-        public array $unsettled = [],
+        public TheStepsUnsettledAsShown $unsettled = new TheStepsUnsettledAsShown(),
         public bool $broughtAPlugin = false,
         public array $stoppedAgain = [],
         public array $stillDown = [],

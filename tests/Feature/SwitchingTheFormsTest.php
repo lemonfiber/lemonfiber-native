@@ -22,6 +22,7 @@ use Modules\Kernel\Api\TheServicesNamed;
 use Modules\Kernel\Api\TheSwitch;
 use Modules\Kernel\Api\WhatAStopReaches;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
+use Modules\Kernel\Api\WhatElseAVerbSaid;
 use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatTheVerbCameTo;
@@ -158,6 +159,21 @@ it('rehearses, follows the work, and draws what would stop, start and keep label
         ->and($switching->carriedOut())->toBe([]);
 });
 
+/**
+ * Every line drawn once a switch to the library came to this.
+ *
+ * @return list<string>
+ */
+function whatASwitchDrew(WhatTheVerbCameTo $came): array
+{
+    $made = WhatBecameOfTheWork::answered(TheSwitch::said($came, TheServicesNamed::of('qBittorrent'), TheServicesNamed::of('Jellyseerr'), TheServicesNamed::of('Jellyfin')));
+    $screen = aRehearsedSwitchToTheLibrary(aStackThatSwitchesItsForms(switch: $made));
+    $screen->makeTheSwitch();
+    $screen->whileItRuns();
+
+    return WhatTheDeviceWouldDraw::by($screen)->said();
+}
+
 it('draws of a switch every line a start with the same report draws, beside what it stopped, started and kept', function (): void {
     $started = static fn(WhatTheVerbCameTo $came): array => TheThingScreenOfTheShed::whatStartingSonarrDrew(TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done($came))));
     $everything = WhatStartingThemCameTo::withEverythingToSay();
@@ -177,11 +193,10 @@ it('adds none of the headings of a start to a switch whose report gives nothing 
     $screen = aRehearsedSwitchToTheLibrary(aStackThatSwitchesItsForms());
     $screen->makeTheSwitch();
     $screen->whileItRuns();
-
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
     expect($drawn)->toContain(__('stacks.switch.did.carried_out'))
-        ->and($drawn)->not->toContain(__('health.left.outside_fence'), __('health.left.over'), __('health.render.heading'), __('updates.guards.heading'), __('health.unsettled.heading'), __('health.still_going.heading'));
+        ->and($drawn)->not->toContain(__('health.left.outside_fence'), __('health.left.over'), __('health.render.heading'), __('updates.guards.heading'), __('health.unsettled.heading'), __('health.unsettled.held.heading'), __('health.still_going.heading'));
 });
 
 it('makes the switch the rehearsal was asked with, not what is chosen when the yes is tapped', function (): void {
@@ -463,3 +478,23 @@ it('asks nothing about downloads where a switch stops nothing, or was made alrea
     'a rehearsal that stops nothing' => [WhetherItWasRehearsed::Rehearsed, TheServicesNamed::of()],
     'a switch that was made' => [WhetherItWasRehearsed::CarriedOut, TheServicesNamed::of('sabnzbd')],
 ]);
+
+it('says what did not come through after a switch ahead of saying the switch was made', function (): void {
+    $came = WhatStartingThemCameTo::plainly(WhetherItWasRehearsed::CarriedOut)->saying(WhatElseAVerbSaid::these(AStepLeftUnsettled::afterTheAct(), TheInstallsAStartOffers::these(), PluginLines::none(), ''));
+    $drawn = whatASwitchDrew($came);
+    $steps = array_keys($drawn, __('health.unsettled.held.heading'), strict: true);
+
+    expect($steps)->toHaveCount(1)
+        ->and($steps[0])->toBeLessThan((int) array_search(__('stacks.switch.did.carried_out'), $drawn, strict: true));
+});
+
+it('says a switch whose start failed as failed, first, and never as made', function (): void {
+    $drawn = whatASwitchDrew(WhatStartingThemCameTo::failing());
+    $steps = array_keys($drawn, __('health.unsettled.failed.heading'), strict: true);
+
+    expect($drawn)->toContain(__('stacks.switch.did.failed'), WhatStartingThemCameTo::WHAT_IT_WROTE, ...AStepLeftUnsettled::drawnAfterItFailed())
+        ->and($drawn)->not->toContain(__('stacks.switch.did.carried_out'))
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'))
+        ->and($steps)->toHaveCount(1)
+        ->and($steps[0])->toBeGreaterThan((int) array_search(__('stacks.switch.did.failed'), $drawn, strict: true));
+});

@@ -302,9 +302,9 @@
     @elseif ($this->lastUpdate()->took === null)
         <x-design::body>{{ __('updates.nothing_applied') }}</x-design::body>
     @else
+        <x-operator::the-steps-unsettled :steps="$this->lastUpdate()->took->unsettled" />
         {{-- What it came to for each service it started for the first time,
              before the rest of what it came to. --}}
-        <x-operator::the-steps-unsettled :steps="$this->lastUpdate()->took->unsettled" />
         <x-operator::what-the-proofs-came-to :proofs="$this->lastUpdate()->took->proofs" />
         @if ($this->lastUpdate()->took->didNotArrive > 0)
             <x-design::notice tone="trouble">
@@ -349,6 +349,8 @@
         @empty
             {{-- Everything it started ran before the update. --}}
         @endforelse
+
+        <x-operator::the-steps-unsettled :steps="$this->lastUpdate()->took->unsettled" under />
 
         @forelse ($this->lastUpdate()->took->applied as $took)
             <x-design::card>

@@ -72,7 +72,7 @@ final readonly class HowForgettingReads
                 wouldGo: new HowWhatIsKeptReads()->this($forgetting->listed()),
                 takes: new HowWhatForgettingTakesReads()->this($forgetting->listed()->takes()),
             ),
-            done: static function (ThePlacesGone $gone, APathLeft ...$left): TheForgettingTurnedOutToBe {
+            done: static function (ThePlacesGone $gone, APathLeft ...$left) use ($forgetting): TheForgettingTurnedOutToBe {
                 $places = [];
 
                 foreach ($gone as $place) {
@@ -84,6 +84,7 @@ final readonly class HowForgettingReads
                     removed: new WhatForgettingRemoved(
                         gone: $places,
                         left: array_map(static fn(APathLeft $one): APlaceLeftAsShown => new APlaceLeftAsShown(where: $one->where(), why: $one->why()), array_values($left)),
+                        jobs: new HowWhatForgettingTakesReads()->stayed($forgetting->listed()->takes()->jobs()),
                     ),
                 );
             },

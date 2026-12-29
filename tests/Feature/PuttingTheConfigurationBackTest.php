@@ -681,6 +681,21 @@ it('says what did not come through after a reset ahead of what it put back', fun
     $screen->whileItRuns();
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
-    expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
-        ->and(array_search(__('health.unsettled.heading'), $drawn, strict: true))->toBeLessThan((int) array_search(__('stacks.reset.put_back'), $drawn, strict: true));
+    expect($drawn)->toContain(...AStepLeftUnsettled::drawnAfterItHeld())
+        ->and(array_search(__('health.unsettled.held.heading'), $drawn, strict: true))->toBeLessThan((int) array_search(__('stacks.reset.put_back'), $drawn, strict: true));
 });
+
+it('claims nothing of a reset that left a connection as it was, or a service running, beside a step that did not come through', function (TheConnections $notPutBack, TheServicesLeftRunning $unstopped): void {
+    $came = WhatAResetSays::carriedOut()->leaving($notPutBack, $unstopped)->followedBy(AStepLeftUnsettled::afterTheAct());
+    $screen = thePuttingItAllBackScreen(aStackPreviewingTheReset(HowTheResetIsGoing::done($came)));
+    $screen->answer();
+    $screen->agree();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
+})->with([
+    'a connection' => [TheConnections::these(AConnection::of('sonarr → qbittorrent', WhatItWouldBreak::nothing(), HowAConnectionEnded::failed('the service refused it'))), TheServicesLeftRunning::these()],
+    'a service' => [TheConnections::these(), TheServicesLeftRunning::these(AServiceLeftRunning::said(ServiceId::called('gluetun'), 'the engine did not answer the stop'))],
+]);

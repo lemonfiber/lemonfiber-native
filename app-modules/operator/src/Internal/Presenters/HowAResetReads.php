@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use function count;
+
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheReset;
@@ -82,7 +84,7 @@ final readonly class HowAResetReads
             edits: new HowAStackEditReads()->these($reset->edits()),
             connections: [...$reset->connections()],
             guards: new HowAMoveInPlaceReads()->guards($reset->followed()->guards()),
-            unsettled: new HowStepsUnsettledRead()->these($reset->followed()->unsettled()),
+            unsettled: new HowStepsUnsettledRead()->after($reset->wasCarriedOut() && count($reset->notPutBack()) === 0 && count($reset->unstopped()) === 0, $reset->followed()->unsettled()),
             leftRunning: new HowServicesLeftRunningRead()->grouped($reset->unstopped()),
             notPutBack: new HowAConnectionReads()->these($reset->notPutBack()),
         );

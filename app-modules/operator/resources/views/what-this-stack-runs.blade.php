@@ -149,7 +149,8 @@
                     </x-design::notice>
                     <x-operator::shapes-unapproved :shapes="$this->shapesUnapproved()" />
                 @elseif ($this->howTheSwitchIsGoing()->change !== null)
-                    <x-design::notice>
+                    <x-operator::the-steps-unsettled :steps="$this->howTheSwitchIsGoing()->change->start->unsettled" />
+                    <x-design::notice :tone="$this->howTheSwitchIsGoing()->change->start->failed ? 'trouble' : 'attention'">
                         <x-design::strong>{{ __($this->howTheSwitchIsGoing()->change->didSaid) }}</x-design::strong>
                     </x-design::notice>
                     <x-design::section :label="__('stacks.switch.stops')">

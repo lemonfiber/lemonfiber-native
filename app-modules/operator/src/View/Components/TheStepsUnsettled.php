@@ -7,14 +7,20 @@ namespace Modules\Operator\View\Components;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use Modules\Operator\Internal\ViewModels\AStepUnsettledAsShown;
+use Modules\Operator\Internal\ViewModels\TheStepsUnsettledAsShown;
 
 use function view;
 
-/** Each step after an act that did not come through, above what the act came to. */
+/** Each step after an act that did not come through, ahead of what the act came to, or under it where the act did not hold. */
 final class TheStepsUnsettled extends Component
 {
-    /** @param list<AStepUnsettledAsShown> $steps */
-    public function __construct(public readonly array $steps) {}
+    /** @var list<AStepUnsettledAsShown> the steps, where this is the place they go */
+    public readonly array $here;
+
+    public function __construct(public readonly TheStepsUnsettledAsShown $steps, bool $under = false)
+    {
+        $this->here = $steps->under === $under ? $steps->steps : [];
+    }
 
     public function render(): View
     {

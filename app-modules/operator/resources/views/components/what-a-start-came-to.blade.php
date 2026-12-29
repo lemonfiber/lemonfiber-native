@@ -1,16 +1,26 @@
 {{-- What a start came to, or a switch of forms, which starts the new set the same
-     way: said in one place, so neither leaves out what the other says. --}}
-{{-- What it came to for each service it started for the first
-     time, before the rest of what it came to. --}}
-<x-operator::the-steps-unsettled :steps="$came->unsettled" />
-<x-operator::what-the-proofs-came-to :proofs="$came->proofs" />
-<x-design::body>{{ __($came->cameToSaid, ['why' => $came->because]) }}</x-design::body>
+     way: said in one place, so neither leaves out what the other says. What it
+     came to for each service it started for the first time comes first, but for a failure. --}}
+@if ($came->failed)
+    {{-- The failure ahead of everything else, with what the command wrote. --}}
+    <x-design::notice tone="trouble">
+        <x-design::strong>{{ __($came->cameToSaid) }}</x-design::strong>
+        @if ($came->commandWrote !== '')
+            <x-design::verbatim>{{ $came->commandWrote }}</x-design::verbatim>
+        @endif
+    </x-design::notice>
+    <x-operator::what-the-proofs-came-to :proofs="$came->proofs" />
+@else
+    <x-operator::what-the-proofs-came-to :proofs="$came->proofs" />
+    <x-design::body>{{ __($came->cameToSaid, ['why' => $came->because]) }}</x-design::body>
+@endif
 @if ($came->amountsToSaid !== '')
     {{-- Where the stack did not say what the services amount
          to, nothing is said in its place: what the verb did
          stands on its own. --}}
     <x-design::note>{{ __($came->amountsToSaid) }}</x-design::note>
 @endif
+<x-operator::the-steps-unsettled :steps="$came->unsettled" under />
 
 @if ($came->namesWhatDidNotComeBack)
     {{-- Every service short of running, by name and with where it

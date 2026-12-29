@@ -35,7 +35,9 @@ final readonly class HowTheVerbWent implements SaysWhereTheWorkStands
      * @param string                       $command                 the command line the stack ran, or would run, as somebody would type it
      * @param TheProofsOwedAsShown         $proofs                  what it came to for each service it started for the first time
      * @param WhatAVerbLeftAsShown         $left                    what it left running that is not as the stack is written
-     * @param list<AStepUnsettledAsShown> $unsettled each step after it that did not come through, while it held
+     * @param TheStepsUnsettledAsShown $unsettled each step after it that did not come through
+     * @param bool                         $failed                  whether the command it ran failed, which is said ahead of everything else it came to
+     * @param string                       $commandWrote            the last lines that command wrote before it failed, or empty
      */
     public function __construct(
         public WhereTheWorkStands $stands,
@@ -60,6 +62,8 @@ final readonly class HowTheVerbWent implements SaysWhereTheWorkStands
         public string $command,
         public TheProofsOwedAsShown $proofs,
         public WhatAVerbLeftAsShown $left = new WhatAVerbLeftAsShown(),
-        public array $unsettled = [],
+        public TheStepsUnsettledAsShown $unsettled = new TheStepsUnsettledAsShown(),
+        public bool $failed = false,
+        public string $commandWrote = '',
     ) {}
 }

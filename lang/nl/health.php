@@ -457,8 +457,16 @@ return [
         'heading' => 'Softwaretranscodering',
     ],
     'unsettled' => [
-        'heading' => 'Niet alles erna is gelukt',
-        'means' => 'Wat je vroeg is gedaan en blijft zo. Een stap daarna is niet gelukt:',
+        'heading' => 'Niet alles is gelukt',
+        'means' => 'Dit is niet gelukt:',
+        'held' => [
+            'heading' => 'Niet alles erna is gelukt',
+            'means' => 'Wat je vroeg is gedaan en blijft zo. Een stap daarna is niet gelukt:',
+        ],
+        'failed' => [
+            'heading' => 'Ook niet af',
+            'means' => 'Wat gedaan was voordat het mislukte, liet dit achter:',
+        ],
     ],
     'still_going' => [
         'heading' => 'Loopt nog',
@@ -483,6 +491,7 @@ return [
         'unstarted' => 'Er is niets geschreven of gestart: dit starten installeert wat hier staat, en niemand heeft daarmee ingestemd.',
         'everything_back' => 'Alles wat het moest opstarten draait.',
         'not_everything_back' => 'Het heeft niet alles teruggebracht.',
+        'failed' => 'Het is mislukt.',
         'stopped' => 'De stack heeft de stop uitgevoerd.',
         'fetched' => 'De stack heeft opgehaald wat hij kon. Wat het volgens hem opleverde staat hieronder.',
         'not_back' => ':name kwam niet terug: :runs',

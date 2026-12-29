@@ -930,3 +930,15 @@ it('says each scheduled run that goes on after an uninstall as a remark, with wh
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('uninstall.did.complete'), __('health.still_going.heading'), __('health.still_going.means'), 'recyclarr', __('health.still_going.ended_with'), 'docker stop recyclarr-run')
         ->and($before)->not->toContain(__('health.still_going.heading'));
 });
+
+it('says each scheduled run that goes on after a removal that left something, or that ended in a word this app has no word for', function (WhereTakingItOffGot $got, string $said): void {
+    $screen = aRemovalChosenAndRead(aStackTakingItOffTo(aReadingOfTakingItOff(), $got->leaving(theBackupsLeftOnTheLoft())->goingOn(TheRunsStillGoing::these(ARunStillGoing::of(ServiceId::called('recyclarr'), 'docker stop recyclarr-run')))), WhichRemoval::Services);
+    $screen->goAhead();
+    $screen->whileItRuns();
+
+    expect($screen->answer()->did?->backups)->not->toBeNull()
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__($said), __('health.still_going.heading'), 'recyclarr', 'docker stop recyclarr-run');
+})->with([
+    'something left' => [fn(): WhereTakingItOffGot => WhereTakingItOffGot::partial(NamedOnTheManifest::under('gone'), NamedOnTheManifest::under('credentials'), WhatWasLeftBehind::of(SomethingLeftBehind::named('lemonfiber-net', 'The network is in use', 'docker network rm lemonfiber-net'))), 'uninstall.did.partial'],
+    'no word for it' => [WhereTakingItOffGot::unsaid(), 'words.something_else'],
+]);

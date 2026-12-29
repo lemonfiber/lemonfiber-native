@@ -8,7 +8,7 @@ namespace Modules\Operator\Internal\ViewModels;
 final readonly class TheSwitchAsShown
 {
     /**
-     * @param string       $didSaid      the catalogue key leading the report: rehearsed or made
+     * @param string       $didSaid      the catalogue key leading the report: rehearsed, made or failed
      * @param bool         $mayBeApplied whether this is a rehearsal a yes may be given to
      * @param list<string> $stopped      each service it stops, in the stack's order
      * @param list<string> $started      each service it starts

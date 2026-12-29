@@ -665,10 +665,6 @@ final readonly class UnreadOnEnvelopesAToL
             'because' => 'How large the step a plugin\'s update takes a service is, for `UpdateEnvelope.changes[].jump`\'s reason: the versions it moves between are read and drawn, and no `N` requirement asks for a semantic-version magnitude beside them (`N1-R17`).',
         ],
         [
-            'path' => 'LifecycleEnvelope.compose_said',
-            'because' => 'The last lines Compose wrote where the command it ran did not succeed. What `N16-R6` asks a start to name is what did not come back, which is read off the services it answers with; no `N` requirement asks for what Compose wrote (`N1-R17`).',
-        ],
-        [
             'path' => 'LifecycleEnvelope.networks_created',
             'because' => 'Every network of the project the engine held none of, created before a start or named by a rehearsal. No `N` requirement asks what a verb came to to name a network, for `LifecycleEnvelope.swept`\'s reason (`N1-R17`).',
         ],
@@ -679,12 +675,6 @@ final readonly class UnreadOnEnvelopesAToL
         [
             'path' => 'LifecycleEnvelope.swept',
             'because' => 'Every network the engine held for the project that the project no longer declares, taken away before a start or named by a rehearsal. No `N` requirement asks what a verb came to to name a network: what `N16-R6` asks a start to name is what did not come back, which is read.',
-        ],
-        [
-            'path' => 'LifecycleEnvelope.status',
-            'because' => 'The exit status of the command. What the verb came to is read off the condition and '
-                . 'off each service the stack waited for, which say what came back; a process status beside '
-                . 'them is a second answer about the same run and names nothing `N16-R6` asks to be named.',
         ],
         [
             'path' => 'LifecycleEnvelope.plan.restarts',

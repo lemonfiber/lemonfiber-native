@@ -41,12 +41,38 @@ final readonly class AStepLeftUnsettled
     }
 
     /**
-     * Every line a screen draws of it, in order.
+     * Every line a screen draws of it, in order, where nothing is claimed of the act itself.
      *
      * @return list<mixed>
      */
     public static function drawn(): array
     {
-        return [__('health.unsettled.heading'), __('health.unsettled.means'), self::STEP, self::WHY, __('stacks.refusal.remedy', ['remedy' => self::REMEDY]), self::COMMAND];
+        return [__('health.unsettled.heading'), __('health.unsettled.means'), ...self::theStep()];
+    }
+
+    /**
+     * Every line a screen draws of it, in order, after an act that was done.
+     *
+     * @return list<mixed>
+     */
+    public static function drawnAfterItHeld(): array
+    {
+        return [__('health.unsettled.held.heading'), __('health.unsettled.held.means'), ...self::theStep()];
+    }
+
+    /**
+     * Every line a screen draws of it, in order, after an act that failed.
+     *
+     * @return list<mixed>
+     */
+    public static function drawnAfterItFailed(): array
+    {
+        return [__('health.unsettled.failed.heading'), __('health.unsettled.failed.means'), ...self::theStep()];
+    }
+
+    /** @return list<mixed> */
+    private static function theStep(): array
+    {
+        return [self::STEP, self::WHY, __('stacks.refusal.remedy', ['remedy' => self::REMEDY]), self::COMMAND];
     }
 }

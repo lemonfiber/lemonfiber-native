@@ -192,6 +192,15 @@
             @empty
                 {{-- Nothing: every place went. --}}
             @endforelse
+            @if ($this->howForgettingIsGoing()->removed->jobs->said !== '')
+                <x-design::section :label="__($this->howForgettingIsGoing()->removed->jobs->said)">
+                    @forelse ($this->howForgettingIsGoing()->removed->jobs->jobs as $job)
+                        <x-design::row :headline="$job->what" :supporting="$job->where" />
+                    @empty
+                        {{-- Nothing to name: the heading says the stack could not read them. --}}
+                    @endforelse
+                </x-design::section>
+            @endif
         @endif
 
         @if (! $this->howForgettingIsGoing()->stands->isWorking() && $this->shownToForget === null && ! $this->forgettingAgreed)

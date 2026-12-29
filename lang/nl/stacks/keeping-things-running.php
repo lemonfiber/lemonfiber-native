@@ -166,6 +166,7 @@ return [
         'did' => [
             'rehearsed' => 'Een proef: er is nog niets bewogen. Dit is wat de wissel zou doen.',
             'carried_out' => 'Gewisseld. Dit is wat er bewoog.',
+            'failed' => 'De wissel is mislukt. Dit is wat de stack meldt.',
         ],
         'stops' => 'Stopt',
         'starts' => 'Start',
