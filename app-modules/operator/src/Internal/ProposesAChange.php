@@ -9,7 +9,6 @@ use function array_keys;
 use Closure;
 use Modules\Kernel\Api\Adjusting;
 use Modules\Kernel\Api\ASettingChange;
-use Modules\Kernel\Api\HowAgreedWorkIsGoing;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
@@ -20,7 +19,6 @@ use Modules\Kernel\Api\WhatTheStackMadeOfIt;
 use Modules\Kernel\Api\WhatToSet;
 use Modules\Kernel\Api\WhereTheChangeStands;
 use Modules\Kernel\Api\WhetherToWait;
-use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\Presenters\HowAChangeReads;
 use Modules\Operator\Internal\Presenters\HowALandingReads;
 use Modules\Operator\Internal\Presenters\HowASettingChangeReads;
@@ -33,14 +31,13 @@ use Modules\Operator\Internal\ViewModels\WhatAChangeTurnedOutToBe;
 use UnitEnum;
 
 /**
- * Changing one setting through the stack's review: asked, agreed to, and followed while the downloads land.
+ * Changing one setting through the stack's review: asked, agreed to, and followed where the stack takes it on as a job.
  *
  * It follows three jobs through {@see FollowsAJob}, each with its own report:
- * a change to the settings store, a change agreed to once the downloads land,
- * which may wait a long while, and a secret a service held back waits for,
- * entered through {@see EntersASecret}, after which the screen reads again. Another setting may be opened and
- * changed meanwhile; the landing is drawn on the row it changes, and on no
- * other.
+ * a change to the settings store, a change to the configuration, followed
+ * through {@see FollowsAConfigurationChange}, and a secret a service held back
+ * waits for, entered through {@see EntersASecret}, after which the screen
+ * reads again.
  *
  * The write is the one the stack names for the key: `settings-set` under the
  * name the screen's `keptAs()` reads off the stack's entry, `config-set` where
@@ -49,6 +46,7 @@ use UnitEnum;
 trait ProposesAChange
 {
     use PutsASettingChange;
+    use FollowsAConfigurationChange;
     use EntersASecret;
     /** @use FollowsAJob<SaysWhereTheWorkStands> */
     use FollowsAJob;
@@ -74,9 +72,6 @@ trait ProposesAChange
     /** Where the proposal stands, once one has been put to the stack. */
     public ?WhatAChangeTurnedOutToBe $proposed = null;
 
-    /** The setting a change agreed to once the downloads land is for, while one is followed. */
-    public string $landingOn = '';
-
     /**
      * Which setting is open for changing, or nothing.
      *
@@ -100,6 +95,7 @@ trait ProposesAChange
         }
 
         $this->startAgain();
+        $this->putAwayWhatEnded();
         $this->changing = $key;
         $this->typed = $seed;
         $this->proposed = null;
@@ -167,27 +163,16 @@ trait ProposesAChange
             return;
         }
 
-        if (WhetherToWait::tryFrom($letting) === WhetherToWait::ForTheDownloads) {
-            $this->letThemLand($key);
-
-            return;
-        }
-
+        $waits = WhetherToWait::tryFrom($letting) ?? WhetherToWait::GoAheadNow;
         $this->proposed = $this->put($key, static fn(
             Adjusting $adjusting,
             Stack $stack,
             Session $session,
             WhatToSet $asked,
-        ): WhatTheStackMadeOfIt => $adjusting->agreedTo($stack, $session, $asked));
+        ): WhatTheStackMadeOfIt => $waits->waits()
+            ? $adjusting->agreedToOnceLanded($stack, $session, $asked)->either(started: WhatTheStackMadeOfIt::underway(...), met: WhatTheStackMadeOfIt::refused(...))
+            : $adjusting->agreedTo($stack, $session, $asked), $waits);
         $this->readAgainAfterAChange();
-    }
-
-    /** The change agreed to once the downloads land, as the row it changes draws it, asked once per frame. */
-    public function landing(): HowTheLandingWent
-    {
-        $report = $this->whatBecameOfTheJob(ASettingChangeFollowed::OnceLanded);
-
-        return $report instanceof HowTheLandingWent ? $report : new HowALandingReads()->nothingWaits();
     }
 
     /**
@@ -220,8 +205,6 @@ trait ProposesAChange
     /** What the setting holds to open it with, or nothing where this screen offers no control for it. */
     abstract protected function seedFor(string $key): ?string;
 
-    abstract protected function readAgainAfterAChange(): void;
-
     /** Whether this screen may put a change of this key to the stack, asked again at the moment it is put. */
     abstract protected function mayBeChanged(string $key): bool;
 
@@ -233,7 +216,7 @@ trait ProposesAChange
     {
         return match (ASettingChangeFollowed::asked($for)) {
             ASettingChangeFollowed::InTheStore => $this->whatBecameOfTheChange($stack, $session, $job),
-            ASettingChangeFollowed::OnceLanded => $this->whatTheLandingCameTo($this->adjusting->whatBecameOf($stack, $session, $job), $stack, $session),
+            ASettingChangeFollowed::InTheConfiguration => $this->whatTheLandingCameTo($stack, $session, $job),
             ASettingChangeFollowed::TheSecret => $this->whatEnteringCameTo($stack, $session, $job),
         };
     }
@@ -242,7 +225,7 @@ trait ProposesAChange
     {
         return match (ASettingChangeFollowed::asked($for)) {
             ASettingChangeFollowed::InTheStore => new HowASettingChangeReads()->notAsked(),
-            ASettingChangeFollowed::OnceLanded => new HowALandingReads()->nothingWaits(),
+            ASettingChangeFollowed::InTheConfiguration => new HowALandingReads()->nothingWaits(),
             ASettingChangeFollowed::TheSecret => new HowEnteringASecretReads()->notAsked(),
         };
     }
@@ -251,7 +234,7 @@ trait ProposesAChange
     {
         return match (ASettingChangeFollowed::asked($for)) {
             ASettingChangeFollowed::InTheStore => new HowASettingChangeReads()->signedOut(),
-            ASettingChangeFollowed::OnceLanded => new HowALandingReads()->signedOut(),
+            ASettingChangeFollowed::InTheConfiguration => new HowALandingReads()->signedOut(),
             ASettingChangeFollowed::TheSecret => new HowEnteringASecretReads()->signedOut(),
         };
     }
@@ -262,65 +245,6 @@ trait ProposesAChange
         if (! $report instanceof TheSettingAsChanged || $report->did() !== WhatTheSettingRunDid::Rehearsed) {
             $this->readAgainAfterAChange();
         }
-    }
-
-    /**
-     * Set it once the downloads land: the stack waits, and the screen follows the job it answers with.
-     */
-    private function letThemLand(string $key): void
-    {
-        $typed = $this->typed;
-
-        if ($this->changing !== $key || $typed === null || ! $this->mayBeChanged($key)) {
-            $this->proposed = new HowAChangeReads()->nothingOpen();
-
-            return;
-        }
-
-        $stack = $this->stack();
-        $asked = WhatToSet::to($key, $typed);
-
-        $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): WhatAChangeTurnedOutToBe => $this->adjusting->agreedToOnceLanded($stack, $session, $asked)->either(
-                started: function (Job $job) use ($key): WhatAChangeTurnedOutToBe {
-                    $this->follow($job, ASettingChangeFollowed::OnceLanded);
-                    $this->landingOn = $key;
-                    $this->reported(new HowALandingReads()->waiting($key), ASettingChangeFollowed::OnceLanded);
-
-                    return $this->proposed ?? new HowAChangeReads()->nothingOpen();
-                },
-                met: function (Obstacle $why) use ($stack, $session): WhatAChangeTurnedOutToBe {
-                    $this->letGoOfTheSession($why, $stack, $session);
-
-                    return $this->proposed = new HowAChangeReads()->met($why);
-                },
-            ),
-            notHeld: fn(): WhatAChangeTurnedOutToBe => $this->proposed = new HowAChangeReads()->signedOut(),
-        );
-    }
-
-    /** What the waiting came to, on the row it changes; once it is over, what the screen read is read again. */
-    private function whatTheLandingCameTo(HowAgreedWorkIsGoing $landed, Stack $stack, Session $session): HowTheLandingWent
-    {
-        $key = $this->landingOn;
-        $reads = new HowALandingReads();
-        $came = $landed->either(
-            stillRunning: static fn(): HowTheLandingWent => $reads->waiting($key),
-            done: static fn(WhereTheChangeStands $stands): HowTheLandingWent => $reads->made($key, $stands),
-            ended: static fn(?WhyTheWorkEnded $why): HowTheLandingWent => $reads->ended($key, $why),
-            met: function (Obstacle $why) use ($stack, $session, $key, $reads): HowTheLandingWent {
-                $this->letGoOfTheSession($why, $stack, $session);
-
-                return $reads->met($key, $why);
-            },
-            moved: static fn(): HowTheLandingWent => $reads->moved($key),
-        );
-
-        if (! $came->stands->isWorking()) {
-            $this->readAgainAfterAChange();
-        }
-
-        return $came;
     }
 
     /** Whether this key is the one open, and both it and the name it is kept under may be changed, asked at the moment it is put. */
@@ -354,7 +278,7 @@ trait ProposesAChange
      *
      * @param Closure(Adjusting, Stack, Session, WhatToSet): WhatTheStackMadeOfIt $asking
      */
-    private function put(string $key, Closure $asking): WhatAChangeTurnedOutToBe
+    private function put(string $key, Closure $asking, WhetherToWait $letting = WhetherToWait::GoAheadNow): WhatAChangeTurnedOutToBe
     {
         $typed = $this->typed;
 
@@ -362,6 +286,7 @@ trait ProposesAChange
             return new HowAChangeReads()->nothingOpen();
         }
 
+        $this->putAwayWhatEnded();
         $stack = $this->stack();
         $asked = WhatToSet::to($key, $typed);
 
@@ -379,6 +304,7 @@ trait ProposesAChange
 
                     return new HowAChangeReads()->met($why);
                 },
+                underway: fn(Job $job): WhatAChangeTurnedOutToBe => $this->followTheChange($job, $key, $letting),
             ),
             notHeld: static fn(): WhatAChangeTurnedOutToBe => new HowAChangeReads()->signedOut(),
         );

@@ -8,6 +8,7 @@ use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\ScopeOfACopy;
+use Modules\Kernel\Api\WhetherToWait;
 use Modules\Operator\Internal\Presenters\HowABundleReads;
 use Modules\Operator\Internal\Presenters\HowACopyReads;
 use Modules\Operator\Internal\Presenters\HowAGrantChangeReads;
@@ -177,7 +178,7 @@ function everyReportOnWork(): array
             'met' => new HowEnteringASecretReads()->met($stood),
         ],
         HowTheLandingWent::class => [
-            'running' => new HowALandingReads()->waiting('LIBRARY_PATH'),
+            'running' => new HowALandingReads()->underway('LIBRARY_PATH', WhetherToWait::ForTheDownloads),
             'ended' => new HowALandingReads()->ended('LIBRARY_PATH', null),
             'met' => new HowALandingReads()->met('LIBRARY_PATH', $stood),
         ],

@@ -9,8 +9,9 @@ use Closure;
 /**
  * What a stack said about a change it was asked to consider or to make.
  *
- * The same two arms every reading here has — the stack answered, or something
- * stood in the way of asking — and the distinction matters more on this one
+ * The two arms every reading here has — the stack answered, or something
+ * stood in the way of asking — and a third for a change it took on as a job,
+ * whose answer comes through that job later. The distinction matters more on this one
  * than on a listing. A read that fails shows an operator a stale screen; a
  * write whose answer never arrived leaves them not knowing whether their stack
  * changed.
@@ -32,7 +33,7 @@ final readonly class WhatTheStackMadeOfIt
      * worth the name; a change that did not happen has no empty version of
      * itself.
      */
-    private function __construct(private WhereTheChangeStands|Obstacle $answered) {}
+    private function __construct(private WhereTheChangeStands|Job|Obstacle $answered) {}
 
     /**
      * The stack considered it, and this is where it stands.
@@ -40,6 +41,14 @@ final readonly class WhatTheStackMadeOfIt
     public static function said(WhereTheChangeStands $stands): self
     {
         return new self($stands);
+    }
+
+    /**
+     * The stack took the change on, and this is the handle to follow it by.
+     */
+    public static function underway(Job $job): self
+    {
+        return new self($job);
     }
 
     /**
@@ -51,19 +60,23 @@ final readonly class WhatTheStackMadeOfIt
     }
 
     /**
-     * Say what happens either way, and get back what you built.
+     * Say what happens in each of the three, and get back what you built.
      *
      * @template TSaid of object
      * @template TRefused of object
+     * @template TUnderway of object
      *
      * @param  Closure(WhereTheChangeStands): TSaid  $said
      * @param  Closure(Obstacle): TRefused  $refused
-     * @return TSaid|TRefused
+     * @param  Closure(Job): TUnderway  $underway
+     * @return TSaid|TRefused|TUnderway
      */
-    public function either(Closure $said, Closure $refused): object
+    public function either(Closure $said, Closure $refused, Closure $underway): object
     {
-        return $this->answered instanceof Obstacle
-            ? $refused($this->answered)
-            : $said($this->answered);
+        return match (true) {
+            $this->answered instanceof Obstacle => $refused($this->answered),
+            $this->answered instanceof Job => $underway($this->answered),
+            $this->answered instanceof WhereTheChangeStands => $said($this->answered),
+        };
     }
 }

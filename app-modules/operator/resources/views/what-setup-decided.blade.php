@@ -25,7 +25,7 @@
                     :open="$this->changing() === $step->key"
                     :proposal="$this->proposalFor($step->key)"
                     :waiting="$this->landing()->waitsToChange($step->key)"
-                    :landing-said="$this->landing()->saidAbout($step->key)" :landing-says="$this->whatItSays(ASettingChangeFollowed::OnceLanded)"
+                    :landing-said="$this->landing()->saidAbout($step->key)" :landing-says="$this->whatItSays(ASettingChangeFollowed::InTheConfiguration)"
                     :offer="$this->offered($step->setting === null ? WhatToChange::Setting : ChangingASetting::Set)"
                     :going="$this->howItIsGoing()"
                     :said="$this->whatItSays(ASettingChangeFollowed::InTheStore)"
@@ -45,7 +45,7 @@
             :open="$this->changing() === $decision->key && ! ($this->answer()->opened?->among($decision->key) ?? false)"
             :proposal="$this->proposalFor($decision->key)"
             :waiting="$this->landing()->waitsToChange($decision->key)"
-            :landing-said="$this->landing()->saidAbout($decision->key)" :landing-says="$this->whatItSays(ASettingChangeFollowed::OnceLanded)"
+            :landing-said="$this->landing()->saidAbout($decision->key)" :landing-says="$this->whatItSays(ASettingChangeFollowed::InTheConfiguration)"
             :offer="$this->offered($decision->setting === null ? WhatToChange::Setting : ChangingASetting::Set)"
             :going="$this->howItIsGoing()"
             :said="$this->whatItSays(ASettingChangeFollowed::InTheStore)"
@@ -82,7 +82,7 @@
         @endif
         @if ($this->opensFromTheField())
             <native:outlined-text-input native:model="typed" label="{{ $this->changing() }}" supporting="{{ __('config.what_it_would_hold') }}" />
-            <x-operator::the-review :key="$this->changing()" :proposal="$this->proposalFor($this->changing())" :waiting="$this->landing()->waitsToChange($this->changing())" :landing-said="$this->landing()->saidAbout($this->changing())" :landing-says="$this->whatItSays(ASettingChangeFollowed::OnceLanded)" />
+            <x-operator::the-review :key="$this->changing()" :proposal="$this->proposalFor($this->changing())" :waiting="$this->landing()->waitsToChange($this->changing())" :landing-said="$this->landing()->saidAbout($this->changing())" :landing-says="$this->whatItSays(ASettingChangeFollowed::InTheConfiguration)" />
         @endif
     @endif
 
