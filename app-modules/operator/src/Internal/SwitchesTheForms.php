@@ -15,6 +15,7 @@ use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Form;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheFormsToSwitchTo;
@@ -33,7 +34,7 @@ use Native\Mobile\Edge\NativeComponent;
 /**
  * Making a chosen set of forms the active set: chosen from the forms the stack declares, rehearsed, and made only on a separate yes.
  *
- * The screen that uses it takes {@see \Modules\Kernel\Api\Switching} as a protected `$switching`.
+ * The screen that uses it takes {@see \Modules\Kernel\Api\Switching} as a protected `$switching`, and {@see \Modules\Kernel\Api\AskingWhatAStopWouldInterrupt} as a protected `$interrupting`.
  * Rehearsing and switching each answer at once or as a job, followed through
  * {@see FollowsAJob} for {@see TheOnlyJob::Followed}, which shows what the job
  * says while it runs; the screen answers that job's hooks through
@@ -47,6 +48,7 @@ trait SwitchesTheForms
     /** @use FollowsAJob<SaysWhereTheWorkStands> */
     use FollowsAJob;
     use ApprovesEachShapeApart;
+    use SaysWhatAnActInterrupts;
 
     /** @var list<string> the forms chosen as the active set, by name */
     public array $switchingTo = [];
@@ -174,6 +176,7 @@ trait SwitchesTheForms
 
     private function sendTheSwitch(TheFormsToSwitchTo $forms): void
     {
+        $this->holdWhatItStops(Services::none());
         $this->reported($this->switchPut(fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->switchWasMade
             ? $this->switching->carryOut($stack, $session, $forms)
             : $this->switching->rehearse($stack, $session, $forms)));
@@ -203,6 +206,7 @@ trait SwitchesTheForms
             },
             answered: function (TheSwitch $switch): TheSwitchTurnedOutToBe {
                 $this->switchAsksApart = $switch->installs()->asks();
+                $this->holdWhatItStops($switch->wouldStop());
                 $this->switchMayBeMade = $switch->did() === WhetherItWasRehearsed::Rehearsed && $switch->mayBeAgreed() ? $this->switchAsked?->quoting($switch->offer()) : null;
 
                 if (! $this->switchMayBeMade instanceof TheFormsToSwitchTo) {

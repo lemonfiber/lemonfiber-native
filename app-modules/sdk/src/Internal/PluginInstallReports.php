@@ -67,7 +67,8 @@ final readonly class PluginInstallReports
             TheGrantsAsked::these(...GrantRows::askedBy($install, APluginId::called($would->id()))),
             TheUpstreamsWritten::these(...SharingRows::in($install)),
             TheWaitingRead::in($install, PluginsAreUnreadable::missing(WireField::Waiting)),
-        )->ending(GrantRows::ended($install, static fn(NamesAWireField $field, int $position): PluginsAreUnreadable => PluginsAreUnreadable::entry(WireField::Ended, $field, $position)));
+        )->ending(GrantRows::ended($install, static fn(NamesAWireField $field, int $position): PluginsAreUnreadable => PluginsAreUnreadable::entry(WireField::Ended, $field, $position)))
+            ->restarting(self::restarts($install));
         $proofs = WhatAProofsVerdictWas::proofs($install);
         $checks = self::checks($install);
 
@@ -86,6 +87,26 @@ final readonly class PluginInstallReports
     private static function secured(array $install): string
     {
         return Optional::text($install, PluginsField::Secured, PluginsAreUnreadable::missing(PluginsField::Secured));
+    }
+
+    /**
+     * Every running service that is not the plugin's own and that the install stops and starts again.
+     *
+     * @param array<mixed> $install
+     */
+    private static function restarts(array $install): PluginLines
+    {
+        $found = [];
+
+        foreach (self::rows($install, WireField::Restarts) as $service) {
+            if (! Required::isText($service)) {
+                throw PluginsAreUnreadable::missing(WireField::Restarts);
+            }
+
+            $found[] = $service;
+        }
+
+        return PluginLines::under(WireField::Restarts->value, ...$found);
     }
 
     /**

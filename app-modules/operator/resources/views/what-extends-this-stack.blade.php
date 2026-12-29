@@ -116,7 +116,10 @@
         <x-operator::the-keys-named :keys="$this->keysAsNamed()" />
     @endif
 
-    @if ($this->answer()->install->agreeable)
+    <x-operator::what-starts-again :services="$this->answer()->install->startsAgain" :reading="$this->answer()->install->isAReading" />
+    <x-operator::what-an-act-interrupts :coming-down="$this->whatItInterrupts()" :waits="$this->stillAsksWhatItInterrupts()" />
+
+    @if ($this->answer()->install->agreeable && ! $this->stillAsksWhatItInterrupts())
         {{-- The yes to the install, apart from every approval above. --}}
         <x-operator::note>{{ __('plugins.approvals_apart') }}</x-operator::note>
         <x-operator::offered-action :label="__('plugins.install')" tap="agree()" :offer="$this->offered(ExtendingIt::Install)" />
@@ -139,8 +142,11 @@
     @forelse ($this->answer()->update->interrupts as $service)
         <x-design::body>{{ $service }}</x-design::body>
     @empty
-        <x-operator::note>{{ __('plugins.stops_nothing') }}</x-operator::note>
+        @if ($this->answer()->update->install->startsAgain === [])
+            <x-operator::note>{{ __('plugins.stops_nothing') }}</x-operator::note>
+        @endif
     @endforelse
+    <x-operator::what-starts-again :services="$this->answer()->update->install->startsAgain" :reading="$this->answer()->update->isAReading" />
 
     @if ($this->answer()->update->stopped !== '')
         <x-operator::emphasis>{{ __('plugins.stopped', ['why' => $this->answer()->update->stopped]) }}</x-operator::emphasis>
@@ -165,7 +171,9 @@
 
     <x-operator::the-files-reshipped :files="$this->answer()->update->reshipped" />
 
-    @if ($this->answer()->update->install->agreeable)
+    <x-operator::what-an-act-interrupts :coming-down="$this->whatItInterrupts()" :waits="$this->stillAsksWhatItInterrupts()" />
+
+    @if ($this->answer()->update->install->agreeable && ! $this->stillAsksWhatItInterrupts())
         <x-operator::note>{{ __('plugins.approvals_apart') }}</x-operator::note>
         <x-operator::offered-action :label="__('plugins.update')" tap="agree()" :offer="$this->offered(ExtendingIt::Update)" />
         <x-operator::note>{{ __('plugins.inputs_elsewhere') }}</x-operator::note>
@@ -205,7 +213,9 @@
     <x-operator::heading>{{ __('plugins.what_goes_back') }}</x-operator::heading>
     <x-operator::what-going-back-came-to :report="$this->answer()->removal->wentBack" />
 
-    @if ($this->answer()->removal->agreeable)
+    <x-operator::what-an-act-interrupts :coming-down="$this->whatItInterrupts()" :waits="$this->stillAsksWhatItInterrupts()" />
+
+    @if ($this->answer()->removal->agreeable && ! $this->stillAsksWhatItInterrupts())
         <x-operator::offered-action :label="__('plugins.remove')" tap="agree()" :offer="$this->offered(ExtendingIt::Remove)" />
     @endif
 

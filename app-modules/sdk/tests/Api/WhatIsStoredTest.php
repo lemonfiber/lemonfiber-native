@@ -4,17 +4,24 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Tests\Api;
 
+use function array_map;
 use function expect;
 use function implode;
 use function it;
+use function iterator_to_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use LogicException;
+use Modules\Kernel\Api\AServicesOwnFiles;
+use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\Services;
+use Modules\Kernel\Api\WhatThisMachineKeeps;
 use Modules\Sdk\Api\StoredIsUnreadable;
 use Modules\Sdk\Api\WhatIsStored;
 
 use function sprintf;
 
+use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheContractAccepts;
 
 /**
@@ -170,3 +177,44 @@ it('refuses a secret flag that is missing or not a yes or no, rather than callin
             ->toThrow(StoredIsUnreadable::class, 'Entry 0 of `kept` in the stored envelope has no readable `secret`');
     }
 });
+
+/**
+ * What removing all of it would take, folded to one line.
+ *
+ * @param array<mixed> $data
+ */
+function whatForgettingWouldTake(array $data): string
+{
+    $takes = WhatIsStored::in(storedSaying($data))->takes();
+    $services = array_map(static fn(AServicesOwnFiles $one): string => sprintf('%s at %s', $one->service()->named(), implode(',', [...$one])), [...$takes]);
+    $running = $takes->running()->either(
+        told: static fn(Services $running): TheWordCarriedOut => new TheWordCarriedOut(implode(',', array_map(static fn(ServiceId $one): string => $one->named(), iterator_to_array($running, preserve_keys: false)))),
+        untold: static fn(): TheWordCarriedOut => new TheWordCarriedOut('cannot tell'),
+    );
+
+    return sprintf('%s|%s|%s|%s', implode(';', $services), $running->said, $takes->onlyBackups()->where(), $takes->noBackup());
+}
+
+it('reads each service whose files go, what still runs or that the stack cannot tell, the backups where they are all that is left, and that no backup is made', function (): void {
+    $said = 'A removal makes no backup. To keep what it takes, run lemonfiber backup first.';
+    $backups = ['at' => '/srv/lemonfiber/backups', 'archives' => 1, 'bytes' => 1024, 'newest' => null, 'newest_made' => null, 'marked' => [], 'alone' => true, 'by_hand' => 'rm -r /srv/lemonfiber/backups'];
+    $sent = [...whatALoftStores(), 'running' => ['sonarr', 'gluetun'], 'only_backups' => $backups];
+
+    expect(whatForgettingWouldTake(whatALoftStores()))->toBe(sprintf('sonarr at /srv/lemonfiber/config/sonarr|cannot tell||%s', $said))
+        ->and(whatForgettingWouldTake($sent))->toBe(sprintf('sonarr at /srv/lemonfiber/config/sonarr|sonarr,gluetun|/srv/lemonfiber/backups|%s', $said))
+        ->and(whatForgettingWouldTake([...whatALoftStores(), 'running' => []]))->toBe(sprintf('sonarr at /srv/lemonfiber/config/sonarr|||%s', $said))
+        ->and(WhatTheContractAccepts::complaintsAbout('StoredEnvelope', ['api_version' => 1, 'kind' => 'stored', 'data' => $sent]))->toBe([]);
+});
+
+it('refuses what removing all of it takes where it cannot read it', function (array $changed, string $named): void {
+    expect(static fn(): WhatThisMachineKeeps => WhatIsStored::in(storedSaying([...whatALoftStores(), ...$changed])))->toThrow(StoredIsUnreadable::class, $named);
+})->with([
+    'a blank sentence' => [['backup' => ' '], '`backup`'],
+    'services that are a word' => [['services' => 'sonarr'], '`services`'],
+    'a service that is a word' => [['services' => ['sonarr']], 'Entry 0 of `services`'],
+    'a service with no name' => [['services' => [['at' => []]]], 'no readable `service`'],
+    'a service with a blank place' => [['services' => [['service' => 'sonarr', 'at' => [' ']]]], 'no readable `at`'],
+    'running that is a word' => [['running' => 'sonarr'], '`running`'],
+    'a blank running service' => [['running' => [' ']], '`running`'],
+    'only backups that are a word' => [['only_backups' => 'two'], '`only_backups`'],
+]);

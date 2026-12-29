@@ -154,7 +154,7 @@ it('tells where it stopped, closes the player and keeps why for the page', funct
         ->and($under->playing->now())->toBeNull()
         ->and($under->playing->howItStoppedOn(HoldingId::called('a1')))->toBe($is)
         ->and($under->playing->howItStoppedOn(HoldingId::called('a2')))->toBe(PlaybackIs::Closed);
-})->with([PlaybackIs::StoppedOutOfReach, PlaybackIs::StoppedByThePin, PlaybackIs::StoppedOnTheFormat]);
+})->with([PlaybackIs::StoppedOutOfReach, PlaybackIs::StoppedBehindTheDoor, PlaybackIs::StoppedByThePin, PlaybackIs::StoppedOnTheFormat]);
 
 it('tells the episode\'s place, and keeps why it stopped for the page of the series it was played from', function (): void {
     $under = anEpisodeUnderWay();

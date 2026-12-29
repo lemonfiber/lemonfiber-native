@@ -18,6 +18,7 @@ use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatExtendsItself;
 use Tests\Support\Fakes\AStackThatHoldsCredentials;
+use Tests\Support\Fakes\AStackThatSaysWhatIsComingDown;
 use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\AStackThatTunesItsSettings;
 use Tests\Support\Fakes\AStackToldToChangeSomething;
@@ -34,20 +35,21 @@ final class ThePluginsScreen
         ?ACameraInMemory $camera = null,
         ?AStackToldToChangeSomething $adjusting = null,
         ?AStackThatHoldsCredentials $safekeeping = null,
+        ?AStackThatSaysWhatIsComingDown $interrupting = null,
     ): WhatExtendsThisStack {
         $keychain ??= AKeychainInMemory::working();
         $keychain->keep($stack->id(), Session::of('a-session-not-a-secret'), Whose::theOperator());
 
-        return self::built($stack, $extending, $keychain, $camera, $adjusting, $safekeeping);
+        return self::built($stack, $extending, $keychain, $camera, $adjusting, $safekeeping, $interrupting);
     }
 
     /** The same screen on a phone that holds no session for the stack. */
     public static function signedOut(Stack $stack, AStackThatExtendsItself $extending): WhatExtendsThisStack
     {
-        return self::built($stack, $extending, AKeychainInMemory::working(), camera: null, adjusting: null, safekeeping: null);
+        return self::built($stack, $extending, AKeychainInMemory::working(), camera: null, adjusting: null, safekeeping: null, interrupting: null);
     }
 
-    private static function built(Stack $stack, AStackThatExtendsItself $extending, AKeychainInMemory $keychain, ?ACameraInMemory $camera, ?AStackToldToChangeSomething $adjusting, ?AStackThatHoldsCredentials $safekeeping): WhatExtendsThisStack
+    private static function built(Stack $stack, AStackThatExtendsItself $extending, AKeychainInMemory $keychain, ?ACameraInMemory $camera, ?AStackToldToChangeSomething $adjusting, ?AStackThatHoldsCredentials $safekeeping, ?AStackThatSaysWhatIsComingDown $interrupting): WhatExtendsThisStack
     {
         $unasked = Obstacle::of(KindOfObstacle::StackDidNotAnswer);
 
@@ -63,6 +65,7 @@ final class ThePluginsScreen
             AroundThePhone::listening(),
             $camera ?? ACameraInMemory::reading('tdarr'),
             AJobThatSays::nothing(),
+            $interrupting ?? AStackThatSaysWhatIsComingDown::nothing(),
         );
         $screen->setParams(['stack' => $stack->id()->stored()]);
 

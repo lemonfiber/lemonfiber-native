@@ -114,6 +114,7 @@ function theAtticsServices(AStackThatSupervises $stack, KeepingWhatItRuns $kept,
         $kept,
         AStackThatSwitches::sayingAtOnce(WhatBecameOfTheWork::noOutcome()),
         AJobThatSays::nothing(),
+        AStackThatSaysWhatIsComingDown::nothing(),
     );
     $screen->setParams(['stack' => $attic->id()->stored()]);
 

@@ -77,6 +77,8 @@
             @endforelse
         @endif
 
+        <x-operator::the-backups :backups="$this->answer()->did->backups" />
+
         @if ($this->answer()->endsThisSession)
             <x-operator::emphasis>{{ __('uninstall.after_configuration') }}</x-operator::emphasis>
         @else
@@ -143,6 +145,8 @@
         @empty
             <x-operator::note>{{ __('uninstall.nothing_kept') }}</x-operator::note>
         @endforelse
+
+        <x-operator::the-backups :backups="$this->answer()->reading->backups" />
 
         {{-- What is not lemonfiber's, apart, with how much and how many. --}}
         <x-operator::heading>{{ __('uninstall.foreign') }}</x-operator::heading>

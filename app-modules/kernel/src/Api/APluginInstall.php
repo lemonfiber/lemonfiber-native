@@ -94,10 +94,10 @@ final readonly class APluginInstall
         return $this->changing->ended();
     }
 
-    /** Every adapter that would write the files of the service it fronts. */
-    public function sharing(): TheUpstreamsWritten
+    /** Everything it changes on the machine. */
+    public function changing(): WhatAnInstallChanges
     {
-        return $this->changing->sharing();
+        return $this->changing;
     }
 
     /** Every service it would leave held back until the operator gives what it needs to start. */

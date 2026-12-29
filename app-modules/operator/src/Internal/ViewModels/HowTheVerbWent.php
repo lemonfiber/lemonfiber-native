@@ -28,6 +28,7 @@ final readonly class HowTheVerbWent implements SaysWhereTheWorkStands
      * @param list<AMoveInPlaceAsShown>    $guards                  each of lemonfiber's own guards it moved, would move or could not
      * @param list<AnInstallOfferedAsShown> $installs               each part a start offers to install, which nobody has said yes to
      * @param string                       $installOffer            the name the stack gave those installs, which a yes carries back, or empty where it answered none
+     * @param list<string>                 $startsAgain             each running service of another part that installing them stops and starts again
      * @param list<string>                 $withoutRender           each service it wrote without the host's render devices, in the stack's words
      * @param string                       $whyNoRender             why the group owning those devices was not asked or not kept, or empty
      * @param ?string                      $commandSaid             the catalogue key for the command, in the tense the report allows, or null where nothing ran
@@ -51,6 +52,7 @@ final readonly class HowTheVerbWent implements SaysWhereTheWorkStands
         public array $guards,
         public array $installs,
         public string $installOffer,
+        public array $startsAgain,
         public array $withoutRender,
         public string $whyNoRender,
         public ?string $commandSaid,

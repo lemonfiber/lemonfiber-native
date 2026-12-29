@@ -88,4 +88,13 @@ return [
     'no_outcome' => 'Whether it was taken off could not be read: this stack has no outcome for it any more. That is not the same as it not having happened',
     'unread_after_yes' => 'Whether it was taken off could not be read. That is not the same as it not having happened',
     'read_again' => 'Read it again',
+
+    // The backups a removal leaves, said before the yes and after it.
+    'backups' => [
+        'heading' => 'Your backups stay',
+        'stay' => '{0} No backup, :figure :unit in this folder:|{1} One backup, :figure :unit, in this folder:|[2,*] :count backups, :figure :unit, in this folder:',
+        'hold_credentials' => 'They hold passwords, so keep them as safe as the stack itself.',
+        'restore' => 'After a new install, this one can be put back on the computer lemonfiber runs on:',
+        'for_good' => 'To remove them for good:',
+    ],
 ];

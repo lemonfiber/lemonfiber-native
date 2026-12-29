@@ -157,7 +157,7 @@ final readonly class HowAPluginAccountReads
             contests: $contests,
             taking: $taking,
             granting: $this->granting($install->granting(), $approvals, $approved),
-            sharing: $this->sharing($install->sharing()),
+            sharing: $this->sharing($install->changing()->sharing()),
             checked: $checks->wereAsked(),
             broke: $this->lines($checks->broke()),
             unsettled: $this->lines($checks->unsettled()),
@@ -165,6 +165,7 @@ final readonly class HowAPluginAccountReads
             waiting: new HowAServiceWaitingReads()->these($install->waiting()),
             secured: $install->secured(),
             ended: new HowGrantsEndedRead($this->names)->ended($install->ended()),
+            startsAgain: $this->lines($install->changing()->restarts()),
         );
     }
 

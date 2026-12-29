@@ -5,6 +5,9 @@ public enum WhyPlaybackStopped: String, Sendable {
     /// The door did not answer, or stopped answering: the library is out of reach from here.
     case unreachable = "unreachable"
 
+    /// The door answered, and the library behind it did not.
+    case librarySilent = "library_silent"
+
     /// The door presented a certificate other than the one the core stated.
     case pinMismatch = "pin_mismatch"
 
@@ -46,6 +49,9 @@ public enum PlaybackRule {
     /// The statuses a door refuses a stream with.
     private static let refusals: Set<Int> = [401, 403, 404, 410]
 
+    /// The statuses a door answers with where the library behind it did not.
+    private static let silences: Set<Int> = [502, 503, 504]
+
     /// The status a door answers a format it will not serve with.
     private static let unservable = 415
 
@@ -75,6 +81,10 @@ public enum PlaybackRule {
     public static func why(status: Int) -> WhyPlaybackStopped {
         if refusals.contains(status) {
             return .refused
+        }
+
+        if silences.contains(status) {
+            return .librarySilent
         }
 
         return status == unservable ? .unsupportedFormat : .unreachable

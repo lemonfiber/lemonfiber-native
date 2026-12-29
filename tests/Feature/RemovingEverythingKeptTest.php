@@ -4,18 +4,24 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\APathLeft;
 use Modules\Kernel\Api\ARefusalInItsWords;
+use Modules\Kernel\Api\AServicesOwnFiles;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Remedy;
+use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SomethingKept;
+use Modules\Kernel\Api\TheBackupsThatStay;
 use Modules\Kernel\Api\TheCopies;
 use Modules\Kernel\Api\TheForgetting;
 use Modules\Kernel\Api\ThePlacesGone;
 use Modules\Kernel\Api\TheRoots;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
+use Modules\Kernel\Api\WhatForgettingTakes;
 use Modules\Kernel\Api\WhatIsBeside;
 use Modules\Kernel\Api\WhatIsKept;
+use Modules\Kernel\Api\WhatStillRuns;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatThisMachineKeeps;
 use Modules\Kernel\Api\WhereForgettingGot;
@@ -204,4 +210,44 @@ it('says a removal the stack names in a word this app has no word for, beside wh
         ->and($drawn->offers())->not->toContain(__('stacks.forget.forget_it'))
         ->and($screen->shownToForget)->toBeNull()
         ->and($forgetting->agreed())->toBe([]);
+});
+
+/** The screen with the loft's list on it, where removing all of it takes this. */
+function theListShownTaking(WhatForgettingTakes $takes): WhatThisMachineKeepsHere
+{
+    return theListShownToForget(AStackThatForgets::answering(
+        WhatBecameOfTheWork::answered(TheForgetting::said(whatWouldGoFromTheLoft()->whereForgetting($takes), WhereForgettingGot::unconfirmed())),
+        WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::CredentialWasRefused)),
+    ));
+}
+
+it('names each service whose files go, the backups where they are all that is left, and in the stack\'s words that no backup is made, before the yes', function (): void {
+    $drawn = WhatTheDeviceWouldDraw::by(theListShownTaking(WhatForgettingTakes::said(
+        'A removal makes no backup. Move one elsewhere first.',
+        WhatStillRuns::these(Services::none()),
+        TheBackupsThatStay::at('/srv/lemonfiber/backups', 1, 1_073_741_824, '', 'rm -r /srv/lemonfiber/backups'),
+        AServicesOwnFiles::of(ServiceId::called('sonarr'), '/srv/lemonfiber/config/sonarr', '/srv/lemonfiber/data/sonarr'),
+    )));
+
+    expect($drawn->said())->toContain('sonarr', '/srv/lemonfiber/config/sonarr', '/srv/lemonfiber/data/sonarr', 'A removal makes no backup. Move one elsewhere first.', __('stacks.forget.only_backups'), '/srv/lemonfiber/backups', __('stacks.forget.nothing_runs'))
+        ->and($drawn->offers())->toContain(__('stacks.forget.forget_it'));
+});
+
+it('names each service that still runs and withholds the yes until the stack was asked again, however it is sent', function (): void {
+    $screen = theListShownTaking(WhatForgettingTakes::said('A removal makes no backup.', WhatStillRuns::these(Services::these(ServiceId::called('gluetun'))), TheBackupsThatStay::none()));
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->forgetEverything();
+
+    expect($drawn->said())->toContain(__('stacks.forget.still_runs'), 'gluetun', __('stacks.forget.no_services'))
+        ->and($drawn->offers())->not->toContain(__('stacks.forget.forget_it'))
+        ->and($drawn->offers())->toContain(__('stacks.forget.what_would_go'))
+        ->and($screen->forgettingAgreed)->toBeFalse();
+});
+
+it('says the stack cannot tell what runs, and still offers the yes', function (): void {
+    $drawn = WhatTheDeviceWouldDraw::by(theListShownTaking(WhatForgettingTakes::said('A removal makes no backup.', WhatStillRuns::untold(), TheBackupsThatStay::none())));
+
+    expect($drawn->said())->toContain(__('stacks.forget.running_untold'))
+        ->and($drawn->said())->not->toContain(__('stacks.forget.nothing_runs'), __('stacks.forget.only_backups'))
+        ->and($drawn->offers())->toContain(__('stacks.forget.forget_it'));
 });

@@ -1,8 +1,7 @@
-@use('Modules\Operator\Internal\AGlossedWord')
 @use('Modules\Kernel\Api\ForgettingWhatIsKept')
 @use('Modules\Operator\Internal\Presenters\HowTheCopyRunningReads')
 @use('Modules\Stacks\Api\AStacksScreen')
-<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :words="$this->wordsOnThisScreen(AGlossedWord::Containers)" :signed-in="$this->maySignOut()" />
+<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :signed-in="$this->maySignOut()" />
 
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
@@ -139,6 +138,32 @@
                     <x-design::row :headline="__('stacks.keeps.nothing_kept')" />
                 @endforelse
             </x-design::section>
+            @if ($this->howForgettingIsGoing()->takes !== null)
+                <x-design::section :label="__('stacks.forget.services')">
+                    @forelse ($this->howForgettingIsGoing()->takes->services as $one)
+                        <x-design::row :headline="$one->what" :supporting="$one->where" />
+                    @empty
+                        <x-design::row :headline="__('stacks.forget.no_services')" />
+                    @endforelse
+                </x-design::section>
+                @if ($this->howForgettingIsGoing()->takes->onlyBackups !== null)
+                    <x-design::notice>
+                        <x-design::strong>{{ __('stacks.forget.only_backups') }}</x-design::strong>
+                        <x-design::body>{{ trans_choice('uninstall.backups.stay', $this->howForgettingIsGoing()->takes->onlyBackups->archives, ['figure' => $this->howForgettingIsGoing()->takes->onlyBackups->size->figure, 'unit' => __($this->howForgettingIsGoing()->takes->onlyBackups->size->unit)]) }}</x-design::body>
+                        <x-design::verbatim>{{ $this->howForgettingIsGoing()->takes->onlyBackups->where }}</x-design::verbatim>
+                    </x-design::notice>
+                @endif
+                <x-design::notice>
+                    <x-design::strong>{{ $this->howForgettingIsGoing()->takes->noBackup }}</x-design::strong>
+                </x-design::notice>
+                <x-design::section :label="__($this->howForgettingIsGoing()->takes->runningSaid)">
+                    @forelse ($this->howForgettingIsGoing()->takes->running as $service)
+                        <x-design::row :headline="$service" />
+                    @empty
+                        {{-- Nothing to name: the heading says nothing runs, or that the stack cannot tell. --}}
+                    @endforelse
+                </x-design::section>
+            @endif
             @if ($this->shownToForget !== null)
                 <x-operator::offered-action :label="__('stacks.forget.forget_it')" tap="forgetEverything()" :offer="$this->offered(ForgettingWhatIsKept::Forget)" />
             @endif

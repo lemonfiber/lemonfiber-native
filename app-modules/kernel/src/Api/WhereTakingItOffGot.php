@@ -28,6 +28,7 @@ final readonly class WhereTakingItOffGot
         private ?array $removed = null,
         private ?WhatWasLeftBehind $left = null,
         private WhereTheUninstallStands $said = WhereTheUninstallStands::Surveyed,
+        private ?TheBackupsThatStay $backups = null,
     ) {}
 
     /** Everything is listed with its size, and nothing has been removed. */
@@ -58,6 +59,18 @@ final readonly class WhereTakingItOffGot
     public static function unsaid(): self
     {
         return new self(surveyed: false, said: WhereTheUninstallStands::Something);
+    }
+
+    /** The same, having left these backups. */
+    public function leaving(TheBackupsThatStay $backups): self
+    {
+        return new self($this->surveyed, $this->removed, $this->left, $this->said, $backups);
+    }
+
+    /** The backups it left, or none where the stack said nothing of them. */
+    public function backups(): TheBackupsThatStay
+    {
+        return $this->backups ?? TheBackupsThatStay::none();
     }
 
     /** Whether this is a reading, which is the only answer a removal can be agreed against. */

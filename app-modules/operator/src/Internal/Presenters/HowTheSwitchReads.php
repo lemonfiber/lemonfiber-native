@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use function array_diff;
+use function array_values;
 use function count;
 
 use Modules\Kernel\Api\ARefusalInItsWords;
@@ -72,6 +74,7 @@ final readonly class HowTheSwitchReads
     public function answered(TheSwitch $switch): TheSwitchTurnedOutToBe
     {
         $rehearsed = $switch->did() === WhetherItWasRehearsed::Rehearsed;
+        $startsAgain = new HowAVerbEndedReads()->startsAgain($switch->installs());
 
         return new TheSwitchTurnedOutToBe(
             stands: WhereTheWorkStands::answered(),
@@ -80,13 +83,14 @@ final readonly class HowTheSwitchReads
                 mayBeApplied: $rehearsed && $switch->mayBeAgreed(),
                 stopped: $this->names($switch->stopped()),
                 started: $this->names($switch->started()),
-                kept: $this->names($switch->kept()),
+                kept: array_values(array_diff($this->names($switch->kept()), $startsAgain)),
                 stopCommand: $switch->stopCommand(
                     with: static fn(TheCommandLine $command): AsText => AsText::of($command->asTyped()),
                     none: static fn(): AsText => AsText::nothing(),
                 )->said,
                 start: new HowAVerbEndedReads()->done($switch->start(), WhatToDoWithIt::Start),
                 installsSaid: $this->installsSaid($switch),
+                startsAgain: $startsAgain,
             ),
         );
     }

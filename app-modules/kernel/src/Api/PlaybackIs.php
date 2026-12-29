@@ -31,6 +31,9 @@ enum PlaybackIs
     /** The door did not answer, or stopped answering: the library is out of reach from here. */
     case StoppedOutOfReach;
 
+    /** The door answered, and the library behind it did not. */
+    case StoppedBehindTheDoor;
+
     /** Something answered at the door's address with another certificate. */
     case StoppedByThePin;
 

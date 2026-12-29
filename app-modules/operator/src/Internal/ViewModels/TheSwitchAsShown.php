@@ -12,10 +12,11 @@ final readonly class TheSwitchAsShown
      * @param bool         $mayBeApplied whether this is a rehearsal a yes may be given to
      * @param list<string> $stopped      each service it stops, in the stack's order
      * @param list<string> $started      each service it starts
-     * @param list<string> $kept         each service both sets hold, kept running and not restarted
+     * @param list<string> $kept         each service both sets hold, kept running and not restarted, those installing a part starts again left out
      * @param string       $stopCommand  the command it stops what falls outside with, as typed, or empty where nothing stops
      * @param HowTheVerbWent $start      what starting the new set came to, as a start of a form is drawn
      * @param string       $installsSaid the catalogue key for where a yes to those installs is given, or empty where it offers none
+     * @param list<string> $startsAgain  each running service of another part that installing them stops and starts again
      */
     public function __construct(
         public string $didSaid,
@@ -26,5 +27,6 @@ final readonly class TheSwitchAsShown
         public string $stopCommand,
         public HowTheVerbWent $start,
         public string $installsSaid,
+        public array $startsAgain,
     ) {}
 }

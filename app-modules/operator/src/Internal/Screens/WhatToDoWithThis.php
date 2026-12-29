@@ -34,7 +34,7 @@ use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\HowARehearsalReads;
 use Modules\Operator\Internal\Presenters\HowAVerbReads;
 use Modules\Operator\Internal\Presenters\HowOneThingReads;
-use Modules\Operator\Internal\SaysWhatAStopWouldInterrupt;
+use Modules\Operator\Internal\SaysWhatAnActInterrupts;
 use Modules\Operator\Internal\ShowsWhatTheYesWillRun;
 use Modules\Operator\Internal\TakesItsFormsAFrameLater;
 use Modules\Operator\Internal\ViewModels\AServiceMarkedAsShown;
@@ -120,7 +120,7 @@ final class WhatToDoWithThis extends NativeComponent implements AwaitsAnOutcome
         FollowsWhatTheVerbCameTo::letGoOfWhatElseItHears insteadof FindsItsWayAround;
     }
     use ShowsWhatTheYesWillRun;
-    use SaysWhatAStopWouldInterrupt;
+    use SaysWhatAnActInterrupts;
     use AgreesToTheInstallsAStartNames;
 
     /** What the operator has been asked about, where a verb is waiting on a yes. */
@@ -227,6 +227,7 @@ final class WhatToDoWithThis extends NativeComponent implements AwaitsAnOutcome
 
         if ($agreed->doing()->asksFirst()) {
             $this->asking = $agreed;
+            $this->comingDown = null;
             $this->rehearseTheQuestion($agreed);
 
             if ($agreed->doing() === WhatToDoWithIt::Stop) {

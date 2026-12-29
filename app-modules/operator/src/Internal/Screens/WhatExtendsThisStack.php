@@ -24,6 +24,7 @@ use Modules\Kernel\Api\APluginUpdateAgreed;
 use Modules\Kernel\Api\ARecipe;
 use Modules\Kernel\Api\ARecipeRunAgreed;
 use Modules\Kernel\Api\ARefusalInItsWords;
+use Modules\Kernel\Api\AskingWhatAStopWouldInterrupt;
 use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\EnteringASecret;
 use Modules\Kernel\Api\ExtendingIt;
@@ -37,6 +38,7 @@ use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\Safekeeping;
 use Modules\Kernel\Api\Scanning;
 use Modules\Kernel\Api\SecureStorage;
+use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SettingWhatServicesRead;
 use Modules\Kernel\Api\Stack;
@@ -44,6 +46,7 @@ use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\ThePlugins;
 use Modules\Kernel\Api\TheShapesTaken;
 use Modules\Kernel\Api\TheSigners;
+use Modules\Kernel\Api\WhatAPluginActStops;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AwaitsAnOutcome;
@@ -54,6 +57,7 @@ use Modules\Operator\Internal\NamesWhoSignsItsImages;
 use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\PluginActFollowed;
 use Modules\Operator\Internal\Presenters\HowExtendingItReads;
+use Modules\Operator\Internal\SaysWhatAnActInterrupts;
 use Modules\Operator\Internal\ViewModels\SaysWhereTheWorkStands;
 use Modules\Operator\Internal\ViewModels\WhatExtendsItTurnedOutToBe;
 use Modules\Operator\Internal\WhatARowOffers;
@@ -81,6 +85,10 @@ use UnitEnum;
  * says what the act would do, writing nothing, and a plugin it refuses, a
  * native one among them, is its refusal in its own words with nothing
  * offered to do.
+ *
+ * **What it interrupts comes before the yes.** Each service it stops or starts
+ * again is named, with every download still coming down in them; the yes is
+ * offered once the stack said, or could not be asked.
  *
  * **Two agreements where a value would leave or a shape is taken.** Each
  * value an install's or an update's recipes would carry elsewhere, and each
@@ -116,6 +124,7 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
     use ReadsACode;
     use NamesWhoSignsItsImages;
     use CallsYoursByName;
+    use SaysWhatAnActInterrupts;
     use ChoosesFromTheCatalogue, FindsItsWayAround {
         ChoosesFromTheCatalogue::letGoOfWhatElseItHears insteadof FindsItsWayAround;
     }
@@ -164,6 +173,7 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
         protected readonly WhatItListensWith $listening,
         private readonly Scanning $camera,
         protected readonly HearingTheJobs $hearingTheJobs,
+        protected readonly AskingWhatAStopWouldInterrupt $interrupting,
     ) {}
 
     /** Where it has got to, asked once per frame. */
@@ -279,6 +289,7 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
         $asking = $this->theYes($rehearsal, $act, $subject);
         $this->leftUnapproved = $rehearsal->shapesTaken()->leftOutOf(PluginLines::under('approved', ...$this->approved));
         $this->rehearsal = null;
+        $this->holdWhatItStops(Services::none());
         $this->approved = [];
         $this->agreed = true;
         $this->reported($this->putTheAct($asking), PluginActFollowed::TheAct);
@@ -465,6 +476,7 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
             },
             done: function (ThePlugins $plugins) use ($agreed, $stack, $session): WhatExtendsItTurnedOutToBe {
                 $this->rehearsal = ! $agreed && $plugins->agreement() !== '' ? $plugins : null;
+                $this->holdWhatItStops($this->rehearsal instanceof ThePlugins ? WhatAPluginActStops::in($this->rehearsal) : Services::none());
 
                 return new HowExtendingItReads()->answered($plugins, $this->approved, $this->calledWhere($plugins->namesTheOperatorsOwn(), $stack, $session));
             },
@@ -482,6 +494,7 @@ final class WhatExtendsThisStack extends NativeComponent implements AwaitsAnOutc
     private function letGoOfTheRehearsal(): void
     {
         $this->rehearsal = null;
+        $this->holdWhatItStops(Services::none());
         $this->approved = [];
         $this->leftUnapproved = null;
         $this->act = null;

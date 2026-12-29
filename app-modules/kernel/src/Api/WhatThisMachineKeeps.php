@@ -19,11 +19,24 @@ final readonly class WhatThisMachineKeeps
         private TheRoots $roots,
         private WhatIsKept $kept,
         private WhatIsBeside $beside,
+        private WhatForgettingTakes $takes,
     ) {}
 
     public static function of(TheRoots $roots, WhatIsKept $kept, WhatIsBeside $beside): self
     {
-        return new self($roots, $kept, $beside);
+        return new self($roots, $kept, $beside, WhatForgettingTakes::nothingSaid());
+    }
+
+    /** The same, with what removing all of it takes and what holds that back. */
+    public function whereForgetting(WhatForgettingTakes $takes): self
+    {
+        return new self($this->roots, $this->kept, $this->beside, $takes);
+    }
+
+    /** What removing all of it takes, and what holds that back. */
+    public function takes(): WhatForgettingTakes
+    {
+        return $this->takes;
     }
 
     /** The directories everything kept sits under. */

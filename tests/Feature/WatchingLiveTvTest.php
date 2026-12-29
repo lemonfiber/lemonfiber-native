@@ -361,6 +361,7 @@ it('says beside the shelf why a channel stopped on the player, and tells the cor
         ->and($home->channels()->came?->key)->toBe($said);
 })->with([
     'out of reach' => [PlaybackIs::StoppedOutOfReach, 'household.play.out_of_reach'],
+    'the films out of reach' => [PlaybackIs::StoppedBehindTheDoor, 'household.play.films_out_of_reach'],
     'by the pin' => [PlaybackIs::StoppedByThePin, 'household.play.not_the_house'],
     'on the format' => [PlaybackIs::StoppedOnTheFormat, 'household.play.not_on_this_device'],
     'at the door' => [PlaybackIs::StoppedAtTheDoor, 'household.play.not_let_in'],

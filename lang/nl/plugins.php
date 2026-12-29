@@ -255,6 +255,7 @@ return [
     'from_to' => 'Van versie :from naar versie :to',
     'stops' => 'Wat stopt',
     'stops_nothing' => 'Niets stopt',
+    'starts_again' => 'Start opnieuw',
     'stopped' => 'De nieuwe versie stopte voordat zijn bewijzen konden worden gevraagd: :why',
     'new_version' => 'De nieuwe versie',
     'update' => 'Bijwerken',

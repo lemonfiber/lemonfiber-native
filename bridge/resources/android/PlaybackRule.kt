@@ -12,6 +12,9 @@ public enum class WhyPlaybackStopped(
     /** The door did not answer, or stopped answering: the library is out of reach from here. */
     UNREACHABLE("unreachable"),
 
+    /** The door answered, and the library behind it did not. */
+    LIBRARY_SILENT("library_silent"),
+
     /** The door presented a certificate other than the one the core stated. */
     PIN_MISMATCH("pin_mismatch"),
 
@@ -61,6 +64,18 @@ public object PlaybackRule {
     /** The statuses a door refuses a stream with. */
     private val REFUSALS = setOf(UNAUTHORISED, FORBIDDEN, NOT_FOUND, GONE)
 
+    /** The status a door answers with where it could not reach the library. */
+    private const val BAD_GATEWAY = 502
+
+    /** The status a door answers with while the library is starting or stumbling. */
+    private const val UNAVAILABLE = 503
+
+    /** The status a door answers with where the library took too long. */
+    private const val GATEWAY_TIMEOUT = 504
+
+    /** The statuses a door answers with where the library behind it did not. */
+    private val SILENCES = setOf(BAD_GATEWAY, UNAVAILABLE, GATEWAY_TIMEOUT)
+
     /** The status a door answers a format it will not serve with. */
     private const val UNSERVABLE = 415
 
@@ -93,15 +108,11 @@ public object PlaybackRule {
      * @param status the status the door answered with.
      * @return the closed word for why.
      */
-    public fun why(status: Int): WhyPlaybackStopped {
-        if (status in REFUSALS) {
-            return WhyPlaybackStopped.REFUSED
+    public fun why(status: Int): WhyPlaybackStopped =
+        when (status) {
+            in REFUSALS -> WhyPlaybackStopped.REFUSED
+            in SILENCES -> WhyPlaybackStopped.LIBRARY_SILENT
+            UNSERVABLE -> WhyPlaybackStopped.UNSUPPORTED_FORMAT
+            else -> WhyPlaybackStopped.UNREACHABLE
         }
-
-        return if (status == UNSERVABLE) {
-            WhyPlaybackStopped.UNSUPPORTED_FORMAT
-        } else {
-            WhyPlaybackStopped.UNREACHABLE
-        }
-    }
 }

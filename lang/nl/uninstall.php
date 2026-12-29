@@ -88,4 +88,13 @@ return [
     'no_outcome' => 'Of het is weggehaald kon niet worden gelezen: deze stack heeft er geen uitkomst meer voor. Dat is niet hetzelfde als dat het niet is gebeurd',
     'unread_after_yes' => 'Of het is weggehaald kon niet worden gelezen. Dat is niet hetzelfde als dat het niet is gebeurd',
     'read_again' => 'Opnieuw lezen',
+
+    // The backups a removal leaves, said before the yes and after it.
+    'backups' => [
+        'heading' => 'Je back-ups blijven',
+        'stay' => '{0} Geen back-up, :figure :unit in deze map:|{1} Eén back-up, :figure :unit, in deze map:|[2,*] :count back-ups, :figure :unit, in deze map:',
+        'hold_credentials' => 'Er staan wachtwoorden in, dus bewaar ze net zo veilig als de stack zelf.',
+        'restore' => 'Na een nieuwe installatie zet je deze terug op de computer waar lemonfiber op draait:',
+        'for_good' => 'Om ze voorgoed te verwijderen:',
+    ],
 ];

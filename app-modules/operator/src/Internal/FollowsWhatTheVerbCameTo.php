@@ -10,6 +10,7 @@ use Modules\Kernel\Api\AgreedTo;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatIsApprovedApart;
@@ -168,6 +169,7 @@ trait FollowsWhatTheVerbCameTo
             stillRunning: static fn(): HowTheVerbWent => new HowAVerbEndedReads()->running(),
             done: function (WhatTheVerbCameTo $report) use ($sent): HowTheVerbWent {
                 $this->installsAskApart = $report->besides()->installs()->asks();
+                $this->holdWhatItStops($report->besides()->installs()->restarts());
 
                 return new HowAVerbEndedReads()->done($report, $sent->doing());
             },
@@ -196,6 +198,9 @@ trait FollowsWhatTheVerbCameTo
     /** Whether this frame may take another reading of the stack, which taking it promises. */
     abstract private function mayReadItsStack(): bool;
 
+    /** Hold the services what the report offers would stop, to be asked about before its yes. */
+    abstract private function holdWhatItStops(Services $services): void;
+
     /**
      * Send the verb agreed to, and follow what it started.
      *
@@ -207,6 +212,7 @@ trait FollowsWhatTheVerbCameTo
     {
         $stack = $this->stack();
         $this->forget();
+        $this->holdWhatItStops(Services::none());
         $this->sent = $agreed;
 
         $this->reported($this->storage->resume($stack->id())->either(

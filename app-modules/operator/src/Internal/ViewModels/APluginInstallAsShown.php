@@ -34,6 +34,7 @@ final readonly class APluginInstallAsShown
      * @param list<AServiceWaitingAsShown> $waiting   every service it would leave held back, with what each waits for
      * @param string                      $secured    what asking its egress guard to take up its control credential came to, or empty where it held it at once or has none
      * @param list<AGrantEndedAsShown> $ended   every grant it ended or would end, with what ending each leaves with its plugin
+     * @param list<string> $startsAgain every running service that is not its own and that it stops and starts again
      */
     public function __construct(
         public APluginAsShown $plugin,
@@ -55,5 +56,6 @@ final readonly class APluginInstallAsShown
         public array $waiting,
         public string $secured,
         public array $ended,
+        public array $startsAgain,
     ) {}
 }

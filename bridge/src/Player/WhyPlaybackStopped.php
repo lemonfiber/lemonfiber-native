@@ -10,6 +10,9 @@ enum WhyPlaybackStopped: string
     /** The door did not answer, or stopped answering for longer than the player waits. */
     case Unreachable = 'unreachable';
 
+    /** The door answered, and the library behind it did not. */
+    case LibrarySilent = 'library_silent';
+
     /** Something answered at the door's address with another certificate. */
     case PinMismatch = 'pin_mismatch';
 

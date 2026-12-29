@@ -21,18 +21,31 @@ final readonly class WhatAnInstallChanges
         private TheUpstreamsWritten $sharing,
         private TheServicesWaiting $waiting,
         private TheGrantsEnded $ended,
+        private PluginLines $restarts,
     ) {}
 
     /** These, as the stack listed them. */
     public static function these(ThePluginChanges $changes, TheContestsLeft $contests, TheSettingsItOverrides $overrides, TheShapesTaken $taking, TheGrantsAsked $granting, TheUpstreamsWritten $sharing, TheServicesWaiting $waiting): self
     {
-        return new self($changes, $contests, $overrides, $taking, $granting, $sharing, $waiting, TheGrantsEnded::these());
+        return new self($changes, $contests, $overrides, $taking, $granting, $sharing, $waiting, TheGrantsEnded::these(), PluginLines::none());
     }
 
     /** The same, ending these grants. */
     public function ending(TheGrantsEnded $ended): self
     {
-        return new self($this->changes, $this->contests, $this->overrides, $this->taking, $this->granting, $this->sharing, $this->waiting, $ended);
+        return new self($this->changes, $this->contests, $this->overrides, $this->taking, $this->granting, $this->sharing, $this->waiting, $ended, $this->restarts);
+    }
+
+    /** The same, stopping and starting again these running services, none of them the plugin's own. */
+    public function restarting(PluginLines $restarts): self
+    {
+        return new self($this->changes, $this->contests, $this->overrides, $this->taking, $this->granting, $this->sharing, $this->waiting, $this->ended, $restarts);
+    }
+
+    /** Every running service that is not the plugin's own and that it stops and starts again. */
+    public function restarts(): PluginLines
+    {
+        return $this->restarts;
     }
 
     /** Every grant it ended or would end. */

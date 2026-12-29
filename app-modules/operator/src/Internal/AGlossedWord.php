@@ -21,7 +21,6 @@ enum AGlossedWord: string
     case Config = 'config';
     case Configuration = 'configuration';
     case Container = 'container';
-    case Containers = 'containers';
     case Curator = 'curator';
     case CustomFormat = 'custom format';
     case Dashboard = 'dashboard';

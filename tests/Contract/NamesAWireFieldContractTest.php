@@ -8,7 +8,6 @@ use Modules\Sdk\Api\Fields\AdoptionField;
 use Modules\Sdk\Api\Fields\AlertField;
 use Modules\Sdk\Api\Fields\AnnounceField;
 use Modules\Sdk\Api\Fields\ApprovalField;
-use Modules\Sdk\Api\Fields\ArchivesField;
 use Modules\Sdk\Api\Fields\AskableField;
 use Modules\Sdk\Api\Fields\AskableKindsField;
 use Modules\Sdk\Api\Fields\AutomationsField;
@@ -97,6 +96,7 @@ use Modules\Sdk\Api\HandedOnWireField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginWireField;
 use Modules\Sdk\Api\WhoseWireField;
+use Modules\Sdk\Api\WireBackup;
 use Modules\Sdk\Api\WireField;
 use Modules\Sdk\Api\WireList;
 use Modules\Sdk\Api\WireMoment;
@@ -131,7 +131,6 @@ function everyFieldNamedOnTheWire(): array
         ...ApprovalField::cases(),
         ...SubtitleFlagField::cases(),
         ...AlertField::cases(),
-        ...ArchivesField::cases(),
         ...BackupField::cases(),
         ...BandwidthField::cases(),
         ...BootField::cases(),
@@ -174,6 +173,7 @@ function everyFieldNamedOnTheWire(): array
         ...PlaybackStatsField::cases(),
         ...MetricsField::cases(),
         ...CleanupField::cases(),
+        ...WireBackup::cases(),
         ...WireList::cases(),
         ...ViewingHistoryField::cases(),
         ...PluginsField::cases(),

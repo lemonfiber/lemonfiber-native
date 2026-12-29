@@ -325,6 +325,24 @@ it('reads a start that wrote and started nothing for want of a yes, with the ins
         )->said)->toBe('nothing:');
 });
 
+it('reads each running service of another part that installing what a start offers starts again', function (): void {
+    $read = [];
+
+    foreach (Lifecycles::in(lifecycleSaying([...aRestartInFull(), 'command' => [], 'installing' => [['plugin' => 'plugin-gluetun']], 'restarts' => ['qbittorrent', 'prowlarr']]))->besides()->installs()->restarts() as $service) {
+        $read[] = $service->named();
+    }
+
+    expect($read)->toBe(['qbittorrent', 'prowlarr'])
+        ->and(Lifecycles::in(lifecycleSaying(aRestartInFull()))->besides()->installs()->restarts()->isEmpty())->toBeTrue();
+});
+
+it('refuses a report that does not say what installing starts again', function (): void {
+    $sent = aRestartInFull();
+    unset($sent['restarts']);
+
+    expect(static fn(): WhatTheVerbCameTo => Lifecycles::in(lifecycleSaying($sent)))->toThrow(LifecycleIsUnreadable::class, '`restarts`');
+});
+
 it('still refuses a report with no command that names no install', function (): void {
     expect(static fn(): WhatTheVerbCameTo => Lifecycles::in(lifecycleSaying([...aRestartInFull(), 'command' => []])))
         ->toThrow(LifecycleIsUnreadable::class, '`command`');
@@ -377,6 +395,8 @@ it('refuses what it cannot read of what a report says beside the verb', function
     'a blank unrendered service' => ['unrendered', [' '], '`unrendered`'],
     'a reason that is not text' => ['rendering', 3, '`rendering`'],
     'guards that are not a list' => ['guards', 'decline', '`guards`'],
+    'restarts that are not a list' => ['restarts', 'qbittorrent', '`restarts`'],
+    'a blank service started again' => ['restarts', [' '], '`restarts`'],
 ]);
 
 /**

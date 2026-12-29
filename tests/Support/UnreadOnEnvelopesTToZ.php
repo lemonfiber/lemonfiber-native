@@ -474,12 +474,28 @@ final readonly class UnreadOnEnvelopesTToZ
             'because' => 'The media the fillers an ask reaches file, where the ask is narrowed to those. The screen names the service the ask reaches, and no requirement asks which media it files.',
         ],
         [
-            'path' => 'UninstallEnvelope.manifest.backups',
-            'because' => 'The directory the backups stay in, how many it holds and their size. `N13-R22` asks the app to name them before the yes, and no reader takes them up yet.',
+            'path' => 'UninstallEnvelope.manifest.backups.alone',
+            'because' => 'Whether the backups are all that is left. Where they are, `StoredEnvelope.only_backups` carries them, which is read.',
         ],
         [
-            'path' => 'UninstallEnvelope.removal.backups',
-            'because' => 'As `UninstallEnvelope.manifest.backups`, in what an uninstall came to.',
+            'path' => 'UninstallEnvelope.manifest.backups.marked',
+            'because' => 'Each archive a new install leaves when it prunes its own. No `N` requirement asks the app to name them (`N1-R17`).',
+        ],
+        [
+            'path' => 'UninstallEnvelope.manifest.backups.newest_made',
+            'because' => 'When the newest archive was made. `N13-R22` asks how one is put back, which its path answers, and not when it was made (`N1-R17`).',
+        ],
+        [
+            'path' => 'UninstallEnvelope.removal.backups.alone',
+            'because' => 'Whether the backups are all that is left. Where they are, `StoredEnvelope.only_backups` carries them, which is read.',
+        ],
+        [
+            'path' => 'UninstallEnvelope.removal.backups.marked',
+            'because' => 'Each archive a new install leaves when it prunes its own. No `N` requirement asks the app to name them (`N1-R17`).',
+        ],
+        [
+            'path' => 'UninstallEnvelope.removal.backups.newest_made',
+            'because' => 'When the newest archive was made. `N13-R22` asks how one is put back, which its path answers, and not when it was made (`N1-R17`).',
         ],
     ];
 }

@@ -70,6 +70,7 @@ final readonly class HowForgettingReads
             unconfirmed: static fn(): TheForgettingTurnedOutToBe => new TheForgettingTurnedOutToBe(
                 stands: WhereTheWorkStands::answered(),
                 wouldGo: new HowWhatIsKeptReads()->this($forgetting->listed()),
+                takes: new HowWhatForgettingTakesReads()->this($forgetting->listed()->takes()),
             ),
             done: static function (ThePlacesGone $gone, APathLeft ...$left): TheForgettingTurnedOutToBe {
                 $places = [];

@@ -10,7 +10,6 @@ use function is_array;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\ArchivesEnvelope;
 use Modules\Kernel\Api\TheCopies;
-use Modules\Sdk\Api\Fields\ArchivesField;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\Wire;
@@ -33,11 +32,11 @@ final readonly class TheArchives
     {
         $data = self::payload(Wire::checked($envelope));
 
-        if (! is_array($data) || ! array_key_exists(ArchivesField::Archives->value, $data) || ! is_array($data[ArchivesField::Archives->value])) {
-            throw ArchivesAreUnreadable::missing(ArchivesField::Archives);
+        if (! is_array($data) || ! array_key_exists(WireBackup::Archives->value, $data) || ! is_array($data[WireBackup::Archives->value])) {
+            throw ArchivesAreUnreadable::missing(WireBackup::Archives);
         }
 
-        return TheCopies::named(...self::names($data[ArchivesField::Archives->value]));
+        return TheCopies::named(...self::names($data[WireBackup::Archives->value]));
     }
 
     /**

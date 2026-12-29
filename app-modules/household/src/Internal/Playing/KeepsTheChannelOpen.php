@@ -38,7 +38,7 @@ final readonly class KeepsTheChannelOpen
     public const int RENEWS_WITHIN = 120;
 
     /** Where it stopped on the player and cannot go on. */
-    private const array STOPPED_ON_THE_PLAYER = [PlaybackIs::StoppedOutOfReach, PlaybackIs::StoppedByThePin, PlaybackIs::StoppedOnTheFormat, PlaybackIs::StoppedAtTheDoor];
+    private const array STOPPED_ON_THE_PLAYER = [PlaybackIs::StoppedOutOfReach, PlaybackIs::StoppedBehindTheDoor, PlaybackIs::StoppedByThePin, PlaybackIs::StoppedOnTheFormat, PlaybackIs::StoppedAtTheDoor];
 
     /** Where the player is gone or the stream came to an end. */
     private const array OFF_THE_PLAYER = [PlaybackIs::Closed, PlaybackIs::Ended];

@@ -26,6 +26,7 @@ final readonly class TheReadingAsShown
      * @param list<SomethingOutsideAsShown> $outside         what lemonfiber cannot take
      * @param string                        $volume          the stack's sentence about the volume the data is on, or empty
      * @param string                        $copyFirst       the stack's sentence about the copy it takes first, or empty
+     * @param ?TheBackupsAsShown            $backups         the backups it leaves, or null where the stack said nothing of them
      * @param string                        $notOffered      the catalogue key said in place of the yes where the removal is one this app has no word for, or empty
      */
     public function __construct(
@@ -45,6 +46,7 @@ final readonly class TheReadingAsShown
         public array $outside,
         public string $volume,
         public string $copyFirst,
+        public ?TheBackupsAsShown $backups,
         public string $notOffered = '',
     ) {}
 }

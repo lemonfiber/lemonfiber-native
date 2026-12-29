@@ -24,6 +24,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\TheBackupsThatStay;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatGoesAndWhatStays;
 use Modules\Kernel\Api\WhatIsNotLemonfibers;
@@ -113,6 +114,7 @@ function aReadingOfTakingItOff(
     array $coming = [],
     string $volume = '',
     string $copyFirst = '',
+    ?TheBackupsThatStay $backups = null,
 ): WhatTakingItOffComesTo {
     return WhatTakingItOffComesTo::read(
         $tier,
@@ -135,7 +137,7 @@ function aReadingOfTakingItOff(
             ),
             volume: $volume,
             copyFirst: $copyFirst,
-        ),
+        )->leaving($backups ?? TheBackupsThatStay::none()),
         $confidence ?? HowMuchWasRead::everything(),
         sprintf('%s-3-lines', $tier->value),
     );
@@ -477,6 +479,39 @@ it('takes it off against the reading on the screen, follows the work, and draws 
         ->and($drawn->offers())->toBe([__('uninstall.choose_again'), ...array_slice($drawn->offers(), 1)])
         ->and($drawn->offers())->not->toContain(__('uninstall.agree.services'))
         ->and($screen->awaitsAnOutcome())->toBeFalse();
+});
+
+/** The backups a removal of the loft leaves. */
+function theBackupsLeftOnTheLoft(int $archives = 2, string $newest = '/srv/lemonfiber/backups/two.tar'): TheBackupsThatStay
+{
+    return TheBackupsThatStay::at('/srv/lemonfiber/backups', $archives, 1_073_741_824, $newest, 'rm -r /srv/lemonfiber/backups');
+}
+
+it('names the backups that stay before the yes and in what it came to: where, how many, their size, that they hold passwords, how one is put back and how they go for good', function (): void {
+    $removing = aStackTakingItOffTo(
+        aReadingOfTakingItOff(backups: theBackupsLeftOnTheLoft()),
+        WhereTakingItOffGot::complete(NamedOnTheManifest::under('gone', 'lemonfiber-net'), NamedOnTheManifest::under('credentials'))->leaving(theBackupsLeftOnTheLoft(3)),
+    );
+    $screen = aRemovalChosenAndRead($removing, WhichRemoval::Services);
+    $before = WhatTheDeviceWouldDraw::by($screen)->said();
+    $screen->goAhead();
+    $screen->whileItRuns();
+    $after = WhatTheDeviceWouldDraw::by($screen)->said();
+    $size = aSizeOnTheUninstallScreen(1_073_741_824);
+    $line = static fn(int $archives): string => trans_choice('uninstall.backups.stay', $archives, ['figure' => $size->figure, 'unit' => __($size->unit)]);
+    $everything = [__('uninstall.backups.heading'), '/srv/lemonfiber/backups', __('uninstall.backups.hold_credentials'), __('uninstall.backups.restore'), '/srv/lemonfiber/backups/two.tar', 'rm -r /srv/lemonfiber/backups'];
+
+    expect($before)->toContain($line(2), ...$everything)
+        ->and($after)->toContain($line(3), __('uninstall.did.complete'), ...$everything);
+});
+
+it('names no archive to put back where there is none, and says nothing of backups the stack says nothing of', function (): void {
+    $none = WhatTheDeviceWouldDraw::by(aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff(backups: theBackupsLeftOnTheLoft(0, ''))), WhichRemoval::Services))->said();
+    $silent = WhatTheDeviceWouldDraw::by(aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff()), WhichRemoval::Services))->said();
+
+    expect($none)->toContain('/srv/lemonfiber/backups')
+        ->and($none)->not->toContain(__('uninstall.backups.restore'))
+        ->and($silent)->not->toContain(__('uninstall.backups.heading'));
 });
 
 it('never draws a partial removal as complete, and names each thing left with how to finish it by hand', function (): void {

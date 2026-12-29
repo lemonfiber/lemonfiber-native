@@ -43,7 +43,7 @@ final readonly class KeepsTheMembersPlace
     private const array NOTHING_TO_TELL = [PlaybackIs::Opening, PlaybackIs::Stalled];
 
     /** Where it stopped and cannot go on, with nothing to try again. */
-    private const array STOPPED_FOR_GOOD = [PlaybackIs::StoppedOutOfReach, PlaybackIs::StoppedByThePin, PlaybackIs::StoppedOnTheFormat];
+    private const array STOPPED_FOR_GOOD = [PlaybackIs::StoppedOutOfReach, PlaybackIs::StoppedBehindTheDoor, PlaybackIs::StoppedByThePin, PlaybackIs::StoppedOnTheFormat];
 
     public function __construct(
         private Playing $player,

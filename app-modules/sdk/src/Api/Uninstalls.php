@@ -35,6 +35,7 @@ use Modules\Kernel\Api\WhereTakingItOffGot;
 use Modules\Kernel\Api\WhereTheUninstallStands;
 use Modules\Kernel\Api\WhichRemoval;
 use Modules\Sdk\Api\Fields\UninstallField;
+use Modules\Sdk\Internal\BackupsSent;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
@@ -120,8 +121,8 @@ final readonly class Uninstalls
                 WhatIsStillComing::of(...self::coming($manifest)),
                 WhatItCannotTake::of(...self::outside($manifest)),
                 volume: self::sentence($manifest, UninstallField::Volume),
-                copyFirst: self::sentence($manifest, UninstallField::Backup),
-            ),
+                copyFirst: self::sentence($manifest, WireBackup::Backup),
+            )->leaving(BackupsSent::under($manifest, UninstallField::Backups, UninstallIsUnreadable::missing(UninstallField::Backups))),
             self::confidence(self::table($manifest, WireField::Confidence)),
             self::text($manifest, WireField::Agreement),
         );
@@ -227,7 +228,7 @@ final readonly class Uninstalls
             $said = [
                 self::text($thing, WireField::What),
                 self::text($thing, WireField::Why),
-                self::text($thing, UninstallField::ByHand),
+                self::text($thing, WireBackup::ByHand),
             ];
 
             $outside[] = self::flag($thing, WireField::Found)
@@ -262,7 +263,7 @@ final readonly class Uninstalls
         $said = self::text($removal, WireField::State);
         $state = TheWord::in(WhereTheUninstallStands::tryFrom($said), WhereTheUninstallStands::Something);
 
-        return match ($state) {
+        $got = match ($state) {
             WhereTheUninstallStands::Surveyed => WhereTakingItOffGot::surveyed(),
             WhereTheUninstallStands::Confirmed => WhereTakingItOffGot::rehearsed(),
             WhereTheUninstallStands::Complete => WhereTakingItOffGot::complete(
@@ -276,6 +277,8 @@ final readonly class Uninstalls
             ),
             WhereTheUninstallStands::Something => WhereTakingItOffGot::unsaid(),
         };
+
+        return $got->leaving(BackupsSent::under($removal, UninstallField::Backups, UninstallIsUnreadable::missing(UninstallField::Backups)));
     }
 
     /**
@@ -293,7 +296,7 @@ final readonly class Uninstalls
             $left[] = SomethingLeftBehind::named(
                 self::text($thing, WireField::Name),
                 self::text($thing, WireField::Why),
-                self::text($thing, UninstallField::ByHand),
+                self::text($thing, WireBackup::ByHand),
             );
         }
 

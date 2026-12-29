@@ -13,6 +13,7 @@ use function iterator_to_array;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\AnUninstall;
 use Modules\Kernel\Api\NamedOnTheManifest;
+use Modules\Kernel\Api\TheBackupsThatStay;
 use Modules\Kernel\Api\UninstallSaysNothing;
 use Modules\Kernel\Api\WhatTakingItOffComesTo;
 use Modules\Kernel\Api\WhatWasLeftBehind;
@@ -357,4 +358,51 @@ it('refuses figures below none, and a download further along than finished, as t
 
 it('reads only payloads the contract would accept as an uninstall', function (): void {
     expect(WhatTheContractAccepts::complaintsAbout('UninstallEnvelope', ['api_version' => 1, 'kind' => 'uninstall', 'data' => anUninstallPayload(aPlainManifest())]))->toBe([]);
+});
+
+/**
+ * The directory the backups lie in, as the stack sends it, with whatever a case changes.
+ *
+ * @param  array<string, mixed> $changed
+ * @return array<string, mixed>
+ */
+function theBackupsSent(array $changed = []): array
+{
+    return [...['at' => '/srv/lemonfiber/backups', 'archives' => 2, 'bytes' => 2048, 'newest' => '/srv/lemonfiber/backups/two.tar', 'newest_made' => 1_791_835_200, 'marked' => [], 'alone' => false, 'by_hand' => 'rm -r /srv/lemonfiber/backups'], ...$changed];
+}
+
+/** The backups read, folded to one line, or that none were said. */
+function theBackupsRead(TheBackupsThatStay $backups): string
+{
+    return $backups->areSaid()
+        ? sprintf('%s|%d|%d|%s|%s', $backups->where(), $backups->archives(), $backups->bytes(), $backups->newest(), $backups->byHand())
+        : 'none said';
+}
+
+it('reads the backups a removal leaves, before it and after, and none where the stack says nothing of them', function (): void {
+    $done = ['state' => 'complete', 'gone' => [], 'credentials' => [], 'not_backed_up' => false];
+    $before = Uninstalls::in(uninstallSaying(anUninstallPayload([...aPlainManifest(), 'backups' => theBackupsSent()])));
+    $after = Uninstalls::in(uninstallSaying(anUninstallPayload(aPlainManifest(), [...$done, 'backups' => theBackupsSent(['archives' => 0, 'newest' => null])])));
+
+    expect(theBackupsRead($before->manifest()->backups()))->toBe('/srv/lemonfiber/backups|2|2048|/srv/lemonfiber/backups/two.tar|rm -r /srv/lemonfiber/backups')
+        ->and(theBackupsRead($before->removal()->backups()))->toBe('none said')
+        ->and(theBackupsRead($after->removal()->backups()))->toBe('/srv/lemonfiber/backups|0|2048||rm -r /srv/lemonfiber/backups')
+        ->and(theBackupsRead($after->manifest()->backups()))->toBe('none said')
+        ->and(theBackupsRead(Uninstalls::in(uninstallSaying(anUninstallPayload([...aPlainManifest(), 'backups' => null])))->manifest()->backups()))->toBe('none said');
+});
+
+it('refuses backups it cannot read, before a removal and after', function (mixed $backups): void {
+    expect(static fn(): AnUninstall => Uninstalls::in(uninstallSaying(anUninstallPayload([...aPlainManifest(), 'backups' => $backups]))))->toThrow(UninstallIsUnreadable::class, 'no readable `backups`')
+        ->and(static fn(): AnUninstall => Uninstalls::in(uninstallSaying(anUninstallPayload(aPlainManifest(), ['state' => 'surveyed', 'backups' => $backups]))))->toThrow(UninstallIsUnreadable::class, 'no readable `backups`');
+})->with([
+    'a word' => ['two'],
+    'nowhere' => [theBackupsSent(['at' => ' '])],
+    'no way to remove them' => [array_diff_key(theBackupsSent(), ['by_hand' => true])],
+    'fewer than none' => [theBackupsSent(['archives' => -1])],
+    'a size below nothing' => [theBackupsSent(['bytes' => -1])],
+    'a newest that is blank' => [theBackupsSent(['newest' => ' '])],
+]);
+
+it('reads only backups the contract would accept', function (): void {
+    expect(WhatTheContractAccepts::complaintsAbout('UninstallEnvelope', ['api_version' => 1, 'kind' => 'uninstall', 'data' => anUninstallPayload([...aPlainManifest(), 'backups' => theBackupsSent()])]))->toBe([]);
 });
