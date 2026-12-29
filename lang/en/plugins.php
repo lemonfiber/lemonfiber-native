@@ -255,6 +255,7 @@ return [
     'from_to' => 'From version :from to version :to',
     'stops' => 'What stops',
     'stops_nothing' => 'Nothing stops',
+    'starts_again' => 'Starts again',
     'stopped' => 'The new version stopped before its proofs could be asked: :why',
     'new_version' => 'The new version',
     'update' => 'Update',

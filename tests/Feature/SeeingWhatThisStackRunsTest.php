@@ -39,6 +39,7 @@ use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
+use Tests\Support\Fakes\AStackThatSaysWhatIsComingDown;
 use Tests\Support\Fakes\AStackThatSupervises;
 use Tests\Support\Fakes\AStackThatSwitches;
 use Tests\Support\Fakes\AStackThatTakesASecret;
@@ -77,7 +78,7 @@ function theServicesScreen(
         $keychain->keep($stack->id(), Session::of('a-session-not-a-secret'), Whose::theOperator());
     }
 
-    $screen = new WhatThisStackRuns($supervising, $keychain, AStackThatTakesASecret::neverAsked(), AroundThePhone::holding(StacksInMemory::holding($stack)), new AppsSettingsThatOpen(), AroundThePhone::listening(), WhatThePhoneKeeps::noListingYet(), AStackThatSwitches::sayingAtOnce(WhatBecameOfTheWork::noOutcome()), AJobThatSays::nothing());
+    $screen = new WhatThisStackRuns($supervising, $keychain, AStackThatTakesASecret::neverAsked(), AroundThePhone::holding(StacksInMemory::holding($stack)), new AppsSettingsThatOpen(), AroundThePhone::listening(), WhatThePhoneKeeps::noListingYet(), AStackThatSwitches::sayingAtOnce(WhatBecameOfTheWork::noOutcome()), AJobThatSays::nothing(), AStackThatSaysWhatIsComingDown::nothing());
     $screen->setParams(['stack' => $stack->id()->stored()]);
 
     return $screen;

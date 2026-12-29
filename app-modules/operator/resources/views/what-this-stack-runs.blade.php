@@ -201,7 +201,9 @@
                     @if ($this->howTheSwitchIsGoing()->change->start->installs !== [])
                         <x-operator::shapes-taken :shapes="$this->shapesOnOffer($this->howTheSwitchIsGoing()->change->mayBeApplied)" :approvable="$this->howTheSwitchIsGoing()->change->mayBeApplied" approving="approveTheShape" />
                     @endif
-                    @if ($this->howTheSwitchIsGoing()->change->mayBeApplied)
+                    <x-operator::what-starts-again :services="$this->howTheSwitchIsGoing()->change->startsAgain" :reading="true" />
+                    <x-operator::what-an-act-interrupts :coming-down="$this->whatItInterrupts()" :waits="$this->stillAsksWhatItInterrupts()" />
+                    @if ($this->howTheSwitchIsGoing()->change->mayBeApplied && ! $this->stillAsksWhatItInterrupts())
                         <x-operator::offered-action :label="__('stacks.switch.apply')" tap="makeTheSwitch()" :offer="$this->offered(SwitchingTheForms::Switch)" />
                     @endif
                 @endif

@@ -698,6 +698,7 @@ it('rehearses an update and draws it as a rehearsal: from and to, what stops, wh
     $screen->actOnTheRow('update', 0);
     $running = WhatTheDeviceWouldDraw::by($screen);
     $screen->whileItRuns();
+    WhatTheDeviceWouldDraw::by($screen);
     $drawn = WhatTheDeviceWouldDraw::by($screen);
     $said = $drawn->said();
 
@@ -750,6 +751,7 @@ it('rehearses a removal with what it would leave unfilled, and says one whose re
     $screen = thePluginsListed($extending);
     $screen->actOnTheRow('remove', 0);
     $screen->whileItRuns();
+    WhatTheDeviceWouldDraw::by($screen);
     $reading = WhatTheDeviceWouldDraw::by($screen);
     $screen->agree();
     $said = WhatTheDeviceWouldDraw::by($screen)->said();

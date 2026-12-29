@@ -111,6 +111,7 @@ final readonly class HowAVerbEndedReads
             guards: new HowAMoveInPlaceReads()->guards($report->besides()->guards()),
             installs: $this->installs($report->besides()->installs()),
             installOffer: $unstarted ? $report->offer()->either(named: AsText::of(...), none: AsText::nothing(...))->said : '',
+            startsAgain: $this->startsAgain($report->besides()->installs()),
             withoutRender: [...$report->besides()->withoutRender()],
             whyNoRender: $report->besides()->whyNoRender(),
             commandSaid: $this->commandSaid($ran, $rehearsed),
@@ -118,6 +119,22 @@ final readonly class HowAVerbEndedReads
             proofs: HowTheProofsOwedRead::afterAStartOrAnUpdate()->came($report->besides()->proofs()),
             left: new HowWhatAVerbLeftReads()->of($report->besides()->left()),
         );
+    }
+
+    /**
+     * Each running service of another part that installing them stops and starts again, by its name.
+     *
+     * @return list<string>
+     */
+    public function startsAgain(TheInstallsAStartOffers $installs): array
+    {
+        $shown = [];
+
+        foreach ($installs->restarts() as $service) {
+            $shown[] = $service->named();
+        }
+
+        return $shown;
     }
 
     /**
@@ -211,6 +228,7 @@ final readonly class HowAVerbEndedReads
             guards: [],
             installs: [],
             installOffer: '',
+            startsAgain: [],
             withoutRender: [],
             whyNoRender: '',
             commandSaid: null,

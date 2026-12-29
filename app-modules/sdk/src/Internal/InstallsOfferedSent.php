@@ -7,13 +7,15 @@ namespace Modules\Sdk\Internal;
 use function is_array;
 
 use Modules\Kernel\Api\AnInstallAStartOffers;
+use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\TheInstallsAStartOffers;
 use Modules\Sdk\Api\Fields\LifecycleField;
 use Modules\Sdk\Api\LifecycleIsUnreadable;
 use Modules\Sdk\Api\WireField;
 
 /**
- * Each part a start or a switch offers to install from this build, with what its install asks apart from the offer, read into the kernel's shape.
+ * Each part a start or a switch offers to install from this build, with what its install asks apart from the offer and what installing them all starts again, read into the kernel's shape.
  */
 final readonly class InstallsOfferedSent
 {
@@ -37,6 +39,22 @@ final readonly class InstallsOfferedSent
                 ->asking(ShapesTakenSent::apart($row, $refused));
         }
 
-        return TheInstallsAStartOffers::these(...$found);
+        return TheInstallsAStartOffers::these(...$found)->restarting(self::restarts($data));
+    }
+
+    /**
+     * Each running service of another part that installing them stops and starts again.
+     *
+     * @param array<mixed> $data
+     */
+    private static function restarts(array $data): Services
+    {
+        $found = [];
+
+        foreach (Required::rows($data, WireField::Restarts, LifecycleIsUnreadable::missing(WireField::Restarts)) as $position => $service) {
+            $found[] = Required::isText($service) ? ServiceId::called($service) : throw LifecycleIsUnreadable::entry(WireField::Restarts, (int) $position);
+        }
+
+        return Services::these(...$found);
     }
 }

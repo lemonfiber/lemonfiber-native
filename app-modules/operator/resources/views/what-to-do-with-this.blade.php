@@ -216,7 +216,12 @@
             <x-operator::shapes-taken :shapes="$this->shapesOnOffer($this->mayInstallAndStart())" :approvable="$this->mayInstallAndStart()" approving="approveTheShape" />
         @endif
 
-        @if ($this->mayInstallAndStart())
+        {{-- What installing them stops and starts again, and what is still
+             coming down in it, read before the yes. --}}
+        <x-operator::what-starts-again :services="$this->whatItCameTo()->startsAgain" :reading="true" />
+        <x-operator::what-an-act-interrupts :coming-down="$this->whatItInterrupts()" :waits="$this->stillAsksWhatItInterrupts()" />
+
+        @if ($this->mayInstallAndStart() && ! $this->stillAsksWhatItInterrupts())
             <x-design::action :label="__('health.installs.install_and_start')" tap="installAndStart()" :disabled="$this->answer()->waitsForTheStack" />
         @endif
     @endif

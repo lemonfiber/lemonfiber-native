@@ -12,12 +12,15 @@ use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\Remedy;
+use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\TheCommandLine;
 use Modules\Kernel\Api\TheFormsToSwitchTo;
 use Modules\Kernel\Api\TheInstallsAStartOffers;
 use Modules\Kernel\Api\TheServicesNamed;
 use Modules\Kernel\Api\TheSwitch;
+use Modules\Kernel\Api\WhatAStopReaches;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
@@ -31,6 +34,7 @@ use Tests\Support\AroundThePhone;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
+use Tests\Support\Fakes\AStackThatSaysWhatIsComingDown;
 use Tests\Support\Fakes\AStackThatSupervises;
 use Tests\Support\Fakes\AStackThatSwitches;
 use Tests\Support\Fakes\AStackThatTakesASecret;
@@ -62,7 +66,7 @@ function aStackThatSwitchesItsForms(?WhatBecameOfTheWork $rehearsal = null, ?Wha
     return AStackThatSwitches::answering($rehearsal ?? aSwitchReported(WhetherItWasRehearsed::Rehearsed), $switch ?? aSwitchReported(WhetherItWasRehearsed::CarriedOut));
 }
 
-function theScreenThatSwitches(AStackThatSwitches $switching, ?AStackThatSupervises $supervising = null, ?AKeychainInMemory $keychain = null): WhatThisStackRuns
+function theScreenThatSwitches(AStackThatSwitches $switching, ?AStackThatSupervises $supervising = null, ?AKeychainInMemory $keychain = null, ?AStackThatSaysWhatIsComingDown $interrupting = null): WhatThisStackRuns
 {
     $stack = TheHealthScreenOfTheLoft::theStackBeingLookedAt();
     $keychain ??= AKeychainInMemory::working();
@@ -78,6 +82,7 @@ function theScreenThatSwitches(AStackThatSwitches $switching, ?AStackThatSupervi
         WhatThePhoneKeeps::noListingYet(),
         $switching,
         AJobThatSays::nothing(),
+        $interrupting ?? AStackThatSaysWhatIsComingDown::nothing(),
     );
     $screen->setParams(['stack' => $stack->id()->stored()]);
     WhatTheDeviceWouldDraw::onTheSecondFrame($screen);
@@ -143,7 +148,7 @@ it('rehearses, follows the work, and draws what would stop, start and keep label
     expect($screen->awaitsAnOutcome())->toBeTrue();
 
     $screen->whileItRuns();
-    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $drawn = WhatTheDeviceWouldDraw::onTheSecondFrame($screen);
 
     expect($screen->awaitsAnOutcome())->toBeFalse()
         ->and(array_map(static fn(Job $job): string => $job->shown(), $switching->followed()))->toBe([AStackThatSwitches::THE_REHEARSAL])
@@ -379,4 +384,81 @@ it('offers no yes to a switch whose install could not be read, or asks an approv
 })->with([
     'unread' => [AnOffer::none(), 'health.installs.unreadable'],
     'beyond its shapes' => [AnOffer::named('the-installs-offer'), 'stacks.switch.installs_beyond_the_shapes'],
+]);
+
+/** @return list<list<string>> the services each question named */
+function theServicesASwitchAskedAbout(AStackThatSaysWhatIsComingDown $interrupting): array
+{
+    return array_map(static fn(WhatAStopReaches $reach): array => array_map(static fn(ServiceId $service): string => $service->named(), iterator_to_array($reach->services(), preserve_keys: false)), $interrupting->asked());
+}
+
+/** The screen once a switch to the library was rehearsed, stopping sabnzbd, and starting qbittorrent again where it installs these parts. */
+function aSwitchThatInterrupts(AStackThatSaysWhatIsComingDown $interrupting, AnInstallAStartOffers ...$installs): WhatThisStackRuns
+{
+    $start = $installs === []
+        ? WhatStartingThemCameTo::plainly(WhetherItWasRehearsed::Rehearsed)
+        : WhatStartingThemCameTo::offeringToInstall(TheInstallsAStartOffers::these(...$installs)->restarting(Services::these(ServiceId::called('qbittorrent'))))->offering(AnOffer::named('the-installs-offer'));
+    $switch = TheSwitch::said($start, TheServicesNamed::of('sabnzbd'), TheServicesNamed::of('gluetun'), TheServicesNamed::of('jellyfin', 'qbittorrent'));
+    $screen = theScreenThatSwitches(aStackThatSwitchesItsForms(rehearsal: WhatBecameOfTheWork::answered($switch)), interrupting: $interrupting);
+    $screen->toggleForm('library');
+    $screen->rehearseTheSwitch();
+    $screen->whileItRuns();
+
+    return $screen;
+}
+
+it('names what a switch that installs parts starts again and what is coming down in all it stops, before its yes', function (): void {
+    $interrupting = AStackThatSaysWhatIsComingDown::twoDownloads();
+    $screen = aSwitchThatInterrupts($interrupting, AnInstallAStartOffers::of('plugin-gluetun', ''));
+    $first = WhatTheDeviceWouldDraw::by($screen);
+    $later = WhatTheDeviceWouldDraw::onTheThirdFrame($screen);
+
+    expect($first->offers())->not->toContain(__('stacks.switch.apply'))
+        ->and($later->offers())->toContain(__('stacks.switch.apply'))
+        ->and($later->said())->toContain(__('plugins.starts_again'), 'qbittorrent', __('health.coming.interrupts'))
+        ->and(theServicesASwitchAskedAbout($interrupting))->toBe([['sabnzbd', 'qbittorrent']])
+        ->and($screen->howTheSwitchIsGoing()->change?->kept)->toBe(['jellyfin']);
+
+    $screen->makeTheSwitch();
+
+    expect($screen->stillAsksWhatItInterrupts())->toBeFalse()
+        ->and($screen->whatItInterrupts())->toBeNull();
+});
+
+it('names what is coming down in the services a switch that installs no part stops, says it is interrupted and offers no waiting', function (): void {
+    $interrupting = AStackThatSaysWhatIsComingDown::twoDownloads();
+    $screen = aSwitchThatInterrupts($interrupting);
+    $first = WhatTheDeviceWouldDraw::by($screen);
+    $later = WhatTheDeviceWouldDraw::onTheThirdFrame($screen);
+
+    expect($first->offers())->not->toContain(__('stacks.switch.apply'))
+        ->and($later->offers())->toContain(__('stacks.switch.apply'))
+        ->and($later->offers())->not->toContain(__('health.coming.let_them_finish'))
+        ->and($later->said())->toContain(__('health.coming.interrupts'))
+        ->and($later->said())->not->toContain(__('plugins.starts_again'))
+        ->and(theServicesASwitchAskedAbout($interrupting))->toBe([['sabnzbd']]);
+});
+
+it('says it could not find out where the stack cannot be asked, and still offers the switch', function (): void {
+    $drawn = WhatTheDeviceWouldDraw::onTheFourthFrame(aSwitchThatInterrupts(AStackThatSaysWhatIsComingDown::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))));
+
+    expect($drawn->said())->toContain(__('health.coming.unknown'))
+        ->and($drawn->offers())->toContain(__('stacks.switch.apply'));
+});
+
+it('asks nothing about downloads where a switch stops nothing, or was made already', function (WhetherItWasRehearsed $did, TheServicesNamed $stopped): void {
+    $interrupting = AStackThatSaysWhatIsComingDown::twoDownloads();
+    $switch = TheSwitch::said(WhatStartingThemCameTo::plainly($did), $stopped, TheServicesNamed::of('jellyfin'), TheServicesNamed::of());
+    $screen = theScreenThatSwitches(aStackThatSwitchesItsForms(rehearsal: WhatBecameOfTheWork::answered($switch)), interrupting: $interrupting);
+    $screen->toggleForm('library');
+    $screen->rehearseTheSwitch();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::onTheFourthFrame($screen);
+
+    expect($interrupting->asked())->toBe([])
+        ->and($drawn->said())->toContain('jellyfin')
+        ->and($drawn->said())->not->toContain(__('health.coming.heading'));
+})->with([
+    'a rehearsal that stops nothing' => [WhetherItWasRehearsed::Rehearsed, TheServicesNamed::of()],
+    'a switch that was made' => [WhetherItWasRehearsed::CarriedOut, TheServicesNamed::of('sabnzbd')],
 ]);

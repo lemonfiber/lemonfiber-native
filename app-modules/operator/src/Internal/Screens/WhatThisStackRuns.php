@@ -8,6 +8,7 @@ use Illuminate\View\View;
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Kernel\Api\AgreedTo;
+use Modules\Kernel\Api\AskingWhatAStopWouldInterrupt;
 use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\EnteringASecret;
 use Modules\Kernel\Api\HearingTheJobs;
@@ -143,6 +144,7 @@ final class WhatThisStackRuns extends NativeComponent implements AwaitsAnOutcome
         private readonly KeepingWhatItRuns $kept,
         protected readonly Switching $switching,
         protected readonly HearingTheJobs $hearingTheJobs,
+        protected readonly AskingWhatAStopWouldInterrupt $interrupting,
     ) {}
 
     /**

@@ -200,11 +200,11 @@ final readonly class APluginAsItArrives
             'overrides' => [['setting' => 'sonarr.rename', 'why' => 'Tdarr renames what it transcodes']],
             'asks' => [['by' => 'tdarr', 'origin' => ['origin' => 'plugin', 'named' => 'tdarr'], 'reaches' => ['how' => 'asked', 'capability' => 'media-server', 'services' => ['jellyfin'], 'settled' => ['settled' => 'outright'], 'origins' => ['jellyfin' => ['origin' => 'bundled']]]]],
             'recipes_ran' => [],
-            'restarts' => [],
             'taking' => [],
             'granting' => [],
             'sharing' => [],
             'waiting' => [],
+            'restarts' => [],
         ];
     }
 
@@ -569,6 +569,18 @@ final readonly class APluginAsItArrives
         );
     }
 
+    /** An install's reading that stops and starts these running services again, none of them its own. */
+    public static function aReadingRestarting(string ...$services): ThePlugins
+    {
+        return ThePlugins::about(TheInstalledPlugins::these(self::held()), ThePluginSources::these(), self::AGREEMENT, self::anInstallRestarting(...$services));
+    }
+
+    /** An update's reading that stops its own service and starts these running services again beside it. */
+    public static function anUpdateReadingRestarting(string ...$services): ThePlugins
+    {
+        return self::anUpdate(self::anInstallRestarting(...$services), self::wentBack(WhetherItWasRehearsed::Rehearsed), '', WhatPuttingTheOldVersionBackCameTo::notNeeded());
+    }
+
     /** The reading with one service taking the egress guard's shape, as this app holds it. */
     public static function theGuardedReading(): ThePlugins
     {
@@ -732,6 +744,17 @@ final readonly class APluginAsItArrives
     }
 
     /** The install with Tdarr's adapter writing Tdarr's own files, as a reading. */
+    private static function anInstallRestarting(string ...$services): APluginInstall
+    {
+        return APluginInstall::reported(
+            self::held(),
+            recorded: false,
+            changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none())->restarting(PluginLines::under('restarts', ...$services)),
+            proofs: TheProofs::these(self::proof(WhatAProofCameTo::notAsked())),
+            checks: WhatTheChecksMade::notAsked(),
+        );
+    }
+
     private static function theSharingInstall(): APluginInstall
     {
         return APluginInstall::reported(

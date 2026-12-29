@@ -39,6 +39,22 @@ final readonly class TheSwitch
         return $this->start->besides()->installs();
     }
 
+    /** Every service a yes to it would stop, whether or not it starts again, or none where it is no rehearsal. */
+    public function wouldStop(): Services
+    {
+        if ($this->did() !== WhetherItWasRehearsed::Rehearsed) {
+            return Services::none();
+        }
+
+        $stopped = [];
+
+        foreach ($this->stopped as $name) {
+            $stopped[] = ServiceId::called($name);
+        }
+
+        return Services::these(...$stopped)->and($this->installs()->restarts());
+    }
+
     /** Whether a yes can be given to it: it offers no install, or names the offer its installs answer and they ask nothing apart from it beyond their shapes. */
     public function mayBeAgreed(): bool
     {
