@@ -58,7 +58,8 @@ it('says the words it is given where there is no code, rather than drawing an em
 ]);
 
 it('draws a code with smaller squares where four points a square would not fit a narrow screen, and never wider than that', function (int $modules, int $square, int $side): void {
-    $drawn = new Scannable(array_fill(0, $modules, array_fill(0, $modules, true)), 'none');
+    $row = array_map(static fn(string $square): bool => $square === '1', str_split(str_repeat('1', $modules)));
+    $drawn = new Scannable(array_fill(0, $modules, $row), 'none');
 
     expect([$drawn->square, $drawn->side])->toBe([$square, $side])
         ->and($drawn->runs[0]->width)->toBe($modules * $square);

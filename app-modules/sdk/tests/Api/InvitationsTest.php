@@ -145,15 +145,6 @@ it('reads an invitation carried out, with its caution, what it granted, and who 
     );
 });
 
-it('reads the address that turns the invitation down, and none where it was sent as nothing or left out', function (): void {
-    $declined = Invitations::in(invitationSaying([...aPlainInvitation(), 'decline' => 'http://loft.local:5056/decline/abc']))->toHand()->address();
-
-    expect($declined->decline())->toBe('http://loft.local:5056/decline/abc')
-        ->and($declined->carried())->toBe('http://loft.local:8096')
-        ->and(Invitations::in(invitationSaying([...aPlainInvitation(), 'decline' => null]))->toHand()->address()->decline())->toBe('')
-        ->and(Invitations::in(invitationSaying(aPlainInvitation()))->toHand()->address()->decline())->toBe('');
-});
-
 it('reads the join link, or the stack\'s sentence for why there is none, and neither where each was sent as nothing or left out', function (): void {
     $joinable = Invitations::in(invitationSaying([...aPlainInvitation(), 'join' => 'lemonfiber://join?stack=abc', 'unjoinable' => null]))->toHand()->address();
     $unjoinable = Invitations::in(invitationSaying([...aPlainInvitation(), 'join' => null, 'unjoinable' => 'The house has no certificate to pin yet']))->toHand()->address();

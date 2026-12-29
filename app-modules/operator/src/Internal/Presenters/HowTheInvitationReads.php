@@ -131,8 +131,6 @@ final readonly class HowTheInvitationReads
             lapses: true,
             handed: new TheAddressesToHandOver(
                 code: new HowACodeReads()->squares($drawn->for($toHand->address())),
-                declines: $toHand->address()->decline(),
-                declineCode: new HowACodeReads()->squares($drawn->for($toHand->address()->declining())),
                 joins: $toHand->address()->join(),
                 joinCode: new HowACodeReads()->squares($drawn->for($toHand->address()->joining())),
             ),

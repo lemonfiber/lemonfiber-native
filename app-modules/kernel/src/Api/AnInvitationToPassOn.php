@@ -13,29 +13,28 @@ use function trim;
  *
  * A covering sentence this app writes, then the address exactly as the stack
  * sent it, then the stack's caution about that address where it has one, then
- * its join link and the address that turns it down, each under a sentence of
- * this app's, where the stack gave them. The
- * address and its caution are read off the {@see AnInvitationToHand} rather
- * than passed in, so the text cannot carry an address the stack did not give,
- * and the caution travels wherever the address goes.
+ * its join link under a sentence of this app's where it gave one. The address
+ * and its caution are read off the {@see AnInvitationToHand} rather than passed
+ * in, so the text cannot carry an address the stack did not give, and the
+ * caution travels wherever the address goes.
  */
 final readonly class AnInvitationToPassOn
 {
-    private function __construct(private AnInvitationToHand $toHand, private string $covering, private string $joining, private string $declining, private AWayIn $wayIn, private string $after = '', private string $typing = '', private string $keep = '') {}
+    private function __construct(private AnInvitationToHand $toHand, private string $covering, private string $joining, private AWayIn $wayIn, private string $after = '', private string $typing = '', private string $keep = '') {}
 
     /**
-     * The invitation, under a covering sentence, with the sentences that lead to
-     * its join link and to the address turning it down; a blank sentence is refused.
+     * The invitation, under a covering sentence, with the sentence that leads to
+     * its join link; a blank sentence is refused.
      */
-    public static function of(AnInvitationToHand $toHand, string $covering, string $joining, string $declining): self
+    public static function of(AnInvitationToHand $toHand, string $covering, string $joining): self
     {
-        foreach (['covering' => $covering, 'joining' => $joining, 'declining' => $declining] as $which => $sentence) {
+        foreach (['covering' => $covering, 'joining' => $joining] as $which => $sentence) {
             if (trim($sentence) === '') {
                 throw InvitationSaysNothing::about($which);
             }
         }
 
-        return new self($toHand, $covering, $joining, $declining, AWayIn::none());
+        return new self($toHand, $covering, $joining, AWayIn::none());
     }
 
     /**
@@ -53,7 +52,7 @@ final readonly class AnInvitationToPassOn
             }
         }
 
-        return new self($this->toHand, $this->covering, $this->joining, $this->declining, $wayIn, $after, $typing, $keep);
+        return new self($this->toHand, $this->covering, $this->joining, $wayIn, $after, $typing, $keep);
     }
 
     /** What the sheet shows it as, which is the name it is for. */
@@ -64,9 +63,7 @@ final readonly class AnInvitationToPassOn
 
     /**
      * The whole of what is handed over: the covering sentence, what it opens, its
-     * caution, its join link, and the address that turns the invitation down,
-     * each where the stack gave one. The page a personal link opens turns the
-     * invitation down itself, so no address does beside it.
+     * caution and its join link, each where the stack gave one.
      */
     public function text(): string
     {
@@ -85,10 +82,6 @@ final readonly class AnInvitationToPassOn
 
         if ($address->join() !== '') {
             $parts[] = sprintf("%s\n%s", $this->joining, $address->join());
-        }
-
-        if ($page === '' && $address->decline() !== '') {
-            $parts[] = sprintf("%s\n%s", $this->declining, $address->decline());
         }
 
         if ($this->typing !== '' && $this->wayIn->code() !== '') {

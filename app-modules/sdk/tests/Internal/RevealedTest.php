@@ -48,7 +48,7 @@ use Throwable;
  */
 const WHAT_THE_MARKED_CONTRACT_CONCEALS = [
     'grant' => ['fields' => ['token' => true]],
-    'invitation' => ['fields' => ['decline' => true, 'join' => true]],
+    'invitation' => ['fields' => ['join' => true]],
     'key-claim' => ['fields' => ['link' => true]],
     'tuned' => ['fields' => ['direct' => true, 'transcoded' => true]],
 ];
@@ -97,14 +97,9 @@ function eachAnswerWithASecretTheAppReads(): array
                 'with_code' => false,
                 'signed_out' => [],
                 'join' => aLinkCarryingTheMark('lemonfiber://join?claim='),
-                'decline' => aLinkCarryingTheMark('http://loft.local:5056/decline/'),
             ]],
-            static function (Envelope $envelope): string {
-                $address = Invitations::in($envelope)->toHand()->address();
-
-                return sprintf('%s | %s', $address->join(), $address->decline());
-            },
-            sprintf('%s | %s', aLinkCarryingTheMark('lemonfiber://join?claim='), aLinkCarryingTheMark('http://loft.local:5056/decline/')),
+            static fn(Envelope $envelope): string => Invitations::in($envelope)->toHand()->address()->join(),
+            aLinkCarryingTheMark('lemonfiber://join?claim='),
         ],
         'a key claim' => [
             ['api_version' => Api::VERSION, 'kind' => 'key-claim', 'data' => ['name' => 'Home Assistant', 'scope' => 'read', 'purpose' => 'home-assistant', 'lapses' => 1893456300, 'link' => aLinkCarryingTheMark('lemonfiber://key?claim=')]],
@@ -216,16 +211,16 @@ it('refuses a concealed value that is not one it would take, and says nothing of
     'a token the door would not take' => ['a grant', 'token', sprintf('not-a-token-%s', theMarkOfASecret()), GrantIsUnreadable::class],
     'a token that is not text' => ['a grant', 'token', [theMarkOfASecret()], GrantIsUnreadable::class],
     'a join link that is not text' => ['an invitation', 'join', [theMarkOfASecret()], InvitationIsUnreadable::class],
-    'a decline address that is not text' => ['an invitation', 'decline', [theMarkOfASecret()], InvitationIsUnreadable::class],
     'a key link that is not text' => ['a key claim', 'link', [theMarkOfASecret()], MintingIsUnreadable::class],
     'a stream not served at the door' => ['a live stream', 'direct', aLinkCarryingTheMark('http://192.168.1.20:8920/media/live/s1/stream.ts?lfpass='), TunedIsUnreadable::class],
 ]);
 
 it('reads a marked value the stack left out as one it left out, concealed or not', function (bool $concealing): void {
-    $answer = eachAnswerWithASecretTheAppReads()['an invitation'][0];
-    unset($answer['data']['join']);
-    $answer['data']['decline'] = null;
-    $address = Invitations::in(readBy($answer, $concealing))->toHand()->address();
+    $leftOut = eachAnswerWithASecretTheAppReads()['an invitation'][0];
+    $empty = $leftOut;
+    unset($leftOut['data']['join']);
+    $empty['data']['join'] = null;
 
-    expect([$address->join(), $address->decline()])->toBe(['', '']);
+    expect(Invitations::in(readBy($leftOut, $concealing))->toHand()->address()->join())->toBe('')
+        ->and(Invitations::in(readBy($empty, $concealing))->toHand()->address()->join())->toBe('');
 })->with(['as itself' => [false], 'concealed' => [true]]);

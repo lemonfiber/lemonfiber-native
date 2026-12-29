@@ -47,7 +47,6 @@ trait PassesAnInvitationOn
             $toHand,
             $this->catalogue->choice($hasAPage ? 'stacks.invitation.page.covering' : 'stacks.invitation.covering', $toHand->hours(), $named),
             $this->sentence($hasAPage ? 'stacks.invitation.page.joining' : 'stacks.invitation.joining', $named),
-            $this->sentence('stacks.invitation.declining', $named),
         );
 
         return $hasAPage

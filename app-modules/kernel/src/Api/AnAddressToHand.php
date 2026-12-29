@@ -23,17 +23,15 @@ use function trim;
  * with the stack's sentence saying why it has none; each is the stack's text,
  * held as it came.
  *
- * The address is where somebody lives, and a join link or a decline address
- * acts on an invitation for whoever follows it, so it never leaves this
- * process: `serialize()` is refused and a dump says what it is and nothing it
- * holds.
+ * The address is where somebody lives, and a join link acts on an invitation
+ * for whoever follows it, so it never leaves this process: `serialize()` is
+ * refused and a dump says what it is and nothing it holds.
  */
 final readonly class AnAddressToHand
 {
     private function __construct(
         private string $url,
         private string $caution,
-        private string $decline = '',
         private string $join = '',
         private string $unjoinable = '',
     ) {}
@@ -82,32 +80,14 @@ final readonly class AnAddressToHand
         return new self($url, $caution);
     }
 
-    /**
-     * The address the stack sent, with its caution and the address it gave for
-     * turning the invitation down; a blank one is refused.
-     *
-     * The decline address is handed over in the text beside the address, and
-     * never in a code of it.
-     */
-    public static function declinable(string $url, string $caution, #[SensitiveParameter] string $decline): self
-    {
-        if (trim($decline) === '') {
-            throw TheDoorSaysNothing::about('decline');
-        }
-
-        $address = self::at($url, $caution);
-
-        return new self($address->url, $address->caution, $decline);
-    }
-
     /** That address, with the join link the stack gave for the invitation; a blank one is refused. */
-    public static function joinable(self $address, string $join): self
+    public static function joinable(self $address, #[SensitiveParameter] string $join): self
     {
         if (trim($join) === '') {
             throw TheDoorSaysNothing::about('join');
         }
 
-        return new self($address->url, $address->caution, $address->decline, $join, '');
+        return new self($address->url, $address->caution, $join, '');
     }
 
     /** That address, with the stack's sentence saying why the invitation has no join link; a blank one is refused. */
@@ -117,7 +97,7 @@ final readonly class AnAddressToHand
             throw TheDoorSaysNothing::about('unjoinable');
         }
 
-        return new self($address->url, $address->caution, $address->decline, '', $why);
+        return new self($address->url, $address->caution, '', $why);
     }
 
     /** The stack sent no address. */
@@ -144,12 +124,6 @@ final readonly class AnAddressToHand
         return $this->caution;
     }
 
-    /** The address that turns the invitation down, or empty where the stack gave none. */
-    public function decline(): string
-    {
-        return $this->decline;
-    }
-
     /** The join link the stack gave for the invitation, or empty where it gave none. */
     public function join(): string
     {
@@ -166,11 +140,5 @@ final readonly class AnAddressToHand
     public function whyNotJoinable(): string
     {
         return $this->unjoinable;
-    }
-
-    /** The address that turns the invitation down, as an address to hand over in its own right, or none where the stack gave none. */
-    public function declining(): self
-    {
-        return new self($this->decline, '');
     }
 }

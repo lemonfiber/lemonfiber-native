@@ -45,31 +45,11 @@ it('names nobody where what was typed could not be asked, since nothing was', fu
 
 it('draws the code square for square, dark where the code is dark', function (): void {
     $address = annasInvitationCarriedOut()->toHand()->address();
-    $read = new HowTheInvitationReads()->answered(annasInvitationCarriedOut(), TheCodesDrawn::of(ACodeOfWhatItWasGiven::working(), $address, $address->declining()), Instant::atEpochSeconds(1798466400));
+    $read = new HowTheInvitationReads()->answered(annasInvitationCarriedOut(), TheCodesDrawn::of(ACodeOfWhatItWasGiven::working(), $address), Instant::atEpochSeconds(1798466400));
 
     expect($read->invitation?->toHand->handed?->code)->toBe([[true, false, true], [false, true, false], [true, false, true]])
-        ->and($read->invitation?->toHand->handed?->declines)->toBe('')
-        ->and($read->invitation?->toHand->handed?->declineCode)->toBe([])
         ->and($read->notAskable)->toBe('')
         ->and($read->askedFor)->toBe('anna');
-});
-
-it('hands over the address that turns it down, with a code of its own', function (): void {
-    $address = AnAddressToHand::declinable('http://loft.local:8096', '', 'http://loft.local:5056/decline/abc');
-    $invitation = AnInvitation::carriedOut(
-        AnInvitationToHand::to('anna', $address, 72),
-        WhereTheInvitationStands::Made,
-        WhetherTheyCanAsk::Made,
-        WhoWasTakenBack::of(),
-        WhoWasSwitchedOff::of(),
-    );
-    $encoding = ACodeOfWhatItWasGiven::working();
-
-    $read = new HowTheInvitationReads()->answered($invitation, TheCodesDrawn::of($encoding, $address, $address->declining()), Instant::atEpochSeconds(1798466400));
-
-    expect($read->invitation?->toHand->handed?->declines)->toBe('http://loft.local:5056/decline/abc')
-        ->and($read->invitation?->toHand->handed?->declineCode)->not->toBe([])
-        ->and($encoding->carried())->toBe(['http://loft.local:8096', 'http://loft.local:5056/decline/abc']);
 });
 
 it('names what went on the way past as what would, on a rehearsal, and as what did once carried out', function (): void {

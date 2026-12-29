@@ -8,6 +8,7 @@ use Closure;
 
 use function implode;
 use function intdiv;
+use function is_string;
 
 use JsonSerializable;
 
@@ -15,10 +16,12 @@ use function max;
 use function mb_str_split;
 use function mb_strlen;
 use function mb_strtolower;
+use function parse_url;
+
+use const PHP_URL_SCHEME;
 
 use SensitiveParameter;
 
-use function str_starts_with;
 use function trim;
 
 /**
@@ -31,9 +34,6 @@ final readonly class AWayIn implements JsonSerializable
     private const string HIDDEN = '(a way in, hidden)';
 
     private const string BETWEEN_GROUPS = ' ';
-
-    /** How an address that is encrypted on its way begins. */
-    private const string ENCRYPTED = 'https://';
 
     private function __construct(
         #[SensitiveParameter]
@@ -74,7 +74,7 @@ final readonly class AWayIn implements JsonSerializable
             throw InvitationSaysNothing::about('link');
         }
 
-        return new self($link, $until, str_starts_with(mb_strtolower($link), self::ENCRYPTED) ? $typing : WhetherTypingIsEncrypted::InTheClear, '');
+        return new self($link, $until, self::isReachedEncrypted($link) ? $typing : WhetherTypingIsEncrypted::InTheClear, '');
     }
 
     /** Nothing to get in with, as on a rehearsal or for somebody already in. */
@@ -119,5 +119,12 @@ final readonly class AWayIn implements JsonSerializable
     public function code(): string
     {
         return $this->code === '' ? '' : implode(self::BETWEEN_GROUPS, mb_str_split($this->code, max(1, intdiv(mb_strlen($this->code), 2))));
+    }
+
+    private static function isReachedEncrypted(#[SensitiveParameter] string $link): bool
+    {
+        $said = parse_url($link, PHP_URL_SCHEME);
+
+        return is_string($said) && mb_strtolower($said) === Scheme::Https->value;
     }
 }

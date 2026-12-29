@@ -88,9 +88,8 @@ final readonly class Invitations
     }
 
     /**
-     * The one address to send them, with the stack's caution about it, the
-     * address that turns the invitation down, and its join link or why it has
-     * none, where it has them.
+     * The one address to send them, with the stack's caution about it, and its
+     * join link or why it has none, where it has them.
      *
      * @param array<mixed> $data
      */
@@ -102,9 +101,7 @@ final readonly class Invitations
             $caution = self::text($data, WireField::Caution);
         }
 
-        $url = self::text($data, WireField::Address);
-        $decline = self::said(Revealed::field($data, InvitationField::Decline), InvitationField::Decline);
-        $address = $decline === null ? AnAddressToHand::at($url, $caution) : AnAddressToHand::declinable($url, $caution, $decline);
+        $address = AnAddressToHand::at(self::text($data, WireField::Address), $caution);
         $join = self::said(Revealed::field($data, InvitationField::Join), InvitationField::Join);
         $unjoinable = self::said($data, InvitationField::Unjoinable);
 

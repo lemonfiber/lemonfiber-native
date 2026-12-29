@@ -182,16 +182,6 @@
                             <x-design::note>{{ __('stacks.invitation.code') }}</x-design::note>
                         @endif
                     </x-design::card>
-                    @if ($this->howItIsGoing()->invitation->toHand->handed->declines !== '')
-                        <x-design::card>
-                            <x-design::strong>{{ __('stacks.invitation.to_turn_down') }}</x-design::strong>
-                            <x-design::verbatim>{{ $this->howItIsGoing()->invitation->toHand->handed->declines }}</x-design::verbatim>
-                            <x-design::scannable :rows="$this->howItIsGoing()->invitation->toHand->handed->declineCode" :missing="__('stacks.invitation.no_code')" />
-                            @if ($this->howItIsGoing()->invitation->toHand->handed->declineCode !== [])
-                                <x-design::note>{{ __('stacks.invitation.decline_code') }}</x-design::note>
-                            @endif
-                        </x-design::card>
-                    @endif
                 @endif
                 @if (($this->howItIsGoing()->invitation->wayIn?->code ?? '') !== '')
                     <x-design::toggle :label="__('stacks.invitation.one_time.go_along')" :on="$this->theCodeGoesAlong" tap="theCodeGoesAlongTurned()" />

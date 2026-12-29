@@ -211,18 +211,20 @@ it('shows the one-time code in two groups, and puts it in the message only where
         ->and($with)->toContain(theSentenceThen('stacks.invitation.one_time.covering', 'bcdfg hjkmn'));
 });
 
-it('writes the page first in the message, then where to sign in, then the app\'s link, and no address that turns it down', function (): void {
+it('writes the page first in the message, then where to sign in, then the app\'s link, and asks to keep it private', function (): void {
     $sharing = AShareSheetThatWasOffered::working();
     theScreenOnceAnswered(annasWayIn(aPageForTwoDays(), appsLink: THE_APPS_LINK), $sharing)->passOn();
+    $keep = __('stacks.invitation.page.keep');
 
-    expect(theMessagePassedOn($sharing))->toBe(implode("\n\n", [
-        trans_choice('stacks.invitation.page.covering', 48, ['name' => 'anna', 'stack' => 'The loft']),
-        THE_PAGE,
-        theSentenceThen('stacks.invitation.page.after', 'http://films.example:8096'),
-        'The number can change',
-        theSentenceThen('stacks.invitation.page.joining', THE_APPS_LINK),
-        __('stacks.invitation.page.keep'),
-    ]));
+    expect($keep)->toBeString()
+        ->and(theMessagePassedOn($sharing))->toBe(implode("\n\n", [
+            trans_choice('stacks.invitation.page.covering', 48, ['name' => 'anna', 'stack' => 'The loft']),
+            THE_PAGE,
+            theSentenceThen('stacks.invitation.page.after', 'http://films.example:8096'),
+            'The number can change',
+            theSentenceThen('stacks.invitation.page.joining', THE_APPS_LINK),
+            is_string($keep) ? $keep : '',
+        ]));
 });
 
 it('gives a new way in at once where no device is lost, and says where they are signed out', function (): void {

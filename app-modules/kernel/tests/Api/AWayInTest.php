@@ -63,7 +63,7 @@ it('refuses to be serialised, or read back from what was', function (): void {
 });
 
 it('says a page that is not reached encrypted is in the clear, whatever the stack said of it', function (string $link, WhetherTypingIsEncrypted $said, string $typing): void {
-    expect(theLinkOf(AWayIn::by($link, Instant::atEpochSeconds(1798725600), $said)))->toEndWith($typing);
+    expect(str_ends_with(theLinkOf(AWayIn::by($link, Instant::atEpochSeconds(1798725600), $said)), $typing))->toBeTrue();
 })->with([
     'http said to be encrypted' => ['http://loft.local:5056/in/abc', WhetherTypingIsEncrypted::Encrypted, 'InTheClear'],
     'https said to be encrypted' => ['HTTPS://films.example/in/abc', WhetherTypingIsEncrypted::Encrypted, 'Encrypted'],

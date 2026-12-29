@@ -300,7 +300,7 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
                     $this->answered = null;
                 }
 
-                return new HowTheInvitationReads()->answered($invitation, TheCodesDrawn::of($this->encoding, new HowAWayInReads()->page($invitation), $invitation->toHand()->address()->joining(), $invitation->toHand()->address(), $invitation->toHand()->address()->declining()), $this->clock->now());
+                return new HowTheInvitationReads()->answered($invitation, TheCodesDrawn::of($this->encoding, new HowAWayInReads()->page($invitation), $invitation->toHand()->address()->joining(), $invitation->toHand()->address()), $this->clock->now());
             },
             ended: static fn(?WhyTheWorkEnded $why): TheInvitationTurnedOutToBe => new HowTheInvitationReads()->ended($why, $name),
             refused: static fn(ARefusalInItsWords $because): TheInvitationTurnedOutToBe => new HowTheInvitationReads()->refused($because, $name),
