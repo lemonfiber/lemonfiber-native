@@ -103,6 +103,7 @@ final readonly class PlatformPlayer implements Playing
             WherePlaybackStands::Ended => PlaybackIs::Ended,
             WherePlaybackStands::Closed => PlaybackIs::Closed,
             WherePlaybackStands::Stopped => match ($why) {
+                WhyPlaybackStopped::LibrarySilent => PlaybackIs::StoppedBehindTheDoor,
                 WhyPlaybackStopped::PinMismatch => PlaybackIs::StoppedByThePin,
                 WhyPlaybackStopped::UnsupportedFormat => PlaybackIs::StoppedOnTheFormat,
                 WhyPlaybackStopped::Refused => PlaybackIs::StoppedAtTheDoor,

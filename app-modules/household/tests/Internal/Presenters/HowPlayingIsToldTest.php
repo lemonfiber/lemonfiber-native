@@ -13,7 +13,7 @@ uses(TestCase::class);
 it('tells each stop that cannot go on in its own words, in every language', function (string $locale): void {
     $said = [];
 
-    foreach ([PlaybackIs::StoppedOutOfReach, PlaybackIs::StoppedByThePin, PlaybackIs::StoppedOnTheFormat, PlaybackIs::StoppedAtTheDoor] as $is) {
+    foreach ([PlaybackIs::StoppedOutOfReach, PlaybackIs::StoppedBehindTheDoor, PlaybackIs::StoppedByThePin, PlaybackIs::StoppedOnTheFormat, PlaybackIs::StoppedAtTheDoor] as $is) {
         $key = HowPlayingIsTold::stopped($is);
         $line = __($key, locale: $locale);
 
@@ -21,7 +21,7 @@ it('tells each stop that cannot go on in its own words, in every language', func
         $said[] = is_string($line) ? $line : '';
     }
 
-    expect(array_unique($said))->toHaveCount(4);
+    expect(array_unique($said))->toHaveCount(5);
 })->with(['en', 'nl']);
 
 it('tells nothing where playback did not stop', function (PlaybackIs $is): void {

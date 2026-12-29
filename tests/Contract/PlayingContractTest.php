@@ -169,6 +169,7 @@ it('says where the player stands, in whole seconds', function (string $stands, s
     'ended' => ['ended', '', PlaybackIs::Ended],
     'closed' => ['closed', '', PlaybackIs::Closed],
     'out of reach' => ['stopped', 'unreachable', PlaybackIs::StoppedOutOfReach],
+    'a library that did not answer the door' => ['stopped', 'library_silent', PlaybackIs::StoppedBehindTheDoor],
     'stopped for no reason it names' => ['stopped', '', PlaybackIs::StoppedOutOfReach],
     'another certificate' => ['stopped', 'pin_mismatch', PlaybackIs::StoppedByThePin],
     'a format it cannot play' => ['stopped', 'unsupported_format', PlaybackIs::StoppedOnTheFormat],

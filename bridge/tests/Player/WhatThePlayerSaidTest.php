@@ -41,7 +41,7 @@ it('speaks the same words as both native halves', function (): void {
     expect(array_map(static fn(WherePlaybackStands $one): string => $one->value, WherePlaybackStands::cases()))
         ->toBe(['opening', 'playing', 'paused', 'stalled', 'ended', 'stopped', 'closed'])
         ->and(array_map(static fn(WhyPlaybackStopped $one): string => $one->value, WhyPlaybackStopped::cases()))
-        ->toBe(['unreachable', 'pin_mismatch', 'unsupported_format', 'refused'])
+        ->toBe(['unreachable', 'library_silent', 'pin_mismatch', 'unsupported_format', 'refused'])
         ->and(array_map(static fn(WhyThePlayerDidNotOpen $one): string => $one->value, WhyThePlayerDidNotOpen::cases()))
         ->toBe([
             'not_at_a_door',

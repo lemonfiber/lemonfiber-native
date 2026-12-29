@@ -34,19 +34,24 @@ class PlaybackRuleTest {
     }
 
     @Test
-    fun `a door's refusal, an unservable format and anything else are told apart`() {
+    fun `a door's refusal, a library that did not answer, an unservable format and anything else are told apart`() {
         for (refused in listOf(401, 403, 404, 410)) {
             assertEquals(WhyPlaybackStopped.REFUSED, PlaybackRule.why(refused))
         }
 
+        for (silent in listOf(502, 503, 504)) {
+            assertEquals(WhyPlaybackStopped.LIBRARY_SILENT, PlaybackRule.why(silent))
+        }
+
         assertEquals(WhyPlaybackStopped.UNSUPPORTED_FORMAT, PlaybackRule.why(415))
-        assertEquals(WhyPlaybackStopped.UNREACHABLE, PlaybackRule.why(502))
+        assertEquals(WhyPlaybackStopped.UNREACHABLE, PlaybackRule.why(500))
         assertEquals(WhyPlaybackStopped.UNREACHABLE, PlaybackRule.why(0))
     }
 
     @Test
     fun `each reason is one word on the wire`() {
         assertEquals("unreachable", WhyPlaybackStopped.UNREACHABLE.word)
+        assertEquals("library_silent", WhyPlaybackStopped.LIBRARY_SILENT.word)
         assertEquals("pin_mismatch", WhyPlaybackStopped.PIN_MISMATCH.word)
         assertEquals("unsupported_format", WhyPlaybackStopped.UNSUPPORTED_FORMAT.word)
         assertEquals("refused", WhyPlaybackStopped.REFUSED.word)

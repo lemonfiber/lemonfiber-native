@@ -450,6 +450,7 @@ return [
         'cannot_be_played' => 'This can\'t be played right now. Let whoever looks after the house know.',
         'no_player' => 'Playing isn\'t possible on this phone.',
         'out_of_reach' => 'The house can\'t be reached from here. Playing works when you\'re at home.',
+        'films_out_of_reach' => 'Your films can\'t be reached right now. Try again in a few minutes.',
         'not_the_house' => 'This stopped because something other than the house answered. Let whoever looks after the house know.',
         'not_on_this_device' => 'This phone can\'t play this one.',
         'not_let_in' => 'This stopped because the house wouldn\'t let it play here. Press Play to try again.',

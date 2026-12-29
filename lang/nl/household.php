@@ -431,6 +431,7 @@ return [
         'cannot_be_played' => 'Dit kan nu niet worden afgespeeld. Laat het weten aan wie het huis beheert.',
         'no_player' => 'Afspelen kan niet op deze telefoon.',
         'out_of_reach' => 'Het huis is van hieruit niet te bereiken. Afspelen werkt als je thuis bent.',
+        'films_out_of_reach' => 'Je films zijn nu niet te bereiken. Probeer het over een paar minuten opnieuw.',
         'not_the_house' => 'Dit is gestopt omdat iets anders dan het huis antwoordde. Laat het weten aan wie het huis beheert.',
         'not_on_this_device' => 'Deze telefoon kan deze niet afspelen.',
         'not_let_in' => 'Dit is gestopt omdat het huis het hier niet liet afspelen. Druk op Afspelen om het opnieuw te proberen.',

@@ -28,6 +28,9 @@ final readonly class HowPlayingIsTold
     /** The library is out of reach from here. */
     private const string OUT_OF_REACH = 'household.play.out_of_reach';
 
+    /** The house answered, and the library behind it did not. */
+    private const string FILMS_OUT_OF_REACH = 'household.play.films_out_of_reach';
+
     /** Something other than the house answered. */
     private const string NOT_THE_HOUSE = 'household.play.not_the_house';
 
@@ -51,6 +54,7 @@ final readonly class HowPlayingIsTold
     {
         return match ($is) {
             PlaybackIs::StoppedOutOfReach => self::OUT_OF_REACH,
+            PlaybackIs::StoppedBehindTheDoor => self::FILMS_OUT_OF_REACH,
             PlaybackIs::StoppedByThePin => self::NOT_THE_HOUSE,
             PlaybackIs::StoppedOnTheFormat => self::NOT_ON_THIS_DEVICE,
             PlaybackIs::StoppedAtTheDoor => self::NOT_LET_IN,
