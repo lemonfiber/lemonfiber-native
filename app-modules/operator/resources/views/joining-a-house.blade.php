@@ -79,6 +79,17 @@
                 secure
             />
 
+            @if ($this->choosing)
+                <native:outlined-text-input
+                    native:model="again"
+                    label="{{ __('household.joining.chosen_password_again') }}"
+                    content-type="new-password"
+                    keyboard="password"
+                    secure
+                />
+                <x-design::note>{{ __('household.joining.on_your_television') }}</x-design::note>
+            @endif
+
             <x-design::action :label="$this->choosing ? __('household.joining.choose') : __('household.joining.sign_in')" tap="signIn()" />
         </x-design::card>
 

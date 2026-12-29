@@ -47,6 +47,8 @@ enum WhatStoodInTheWayOfJoining: string
 
     case NotConfirmed = 'not_confirmed';
 
+    case NotTheSame = 'not_the_same';
+
     /** What stood in the way of a sign-in that went as it did, or null where nothing did. */
     public static function of(HowTheSignInWent $went): ?self
     {

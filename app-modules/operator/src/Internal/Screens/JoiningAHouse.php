@@ -108,6 +108,12 @@ final class JoiningAHouse extends NativeComponent
     /** The password, as it stands in the field; offered once and cleared. */
     public string $typed = '';
 
+    /** The password chosen, typed a second time, as it stands in the field; cleared with the first. */
+    public string $again = '';
+
+    /** Whether the two passwords last typed were not the same, so none was offered and the invitation is as it was. */
+    public bool $differ = false;
+
     /** What signing in came to, once it was tried. */
     public HowTheSignInWent $went = HowTheSignInWent::NotYet;
 
@@ -215,8 +221,15 @@ final class JoiningAHouse extends NativeComponent
         }
 
         $said = Credential::of($this->typed);
+        $this->differ = $this->choosing && $this->again !== $this->typed;
         $this->typed = '';
+        $this->again = '';
         $this->told = null;
+
+        if ($this->differ) {
+            return;
+        }
+
         $this->wait = null;
         $stack = $this->around->stack(StackId::rememberedAs($this->joined));
 
@@ -250,7 +263,7 @@ final class JoiningAHouse extends NativeComponent
     /** What stood in the way of signing in, or null where nothing did. */
     public function stoodInTheWay(): ?WhatStoodInTheWayOfJoining
     {
-        return WhatStoodInTheWayOfJoining::of($this->went);
+        return $this->differ ? WhatStoodInTheWayOfJoining::NotTheSame : WhatStoodInTheWayOfJoining::of($this->went);
     }
 
     /** The key for what to do about the camera giving nothing back, in the household's words, or empty where it gave something. */
