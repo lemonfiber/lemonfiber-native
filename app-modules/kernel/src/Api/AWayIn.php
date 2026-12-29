@@ -14,9 +14,11 @@ use JsonSerializable;
 use function max;
 use function mb_str_split;
 use function mb_strlen;
+use function mb_strtolower;
 
 use SensitiveParameter;
 
+use function str_starts_with;
 use function trim;
 
 /**
@@ -29,6 +31,9 @@ final readonly class AWayIn implements JsonSerializable
     private const string HIDDEN = '(a way in, hidden)';
 
     private const string BETWEEN_GROUPS = ' ';
+
+    /** How an address that is encrypted on its way begins. */
+    private const string ENCRYPTED = 'https://';
 
     private function __construct(
         #[SensitiveParameter]
@@ -62,14 +67,14 @@ final readonly class AWayIn implements JsonSerializable
         return self::HIDDEN;
     }
 
-    /** By that personal link, until then; a blank link is refused. */
+    /** By that personal link, until then; a blank link is refused, and one that is not `https` is in the clear whatever was said of it. */
     public static function by(#[SensitiveParameter] string $link, Instant $until, WhetherTypingIsEncrypted $typing): self
     {
         if (trim($link) === '') {
             throw InvitationSaysNothing::about('link');
         }
 
-        return new self($link, $until, $typing, '');
+        return new self($link, $until, str_starts_with(mb_strtolower($link), self::ENCRYPTED) ? $typing : WhetherTypingIsEncrypted::InTheClear, '');
     }
 
     /** Nothing to get in with, as on a rehearsal or for somebody already in. */

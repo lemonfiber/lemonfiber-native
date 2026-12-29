@@ -24,10 +24,13 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\TheLibraries;
 use Modules\Kernel\Api\TheMembers;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
+use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Kernel\Api\WhatHappenedToTheirWayIn;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
+use Modules\Kernel\Api\WhatWasGranted;
 use Modules\Kernel\Api\WhereAMemberStands;
 use Modules\Kernel\Api\WhereAPasswordWasChosen;
 use Modules\Kernel\Api\WhereASessionStands;
@@ -62,7 +65,7 @@ function whatAnnaIsAnsweredWith(string $appsLink, WhereTheInvitationStands $stan
     $address = AnAddressToHand::at('http://films.example:8096', 'The number can change');
 
     return [
-        AnInvitationToHand::to('anna', $appsLink === '' ? $address : AnAddressToHand::joinable($address, $appsLink), 72),
+        AnInvitationToHand::to('anna', $appsLink === '' ? $address : AnAddressToHand::joinable($address, $appsLink), 48),
         $standing,
         WhetherTheyCanAsk::Made,
         WhoWasTakenBack::of(),
@@ -90,9 +93,9 @@ function theSentenceThen(string $key, string $line): string
     return sprintf("%s\n%s", is_string($said) ? $said : $key, $line);
 }
 
-function aPageForThreeDays(WhetherTypingIsEncrypted $typing = WhetherTypingIsEncrypted::Encrypted): AWayIn
+function aPageForTwoDays(WhetherTypingIsEncrypted $typing = WhetherTypingIsEncrypted::Encrypted): AWayIn
 {
-    return AWayIn::by(THE_PAGE, Instant::atEpochSeconds(1798466400 + 3 * 86400), $typing);
+    return AWayIn::by(THE_PAGE, Instant::atEpochSeconds(1798466400 + 2 * 86400), $typing);
 }
 
 /** @param WhatBecameOfTheWork<AnInvitation> ...$answers */
@@ -140,7 +143,7 @@ function theMessagePassedOn(AShareSheetThatWasOffered $sharing): string
 }
 
 it('hands over the app\'s link first, then the page with how long it works, then the address to sign in at afterwards', function (): void {
-    $said = WhatTheDeviceWouldDraw::by(theScreenOnceAnswered(annasWayIn(aPageForThreeDays(), appsLink: THE_APPS_LINK)))->said();
+    $said = WhatTheDeviceWouldDraw::by(theScreenOnceAnswered(annasWayIn(aPageForTwoDays(), appsLink: THE_APPS_LINK)))->said();
     $places = array_map(static fn(string $line): int|false => array_search($line, $said, strict: true), [THE_APPS_LINK, THE_PAGE, 'http://films.example:8096']);
     $inOrder = $places;
     sort($inOrder);
@@ -150,14 +153,14 @@ it('hands over the app\'s link first, then the page with how long it works, then
         ->and($said)->toContain(
             __('stacks.invitation.to_join'),
             __('stacks.invitation.page.heading'),
-            __('stacks.invitation.page.until', ['until' => trans_choice('health.in.days', 3)]),
+            __('stacks.invitation.page.until', ['until' => trans_choice('health.in.days', 2)]),
             __('stacks.invitation.page.they_sign_in'),
             'The number can change',
         );
 });
 
 it('says whether what is typed on the page is encrypted', function (WhetherTypingIsEncrypted $typing, string $said, string $unsaid): void {
-    $drawn = WhatTheDeviceWouldDraw::by(theScreenOnceAnswered(annasWayIn(aPageForThreeDays($typing))))->said();
+    $drawn = WhatTheDeviceWouldDraw::by(theScreenOnceAnswered(annasWayIn(aPageForTwoDays($typing))))->said();
 
     expect($drawn)->toContain(__($said))
         ->and($drawn)->not->toContain(__($unsaid));
@@ -195,7 +198,7 @@ it('asks for a one-time code only where the switch was on when the rehearsal was
 
 it('shows the one-time code in two groups, and puts it in the message only where told to', function (): void {
     $sharing = AShareSheetThatWasOffered::working();
-    $screen = theScreenOnceAnswered(annasWayIn(aPageForThreeDays()->withCode('bcdfghjkmn'), appsLink: THE_APPS_LINK), $sharing);
+    $screen = theScreenOnceAnswered(annasWayIn(aPageForTwoDays()->withCode('bcdfghjkmn'), appsLink: THE_APPS_LINK), $sharing);
     $said = WhatTheDeviceWouldDraw::by($screen)->said();
     $screen->passOn();
     $without = theMessagePassedOn($sharing);
@@ -203,27 +206,28 @@ it('shows the one-time code in two groups, and puts it in the message only where
     $screen->passOn();
     $with = theMessagePassedOn($sharing);
 
-    expect($said)->toContain('bcdfg hjkmn')
+    expect($said)->toContain('bcdfg hjkmn', __('stacks.invitation.one_time.go_along_is', ['name' => 'anna']))
         ->and($without)->not->toContain('bcdfg')
         ->and($with)->toContain(theSentenceThen('stacks.invitation.one_time.covering', 'bcdfg hjkmn'));
 });
 
 it('writes the page first in the message, then where to sign in, then the app\'s link, and no address that turns it down', function (): void {
     $sharing = AShareSheetThatWasOffered::working();
-    theScreenOnceAnswered(annasWayIn(aPageForThreeDays(), appsLink: THE_APPS_LINK), $sharing)->passOn();
+    theScreenOnceAnswered(annasWayIn(aPageForTwoDays(), appsLink: THE_APPS_LINK), $sharing)->passOn();
 
     expect(theMessagePassedOn($sharing))->toBe(implode("\n\n", [
-        trans_choice('stacks.invitation.page.covering', 72, ['name' => 'anna', 'stack' => 'The loft']),
+        trans_choice('stacks.invitation.page.covering', 48, ['name' => 'anna', 'stack' => 'The loft']),
         THE_PAGE,
         theSentenceThen('stacks.invitation.page.after', 'http://films.example:8096'),
         'The number can change',
         theSentenceThen('stacks.invitation.page.joining', THE_APPS_LINK),
+        __('stacks.invitation.page.keep'),
     ]));
 });
 
 it('gives a new way in at once where no device is lost, and says where they are signed out', function (): void {
     $inviting = aStackWithAnnaIn(WhatBecameOfTheWork::answered(annasWayIn(
-        aPageForThreeDays(),
+        aPageForTwoDays(),
         '',
         WhereTheInvitationStands::Reset,
         ASignOut::at(WhereASessionStands::MediaServer, HowASignOutWent::SignedOut, 'Jellyfin'),
@@ -247,7 +251,7 @@ it('says first what a reset for a lost device does at each place, and does it on
     $place = ASignOut::at(WhereASessionStands::RequestService, HowASignOutWent::SignedOut, 'Everybody signs in to Seerr again');
     $inviting = aStackWithAnnaIn(
         WhatBecameOfTheWork::answered(whatWouldBeDoneForAnna(WhereTheInvitationStands::Reset, $place)),
-        WhatBecameOfTheWork::answered(annasWayIn(aPageForThreeDays(), '', WhereTheInvitationStands::Reset, $place)),
+        WhatBecameOfTheWork::answered(annasWayIn(aPageForTwoDays(), '', WhereTheInvitationStands::Reset, $place)),
     );
     $screen = theScreenThatGivesAWayIn($inviting);
     $screen->wouldGiveANewWayIn('anna');
@@ -260,7 +264,7 @@ it('says first what a reset for a lost device does at each place, and does it on
     $screen->agreeToTheReset();
 
     expect($askedBefore)->toBe(['would-reset'])
-        ->and($before->said())->toContain('Everybody signs in to Seerr again', __('stacks.invitation.lost.rehearsed', ['name' => 'anna']), __('stacks.invitation.sign_out.would'))
+        ->and($before->said())->toContain('Everybody signs in to Seerr again', __('stacks.invitation.lost.rehearsed', ['name' => 'anna']), __('stacks.invitation.lost.stops', ['name' => 'anna']), __('stacks.invitation.sign_out.would'))
         ->and($before->said())->not->toContain(__('stacks.invitation.sign_out.signed-out'))
         ->and($before->said())->not->toContain(THE_PAGE)
         ->and($before->offers())->toContain(__('stacks.invitation.take_it_off'))
@@ -278,6 +282,7 @@ it('offers the same reset again beneath the stack\'s own ways out where one for 
     $screen->wouldGiveANewWayIn('anna');
     $screen->giveANewWayIn();
     $plain = WhatTheDeviceWouldDraw::by($screen)->offers();
+    $plainly = WhatTheDeviceWouldDraw::by($screen)->said();
     $screen->startAgain();
     $screen->wouldGiveANewWayIn('anna');
     $screen->resetCodeTurned();
@@ -289,6 +294,8 @@ it('offers the same reset again beneath the stack\'s own ways out where one for 
     expect($plain)->not->toContain(__('stacks.invitation.lost.again'))
         ->and($lost->offers())->toContain(__('stacks.invitation.lost.again'))
         ->and($lost->said())->toContain('The account is switched off', 'lemonfiber reissue anna --lost')
+        ->and($lost->said())->not->toContain(__('stacks.invitation.refused', ['name' => 'anna']))
+        ->and($plainly)->toContain(__('stacks.invitation.refused', ['name' => 'anna']))
         ->and($inviting->asked())->toBe(['reset', 'would-reset', 'would-reset'])
         ->and([$inviting->resetWith()?->who()->name(), $inviting->resetWith()?->code(), $inviting->resetWith()?->device()])->toBe(['anna', WhetherACodeIsWanted::Wanted, WhetherADeviceIsLost::Lost]);
 });
@@ -366,16 +373,16 @@ it('never passes an invitation on without the address to sign in at afterwards',
     $screen->passOn();
 
     expect(explode("\n", theMessagePassedOn($sharing)))->toContain('http://films.example:8096')
-        ->and(static fn(): AnInvitationToHand => AnInvitationToHand::to('anna', AnAddressToHand::none(), 72))->toThrow(InvitationSaysNothing::class, '`address`');
+        ->and(static fn(): AnInvitationToHand => AnInvitationToHand::to('anna', AnAddressToHand::none(), 48))->toThrow(InvitationSaysNothing::class, '`address`');
 })->with([
-    'a link' => [aPageForThreeDays(), '', false],
-    'a link and the app\'s' => [aPageForThreeDays(), THE_APPS_LINK, false],
-    'a link and a code' => [aPageForThreeDays()->withCode('bcdfghjkmn'), THE_APPS_LINK, true],
+    'a link' => [aPageForTwoDays(), '', false],
+    'a link and the app\'s' => [aPageForTwoDays(), THE_APPS_LINK, false],
+    'a link and a code' => [aPageForTwoDays()->withCode('bcdfghjkmn'), THE_APPS_LINK, true],
     'no link' => [AWayIn::none(), '', false],
 ]);
 
 it('says a reset nobody takes up switches the account off and keeps it, and draws neither the form nor what an invitation allows', function (): void {
-    $screen = theScreenThatGivesAWayIn(aStackWithAnnaIn(WhatBecameOfTheWork::answered(annasWayIn(aPageForThreeDays(), '', WhereTheInvitationStands::Reset))));
+    $screen = theScreenThatGivesAWayIn(aStackWithAnnaIn(WhatBecameOfTheWork::answered(annasWayIn(aPageForTwoDays(), '', WhereTheInvitationStands::Reset))));
     $before = WhatTheDeviceWouldDraw::by($screen)->said();
     $screen->wouldGiveANewWayIn('anna');
     $screen->giveANewWayIn();
@@ -383,8 +390,8 @@ it('says a reset nobody takes up switches the account off and keeps it, and draw
     $screen->startAgain();
     $again = WhatTheDeviceWouldDraw::by($screen)->said();
 
-    expect($after)->toContain(trans_choice('stacks.invitation.reset_lapses', 72))
-        ->and($after)->not->toContain(trans_choice('stacks.invitation.lapses', 72))
+    expect($after)->toContain(trans_choice('stacks.invitation.reset_lapses', 48))
+        ->and($after)->not->toContain(trans_choice('stacks.invitation.lapses', 48))
         ->and($before)->toContain(__('stacks.invitation.one_time.ask_is'))
         ->and($again)->toContain(__('stacks.invitation.one_time.ask_is'));
 
@@ -405,3 +412,23 @@ it('says where somebody stands beside how they get in only where it says more', 
     'switched off' => [AMember::joined('anna', WhereAMemberStands::Suspended), 'stacks.invitation.member.suspended', true],
     'lapsed' => [AMember::stillInvited('anna', WhereAMemberStands::Lapsed), 'stacks.invitation.member.expired', true],
 ]);
+
+it('says once that they can ask for things, where what the invitation allows says it already', function (): void {
+    $invitation = annasWayIn(aPageForTwoDays())->granting(WhatWasGranted::granted(TheLibraries::of('Films'), WhatBecomesOfUnrated::HeldBack, WhetherTheyCanAsk::Made, 'A limit holds back what is rated above it', ''));
+    $times = static fn(AnInvitation $answered): int => count(array_keys(WhatTheDeviceWouldDraw::by(theScreenOnceAnswered($answered))->said(), __('stacks.invitation.asking.made'), strict: true));
+
+    expect($times($invitation))->toBe(1)
+        ->and($times(annasWayIn(aPageForTwoDays())))->toBe(1);
+});
+
+it('reads who is in again once somebody was given a new way in', function (): void {
+    $inviting = aStackWithAnnaIn(WhatBecameOfTheWork::answered(annasWayIn(aPageForTwoDays(), '', WhereTheInvitationStands::Reset)));
+    $screen = theScreenThatGivesAWayIn($inviting);
+    WhatTheDeviceWouldDraw::by($screen);
+    $screen->wouldGiveANewWayIn('anna');
+    $before = $inviting->readings();
+    $screen->giveANewWayIn();
+    WhatTheDeviceWouldDraw::by($screen);
+
+    expect($inviting->readings())->toBe($before + 1);
+});

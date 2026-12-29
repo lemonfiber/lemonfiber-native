@@ -51,7 +51,7 @@ trait PassesAnInvitationOn
         );
 
         return $hasAPage
-            ? $message->openingThePage($invitation->wayIn(), $this->sentence('stacks.invitation.page.after', $named), $this->theCodeGoesAlong ? $this->sentence('stacks.invitation.one_time.covering', $named) : '')
+            ? $message->openingThePage($invitation->wayIn(), $this->sentence('stacks.invitation.page.after', $named), $this->sentence('stacks.invitation.page.keep', $named), $this->theCodeGoesAlong ? $this->sentence('stacks.invitation.one_time.covering', $named) : '')
             : $message;
     }
 

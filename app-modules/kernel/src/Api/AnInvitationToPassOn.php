@@ -21,7 +21,7 @@ use function trim;
  */
 final readonly class AnInvitationToPassOn
 {
-    private function __construct(private AnInvitationToHand $toHand, private string $covering, private string $joining, private string $declining, private AWayIn $wayIn, private string $after = '', private string $typing = '') {}
+    private function __construct(private AnInvitationToHand $toHand, private string $covering, private string $joining, private string $declining, private AWayIn $wayIn, private string $after = '', private string $typing = '', private string $keep = '') {}
 
     /**
      * The invitation, under a covering sentence, with the sentences that lead to
@@ -42,15 +42,18 @@ final readonly class AnInvitationToPassOn
      * The same, opening the personal link instead of the address, which follows under a sentence of its own.
      *
      * The one-time code goes along only under a sentence of its own, and stays
-     * out where that sentence is empty; a blank sentence before the address is refused.
+     * out where that sentence is empty. The text ends by asking to keep it to
+     * themselves; a blank sentence for either is refused.
      */
-    public function openingThePage(AWayIn $wayIn, string $after, string $typing = ''): self
+    public function openingThePage(AWayIn $wayIn, string $after, string $keep, string $typing = ''): self
     {
-        if (trim($after) === '') {
-            throw InvitationSaysNothing::about('after');
+        foreach (['after' => $after, 'keep' => $keep] as $which => $sentence) {
+            if (trim($sentence) === '') {
+                throw InvitationSaysNothing::about($which);
+            }
         }
 
-        return new self($this->toHand, $this->covering, $this->joining, $this->declining, $wayIn, $after, $typing);
+        return new self($this->toHand, $this->covering, $this->joining, $this->declining, $wayIn, $after, $typing, $keep);
     }
 
     /** What the sheet shows it as, which is the name it is for. */
@@ -90,6 +93,10 @@ final readonly class AnInvitationToPassOn
 
         if ($this->typing !== '' && $this->wayIn->code() !== '') {
             $parts[] = sprintf("%s\n%s", $this->typing, $this->wayIn->code());
+        }
+
+        if ($page !== '') {
+            $parts[] = $this->keep;
         }
 
         return implode("\n\n", $parts);

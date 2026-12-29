@@ -62,7 +62,9 @@
             {{-- The stack's answer, with the name it was about, drawn as the
                  reason it is rather than as something to try again. --}}
             <x-design::notice>
-                <x-design::strong>{{ __('stacks.invitation.refused', ['name' => $this->howItIsGoing()->askedFor]) }}</x-design::strong>
+                @if (! $this->isForALostDevice())
+                    <x-design::strong>{{ __('stacks.invitation.refused', ['name' => $this->howItIsGoing()->askedFor]) }}</x-design::strong>
+                @endif
                 <x-operator::refused-in-its-words :refused="$this->howItIsGoing()->refusal" />
             </x-design::notice>
             @if ($this->isForALostDevice())
@@ -77,7 +79,7 @@
                     <x-design::strong>{{ __($this->reset === null ? 'stacks.invitation.rehearsed' : 'stacks.invitation.lost.rehearsed', ['name' => $this->howItIsGoing()->invitation->toHand->name]) }}</x-design::strong>
                 </x-design::notice>
             @endif
-            <x-design::heading>{{ __($this->howItIsGoing()->invitation->standingSaid, ['name' => $this->howItIsGoing()->invitation->toHand->name]) }}</x-design::heading>
+            <x-design::heading>{{ __($this->reset !== null && $this->howItIsGoing()->invitation->rehearsed ? 'stacks.invitation.lost.stops' : $this->howItIsGoing()->invitation->standingSaid, ['name' => $this->howItIsGoing()->invitation->toHand->name]) }}</x-design::heading>
 
             <x-operator::where-they-were-signed-out :signed-out="$this->howItIsGoing()->invitation->signedOut" />
             @if ($this->howItIsGoing()->invitation->signedOut->stillIn !== [] && ! $this->isForALostDevice())
@@ -111,7 +113,9 @@
             </x-design::section>
 
             {{-- Whether they can ask yet, which is a second service's answer. --}}
-            <x-design::body>{{ __($this->howItIsGoing()->invitation->askingSaid) }}</x-design::body>
+            @if ($this->howItIsGoing()->invitation->askingSaid !== $this->howItIsGoing()->invitation->granted->requestingSaid)
+                <x-design::body>{{ __($this->howItIsGoing()->invitation->askingSaid) }}</x-design::body>
+            @endif
             @endif
 
             @if ($this->howItIsGoing()->invitation->toHand->lapses)
@@ -191,6 +195,7 @@
                 @endif
                 @if (($this->howItIsGoing()->invitation->wayIn?->code ?? '') !== '')
                     <x-design::toggle :label="__('stacks.invitation.one_time.go_along')" :on="$this->theCodeGoesAlong" tap="theCodeGoesAlongTurned()" />
+                    <x-design::note>{{ __('stacks.invitation.one_time.go_along_is', ['name' => $this->howItIsGoing()->invitation->toHand->name]) }}</x-design::note>
                 @endif
                 <x-design::action :label="__('stacks.invitation.pass_on')" tap="passOn()" />
                 @if ($this->passedOn !== null)
