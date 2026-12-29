@@ -4,16 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Screens;
 
-use function array_filter;
-use function array_values;
-use function in_array;
-
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Kernel\Api\AGuardAskedFor;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Concealed;
-use Modules\Kernel\Api\Form;
-use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\Guarding;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\HowTheGuardIsGoing;
@@ -27,14 +21,13 @@ use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhatTheGuardSaw;
 use Modules\Kernel\Api\WhyTheWorkEnded;
-use Modules\Operator\Internal\AsksWhatFormsItHas;
 use Modules\Operator\Internal\AwaitsAnOutcome;
 use Modules\Operator\Internal\FollowsOneJobAtATime;
+use Modules\Operator\Internal\NamesTheFormsToGuard;
 use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\HowAGuardReads;
 use Modules\Operator\Internal\ViewModels\HowTheGuardWent;
 use Modules\Operator\Internal\ViewModels\TheFormsAsFound;
-use Modules\Operator\Internal\ViewModels\WhatTheGuardWouldGuard;
 use Modules\Wayfinding\Api\Screens\AsksTheStackAgain;
 use Modules\Wayfinding\Api\Screens\DrawsItsTemplate;
 use Modules\Wayfinding\Api\TheWayAround;
@@ -77,7 +70,7 @@ final class GuardingWhileYouWatch extends NativeComponent implements AwaitsAnOut
     use WritesItsTaps;
     use AsksTheStackAgain;
     use OffersTheAppsSettings;
-    use AsksWhatFormsItHas;
+    use NamesTheFormsToGuard;
     /** @use FollowsOneJobAtATime<HowTheGuardWent> */
     use FollowsOneJobAtATime, FindsItsWayAround {
         FollowsOneJobAtATime::letGoOfWhatElseItHears insteadof FindsItsWayAround;
@@ -85,15 +78,6 @@ final class GuardingWhileYouWatch extends NativeComponent implements AwaitsAnOut
     use DrawsItsTemplate;
 
     public const string TEMPLATE = 'operator::guarding-while-you-watch';
-
-    /**
-     * The forms named so far, by name, before any guard is asked about.
-     *
-     * `public` for {@see HowCurrentThisStackIs::$answered}'s reason.
-     *
-     * @var list<string>
-     */
-    public array $naming = [];
 
     /** The guard being asked about, while the operator decides. */
     public ?AGuardAskedFor $asking = null;
@@ -104,7 +88,7 @@ final class GuardingWhileYouWatch extends NativeComponent implements AwaitsAnOut
 
     public function __construct(
         private readonly Guarding $guards,
-        private readonly Supervising $supervising,
+        protected readonly Supervising $supervising,
         private readonly SecureStorage $storage,
         protected readonly TheWayAround $around,
         protected readonly TheAppsSettings $settings,
@@ -115,30 +99,7 @@ final class GuardingWhileYouWatch extends NativeComponent implements AwaitsAnOut
     /** The forms a guard can be asked for, asked once and held while the screen is open. */
     public function answer(): TheFormsAsFound
     {
-        return $this->formsFound ??= $this->askWhatFormsItHas($this->stack(), $this->storage, $this->supervising);
-    }
-
-    /** The forms a guard can be asked for, and which are named. */
-    public function choosing(): WhatTheGuardWouldGuard
-    {
-        return new HowAGuardReads()->choosing($this->answer()->names, $this->naming);
-    }
-
-    /**
-     * Name a form for the guard, or take it back out.
-     *
-     * Silent for a name the stack does not declare: a guard is only ever for
-     * forms this screen showed.
-     */
-    public function choose(string $form): void
-    {
-        if (! in_array($form, $this->answer()->names, strict: true)) {
-            return;
-        }
-
-        $this->naming = in_array($form, $this->naming, strict: true)
-            ? array_values(array_filter($this->naming, static fn(string $named): bool => $named !== $form))
-            : [...$this->naming, $form];
+        return $this->formsToGuard();
     }
 
     /** Ask about a guard for the forms named, where any are. */
@@ -159,15 +120,7 @@ final class GuardingWhileYouWatch extends NativeComponent implements AwaitsAnOut
      */
     public function theGuardNamed(): AGuardAskedFor
     {
-        $forms = [];
-
-        foreach ($this->choosing()->forms as $form) {
-            if ($form->isNamed) {
-                $forms[] = Form::called($form->name);
-            }
-        }
-
-        return AGuardAskedFor::of(Forms::these(...$forms));
+        return AGuardAskedFor::of($this->theFormsNamed());
     }
 
     /** Start the guard that was asked about. */

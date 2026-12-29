@@ -38,7 +38,10 @@ final readonly class Unattended
         private string $command,
         private string $guarantees,
         private HowItIsHosted $standing,
+        private Forms $guards,
         private ?string $missing = null,
+        private ?HowItHasBeenWaking $waking = null,
+        private bool $takesForms = false,
     ) {}
 
     /**
@@ -60,6 +63,7 @@ final readonly class Unattended
             self::said($command, $name),
             self::said($guarantees, $name),
             $standing,
+            Forms::none(),
         );
     }
 
@@ -86,8 +90,33 @@ final readonly class Unattended
             $was->command,
             $was->guarantees,
             $was->standing,
+            $was->guards,
             self::said($missing, $name),
         );
+    }
+
+    /** The same command, with how it has been waking. */
+    public function waking(HowItHasBeenWaking $how): self
+    {
+        return new self($this->name, $this->command, $this->guarantees, $this->standing, $this->guards, $this->missing, $how, $this->takesForms);
+    }
+
+    /** The same command, guarding the data location for these forms. */
+    public function guarding(Forms $forms): self
+    {
+        return new self($this->name, $this->command, $this->guarantees, $this->standing, $forms, $this->missing, $this->waking, $this->takesForms);
+    }
+
+    /** The same command, which is installed with the forms it is to watch over. */
+    public function installedWithForms(): self
+    {
+        return new self($this->name, $this->command, $this->guarantees, $this->standing, $this->guards, $this->missing, $this->waking, takesForms: true);
+    }
+
+    /** Whether installing it has to say which forms it watches over: it takes them and is not installed yet, since installed again it keeps its own. */
+    public function asksWhichForms(): bool
+    {
+        return $this->takesForms && $this->standing === HowItIsHosted::NotHosted;
     }
 
     /** What this product calls it, which is what an operator reads. */
@@ -112,6 +141,43 @@ final readonly class Unattended
     public function standing(): HowItIsHosted
     {
         return $this->standing;
+    }
+
+    /** The forms it guards the data location for, or none where it is no guard or is not installed. */
+    public function guards(): Forms
+    {
+        return $this->guards;
+    }
+
+    /** Whether the stack says it stopped doing its work on time. */
+    public function isLate(): bool
+    {
+        return $this->waking instanceof HowItHasBeenWaking && $this->waking->state() === HowItWakes::Late;
+    }
+
+    /** What handing it over does as it stands: starts it where it is installed and not running, stops and starts it where it is late, and keeps it running otherwise. */
+    public function whatAnInstallDoes(): WhatAnInstallDoes
+    {
+        return match (true) {
+            $this->standing->didNotComeBack() => WhatAnInstallDoes::Starts,
+            $this->isLate() => WhatAnInstallDoes::Restarts,
+            default => WhatAnInstallDoes::Keeps,
+        };
+    }
+
+    /**
+     * Say how it has been waking, or that the stack says nothing of it.
+     *
+     * @template TWaking of object
+     * @template TUnsaid of object
+     *
+     * @param  Closure(HowItHasBeenWaking): TWaking $waking
+     * @param  Closure(): TUnsaid                   $unsaid
+     * @return TWaking|TUnsaid
+     */
+    public function wakes(Closure $waking, Closure $unsaid): object
+    {
+        return $this->waking instanceof HowItHasBeenWaking ? $waking($this->waking) : $unsaid();
     }
 
     /**

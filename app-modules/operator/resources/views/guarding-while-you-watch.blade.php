@@ -72,22 +72,7 @@
     <x-design::body>{{ __('stacks.guard.would_do') }}</x-design::body>
     <x-operator::note>{{ __('stacks.guard.not_said_before') }}</x-operator::note>
 
-    <x-operator::emphasis>{{ __('stacks.guard.which_forms') }}</x-operator::emphasis>
-
-    @forelse ($this->choosing()->forms as $form)
-        @if ($form->isNamed)
-            <x-operator::action
-                :label="__('stacks.guard.named', ['form' => $form->name])"
-                :answers-to="__('stacks.guard.leave_out', ['form' => $form->name])"
-                :tap="$this->tapping('choose', $form->name)"
-            />
-        @endif
-        @if (! $form->isNamed)
-            <x-operator::quiet-action :label="__('stacks.guard.name', ['form' => $form->name])" :tap="$this->tapping('choose', $form->name)" />
-        @endif
-    @empty
-        <x-operator::note>{{ __('stacks.guard.no_forms') }}</x-operator::note>
-    @endforelse
+    <x-operator::the-forms-to-guard :forms="$this->choosing()->forms" choosing="choose" />
 
     @if ($this->choosing()->canStart)
         <x-operator::offered-action :label="__('stacks.guard.start')" tap="wouldGuard()" :offer="$this->offered($this->theGuardNamed())" />

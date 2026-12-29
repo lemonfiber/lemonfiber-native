@@ -43,6 +43,7 @@ use Modules\Kernel\Api\HowItIsHosted;
 use Modules\Kernel\Api\HowItsLastRunWent;
 use Modules\Kernel\Api\HowItStands;
 use Modules\Kernel\Api\HowItStopped;
+use Modules\Kernel\Api\HowItWakes;
 use Modules\Kernel\Api\HowItWasRead;
 use Modules\Kernel\Api\HowLemonfiberWasInstalled;
 use Modules\Kernel\Api\HowLongAgo;
@@ -82,6 +83,7 @@ use Modules\Kernel\Api\WhatALimitCameTo;
 use Modules\Kernel\Api\WhatALineIsAbout;
 use Modules\Kernel\Api\WhatAMatchCameTo;
 use Modules\Kernel\Api\WhatAnAutomationRuns;
+use Modules\Kernel\Api\WhatAnInstallDoes;
 use Modules\Kernel\Api\WhatAProofSays;
 use Modules\Kernel\Api\WhatAStepCameTo;
 use Modules\Kernel\Api\WhatAVolumeHolds;
@@ -456,9 +458,17 @@ final readonly class TheKeysEnumsDerive
                 HowItIsHosted::cases(),
                 static fn(HowItIsHosted $standing): array => [$standing->saidOnTheScreen()],
             ),
+            HowItWakes::class => self::aPairPerCase(
+                HowItWakes::cases(),
+                static fn(HowItWakes $state): array => [$state->saidOnTheScreen()],
+            ),
             WhatKeepsItRunning::class => self::aPairPerCase(
                 WhatKeepsItRunning::cases(),
                 static fn(WhatKeepsItRunning $manager): array => [$manager->saidOnTheScreen()],
+            ),
+            WhatAnInstallDoes::class => self::aPairPerCase(
+                WhatAnInstallDoes::cases(),
+                static fn(WhatAnInstallDoes $does): array => [$does->offeredOnTheScreen(), $does->askedOnTheScreen(), $does->meansOnTheScreen()],
             ),
             HandingOver::class => self::aPairPerCase(
                 HandingOver::cases(),

@@ -48,7 +48,7 @@ function aHostedRow(string $name, string $standing): array
     return [
         'name' => $name,
         'command' => 'lemonfiber watch',
-        'guarantees' => 'Files are noticed',
+        'guarantees' => 'Files are noticed', 'takes_forms' => false,
         'standing' => $standing,
     ];
 }
@@ -230,12 +230,28 @@ it('refuses a row missing any of the three words it must carry', function (): vo
     }
 });
 
+it('asks which forms only of a command that takes them and is not installed yet, and refuses a row that does not say', function (): void {
+    $asks = static function (string $standing, mixed $takes): bool {
+        foreach (Hosts::in(hostingSaying(['manager' => 'launchd', 'commands' => [[...aHostedRow('Watching', $standing), 'takes_forms' => $takes]]])) as $command) {
+            return $command->asksWhichForms();
+        }
+
+        return false;
+    };
+
+    expect($asks('not-hosted', takes: true))->toBeTrue()
+        ->and($asks('hosted', takes: true))->toBeFalse()
+        ->and($asks('stopped', takes: true))->toBeFalse()
+        ->and($asks('not-hosted', takes: false))->toBeFalse()
+        ->and(static fn(): bool => $asks('not-hosted', takes: null))->toThrow(HostingIsUnreadable::class, 'takes_forms');
+});
+
 it('refuses a row whose word is there and blank, which is the same fault', function (): void {
     // A blank reaches a screen as a row with a control and no label, which is
     // the shape the type one layer down refuses outright.
     expect(fn(): WhatRunsUnattended => Hosts::in(hostingSaying([
         'manager' => 'launchd',
-        'commands' => [[...aHostedRow('Watching', 'hosted'), 'guarantees' => '   ']],
+        'commands' => [[...aHostedRow('Watching', 'hosted'), 'guarantees' => '   ', 'takes_forms' => false]],
     ])))->toThrow(HostingIsUnreadable::class, 'guarantees');
 });
 

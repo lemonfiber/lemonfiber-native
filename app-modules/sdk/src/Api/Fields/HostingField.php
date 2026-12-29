@@ -47,6 +47,18 @@ enum HostingField: string implements NamesAWireField
      */
     case Output = 'output';
 
+    /** Whether a command is installed with the forms it is to watch over. */
+    case TakesForms = 'takes_forms';
+
+    /** How an installed command that wakes on a rhythm has been waking. */
+    case Wakes = 'wakes';
+
+    /** When a command last did its work. */
+    case LastCompleted = 'last_completed';
+
+    /** Its last try that came to nothing, where it did no work since. */
+    case Missed = 'missed';
+
     /** Every file an install wrote or a removal took back. */
     case Touched = 'touched';
 

@@ -40,6 +40,7 @@ final readonly class WhatKeepsRunningTurnedOutToBe
      * @param int    $missing    how many are installed and not running
      * @param bool   $handsOver  whether installing and removing are offered
      * @param string $notOffered the catalogue key said in place of installing and removing where the manager is one this app has no word for, or empty
+     * @param int    $late       how many the stack says stopped doing their work on time
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -50,5 +51,6 @@ final readonly class WhatKeepsRunningTurnedOutToBe
         public int $missing,
         public bool $handsOver,
         public string $notOffered = '',
+        public int $late = 0,
     ) {}
 }

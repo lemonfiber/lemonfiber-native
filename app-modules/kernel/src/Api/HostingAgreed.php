@@ -19,6 +19,7 @@ final readonly class HostingAgreed
     private function __construct(
         private HandingOver $doing,
         private string $named,
+        private Forms $forms,
     ) {}
 
     /**
@@ -36,7 +37,19 @@ final readonly class HostingAgreed
             throw HandoverSaysNothing::where('which command');
         }
 
-        return new self($doing, $said);
+        return new self($doing, $said, Forms::none());
+    }
+
+    /** The same, watching over these forms. */
+    public function forForms(Forms $forms): self
+    {
+        return new self($this->doing, $this->named, $forms);
+    }
+
+    /** The forms it is installed to watch over, or none where it takes none or keeps its own. */
+    public function forms(): Forms
+    {
+        return $this->forms;
     }
 
     /** Which of the two was agreed to. */

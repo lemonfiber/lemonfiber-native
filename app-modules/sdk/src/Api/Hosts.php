@@ -15,6 +15,7 @@ use Modules\Kernel\Api\Unattended;
 use Modules\Kernel\Api\WhatKeepsItRunning;
 use Modules\Kernel\Api\WhatRunsUnattended;
 use Modules\Sdk\Api\Fields\HostingField;
+use Modules\Sdk\Internal\HowACommandWakesSent;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheWord;
@@ -158,7 +159,7 @@ final readonly class Hosts
                 throw HostingIsUnreadable::command($position);
             }
 
-            $found[] = self::one($row, $position);
+            $found[] = HowACommandWakesSent::onto(self::one($row, $position), $row, $position);
         }
 
         return $found;

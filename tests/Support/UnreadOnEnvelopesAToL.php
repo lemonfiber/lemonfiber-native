@@ -276,6 +276,26 @@ final readonly class UnreadOnEnvelopesAToL
                 . 'happened.',
         ],
         [
+            'path' => 'HostingEnvelope.changed.forms',
+            'because' => 'The forms the guard guards from now on. The listing read after the act names them on the guard\'s own row, which is drawn.',
+        ],
+        [
+            'path' => 'HostingEnvelope.changed.forms_before',
+            'because' => 'The forms it guarded before. The app never names forms of its own, so they are the ones the question named and the row still names.',
+        ],
+        [
+            'path' => 'HostingEnvelope.commands[].wakes.every_s',
+            'because' => 'The rhythm the stack judges by. `N10-R14` has the app take the state from the stack and never work it out from a clock.',
+        ],
+        [
+            'path' => 'HostingEnvelope.commands[].wakes.grace_s',
+            'because' => 'The same, for how long past its rhythm it may be.',
+        ],
+        [
+            'path' => 'HostingEnvelope.commands[].wakes.started',
+            'because' => 'When the run going on now began. `N10-R14` asks when it last did its work, which is read, and no `N` requirement asks since when it runs (`N1-R17`).',
+        ],
+        [
             'path' => 'HostingEnvelope.commands[].definition',
             'because' => 'The service definition installed for a command — the plist or unit file. Technical '
                 . 'detail, which is available and does not lead: it is what somebody opens a terminal for '

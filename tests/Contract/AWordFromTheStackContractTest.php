@@ -38,6 +38,7 @@ use Modules\Kernel\Api\HowItSettled;
 use Modules\Kernel\Api\HowItsLastRunWent;
 use Modules\Kernel\Api\HowItStands;
 use Modules\Kernel\Api\HowItStopped;
+use Modules\Kernel\Api\HowItWakes;
 use Modules\Kernel\Api\HowItWasReached;
 use Modules\Kernel\Api\HowLemonfiberWasInstalled;
 use Modules\Kernel\Api\HowMuchItMatters;
@@ -243,6 +244,7 @@ function everySetOfWordsFromTheStack(): array
         'HowAKeyIsScoped' => [HowAKeyIsScoped::cases(), HowAKeyIsScoped::Something, static fn(string $said): ?AWordFromTheStack => HowAKeyIsScoped::tryFrom($said)],
         'HowFarAHolderWasReached' => [HowFarAHolderWasReached::cases(), HowFarAHolderWasReached::Something, static fn(string $said): ?AWordFromTheStack => HowFarAHolderWasReached::tryFrom($said)],
         'HowFarSetupGot' => [HowFarSetupGot::cases(), HowFarSetupGot::Something, static fn(string $said): ?AWordFromTheStack => HowFarSetupGot::tryFrom($said)],
+        'HowItWakes' => [HowItWakes::cases(), HowItWakes::Something, static fn(string $said): ?AWordFromTheStack => HowItWakes::tryFrom($said)],
         'HowItIsHosted' => [HowItIsHosted::cases(), HowItIsHosted::Something, static fn(string $said): ?AWordFromTheStack => HowItIsHosted::tryFrom($said)],
         'HowItSettled' => [HowItSettled::cases(), HowItSettled::Something, static fn(string $said): ?AWordFromTheStack => HowItSettled::tryFrom($said)],
         'HowItWasReached' => [HowItWasReached::cases(), HowItWasReached::Something, static fn(string $said): ?AWordFromTheStack => HowItWasReached::tryFrom($said)],
