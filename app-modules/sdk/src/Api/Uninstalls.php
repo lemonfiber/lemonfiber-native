@@ -121,9 +121,8 @@ final readonly class Uninstalls
                 WhatIsStillComing::of(...self::coming($manifest)),
                 WhatItCannotTake::of(...self::outside($manifest)),
                 volume: self::sentence($manifest, UninstallField::Volume),
-                copyFirst: self::sentence($manifest, UninstallField::Backup),
-                backups: BackupsSent::under($manifest, UninstallField::Backups, UninstallIsUnreadable::missing(UninstallField::Backups)),
-            ),
+                copyFirst: self::sentence($manifest, WireBackup::Backup),
+            )->leaving(BackupsSent::under($manifest, UninstallField::Backups, UninstallIsUnreadable::missing(UninstallField::Backups))),
             self::confidence(self::table($manifest, WireField::Confidence)),
             self::text($manifest, WireField::Agreement),
         );
@@ -229,7 +228,7 @@ final readonly class Uninstalls
             $said = [
                 self::text($thing, WireField::What),
                 self::text($thing, WireField::Why),
-                self::text($thing, UninstallField::ByHand),
+                self::text($thing, WireBackup::ByHand),
             ];
 
             $outside[] = self::flag($thing, WireField::Found)
@@ -297,7 +296,7 @@ final readonly class Uninstalls
             $left[] = SomethingLeftBehind::named(
                 self::text($thing, WireField::Name),
                 self::text($thing, WireField::Why),
-                self::text($thing, UninstallField::ByHand),
+                self::text($thing, WireBackup::ByHand),
             );
         }
 

@@ -28,7 +28,7 @@ func aStallIsWaitedOutForTenSeconds() {
     #expect(PlaybackRule.givesUp(stalledFor: 10))
 }
 
-@Test("a door's refusal, a library that did not answer, an unservable format and anything else are told apart")
+@Test("a refusal, a silent library, an unservable format and anything else are told apart")
 func whyPlaybackStoppedIsToldApart() {
     for refused in [401, 403, 404, 410] {
         #expect(PlaybackRule.why(status: refused) == .refused)

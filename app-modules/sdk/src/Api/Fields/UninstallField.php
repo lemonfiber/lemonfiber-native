@@ -33,23 +33,14 @@ enum UninstallField: string implements NamesAWireField
     /** What lemonfiber cannot remove, each with how to remove it by hand. */
     case Outside = 'outside';
 
-    /** How to remove something by hand on this platform. */
-    case ByHand = 'by_hand';
-
     /** Whether every source a removal needed answered. */
     case Complete = 'complete';
 
     /** Whether the data location is on a network share or a drive that unplugs. */
     case Volume = 'volume';
 
-    /** Whether a copy is taken before configuration is destroyed, and how. */
-    case Backup = 'backup';
-
     /** The backups a removal leaves, before it and after. */
     case Backups = 'backups';
-
-    /** The archive made last, by its path. */
-    case Newest = 'newest';
 
     /** Which of the four sorts of thing one line is. */
     case Sort = 'sort';

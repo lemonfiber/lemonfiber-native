@@ -137,8 +137,7 @@ function aReadingOfTakingItOff(
             ),
             volume: $volume,
             copyFirst: $copyFirst,
-            backups: $backups,
-        ),
+        )->leaving($backups ?? TheBackupsThatStay::none()),
         $confidence ?? HowMuchWasRead::everything(),
         sprintf('%s-3-lines', $tier->value),
     );

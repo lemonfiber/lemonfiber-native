@@ -186,7 +186,7 @@ it('refuses a secret flag that is missing or not a yes or no, rather than callin
 function whatForgettingWouldTake(array $data): string
 {
     $takes = WhatIsStored::in(storedSaying($data))->takes();
-    $services = array_map(static fn(AServicesOwnFiles $one): string => sprintf('%s at %s', $one->service()->named(), implode(',', $one->at())), $takes->services());
+    $services = array_map(static fn(AServicesOwnFiles $one): string => sprintf('%s at %s', $one->service()->named(), implode(',', [...$one])), [...$takes]);
     $running = $takes->running()->either(
         told: static fn(Services $running): TheWordCarriedOut => new TheWordCarriedOut(implode(',', array_map(static fn(ServiceId $one): string => $one->named(), iterator_to_array($running, preserve_keys: false)))),
         untold: static fn(): TheWordCarriedOut => new TheWordCarriedOut('cannot tell'),

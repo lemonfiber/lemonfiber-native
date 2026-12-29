@@ -16,8 +16,8 @@ final readonly class HowWhatForgettingTakesReads
     {
         $services = [];
 
-        foreach ($takes->services() as $one) {
-            foreach ($one->at() as $where) {
+        foreach ($takes as $one) {
+            foreach ($one as $where) {
                 $services[] = new ARootAsShown(where: $where, what: $one->service()->named());
             }
         }

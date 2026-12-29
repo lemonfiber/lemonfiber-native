@@ -175,6 +175,8 @@ it('a value the stack sends beside a secret never reaches the glass', function (
             'kept' => [['what' => 'The VPN credentials', 'at' => '/srv/lemonfiber/secrets/vpn', 'why' => 'So the tunnel can be raised', 'secret' => true, 'value' => $leaked]],
             'beside' => [],
             'removal' => ['state' => 'not-asked'],
+            'services' => [],
+            'backup' => 'No backup is made.',
         ],
     ];
     // Destroyed first, because `MockClient::global()` is `??=` and every

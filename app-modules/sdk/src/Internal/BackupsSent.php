@@ -12,9 +12,8 @@ use function is_array;
 
 use Modules\Kernel\Api\TheBackupsThatStay;
 use Modules\Kernel\Api\UninstallSaysNothing;
-use Modules\Sdk\Api\Fields\ArchivesField;
-use Modules\Sdk\Api\Fields\UninstallField;
 use Modules\Sdk\Api\NamesAWireField;
+use Modules\Sdk\Api\WireBackup;
 use Modules\Sdk\Api\WireMoment;
 use Modules\Sdk\Api\WireNumber;
 
@@ -38,17 +37,17 @@ final readonly class BackupsSent
             throw $unreadable;
         }
 
-        $newest = array_key_exists(UninstallField::Newest->value, $sent) && $sent[UninstallField::Newest->value] !== null
-            ? Required::text($sent, UninstallField::Newest, $unreadable)
+        $newest = array_key_exists(WireBackup::Newest->value, $sent) && $sent[WireBackup::Newest->value] !== null
+            ? Required::text($sent, WireBackup::Newest, $unreadable)
             : '';
 
         try {
             return TheBackupsThatStay::at(
                 Required::text($sent, WireMoment::At, $unreadable),
-                Required::number($sent, ArchivesField::Archives, $unreadable),
+                Required::number($sent, WireBackup::Archives, $unreadable),
                 Required::number($sent, WireNumber::Bytes, $unreadable),
                 $newest,
-                Required::text($sent, UninstallField::ByHand, $unreadable),
+                Required::text($sent, WireBackup::ByHand, $unreadable),
             );
         } catch (UninstallSaysNothing) {
             throw $unreadable;

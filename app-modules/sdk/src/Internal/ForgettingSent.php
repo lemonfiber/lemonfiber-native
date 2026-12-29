@@ -13,9 +13,9 @@ use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\WhatForgettingTakes;
 use Modules\Kernel\Api\WhatStillRuns;
 use Modules\Sdk\Api\Fields\StoredField;
-use Modules\Sdk\Api\Fields\UninstallField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\StoredIsUnreadable;
+use Modules\Sdk\Api\WireBackup;
 use Modules\Sdk\Api\WireField;
 use Modules\Sdk\Api\WireMoment;
 
@@ -26,7 +26,7 @@ final readonly class ForgettingSent
     public static function in(array $data): WhatForgettingTakes
     {
         return WhatForgettingTakes::said(
-            Required::text($data, UninstallField::Backup, StoredIsUnreadable::missing(UninstallField::Backup)),
+            Required::text($data, WireBackup::Backup, StoredIsUnreadable::missing(WireBackup::Backup)),
             self::running($data),
             BackupsSent::under($data, StoredField::OnlyBackups, StoredIsUnreadable::missing(StoredField::OnlyBackups)),
             ...self::services($data),

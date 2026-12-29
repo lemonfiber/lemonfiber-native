@@ -6,10 +6,16 @@ namespace Modules\Kernel\Api;
 
 use function array_values;
 
+use ArrayIterator;
+use IteratorAggregate;
+use Traversable;
+
 /**
- * What removing everything lemonfiber keeps takes beside the list of it, and what holds it back.
+ * What removing everything lemonfiber keeps takes beside the list of it, each service whose own files go, and what holds it back.
+ *
+ * @implements IteratorAggregate<int, AServicesOwnFiles>
  */
-final readonly class WhatForgettingTakes
+final readonly class WhatForgettingTakes implements IteratorAggregate
 {
     /** @param list<AServicesOwnFiles> $services */
     private function __construct(private array $services, private WhatStillRuns $running, private TheBackupsThatStay $onlyBackups, private string $noBackup) {}
@@ -26,10 +32,10 @@ final readonly class WhatForgettingTakes
         return new self(array_values($services), $running, $onlyBackups, $noBackup);
     }
 
-    /** @return list<AServicesOwnFiles> */
-    public function services(): array
+    /** @return Traversable<int, AServicesOwnFiles> */
+    public function getIterator(): Traversable
     {
-        return $this->services;
+        return new ArrayIterator($this->services);
     }
 
     public function running(): WhatStillRuns

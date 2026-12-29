@@ -34,7 +34,7 @@ class PlaybackRuleTest {
     }
 
     @Test
-    fun `a door's refusal, a library that did not answer, an unservable format and anything else are told apart`() {
+    fun `a refusal, a silent library, an unservable format and anything else are told apart`() {
         for (refused in listOf(401, 403, 404, 410)) {
             assertEquals(WhyPlaybackStopped.REFUSED, PlaybackRule.why(refused))
         }

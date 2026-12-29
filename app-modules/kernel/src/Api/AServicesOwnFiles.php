@@ -6,8 +6,16 @@ namespace Modules\Kernel\Api;
 
 use function array_values;
 
-/** One service whose own files lie in what lemonfiber keeps, and so go with it, with where they are. */
-final readonly class AServicesOwnFiles
+use ArrayIterator;
+use IteratorAggregate;
+use Traversable;
+
+/**
+ * One service whose own files lie in what lemonfiber keeps, and so go with it, with where they are.
+ *
+ * @implements IteratorAggregate<int, string>
+ */
+final readonly class AServicesOwnFiles implements IteratorAggregate
 {
     /** @param list<string> $at */
     private function __construct(private ServiceId $service, private array $at) {}
@@ -22,9 +30,9 @@ final readonly class AServicesOwnFiles
         return $this->service;
     }
 
-    /** @return list<string> */
-    public function at(): array
+    /** @return Traversable<int, string> */
+    public function getIterator(): Traversable
     {
-        return $this->at;
+        return new ArrayIterator($this->at);
     }
 }

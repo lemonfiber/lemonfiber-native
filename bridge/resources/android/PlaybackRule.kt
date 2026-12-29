@@ -108,19 +108,11 @@ public object PlaybackRule {
      * @param status the status the door answered with.
      * @return the closed word for why.
      */
-    public fun why(status: Int): WhyPlaybackStopped {
-        if (status in REFUSALS) {
-            return WhyPlaybackStopped.REFUSED
+    public fun why(status: Int): WhyPlaybackStopped =
+        when (status) {
+            in REFUSALS -> WhyPlaybackStopped.REFUSED
+            in SILENCES -> WhyPlaybackStopped.LIBRARY_SILENT
+            UNSERVABLE -> WhyPlaybackStopped.UNSUPPORTED_FORMAT
+            else -> WhyPlaybackStopped.UNREACHABLE
         }
-
-        if (status in SILENCES) {
-            return WhyPlaybackStopped.LIBRARY_SILENT
-        }
-
-        return if (status == UNSERVABLE) {
-            WhyPlaybackStopped.UNSUPPORTED_FORMAT
-        } else {
-            WhyPlaybackStopped.UNREACHABLE
-        }
-    }
 }

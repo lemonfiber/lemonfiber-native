@@ -247,7 +247,7 @@ return [
         'gone' => 'Gone',
         'nothing_gone' => 'Nothing went',
         'left' => 'Still there: :where',
-        'services' => 'Files of services that go',
+        'services' => 'Services\' own files',
         'no_services' => 'No service keeps files here',
         'only_backups' => 'Only your backups are left, and they go too',
         'still_runs' => 'Stop these first, then look again',

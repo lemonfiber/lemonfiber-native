@@ -30,9 +30,14 @@ final readonly class WhatToKnowFirst
         WhatItCannotTake $outside,
         string $volume = '',
         string $copyFirst = '',
-        ?TheBackupsThatStay $backups = null,
     ): self {
-        return new self($foreign, $coming, $outside, $volume, $copyFirst, $backups ?? TheBackupsThatStay::none());
+        return new self($foreign, $coming, $outside, $volume, $copyFirst, TheBackupsThatStay::none());
+    }
+
+    /** The same, with the backups the removal leaves. */
+    public function leaving(TheBackupsThatStay $backups): self
+    {
+        return new self($this->foreign, $this->coming, $this->outside, $this->volume, $this->copyFirst, $backups);
     }
 
     /** What beneath the data location is not lemonfiber's. */
