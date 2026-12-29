@@ -116,7 +116,7 @@ final readonly class Menders implements Mending
         try {
             return $this->outcome($stack, $session, $job);
         } catch (CertificateWasRefused|RequestFailed $why) {
-            return WhatARefusalMeant::whereItMoved(RefusalCode::Stale, $why, HowAgreedWorkIsGoing::moved(...), HowAgreedWorkIsGoing::met(...));
+            return WhatARefusalMeant::whereItMoved([RefusalCode::Stale], $why, HowAgreedWorkIsGoing::moved(...), HowAgreedWorkIsGoing::met(...));
         } catch (ApiVersionMismatch|Unreachable|UnreadableResponse|UnexpectedKind|OfferIsUnreadable|EffectSaysNothing $why) {
             return HowAgreedWorkIsGoing::met($this->clients->whatStoodInTheWay($stack, $why));
         }

@@ -8,6 +8,7 @@ use function array_map;
 use function count;
 use function expect;
 use function it;
+use function iterator_to_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\AgainstThePins;
@@ -18,6 +19,7 @@ use Modules\Kernel\Api\HowTheNotesStand;
 use Modules\Kernel\Api\HowToUndoIt;
 use Modules\Kernel\Api\Release;
 use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Upkeep;
 use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
 use Modules\Sdk\Api\ChangelogIsUnreadable;
@@ -88,6 +90,7 @@ function whatAStackSaysAboutItsUpkeep(array $changelog = [], array $differently 
         'applied' => [],
         'changes' => [],
         'confirmed' => false,
+        'backs_up' => false,
         'in_flight' => [],
         'offer' => '5f3a9c1e',
         'stack_edits' => [],
@@ -515,6 +518,44 @@ it('refuses a list of moves in place it cannot read', function (string $field, m
     'moved, a move that is not a table' => ['moved', ['jellyfin']],
     'moved, a move that does not say whether it was taken' => ['moved', [['service' => 'jellyfin', 'plugin' => 'plugin-jellyfin']]],
     'moved, a reason that is not text' => ['moved', [['service' => 'jellyfin', 'plugin' => 'plugin-jellyfin', 'taken' => false, 'why' => 7]]],
+]);
+
+/** @return list<string> */
+function theServicesStandingsNamed(Services $services): array
+{
+    return array_map(static fn(ServiceId $service): string => $service->named(), iterator_to_array($services, preserve_keys: false));
+}
+
+it('reads what an update stops, whether for a backup, which answers at the household\'s names and what each plugin stops once more', function (): void {
+    $upkeep = Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: [
+        'backs_up' => true,
+        'interrupts' => ['traefik', 'seerr'],
+        'proxy' => 'traefik',
+        'moves' => [['service' => 'seerr', 'plugin' => 'seerr', 'from' => '0.19.2', 'interrupts' => ['seerr', 'seerr-db']]],
+    ])));
+    $stops = $upkeep->offer()->stops();
+
+    expect(theServicesStandingsNamed($stops->services()))->toBe(['traefik', 'seerr'])
+        ->and(theServicesStandingsNamed($stops->answering()))->toBe(['traefik'])
+        ->and($stops->backsUp())->toBeTrue()
+        ->and(theServicesStandingsNamed([...$upkeep->movesInPlace()][0]->stops()))->toBe(['seerr', 'seerr-db']);
+});
+
+it('reads an update that names nothing it stops as stopping nothing', function (): void {
+    $stops = Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep()))->offer()->stops();
+
+    expect($stops->services()->isEmpty())->toBeTrue()
+        ->and($stops->answering()->isEmpty())->toBeTrue()
+        ->and($stops->backsUp())->toBeFalse();
+});
+
+it('refuses a reading that does not say what it stops readably', function (array $said): void {
+    expect(static fn(): Upkeep => Standings::in(anUpkeepSaying([...whatAStackSaysAboutItsUpkeep(), ...$said])))->toThrow(UpkeepIsUnreadable::class, '`backs_up`');
+})->with([
+    'a backup that is not a flag' => [['backs_up' => 'yes']],
+    'services that are not a list' => [['interrupts' => 'seerr']],
+    'a blank service' => [['interrupts' => [' ']]],
+    'a name that is not text' => [['proxy' => 3]],
 ]);
 
 it('reads each guard an update moved, and none where the stack sent none', function (): void {

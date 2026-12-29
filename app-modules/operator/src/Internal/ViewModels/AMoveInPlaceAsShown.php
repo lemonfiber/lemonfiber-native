@@ -18,6 +18,7 @@ final readonly class AMoveInPlaceAsShown
      * @param string                    $cameWith         the lemonfiber release the replaced copy came with, or empty where the stack named none
      * @param string                    $withdrawnBecause why the replaced copy was withdrawn, in the stack's words, or empty where it was not
      * @param list<AVersionStepAsShown> $steps            each service the update moves to another version
+     * @param list<string>              $stopsOnceMore    each service of its own an update stops once more after the backup
      */
     public function __construct(
         public string $said,
@@ -30,5 +31,6 @@ final readonly class AMoveInPlaceAsShown
         public string $cameWith = '',
         public string $withdrawnBecause = '',
         public array $steps = [],
+        public array $stopsOnceMore = [],
     ) {}
 }

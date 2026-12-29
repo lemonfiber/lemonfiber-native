@@ -48,19 +48,38 @@ return [
         'unsupported' => 'Deze machine heeft geen servicebeheer dat lemonfiber instelt',
     ],
 
+    'stopped_working' => '{1} Eén ding werkt niet meer op tijd|[2,*] :count dingen werken niet meer op tijd',
+    'wakes' => [
+        'late' => 'Werkt niet meer op tijd',
+        'on-time' => 'Werkt op tijd',
+        'unknown' => 'Of het op tijd werkt, is niet bekend',
+        'last_completed' => 'Het deed zijn werk voor het laatst :ago',
+        'never' => 'Het heeft zijn werk nog niet gedaan',
+        'missed' => 'De laatste poging, :ago, leverde niets op: :why',
+        'guards' => 'Bewaakt: :forms',
+        'goes_on_guarding' => 'Het blijft bewaken: :forms',
+        'unguarded' => 'Je dataschijf wordt op dat moment niet bewaakt.',
+    ],
+
     // Eén commando aan deze machine geven om draaiend te houden, of het
     // terugnemen. Elke knop noemt zijn commando, zodat twee regels nooit
     // dezelfde woorden dragen.
     'handing_over' => [
         'install' => ':name draaiend houden',
+        'start' => ':name starten',
+        'restart' => ':name stoppen en starten',
         'remove' => 'Stop met :name',
     ],
     'handing_over_asked' => [
         'install' => ':name draaiend houden op deze machine?',
+        'start' => ':name starten?',
+        'restart' => ':name stoppen en weer starten?',
         'remove' => ':name niet langer draaiend houden?',
     ],
     'handing_over_means' => [
         'install' => 'Het servicebeheer van de machine wordt gevraagd het te draaien. De stack zegt daarna of het gestart is en waar het wegschrijft wat het zegt.',
+        'start' => ':name wordt op deze machine gestart.',
+        'restart' => ':name wordt op deze machine gestopt en weer gestart.',
         'remove' => 'Het draait dan alleen zolang een terminal het vasthoudt, en elk bestand dat de installatie maakte wordt teruggenomen.',
     ],
 

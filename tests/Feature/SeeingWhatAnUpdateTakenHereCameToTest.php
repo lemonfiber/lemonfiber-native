@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\AMoveInPlace;
 use Modules\Kernel\Api\AnOffer;
+use Modules\Kernel\Api\AnUpdateOnOffer;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\HowAgreedWorkIsGoing;
@@ -18,6 +19,7 @@ use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheMovesInPlace;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\Upkeep;
+use Modules\Kernel\Api\WhatAnUpdateStops;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
@@ -284,7 +286,7 @@ it('an obstacle meaning the session ended renders the sign-in', function (): voi
 /** The evening's update, offered under the name the reading gave it. */
 function anEveningOfferedByName(): Upkeep
 {
-    return TheUpkeepScreenOfTheLoft::anEveningWorthSpending()->offering(AnOffer::named(AStackThatKeepsCurrent::THE_OFFER));
+    return TheUpkeepScreenOfTheLoft::anEveningWorthSpending()->offering(AnUpdateOnOffer::under(AnOffer::named(AStackThatKeepsCurrent::THE_OFFER), WhatAnUpdateStops::nothing()));
 }
 
 /** A stack offering that update, which refuses the yes because what it would apply moved. */

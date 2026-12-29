@@ -44,6 +44,8 @@ function whatALoftStores(): array
             ['what' => 'Sonarr\'s settings', 'at' => '/srv/lemonfiber/config/sonarr', 'why' => 'So Sonarr starts as it was left', 'secret' => false],
         ],
         'beside' => [['what' => '/srv/media', 'why' => 'Your library']],
+        'services' => [['service' => 'sonarr', 'at' => ['/srv/lemonfiber/config/sonarr']]],
+        'backup' => 'A removal makes no backup. To keep what it takes, run lemonfiber backup first.',
         'removal' => ['state' => 'not-asked'],
     ];
 }

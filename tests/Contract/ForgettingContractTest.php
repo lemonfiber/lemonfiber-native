@@ -67,6 +67,8 @@ function whatAStackSaysOfForgetting(array $removal = ['state' => 'unconfirmed'])
         'roots' => [['at' => '/srv/lemonfiber', 'what' => 'Everything the stack writes']],
         'kept' => [['what' => 'The VPN credentials', 'at' => '/srv/lemonfiber/secrets/vpn', 'why' => 'So the tunnel can be raised', 'secret' => true]],
         'beside' => [],
+        'services' => [],
+        'backup' => 'A removal makes no backup. To keep what it takes, run lemonfiber backup first.',
         'removal' => $removal,
     ]];
 }

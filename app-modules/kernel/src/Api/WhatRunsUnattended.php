@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_filter;
 use function array_values;
 
 use ArrayIterator;
@@ -168,6 +169,12 @@ final readonly class WhatRunsUnattended implements IteratorAggregate
         }
 
         return WhatDidNotComeBack::these(...$missing);
+    }
+
+    /** How many the stack says stopped doing their work on time. */
+    public function late(): int
+    {
+        return count(array_filter($this->commands, static fn(Unattended $command): bool => $command->isLate()));
     }
 
     public function count(): int

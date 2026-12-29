@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatRunsUnattended;
@@ -48,12 +49,12 @@ final readonly class HowHostingReads
      * that dropped a row could never quietly turn a machine that lost two
      * services into one that lost one.
      */
-    public function this(WhatRunsUnattended $running): WhatKeepsRunningTurnedOutToBe
+    public function this(WhatRunsUnattended $running, Instant $now): WhatKeepsRunningTurnedOutToBe
     {
         $rows = [];
 
         foreach ($running as $one) {
-            $rows[] = new HowAnUnattendedCommandReads()->in($one);
+            $rows[] = new HowAnUnattendedCommandReads()->in($one, $now);
         }
 
         return new WhatKeepsRunningTurnedOutToBe(
@@ -65,6 +66,7 @@ final readonly class HowHostingReads
             missing: $running->didNotComeBack()->count(),
             handsOver: $running->whatKeepsThem()->configuresAnything(),
             notOffered: $running->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
+            late: $running->late(),
         );
     }
 

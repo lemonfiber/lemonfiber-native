@@ -5,11 +5,16 @@ declare(strict_types=1);
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\Form;
+use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\HandingOver;
 use Modules\Kernel\Api\Hosting;
 use Modules\Kernel\Api\HostingAgreed;
+use Modules\Kernel\Api\HowItHasBeenWaking;
 use Modules\Kernel\Api\HowItIsHosted;
+use Modules\Kernel\Api\HowItWakes;
 use Modules\Kernel\Api\HowTheHandoverWent;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
@@ -22,6 +27,7 @@ use Modules\Kernel\Api\Unattended;
 use Modules\Kernel\Api\WhatKeepsItRunning;
 use Modules\Kernel\Api\WhatRunsUnattended;
 use Modules\Kernel\Api\WhatTheHandoverDid;
+use Modules\Kernel\Api\WhenItSays;
 use Modules\Sdk\Api\Keepers;
 use Modules\Sdk\Api\PinnedClients;
 use Saloon\Http\Faking\MockClient;
@@ -101,13 +107,13 @@ function whatAHostingMachineSends(string $standingOfTheSecond = 'orphaned'): arr
                 [
                     'name' => 'Watching the library',
                     'command' => 'lemonfiber watch --all',
-                    'guarantees' => 'New files are noticed',
+                    'guarantees' => 'New files are noticed', 'takes_forms' => false,
                     'standing' => 'hosted',
                 ],
                 [
                     'name' => 'Seeding what you share',
                     'command' => 'lemonfiber seed',
-                    'guarantees' => 'Torrents keep seeding',
+                    'guarantees' => 'Torrents keep seeding', 'takes_forms' => false,
                     'standing' => $standingOfTheSecond,
                     'missing' => '/usr/local/bin/lemonfiber',
                 ],
@@ -134,7 +140,7 @@ function whatAnUnsupportedMachineSends(bool $saysWhatToDoInstead = true): array
             [
                 'name' => 'Watching the library',
                 'command' => 'lemonfiber watch --all',
-                'guarantees' => 'New files are noticed',
+                'guarantees' => 'New files are noticed', 'takes_forms' => false,
                 'standing' => 'unsupported',
             ],
         ],
@@ -354,7 +360,7 @@ function whatAHandoverSends(array $changed = [], array $row = [], string ...$lef
     $theRow = [
         'name' => 'watch',
         'command' => 'lemonfiber watch',
-        'guarantees' => 'stops the stack if the data location disappears',
+        'guarantees' => 'stops the stack if the data location disappears', 'takes_forms' => false,
         'standing' => 'hosted',
         'definition' => '/home/me/.config/systemd/user/lemonfiber-watch.service',
         'runs' => '/usr/local/bin/lemonfiber watch media',
@@ -377,7 +383,7 @@ function whatAHandoverSends(array $changed = [], array $row = [], string ...$lef
             [
                 'name' => 'expiring',
                 'command' => 'lemonfiber household expiring',
-                'guarantees' => 'closes requests nobody has ruled on',
+                'guarantees' => 'closes requests nobody has ruled on', 'takes_forms' => false,
                 'standing' => 'not-hosted',
             ],
             array_diff_key($theRow, array_flip(theLeftOutUnder('row', $leftOut))),
@@ -644,3 +650,85 @@ it('stands in for a machine answering a handing over with payloads the contract 
             ->toBe([], sprintf("The payload this suite stands in for %s with is not one a stack would send.\n", $which));
     }
 });
+
+/** How each command has been waking and what it guards, as lines. */
+function howTheyWakeIn(Hosting $hosting): string
+{
+    return $hosting->keptRunningOn(aStackThatKeepsThingsRunning(), theSessionHostingIsAskedWith())->either(
+        keeps: static function (WhatRunsUnattended $running): TheWordCarriedOut {
+            $said = [];
+
+            foreach ($running as $command) {
+                $forms = [];
+
+                foreach ($command->guards() as $form) {
+                    $forms[] = $form->named();
+                }
+
+                $said[] = sprintf('%s [%s]', $command->wakes(howOneCommandWakes(...), static fn(): TheWordCarriedOut => new TheWordCarriedOut('says nothing'))->said, implode(',', $forms));
+            }
+
+            return new TheWordCarriedOut(implode(' | ', $said));
+        },
+        met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
+    )->said;
+}
+
+/** How one command has been waking, as a line. */
+function howOneCommandWakes(HowItHasBeenWaking $waking): TheWordCarriedOut
+{
+    $when = static fn(WhenItSays $moment): string => $moment->either(
+        at: static fn(Instant $at): TheWordCarriedOut => new TheWordCarriedOut((string) $at->epochSeconds()),
+        unsaid: static fn(): TheWordCarriedOut => new TheWordCarriedOut('never'),
+    )->said;
+
+    return new TheWordCarriedOut(sprintf('%s last %s missed %s %s', $waking->state()->value, $when($waking->lastCompleted()), $when($waking->missedAt()), $waking->missedWhy()));
+}
+
+/** A listing whose first command wakes as a case says, beside one that says nothing of it. */
+function aMachineWhoseGuardWakes(mixed $wakes, mixed $forms = ['library', 'tv']): MockResponse
+{
+    $row = ['name' => 'watch', 'command' => 'lemonfiber watch', 'guarantees' => 'stops the stack', 'takes_forms' => false, 'standing' => 'hosted'];
+
+    return MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'hosting', 'data' => [
+        'rehearsed' => false,
+        'manager' => 'launchd',
+        'commands' => [[...$row, 'wakes' => $wakes, 'forms' => $forms], [...$row, 'name' => 'boot'], [...$row, 'name' => 'upkeep', 'wakes' => null, 'forms' => null]],
+    ]]));
+}
+
+it('comes away with how a command has been waking, why its last try came to nothing, and the forms a guard guards', function (): void {
+    $wakes = ['every_s' => 60, 'grace_s' => 600, 'state' => 'late', 'last_completed' => 1_790_000_000, 'missed' => ['at' => 1_790_000_060, 'why' => 'the drive did not answer']];
+    $command = static fn(string $name): Unattended => Unattended::called($name, 'lemonfiber watch', 'stops the stack', HowItIsHosted::Hosted);
+    $waking = HowItHasBeenWaking::comingToNothing(HowItHasBeenWaking::told(HowItWakes::Late, WhenItSays::at(Instant::atEpochSeconds(1_790_000_000))), Instant::atEpochSeconds(1_790_000_060), 'the drive did not answer');
+    $running = WhatRunsUnattended::keptBy(WhatKeepsItRunning::Launchd, $command('watch')->waking($waking)->guarding(Forms::these(Form::called('library'), Form::called('tv'))), $command('boot'), $command('upkeep'));
+
+    MockClient::destroyGlobal();
+    MockClient::global([aMachineWhoseGuardWakes($wakes)]);
+
+    foreach ([new Keepers(new PinnedClients(), SequencedEntropy::counting()), AStackThatHosts::with($running)] as $hosting) {
+        expect(howTheyWakeIn($hosting))->toBe('late last 1790000000 missed 1790000060 the drive did not answer [library,tv] | says nothing [] | says nothing []');
+    }
+});
+
+it('reads a state this app has no word for as one, and a command that never did its work as never', function (): void {
+    MockClient::destroyGlobal();
+    MockClient::global([aMachineWhoseGuardWakes(['every_s' => 60, 'grace_s' => 600, 'state' => 'dozing'])]);
+
+    expect(howTheyWakeIn(new Keepers(new PinnedClients(), SequencedEntropy::counting())))->toStartWith('something last never missed never');
+});
+
+it('how a command wakes that this app cannot read is an answer it could not read', function (mixed $wakes, mixed $forms): void {
+    MockClient::destroyGlobal();
+    MockClient::global([aMachineWhoseGuardWakes($wakes, $forms)]);
+
+    expect(howTheyWakeIn(new Keepers(new PinnedClients(), SequencedEntropy::counting())))->toBe(KindOfObstacle::AnswerCouldNotBeRead->name);
+})->with([
+    'not a table' => ['late', null],
+    'nothing in it' => [[], null],
+    'no state' => [['last_completed' => 1_790_000_000], null],
+    'a moment in words' => [['state' => 'late', 'last_completed' => 'yesterday'], null],
+    'a miss without why' => [['state' => 'late', 'missed' => ['at' => 1_790_000_000]], null],
+    'forms that are not a list' => [null, 'library'],
+    'a form with no name' => [null, ['library', ' ']],
+]);

@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use Modules\Kernel\Api\HowItHasBeenWaking;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Unattended;
+use Modules\Operator\Internal\ViewModels\HowItWakesAsShown;
 use Modules\Operator\Internal\ViewModels\WhatOneUnattendedCommandSays;
 
 /**
  * One long-running command, as the row a screen lists it on.
  *
- * `F2` — the command is the only argument, so a row is read in a test by
- * stating one command and nothing else.
+ * `F2` — the command and the moment ages are measured against are the only
+ * arguments, so a row is read in a test by stating the two.
  */
 final readonly class HowAnUnattendedCommandReads
 {
@@ -29,9 +32,19 @@ final readonly class HowAnUnattendedCommandReads
      * two arms answer, rather than guessing from a field that might have
      * arrived blank.
      */
-    public function in(Unattended $command): WhatOneUnattendedCommandSays
+    public function in(Unattended $command, Instant $now): WhatOneUnattendedCommandSays
     {
         $standing = $command->standing();
+        $guards = [];
+
+        foreach ($command->guards() as $form) {
+            $guards[] = $form->named();
+        }
+
+        $wakes = $command->wakes(
+            waking: static fn(HowItHasBeenWaking $waking): HowItWakesAsShown => new HowACommandWakesReads()->in($waking, $now),
+            unsaid: HowItWakesAsShown::saysNothing(...),
+        );
 
         return $command->missing(
             gone: static fn(string $where): WhatOneUnattendedCommandSays => new WhatOneUnattendedCommandSays(
@@ -40,6 +53,10 @@ final readonly class HowAnUnattendedCommandReads
                 guarantees: $command->guarantees(),
                 standingSaid: $standing->saidOnTheScreen(),
                 missing: $where,
+                installs: $command->whatAnInstallDoes(),
+                guards: $guards,
+                wakes: $wakes,
+                asksWhichForms: $command->asksWhichForms(),
             ),
             nothing: static fn(): WhatOneUnattendedCommandSays => new WhatOneUnattendedCommandSays(
                 name: $command->name(),
@@ -47,6 +64,10 @@ final readonly class HowAnUnattendedCommandReads
                 guarantees: $command->guarantees(),
                 standingSaid: $standing->saidOnTheScreen(),
                 missing: '',
+                installs: $command->whatAnInstallDoes(),
+                guards: $guards,
+                wakes: $wakes,
+                asksWhichForms: $command->asksWhichForms(),
             ),
         );
     }

@@ -21,14 +21,21 @@ return [
         'restore' => 'Kan ongedaan worden gemaakt door de eerst gemaakte momentopname terug te zetten',
     ],
     'about_to_take' => 'Op het punt de diensten bij te werken',
-    'would_change' => '{1} Eén dienst stopt en start opnieuw|[2,*] :count diensten stoppen en starten opnieuw',
+    'would_change' => '{1} Eén dienst gaat naar een andere versie|[2,*] :count diensten gaan naar een andere versie',
     'changes_nothing' => 'Deze release verandert geen enkele dienst op deze machine.',
 
     // Voor het ja gezegd, en bij de diensten waar het over gaat. Het ongedaan
     // maken van de update zet de rest terug en deze niet.
     'cannot_be_put_back' => '{1} Eén hiervan kan niet worden teruggedraaid|[2,*] :count hiervan kunnen niet worden teruggedraaid',
     'cannot_be_put_back_after' => 'De update later ongedaan maken draait dit niet terug.',
-    'backs_up_first' => 'De stack stopt terwijl er een momentopname wordt gemaakt. Daarna start weer wat draaide.',
+    'stops' => [
+        'heading' => 'Wat stopt',
+        'for_the_backup' => 'Alles hieronder stopt terwijl de kopie wordt gemaakt. Elk start daarna weer, tenzij een plugin die plek inneemt.',
+        'for_a_move' => 'Elk hiervan stopt, en de plugin start op die plek.',
+        'once_more' => 'Stopt na de kopie nog een keer: :services',
+        'the_names' => ':service antwoordt op de namen die je huishouden opent. Zolang die stilstaat, antwoordt geen ervan.',
+        'this_phone' => 'Een telefoon die de stack via zo\'n naam bereikt, raakt hem zolang ook kwijt.',
+    ],
     'take_it' => 'De stack bijwerken',
     'take_them' => '{1} 1 dienst bijwerken|[2,*] :count diensten bijwerken',
     'last_update' => 'De laatste update',

@@ -14,6 +14,7 @@ use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\HostingInstallAction;
 use Lemonfiber\Sdk\Generated\HostingRemoveAction;
 use Modules\Kernel\Api\Entropy;
+use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\HandingOver;
 use Modules\Kernel\Api\Hosting;
 use Modules\Kernel\Api\HostingAgreed;
@@ -62,6 +63,9 @@ use Modules\Sdk\Internal\WhoseYes;
  * answer would send an operator to check their network. A refused session and
  * a refused account stay the obstacles {@see WhatARefusalMeant} names.
  *
+ * **An install names forms only where the operator chose them**, which is a
+ * guard's first. A guard installed again keeps the forms it guards.
+ *
  * **The key that names an attempt is minted at the moment of sending**, for
  * {@see Supervisors}' reason, and nothing here keeps it.
  */
@@ -96,7 +100,7 @@ final readonly class Keepers implements Hosting
         try {
             $envelope = $client->act(
                 match ($agreed->doing()) {
-                    HandingOver::Install => new HostingInstallAction(kept: $agreed->named()),
+                    HandingOver::Install => new HostingInstallAction(forms: $this->named($agreed->forms()), kept: $agreed->named()),
                     HandingOver::Remove => new HostingRemoveAction(kept: $agreed->named()),
                 },
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
@@ -109,5 +113,21 @@ final readonly class Keepers implements Hosting
         } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|HostingIsUnreadable $why) {
             return HowTheHandoverWent::met($this->clients->whatStoodInTheWay($stack, $why));
         }
+    }
+
+    /**
+     * Each form by its name, in the order chosen.
+     *
+     * @return list<string>
+     */
+    private function named(Forms $forms): array
+    {
+        $named = [];
+
+        foreach ($forms as $form) {
+            $named[] = $form->named();
+        }
+
+        return $named;
     }
 }

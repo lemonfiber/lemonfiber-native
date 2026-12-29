@@ -330,7 +330,7 @@ it('names every family of refusal the SDK raises', function (): void {
 function whatTheRefusalOfAMovedYesSaid(RefusalCode $moved, CertificateWasRefused|RequestFailed $why): string
 {
     return WhatARefusalMeant::whereItMoved(
-        $moved,
+        [RefusalCode::Stale, $moved],
         $why,
         refused: static fn(ARefusalInItsWords $words): TheWordCarriedOut => new TheWordCarriedOut(sprintf('moved: %s', $words->summary())),
         met: static fn(Obstacle $obstacle): TheWordCarriedOut => new TheWordCarriedOut($obstacle->kind()->name),
@@ -339,6 +339,7 @@ function whatTheRefusalOfAMovedYesSaid(RefusalCode $moved, CertificateWasRefused
 
 it('reads a yes refused with the code it is told means moved in the stack\'s words, and any other as what was met', function (): void {
     expect(whatTheRefusalOfAMovedYesSaid(RefusalCode::UpdateMoved, refusedFor(RefusalCode::UpdateMoved)))->toBe('moved: The stack said no.')
+        ->and(whatTheRefusalOfAMovedYesSaid(RefusalCode::UpdateMoved, refusedFor(RefusalCode::Stale)))->toBe('moved: The stack said no.')
         ->and(whatTheRefusalOfAMovedYesSaid(RefusalCode::UpdateMoved, refusedFor(RefusalCode::RestartMoved)))->toBe(KindOfObstacle::StackRefused->name)
         ->and(whatTheRefusalOfAMovedYesSaid(RefusalCode::UpdateMoved, CertificateWasRefused::whenAsking('/api/actions/update', str_repeat('b', 64), str_repeat('a', 64))))
         ->toBe(KindOfObstacle::StackIsNotTheOnePaired->name);

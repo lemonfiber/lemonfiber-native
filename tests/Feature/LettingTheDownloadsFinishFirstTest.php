@@ -17,6 +17,7 @@ use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Setting;
 use Modules\Kernel\Api\Settings;
 use Modules\Kernel\Api\Stance;
+use Modules\Kernel\Api\TakingAnUpdate;
 use Modules\Kernel\Api\WhatAChangeComesTo;
 use Modules\Kernel\Api\WhatASettingHolds;
 use Modules\Kernel\Api\WhatAStopReaches;
@@ -233,6 +234,27 @@ it('takes an update at once where it goes ahead now, and forgets what was coming
 
     expect($forgotten)->toBeNull()
         ->and($keeping->taken()[0]->waiting())->toBe(WhetherToWait::GoAheadNow);
+});
+
+it('names a download that started after the question once the stack refused the update over it, and may interrupt it only with the next yes', function (): void {
+    $keeping = AStackThatKeepsCurrent::whichTook(TheUpkeepScreenOfTheLoft::anEveningWorthSpending(), HowAgreedWorkIsGoing::moved(
+        ARefusalInItsWords::said('A download is still running', 'The update would interrupt it.', WhatTheRefusalNamed::nothing()),
+    ));
+    $comingDown = AStackThatSaysWhatIsComingDown::nothing();
+    $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen($keeping, comingDown: $comingDown);
+    $screen->answer();
+    $screen->wouldYouLike();
+    $screen->agree();
+    $comingDown->nowBringingDown(ADownloadItWouldInterrupt::inFlight('A film', HowADownloadComes::Usenet, 40));
+    $screen->whileItRuns();
+    $refused = WhatTheDeviceWouldDraw::by($screen)->said();
+    $screen->wouldYouLike();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+    $screen->agree('go_ahead_now');
+
+    expect($refused)->toContain('A download is still running', 'The update would interrupt it.')
+        ->and($drawn)->toContain(__('health.coming.line', ['name' => 'A film', 'progress' => 40, 'by' => Catalogue::words()->for('health.coming.by.usenet')]))
+        ->and(array_map(static fn(TakingAnUpdate $yes): bool => $yes->interrupts(), $keeping->taken()))->toBe([false, true]);
 });
 
 it('offers letting the downloads a change interrupts finish, and writes at once where it goes ahead now', function (): void {

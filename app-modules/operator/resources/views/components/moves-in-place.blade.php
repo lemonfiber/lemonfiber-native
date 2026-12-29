@@ -28,6 +28,10 @@
             {{-- It moves no service to another version, or the stack did not read which. --}}
         @endforelse
 
+        @if ($move->stopsOnceMore !== [])
+            <x-operator::note>{{ __('updates.stops.once_more', ['services' => implode(', ', $move->stopsOnceMore)]) }}</x-operator::note>
+        @endif
+
         @if ($move->owesAReason && $move->because !== '')
             <x-operator::note>{{ $move->because }}</x-operator::note>
         @elseif ($move->owesAReason)

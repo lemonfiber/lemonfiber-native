@@ -31,7 +31,7 @@ final readonly class Upkeep
         private HowTheNotesStand $notes,
         private TheStackEdits $edits,
         private ?Release $inUse,
-        private AnOffer $offer,
+        private AnUpdateOnOffer $offer,
         private TheMovesInPlace $moves,
         private WhatBecameOfTheMovesInPlace $moved,
         private WhatBecameOfTheMovesInPlace $guards,
@@ -54,7 +54,7 @@ final readonly class Upkeep
         HowTheNotesStand $notes,
         TheStackEdits $edits,
     ): self {
-        return new self($pins, $history, $changing, $cannotBePutBack, $went, $notes, $edits, null, AnOffer::none(), TheMovesInPlace::none(), WhatBecameOfTheMovesInPlace::none(), WhatBecameOfTheMovesInPlace::none());
+        return new self($pins, $history, $changing, $cannotBePutBack, $went, $notes, $edits, null, AnUpdateOnOffer::under(AnOffer::none(), WhatAnUpdateStops::nothing()), TheMovesInPlace::none(), WhatBecameOfTheMovesInPlace::none(), WhatBecameOfTheMovesInPlace::none());
     }
 
     /** The same reading, where the stack named the release that is running. */
@@ -63,8 +63,8 @@ final readonly class Upkeep
         return new self($this->pins, $this->history, $this->changing, $this->cannotBePutBack, $this->went, $this->notes, $this->edits, $inUse, $this->offer, $this->moves, $this->moved, $this->guards);
     }
 
-    /** The same reading, under the name the stack gave what it offers, which a yes to it carries back. */
-    public function offering(AnOffer $offer): self
+    /** The same reading, offering this: the name a yes carries back, and what taking it stops. */
+    public function offering(AnUpdateOnOffer $offer): self
     {
         return new self($this->pins, $this->history, $this->changing, $this->cannotBePutBack, $this->went, $this->notes, $this->edits, $this->inUse, $offer, $this->moves, $this->moved, $this->guards);
     }
@@ -99,8 +99,8 @@ final readonly class Upkeep
         return $this->moved;
     }
 
-    /** The name the stack gave what it offers, or none. */
-    public function offer(): AnOffer
+    /** What it offers: the name a yes carries back, or none, and what taking it stops. */
+    public function offer(): AnUpdateOnOffer
     {
         return $this->offer;
     }

@@ -11,6 +11,8 @@ enum WhatFindingTheHouseMet: string
 {
     case CodeUnreadable = 'code_unreadable';
 
+    case OutsideTheApp = 'outside_the_app';
+
     case LinkUnusable = 'link_unusable';
 
     case NotThisHouse = 'not_this_house';
@@ -28,7 +30,7 @@ enum WhatFindingTheHouseMet: string
     {
         return match ($this) {
             self::LinkUnusable, self::NotThisHouse => InTheWayInsWords::askingForANewInvitation(),
-            self::CodeUnreadable, self::NotKept => InTheWayInsWords::remedy($this->value),
+            self::CodeUnreadable, self::OutsideTheApp, self::NotKept => InTheWayInsWords::remedy($this->value),
         };
     }
 }

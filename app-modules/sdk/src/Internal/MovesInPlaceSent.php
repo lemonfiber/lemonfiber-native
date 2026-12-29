@@ -15,14 +15,18 @@ use Modules\Kernel\Api\AMoveInPlace;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\AVersionStep;
 use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\TheCopyInstalled;
 use Modules\Kernel\Api\TheMovesInPlace;
 use Modules\Kernel\Api\TheVersionSteps;
+use Modules\Kernel\Api\WhatAnUpdateStops;
 use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
+use Modules\Sdk\Api\Fields\UpdateField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginWireField;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireList;
 use Modules\Sdk\Api\WireMoment;
 
 /**
@@ -84,6 +88,22 @@ final readonly class MovesInPlaceSent
     }
 
     /**
+     * What an update stops, whether it backs the stack up, and which service answers at the household's names.
+     *
+     * @param array<array-key, mixed> $data
+     */
+    public static function stopped(array $data, InvalidArgumentException $refused): WhatAnUpdateStops
+    {
+        $answering = Optional::text($data, UpdateField::Proxy, $refused);
+        $stops = WhatAnUpdateStops::these(
+            self::stops($data, WireList::Interrupts, $refused),
+            $answering === '' ? Services::none() : Services::these(ServiceId::called($answering)),
+        );
+
+        return Required::flag($data, UpdateField::BacksUp, $refused) ? $stops->forABackup() : $stops;
+    }
+
+    /**
      * Each move listed under `$field`, as a list of what became of it.
      *
      * @param array<array-key, mixed> $data
@@ -138,7 +158,23 @@ final readonly class MovesInPlaceSent
             $move->installed()->version(),
             Optional::text($row, PluginWireField::ShippedIn, $refused),
             Optional::text($row, WireField::Withdrawn, $refused),
-        )->moving(self::steps($row, $refused)));
+        )->moving(self::steps($row, $refused)))->stopping(self::stops($row, WireList::Interrupts, $refused));
+    }
+
+    /**
+     * The services listed under `$field`, or none where it was not sent.
+     *
+     * @param array<array-key, mixed> $data
+     */
+    private static function stops(array $data, NamesAWireField $field, InvalidArgumentException $refused): Services
+    {
+        $services = [];
+
+        foreach (Optional::rows($data, $field, $refused) as $service) {
+            $services[] = Required::isText($service) ? ServiceId::called($service) : throw $refused;
+        }
+
+        return Services::these(...$services);
     }
 
     /**

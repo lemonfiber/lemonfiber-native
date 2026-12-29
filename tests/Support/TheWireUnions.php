@@ -43,6 +43,7 @@ use Modules\Kernel\Api\HowItIsHosted;
 use Modules\Kernel\Api\HowItsLastRunWent;
 use Modules\Kernel\Api\HowItStands;
 use Modules\Kernel\Api\HowItStopped;
+use Modules\Kernel\Api\HowItWakes;
 use Modules\Kernel\Api\HowItWasReached;
 use Modules\Kernel\Api\HowLemonfiberWasInstalled;
 use Modules\Kernel\Api\HowMuchItMatters;
@@ -208,6 +209,7 @@ final readonly class TheWireUnions
         HowThePluginCatalogueStands::class => 'state',
 
         HowItIsHosted::class => 'standing',
+        HowItWakes::class => 'state',
         WhatKeepsItRunning::class => 'manager',
         HowFarItGoesBack::class => 'reversal',
         WhatLemonfiberAsksFor::class => 'reach',

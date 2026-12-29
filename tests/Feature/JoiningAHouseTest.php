@@ -131,7 +131,7 @@ it('keeps the house a scanned code names under the household name, and moves on 
 
 it('stays on the first step and says so when what was scanned is not a code for a new phone', function (): void {
     $stacks = StacksInMemory::working();
-    $screen = theWayIn(ACameraInMemory::reading('https://example.org/not-a-code'), stacks: $stacks);
+    $screen = theWayIn(ACameraInMemory::reading('not a code'), stacks: $stacks);
 
     $screen->findTheHouse();
 
@@ -140,6 +140,23 @@ it('stays on the first step and says so when what was scanned is not a code for 
         ->and($stacks->holdsAny())->toBeFalse()
         ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('household.joining.code_unreadable'), __('household.joining.code_unreadable_action'));
 });
+
+it('says a web address it scanned opens outside the app, and keeps nothing', function (string $scanned): void {
+    $stacks = StacksInMemory::working();
+    $screen = theWayIn(ACameraInMemory::reading($scanned), stacks: $stacks);
+
+    $screen->findTheHouse();
+
+    expect($screen->at)->toBe(WhereTheWayInIs::FindingTheHouse)
+        ->and($screen->offeredAt)->toBe('')
+        ->and($stacks->holdsAny())->toBeFalse()
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('household.joining.outside_the_app'), __('household.joining.outside_the_app_action'))
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('household.joining.code_unreadable'));
+})->with([
+    'unencrypted, as at home' => ['http://192.168.1.10:5056/i/abc'],
+    'encrypted' => ['https://join.example.org/i/abc'],
+    'in capitals, as some codes are drawn' => ['HTTP://192.168.1.10:5056/I/ABC'],
+]);
 
 it('says why the camera gave nothing back, with the way to put it right', function (): void {
     $screen = theWayIn(ACameraInMemory::answering(WhyNothingWasScanned::TheCameraWasDeclined));
@@ -558,9 +575,10 @@ function aDoorRefusingClaims(KindOfObstacle $kind, ?WhatTheHouseholdWasTold $tol
 }
 
 /** The screen with a password typed into the field it offers. */
-function choosing(JoiningAHouse $screen, string $password = 'a-password-of-twelve'): JoiningAHouse
+function choosing(JoiningAHouse $screen, string $password = 'a-password-of-twelve', ?string $again = null): JoiningAHouse
 {
     $screen->__syncProperty('typed', $password);
+    $screen->__syncProperty('again', $again ?? $password);
 
     return $screen;
 }
@@ -579,8 +597,62 @@ it('asks the person to choose their password where the link carries a claim, and
         ->and($door->namedAs())->toBe('Robin Ash')
         ->and($screen->went)->toBe(HowTheSignInWent::SignedIn)
         ->and($screen->typed)->toBe('')
+        ->and($screen->again)->toBe('')
         ->and($keychain->isHolding(StackId::saidBy(THE_HOUSE)))->toBeTrue()
         ->and($screen->getNavigationIntent()?->uri)->toBe(AStacksScreen::Shelf->forTheStack(StackId::saidBy(THE_HOUSE)));
+});
+
+it('asks for the chosen password twice, and claims nothing while the two are not the same', function (string $again): void {
+    [$screen, $door] = aClaimOpenedAt(ADoorThatWasKnockedOn::openingFor(Session::of('a-session-not-a-secret'), Instant::atEpochSeconds(JOINED_AT * 2), Whose::member('a-member')));
+    $asked = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    choosing($screen, again: $again)->signIn();
+    $differed = WhatTheDeviceWouldDraw::by($screen)->said();
+    $claimsMeanwhile = $door->claims();
+    $left = [$screen->typed, $screen->again];
+    choosing($screen)->signIn();
+
+    expect($asked)->toContain(__('household.joining.chosen_password_again'), __('household.joining.on_your_television'))
+        ->and($differed)->toContain(__('household.joining.not_the_same'), __('household.joining.not_the_same_action'), __('household.joining.choosing'))
+        ->and($claimsMeanwhile)->toBe(0)
+        ->and($left)->toBe(['', ''])
+        ->and($door->claims())->toBe(1)
+        ->and($screen->stoodInTheWay())->toBeNull()
+        ->and($screen->went)->toBe(HowTheSignInWent::SignedIn);
+})->with([
+    'a slip' => ['a-password-of-twelwe'],
+    'a space more' => ['a-password-of-twelve '],
+    'nothing typed there' => [''],
+]);
+
+it('says the two passwords are not the same in place of what the house last said', function (): void {
+    [$screen] = aClaimOpenedAt(aDoorRefusingClaims(KindOfObstacle::ChosenPasswordTooShort, WhatTheHouseholdWasTold::said('That password is too short.', 'Choose one of at least 12 characters.')));
+    choosing($screen, 'short')->signIn();
+
+    choosing($screen, again: 'another-password')->signIn();
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('household.joining.not_the_same'))
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain('That password is too short.');
+});
+
+it('still says how long the house asked to wait where the two passwords typed after it are not the same', function (): void {
+    [$screen, $door] = aClaimOpenedAt(ADoorThatWasKnockedOn::refusingFor(Obstacle::of(KindOfObstacle::TooManyAttempts), WhenToTryAgain::after(HowLong::ofSeconds(45))));
+    choosing($screen)->signIn();
+
+    choosing($screen, again: 'another-password')->signIn();
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('household.joining.not_the_same'), __('connection.try_again_in.seconds', ['count' => 45]))
+        ->and($door->claims())->toBe(1);
+});
+
+it('asks for a password once, and says nothing of a television, where the person signs in with one they have', function (): void {
+    $screen = signingInAs(theWayIn(ACameraInMemory::reading(theCodeForANewPhone())));
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('household.joining.chosen_password_again'), __('household.joining.on_your_television'));
+
+    $screen->signIn();
+
+    expect($screen->went)->toBe(HowTheSignInWent::SignedIn);
 });
 
 it('claims or signs in only as the account the link names, whatever the name field is changed to', function (): void {

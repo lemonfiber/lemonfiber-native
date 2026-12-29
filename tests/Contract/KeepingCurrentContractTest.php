@@ -8,6 +8,7 @@ use Modules\Dx\Internal\WhatTheContractDeclares;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AgainstThePins;
 use Modules\Kernel\Api\AnOffer;
+use Modules\Kernel\Api\AnUpdateOnOffer;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowAgreedWorkIsGoing;
@@ -32,6 +33,7 @@ use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TakingAnUpdate;
 use Modules\Kernel\Api\TheStackEdits;
 use Modules\Kernel\Api\Upkeep;
+use Modules\Kernel\Api\WhatAnUpdateStops;
 use Modules\Kernel\Api\WhatAReleaseDelivers;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Sdk\Api\PinnedClients;
@@ -145,6 +147,7 @@ function whatAStackWithUpdatesSends(): array
             'state' => 'partial',
             'confirmed' => true,
             'rehearsed' => false,
+            'backs_up' => false,
             'in_flight' => [],
             'offer' => AStackThatKeepsCurrent::THE_OFFER,
             'stack_edits' => [],
@@ -209,6 +212,7 @@ function whatAStackWithAnUpdateAvailableSends(): array
             'state' => 'updates-available',
             'confirmed' => false,
             'rehearsed' => false,
+            'backs_up' => false,
             'in_flight' => [],
             'offer' => AStackThatKeepsCurrent::THE_OFFER,
             'stack_edits' => [],
@@ -249,7 +253,7 @@ function theSameStandingWithAnUpdateAvailable(): Upkeep
         TheStackEdits::none(),
     )
         ->runningOn(Release::called('4.1.0', noticeable: true, withdrawn: false, delivers: WhatAReleaseDelivers::said('Adds series search.')))
-        ->offering(AnOffer::named(AStackThatKeepsCurrent::THE_OFFER));
+        ->offering(AnUpdateOnOffer::under(AnOffer::named(AStackThatKeepsCurrent::THE_OFFER), WhatAnUpdateStops::nothing()));
 }
 
 /**
@@ -272,6 +276,7 @@ function whatAStackWithPendingNotesSends(): array
             'state' => 'current',
             'confirmed' => false,
             'rehearsed' => false,
+            'backs_up' => false,
             'in_flight' => [],
             'offer' => AStackThatKeepsCurrent::THE_OFFER,
             'stack_edits' => [],
@@ -671,13 +676,16 @@ it('asking after an update tells a refused session from a stack that is not answ
     }
 });
 
-it('reads an update refused because what it would apply moved as that, in the stack\'s own words', function (): void {
+it('reads an update refused because what it would apply moved, or a download started since, as moved, in the stack\'s own words', function (RefusalCode $code): void {
     $moved = HowAgreedWorkIsGoing::moved(ARefusalInItsWords::said(WhatAMovedOfferSays::SUMMARY, WhatAMovedOfferSays::MEANING, WhatTheRefusalNamed::nothing()));
 
-    foreach (everyWayOfFollowingAnUpdate(WhatAMovedOfferSays::endedOn(RefusalCode::UpdateMoved), $moved) as $which => $build) {
+    foreach (everyWayOfFollowingAnUpdate(WhatAMovedOfferSays::endedOn($code), $moved) as $which => $build) {
         expect(whatTheTakingSaid($build()))->toBe(sprintf('moved: %s', WhatAMovedOfferSays::SUMMARY), $which);
     }
-});
+})->with([
+    'what it would apply' => [RefusalCode::UpdateMoved],
+    'a download it was not told to interrupt' => [RefusalCode::StillTransferring],
+]);
 
 it('reads any other refusal that ends an update as the stack refusing it, not as a moved offer', function (): void {
     MockClient::destroyGlobal();
@@ -692,7 +700,7 @@ it('comes away with the name the reading gave its offer', function (): void {
 
     foreach (everyWayOfKeepingCurrent($answered, standing: theSameStandingWithAnUpdateAvailable()) as $which => $build) {
         $offer = $build()->standing(aStackWithUpdates(), theSessionTheStackIsAskedAboutItsUpkeepWith())->either(
-            stands: static fn(Upkeep $upkeep): AnOffer => $upkeep->offer(),
+            stands: static fn(Upkeep $upkeep): AnOffer => $upkeep->offer()->name(),
             met: static fn(): AnOffer => AnOffer::none(),
         );
 
@@ -712,11 +720,11 @@ it('carries the offer the operator read back with the update taken', function ()
     ]);
 
     howItWasTaken(new Upkeepers(new PinnedClients(), SequencedEntropy::counting()), theUpdateTheOperatorAgreedTo());
-    howItWasTaken(new Upkeepers(new PinnedClients(), SequencedEntropy::counting()), TakingAnUpdate::offeredBy(theSameStandingWithAnUpdateAvailable()->offering(AnOffer::none())));
+    howItWasTaken(new Upkeepers(new PinnedClients(), SequencedEntropy::counting()), TakingAnUpdate::offeredBy(theSameStandingWithAnUpdateAvailable()->offering(AnUpdateOnOffer::under(AnOffer::none(), WhatAnUpdateStops::nothing()))));
 
     expect($sent)->toBe([
-        ['wait' => false, 'service' => null, 'offer' => AStackThatKeepsCurrent::THE_OFFER, 'confirm' => true, 'approved' => []],
-        ['wait' => false, 'service' => null, 'offer' => null, 'confirm' => true, 'approved' => []],
+        ['wait' => false, 'interrupt' => false, 'service' => null, 'offer' => AStackThatKeepsCurrent::THE_OFFER, 'confirm' => true, 'approved' => []],
+        ['wait' => false, 'interrupt' => false, 'service' => null, 'offer' => null, 'confirm' => true, 'approved' => []],
     ]);
 });
 
@@ -746,6 +754,7 @@ function aStackWhoseRecordHolds(array $release): array
         'state' => 'updates-available',
         'confirmed' => false,
         'rehearsed' => false,
+        'backs_up' => false,
         'in_flight' => [],
         'offer' => AStackThatKeepsCurrent::THE_OFFER,
         'stack_edits' => [],

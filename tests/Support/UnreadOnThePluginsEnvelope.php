@@ -7,7 +7,7 @@ namespace Tests\Support;
 /**
  * The paths this app does not read on the `plugins` envelope, and why.
  *
- * Apart from {@see UnreadOnEnvelopesMToZ} for its size. What an update carries
+ * Apart from {@see UnreadOnEnvelopesMToS} for its size. What an update carries
  * is in {@see UnreadOnThePluginUpdates}, and what each rollback report's
  * actions carry in {@see UnreadOnThePluginRollbacks}.
  *
@@ -666,6 +666,10 @@ final readonly class UnreadOnThePluginsEnvelope
         [
             'path' => 'PluginsEnvelope.install.would.declared.secrets[].why',
             'because' => 'As `PluginsEnvelope.installed[].declared.secrets[].why`: an install\'s rehearsal lists no secret from here.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.install.restarts',
+            'because' => 'As `LifecycleEnvelope.plan.restarts`, for an install of a plugin.',
         ],
     ];
 }

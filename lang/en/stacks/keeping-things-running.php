@@ -49,18 +49,38 @@ return [
         'unsupported' => 'This machine has no service manager lemonfiber sets up',
     ],
 
+    // How a command that wakes on a rhythm has been waking, as the stack tells it.
+    'stopped_working' => '{1} One thing has stopped working on time|[2,*] :count things have stopped working on time',
+    'wakes' => [
+        'late' => 'Has stopped working on time',
+        'on-time' => 'Working on time',
+        'unknown' => 'Whether it is working on time is not known',
+        'last_completed' => 'It last did its work :ago',
+        'never' => 'It has not done its work yet',
+        'missed' => 'The last try, :ago, came to nothing: :why',
+        'guards' => 'Guards: :forms',
+        'goes_on_guarding' => 'It goes on guarding: :forms',
+        'unguarded' => 'Your data drive is not guarded for that moment.',
+    ],
+
     // Handing one command to this machine to keep running, or taking it back.
     // Each control names its command, so two rows never carry the same words.
     'handing_over' => [
         'install' => 'Keep :name running',
+        'start' => 'Start :name',
+        'restart' => 'Stop and start :name',
         'remove' => 'Stop keeping :name',
     ],
     'handing_over_asked' => [
         'install' => 'Keep :name running on this machine?',
+        'start' => 'Start :name?',
+        'restart' => 'Stop and start :name?',
         'remove' => 'Stop keeping :name running?',
     ],
     'handing_over_means' => [
         'install' => 'The machine\'s service manager is asked to run it. The stack then says whether it started and where it writes what it says.',
+        'start' => ':name is started on this machine.',
+        'restart' => ':name is stopped and started again on this machine.',
         'remove' => 'It will run only while a terminal holds it, and every file the install made is taken back.',
     ],
 

@@ -30,8 +30,24 @@
             @endforelse
         </x-design::section>
     @endif
-    @if ($this->wouldMove()->backsUpFirst)
-        <x-design::note>{{ __('updates.backs_up_first') }}</x-design::note>
+    @if ($this->wouldMove()->stops !== null)
+        {{-- Every service that stops, by name and before the yes, and where
+             the household's names go quiet with one of them. --}}
+        <x-operator::heading>{{ __('updates.stops.heading') }}</x-operator::heading>
+        <x-design::body>{{ __($this->wouldMove()->stops->said) }}</x-design::body>
+        <x-design::section>
+            @forelse ($this->wouldMove()->stops->services as $service)
+                <x-design::row :headline="$service" />
+            @empty
+                {{-- Unreachable while the branch above guards it. --}}
+            @endforelse
+        </x-design::section>
+        @if ($this->wouldMove()->stops->answering !== '')
+            <x-design::notice>
+                <x-design::strong>{{ __('updates.stops.the_names', ['service' => $this->wouldMove()->stops->answering]) }}</x-design::strong>
+                <x-design::body>{{ __('updates.stops.this_phone') }}</x-design::body>
+            </x-design::notice>
+        @endif
     @endif
 
     <x-operator::moves-in-place :moves="$this->wouldMove()->moves" />

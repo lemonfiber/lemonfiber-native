@@ -30,6 +30,8 @@ final readonly class TakingAnUpdate implements AnAction
         private WhatBecameOfTheMovesInPlace $guards,
         private WhetherToWait $waiting,
         private PluginLines $approved,
+        private WhatAnUpdateStops $stops,
+        private bool $interrupting,
     ) {}
 
     /**
@@ -45,7 +47,7 @@ final readonly class TakingAnUpdate implements AnAction
             throw NothingToTake::from($upkeep->againstThePins());
         }
 
-        return new self($upkeep->changing(), $upkeep->cannotBePutBack()->and($upkeep->movesInPlace()->takeable()->permanent()), $upkeep->offer(), $upkeep->movesInPlace(), $upkeep->guards(), WhetherToWait::GoAheadNow, PluginLines::none());
+        return new self($upkeep->changing(), $upkeep->cannotBePutBack()->and($upkeep->movesInPlace()->takeable()->permanent()), $upkeep->offer()->name(), $upkeep->movesInPlace(), $upkeep->guards(), WhetherToWait::GoAheadNow, PluginLines::none(), $upkeep->offer()->stops(), interrupting: false);
     }
 
     /**
@@ -111,13 +113,13 @@ final readonly class TakingAnUpdate implements AnAction
     /** The same update, letting what is still coming down land first or not. */
     public function letting(WhetherToWait $waiting): self
     {
-        return new self($this->changing, $this->cannotBePutBack, $this->offer, $this->moves, $this->guards, $waiting, $this->approved);
+        return new self($this->changing, $this->cannotBePutBack, $this->offer, $this->moves, $this->guards, $waiting, $this->approved, $this->stops, $this->interrupting);
     }
 
     /** The same update, approving these shapes apart from the offer, each written `<shape>@<service>`. */
     public function approving(PluginLines $shapes): self
     {
-        return new self($this->changing, $this->cannotBePutBack, $this->offer, $this->moves, $this->guards, $this->waiting, $shapes);
+        return new self($this->changing, $this->cannotBePutBack, $this->offer, $this->moves, $this->guards, $this->waiting, $shapes, $this->stops, $this->interrupting);
     }
 
     /** Every shape approved apart from the offer, or none. */
@@ -132,33 +134,55 @@ final readonly class TakingAnUpdate implements AnAction
         return $this->waiting;
     }
 
+    /** The same update, going ahead over what is still coming down, which the operator was told of or told could not be found out. */
+    public function overTheDownloads(): self
+    {
+        return new self($this->changing, $this->cannotBePutBack, $this->offer, $this->moves, $this->guards, $this->waiting, $this->approved, $this->stops, interrupting: true);
+    }
+
+    /** Whether what is still coming down is interrupted: never where it is let finish. */
+    public function interrupts(): bool
+    {
+        return $this->interrupting && ! $this->waiting->waits();
+    }
+
     /**
      * What the stack is asked is still coming down inside.
      *
      * Everything it runs where the update makes a backup, because the whole
-     * stack stops for one; otherwise the services the moves in place stop.
+     * stack stops for one; otherwise the services it stops, or where the stack
+     * named none the services the moves in place are of.
      */
     public function reach(): WhatAStopReaches
     {
-        return $this->changing->isEmpty() && $this->moves->takeable()->updates()->isEmpty()
-            ? WhatAStopReaches::theServices(...$this->moves->inPlace()->services())
-            : WhatAStopReaches::theWholeStack();
+        return match (true) {
+            $this->stops->backsUp() => WhatAStopReaches::theWholeStack(),
+            $this->stops->services()->isEmpty() => WhatAStopReaches::theServices(...$this->moves->inPlace()->services()),
+            default => WhatAStopReaches::theServices(...$this->stops->services()),
+        };
     }
 
-    /** Whether the whole stack stops for a backup, given what is approved: it does where a service of its own moves or a plugin is updated. */
-    public function backsUpFirst(): bool
+    /**
+     * What it stops, given what is approved.
+     *
+     * Everything the stack named where it makes a backup and something that
+     * asks for one is taken: a service of its own that moves, or a plugin
+     * whose update is approved. Otherwise the services of the moves in place
+     * that are approved.
+     */
+    public function stops(): WhatAnUpdateStops
     {
-        if (! $this->changing->isEmpty()) {
-            return true;
-        }
+        $taken = Services::none();
+        $backsUp = ! $this->changing->isEmpty();
 
-        foreach ($this->moves->takeable()->updates() as $update) {
-            if ($update->asks()->isGivenBy($this->approved)) {
-                return true;
+        foreach ($this->moves->takeable() as $move) {
+            if ($move->asks()->isGivenBy($this->approved)) {
+                $taken = $taken->and($move->stops());
+                $backsUp = $backsUp || $move->installed()->isInstalled();
             }
         }
 
-        return false;
+        return $backsUp && $this->stops->backsUp() ? $this->stops : $this->stops->onlyOf($taken);
     }
 
     /** Each of lemonfiber's own guards it would move, carried for the reason {@see changing()} is. */

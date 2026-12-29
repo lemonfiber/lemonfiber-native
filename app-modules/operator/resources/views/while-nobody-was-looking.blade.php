@@ -42,6 +42,12 @@
                 </x-design::notice>
             @endif
 
+            @if ($this->running()->late > 0)
+                <x-design::notice tone="trouble">
+                    <x-design::strong>{{ trans_choice('stacks.stopped_working', $this->running()->late) }}</x-design::strong>
+                </x-design::notice>
+            @endif
+
             @if ($this->running()->missing > 0)
                 <x-design::notice tone="trouble">
                     <x-design::strong>{{ trans_choice('stacks.did_not_come_back', $this->running()->missing) }}</x-design::strong>

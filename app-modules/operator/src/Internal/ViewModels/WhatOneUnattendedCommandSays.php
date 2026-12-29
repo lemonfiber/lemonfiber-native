@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\ViewModels;
 
+use Modules\Kernel\Api\WhatAnInstallDoes;
+
 /**
  * One long-running command, flattened for a template to read.
  *
@@ -44,6 +46,10 @@ final readonly class WhatOneUnattendedCommandSays
      * @param string $guarantees     what it does for as long as it runs
      * @param string $standingSaid the key for what stands between it and the machine
      * @param string $missing      the program that is gone, or empty where nothing is
+     * @param WhatAnInstallDoes $installs what handing it over does as it stands
+     * @param list<string> $guards  the forms it guards the data location for
+     * @param HowItWakesAsShown $wakes how it has been waking
+     * @param bool $asksWhichForms whether installing it has to say which forms it watches over
      */
     public function __construct(
         public string $name,
@@ -51,5 +57,9 @@ final readonly class WhatOneUnattendedCommandSays
         public string $guarantees,
         public string $standingSaid,
         public string $missing,
+        public WhatAnInstallDoes $installs,
+        public array $guards,
+        public HowItWakesAsShown $wakes,
+        public bool $asksWhichForms,
     ) {}
 }

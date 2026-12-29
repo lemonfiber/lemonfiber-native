@@ -12,6 +12,8 @@ use function json_encode;
 use Lemonfiber\Sdk\Contract\Api;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\Form;
+use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\HandingOver;
 use Modules\Kernel\Api\HostingAgreed;
 use Modules\Kernel\Api\Nonce;
@@ -72,7 +74,7 @@ function whatAMachineThatDidItSends(): array
             'commands' => [[
                 'name' => 'watch',
                 'command' => 'lemonfiber watch',
-                'guarantees' => 'stops the stack if the data location disappears',
+                'guarantees' => 'stops the stack if the data location disappears', 'takes_forms' => false,
                 'standing' => 'hosted',
             ]],
             'changed' => ['name' => 'watch', 'installed' => true, 'started' => true, 'rehearsed' => false, 'touched' => []],
@@ -124,6 +126,12 @@ function whatWasSentHandingOver(HostingAgreed ...$agreed): array
 
     return $sent;
 }
+
+it('installs a guard with the forms it was agreed to for, in the order chosen', function (): void {
+    [$install] = whatWasSentHandingOver(HostingAgreed::to(HandingOver::Install, 'watch')->forForms(Forms::these(Form::called('tv'), Form::called('library'))));
+
+    expect($install->body()?->all())->toBe(['forms' => ['tv', 'library'], 'kept' => 'watch']);
+});
 
 it('asks for an install and a removal at the paths the SDK composes, naming the command under `kept`', function (): void {
     [$install, $remove] = whatWasSentHandingOver(

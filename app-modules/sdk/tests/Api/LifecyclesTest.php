@@ -112,6 +112,7 @@ function aRestartInFull(): array
         'plan' => aPlanInFull(),
         'port_conflicts' => [aPortTheRestartFoundHeld()],
         'rehearsed' => false,
+        'restarts' => [],
         'services' => [aServiceItWaitedFor(), aServiceItWaitedFor(['id' => 'radarr', 'name' => 'Radarr', 'state' => 'healthy', 'exit' => null])],
         'stack_edits' => [],
         'status' => 0,

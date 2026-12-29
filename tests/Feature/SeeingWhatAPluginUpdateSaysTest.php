@@ -17,6 +17,8 @@ use function it;
 use Modules\Kernel\Api\AContainerLeftOver;
 use Modules\Kernel\Api\AgainstThePins;
 use Modules\Kernel\Api\AMoveInPlace;
+use Modules\Kernel\Api\AnOffer;
+use Modules\Kernel\Api\AnUpdateOnOffer;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\AServiceStillDown;
 use Modules\Kernel\Api\AVersionStep;
@@ -24,6 +26,8 @@ use Modules\Kernel\Api\HowAgreedWorkIsGoing;
 use Modules\Kernel\Api\HowAServiceRuns;
 use Modules\Kernel\Api\HowServicesTookIt;
 use Modules\Kernel\Api\HowTheNotesStand;
+use Modules\Kernel\Api\KindOfObstacle;
+use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\Release;
 use Modules\Kernel\Api\Releases;
@@ -36,6 +40,7 @@ use Modules\Kernel\Api\TheServicesStillDown;
 use Modules\Kernel\Api\TheStackEdits;
 use Modules\Kernel\Api\TheVersionSteps;
 use Modules\Kernel\Api\Upkeep;
+use Modules\Kernel\Api\WhatAnUpdateStops;
 use Modules\Kernel\Api\WhatAReleaseDelivers;
 use Modules\Kernel\Api\WhatAStopReaches;
 use Modules\Kernel\Api\WhatAVerbLeftAsItWas;
@@ -104,6 +109,17 @@ function anUpdateThatTried(HowServicesTookIt $went, WhatBecameOfAMoveInPlace ...
     )->moving(TheMovesInPlace::none(), WhatBecameOfTheMovesInPlace::these(...$tried)));
 }
 
+/** The same reading, stopping the proxy, seerr and jellyfin for a backup, or jellyfin alone. */
+function aStackThatWouldStop(Upkeep $upkeep, bool $backsUp): Upkeep
+{
+    $proxy = ServiceId::called('traefik');
+    $stops = $backsUp
+        ? WhatAnUpdateStops::these(Services::these($proxy, ServiceId::called('seerr'), ServiceId::called('jellyfin')), Services::these($proxy))->forABackup()
+        : WhatAnUpdateStops::these(Services::these(ServiceId::called('jellyfin')), Services::none());
+
+    return $upkeep->offering(AnUpdateOnOffer::under(AnOffer::none(), $stops));
+}
+
 /** @param array<string, string> $with */
 function aPluginLine(string $key, array $with = []): string
 {
@@ -153,7 +169,7 @@ it('says which plugin the stack will not update and why, and offers nothing, whe
 });
 
 it('confirms a plugin update as an update from its version, with what it replaces and what it moves, and never as a move in place', function (): void {
-    $keeping = AStackThatKeepsCurrent::with(aStackBehindOnlyOnPlugins(seerrBehind(), thePluginOf('jellyfin'), radarrRefused()));
+    $keeping = AStackThatKeepsCurrent::with(aStackThatWouldStop(aStackBehindOnlyOnPlugins(seerrBehind(), thePluginOf('jellyfin'), radarrRefused()), backsUp: true));
     $comingDown = AStackThatSaysWhatIsComingDown::nothing();
     $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen($keeping, comingDown: $comingDown);
     $screen->wouldYouLike();
@@ -170,7 +186,7 @@ it('confirms a plugin update as an update from its version, with what it replace
         ->and($drawn[(int) $update + 3])->toBe('It handed out its key.')
         ->and($drawn[(int) $update + 4])->toBe(__('updates.plugins.step', ['service' => 'seerr', 'from' => '3.2.0', 'to' => '3.3.0']))
         ->and($drawn)->toContain(
-            __('updates.backs_up_first'),
+            __('updates.stops.for_the_backup'),
             __(HowAMoveInPlaceReads::WILL_NOT_UPDATE, ['plugin' => 'radarr', 'from' => '0.18.0']),
             'Radarr has been through 6.0.0.',
             trans_choice('updates.cannot_be_put_back', 1),
@@ -198,7 +214,7 @@ it('says nothing of a backup where the update only moves parts in place', functi
     $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen(AStackThatKeepsCurrent::with(aStackBehindOnlyOnPlugins(thePluginOf('jellyfin'))));
     $screen->wouldYouLike();
 
-    expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('updates.backs_up_first'))
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('updates.stops.for_the_backup'))
         ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__(HowAMoveInPlaceReads::UPDATES));
 });
 
@@ -303,3 +319,58 @@ it('says every line about a plugin update in every language', function (string $
             ->and(aPluginLine($said, ['plugin' => 'plugin-seerr', 'from' => '0.19.2']))->not->toContain(':plugin', ':from', 'updates.');
     }
 })->with(['en', 'nl']);
+
+it('names every service that stops for the backup, what a plugin stops once more, and that the household\'s names go quiet, before the yes', function (): void {
+    $seerr = seerrBehind()->stopping(Services::these(ServiceId::called('seerr'), ServiceId::called('seerr-db')));
+    $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen(AStackThatKeepsCurrent::with(aStackThatWouldStop(aStackBehindOnlyOnPlugins($seerr), backsUp: true)));
+    $before = WhatTheDeviceWouldDraw::by($screen)->said();
+    $screen->wouldYouLike();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($drawn->said())->toContain(
+        __('updates.stops.heading'),
+        __('updates.stops.for_the_backup'),
+        'traefik',
+        'seerr',
+        'jellyfin',
+        __('updates.stops.the_names', ['service' => 'traefik']),
+        __('updates.stops.this_phone'),
+        __('updates.stops.once_more', ['services' => 'seerr, seerr-db']),
+    )
+        ->and($drawn->offers())->toContain(__('health.go_ahead'))
+        ->and($before)->not->toContain(__('updates.stops.heading'));
+});
+
+it('names only what a move in place stops where no backup is made, and nothing of the household\'s names', function (): void {
+    $jellyfin = thePluginOf('jellyfin')->stopping(Services::these(ServiceId::called('jellyfin')));
+    $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen(AStackThatKeepsCurrent::with(aStackThatWouldStop(aStackBehindOnlyOnPlugins($jellyfin), backsUp: false)));
+    $screen->wouldYouLike();
+    $said = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($said)->toContain(__('updates.stops.heading'), __('updates.stops.for_a_move'), 'jellyfin')
+        ->and($said)->not->toContain(__('updates.stops.for_the_backup'))
+        ->and($said)->not->toContain(__('updates.stops.this_phone'))
+        ->and($said)->not->toContain(__('updates.stops.once_more', ['services' => 'jellyfin']));
+});
+
+it('adds nothing where the stack names nothing an update stops', function (): void {
+    $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen(AStackThatKeepsCurrent::with(aStackBehindOnlyOnPlugins(seerrBehind())));
+    $screen->wouldYouLike();
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('updates.stops.heading'));
+});
+
+it('goes ahead over a download only where the operator read of one or was told it could not be found out', function (AStackThatSaysWhatIsComingDown $comingDown, string $letting, bool $interrupts): void {
+    $keeping = AStackThatKeepsCurrent::with(aStackThatWouldStop(aStackBehindOnlyOnPlugins(seerrBehind()), backsUp: true));
+    $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen($keeping, comingDown: $comingDown);
+    $screen->wouldYouLike();
+    $screen->agree($letting);
+
+    expect($keeping->taken())->toHaveCount(1)
+        ->and($keeping->taken()[0]->interrupts())->toBe($interrupts);
+})->with([
+    'told of two, going ahead' => [AStackThatSaysWhatIsComingDown::twoDownloads(), 'go_ahead_now', true],
+    'told of two, letting them finish' => [AStackThatSaysWhatIsComingDown::twoDownloads(), 'for_the_downloads', false],
+    'could not be found out' => [AStackThatSaysWhatIsComingDown::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), 'go_ahead_now', true],
+    'nothing coming down' => [AStackThatSaysWhatIsComingDown::nothing(), 'go_ahead_now', false],
+]);

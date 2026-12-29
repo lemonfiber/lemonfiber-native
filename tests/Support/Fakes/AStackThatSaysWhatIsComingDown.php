@@ -23,7 +23,7 @@ final class AStackThatSaysWhatIsComingDown implements AskingWhatAStopWouldInterr
     /** @var list<WhatAStopReaches> */
     private array $asked = [];
 
-    private function __construct(private readonly WhatWasFoundComingDown $answer) {}
+    private function __construct(private WhatWasFoundComingDown $answer) {}
 
     /** Nothing is coming down. */
     public static function nothing(): self
@@ -50,6 +50,12 @@ final class AStackThatSaysWhatIsComingDown implements AskingWhatAStopWouldInterr
     public static function met(Obstacle $why): self
     {
         return new self(WhatWasFoundComingDown::met($why));
+    }
+
+    /** From now on these are coming down, as where one started since it was last asked. */
+    public function nowBringingDown(ADownloadItWouldInterrupt ...$coming): void
+    {
+        $this->answer = WhatWasFoundComingDown::said(TheDownloadsComingDown::these(...$coming));
     }
 
     /**

@@ -4,14 +4,41 @@
 
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
-@if ($this->asking !== null)
+@if ($this->asking !== null && $this->question !== null)
     {{-- The question, naming the command, before anything is sent. What the
          act does to the machine is said beside it, because taking a command
          back is a guarantee the household stops having. --}}
-    <x-design::title>{{ __($this->asking->doing()->askedOnTheScreen(), ['name' => $this->asking->named()]) }}</x-design::title>
-    <x-design::body>{{ __($this->asking->doing()->meansOnTheScreen()) }}</x-design::body>
+    <x-design::title>{{ __($this->question->said, ['name' => $this->asking->named()]) }}</x-design::title>
+    <x-design::body>{{ __($this->question->meansSaid, ['name' => $this->asking->named()]) }}</x-design::body>
 
-    <x-operator::offered-action :label="__('health.go_ahead')" tap="agree()" :offer="$this->offered($this->asking->doing())" />
+    @if ($this->question->guards !== [])
+        {{-- The forms the guard stops, which installing it again leaves as
+             they are. --}}
+        <x-design::body>{{ __('stacks.wakes.goes_on_guarding', ['forms' => implode(', ', $this->question->guards)]) }}</x-design::body>
+    @endif
+    @if ($this->question->unguarded)
+        <x-design::notice tone="trouble">
+            <x-design::body>{{ __('stacks.wakes.unguarded') }}</x-design::body>
+        </x-design::notice>
+    @endif
+
+    @if ($this->question->asksWhichForms)
+        {{-- A guard is installed with the forms it stops, so they are chosen
+             before the yes, and the yes waits for one. --}}
+        @if ($this->formsToGuard()->went->cameBack())
+            <x-operator::the-forms-to-guard :forms="$this->choosing()->forms" choosing="choose" />
+        @else
+            <x-operator::what-stood-in-the-way
+                :settings-would-not-open="$this->theSettingsWouldNotOpen"
+                :went="$this->formsToGuard()->went"
+                :goes="$this->goes()"
+            />
+        @endif
+    @endif
+
+    @if ($this->hasEveryChoice())
+        <x-operator::offered-action :label="__('health.go_ahead')" tap="agree()" :offer="$this->offered($this->asking->doing())" />
+    @endif
     <x-design::action :label="__('health.never_mind')" tap="neverMind()" tone="tonal" />
 @else
     <x-design::title>{{ __('stacks.what_keeps_running') }}</x-design::title>
@@ -98,9 +125,21 @@
         </x-design::notice>
     @endif
 
+    @if ($this->answer()->late > 0)
+        <x-design::notice tone="trouble">
+            <x-design::strong>{{ trans_choice('stacks.stopped_working', $this->answer()->late) }}</x-design::strong>
+        </x-design::notice>
+    @endif
+
     @forelse ($this->answer()->commands as $command)
         <x-design::card>
             <x-design::strong>{{ $command->name }}</x-design::strong>
+
+            @if ($command->wakes->said !== '')
+                {{-- Before where it stands: a command that is late is still
+                     kept running, and that alone would read as well. --}}
+                <x-operator::how-it-wakes :wakes="$command->wakes" />
+            @endif
 
             {{-- Where it stands and what it guarantees. Both, because either
                  alone leaves the decision unmade: a standing with no promise
@@ -116,6 +155,10 @@
                  alone has shown them a label they cannot search for. --}}
             <x-design::verbatim>{{ $command->command }}</x-design::verbatim>
 
+            @if ($command->guards !== [])
+                <x-design::note>{{ __('stacks.wakes.guards', ['forms' => implode(', ', $command->guards)]) }}</x-design::note>
+            @endif
+
             @if ($command->missing !== '')
                 {{-- Only an orphan has one. The program rather than the
                      service, because that is the difference between *this is
@@ -130,7 +173,7 @@
                      with no manager draws neither: the stack has said it cannot
                      do this there. --}}
                 <x-operator::offered-action
-                    :label="__('stacks.handing_over.install', ['name' => $command->name])"
+                    :label="__($command->installs->offeredOnTheScreen(), ['name' => $command->name])"
                     :tap="$this->tapping('wouldInstall', $command->name)"
                     :offer="$this->offered(HandingOver::Install)"
                     tone="tonal"

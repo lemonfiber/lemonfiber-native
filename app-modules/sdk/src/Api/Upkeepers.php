@@ -46,6 +46,9 @@ use Modules\Sdk\Internal\WhyItEnded;
  */
 final readonly class Upkeepers implements KeepingCurrent
 {
+    /** @var list<RefusalCode> The refusals of an update that is asked about again: its offer moved, or a download it was not told to interrupt started since. */
+    private const array MOVED = [RefusalCode::UpdateMoved, RefusalCode::StillTransferring];
+
     public function __construct(private Clients $clients, private Entropy $entropy) {}
 
     public function standing(Stack $stack, Session $session): WhatIsCurrent
@@ -76,7 +79,7 @@ final readonly class Upkeepers implements KeepingCurrent
 
         try {
             $envelope = $client->act(
-                new UpdateAction(wait: $agreed->waiting()->waits(), offer: Quoted::offer($agreed->offer()), confirm: true, approved: Quoted::approvals($agreed->approved())),
+                new UpdateAction(wait: $agreed->waiting()->waits(), interrupt: $agreed->interrupts(), offer: Quoted::offer($agreed->offer()), confirm: true, approved: Quoted::approvals($agreed->approved())),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
                 WhoseYes::APersons,
             );
@@ -95,7 +98,7 @@ final readonly class Upkeepers implements KeepingCurrent
         try {
             return $this->outcome($stack, $session, $job);
         } catch (CertificateWasRefused|RequestFailed $why) {
-            return WhatARefusalMeant::whereItMoved(RefusalCode::UpdateMoved, $why, HowAgreedWorkIsGoing::moved(...), HowAgreedWorkIsGoing::met(...));
+            return WhatARefusalMeant::whereItMoved(self::MOVED, $why, HowAgreedWorkIsGoing::moved(...), HowAgreedWorkIsGoing::met(...));
         } catch (ApiVersionMismatch|Unreachable|UnreadableResponse|UnexpectedKind|UpkeepIsUnreadable|ChangelogIsUnreadable|ServiceIsUnnamed|StackEditsAreUnreadable|AStackEditCannotBeShown $why) {
             return HowAgreedWorkIsGoing::met($this->clients->whatStoodInTheWay($stack, $why));
         }

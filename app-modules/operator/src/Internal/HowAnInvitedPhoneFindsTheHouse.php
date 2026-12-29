@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal;
 
+use function in_array;
+use function mb_strtolower;
+
 use Modules\Connection\Api\WhatTheCodeSaysSoFar;
 use Modules\Kernel\Api\AJoinLink;
 use Modules\Kernel\Api\Clock;
@@ -24,6 +27,9 @@ use const PHP_URL_SCHEME;
 enum HowAnInvitedPhoneFindsTheHouse: string
 {
     case YourInvitation = 'your_invitation';
+
+    /** The schemes an address a browser opens is written under. */
+    private const array A_BROWSERS = ['http', 'https'];
 
     /** The key for what the step asks, as its title. */
     public function said(): string
@@ -56,7 +62,11 @@ enum HowAnInvitedPhoneFindsTheHouse: string
     {
         return WhatTheCodeSaysSoFar::read($handed, HowItWasRead::Scanned, $clock)->material(
             read: WhatThePhoneWasHanded::aCode(...),
-            notYet: static fn(): WhatThePhoneWasHanded => WhatThePhoneWasHanded::nothingUsable(WhatFindingTheHouseMet::CodeUnreadable),
+            notYet: static fn(): WhatThePhoneWasHanded => WhatThePhoneWasHanded::nothingUsable(
+                in_array(mb_strtolower((string) parse_url($handed, PHP_URL_SCHEME)), self::A_BROWSERS, strict: true)
+                    ? WhatFindingTheHouseMet::OutsideTheApp
+                    : WhatFindingTheHouseMet::CodeUnreadable,
+            ),
         );
     }
 }

@@ -119,7 +119,7 @@ final class WhileNobodyWasLooking extends NativeComponent
 
         return $this->running = $this->storage->resume($stack->id())->either(
             held: fn(Session $session): WhatKeepsRunningTurnedOutToBe => $this->hosting->keptRunningOn($stack, $session)->either(
-                keeps: static fn(WhatRunsUnattended $running): WhatKeepsRunningTurnedOutToBe => new HowHostingReads()->this($running),
+                keeps: fn(WhatRunsUnattended $running): WhatKeepsRunningTurnedOutToBe => new HowHostingReads()->this($running, $this->clock->now()),
                 met: $this->lettingGoIfRefused($stack, $session, new HowHostingReads()->met(...)),
             ),
             notHeld: static fn(): WhatKeepsRunningTurnedOutToBe => new HowHostingReads()->signedOut(),
