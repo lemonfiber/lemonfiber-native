@@ -17,6 +17,7 @@ final readonly class TheSecretAsEntered
         private bool $held,
         private WhatTheChangeReaches $reaches,
         private TheServicesSettings $settings,
+        private WhatFollowedTheAct $followed,
     ) {}
 
     /** As the stack wrote it; a blank name is refused. */
@@ -26,7 +27,19 @@ final readonly class TheSecretAsEntered
             throw SettingSaysNothing::about('secret');
         }
 
-        return new self(trim($secret), $whose, $held, $reaches, $settings);
+        return new self(trim($secret), $whose, $held, $reaches, $settings, WhatFollowedTheAct::nothing());
+    }
+
+    /** The same, with what entering it did beside itself. */
+    public function followedBy(WhatFollowedTheAct $followed): self
+    {
+        return new self($this->secret, $this->whose, $this->held, $this->reaches, $this->settings, $followed);
+    }
+
+    /** What entering it did beside itself. */
+    public function followed(): WhatFollowedTheAct
+    {
+        return $this->followed;
     }
 
     /** The secret, by its name. */

@@ -15,6 +15,7 @@ use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\SettingsRows;
 use Modules\Sdk\Internal\TheProofsOwedRead;
 use Modules\Sdk\Internal\TheWaitingRead;
+use Modules\Sdk\Internal\WhatFollowedSent;
 
 use function trim;
 
@@ -49,7 +50,7 @@ final readonly class WhatTheSecretCameTo
                 trim(Optional::text($entered, WireField::Unrestarted, SettingsAreUnreadable::missing(APath::beneath($at, WireField::Unrestarted->value)))),
             )->proving(TheProofsOwedRead::in($entered, $at, static fn(string $where): SettingsAreUnreadable => SettingsAreUnreadable::missing($where), static fn(string $where, string $said, string ...$accepted): SettingsAreUnreadable => SettingsAreUnreadable::word($where, $said, ...$accepted))),
             TheSettingsListed::in($envelope),
-        );
+        )->followedBy(WhatFollowedSent::in($data, SettingsAreUnreadable::missing(PluginWireField::Guards->value), SettingsAreUnreadable::missing(WireAftermath::Unsettled->value)));
     }
 
     /** @param array<mixed> $entered */

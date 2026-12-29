@@ -14,6 +14,7 @@ use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\WhatAVerbLeftAsItWas;
 use Modules\Sdk\Api\Fields\LifecycleField;
 use Modules\Sdk\Api\LifecycleIsUnreadable;
+use Modules\Sdk\Api\WireAftermath;
 use Modules\Sdk\Api\WireField;
 
 /** What a verb left running that is not as the stack is written, read into the kernel's shape; a stack that left nothing so says nothing of it. */
@@ -25,7 +26,8 @@ final readonly class WhatAVerbLeftSent
         return WhatAVerbLeftAsItWas::missing(
             Optional::text($data, LifecycleField::Unwatched, LifecycleIsUnreadable::missing(LifecycleField::Unwatched)),
             ...self::leftOver($data),
-        )->outsideTheirFence(self::outsideTheirFence($data));
+        )->outsideTheirFence(self::outsideTheirFence($data))
+            ->goingOn(RunsStillGoingSent::in($data, LifecycleIsUnreadable::missing(WireAftermath::StillGoing)));
     }
 
     /**

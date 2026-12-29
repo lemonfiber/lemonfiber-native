@@ -30,6 +30,7 @@ use Modules\Operator\Internal\Screens\WhileNobodyWasLooking;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Catalogue;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -207,4 +208,12 @@ it('asks both again when the operator asks again', function (): void {
     whatTwoFramesSay($screen);
 
     expect($asking->askings())->toBe(2);
+});
+
+it('says what did not come through after the stack came back, with what to do about it', function (): void {
+    $started = WhenItSays::at(Instant::atEpochSeconds(WHEN_THE_RESTARTS_ARE_READ - 7_200));
+    $check = TheCheckKept::this(ACheckAfterAStart::ran(Instant::atEpochSeconds(WHEN_THE_RESTARTS_ARE_READ - 3_600), HowTheCheckAfterAStartEnded::Passed, TheServicesNamed::of(), TheTunnelAfterAStart::held(), ThePortAfterAStart::notForwarded(), '')->leavingUnsettled(AStepLeftUnsettled::steps()));
+    $said = whatTwoFramesSay(theRestartScreen(AStackThatSaysHowItCameBack::with(WhatTheLastStartCameTo::said($started, $check, $check, '', HowLongItHasFailed::notFailing()))));
+
+    expect($said)->toContain(Catalogue::words()->for('restarts.ended.passed'), ...AStepLeftUnsettled::drawn());
 });

@@ -34,6 +34,7 @@ use Modules\Sdk\Internal\StackEditsSent;
 use Modules\Sdk\Internal\TheProofsOwedRead;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatAVerbLeftSent;
+use Modules\Sdk\Internal\WhatFollowedSent;
 use Modules\Sdk\Internal\WhatWasLeftOut;
 use Modules\Sdk\Internal\Wire;
 use Throwable;
@@ -101,7 +102,7 @@ final readonly class Lifecycles
         }
 
         return WhatElseAVerbSaid::these(
-            MovesInPlaceSent::guards($data, LifecycleIsUnreadable::missing(PluginWireField::Guards)),
+            WhatFollowedSent::in($data, LifecycleIsUnreadable::missing(PluginWireField::Guards), LifecycleIsUnreadable::missing(WireAftermath::Unsettled)),
             InstallsOfferedSent::in($data),
             PluginLines::under(LifecycleField::Unrendered->value, ...$unrendered),
             Optional::text($data, LifecycleField::Rendering, LifecycleIsUnreadable::missing(LifecycleField::Rendering)),

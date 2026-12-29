@@ -73,6 +73,8 @@ final readonly class HowEnteringASecretReads
                 waiting: new HowAServiceWaitingReads()->these($entered->reaches()->leavesWaiting()),
                 unrestarted: $entered->reaches()->unrestarted(),
                 proofs: HowTheProofsOwedRead::afterAValueGiven()->came($entered->reaches()->proofs()),
+                guards: new HowAMoveInPlaceReads()->guards($entered->followed()->guards()),
+                unsettled: new HowStepsUnsettledRead()->these($entered->followed()->unsettled()),
             ),
         );
     }

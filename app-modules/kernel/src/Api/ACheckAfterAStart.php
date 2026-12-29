@@ -16,6 +16,7 @@ final readonly class ACheckAfterAStart
         private TheTunnelAfterAStart $tunnel,
         private ThePortAfterAStart $port,
         private string $said,
+        private TheStepsUnsettled $unsettled,
     ) {}
 
     /**
@@ -31,7 +32,19 @@ final readonly class ACheckAfterAStart
         ThePortAfterAStart $port,
         string $said,
     ): self {
-        return new self($at, $ended, $notBack, $tunnel, $port, $said);
+        return new self($at, $ended, $notBack, $tunnel, $port, $said, TheStepsUnsettled::these());
+    }
+
+    /** The same run, with each step after the start that did not come through. */
+    public function leavingUnsettled(TheStepsUnsettled $steps): self
+    {
+        return new self($this->at, $this->ended, $this->notBack, $this->tunnel, $this->port, $this->said, $steps);
+    }
+
+    /** Each step after the start that did not come through, while the start held. */
+    public function unsettled(): TheStepsUnsettled
+    {
+        return $this->unsettled;
     }
 
     /** When it finished. */

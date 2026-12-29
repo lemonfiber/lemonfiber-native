@@ -26,21 +26,21 @@ final readonly class TheReset
         private ConnectionsReverted $connections,
         private bool $carriedOut,
         private string $offer,
-        private WhatBecameOfTheMovesInPlace $guards,
+        private WhatFollowedTheAct $followed,
         private TheConnections $notPutBack,
         private TheServicesLeftRunning $unstopped,
     ) {}
 
-    /** The same report, naming each of lemonfiber's own guards it moved, or would move, or could not. */
-    public function guarding(WhatBecameOfTheMovesInPlace $guards): self
+    /** The same report, with what it did beside itself. */
+    public function followedBy(WhatFollowedTheAct $followed): self
     {
-        return new self($this->edits, $this->connections, $this->carriedOut, $this->offer, $guards, $this->notPutBack, $this->unstopped);
+        return new self($this->edits, $this->connections, $this->carriedOut, $this->offer, $followed, $this->notPutBack, $this->unstopped);
     }
 
     /** The same report, with each connection it could not put back and every service a stop of a part it could not claim back left running. */
     public function leaving(TheConnections $notPutBack, TheServicesLeftRunning $unstopped): self
     {
-        return new self($this->edits, $this->connections, $this->carriedOut, $this->offer, $this->guards, $notPutBack, $unstopped);
+        return new self($this->edits, $this->connections, $this->carriedOut, $this->offer, $this->followed, $notPutBack, $unstopped);
     }
 
     /** Each connection it could not put back. */
@@ -55,10 +55,10 @@ final readonly class TheReset
         return $this->unstopped;
     }
 
-    /** Each of lemonfiber's own guards it moved, or would move, or could not. */
-    public function guards(): WhatBecameOfTheMovesInPlace
+    /** What it did beside itself. */
+    public function followed(): WhatFollowedTheAct
     {
-        return $this->guards;
+        return $this->followed;
     }
 
     /** What putting the configuration back would revert, under the name the stack gave the preview; nothing was written. */
@@ -68,13 +68,13 @@ final readonly class TheReset
             throw ThereIsNothingToAgreeTo::unnamed();
         }
 
-        return new self($edits, $connections, carriedOut: false, offer: trim($offer), guards: WhatBecameOfTheMovesInPlace::none(), notPutBack: TheConnections::these(), unstopped: TheServicesLeftRunning::these());
+        return new self($edits, $connections, carriedOut: false, offer: trim($offer), followed: WhatFollowedTheAct::nothing(), notPutBack: TheConnections::these(), unstopped: TheServicesLeftRunning::these());
     }
 
     /** What putting the configuration back reverted, the operator having said yes. */
     public static function carriedOut(TheStackEdits $edits, ConnectionsReverted $connections): self
     {
-        return new self($edits, $connections, carriedOut: true, offer: '', guards: WhatBecameOfTheMovesInPlace::none(), notPutBack: TheConnections::these(), unstopped: TheServicesLeftRunning::these());
+        return new self($edits, $connections, carriedOut: true, offer: '', followed: WhatFollowedTheAct::nothing(), notPutBack: TheConnections::these(), unstopped: TheServicesLeftRunning::these());
     }
 
     /** Whether it was carried out rather than only previewed. */

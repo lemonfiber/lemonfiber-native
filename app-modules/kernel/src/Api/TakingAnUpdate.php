@@ -47,7 +47,7 @@ final readonly class TakingAnUpdate implements AnAction
             throw NothingToTake::from($upkeep->againstThePins());
         }
 
-        return new self($upkeep->changing(), $upkeep->cannotBePutBack()->and($upkeep->movesInPlace()->takeable()->permanent()), $upkeep->offer()->name(), $upkeep->movesInPlace(), $upkeep->guards(), WhetherToWait::GoAheadNow, PluginLines::none(), $upkeep->offer()->stops(), interrupting: false);
+        return new self($upkeep->changing(), $upkeep->cannotBePutBack()->and($upkeep->movesInPlace()->takeable()->permanent()), $upkeep->offer()->name(), $upkeep->movesInPlace(), $upkeep->followed()->guards(), WhetherToWait::GoAheadNow, PluginLines::none(), $upkeep->offer()->stops(), interrupting: false);
     }
 
     /**

@@ -29,6 +29,7 @@ final readonly class WhereTakingItOffGot
         private ?WhatWasLeftBehind $left = null,
         private WhereTheUninstallStands $said = WhereTheUninstallStands::Surveyed,
         private ?TheBackupsThatStay $backups = null,
+        private ?TheRunsStillGoing $stillGoing = null,
     ) {}
 
     /** Everything is listed with its size, and nothing has been removed. */
@@ -64,7 +65,19 @@ final readonly class WhereTakingItOffGot
     /** The same, having left these backups. */
     public function leaving(TheBackupsThatStay $backups): self
     {
-        return new self($this->surveyed, $this->removed, $this->left, $this->said, $backups);
+        return new self($this->surveyed, $this->removed, $this->left, $this->said, $backups, $this->stillGoing);
+    }
+
+    /** The same, with each scheduled run that goes on after the services were stopped. */
+    public function goingOn(TheRunsStillGoing $runs): self
+    {
+        return new self($this->surveyed, $this->removed, $this->left, $this->said, $this->backups, $runs);
+    }
+
+    /** Each scheduled run that goes on until it ends by itself. */
+    public function stillGoing(): TheRunsStillGoing
+    {
+        return $this->stillGoing ?? TheRunsStillGoing::these();
     }
 
     /** The backups it left, or none where the stack said nothing of them. */

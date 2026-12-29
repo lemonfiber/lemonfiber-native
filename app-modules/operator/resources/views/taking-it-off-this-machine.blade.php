@@ -77,6 +77,8 @@
             @endforelse
         @endif
 
+        <x-operator::the-runs-still-going :runs="$this->answer()->did->stillGoing" />
+
         <x-operator::the-backups :backups="$this->answer()->did->backups" />
 
         @if ($this->answer()->endsThisSession)

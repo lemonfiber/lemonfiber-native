@@ -6,6 +6,7 @@ namespace Tests\Support;
 
 use Modules\Kernel\Api\AContainerLeftOver;
 use Modules\Kernel\Api\APortHeld;
+use Modules\Kernel\Api\ARunStillGoing;
 use Modules\Kernel\Api\AServiceLeftOut;
 use Modules\Kernel\Api\AStackEdit;
 use Modules\Kernel\Api\Form;
@@ -18,11 +19,12 @@ use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\TheCommandLine;
 use Modules\Kernel\Api\TheInstallsAStartOffers;
 use Modules\Kernel\Api\ThePortsHeld;
+use Modules\Kernel\Api\TheRunsStillGoing;
 use Modules\Kernel\Api\TheServicesLeftOut;
 use Modules\Kernel\Api\TheStackEdits;
 use Modules\Kernel\Api\WhatAVerbLeftAsItWas;
-use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Kernel\Api\WhatElseAVerbSaid;
+use Modules\Kernel\Api\WhatFollowedTheAct;
 use Modules\Kernel\Api\WhatItWouldNeed;
 use Modules\Kernel\Api\WhatTheVerbCameTo;
 use Modules\Kernel\Api\WhereAServiceEndedUp;
@@ -53,7 +55,7 @@ final readonly class WhatStartingThemCameTo
     public static function offeringToInstall(TheInstallsAStartOffers $installs): WhatTheVerbCameTo
     {
         return self::plainly(WhetherItWasRehearsed::Rehearsed)->saying(
-            WhatElseAVerbSaid::these(WhatBecameOfTheMovesInPlace::none(), $installs, PluginLines::none(), ''),
+            WhatElseAVerbSaid::these(WhatFollowedTheAct::nothing(), $installs, PluginLines::none(), ''),
         );
     }
 
@@ -68,10 +70,11 @@ final readonly class WhatStartingThemCameTo
             TheStackEdits::these(AStackEdit::at('compose.yaml', "- image: mine\n+ image: ours\n")),
             TheCommandLine::of('docker', 'compose', '--profile', 'library', 'up', '-d'),
         )->amountingTo(HowTheStackIsRunning::Partial)->saying(
-            WhatElseAVerbSaid::these(WhatBecameOfTheMovesInPlace::none(), TheInstallsAStartOffers::these(), PluginLines::under('unrendered', 'jellyfin'), 'the render group was not asked')
+            WhatElseAVerbSaid::these(AStepLeftUnsettled::afterTheAct(), TheInstallsAStartOffers::these(), PluginLines::under('unrendered', 'jellyfin'), 'the render group was not asked')
                 ->proving(WhatAFirstStartClaimed::asHeld())
                 ->leaving(WhatAVerbLeftAsItWas::missing('Live TV in a browser stopped', AContainerLeftOver::of('lazylibrarian', 'docker rm -f lazylibrarian')->withoutItsNetwork())
-                    ->outsideTheirFence(Services::these(ServiceId::called('prowlarr')))),
+                    ->outsideTheirFence(Services::these(ServiceId::called('prowlarr')))
+                    ->goingOn(TheRunsStillGoing::these(ARunStillGoing::of(ServiceId::called('recyclarr'), 'docker stop recyclarr-run')))),
         );
     }
 }

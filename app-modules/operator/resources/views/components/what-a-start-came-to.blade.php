@@ -2,6 +2,7 @@
      way: said in one place, so neither leaves out what the other says. --}}
 {{-- What it came to for each service it started for the first
      time, before the rest of what it came to. --}}
+<x-operator::the-steps-unsettled :steps="$came->unsettled" />
 <x-operator::what-the-proofs-came-to :proofs="$came->proofs" />
 <x-design::body>{{ __($came->cameToSaid, ['why' => $came->because]) }}</x-design::body>
 @if ($came->amountsToSaid !== '')

@@ -456,6 +456,15 @@ return [
     'render' => [
         'heading' => 'Softwaretranscodering',
     ],
+    'unsettled' => [
+        'heading' => 'Niet alles erna is gelukt',
+        'means' => 'Wat je vroeg is gedaan en blijft zo. Een stap daarna is niet gelukt:',
+    ],
+    'still_going' => [
+        'heading' => 'Loopt nog',
+        'means' => 'Een geplande taak was bezig toen de services stopten. Die eindigt vanzelf, dus er is niets mis.',
+        'ended_with' => 'Voer dit uit in de terminal om hem nu te beëindigen:',
+    ],
     'left' => [
         'outside_fence' => 'Buiten hun afscherming',
         'outside_fence_means' => 'Deze draaien nog zoals voordat ze een afscherming hadden, dus niets houdt ze weg van de rest van je netwerk. Start de hele stack om elk achter zijn afscherming te zetten.',

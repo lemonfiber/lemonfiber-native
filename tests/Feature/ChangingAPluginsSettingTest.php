@@ -71,6 +71,7 @@ use Modules\Operator\Internal\ViewModels\TheSettingChangeTurnedOutToBe;
 use Tests\Support\AProblemSent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ASettingChangeAsReported;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -706,4 +707,14 @@ it('draws the stack\'s own words and every way out where a change stopped on a p
 
     expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
         ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
+});
+
+it('says what did not come through after a setting was changed', function (): void {
+    $written = aChangeToTheCountries(WhatTheSettingRunDid::Applied)->followedBy(AStepLeftUnsettled::afterTheAct());
+    $screen = aRehearsalOfGermany(aStackThatSetsTheGuard(change: WhatBecameOfTheWork::answered($written)));
+    $screen->agree();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(__(WhatTheSettingRunDid::Applied->saidOnTheScreen()), ...AStepLeftUnsettled::drawn());
 });

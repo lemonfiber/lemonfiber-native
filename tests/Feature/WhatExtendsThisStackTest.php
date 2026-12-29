@@ -23,8 +23,10 @@ use Modules\Kernel\Api\TheInstalledPlugins;
 use Modules\Kernel\Api\ThePlugins;
 use Modules\Kernel\Api\ThePluginSources;
 use Modules\Kernel\Api\TheRecipes;
+use Modules\Kernel\Api\TheStepsUnsettled;
 use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
+use Modules\Kernel\Api\WhatFollowedTheAct;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatVouchesForAPlugin;
 use Modules\Kernel\Api\WhyNothingWasScanned;
@@ -33,6 +35,7 @@ use Modules\Operator\Internal\Screens\WhatExtendsThisStack;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Internal\TheMenu;
 use Tests\Support\APluginAsItArrives;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Fakes\ACameraInMemory;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AStackThatExtendsItself;
@@ -907,7 +910,7 @@ it('names no reshipped file where an update changes none', function (): void {
 });
 
 it('names each guard a plugin act moved for good', function (): void {
-    $moved = APluginAsItArrives::theReading()->guarding(WhatBecameOfTheMovesInPlace::these(WhatBecameOfAMoveInPlace::taken(AMoveInPlace::of(ServiceId::called('decline'), APluginId::called('plugin-decline')))));
+    $moved = APluginAsItArrives::theReading()->followedBy(WhatFollowedTheAct::said(WhatBecameOfTheMovesInPlace::these(WhatBecameOfAMoveInPlace::taken(AMoveInPlace::of(ServiceId::called('decline'), APluginId::called('plugin-decline')))), TheStepsUnsettled::these()));
     $drawn = WhatTheDeviceWouldDraw::by(tdarrRehearsed(aStackWithTdarr(
         HowExtendingItIsGoing::underway(Job::named('j-1')),
         HowExtendingItIsGoing::done($moved),
@@ -927,4 +930,13 @@ it('says the session went where it went while the act ran', function (): void {
 
     expect($screen->answer()->stands->went->isSignedIn)->toBeFalse()
         ->and($screen->awaitsAnOutcome())->toBeFalse();
+});
+
+it('says what did not come through after a plugin act', function (): void {
+    $drawn = WhatTheDeviceWouldDraw::by(tdarrRehearsed(aStackWithTdarr(
+        HowExtendingItIsGoing::underway(Job::named('j-1')),
+        HowExtendingItIsGoing::done(APluginAsItArrives::theReading()->followedBy(AStepLeftUnsettled::afterTheAct())),
+    )));
+
+    expect($drawn->said())->toContain(...AStepLeftUnsettled::drawn());
 });

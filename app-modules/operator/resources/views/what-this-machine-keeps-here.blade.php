@@ -164,6 +164,15 @@
                     @endforelse
                 </x-design::section>
             @endif
+            @if ($this->howForgettingIsGoing()->takes !== null)
+                <x-design::section :label="__($this->howForgettingIsGoing()->takes->jobs->said)">
+                    @forelse ($this->howForgettingIsGoing()->takes->jobs->jobs as $job)
+                        <x-design::row :headline="$job->what" :supporting="$job->where" />
+                    @empty
+                        {{-- Nothing to name: the heading says there are none, or that the stack could not read them. --}}
+                    @endforelse
+                </x-design::section>
+            @endif
             @if ($this->shownToForget !== null)
                 <x-operator::offered-action :label="__('stacks.forget.forget_it')" tap="forgetEverything()" :offer="$this->offered(ForgettingWhatIsKept::Forget)" />
             @endif

@@ -8,7 +8,7 @@ use Modules\Kernel\Api\WhatAVerbLeftAsItWas;
 use Modules\Operator\Internal\ViewModels\AContainerLeftOverAsShown;
 use Modules\Operator\Internal\ViewModels\WhatAVerbLeftAsShown;
 
-/** What a verb left running that is not as the stack is written, as the rows a screen draws. */
+/** What a verb left running, as the rows a screen draws. */
 final readonly class HowWhatAVerbLeftReads
 {
     public function of(WhatAVerbLeftAsItWas $left): WhatAVerbLeftAsShown
@@ -25,6 +25,6 @@ final readonly class HowWhatAVerbLeftReads
             $leftOver[] = new AContainerLeftOverAsShown($container->service(), $container->removedWith(), $container->lostItsNetwork());
         }
 
-        return new WhatAVerbLeftAsShown($left->whatTheHouseholdMisses(), $outside, $leftOver);
+        return new WhatAVerbLeftAsShown($left->whatTheHouseholdMisses(), $outside, $leftOver, new HowRunsStillGoingRead()->these($left->stillGoing()));
     }
 }

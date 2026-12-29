@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\ACheckAfterAStart;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AskingHowItCameBack;
@@ -19,13 +20,17 @@ use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheCheckKept;
 use Modules\Kernel\Api\ThePortAfterAStart;
 use Modules\Kernel\Api\TheServicesNamed;
+use Modules\Kernel\Api\TheStepsUnsettled;
 use Modules\Kernel\Api\TheTunnelAfterAStart;
 use Modules\Kernel\Api\WhatTheLastStartCameTo;
 use Modules\Kernel\Api\WhenItSays;
 use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\Restarts;
+use Modules\Sdk\Api\StartIsUnreadable;
+use Modules\Sdk\Api\WhatTheStartCameTo;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Fakes\AStackThatSaysHowItCameBack;
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheContractAccepts;
@@ -269,4 +274,19 @@ it('refuses what it cannot read, rather than drawing a check that did not pass a
 it('stands in for a stack with a payload the contract would accept', function (): void {
     expect(WhatTheContractAccepts::complaintsAbout('BootEnvelope', whatAStackSaysOfItsLastStart()))
         ->toBe([], "The payload this suite stands in for a stack with is not one a stack would send.\n");
+});
+
+it('reads each step after a start that did not come through, beside a check that ended as it did', function (): void {
+    $checked = static fn(mixed $unsettled): array => whatAStackSaysOfItsLastStart(['verified' => ['at' => WHEN_IT_LAST_STARTED + 60, 'outcome' => 'passed', 'tunnel' => ['state' => 'held'], 'unsettled' => $unsettled]]);
+    $steps = static fn(TheCheckKept $kept): TheStepsUnsettled => $kept->either(
+        kept: static fn(ACheckAfterAStart $check): TheStepsUnsettled => $check->unsettled(),
+        none: static fn(): TheStepsUnsettled => TheStepsUnsettled::these(),
+    );
+    $last = WhatTheStartCameTo::in(new Envelope(1, 'boot', $checked(AStepLeftUnsettled::onTheWire())['data']));
+
+    expect($steps($last->sinceIt()))->toEqual(AStepLeftUnsettled::steps())
+        ->and($steps($last->newest()))->toHaveCount(0)
+        ->and(WhatTheContractAccepts::complaintsAbout('BootEnvelope', $checked(AStepLeftUnsettled::onTheWire())))->toBe([])
+        ->and(static fn(): WhatTheLastStartCameTo => WhatTheStartCameTo::in(new Envelope(1, 'boot', $checked('the routes')['data'])))
+        ->toThrow(StartIsUnreadable::class, '`unsettled`');
 });

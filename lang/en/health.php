@@ -460,6 +460,15 @@ return [
     'render' => [
         'heading' => 'Software transcoding',
     ],
+    'unsettled' => [
+        'heading' => 'Not everything after it worked',
+        'means' => 'What you asked for was done and stays done. A step after it did not work:',
+    ],
+    'still_going' => [
+        'heading' => 'Still running',
+        'means' => 'A scheduled run was busy when its services stopped. It ends by itself, so there is nothing wrong.',
+        'ended_with' => 'To end it now, run this at the terminal:',
+    ],
     'left' => [
         'outside_fence' => 'Outside their fence',
         'outside_fence_means' => 'These still run as they did before they had one, so nothing keeps them from the rest of your network. Start the whole stack to put each behind its fence.',

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\AChoice;
 use Modules\Kernel\Api\Address;
+use Modules\Kernel\Api\AMoveInPlace;
 use Modules\Kernel\Api\AnOffer;
+use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\AServiceReadingIt;
 use Modules\Kernel\Api\AServiceWaiting;
@@ -33,7 +35,10 @@ use Modules\Kernel\Api\TheSettingAsChanged;
 use Modules\Kernel\Api\TheSettingsRead;
 use Modules\Kernel\Api\WhatAChoiceNeeds;
 use Modules\Kernel\Api\WhatAServiceWaitsFor;
+use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
+use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
+use Modules\Kernel\Api\WhatFollowedTheAct;
 use Modules\Kernel\Api\WhatTheChangeReaches;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatTheSettingRunDid;
@@ -44,6 +49,7 @@ use Modules\Operator\Internal\Screens\WhatThisStackRuns;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ASettingChangeAsReported;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -314,4 +320,13 @@ it('follows a secret entered where what the stack runs is drawn, and says the se
         ->and(array_map(static fn(Job $job): string => $job->shown(), $keeping->followed()))->toBe([AStackThatTakesASecret::THE_ENTRY])
         ->and($answered)->toEqual(HowTheReadingWent::itCameBack())
         ->and($screen->howEnteringGoes()->stands->went)->toEqual(HowTheReadingWent::theSessionEnded());
+});
+
+it('says what did not come through after a secret was entered, and each guard entering it moved', function (): void {
+    $guards = WhatBecameOfTheMovesInPlace::these(WhatBecameOfAMoveInPlace::taken(AMoveInPlace::of(ServiceId::called('decline'), APluginId::called('plugin-decline'))));
+    $screen = thePageTheKeyIsEnteredOn(AStackThatTakesASecret::sayingAtOnce(WhatBecameOfTheWork::answered(theKeyAsEntered()->followedBy(WhatFollowedTheAct::said($guards, AStepLeftUnsettled::steps())))));
+
+    theKeyTypedAndEntered($screen);
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('plugins.waiting.entered', ['secret' => 'vpn.key']), __('updates.guards.heading'), ...AStepLeftUnsettled::drawn());
 });

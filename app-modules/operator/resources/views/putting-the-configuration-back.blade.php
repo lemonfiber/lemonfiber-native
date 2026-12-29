@@ -25,6 +25,7 @@
          only a report the stack says it carried out in the past. Every
          service a stop of a part it could not claim back left running is
          said first, and each connection it could not put back beside it. --}}
+    <x-operator::the-steps-unsettled :steps="$this->answer()->unsettled" />
     <x-operator::emphasis>{{ __($this->answer()->words->heading) }}</x-operator::emphasis>
     <x-operator::services-left-running :groups="$this->answer()->leftRunning" />
     @forelse ($this->answer()->notPutBack as $connection)

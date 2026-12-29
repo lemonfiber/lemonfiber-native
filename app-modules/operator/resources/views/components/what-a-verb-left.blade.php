@@ -1,11 +1,13 @@
-{{-- What a verb left running that is not as the stack is written: what the
-     household misses, each service outside its fence, and each container of a
+{{-- What a verb left running: what the household misses, each scheduled run
+     that ends by itself, each service outside its fence, and each container of a
      service the stack no longer has, with the command that removes it. --}}
 @if ($left->unwatched !== '')
     <x-design::notice>
         <x-design::body>{{ $left->unwatched }}</x-design::body>
     </x-design::notice>
 @endif
+
+<x-operator::the-runs-still-going :runs="$left->stillGoing" />
 
 @forelse ($left->outsideFence as $service)
     <x-operator::entry>

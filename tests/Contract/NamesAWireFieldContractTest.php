@@ -96,6 +96,7 @@ use Modules\Sdk\Api\HandedOnWireField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginWireField;
 use Modules\Sdk\Api\WhoseWireField;
+use Modules\Sdk\Api\WireAftermath;
 use Modules\Sdk\Api\WireBackup;
 use Modules\Sdk\Api\WireField;
 use Modules\Sdk\Api\WireList;
@@ -173,6 +174,7 @@ function everyFieldNamedOnTheWire(): array
         ...PlaybackStatsField::cases(),
         ...MetricsField::cases(),
         ...CleanupField::cases(),
+        ...WireAftermath::cases(),
         ...WireBackup::cases(),
         ...WireList::cases(),
         ...ViewingHistoryField::cases(),

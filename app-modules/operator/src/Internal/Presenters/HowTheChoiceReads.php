@@ -35,7 +35,8 @@ final readonly class HowTheChoiceReads
         return new TheChoiceTurnedOutToBe(
             HowTheReadingWent::itCameBack(),
             reading: $this->reading($fill),
-            guards: new HowAMoveInPlaceReads()->guards($fill->guards()),
+            guards: new HowAMoveInPlaceReads()->guards($fill->followed()->guards()),
+            unsettled: new HowStepsUnsettledRead()->these($fill->followed()->unsettled()),
             ended: new HowGrantsEndedRead($names)->ended($fill->ended()),
         );
     }
@@ -46,7 +47,8 @@ final readonly class HowTheChoiceReads
         return new TheChoiceTurnedOutToBe(
             HowTheReadingWent::itCameBack(),
             said: new ALineToSay('stacks.wiring.fills.made', ['service' => $fill->now()->named(), 'capability' => $fill->capability()->named()]),
-            guards: new HowAMoveInPlaceReads()->guards($fill->guards()),
+            guards: new HowAMoveInPlaceReads()->guards($fill->followed()->guards()),
+            unsettled: new HowStepsUnsettledRead()->these($fill->followed()->unsettled()),
             ended: new HowGrantsEndedRead($names)->ended($fill->ended()),
         );
     }

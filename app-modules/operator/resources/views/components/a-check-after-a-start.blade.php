@@ -1,4 +1,5 @@
 <x-design::body>{{ __($check->whenSaid, ['ago' => trans_choice($check->ago->said, $check->ago->count)]) }}</x-design::body>
+<x-operator::the-steps-unsettled :steps="$check->unsettled" />
 <x-design::strong>{{ __($check->endedSaid) }}</x-design::strong>
 
 @if ($check->notBack !== [])

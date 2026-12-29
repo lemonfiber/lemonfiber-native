@@ -108,7 +108,7 @@ final readonly class HowAVerbEndedReads
             portsHeld: $this->portsHeld($report->portsHeld()),
             editsKept: new HowAStackEditReads()->these($report->editsKept()),
             movesOnOffer: new HowAMoveInPlaceReads()->onOffer($report->movesInPlace()),
-            guards: new HowAMoveInPlaceReads()->guards($report->besides()->guards()),
+            guards: new HowAMoveInPlaceReads()->guards($report->besides()->followed()->guards()),
             installs: $this->installs($report->besides()->installs()),
             installOffer: $unstarted ? $report->offer()->either(named: AsText::of(...), none: AsText::nothing(...))->said : '',
             startsAgain: $this->startsAgain($report->besides()->installs()),
@@ -118,6 +118,7 @@ final readonly class HowAVerbEndedReads
             command: $command,
             proofs: HowTheProofsOwedRead::afterAStartOrAnUpdate()->came($report->besides()->proofs()),
             left: new HowWhatAVerbLeftReads()->of($report->besides()->left()),
+            unsettled: new HowStepsUnsettledRead()->these($report->besides()->followed()->unsettled()),
         );
     }
 

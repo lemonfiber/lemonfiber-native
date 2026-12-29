@@ -31,6 +31,7 @@ use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\Screens\WhatThisStackRuns;
 use Tests\Support\APluginAsItArrives;
 use Tests\Support\AroundThePhone;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -167,7 +168,7 @@ it('draws of a switch every line a start with the same report draws, beside what
     $screen->whileItRuns();
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
-    expect($ofTheReport)->toContain('Live TV in a browser stopped', 'prowlarr', 'docker rm -f lazylibrarian', 'the render group was not asked', __('health.came_to.not_everything_back'))
+    expect($ofTheReport)->toContain('Live TV in a browser stopped', 'prowlarr', 'docker rm -f lazylibrarian', 'the render group was not asked', __('health.came_to.not_everything_back'), __('health.still_going.heading'), 'recyclarr', 'docker stop recyclarr-run', ...AStepLeftUnsettled::drawn())
         ->and(array_values(array_diff($ofTheReport, $drawn)))->toBe([])
         ->and($drawn)->toContain(__('stacks.switch.did.carried_out'), 'qBittorrent', 'Jellyseerr', 'Jellyfin');
 });
@@ -180,7 +181,7 @@ it('adds none of the headings of a start to a switch whose report gives nothing 
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
     expect($drawn)->toContain(__('stacks.switch.did.carried_out'))
-        ->and($drawn)->not->toContain(__('health.left.outside_fence'), __('health.left.over'), __('health.render.heading'), __('updates.guards.heading'));
+        ->and($drawn)->not->toContain(__('health.left.outside_fence'), __('health.left.over'), __('health.render.heading'), __('updates.guards.heading'), __('health.unsettled.heading'), __('health.still_going.heading'));
 });
 
 it('makes the switch the rehearsal was asked with, not what is chosen when the yes is tapped', function (): void {

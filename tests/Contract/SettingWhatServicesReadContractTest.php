@@ -46,12 +46,14 @@ use Modules\Kernel\Api\WhereADefaultComesFrom;
 use Modules\Kernel\Api\WhereASecretCameFrom;
 use Modules\Kernel\Api\WhoseASettingIs;
 use Modules\Sdk\Api\PinnedClients;
+use Modules\Sdk\Api\SettingsAreUnreadable;
 use Modules\Sdk\Api\Tuners;
 use Modules\Sdk\Api\WhatTheSettingCameTo;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Saloon\Http\Response;
 use Tests\Support\ASettingChangeAsReported;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Fakes\AStackThatTunesItsSettings;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheProofsAnActOwed;
@@ -785,6 +787,15 @@ it('reads each guard a change to a setting moved, and none where the stack sent 
     $guarded = whatAStackSaysOfAChangeToASetting(changed: ['guards' => [['service' => 'decline', 'plugin' => 'plugin-decline', 'taken' => true]]]);
     $plain = whatAStackSaysOfAChangeToASetting();
 
-    expect(WhatTheSettingCameTo::in(new Envelope(1, 'settings', $guarded['data']))->guards())->toHaveCount(1)
-        ->and(WhatTheSettingCameTo::in(new Envelope(1, 'settings', $plain['data']))->guards())->toHaveCount(0);
+    expect(WhatTheSettingCameTo::in(new Envelope(1, 'settings', $guarded['data']))->followed()->guards())->toHaveCount(1)
+        ->and(WhatTheSettingCameTo::in(new Envelope(1, 'settings', $plain['data']))->followed()->guards())->toHaveCount(0);
+});
+
+it('reads each step after a change to a setting that did not come through', function (): void {
+    $sent = whatAStackSaysOfAChangeToASetting(changed: ['unsettled' => AStepLeftUnsettled::onTheWire()]);
+
+    expect(WhatTheSettingCameTo::in(new Envelope(1, 'settings', $sent['data']))->followed()->unsettled())->toEqual(AStepLeftUnsettled::steps())
+        ->and(WhatTheContractAccepts::complaintsAbout('SettingsEnvelope', $sent))->toBe([])
+        ->and(static fn(): TheSettingAsChanged => WhatTheSettingCameTo::in(new Envelope(1, 'settings', whatAStackSaysOfAChangeToASetting(changed: ['unsettled' => 'the routes'])['data'])))
+        ->toThrow(SettingsAreUnreadable::class, '`unsettled`');
 });

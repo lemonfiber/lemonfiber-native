@@ -39,6 +39,7 @@
                 <x-design::body>{{ __('stacks.wiring.fills.not_chosen') }}</x-design::body>
                 <x-operator::refused-in-its-words :refused="$this->choice->refused" />
             @else
+                <x-operator::the-steps-unsettled :steps="$this->choice->unsettled" />
                 @if ($this->choice->said !== null)
                     <x-design::body>{{ __($this->choice->said->key, $this->choice->said->filling) }}</x-design::body>
                 @endif

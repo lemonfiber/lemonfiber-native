@@ -22,8 +22,8 @@ use Modules\Kernel\Api\WhatTheChoiceLeaves;
 use Modules\Sdk\Api\Fields\SubstitutionField;
 use Modules\Sdk\Internal\GrantRows;
 use Modules\Sdk\Internal\InTheOrderSent;
-use Modules\Sdk\Internal\MovesInPlaceSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\WhatFollowedSent;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -64,7 +64,7 @@ final readonly class Substitutions
             WhatTheChoiceLeaves::of(WhatNothingFills::these(...self::unfilled($choice)), WhatStaysBehind::these(...self::behind($choice))),
             self::optional($choice, WireField::Why),
             self::text($data, WireField::Agreement),
-        )->guarding(MovesInPlaceSent::guards($data, SubstitutionIsUnreadable::missing(PluginWireField::Guards)))
+        )->followedBy(WhatFollowedSent::in($data, SubstitutionIsUnreadable::missing(PluginWireField::Guards), SubstitutionIsUnreadable::missing(WireAftermath::Unsettled)))
             ->ending(GrantRows::ended($data, static fn(NamesAWireField $field, int $position): SubstitutionIsUnreadable => SubstitutionIsUnreadable::entry(WireField::Ended, $field, $position)));
     }
 

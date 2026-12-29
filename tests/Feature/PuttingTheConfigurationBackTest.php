@@ -34,6 +34,7 @@ use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Modules\Operator\Internal\ViewModels\AResetAsShown;
 use Modules\Stacks\Api\AStacksScreen;
 use Tests\Support\AroundThePhone;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -671,4 +672,15 @@ it('names nothing as not put back where a reset put everything back', function (
     $screen->whileItRuns();
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('stacks.reset.not_put_back'), __('plugins.proved.left_running'));
+});
+
+it('says what did not come through after a reset ahead of what it put back', function (): void {
+    $screen = thePuttingItAllBackScreen(aStackPreviewingTheReset(HowTheResetIsGoing::done(WhatAResetSays::carriedOut()->followedBy(AStepLeftUnsettled::afterTheAct()))));
+    $screen->answer();
+    $screen->agree();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
+        ->and(array_search(__('health.unsettled.heading'), $drawn, strict: true))->toBeLessThan((int) array_search(__('stacks.reset.put_back'), $drawn, strict: true));
 });

@@ -304,6 +304,7 @@
     @else
         {{-- What it came to for each service it started for the first time,
              before the rest of what it came to. --}}
+        <x-operator::the-steps-unsettled :steps="$this->lastUpdate()->took->unsettled" />
         <x-operator::what-the-proofs-came-to :proofs="$this->lastUpdate()->took->proofs" />
         @if ($this->lastUpdate()->took->didNotArrive > 0)
             <x-design::notice tone="trouble">

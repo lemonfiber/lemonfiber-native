@@ -234,5 +234,8 @@ return [
         'still_runs' => 'Stop deze eerst en kijk dan opnieuw',
         'nothing_runs' => 'Er draait geen service',
         'running_untold' => 'De stack weet niet of er nog een service draait',
+        'jobs' => 'Achtergrondtaken',
+        'no_jobs' => 'Geen achtergrondtaken',
+        'jobs_unread' => 'Taken niet gelezen',
     ],
 ];

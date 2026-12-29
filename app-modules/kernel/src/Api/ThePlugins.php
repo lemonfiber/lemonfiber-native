@@ -28,34 +28,34 @@ final readonly class ThePlugins
         private string $agreement,
         private APluginInstall|AnUpdate|APluginRemoval|APluginReproof|ARecipeRun|null $about,
         private TheAnswersOutOfContract $outOfContract,
-        private WhatBecameOfTheMovesInPlace $guards,
+        private WhatFollowedTheAct $followed,
     ) {}
 
     /** The listing alone, with the answers its plugins gave outside their contracts. */
     public static function listed(TheInstalledPlugins $installed, ThePluginSources $sources, TheAnswersOutOfContract $outOfContract): self
     {
-        return new self($installed, $sources, '', null, $outOfContract, WhatBecameOfTheMovesInPlace::none());
+        return new self($installed, $sources, '', null, $outOfContract, WhatFollowedTheAct::nothing());
     }
 
     /** An answer about one run of the record, beside what the record holds, which quotes the stack's name for it only where it is a reading; `agreement` is empty where the stack named none. */
     public static function about(TheInstalledPlugins $installed, ThePluginSources $sources, string $agreement, APluginInstall|AnUpdate|APluginRemoval|APluginReproof|ARecipeRun $about): self
     {
-        return new self($installed, $sources, $about->isAReading() ? trim($agreement) : '', $about, TheAnswersOutOfContract::these(), WhatBecameOfTheMovesInPlace::none());
+        return new self($installed, $sources, $about->isAReading() ? trim($agreement) : '', $about, TheAnswersOutOfContract::these(), WhatFollowedTheAct::nothing());
+    }
+
+    /** The same answer, with what the act did beside itself. */
+    public function followedBy(WhatFollowedTheAct $followed): self
+    {
+        return new self($this->installed, $this->sources, $this->agreement, $this->about, $this->outOfContract, $followed);
+    }
+
+    /** What it did beside itself. */
+    public function followed(): WhatFollowedTheAct
+    {
+        return $this->followed;
     }
 
     /** The answers that plugin's adapters gave outside their contracts, which it fills nothing for until it is proved again. */
-    public function guarding(WhatBecameOfTheMovesInPlace $guards): self
-    {
-        return new self($this->installed, $this->sources, $this->agreement, $this->about, $this->outOfContract, $guards);
-    }
-
-    /** Each of lemonfiber's own guards it moved, or would move, or could not. */
-    public function guards(): WhatBecameOfTheMovesInPlace
-    {
-        return $this->guards;
-    }
-
-    /** What each plugin answered outside its contract. */
     public function answersOutOfContractOf(APlugin $plugin): TheAnswersOutOfContract
     {
         return $this->outOfContract->of($plugin);

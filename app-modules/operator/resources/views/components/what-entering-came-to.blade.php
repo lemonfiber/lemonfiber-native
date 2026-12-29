@@ -23,6 +23,7 @@
             <x-operator::refused-in-its-words :refused="$going->refused" />
         </x-design::notice>
     @elseif ($going->entered !== null)
+        <x-operator::the-steps-unsettled :steps="$going->entered->unsettled" />
         <x-operator::what-the-proofs-came-to :proofs="$going->entered->proofs" />
         <x-design::notice>
             <x-design::strong>{{ __($going->entered->held ? 'plugins.waiting.entered' : 'plugins.waiting.entered_unheld', ['secret' => $going->entered->secret]) }}</x-design::strong>
@@ -37,6 +38,7 @@
         @unless ($going->entered->starts === '')
             <x-design::body>{{ __('plugins.settings.starts', ['services' => $going->entered->starts]) }}</x-design::body>
         @endunless
+        <x-operator::guards-moved :guards="$going->entered->guards" />
         @forelse ($going->entered->waiting as $waiting)
             <x-operator::a-service-waiting :waiting="$waiting" :entering="null" />
         @empty

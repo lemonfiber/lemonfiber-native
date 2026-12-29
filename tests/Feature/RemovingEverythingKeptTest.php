@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Kernel\Api\AJobOnTheMachine;
 use Modules\Kernel\Api\APathLeft;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\AServicesOwnFiles;
@@ -15,6 +16,7 @@ use Modules\Kernel\Api\SomethingKept;
 use Modules\Kernel\Api\TheBackupsThatStay;
 use Modules\Kernel\Api\TheCopies;
 use Modules\Kernel\Api\TheForgetting;
+use Modules\Kernel\Api\TheJobsOnTheMachine;
 use Modules\Kernel\Api\ThePlacesGone;
 use Modules\Kernel\Api\TheRoots;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
@@ -251,3 +253,13 @@ it('says the stack cannot tell what runs, and still offers the yes', function ()
         ->and($drawn->said())->not->toContain(__('stacks.forget.nothing_runs'), __('stacks.forget.only_backups'))
         ->and($drawn->offers())->toContain(__('stacks.forget.forget_it'));
 });
+
+it('names each job on the machine that goes and why one stays, that there are none, or that they could not be read', function (TheJobsOnTheMachine $jobs, array $said): void {
+    $takes = WhatForgettingTakes::said('A removal makes no backup.', WhatStillRuns::these(Services::none()), TheBackupsThatStay::none())->takingOff($jobs);
+
+    expect(WhatTheDeviceWouldDraw::by(theListShownTaking($takes))->said())->toContain(...$said);
+})->with([
+    'two' => [TheJobsOnTheMachine::these(AJobOnTheMachine::said('boot', 'Starts the stack', ''), AJobOnTheMachine::said('boot-2', 'Starts the other', 'It is in /srv/other')), fn(): array => [__('stacks.forget.jobs'), 'Starts the stack', 'boot', 'Starts the other', 'It is in /srv/other']],
+    'none' => [TheJobsOnTheMachine::these(), fn(): array => [__('stacks.forget.no_jobs')]],
+    'not read' => [TheJobsOnTheMachine::unread(), fn(): array => [__('stacks.forget.jobs_unread')]],
+]);

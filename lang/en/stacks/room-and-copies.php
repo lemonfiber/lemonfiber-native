@@ -253,5 +253,8 @@ return [
         'still_runs' => 'Stop these first, then look again',
         'nothing_runs' => 'No service is running',
         'running_untold' => 'The stack cannot tell whether a service still runs',
+        'jobs' => 'Background jobs',
+        'no_jobs' => 'No background jobs',
+        'jobs_unread' => 'Jobs not read',
     ],
 ];

@@ -44,6 +44,7 @@ use Modules\Kernel\Api\WhyTheFillWasTurnedDown;
 use Modules\Operator\Internal\Screens\HowTheServicesAreWired;
 use Modules\Operator\Internal\ViewModels\ALinkAsShown;
 use Tests\Support\AroundThePhone;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -399,4 +400,14 @@ it('names a grant of the operator\'s own credential the choice ends as theirs, b
     expect($reading)->toContain(__('stacks.credentials.grants.yours', ['credential' => YoursOnAPlugin::NAME]))
         ->and($made)->toContain(__('stacks.credentials.grants.yours', ['credential' => YoursOnAPlugin::NAME]))
         ->and([$before, $safekeeping->askings()])->toBe([0, 1]);
+});
+
+it('says what did not come through after a choice was made', function (): void {
+    $screen = theScreenChoosingAFiller(AStackThatChoosesFillers::answering(WhatBecameOfTheFill::fill(plexForTheMediaServer()), WhatBecameOfTheFill::fill(plexForTheMediaServer(made: true)->followedBy(AStepLeftUnsettled::afterTheAct()))));
+    $screen->choose('media-server', 'plex');
+    $before = WhatTheDeviceWouldDraw::onTheSecondFrame($screen)->said();
+    $screen->agree();
+
+    expect(WhatTheDeviceWouldDraw::onTheSecondFrame($screen)->said())->toContain(__('stacks.wiring.fills.made', ['service' => 'plex', 'capability' => 'media-server']), ...AStepLeftUnsettled::drawn())
+        ->and($before)->not->toContain(__('health.unsettled.heading'));
 });

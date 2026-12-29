@@ -81,7 +81,8 @@ final readonly class HowAResetReads
             words: $this->words($reset->wasCarriedOut()),
             edits: new HowAStackEditReads()->these($reset->edits()),
             connections: [...$reset->connections()],
-            guards: new HowAMoveInPlaceReads()->guards($reset->guards()),
+            guards: new HowAMoveInPlaceReads()->guards($reset->followed()->guards()),
+            unsettled: new HowStepsUnsettledRead()->these($reset->followed()->unsettled()),
             leftRunning: new HowServicesLeftRunningRead()->grouped($reset->unstopped()),
             notPutBack: new HowAConnectionReads()->these($reset->notPutBack()),
         );

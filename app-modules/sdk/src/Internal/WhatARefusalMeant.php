@@ -279,6 +279,8 @@ final readonly class WhatARefusalMeant
         RefusalCode::StillTransferring,
         RefusalCode::NoSuchService,
         RefusalCode::InUse,
+        RefusalCode::JobStays,
+        RefusalCode::RunStillGoing,
         RefusalCode::PausingMoved,
         RefusalCode::RemovalMoved,
         RefusalCode::ResetMoved,

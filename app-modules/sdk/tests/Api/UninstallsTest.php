@@ -15,6 +15,7 @@ use Modules\Kernel\Api\AnUninstall;
 use Modules\Kernel\Api\NamedOnTheManifest;
 use Modules\Kernel\Api\TheBackupsThatStay;
 use Modules\Kernel\Api\UninstallSaysNothing;
+use Modules\Kernel\Api\WhatSortItIs;
 use Modules\Kernel\Api\WhatTakingItOffComesTo;
 use Modules\Kernel\Api\WhatWasLeftBehind;
 use Modules\Kernel\Api\WhichRemoval;
@@ -405,4 +406,22 @@ it('refuses backups it cannot read, before a removal and after', function (mixed
 
 it('reads only backups the contract would accept', function (): void {
     expect(WhatTheContractAccepts::complaintsAbout('UninstallEnvelope', ['api_version' => 1, 'kind' => 'uninstall', 'data' => anUninstallPayload([...aPlainManifest(), 'backups' => theBackupsSent()])]))->toBe([]);
+});
+
+it('reads each scheduled run that goes on after an uninstall, and a job among what it reaches', function (): void {
+    $payload = anUninstallPayload([...aPlainManifest(), 'items' => [[...aLineThatGoes(), 'sort' => 'job']]]);
+    $sent = [...$payload, 'still_going' => [['service' => 'recyclarr', 'stop' => 'docker stop recyclarr-run']]];
+    $read = Uninstalls::in(uninstallSaying($sent));
+    $sorts = [];
+
+    foreach ($read->manifest()->items() as $item) {
+        $sorts[] = $item->sort();
+    }
+
+    expect($read->removal()->stillGoing())->toHaveCount(1)
+        ->and($read->removal()->isAReading())->toBeTrue()
+        ->and($sorts)->toBe([WhatSortItIs::Job])
+        ->and(Uninstalls::in(uninstallSaying($payload))->removal()->stillGoing())->toHaveCount(0)
+        ->and(WhatTheContractAccepts::complaintsAbout('UninstallEnvelope', ['api_version' => 1, 'kind' => 'uninstall', 'data' => $sent]))->toBe([])
+        ->and(static fn(): AnUninstall => Uninstalls::in(uninstallSaying([...$payload, 'still_going' => 'recyclarr'])))->toThrow(UninstallIsUnreadable::class, '`still_going`');
 });

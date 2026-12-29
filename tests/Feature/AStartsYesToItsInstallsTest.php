@@ -18,8 +18,8 @@ use Modules\Kernel\Api\ThePortsHeld;
 use Modules\Kernel\Api\TheServicesLeftOut;
 use Modules\Kernel\Api\TheShapesTaken;
 use Modules\Kernel\Api\TheStackEdits;
-use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Kernel\Api\WhatElseAVerbSaid;
+use Modules\Kernel\Api\WhatFollowedTheAct;
 use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatTheVerbCameTo;
@@ -40,7 +40,7 @@ function aStartWaitingOnAYes(AnOffer $offer, AnInstallAStartOffers ...$installs)
 {
     return WhatTheVerbCameTo::unstarted(WhetherItWasRehearsed::CarriedOut, WhereTheServicesEndedUp::of(), TheServicesLeftOut::of(), ThePortsHeld::of(), TheStackEdits::these())
         ->offering($offer)
-        ->saying(WhatElseAVerbSaid::these(WhatBecameOfTheMovesInPlace::none(), TheInstallsAStartOffers::these(...$installs), PluginLines::none(), ''));
+        ->saying(WhatElseAVerbSaid::these(WhatFollowedTheAct::nothing(), TheInstallsAStartOffers::these(...$installs), PluginLines::none(), ''));
 }
 
 /** A stack declaring the library form, whose every start comes to `$report`. */

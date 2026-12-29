@@ -6,6 +6,7 @@ use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AnAmountOfRoom;
 use Modules\Kernel\Api\AnUninstall;
 use Modules\Kernel\Api\ARefusalInItsWords;
+use Modules\Kernel\Api\ARunStillGoing;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowBig;
 use Modules\Kernel\Api\HowMuchWasRead;
@@ -15,6 +16,7 @@ use Modules\Kernel\Api\NamedOnTheManifest;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\OneThingItReaches;
+use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SomethingItCannotTake;
 use Modules\Kernel\Api\SomethingLeftBehind;
@@ -25,6 +27,7 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheBackupsThatStay;
+use Modules\Kernel\Api\TheRunsStillGoing;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatGoesAndWhatStays;
 use Modules\Kernel\Api\WhatIsNotLemonfibers;
@@ -914,4 +917,16 @@ it('the way here and the way to a copy are routes', function (): void {
 
 it('renders its own view', function (): void {
     expect(theTakingItOffScreen(aStackReadingTheRemoval(aReadingOfTakingItOff()))->render()->name())->toBe('operator::taking-it-off-this-machine');
+});
+
+it('says each scheduled run that goes on after an uninstall as a remark, with what ends it, and nothing of it before', function (): void {
+    $removing = aStackTakingItOffTo(aReadingOfTakingItOff(), WhereTakingItOffGot::complete(NamedOnTheManifest::under('gone', 'lemonfiber-net'), NamedOnTheManifest::under('credentials'))
+        ->goingOn(TheRunsStillGoing::these(ARunStillGoing::of(ServiceId::called('recyclarr'), 'docker stop recyclarr-run'))));
+    $screen = aRemovalChosenAndRead($removing, WhichRemoval::Services);
+    $before = WhatTheDeviceWouldDraw::by($screen)->said();
+    $screen->goAhead();
+    $screen->whileItRuns();
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('uninstall.did.complete'), __('health.still_going.heading'), __('health.still_going.means'), 'recyclarr', __('health.still_going.ended_with'), 'docker stop recyclarr-run')
+        ->and($before)->not->toContain(__('health.still_going.heading'));
 });

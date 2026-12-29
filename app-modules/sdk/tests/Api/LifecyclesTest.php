@@ -25,6 +25,7 @@ use Modules\Sdk\Api\StackEditsAreUnreadable;
 
 use function sprintf;
 
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheContractAccepts;
 
@@ -365,7 +366,7 @@ it('reads each guard an act moved, each service without the render devices, and 
     ]))->besides();
     $guards = [];
 
-    foreach ($else->guards() as $went) {
+    foreach ($else->followed()->guards() as $went) {
         $guards[] = sprintf('%s:%s:%s', $went->move()->service()->named(), $went->wasTaken() ? 'taken' : 'not', $went->why());
     }
 
@@ -374,10 +375,28 @@ it('reads each guard an act moved, each service without the render devices, and 
         ->and($else->whyNoRender())->toBe('The host answers no group');
 });
 
+it('reads each step after a start that did not come through and each scheduled run that goes on after a stop', function (): void {
+    $sent = [...aRestartInFull(), 'unsettled' => AStepLeftUnsettled::onTheWire(), 'still_going' => [['service' => 'recyclarr', 'stop' => 'docker stop recyclarr-run']]];
+    $else = Lifecycles::in(lifecycleSaying($sent))->besides();
+    $runs = [];
+
+    foreach ($else->left()->stillGoing() as $run) {
+        $runs[] = sprintf('%s:%s', $run->service()->named(), $run->endedWith());
+    }
+
+    expect($else->followed()->unsettled())->toEqual(AStepLeftUnsettled::steps())
+        ->and($runs)->toBe(['recyclarr:docker stop recyclarr-run'])
+        ->and(WhatTheContractAccepts::complaintsAbout('LifecycleEnvelope', ['api_version' => 1, 'kind' => 'lifecycle', 'data' => $sent]))->toBe([])
+        ->and(static fn(): WhatTheVerbCameTo => Lifecycles::in(lifecycleSaying([...aRestartInFull(), 'unsettled' => 'the routes'])))->toThrow(LifecycleIsUnreadable::class, '`unsettled`')
+        ->and(static fn(): WhatTheVerbCameTo => Lifecycles::in(lifecycleSaying([...aRestartInFull(), 'still_going' => 'recyclarr'])))->toThrow(LifecycleIsUnreadable::class, '`still_going`');
+});
+
 it('reads nothing beside the verb where the stack sent nothing', function (): void {
     $else = Lifecycles::in(lifecycleSaying(aRestartInFull()))->besides();
 
-    expect($else->guards())->toHaveCount(0)
+    expect($else->followed()->guards())->toHaveCount(0)
+        ->and($else->followed()->unsettled())->toHaveCount(0)
+        ->and($else->left()->stillGoing())->toHaveCount(0)
         ->and($else->installs())->toHaveCount(0)
         ->and($else->withoutRender()->isEmpty())->toBeTrue()
         ->and($else->whyNoRender())->toBe('');

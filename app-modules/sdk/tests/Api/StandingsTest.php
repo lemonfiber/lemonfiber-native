@@ -28,6 +28,7 @@ use Modules\Sdk\Api\UpkeepIsUnreadable;
 
 use function sprintf;
 
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheContractAccepts;
 
@@ -559,8 +560,8 @@ it('refuses a reading that does not say what it stops readably', function (array
 ]);
 
 it('reads each guard an update moved, and none where the stack sent none', function (): void {
-    expect(Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: ['guards' => [['service' => 'decline', 'plugin' => 'plugin-decline', 'taken' => true]]])))->guards())->toHaveCount(1)
-        ->and(Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep()))->guards())->toHaveCount(0);
+    expect(Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: ['guards' => [['service' => 'decline', 'plugin' => 'plugin-decline', 'taken' => true]]])))->followed()->guards())->toHaveCount(1)
+        ->and(Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep()))->followed()->guards())->toHaveCount(0);
 });
 
 /**
@@ -610,7 +611,7 @@ it('reads the version each plugin an update tried and each guard it brought was 
         ['service' => 'seerr', 'plugin' => 'seerr', 'from' => '0.19.2', 'taken' => true],
         ['service' => 'jellyfin', 'plugin' => 'jellyfin', 'taken' => true],
     ]])));
-    $from = array_map(static fn(WhatBecameOfAMoveInPlace $went): string => $went->move()->installed()->version(), [...($field === 'guards' ? $upkeep->guards() : $upkeep->whatBecameOfTheMoves())]);
+    $from = array_map(static fn(WhatBecameOfAMoveInPlace $went): string => $went->move()->installed()->version(), [...($field === 'guards' ? $upkeep->followed()->guards() : $upkeep->whatBecameOfTheMoves())]);
 
     expect($from)->toBe(['0.19.2', '']);
 })->with(['moved', 'guards']);
@@ -649,4 +650,11 @@ it('reads each service an update stopped again, and refuses a list of them it ca
         expect(static fn(): Upkeep => Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: ['left_stopped' => $unreadable]))))
             ->toThrow(UpkeepIsUnreadable::class, '`left_stopped`');
     }
+});
+
+it('reads each step after an update that did not come through', function (): void {
+    $answer = static fn(mixed $sent): Upkeep => Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: ['unsettled' => $sent])));
+
+    expect($answer(AStepLeftUnsettled::onTheWire())->followed()->unsettled())->toEqual(AStepLeftUnsettled::steps())
+        ->and(static fn(): Upkeep => $answer('the routes'))->toThrow(UpkeepIsUnreadable::class, '`unsettled`');
 });

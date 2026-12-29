@@ -23,6 +23,9 @@ enum WhatSortItIs: string implements AWordFromTheStack
     /** A directory or a file on the machine. */
     case Path = 'path';
 
+    /** A job the machine keeps running for lemonfiber. */
+    case Job = 'job';
+
     /** A word the stack says here that this app has no word for. */
     case Something = TheWordsForSomethingElse::WORD;
 
@@ -30,7 +33,7 @@ enum WhatSortItIs: string implements AWordFromTheStack
     public function saidOnTheScreen(): string
     {
         return match ($this) {
-            self::Container, self::Network, self::Image, self::Path => sprintf('uninstall.sort.%s', $this->value),
+            self::Container, self::Network, self::Image, self::Path, self::Job => sprintf('uninstall.sort.%s', $this->value),
             self::Something => TheWordsForSomethingElse::SAID,
         };
     }

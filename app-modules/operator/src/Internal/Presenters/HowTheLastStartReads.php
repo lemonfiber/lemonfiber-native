@@ -97,6 +97,7 @@ final readonly class HowTheLastStartReads
             port: self::port($check->port()),
             notEveryClient: ! $check->port()->everyClientTakesIt(),
             said: $check->said(),
+            unsettled: new HowStepsUnsettledRead()->these($check->unsettled()),
         );
     }
 

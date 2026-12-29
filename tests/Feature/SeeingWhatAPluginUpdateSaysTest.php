@@ -38,6 +38,7 @@ use Modules\Kernel\Api\TheInstallsAStartOffers;
 use Modules\Kernel\Api\TheMovesInPlace;
 use Modules\Kernel\Api\TheServicesStillDown;
 use Modules\Kernel\Api\TheStackEdits;
+use Modules\Kernel\Api\TheStepsUnsettled;
 use Modules\Kernel\Api\TheVersionSteps;
 use Modules\Kernel\Api\Upkeep;
 use Modules\Kernel\Api\WhatAnUpdateStops;
@@ -47,10 +48,12 @@ use Modules\Kernel\Api\WhatAVerbLeftAsItWas;
 use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Kernel\Api\WhatElseAVerbSaid;
+use Modules\Kernel\Api\WhatFollowedTheAct;
 use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Kernel\Api\WhereAServiceEndedUp;
 use Modules\Operator\Internal\Presenters\HowAMoveInPlaceReads;
 use Tests\Support\APluginAsItArrives;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Fakes\AStackThatKeepsCurrent;
 use Tests\Support\Fakes\AStackThatSaysWhatIsComingDown;
 use Tests\Support\TheThingScreenOfTheShed;
@@ -95,10 +98,16 @@ function aStackBehindOnlyOnPlugins(AMoveInPlace ...$moves): Upkeep
         ->moving(TheMovesInPlace::these(...$moves), WhatBecameOfTheMovesInPlace::none());
 }
 
-/** What an update that touched no service of the stack's own came to for these plugins. */
+/** The answer to an update that touched no service of the stack's own, as it came to these plugins. */
 function anUpdateThatTried(HowServicesTookIt $went, WhatBecameOfAMoveInPlace ...$tried): HowAgreedWorkIsGoing
 {
-    return HowAgreedWorkIsGoing::done(Upkeep::reported(
+    return HowAgreedWorkIsGoing::done(whatAnUpdateCameTo($went, ...$tried));
+}
+
+/** What an update that touched no service of the stack's own came to for these plugins. */
+function whatAnUpdateCameTo(HowServicesTookIt $went, WhatBecameOfAMoveInPlace ...$tried): Upkeep
+{
+    return Upkeep::reported(
         AgainstThePins::Current,
         Releases::none(),
         Services::none(),
@@ -106,7 +115,7 @@ function anUpdateThatTried(HowServicesTookIt $went, WhatBecameOfAMoveInPlace ...
         $went,
         HowTheNotesStand::Current,
         TheStackEdits::none(),
-    )->moving(TheMovesInPlace::none(), WhatBecameOfTheMovesInPlace::these(...$tried)));
+    )->moving(TheMovesInPlace::none(), WhatBecameOfTheMovesInPlace::these(...$tried));
 }
 
 /** The same reading, stopping the proxy, seerr and jellyfin for a backup, or jellyfin alone. */
@@ -280,7 +289,7 @@ it('says a guard was updated, would be, or was not and why, and never that it to
         [HowAMoveInPlaceReads::NOT_UPDATED, '0.19.2', true, 'It asks an approval'],
     ]);
 
-    $drawn = whatAStartDrew(WhatElseAVerbSaid::these(WhatBecameOfTheMovesInPlace::these(WhatBecameOfAMoveInPlace::taken($behind)), TheInstallsAStartOffers::these(), PluginLines::none(), ''));
+    $drawn = whatAStartDrew(WhatElseAVerbSaid::these(WhatFollowedTheAct::said(WhatBecameOfTheMovesInPlace::these(WhatBecameOfAMoveInPlace::taken($behind)), TheStepsUnsettled::these()), TheInstallsAStartOffers::these(), PluginLines::none(), ''));
 
     expect($drawn)->toContain(__('updates.guards.no_yes'), __(HowAMoveInPlaceReads::UPDATED, ['plugin' => 'decline', 'from' => '0.19.2']));
 });
@@ -374,3 +383,13 @@ it('goes ahead over a download only where the operator read of one or was told i
     'could not be found out' => [AStackThatSaysWhatIsComingDown::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), 'go_ahead_now', true],
     'nothing coming down' => [AStackThatSaysWhatIsComingDown::nothing(), 'go_ahead_now', false],
 ]);
+
+it('says what did not come through after an update, ahead of what it came to', function (): void {
+    $came = HowAgreedWorkIsGoing::done(whatAnUpdateCameTo(HowServicesTookIt::none(), WhatBecameOfAMoveInPlace::taken(thePluginOf('seerr')->updating(TheCopyInstalled::at('0.19.2'))))->followedBy(AStepLeftUnsettled::afterTheAct()));
+    $drawn = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::aScreenThatTookTheUpdate(AStackThatKeepsCurrent::whichTook(aStackBehindOnlyOnPlugins(seerrBehind()), $came)))->said();
+
+    $updated = __(HowAMoveInPlaceReads::UPDATED, ['plugin' => 'seerr', 'from' => '0.19.2']);
+
+    expect($drawn)->toContain($updated, ...AStepLeftUnsettled::drawn())
+        ->and(array_search(__('health.unsettled.heading'), $drawn, strict: true))->toBeLessThan((int) array_search($updated, $drawn, strict: true));
+});

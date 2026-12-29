@@ -31,6 +31,7 @@ return [
         'network' => 'Netwerk',
         'image' => 'Image',
         'path' => 'Op de schijf',
+        'job' => 'Achtergrondtaak',
     ],
     'takes' => 'Neemt :figure :unit in',
     'size_unread' => 'Hoeveel ruimte het inneemt kon niet worden gelezen',

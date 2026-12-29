@@ -37,6 +37,7 @@ use Modules\Sdk\Api\UndoIsUnreadable;
 use function sprintf;
 
 use Tests\Support\APluginAsItArrives;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhoseTheGrantSays;
 use Tests\Support\YoursOnAPlugin;
@@ -726,8 +727,8 @@ it('names each secret a plugin\'s recipes capture in the plugin\'s namespace, an
 it('reads each guard a plugin act moved, and none where the stack sent none', function (): void {
     $moved = PluginInstalls::in(anInstallAnswerWith(static fn(array $data): array => [...$data, 'guards' => [['service' => 'decline', 'plugin' => 'plugin-decline', 'taken' => true]]]));
 
-    expect($moved->guards())->toHaveCount(1)
-        ->and(PluginInstalls::in(anInstallAnswerWith(static fn(array $data): array => $data))->guards())->toHaveCount(0)
+    expect($moved->followed()->guards())->toHaveCount(1)
+        ->and(PluginInstalls::in(anInstallAnswerWith(static fn(array $data): array => $data))->followed()->guards())->toHaveCount(0)
         ->and(static fn(): ThePlugins => PluginInstalls::in(anInstallAnswerWith(static fn(array $data): array => [...$data, 'guards' => 'decline'])))->toThrow(PluginsAreUnreadable::class, '`guards`');
 });
 
@@ -830,3 +831,10 @@ it('reads a grant whose owner this app has no word for as something, of the serv
     'with a service' => [['of' => 'plex'], 'plex'],
     'with none' => [[], ''],
 ]);
+
+it('reads each step after a plugin act that did not come through', function (): void {
+    $answer = static fn(mixed $sent): ThePlugins => PluginInstalls::in(anInstallAnswerWith(static fn(array $data): array => [...$data, 'unsettled' => $sent]));
+
+    expect($answer(AStepLeftUnsettled::onTheWire())->followed()->unsettled())->toEqual(AStepLeftUnsettled::steps())
+        ->and(static fn(): ThePlugins => $answer('the routes'))->toThrow(PluginsAreUnreadable::class, '`unsettled`');
+});

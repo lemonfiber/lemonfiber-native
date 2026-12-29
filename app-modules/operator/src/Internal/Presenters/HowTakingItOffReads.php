@@ -92,13 +92,14 @@ final readonly class HowTakingItOffReads
     {
         $manifest = $uninstall->manifest();
         $backups = new HowTheBackupsRead()->this($uninstall->removal()->backups());
+        $stillGoing = new HowRunsStillGoingRead()->these($uninstall->removal()->stillGoing());
         $did = $uninstall->removal()->either(
             surveyed: static fn(): AsText => AsText::nothing(),
             rehearsed: static fn(): WhatTakingItOffDidAsShown => new WhatTakingItOffDidAsShown('uninstall.did.rehearsed', isFinished: false, gone: [], credentials: [], left: []),
             complete: fn(NamedOnTheManifest $gone, NamedOnTheManifest $credentials): WhatTakingItOffDidAsShown
-                => new WhatTakingItOffDidAsShown('uninstall.did.complete', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: [], backups: $backups),
+                => new WhatTakingItOffDidAsShown('uninstall.did.complete', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: [], backups: $backups, stillGoing: $stillGoing),
             partial: fn(NamedOnTheManifest $gone, NamedOnTheManifest $credentials, WhatWasLeftBehind $left): WhatTakingItOffDidAsShown
-                => new WhatTakingItOffDidAsShown('uninstall.did.partial', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: $this->left($left), backups: $backups),
+                => new WhatTakingItOffDidAsShown('uninstall.did.partial', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: $this->left($left), backups: $backups, stillGoing: $stillGoing),
             something: static fn(): WhatTakingItOffDidAsShown => new WhatTakingItOffDidAsShown(TheWordsForSomethingElse::SAID, isFinished: false, gone: [], credentials: [], left: []),
         );
 

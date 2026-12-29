@@ -22,4 +22,7 @@ enum StoredField: string implements NamesAWireField
 
     /** The backups, where they are all that is left. */
     case OnlyBackups = 'only_backups';
+
+    /** Each job the machine keeps running for lemonfiber, or null where they could not be read. */
+    case Jobs = 'jobs';
 }
