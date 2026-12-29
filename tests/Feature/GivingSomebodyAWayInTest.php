@@ -302,6 +302,23 @@ it('offers the same reset again beneath the stack\'s own ways out where one for 
         ->and([$inviting->resetWith()?->who()->name(), $inviting->resetWith()?->code(), $inviting->resetWith()?->device()])->toBe(['anna', WhetherACodeIsWanted::Wanted, WhetherADeviceIsLost::Lost]);
 });
 
+it('reads who is in again once a reset was given, refused or ended without a word, since each can have changed it', function (WhatBecameOfTheWork $became): void {
+    $inviting = aStackWithAnnaIn($became);
+    $screen = theScreenThatGivesAWayIn($inviting);
+    $screen->wouldGiveANewWayIn('anna');
+    $screen->answer();
+    $before = $inviting->readings();
+    $screen->giveANewWayIn();
+    $screen->answer();
+    $screen->answer();
+
+    expect([$before, $inviting->readings()])->toBe([1, 2]);
+})->with([
+    'given' => [WhatBecameOfTheWork::answered(annasWayIn(aPageForTwoDays(), '', WhereTheInvitationStands::Reset))],
+    'refused' => [WhatBecameOfTheWork::refused(ARefusalInItsWords::said('No new way in could be made', 'The account is switched off', WhatTheRefusalNamed::nothing()))],
+    'ended' => [WhatBecameOfTheWork::noOutcome()],
+]);
+
 it('does nothing on a tap with no reset in hand, and forgets both switches when somebody is let be', function (): void {
     $inviting = aStackWithAnnaIn();
     $screen = theScreenThatGivesAWayIn($inviting);
