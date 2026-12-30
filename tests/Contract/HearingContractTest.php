@@ -91,7 +91,7 @@ function whatAFillingStackSaysOfItsHealth(): array
             'onset' => 1_759_400_000,
             'summary' => 'The disk is nearly full',
             'meaning' => 'New downloads will start failing soon',
-            'remedies' => ['Make room', 'Add a disk'],
+            'remedies' => [['action' => 'Make room'], ['action' => 'Add a disk']],
             'downstream' => ['Imports are failing'],
         ]],
     ];

@@ -31,4 +31,7 @@ enum SubstitutionField: string implements NamesAWireField
 
     /** Each service the choice was to stop or start and could not, or that did not become healthy. */
     case Unran = 'unran';
+
+    /** What the choice means for inviting and for who signs in now, in the stack's words. */
+    case SigningIn = 'signing_in';
 }

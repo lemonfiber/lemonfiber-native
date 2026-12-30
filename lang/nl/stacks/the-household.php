@@ -335,6 +335,7 @@ return [
         'lapses' => '{1} Het staat :count uur. Neemt niemand het voor die tijd aan, dan wordt het ingetrokken en het account ook|[0,*] Het staat :count uur. Neemt niemand het voor die tijd aan, dan wordt het ingetrokken en het account ook',
         'send' => 'Nodig :name uit',
         'to_hand_over' => 'Adres om te delen',
+        'sign_in_code' => 'Scan dit om de mediaserver te openen en een account te maken',
         'code' => 'Scan dit om de uitnodiging te openen en een wachtwoord te kiezen',
         'to_join' => 'De link die het in de app opent',
         'join_code' => 'Scan dit met de lemonfiber-app om vanaf die telefoon mee te doen',

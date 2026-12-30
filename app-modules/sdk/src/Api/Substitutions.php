@@ -64,7 +64,7 @@ final readonly class Substitutions
             ServiceId::called(self::text($choice, WireField::Now)),
             $was === '' ? Services::none() : Services::these(ServiceId::called($was)),
             self::services($choice),
-            WhatTheChoiceLeaves::of(WhatNothingFills::these(...self::unfilled($choice)), WhatStaysBehind::these(...self::behind($choice))),
+            WhatTheChoiceLeaves::of(WhatNothingFills::these(...self::unfilled($choice)), WhatStaysBehind::these(...self::behind($choice)), Optional::text($data, SubstitutionField::SigningIn, SubstitutionIsUnreadable::missing(SubstitutionField::SigningIn))),
             self::optional($choice, WireField::Why),
             self::text($data, WireField::Agreement),
         )->followedBy(WhatFollowedSent::in($data, SubstitutionIsUnreadable::missing(PluginWireField::Guards), SubstitutionIsUnreadable::missing(WireAftermath::Unsettled))->without(self::notMoved($data)))

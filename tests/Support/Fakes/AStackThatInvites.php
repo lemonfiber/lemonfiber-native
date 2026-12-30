@@ -19,6 +19,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheMembers;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatWasFoundOfTheMembers;
+use Modules\Kernel\Api\WherePeopleSignIn;
 
 use function sprintf;
 
@@ -75,6 +76,12 @@ final class AStackThatInvites implements Inviting
     public function readingAs(Obstacle $why): self
     {
         return new self($this->answers, WhatWasFoundOfTheMembers::met($why));
+    }
+
+    /** The same stack, whose media server signs its own people in there. */
+    public function signingIn(WherePeopleSignIn $there): self
+    {
+        return new self($this->answers, $this->members->signingIn($there));
     }
 
     /** How many times who is in was read. */

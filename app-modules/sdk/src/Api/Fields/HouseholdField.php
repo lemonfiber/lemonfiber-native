@@ -20,6 +20,9 @@ enum HouseholdField: string implements NamesAWireField
     /** How big a request is thought to be, and whether anybody measured it. */
     case Estimate = 'estimate';
 
+    /** Where people make their account, where the media server signs its own people in. */
+    case SignsInItself = 'signs_in_itself';
+
     /** Whether the figure beside it was measured rather than worked out. */
     case Measured = 'measured';
 

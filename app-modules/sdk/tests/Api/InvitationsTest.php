@@ -52,6 +52,8 @@ function aPlainInvitation(): array
         'standing' => 'made',
         'suspended' => [],
         'withdrawn' => [],
+        'with_code' => false,
+        'signed_out' => [],
     ];
 }
 

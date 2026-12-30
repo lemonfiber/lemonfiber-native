@@ -184,7 +184,7 @@ final readonly class HowTheOneLineReads
         $remedies = [];
 
         foreach ($item->remedies() as $remedy) {
-            $remedies[] = $remedy->action();
+            $remedies[] = $remedy;
         }
 
         $downstream = [];

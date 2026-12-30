@@ -349,6 +349,7 @@ return [
         'lapses' => '{1} It stands for :count hour. If nobody takes it up by then, it is withdrawn and the account with it|[0,*] It stands for :count hours. If nobody takes it up by then, it is withdrawn and the account with it',
         'send' => 'Invite :name',
         'to_hand_over' => 'Address to share',
+        'sign_in_code' => 'Scan this to open the media server and make an account',
         'code' => 'Scan this to open the invitation and choose a password',
         'to_join' => 'The link that opens it in the app',
         'join_code' => 'Scan this with the lemonfiber app to join from that phone',

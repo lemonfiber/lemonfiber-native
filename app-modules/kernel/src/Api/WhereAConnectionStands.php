@@ -51,6 +51,9 @@ enum WhereAConnectionStands: string implements AWordFromTheStack
     /** Something fills what a service asks for, and nothing lemonfiber does connects the two; no run changes it. */
     case Unmatched = 'unmatched';
 
+    /** Left off by the service that would follow it, in that service's own reason. */
+    case LeftOff = 'left-off';
+
     /** A prerequisite was not there; a later run finishes it. */
     case Skipped = 'skipped';
 

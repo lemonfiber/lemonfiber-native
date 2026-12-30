@@ -84,12 +84,12 @@ it('carries nothing beside a state that says nothing more', function (WhereAConn
     WhereAConnectionStands::TakenBack, WhereAConnectionStands::WouldTakeBack,
 ]);
 
-it('carries the reason for a connection observed, unmatched, skipped or refused, and refuses a blank one', function (WhereAConnectionStands $state): void {
+it('carries the reason for a connection observed, unmatched, left off, skipped or refused, and refuses a blank one', function (WhereAConnectionStands $state): void {
     $ended = HowAConnectionEnded::because($state, 'The operator declared it unmanaged');
 
     expect([$ended->state(), $ended->said(), $ended->ours(), $ended->yours()])->toBe([$state, 'The operator declared it unmanaged', '', ''])
         ->and(static fn(): HowAConnectionEnded => HowAConnectionEnded::because($state, ' '))->toThrow(TheWiringSaysNothing::class, '`reason`');
-})->with([WhereAConnectionStands::Observed, WhereAConnectionStands::Unmatched, WhereAConnectionStands::Skipped, WhereAConnectionStands::Refused]);
+})->with([WhereAConnectionStands::Observed, WhereAConnectionStands::Unmatched, WhereAConnectionStands::LeftOff, WhereAConnectionStands::Skipped, WhereAConnectionStands::Refused]);
 
 it('refuses a state built through a constructor that does not carry what it says', function (WhereAConnectionStands $state, string $through): void {
     $building = $through === 'plainly'

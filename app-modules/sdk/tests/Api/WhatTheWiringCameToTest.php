@@ -66,6 +66,7 @@ function aRunOfEveryState(): array
             ['connection' => 'Transmission into Sonarr', 'severity' => $informational, 'state' => ['state' => 'taken-back']],
             ['connection' => 'Transmission into Radarr', 'severity' => $informational, 'state' => ['state' => 'would-take-back']],
             ['connection' => 'Plex into Tdarr', 'severity' => $informational, 'state' => ['state' => 'not-granted', 'credential' => 'plex.token', 'cure' => 'lemonfiber credentials --grant plex.token@tdarr']],
+            ['connection' => 'Films into Jellyseerr', 'severity' => $informational, 'state' => ['state' => 'left-off', 'reason' => 'It was switched off there']],
         ],
     ];
 }
@@ -141,6 +142,7 @@ it('reads every connection in its own state, with the stack\'s words and what a 
         'Transmission into Sonarr|taken-back|||||',
         'Transmission into Radarr|would-take-back|||||',
         'Plex into Tdarr|not-granted|||||',
+        'Films into Jellyseerr|left-off|It was switched off there||||',
     ]));
 });
 
@@ -181,7 +183,7 @@ it('reads a judgement, a severity and a state this app has no word for as someth
         'SABnzbd into Sonarr|something|||||',
         'SABnzbd into Radarr|conflicted||/downloads|/mnt/downloads||',
         'Prowlarr into Sonarr|would-wire||8989|8990||',
-    ])->and($read)->toHaveCount(19);
+    ])->and($read)->toHaveCount(20);
 });
 
 it('refuses a payload with no data', function (): void {

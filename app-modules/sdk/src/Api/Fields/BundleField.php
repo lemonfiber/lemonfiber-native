@@ -40,4 +40,7 @@ enum BundleField: string implements NamesAWireField
 
     /** Where it would be written, on a run that only described it. */
     case WouldGo = 'would_go';
+
+    /** What can still be in it, in the stack's words. */
+    case Unreplaced = 'unreplaced';
 }

@@ -80,7 +80,10 @@
                 <x-design::body>{{ $item->meaning }}</x-design::body>
 
                 @forelse ($item->remedies as $remedy)
-                    <x-design::body>{{ $remedy }}</x-design::body>
+                    <x-design::body>{{ $remedy->action() }}</x-design::body>
+                    @if ($remedy->detail() !== '')
+                        <x-design::verbatim>{{ $remedy->detail() }}</x-design::verbatim>
+                    @endif
                 @empty
                     <x-design::body>{{ __('health.nothing_to_try') }}</x-design::body>
                 @endforelse

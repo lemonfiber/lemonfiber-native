@@ -108,6 +108,7 @@ final readonly class WhatARefusalMeant
         RefusalCode::CodeNotWaiting,
         RefusalCode::TooManyCodes,
         RefusalCode::SignsInByPassword,
+        RefusalCode::SignsInItself,
         RefusalCode::NotACodeRequest,
         RefusalCode::NoSession,
         RefusalCode::KeyInTheClear,

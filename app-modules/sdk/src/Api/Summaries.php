@@ -21,6 +21,8 @@ use Modules\Kernel\Api\TheHealthSummary;
 use Modules\Kernel\Api\WhatFollowedFromIt;
 use Modules\Sdk\Api\Fields\DashboardField;
 use Modules\Sdk\Internal\InTheOrderSent;
+use Modules\Sdk\Internal\Optional;
+use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\StoppedRows;
 use Modules\Sdk\Internal\TheDownloadsMoving;
 use Modules\Sdk\Internal\TheWord;
@@ -250,8 +252,13 @@ final readonly class Summaries
     {
         $remedies = [];
 
-        foreach (self::lines($row, WireField::Remedies, $position) as $action) {
-            $remedies[] = Remedy::of($action);
+        foreach (Required::rows($row, WireField::Remedies, SummaryIsUnreadable::inItem($position, WireField::Remedies)) as $remedy) {
+            $remedies[] = is_array($remedy)
+                ? Remedy::pointing(
+                    self::saidIn($remedy, WireField::Action, $position),
+                    Optional::text($remedy, WireField::Detail, SummaryIsUnreadable::inItem($position, WireField::Detail)),
+                )
+                : throw SummaryIsUnreadable::inItem($position, WireField::Remedies);
         }
 
         return $remedies;

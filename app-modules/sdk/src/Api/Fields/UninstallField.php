@@ -30,9 +30,6 @@ enum UninstallField: string implements NamesAWireField
     /** What is still coming down, which stopping would interrupt. */
     case Coming = 'coming';
 
-    /** What lemonfiber cannot remove, each with how to remove it by hand. */
-    case Outside = 'outside';
-
     /** Whether every source a removal needed answered. */
     case Complete = 'complete';
 

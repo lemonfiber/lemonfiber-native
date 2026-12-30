@@ -173,7 +173,7 @@ function whatTheChoiceCameTo(WhatBecameOfTheFill $became): string
             }
 
             return new TheWordCarriedOut(sprintf(
-                '%s: %s answers %s, was %s, asked by %s, leaves %s, behind %s, why "%s", named %s',
+                '%s: %s answers %s, was %s, asked by %s, leaves %s, behind %s, why "%s", named %s%s',
                 $fill->wasMade() ? 'made' : 'read',
                 $fill->now()->named(),
                 $fill->capability()->named(),
@@ -183,6 +183,7 @@ function whatTheChoiceCameTo(WhatBecameOfTheFill $became): string
                 implode('+', $behind),
                 $fill->why(),
                 $fill->agreement(),
+                $fill->signingIn() === '' ? '' : sprintf(', %s', $fill->signingIn()),
             ));
         },
         turnedDown: static fn(AFillTurnedDown $down): TheWordCarriedOut => new TheWordCarriedOut(sprintf('turned down: %s | %s', $down->why()->name, $down->said()->meaning())),
@@ -264,6 +265,13 @@ it('reads any other refusal in the stack\'s words, with what it named', function
         expect(whatAgreeingCameTo($build()))
             ->toBe('refused: That choice was not made | Since it was read, what fills it now changed, so nothing was changed. | the offer standing now is 0a0b0c0d-1a1b1c1d-2a2b2c2d-3a3b3c3d', $which);
     }
+});
+
+it('reads what a choice means for who signs in, and refuses it where it is not text', function (): void {
+    $answering = static fn(mixed $said): ChoosingAFiller => aFillerAnswered(MockResponse::make((string) json_encode(whatAStackSaysAFillComesTo(['signing_in' => $said]))));
+
+    expect(whatFillingItWouldComeTo($answering('People then sign in at Plex itself.')))->toEndWith(', People then sign in at Plex itself.')
+        ->and(whatFillingItWouldComeTo($answering(3)))->toBe(KindOfObstacle::AnswerCouldNotBeRead->name);
 });
 
 it('tells a refused session from a stack that is not answering', function (): void {

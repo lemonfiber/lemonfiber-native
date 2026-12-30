@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AGuardAskedFor;
 use Modules\Kernel\Api\ARefusalInItsWords;
+use Modules\Kernel\Api\AServiceLeftRunning;
+use Modules\Kernel\Api\AServiceNotGuarded;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Form;
 use Modules\Kernel\Api\Forms;
@@ -14,10 +16,15 @@ use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\TheCommandLine;
+use Modules\Kernel\Api\TheServicesLeftRunning;
+use Modules\Kernel\Api\TheServicesNotGuarded;
 use Modules\Kernel\Api\WhatTheGuardSaw;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Sdk\Api\Guards;
@@ -70,6 +77,9 @@ function whatAStackReportsOfAGuard(array $changed = []): array
         'forms' => ['media', 'downloads'],
         'stopped' => false,
         'reason' => 'The data root at /srv/media is gone.',
+        'services' => [],
+        'unstopped' => [],
+        'outside' => [],
         ...$changed,
     ]];
 }
@@ -119,10 +129,13 @@ function whereTheGuardStands(HowTheGuardIsGoing $going): string
     return $going->either(
         guarding: static fn(): TheWordCarriedOut => new TheWordCarriedOut('guarding'),
         sawItGo: static fn(WhatTheGuardSaw $saw): TheWordCarriedOut => new TheWordCarriedOut(sprintf(
-            'saw it go|%s|%s|%s',
+            'saw it go|%s|%s|%s|%s|%s|%s',
             implode(',', array_map(static fn(Form $form): string => $form->named(), [...$saw->forms()])),
             $saw->stoppedThem() ? 'stopped them' : 'did not stop them',
             $saw->reason(),
+            implode(',', array_map(static fn(ServiceId $service): string => $service->named(), [...$saw->services()])),
+            implode(',', array_map(static fn(AServiceLeftRunning $left): string => sprintf('%s: %s', $left->service()->named(), $left->because()), [...$saw->unstopped()])),
+            implode(',', array_map(static fn(AServiceNotGuarded $left): string => sprintf('%s: %s', $left->service()->named(), $left->stops()->asTyped()), [...$saw->outside()])),
         )),
         refused: static fn(ARefusalInItsWords $said): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused|%s', AProblemSent::whole($said))),
         ended: static fn(?WhyTheWorkEnded $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('ended:%s', $why->value ?? 'unsaid')),
@@ -182,11 +195,42 @@ it('reads every part of a guard that saw the data location go, whether it stoppe
     $saw = WhatTheGuardSaw::of(Forms::these(Form::called('media'), Form::called('downloads')), $stopped, 'The data root at /srv/media is gone.');
 
     foreach (everyWayOfGuarding($finished, HowTheGuardIsGoing::sawItGo($saw)) as $which => $build) {
-        expect(whatBecameOfTheGuard($build()))->toBe(sprintf('saw it go|media,downloads|%s|The data root at /srv/media is gone.', $said), $which);
+        expect(whatBecameOfTheGuard($build()))->toBe(sprintf('saw it go|media,downloads|%s|The data root at /srv/media is gone.|||', $said), $which);
     }
 })->with([
     'stopped them' => [true, 'stopped them'],
     'could not stop them' => [false, 'did not stop them'],
+]);
+
+it('reads each service a guard stopped, each it could not with why, and each outside its forms with what stops it', function (): void {
+    $finished = MockResponse::make((string) json_encode(whatAStackReportsOfAGuard([
+        'services' => ['jellyfin', 'radarr'],
+        'unstopped' => [['service' => 'sonarr', 'because' => 'It did not answer.']],
+        'outside' => [['service' => 'frigate', 'command' => ['docker', 'stop', 'my frigate']]],
+    ])));
+    $saw = WhatTheGuardSaw::of(Forms::these(Form::called('media'), Form::called('downloads')), stopped: false, reason: 'The data root at /srv/media is gone.')->naming(
+        Services::these(ServiceId::called('jellyfin'), ServiceId::called('radarr')),
+        TheServicesLeftRunning::these(AServiceLeftRunning::said(ServiceId::called('sonarr'), 'It did not answer.')),
+        TheServicesNotGuarded::these(AServiceNotGuarded::stoppedBy(ServiceId::called('frigate'), TheCommandLine::of('docker', 'stop', 'my frigate'))),
+    );
+
+    foreach (everyWayOfGuarding($finished, HowTheGuardIsGoing::sawItGo($saw)) as $which => $build) {
+        expect(whatBecameOfTheGuard($build()))->toBe("saw it go|media,downloads|did not stop them|The data root at /srv/media is gone.|jellyfin,radarr|sonarr: It did not answer.|frigate: docker stop 'my frigate'", $which);
+    }
+});
+
+it('refuses what a guard names in a shape it cannot read', function (array $changed): void {
+    foreach (everyWayOfGuarding(MockResponse::make((string) json_encode(whatAStackReportsOfAGuard($changed))), HowTheGuardIsGoing::met(Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead))) as $which => $build) {
+        expect(whatBecameOfTheGuard($build()))->toBe(KindOfObstacle::AnswerCouldNotBeRead->name, $which);
+    }
+})->with([
+    'no list of what it stopped' => [['services' => null]],
+    'a stopped service that is not text' => [['services' => [3]]],
+    'one it could not stop that is no service' => [['unstopped' => ['sonarr']]],
+    'one outside its forms that is no service' => [['outside' => ['frigate']]],
+    'one outside its forms with no command' => [['outside' => [['service' => 'frigate']]]],
+    'one outside its forms whose command says nothing' => [['outside' => [['service' => 'frigate', 'command' => []]]]],
+    'one outside its forms whose command is not text' => [['outside' => [['service' => 'frigate', 'command' => ['docker', 3]]]]],
 ]);
 
 /**

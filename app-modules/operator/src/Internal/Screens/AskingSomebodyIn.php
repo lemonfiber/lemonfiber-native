@@ -42,6 +42,7 @@ use Modules\Operator\Internal\Presenters\HowTheInvitationReads;
 use Modules\Operator\Internal\Presenters\HowWhoIsInReads;
 use Modules\Operator\Internal\TheCodesDrawn;
 use Modules\Operator\Internal\ViewModels\TheInvitationTurnedOutToBe;
+use Modules\Operator\Internal\ViewModels\WherePeopleSignInAsShown;
 use Modules\Operator\Internal\ViewModels\WhoIsInTurnedOutToBe;
 use Modules\Operator\Internal\WhatTheInvitationIsAskedWith;
 use Modules\Operator\Internal\WhatTheSheetSaid;
@@ -181,6 +182,10 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
      */
     public function offer(): void
     {
+        if ($this->answered?->signsIn instanceof WherePeopleSignInAsShown) {
+            return;
+        }
+
         $this->startAgain();
 
         $this->reported(WhatTheInvitationIsAskedWith::from($this->name, $this->libraries, $this->age, $this->unrated)->either(
@@ -208,7 +213,7 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
         $asked = $this->asked;
         $offered = $this->invitation;
 
-        if (! $asked instanceof AnInvitationAskedFor || ! $offered instanceof AnInvitation || ! $offered->wasRehearsed() || ! $offered->standing()->leavesSomethingToHandOver() || ! $offered->isOffered()) {
+        if (! $asked instanceof AnInvitationAskedFor || ! $offered instanceof AnInvitation || ! $offered->wasRehearsed() || ! $offered->standing()->leavesSomethingToHandOver() || ! $offered->isOffered() || $this->answered?->signsIn instanceof WherePeopleSignInAsShown) {
             return;
         }
 
@@ -304,10 +309,15 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
         $stack = $this->stack();
 
         return $this->answered ??= $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): WhoIsInTurnedOutToBe => $this->inviting->whoIsIn($stack, $session)->either(
-                found: static fn(TheMembers $members): WhoIsInTurnedOutToBe => new HowWhoIsInReads()->these($members),
-                met: $this->lettingGoIfRefused($stack, $session, new HowWhoIsInReads()->met(...)),
-            ),
+            held: function (Session $session) use ($stack): WhoIsInTurnedOutToBe {
+                $found = $this->inviting->whoIsIn($stack, $session);
+                $there = $found->wherePeopleSignIn();
+
+                return new HowWhoIsInReads()->signingIn($found->either(
+                    found: static fn(TheMembers $members): WhoIsInTurnedOutToBe => new HowWhoIsInReads()->these($members),
+                    met: $this->lettingGoIfRefused($stack, $session, new HowWhoIsInReads()->met(...)),
+                ), $there, TheCodesDrawn::of($this->encoding, $there->address()));
+            },
             notHeld: static fn(): WhoIsInTurnedOutToBe => new HowWhoIsInReads()->signedOut(),
         );
     }

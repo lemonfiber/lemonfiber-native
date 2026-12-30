@@ -85,7 +85,7 @@ function aSummaryOfAFillingDisk(): TheHealthSummary
             Severity::Error,
             'The disk is full',
             'Nothing new can be downloaded',
-            Remedies::of(Remedy::of('Make room')),
+            Remedies::of(Remedy::pointing('Make room', 'lemonfiber space')),
             WhatFollowedFromIt::of('Imports are failing'),
         ),
     );
@@ -309,6 +309,7 @@ it('draws what it counts under the line, as a figure and each item with its reme
         ->and($drawn)->not->toContain(__('health.summary.as_of', ['ago' => trans_choice('health.ago.minutes', 0)]))
         ->and($drawn)->toContain('Nothing new can be downloaded')
         ->and($drawn)->toContain('Make room')
+        ->and($drawn)->toContain('lemonfiber space')
         ->and($drawn)->toContain(__('health.summary.also', ['what' => 'Imports are failing']));
 });
 

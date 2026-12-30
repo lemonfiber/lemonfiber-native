@@ -56,7 +56,7 @@ function anAlertEnvelope(array $changed = []): array
             'notification' => 'problem',
             'summary' => 'The tunnel dropped',
             'meaning' => 'Downloads have stopped rather than leak',
-            'remedies' => ['Restart the gateway'],
+            'remedies' => [['action' => 'Restart the gateway']],
             'affected' => ['vpn.tunnel'],
             'id' => 'vpn.tunnel#2',
             ...$changed,

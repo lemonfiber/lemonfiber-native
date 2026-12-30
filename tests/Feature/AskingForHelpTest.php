@@ -338,6 +338,7 @@ it('draws the description whole, what it reveals and what is missing among it, a
         takenAt: AgoAsShown::since(Instant::atEpochSeconds(1_790_416_800), Instant::atEpochSeconds(WHEN_HELP_IS_ASKED)),
         lemonfiber: '1.4.0',
         stack: '2026.09',
+        unreplaced: WhatABundleSays::CAN_STILL_BE_IN_IT,
     ))
         ->and($screen->answer()->isWritten)->toBeFalse()
         ->and($screen->answer()->refused)->toBeNull()
@@ -351,7 +352,7 @@ it('draws the description whole, what it reveals and what is missing among it, a
         ->and($drawn->said())->toContain(__('stacks.help.missing', ['what' => 'the container engine could not be reached']))
         ->and($drawn->said())->toContain('diagnosis.txt')
         ->and($drawn->said())->toContain('sonarr running')
-        ->and($drawn->said())->toContain(__('stacks.help.can_stay_in'))
+        ->and($drawn->said())->toContain(WhatABundleSays::CAN_STILL_BE_IN_IT)
         ->and($drawn->said())->toContain(__('stacks.help.send_to_one'))
         ->and($drawn->offers())->toContain(__('stacks.help.write'))
         ->and(array_map(whatTheBundleAskedFor(...), $helping->asked()))->toHaveCount(1);
@@ -388,7 +389,7 @@ it('draws a written bundle as written, where it is, and offers no second write',
         ->and($screen->answer()->bundle?->whereSaid)->toBe('stacks.help.written_at')
         ->and($drawn->said())->toContain(__('stacks.help.written'))
         ->and($drawn->said())->toContain(__('stacks.help.written_at', ['path' => WhatABundleSays::WOULD_GO]))
-        ->and($drawn->said())->toContain(__('stacks.help.can_stay_in'))
+        ->and($drawn->said())->toContain(WhatABundleSays::CAN_STILL_BE_IN_IT)
         ->and($drawn->said())->toContain(__('stacks.help.send_to_one'))
         ->and($drawn->offers())->not->toContain(__('stacks.help.write'))
         ->and(array_map(static fn(ABundleAsked $asked): bool => $asked->writes(), $helping->asked()))->toBe([false, true]);
@@ -467,7 +468,7 @@ it('says a bundle revealing nothing, missing nothing and placed nowhere, in word
     $bundle = ABundle::reported(
         512,
         WhereABundleIs::unsaid(),
-        TheTermsOfABundle::stated('the last 50 lines of each service', WhatFilenamesShow::Shown, SettingsToReveal::none()),
+        TheTermsOfABundle::stated('the last 50 lines of each service', WhatFilenamesShow::Shown, SettingsToReveal::none(), 'Names can still be in it.'),
         ThePiecesOfABundle::of(),
         Remarks::of(),
         WhenABundleWasTaken::at(AMomentAsWritten::byTheStack(1_790_416_800), '1.4.0', '2026.09'),

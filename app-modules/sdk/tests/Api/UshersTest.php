@@ -189,6 +189,8 @@ function thePasswordTakenOffAnna(array $otherwise = []): array
             'standing' => 'reset',
             'suspended' => [],
             'withdrawn' => [],
+            'with_code' => false,
+            'signed_out' => [],
             ...$otherwise,
         ],
     ];
@@ -366,6 +368,43 @@ it('reads who is in off the household the operator\'s requests are read from, an
 
     expect(WhatTheContractAccepts::complaintsAbout('HouseholdEnvelope', $household))->toBe([]);
 });
+
+it('reads where people sign in beside who is in, whether or not the household could be read', function (): void {
+    $household = ['api_version' => 1, 'kind' => 'household', 'data' => ['available' => true, 'findings' => [], 'noted' => [], 'rehearsed' => false, 'members' => []]];
+    $said = 'People sign in to Navidrome with an account made in Navidrome itself.';
+    $there = static function (array $changed) use ($household): string {
+        $signingIn = theUshersAnswering(MockResponse::make((string) json_encode([...$household, 'data' => [...$household['data'], ...$changed]])))
+            ->whoIsIn(theStackSomebodyIsAskedInTo(), Session::of('a-session-not-a-secret'))
+            ->wherePeopleSignIn();
+
+        return $signingIn->isByInvitation() ? 'by invitation' : sprintf('%s|%s', $signingIn->said(), $signingIn->address()->url());
+    };
+
+    expect($there([]))->toBe('by invitation')
+        ->and($there(['signs_in_itself' => null]))->toBe('by invitation')
+        ->and($there(['signs_in_itself' => ['said' => $said, 'address' => 'http://192.168.1.42:4533']]))->toBe(sprintf('%s|http://192.168.1.42:4533', $said))
+        ->and($there(['signs_in_itself' => ['said' => $said, 'address' => null]]))->toBe(sprintf('%s|', $said))
+        ->and($there(['available' => false, 'signs_in_itself' => ['said' => $said, 'address' => null]]))->toBe(sprintf('%s|', $said))
+        ->and(WhatTheContractAccepts::complaintsAbout('HouseholdEnvelope', [...$household, 'data' => [...$household['data'], 'signs_in_itself' => ['said' => $said, 'address' => null]]]))->toBe([]);
+});
+
+it('does not read a household whose word on where people sign in it cannot read', function (mixed $there): void {
+    $household = ['api_version' => 1, 'kind' => 'household', 'data' => ['available' => true, 'findings' => [], 'noted' => [], 'rehearsed' => false, 'members' => [], 'signs_in_itself' => $there]];
+    $met = theUshersAnswering(MockResponse::make((string) json_encode($household)))
+        ->whoIsIn(theStackSomebodyIsAskedInTo(), Session::of('a-session-not-a-secret'))
+        ->either(
+            found: static fn(): TheWordCarriedOut => new TheWordCarriedOut('found'),
+            met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
+        )->said;
+
+    expect($met)->toBe('AnswerCouldNotBeRead');
+})->with([
+    'a word' => ['navidrome'],
+    'no sentence' => [['address' => 'http://192.168.1.42:4533']],
+    'a blank sentence' => [['said' => ' ', 'address' => null]],
+    'a blank address' => [['said' => 'People sign in there.', 'address' => ' ']],
+    'an address that is not text' => [['said' => 'People sign in there.', 'address' => 4533]],
+]);
 
 it('answers work it cannot ask after, and a household it cannot read, as a stack that did not answer', function (): void {
     $stack = theStackSomebodyIsAskedInTo();

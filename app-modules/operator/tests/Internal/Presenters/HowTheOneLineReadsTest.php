@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Tests\Internal\Presenters;
 
+use function array_map;
 use function expect;
 use function it;
 
@@ -118,7 +119,7 @@ it('draws a current summary as the core said it, with every part of every item',
         ->and($line->affected[0]->severity)->toBe('health.severity.warning')
         ->and($line->affected[0]->summary)->toBe('The disk is nearly full')
         ->and($line->affected[0]->meaning)->toBe('New downloads will start failing soon')
-        ->and($line->affected[0]->remedies)->toBe(['Make room', 'Add a disk'])
+        ->and(array_map(static fn(Remedy $remedy): string => $remedy->action(), $line->affected[0]->remedies))->toBe(['Make room', 'Add a disk'])
         ->and($line->affected[0]->downstream)->toBe(['Imports are failing']);
 });
 

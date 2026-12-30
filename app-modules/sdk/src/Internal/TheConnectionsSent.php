@@ -98,6 +98,7 @@ final readonly class TheConnectionsSent
             WhereAConnectionStands::Restarted => HowAConnectionEnded::restarted(self::optional($state, WireField::Left, $unreadable)),
             WhereAConnectionStands::Observed,
             WhereAConnectionStands::Unmatched,
+            WhereAConnectionStands::LeftOff,
             WhereAConnectionStands::Skipped,
             WhereAConnectionStands::Refused => HowAConnectionEnded::because(
                 $said,

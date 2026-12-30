@@ -115,6 +115,12 @@ final readonly class AFill
         return $this->leaves->behind();
     }
 
+    /** What it means for inviting and for who signs in now, in the stack's words, or empty where it changes nothing there. */
+    public function signingIn(): string
+    {
+        return $this->leaves->signingIn();
+    }
+
     /** The reason given for the choice, or blank where none was. */
     public function why(): string
     {

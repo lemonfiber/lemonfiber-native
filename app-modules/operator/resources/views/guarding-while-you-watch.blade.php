@@ -51,6 +51,22 @@
                 @empty
                     <x-operator::note>{{ __('stacks.guard.named_no_forms') }}</x-operator::note>
                 @endforelse
+                @if ($this->lastGuard()->ended->stopped->services !== '')
+                    <x-design::body>{{ __('stacks.guard.stopped_services', ['services' => $this->lastGuard()->ended->stopped->services]) }}</x-design::body>
+                @endif
+                @forelse ($this->lastGuard()->ended->stopped->unstopped as $service => $why)
+                    <x-design::body>{{ __('stacks.guard.could_not_stop', ['service' => $service, 'why' => $why]) }}</x-design::body>
+                @empty
+                    {{-- Nothing: the stack names none it could not stop. --}}
+                @endforelse
+                {{-- Outside the forms, so the guard left it: said with the
+                     command that stops it, which is run at the machine. --}}
+                @forelse ($this->lastGuard()->ended->stopped->outside as $service => $command)
+                    <x-design::body>{{ __('stacks.guard.left_outside', ['service' => $service]) }}</x-design::body>
+                    <x-design::verbatim>{{ $command }}</x-design::verbatim>
+                @empty
+                    {{-- Nothing: the stack names none outside the forms. --}}
+                @endforelse
             @endif
 
             <x-operator::action :label="__('stacks.guard.start_over')" tap="startOver()" />

@@ -46,7 +46,7 @@ it('reads a bundle naming nowhere as one the stack did not place', function (): 
 
 it('reads filenames shown, a bundle revealing nothing, and one missing nothing', function (): void {
     $bundle = aBundleRead(WhatABundleSays::payloadWhoseContents([
-        'terms' => ['window' => 'the last 50 lines of each service', 'filenames' => true, 'revealed' => []],
+        'terms' => ['window' => 'the last 50 lines of each service', 'filenames' => true, 'revealed' => [], 'unreplaced' => WhatABundleSays::CAN_STILL_BE_IN_IT],
         'missing' => [],
     ]));
 
@@ -84,6 +84,7 @@ it('refuses a bundle it cannot show whole, naming what was wrong', function (mix
     'no window' => [WhatABundleSays::payloadWhoseContents(['terms' => ['filenames' => false, 'revealed' => []]]), 'no readable `window`'],
     'a blank window' => [WhatABundleSays::payloadWhoseContents(['terms' => ['window' => ' ', 'filenames' => false, 'revealed' => []]]), 'no readable `window`'],
     'a window that is not text' => [WhatABundleSays::payloadWhoseContents(['terms' => ['window' => 200, 'filenames' => false, 'revealed' => []]]), 'no readable `window`'],
+    'no word on what can still be in it' => [WhatABundleSays::payloadWhoseContents(['terms' => ['window' => 'w', 'filenames' => false, 'revealed' => []]]), 'no readable `unreplaced`'],
     'no list of what it reveals' => [WhatABundleSays::payloadWhoseContents(['terms' => ['window' => 'w', 'filenames' => false]]), 'no readable `revealed`'],
     'a revealed setting with no name' => [WhatABundleSays::payloadWhoseContents(['terms' => ['window' => 'w', 'filenames' => false, 'revealed' => ['SONARR_URL', ' ']]]), 'Entry 1 of the bundle\'s `revealed`'],
     'a revealed setting that is not text' => [WhatABundleSays::payloadWhoseContents(['terms' => ['window' => 'w', 'filenames' => false, 'revealed' => [3]]]), 'Entry 0 of the bundle\'s `revealed`'],

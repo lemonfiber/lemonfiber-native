@@ -33,6 +33,9 @@ final readonly class WhatABundleSays
     /** Where the bundle a stack describes would be written. */
     public const string WOULD_GO = '/home/op/.config/lemonfiber/bundles/lemonfiber-support-2026-09-26T10-00-00Z.tar.gz';
 
+    /** What the stack says can still be in it. */
+    public const string CAN_STILL_BE_IN_IT = 'Passwords nobody marked, titles and names can still be in it.';
+
     /** The sentence a stack refuses a bundle holding a credential with. */
     public const string A_LEAK = 'The bundle still held something that reads as a credential';
 
@@ -104,7 +107,7 @@ final readonly class WhatABundleSays
         }
 
         return sprintf(
-            '%d|%s|%s|%s|%s|%s|%s|%s|%s,%s,%s',
+            '%d|%s|%s|%s|%s|%s|%s|%s|%s|%s,%s,%s',
             $bundle->bytes(),
             $bundle->where()->either(
                 wouldGo: static fn(string $path): self => new self(sprintf('would go %s', $path)),
@@ -114,6 +117,7 @@ final readonly class WhatABundleSays
             $bundle->terms()->window(),
             $bundle->terms()->filenames()->value,
             implode(',', self::namesOf($bundle->terms()->revealed())),
+            $bundle->terms()->unreplaced(),
             implode(';', $pieces),
             implode(',', [...$bundle->missing()]),
             'taken',
@@ -153,7 +157,7 @@ final readonly class WhatABundleSays
             ],
             'missing' => ['the container engine could not be reached'],
             'taken' => ['at' => 1_790_416_800, 'lemonfiber' => '1.4.0', 'stack' => '2026.09'],
-            'terms' => ['window' => 'the last 200 lines of each service', 'filenames' => false, 'revealed' => ['SONARR_URL']],
+            'terms' => ['window' => 'the last 200 lines of each service', 'filenames' => false, 'revealed' => ['SONARR_URL'], 'unreplaced' => self::CAN_STILL_BE_IN_IT],
         ];
     }
 
@@ -166,6 +170,7 @@ final readonly class WhatABundleSays
                 'the last 200 lines of each service',
                 WhatFilenamesShow::Replaced,
                 SettingsToReveal::none()->with(ASettingToReveal::named('SONARR_URL')),
+                self::CAN_STILL_BE_IN_IT,
             ),
             ThePiecesOfABundle::of(
                 APieceOfABundle::of('diagnosis.txt', "storage.one-filesystem: passed\n\nvpn.killswitch: failed"),

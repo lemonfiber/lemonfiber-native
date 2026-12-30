@@ -15,18 +15,30 @@ use Closure;
  */
 final readonly class WhatWasFoundOfTheMembers
 {
-    private function __construct(private TheMembers|Obstacle $answer) {}
+    private function __construct(private TheMembers|Obstacle $answer, private WherePeopleSignIn $signingIn) {}
 
     /** The stack answered, and these are its members. */
     public static function found(TheMembers $members): self
     {
-        return new self($members);
+        return new self($members, WherePeopleSignIn::byInvitation());
     }
 
     /** It did not, and this is what the operator met instead. */
     public static function met(Obstacle $why): self
     {
-        return new self($why);
+        return new self($why, WherePeopleSignIn::byInvitation());
+    }
+
+    /** The same, with where the stack says people sign in, which it says whether or not the household could be read. */
+    public function signingIn(WherePeopleSignIn $there): self
+    {
+        return new self($this->answer, $there);
+    }
+
+    /** Where people sign in. */
+    public function wherePeopleSignIn(): WherePeopleSignIn
+    {
+        return $this->signingIn;
     }
 
     /**

@@ -42,7 +42,7 @@ it('takes the arm for each state, and carries the bundle, the refusal and the ob
     $bundle = ABundle::reported(
         4096,
         WhereABundleIs::unsaid(),
-        TheTermsOfABundle::stated('the last 200 lines of each service', WhatFilenamesShow::Replaced, SettingsToReveal::none()),
+        TheTermsOfABundle::stated('the last 200 lines of each service', WhatFilenamesShow::Replaced, SettingsToReveal::none(), 'Names can still be in it.'),
         ThePiecesOfABundle::of(),
         Remarks::of(),
         WhenABundleWasTaken::at(AMomentAsWritten::of('2026-09-26T10:00:00Z'), '1.4.0', '2026.09'),
