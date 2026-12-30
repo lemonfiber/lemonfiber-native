@@ -127,7 +127,7 @@ final readonly class HowCleanupReads
     {
         $big = HowBig::of($bytes);
 
-        return new ASizeAsShown(figure: $big->figure, unit: $big->said);
+        return new ASizeAsShown($big->said, $big->filling);
     }
 
     private function without(HowTheReadingWent $went): TheCleanupAsShown

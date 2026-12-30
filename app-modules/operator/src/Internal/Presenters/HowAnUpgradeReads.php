@@ -8,6 +8,7 @@ use Modules\Kernel\Api\HowBig;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheUpgrade;
 use Modules\Operator\Internal\ViewModels\AnUpgradeAsShown;
+use Modules\Operator\Internal\ViewModels\ASizeAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\TheUpgradeTurnedOutToBe;
 
@@ -38,8 +39,7 @@ final readonly class HowAnUpgradeReads
                     kind: $kind->kind(),
                     preset: $kind->preset(),
                     totalSaid: 'quality.upgrade.takes',
-                    figure: HowBig::of($bytes)->figure,
-                    unit: HowBig::of($bytes)->said,
+                    size: new ASizeAsShown(HowBig::of($bytes)->said, HowBig::of($bytes)->filling),
                     why: '',
                     askingSaid: $kind->asking()->saidOnTheScreen(),
                     detail: $kind->asking()->detail(),
@@ -48,8 +48,7 @@ final readonly class HowAnUpgradeReads
                     kind: $kind->kind(),
                     preset: $kind->preset(),
                     totalSaid: 'quality.upgrade.takes_unknown',
-                    figure: 0,
-                    unit: '',
+                    size: null,
                     why: $why,
                     askingSaid: $kind->asking()->saidOnTheScreen(),
                     detail: $kind->asking()->detail(),

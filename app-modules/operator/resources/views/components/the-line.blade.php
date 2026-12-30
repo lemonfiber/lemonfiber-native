@@ -41,7 +41,7 @@
              same row, because *you have reached your cap* without it is not
              an answer. --}}
         <x-design::row
-            :headline="__('stacks.line.capped_at', ['figure' => $line->cap->figure, 'unit' => __($line->cap->unit)])"
+            :headline="__('stacks.line.capped_at', ['size' => __($line->cap->size->said, $line->cap->size->filling)])"
             :supporting="__($line->cap->doesSaid)"
         />
 

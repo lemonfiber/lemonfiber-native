@@ -93,12 +93,9 @@ return [
         'book_series' => 'Always waits for you: a whole series of books',
     ],
     'reference' => 'Reference :reference',
-    'size_measured' => ':size :unit',
-    'size_guessed' => 'About :size :unit',
+    'size_measured' => ':size',
+    'size_guessed' => 'About :size',
     'size_unknown' => 'Size not known yet',
-    'megabytes' => 'MB',
-    'gigabytes' => 'GB',
-    'terabytes' => 'TB',
     // A waiting request is approvable and refusable from here, and the sentence
     // is part of turning one down rather than something beside it.
     'approve' => 'Approve',

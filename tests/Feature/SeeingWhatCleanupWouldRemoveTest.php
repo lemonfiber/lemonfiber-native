@@ -44,7 +44,6 @@ use Modules\Operator\Internal\Screens\WhatCleanupWouldRemove;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AroundThePhone;
-use Tests\Support\Catalogue;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -73,11 +72,13 @@ function theCleanupStack(): Stack
 }
 
 /**
- * @param array<string, string> $with
+ * @param array<string, int|string> $with
  */
 function aCleanupLine(string $key, array $with = []): string
 {
-    return Catalogue::words()->for($key, $with);
+    $said = __($key, $with);
+
+    return is_string($said) ? $said : $key;
 }
 
 /** A plan under `$id` holding a film of one file and a series of two episodes' files. */
@@ -137,7 +138,7 @@ function aCleanupSize(int $bytes): string
 {
     $big = HowBig::of($bytes);
 
-    return aCleanupLine('cleanup.candidate.size', ['figure' => (string) $big->figure, 'unit' => aCleanupLine($big->said)]);
+    return aCleanupLine('cleanup.candidate.size', ['size' => aCleanupLine($big->said, $big->filling)]);
 }
 
 it('is served at its own path', function (): void {
@@ -199,7 +200,7 @@ it('removes nothing until the plan shown is confirmed, then sends that plan and 
     $screen->confirm();
     $confirming = WhatTheDeviceWouldDraw::by($screen);
 
-    expect($confirming->said())->toContain(trans_choice('cleanup.confirm.removes', 3, ['figure' => HowBig::of(9_000_000_000)->figure, 'unit' => aCleanupLine(HowBig::of(9_000_000_000)->said)]))
+    expect($confirming->said())->toContain(trans_choice('cleanup.confirm.removes', 3, ['size' => aCleanupLine(HowBig::of(9_000_000_000)->said, HowBig::of(9_000_000_000)->filling)]))
         ->and($confirming->said())->toContain(aCleanupLine('cleanup.confirm.only_this_plan'), aCleanupLine('cleanup.confirm.what_stays'))
         ->and($confirming->offers())->toContain(aCleanupLine('cleanup.confirm.remove'), aCleanupLine('cleanup.confirm.keep'));
 

@@ -100,7 +100,7 @@ final readonly class HowLettingItGoReads
             stands: WhereTheWorkStands::answered(),
             wasRehearsed: $report->wasRehearsed() === WhetherItWasRehearsed::Rehearsed,
             name: $report->name(),
-            size: new ASizeAsShown(figure: $big->figure, unit: $big->said),
+            size: new ASizeAsShown($big->said, $big->filling),
         );
     }
 

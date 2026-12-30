@@ -1,6 +1,6 @@
 @if ($backups !== null)
     <x-operator::heading>{{ __('uninstall.backups.heading') }}</x-operator::heading>
-    <x-design::body>{{ trans_choice('uninstall.backups.stay', $backups->archives, ['figure' => $backups->size->figure, 'unit' => __($backups->size->unit)]) }}</x-design::body>
+    <x-design::body>{{ trans_choice('uninstall.backups.stay', $backups->archives, ['size' => __($backups->size->said, $backups->size->filling)]) }}</x-design::body>
     <x-design::verbatim>{{ $backups->where }}</x-design::verbatim>
     <x-design::body>{{ __('uninstall.backups.hold_credentials') }}</x-design::body>
     @if ($backups->newest !== '')

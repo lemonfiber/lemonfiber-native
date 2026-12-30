@@ -33,16 +33,16 @@ return [
         'path' => 'Op de schijf',
         'job' => 'Achtergrondtaak',
     ],
-    'takes' => 'Neemt :figure :unit in',
+    'takes' => 'Neemt :size in',
     'size_unread' => 'Hoeveel ruimte het inneemt kon niet worden gelezen',
     'holds_a_credential' => 'Bevat een inloggegeven, dat verdwijnt als dit wordt verwijderd. De waarde wordt hier nooit getoond',
     'kept' => 'Bewaard, en waarom',
     'nothing_kept' => 'Er wordt niets achtergehouden',
-    'frees' => 'Wat weggaat neemt :figure :unit in. Wat bewaard wordt telt niet mee',
-    'frees_as_read' => 'Wat van het weggaande gelezen kon worden neemt :figure :unit in. Wat bewaard wordt telt niet mee, en wat niet gelezen kon worden ook niet',
+    'frees' => 'Wat weggaat neemt :size in. Wat bewaard wordt telt niet mee',
+    'frees_as_read' => 'Wat van het weggaande gelezen kon worden neemt :size in. Wat bewaard wordt telt niet mee, en wat niet gelezen kon worden ook niet',
     'foreign' => 'Niet van lemonfiber',
     'foreign_is' => 'Dit staat onder de datalocatie en lemonfiber heeft het er niet neergezet. Het telt niet als van lemonfiber, en de datalocatie wordt niet in zijn geheel verwijderd zolang het er staat',
-    'foreign_line' => '{1} :at: één bestand, :figure :unit|[0,*] :at: :count bestanden, :figure :unit',
+    'foreign_line' => '{1} :at: één bestand, :size|[0,*] :at: :count bestanden, :size',
     'nothing_foreign' => 'Niets hier is van iemand anders',
     'coming' => 'Wordt nog binnengehaald',
     'coming_line' => ':name, :progress% op weg',
@@ -67,7 +67,7 @@ return [
         'stop' => 'Alles stoppen',
         'services' => 'De diensten verwijderen',
         'configuration' => 'De configuratie verwijderen',
-        'media' => 'De bibliotheek en de downloads verwijderen: :figure :unit',
+        'media' => 'De bibliotheek en de downloads verwijderen: :size',
     ],
 
     // Wat de verwijdering deed.
@@ -93,7 +93,7 @@ return [
     // The backups a removal leaves, said before the yes and after it.
     'backups' => [
         'heading' => 'Je back-ups blijven',
-        'stay' => '{0} Geen back-up, :figure :unit in deze map:|{1} Eén back-up, :figure :unit, in deze map:|[2,*] :count back-ups, :figure :unit, in deze map:',
+        'stay' => '{0} Geen back-up, :size in deze map:|{1} Eén back-up, :size, in deze map:|[2,*] :count back-ups, :size, in deze map:',
         'hold_credentials' => 'Er staan wachtwoorden in, dus bewaar ze net zo veilig als de stack zelf.',
         'restore' => 'Na een nieuwe installatie zet je deze terug op de computer waar lemonfiber op draait:',
         'for_good' => 'Om ze voorgoed te verwijderen:',

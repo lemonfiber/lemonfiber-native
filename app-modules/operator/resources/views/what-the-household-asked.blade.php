@@ -97,7 +97,7 @@
                  measured it. The key carries the labelling so a translator
                  owns it; the figure is a whole number under a thousand, so no
                  locale's separator can be wrong here. --}}
-            <x-design::note>{{ __($request->sizeSaid, ['size' => $request->sizeFigure, 'unit' => $request->sizeUnit === '' ? '' : __($request->sizeUnit)]) }}</x-design::note>
+            <x-design::note>{{ __($request->sizeSaid, ['size' => $request->size === null ? '' : __($request->size->said, $request->size->filling)]) }}</x-design::note>
 
             <x-design::body>{{ __($request->standing) }}</x-design::body>
             @if ($request->alwaysWaits !== '')

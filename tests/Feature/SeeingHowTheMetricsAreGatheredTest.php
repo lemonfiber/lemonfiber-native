@@ -16,7 +16,6 @@ use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
-use Modules\Kernel\Api\SizeUnit;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
@@ -268,8 +267,8 @@ it('shows how many days the store keeps, what it holds and what it is projected 
     $said = WhatTheDeviceWouldDraw::by(theMetricsScreen(AStackThatGathersMetrics::with(metricsAs())))->said();
 
     expect($said)->toContain(aMetricsLine('metrics.store.kept_for', ['days' => '30']))
-        ->and($said)->toContain(aMetricsLine('metrics.store.holds', ['figure' => '5', 'unit' => aMetricsLine(SizeUnit::Megabytes->saidOnTheScreen())]))
-        ->and($said)->toContain(aMetricsLine('metrics.store.projected', ['figure' => '3', 'unit' => aMetricsLine(SizeUnit::Gigabytes->saidOnTheScreen())]));
+        ->and($said)->toContain(aMetricsLine('metrics.store.holds', ['size' => '4.8 MiB']))
+        ->and($said)->toContain(aMetricsLine('metrics.store.projected', ['size' => '2.8 GiB']));
 });
 
 it('says each state the pipeline can be in as itself, with what to do about it', function (WhereTheMetricsStand $stands): void {

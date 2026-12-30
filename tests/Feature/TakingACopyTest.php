@@ -72,7 +72,7 @@ use Tests\Support\WhatTheDeviceWouldDraw;
 /**
  * One line of the catalogue, as text, for filling another.
  *
- * @param array<string, string> $with
+ * @param array<string, int|string> $with
  */
 function aLineOfTheCopy(string $key, array $with = []): string
 {
@@ -163,7 +163,7 @@ function everythingAboutTheCopy(HowTheCopyWent $went): array
         'tookSaid' => $went->tookSaid,
         'pruned' => $went->pruned,
         'prunedSaid' => $went->prunedSaid,
-        'pace' => $went->pace instanceof APaceAsShown ? [$went->pace->said, $went->pace->moved->figure, $went->pace->moved->unit, $went->pace->budget->figure, $went->pace->budget->unit] : null,
+        'pace' => $went->pace instanceof APaceAsShown ? [$went->pace->said, $went->pace->moved->said, $went->pace->moved->filling, $went->pace->budget->said, $went->pace->budget->filling] : null,
         'holdsSaid' => $went->holdsSaid,
     ];
 }
@@ -326,14 +326,14 @@ it('reports what the copy covered, what it removed, its size against the minute 
         'tookSaid' => 'stacks.copy.copied',
         'pruned' => ['lemonfiber-20260901-0300-full', 'lemonfiber-20260902-0300-full'],
         'prunedSaid' => 'stacks.copy.removed',
-        'pace' => ['stacks.copy.pace.slow', 1, 'household.gigabytes', 600, 'household.megabytes'],
+        'pace' => ['stacks.copy.pace.slow', 'sizes.gibibytes', ['whole' => 1, 'tenths' => 1], 'sizes.mebibytes', ['whole' => 572, 'tenths' => 2]],
         'holdsSaid' => 'stacks.copy.holds_credentials',
     ])
         ->and($drawn)->toContain(__('stacks.copy.copied', ['scope' => aLineOfTheCopy('stacks.copy.scope.whole_stack')]))
         ->and($drawn)->toContain(trans_choice('stacks.copy.removed', 2))
         ->and($drawn)->toContain('lemonfiber-20260901-0300-full')
         ->and($drawn)->toContain('lemonfiber-20260902-0300-full')
-        ->and($drawn)->toContain(__('stacks.copy.pace.slow', ['moved' => 1, 'moved_unit' => aLineOfTheCopy('household.gigabytes'), 'budget' => 600, 'budget_unit' => aLineOfTheCopy('household.megabytes')]))
+        ->and($drawn)->toContain(__('stacks.copy.pace.slow', ['moved' => '1.1 GiB', 'budget' => '572.2 MiB']))
         ->and($drawn)->toContain(__('stacks.copy.holds_credentials'))
         ->and($drawn)->not->toContain(__('stacks.a_rehearsal'))
         ->and(WhatTheDeviceWouldDraw::by($screen)->offers())->toContain(__('stacks.copy.see_the_copies'));
@@ -696,7 +696,7 @@ function howFarTheCopyHasGot(): array
     $whole = HowBig::of(2_147_483_648);
 
     return [
-        aLineOfTheCopy('stacks.copy.running.written', ['written' => (string) $written->figure, 'written_unit' => aLineOfTheCopy($written->said), 'whole' => (string) $whole->figure, 'whole_unit' => aLineOfTheCopy($whole->said)]),
+        aLineOfTheCopy('stacks.copy.running.written', ['written' => aLineOfTheCopy($written->said, $written->filling), 'whole' => aLineOfTheCopy($whole->said, $whole->filling)]),
         aLineOfTheCopy('stacks.copy.running.part', ['part' => 'sonarr database']),
         trans_choice('stacks.copy.running.started.minutes', 10),
     ];
@@ -711,7 +711,7 @@ function aCopySlowedTo(int $bytes): string
 {
     $limit = HowBig::of($bytes);
 
-    return aLineOfTheCopy(HowTheCopyRunningReads::PACED, ['limit' => (string) $limit->figure, 'limit_unit' => aLineOfTheCopy($limit->said)]);
+    return aLineOfTheCopy(HowTheCopyRunningReads::PACED, ['limit' => aLineOfTheCopy($limit->said, $limit->filling)]);
 }
 
 it('reads the copy running once when it opens mid-copy, and draws how much of how much, the part now and that it is writing', function (): void {

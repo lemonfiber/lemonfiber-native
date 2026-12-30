@@ -51,7 +51,7 @@ return [
         'described' => 'Wat verbeteren zou inhouden. Er is niets opgehaald.',
         'carried_out' => 'Verbeteren: wat het vragen om opnieuw te zoeken per dienst opleverde',
         'kind' => ':kind, op :preset',
-        'takes' => 'Kost :figure :unit om opnieuw op te halen',
+        'takes' => 'Kost :size om opnieuw op te halen',
         'takes_unknown' => 'Wat het kost kon niet worden uitgerekend: :why',
         'nothing' => 'De stack noemt niets om te verbeteren.',
         'agree' => 'Verbeter wat er is',

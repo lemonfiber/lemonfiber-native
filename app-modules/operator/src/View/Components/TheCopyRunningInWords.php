@@ -40,10 +40,8 @@ final readonly class TheCopyRunningInWords
         }
 
         return $this->said(self::WRITTEN, [
-            'written' => (string) $written->figure,
-            'written_unit' => $this->said($written->unit),
-            'whole' => (string) $whole->figure,
-            'whole_unit' => $this->said($whole->unit),
+            'written' => $this->said($written->said, $written->filling),
+            'whole' => $this->said($whole->said, $whole->filling),
         ]);
     }
 
@@ -52,7 +50,7 @@ final readonly class TheCopyRunningInWords
     {
         $limit = $this->copy->limit;
 
-        return $this->catalogue->choice($this->copy->moves, $this->copy->count, $limit instanceof ASizeAsShown ? ['limit' => (string) $limit->figure, 'limit_unit' => $this->said($limit->unit)] : []);
+        return $this->catalogue->choice($this->copy->moves, $this->copy->count, $limit instanceof ASizeAsShown ? ['limit' => $this->said($limit->said, $limit->filling)] : []);
     }
 
     /** How long ago it started. */
@@ -69,7 +67,7 @@ final readonly class TheCopyRunningInWords
         return $percent === null ? $this->moves() : $this->said(self::SO_FAR, ['percent' => (string) $percent, 'moves' => $this->moves()]);
     }
 
-    /** @param array<string, string> $with */
+    /** @param array<string, int|string> $with */
     private function said(string $key, array $with = []): string
     {
         $said = $this->catalogue->get($key, $with);

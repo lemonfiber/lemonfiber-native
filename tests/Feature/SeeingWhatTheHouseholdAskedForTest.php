@@ -218,67 +218,10 @@ it('an estimate is labelled as one, and a measurement is not', function (): void
         ->and($rows[0]->sizeSaid)->not->toBe($rows[1]->sizeSaid);
 });
 
-it('the figure is whole and under a thousand, in a unit named by a key', function (): void {
-    // `L5`: a separator written into a source file is wrong in one locale by
-    // construction, so nothing that leaves the fold has one. Four gigabytes is
-    // `4` and `household.gigabytes`; nine hundred megabytes stays in megabytes
-    // rather than becoming nought point nine of anything.
-    $rows = theRequestsScreen(AHouseholdThatAsked::wanting(aHouseholdMidWeek()))->answer()->requests;
-
-    expect($rows[0]->sizeFigure)->toBe(4)
-        ->and($rows[0]->sizeUnit)->toBe('household.gigabytes')
-        ->and($rows[1]->sizeFigure)->toBe(900)
-        ->and($rows[1]->sizeUnit)->toBe('household.megabytes');
-});
-
-it('a figure too big for its unit moves up rather than grows', function (): void {
-    // What the ladder is for, and not tidiness. Four terabytes said in
-    // gigabytes is `4000` — a four-figure number, which cannot be read without
-    // a separator, which `L5` says nothing leaving the fold may carry because
-    // one written here is wrong in some locale by construction. Moving up a
-    // unit is how the figure stays readable without one.
-    //
-    // Each band is entered at exactly its boundary, because the comparison is
-    // `>=` and a value a byte above cannot tell that from `>`. Only at the
-    // boundary do the two disagree — and disagreeing means a gigabyte shown as
-    // `1000 MB`, which is the four-figure number the ladder exists to prevent,
-    // arriving at the one size that reaches each band first.
-    $wanted = Requested::of(
-        Wanted::of(RequestId::named('44'), 'Robin', 'A megabyte exactly', KindOfRequest::Something, Size::measured(1_000_000), HowARequestStands::said(Waiting::Getting)),
-        Wanted::of(RequestId::named('45'), 'Robin', 'A gigabyte exactly', KindOfRequest::Something, Size::measured(1_000_000_000), HowARequestStands::said(Waiting::Getting)),
-        Wanted::of(RequestId::named('46'), 'Robin', 'A terabyte exactly', KindOfRequest::Something, Size::measured(1_000_000_000_000), HowARequestStands::said(Waiting::Getting)),
-    );
-
-    $rows = theRequestsScreen(AHouseholdThatAsked::wanting($wanted))->answer()->requests;
-
-    expect([$rows[0]->sizeFigure, $rows[0]->sizeUnit])->toBe([1, 'household.megabytes'])
-        ->and([$rows[1]->sizeFigure, $rows[1]->sizeUnit])->toBe([1, 'household.gigabytes'])
-        ->and([$rows[2]->sizeFigure, $rows[2]->sizeUnit])->toBe([1, 'household.terabytes']);
-});
-
-it('a figure between two whole ones is rounded rather than trimmed', function (): void {
-    // Nearest, not toward zero and not away from it. A request of 4.6 TB shown
-    // as `4 TB` understates what the operator is about to let onto their disk,
-    // and one of 4.4 TB shown as `5 TB` overstates it — and the second is the
-    // one that gets a request refused for being bigger than it is. Both
-    // directions are asserted because a rounding that is wrong one way only
-    // looks right from the other.
-    // Asked of every band, because each divides by its own constant and a
-    // rounding that is right in terabytes is not thereby right in megabytes.
-    $wanted = Requested::of(
-        Wanted::of(RequestId::named('47'), 'Robin', 'Just under, in megabytes', KindOfRequest::Something, Size::measured(900_400_000), HowARequestStands::said(Waiting::Getting)),
-        Wanted::of(RequestId::named('48'), 'Robin', 'Just over, in megabytes', KindOfRequest::Something, Size::measured(900_600_000), HowARequestStands::said(Waiting::Getting)),
-        Wanted::of(RequestId::named('49'), 'Robin', 'Just under, in gigabytes', KindOfRequest::Something, Size::measured(4_400_000_000), HowARequestStands::said(Waiting::Getting)),
-        Wanted::of(RequestId::named('50'), 'Robin', 'Just over, in gigabytes', KindOfRequest::Something, Size::measured(4_600_000_000), HowARequestStands::said(Waiting::Getting)),
-        Wanted::of(RequestId::named('51'), 'Robin', 'Just under, in terabytes', KindOfRequest::Something, Size::measured(4_400_000_000_000), HowARequestStands::said(Waiting::Getting)),
-        Wanted::of(RequestId::named('52'), 'Robin', 'Just over, in terabytes', KindOfRequest::Something, Size::measured(4_600_000_000_000), HowARequestStands::said(Waiting::Getting)),
-    );
-
-    $rows = theRequestsScreen(AHouseholdThatAsked::wanting($wanted))->answer()->requests;
-
-    expect([$rows[0]->sizeFigure, $rows[1]->sizeFigure])->toBe([900, 901])
-        ->and([$rows[2]->sizeFigure, $rows[3]->sizeFigure])->toBe([4, 5])
-        ->and([$rows[4]->sizeFigure, $rows[5]->sizeFigure])->toBe([4, 5]);
+it('says how big each request is as the terminal says it, and that a guess is one', function (): void {
+    expect(WhatTheDeviceWouldDraw::by(theRequestsScreen(AHouseholdThatAsked::wanting(aHouseholdMidWeek())))->said())
+        ->toContain('About 3.7 GiB')
+        ->toContain('858.3 MiB');
 });
 
 it('a request nobody has sized says so rather than showing nothing', function (): void {
@@ -288,15 +231,8 @@ it('a request nobody has sized says so rather than showing nothing', function ()
 
     $row = theRequestsScreen(AHouseholdThatAsked::wanting($wanted))->answer()->requests[0];
 
-    // Not a zero and not a blank. The key says *we do not know*, and it names
-    // no placeholder — so the figure beside it can never reach the glass.
     expect($row->sizeSaid)->toBe('household.size_unknown')
-        ->and($row->sizeUnit)->toBe('')
-        // The figure is carried on this arm as well, and nothing reads it —
-        // which is exactly why it has to be nought rather than whatever was
-        // convenient: a key naming no placeholder is the only thing keeping it
-        // off the glass, and that is a property of the template, not of this.
-        ->and($row->sizeFigure)->toBe(0);
+        ->and($row->size)->toBeNull();
 });
 
 it('a quiet week is an answer, and is not the same as a stack that did not answer', function (): void {

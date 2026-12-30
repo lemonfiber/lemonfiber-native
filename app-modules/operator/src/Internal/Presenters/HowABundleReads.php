@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\ABundle;
 use Modules\Kernel\Api\ARefusalInItsWords;
+use Modules\Kernel\Api\HowBig;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\WhatFilenamesShow;
@@ -15,6 +16,7 @@ use Modules\Operator\Internal\AsText;
 use Modules\Operator\Internal\ViewModels\ABundleAsShown;
 use Modules\Operator\Internal\ViewModels\APieceAsShown;
 use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
+use Modules\Operator\Internal\ViewModels\ASizeAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheBundleWent;
 use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
 
@@ -83,7 +85,7 @@ final readonly class HowABundleReads
             refused: null,
             isWritten: $bundle->where()->isWritten(),
             bundle: new ABundleAsShown(
-                bytes: $bundle->bytes(),
+                size: new ASizeAsShown(HowBig::of($bundle->bytes())->said, HowBig::of($bundle->bytes())->filling),
                 whereSaid: $this->whereSaid($bundle->where()),
                 where: $this->where($bundle->where()),
                 window: $bundle->terms()->window(),

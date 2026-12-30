@@ -36,11 +36,11 @@
         <x-operator::heading>{{ __('stacks.a_rehearsal') }}</x-operator::heading>
         <x-design::body>{{ __('stacks.let_go.a_rehearsal_said') }}</x-design::body>
         <x-operator::emphasis>{{ __('stacks.let_go.rehearsed', ['download' => $this->done()->name]) }}</x-operator::emphasis>
-        <x-design::body>{{ __('stacks.let_go.nothing_freed', ['figure' => $this->done()->size->figure, 'unit' => __($this->done()->size->unit)]) }}</x-design::body>
+        <x-design::body>{{ __('stacks.let_go.nothing_freed', ['size' => __($this->done()->size->said, $this->done()->size->filling)]) }}</x-design::body>
         <x-operator::action :label="__('stacks.let_go.see_the_room')" :goes="$this->goes()->to(AStacksScreen::Room)" />
     @else
         <x-operator::emphasis>{{ __('stacks.let_go.let_go', ['download' => $this->done()->name]) }}</x-operator::emphasis>
-        <x-design::body>{{ __('stacks.let_go.occupied', ['figure' => $this->done()->size->figure, 'unit' => __($this->done()->size->unit)]) }}</x-design::body>
+        <x-design::body>{{ __('stacks.let_go.occupied', ['size' => __($this->done()->size->said, $this->done()->size->filling)]) }}</x-design::body>
         <x-operator::action :label="__('stacks.let_go.see_the_room')" :goes="$this->goes()->to(AStacksScreen::Room)" />
     @endif
 
@@ -63,7 +63,7 @@
 
     <x-operator::entry>
         <x-design::body>{{ $this->answer()->download->name }}</x-design::body>
-        <x-operator::note>{{ __('stacks.room.takes', ['figure' => $this->answer()->download->size->figure, 'unit' => __($this->answer()->download->size->unit)]) }}</x-operator::note>
+        <x-operator::note>{{ __('stacks.room.takes', ['size' => __($this->answer()->download->size->said, $this->answer()->download->size->filling)]) }}</x-operator::note>
         <x-operator::note>{{ __($this->answer()->download->standingSaid) }}</x-operator::note>
 
         @if ($this->answer()->download->ratioSaid !== '')

@@ -18,6 +18,7 @@ use Modules\Kernel\Api\WhatTheLineCarries;
 use Modules\Kernel\Api\WhereTheLineStands;
 use Modules\Kernel\Api\WhereTheMonthStands;
 use Modules\Operator\Internal\AsText;
+use Modules\Operator\Internal\ViewModels\ASizeAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheLineTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\TheCapAsShown;
@@ -145,8 +146,7 @@ final readonly class HowTheLineReads
     private static function cap(AMonthlyCap $cap): TheCapAsShown
     {
         return new TheCapAsShown(
-            figure: HowBig::of($cap->monthly())->figure,
-            unit: HowBig::of($cap->monthly())->said,
+            size: new ASizeAsShown(HowBig::of($cap->monthly())->said, HowBig::of($cap->monthly())->filling),
             doesSaid: $cap->does()->saidOnTheScreen(),
             standingSaid: $cap->stands(
                 stands: static fn(WhereTheMonthStands $month): AsText => AsText::of($month->saidOnTheScreen()),

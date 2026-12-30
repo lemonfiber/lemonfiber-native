@@ -50,7 +50,7 @@
             <x-design::body>{{ __('cleanup.plan.none') }}</x-design::body>
         @else
             <x-design::body>{{ __('cleanup.plan.drawn', ['ago' => trans_choice($this->answer()->drawn->said, $this->answer()->drawn->count)]) }}</x-design::body>
-            <x-design::body>{{ trans_choice('cleanup.plan.reclaims', $this->answer()->files, ['figure' => $this->answer()->reclaims?->figure, 'unit' => __($this->answer()->reclaims?->unit ?? '')]) }}</x-design::body>
+            <x-design::body>{{ trans_choice('cleanup.plan.reclaims', $this->answer()->files, ['size' => __($this->answer()->reclaims->said ?? '', $this->answer()->reclaims->filling ?? [])]) }}</x-design::body>
         @endif
     </x-design::section>
 
@@ -61,7 +61,7 @@
             @forelse ($title->candidates as $candidate)
                 <x-design::row
                     :headline="$candidate->path"
-                    :supporting="__('cleanup.candidate.size', ['figure' => $candidate->size->figure, 'unit' => __($candidate->size->unit)]) . ($candidate->episodes === [] ? '' : ' · ' . implode(', ', $candidate->episodes))"
+                    :supporting="__('cleanup.candidate.size', ['size' => __($candidate->size->said, $candidate->size->filling)]) . ($candidate->episodes === [] ? '' : ' · ' . implode(', ', $candidate->episodes))"
                 />
                 <x-design::note>{{ __($candidate->ruleSaid) }}</x-design::note>
                 <x-design::note>{{ __('cleanup.candidate.evidence', ['ago' => trans_choice($candidate->lastPlayed->said, $candidate->lastPlayed->count), 'finished' => trans_choice('cleanup.candidate.finished', $candidate->finished)]) }}</x-design::note>
@@ -89,7 +89,7 @@
     @unless ($this->howTheWorkGoes()->stands->isWorking())
         @if ($this->isConfirming())
             <x-design::notice tone="attention">
-                <x-design::strong>{{ trans_choice('cleanup.confirm.removes', $this->answer()->files, ['figure' => $this->answer()->reclaims?->figure, 'unit' => __($this->answer()->reclaims?->unit ?? '')]) }}</x-design::strong>
+                <x-design::strong>{{ trans_choice('cleanup.confirm.removes', $this->answer()->files, ['size' => __($this->answer()->reclaims->said ?? '', $this->answer()->reclaims->filling ?? [])]) }}</x-design::strong>
                 <x-design::body>{{ __('cleanup.confirm.only_this_plan') }}</x-design::body>
                 <x-design::body>{{ __('cleanup.confirm.what_stays') }}</x-design::body>
             </x-design::notice>

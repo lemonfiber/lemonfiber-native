@@ -44,7 +44,7 @@ return [
         ],
         'unmeasured' => 'Niets heeft de lijn gemeten',
         'monthly_cap' => 'Maandplafond',
-        'capped_at' => ':figure :unit per maand',
+        'capped_at' => ':size per maand',
         'cap' => [
             'pause' => 'Bij het bereiken stopt het ophalen tot de nieuwe maand',
             'throttle' => 'Bij het bereiken gaat het ophalen langzaam door, zodat half werk af kan',
@@ -176,7 +176,6 @@ return [
         'would_go' => 'Hij zou worden geschreven naar :path',
         'written_at' => 'Hij staat op de machine in :path',
         'would_go_unsaid' => 'De stack zegt niet waar hij zou worden geschreven',
-        'bytes' => '{1} Eén byte|[0,*] :count bytes',
         'taken' => 'Genomen :when, door lemonfiber :lemonfiber, van stack :stack',
         'missing' => 'Niet verzameld: :what',
         'nothing_missing' => 'Alles is verzameld',

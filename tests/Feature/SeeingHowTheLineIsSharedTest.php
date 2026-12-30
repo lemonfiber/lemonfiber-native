@@ -129,7 +129,7 @@ it('the cap says its allowance, what reaching it does, and where the month stand
     $cap = theLineScreen(AStackThatRationsItsLine::with(aCappedLine()))->answer()->cap;
 
     expect($cap)->not->toBeNull()
-        ->and([$cap?->figure, $cap?->doesSaid, $cap?->standingSaid])->toBe([1, WhatACapDoes::Pause->saidOnTheScreen(), WhereTheMonthStands::Warning->saidOnTheScreen()]);
+        ->and([$cap?->size->said, $cap?->size->filling, $cap?->doesSaid, $cap?->standingSaid])->toBe([HowBig::of(1_000_000_000_000)->said, HowBig::of(1_000_000_000_000)->filling, WhatACapDoes::Pause->saidOnTheScreen(), WhereTheMonthStands::Warning->saidOnTheScreen()]);
 });
 
 it('shows where the line stands, how it was measured, what the cap does and where the month stands in words it has no word for as ones it has no word for', function (): void {
@@ -152,7 +152,7 @@ it('no cap declared is not a cap of nought, and a line nobody measured is not a 
         ->and($bare->measured)->toBeNull()
         ->and($bare->spentCap)->toBe('')
         ->and($bare->uploadCost)->toBe('')
-        ->and($zero->cap?->figure)->toBe(0)
+        ->and($zero->cap?->size->filling)->toBe(['whole' => 0])
         ->and($zero->cap?->standingSaid)->toBe('');
 });
 
@@ -248,10 +248,12 @@ it('renders its own view', function (): void {
  *
  * A unit key names one line of the catalogue, never a group of them, so
  * anything but text here is a catalogue gone wrong rather than a unit.
+ *
+ * @param array<string, int> $with
  */
-function theUnitSaid(string $key): string
+function theUnitSaid(string $key, array $with = []): string
 {
-    $said = __($key);
+    $said = __($key, $with);
 
     return is_string($said) ? $said : throw new LogicException(sprintf('`%s` names a group of lines, not a unit', $key));
 }
@@ -279,7 +281,7 @@ it('the reading reaches the glass, each figure in its own unit', function (): vo
             'up' => $up->figure,
             'up_unit' => theUnitSaid($up->said),
         ]))
-        ->and($drawn)->toContain(__('stacks.line.capped_at', ['figure' => $cap->figure, 'unit' => theUnitSaid($cap->said)]))
+        ->and($drawn)->toContain(__('stacks.line.capped_at', ['size' => theUnitSaid($cap->said, $cap->filling)]))
         ->and($drawn)->toContain(__(WhatACapDoes::Throttle->saidOnTheScreen()))
         ->and($drawn)->toContain(__(WhetherItGoesThroughTheTunnel::Beside->saidOnTheScreen()))
         ->and($drawn)->toContain('Nothing holds the stack back');

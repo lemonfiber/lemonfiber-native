@@ -142,7 +142,7 @@
             @forelse ($this->upgrading->kinds as $covered)
                 <x-design::card>
                     <x-design::strong>{{ __('quality.upgrade.kind', ['kind' => $covered->kind, 'preset' => $covered->preset]) }}</x-design::strong>
-                    <x-design::body>{{ __($covered->totalSaid, ['figure' => $covered->figure, 'unit' => $covered->unit === '' ? '' : __($covered->unit), 'why' => $covered->why]) }}</x-design::body>
+                    <x-design::body>{{ __($covered->totalSaid, ['size' => $covered->size === null ? '' : __($covered->size->said, $covered->size->filling), 'why' => $covered->why]) }}</x-design::body>
                     <x-design::note>{{ __($covered->askingSaid) }}</x-design::note>
                     @if ($covered->detail !== '')
                         <x-design::note>{{ $covered->detail }}</x-design::note>

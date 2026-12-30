@@ -4,90 +4,44 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
-use function round;
+use function array_find;
+use function intdiv;
 
 /**
- * A size as it reaches a screen: a figure, and the unit it is counted in.
+ * A size as it reaches a screen: the line it is said with, and what fills it.
  *
- * A size is shown before a request is approved, and *how many bytes*
- * has to become words somewhere. This is that somewhere, and the two halves are
- * one value because they are useless apart — a figure without its unit is a
- * number meaning nothing, and a screen holding them separately is a screen that
- * can render one of them stale.
+ * The same text as the terminal gives of the same count: the largest unit it
+ * fills, to the nearest tenth, and bytes whole. The unit is chosen before the
+ * rounding, as the terminal does.
  *
- * **One static named constructor.** A primitive crosses into a module in
- * exactly one place, where it is checked and given a name; {@see SizeUnit}
- * takes no numbers at all and answers only about itself.
- *
- * **The unit is the smallest one whose figure stays under a thousand.** A
- * separator written into a source file is wrong in one locale by construction,
- * so no figure that leaves here may need one. Walking up rather than picking a
- * band and correcting it afterwards means there is one decision and one
- * boundary.
- *
- * **It does not overstate.** 600 MB stays `600 MB` rather than becoming `1 GB`,
- * because the walk only moves up when staying would need four figures — and an
- * operator deciding whether something fits is the last person who should be
- * told a thing is bigger than it is.
- *
- * **The largest band has no ceiling, because there is nothing above it.** A
- * size past a thousand terabytes is shown with four figures and a separator
- * this file cannot get right. That is stated rather than hidden: it is nine
- * petabytes of television, which is not a request a household makes, and the
- * alternative is a fourth unit nobody would recognise on a phone. Every band
- * that *has* one above it is guaranteed, and the test derives its cases from
- * exactly that set so a fourth unit could not arrive without one.
+ * The figure is two whole numbers rather than one with a sign in it, because
+ * the sign between them is the language's, and so the catalogue's.
  */
 final readonly class HowBig
 {
-    /**
-     * @param int    $figure how many of the unit, whole and under a thousand
-     * @param string $said   the catalogue key for what the figure counts
-     */
-    private function __construct(public int $figure, public string $said) {}
+    /** How many parts of a unit a size is said to. */
+    private const int TENTHS = 10;
 
     /**
-     * The one place a number of bytes becomes something a person reads.
-     *
-     * **One mechanism, walked upwards.** Start in the smallest unit and move up
-     * while the figure would reach a thousand. A size below a megabyte says
-     * nought of them, which is honest for a request that really is that small
-     * and is the only band where that can happen — a stack does not offer to
-     * fetch nothing.
-     *
-     * This replaced a band chosen by `$bytes >= $unit->bytes()` with the step-up
-     * kept as a separate escape, and the pair turned out to be one decision
-     * spelled twice: at exactly a boundary the comparison picked the upper unit
-     * directly, and without it the lower unit's figure reached a thousand and
-     * the escape arrived at the same answer by the other road. Mutation testing
-     * found it — the `>=` was unobservable, over two hundred thousand inputs,
-     * because the escape subsumed it. Two mechanisms for one situation is the
-     * shape {@see SizeUnit} was introduced to remove, and it had grown back
-     * here.
+     * @param string             $said    the catalogue key of the line
+     * @param array<string, int> $filling how many whole units, and how many tenths beside them where the unit has parts
      */
+    private function __construct(public string $said, public array $filling) {}
+
+    /** The one place a number of bytes becomes something a person reads. */
     public static function of(int $bytes): self
     {
-        $unit = SizeUnit::Megabytes;
+        $unit = array_find(SizeUnit::cases(), static fn(SizeUnit $unit): bool => $bytes >= $unit->bytes()) ?? SizeUnit::Bytes;
 
-        while (self::inside($bytes, $unit) >= DecimalPrefix::Kilo->value && $unit->next() !== $unit) {
-            $unit = $unit->next();
+        if ($unit === SizeUnit::Bytes) {
+            return new self($unit->saidOnTheScreen(), ['whole' => $bytes]);
         }
 
-        return new self(self::inside($bytes, $unit), $unit->saidOnTheScreen());
-    }
+        $tenths = intdiv($bytes % $unit->bytes() * self::TENTHS + intdiv($unit->bytes(), 2), $unit->bytes());
 
-    /**
-     * How many of a unit a number of bytes comes to, to the nearest whole.
-     *
-     * Rounded rather than floored, because flooring understates: 1.9 TB read as
-     * `1 TB` is a ninety-per-cent understatement of the one number somebody is
-     * deciding from. No decimal place settles it either way, because a
-     * separator written into a source file is wrong in one locale by
-     * construction, and the precision lost is precision the number did not
-     * have, since most of these are estimates.
-     */
-    private static function inside(int $bytes, SizeUnit $unit): int
-    {
-        return (int) round($bytes / $unit->bytes());
+        return new self($unit->saidOnTheScreen(), [
+            'whole' => intdiv($bytes, $unit->bytes()) + intdiv($tenths, self::TENTHS),
+            'tenths' => $tenths % self::TENTHS,
+        ]);
     }
 }

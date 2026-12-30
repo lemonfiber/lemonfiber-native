@@ -22,6 +22,7 @@ use Modules\Kernel\Api\APushName;
 use Modules\Kernel\Api\ARatio;
 use Modules\Kernel\Api\AtAGlance;
 use Modules\Kernel\Api\AWakeFingerprint;
+use Modules\Kernel\Api\HowBig;
 use Modules\Kernel\Api\HowFarADownloadIs;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\ReadIn;
@@ -70,6 +71,7 @@ final readonly class Coincidences
             'LAST_SECOND' => 'the highest second a timestamp may write, a leap second included',
         ],
         ARatio::class => ['HUNDREDTHS' => 'the hundredths in a ratio of one'],
+        HowBig::class => ['TENTHS' => 'the tenths in one whole unit of a size'],
         WhatTheStackSaidOfItself::class => ['BUNDLED' => 'the word the stack read writes for the stack this build ships, which a setting\'s `bundled` origin only shares a word with'],
         ReadIn::class => ['NOTHING' => 'the word this phone keeps a choice of no subtitles under, which the other closed sets saying none only share a word with'],
         TheNewsAsKept::class => ['OFF' => 'the key this phone keeps the kinds of news switched off under, which the queue read\'s healing switch only shares a word with'],
