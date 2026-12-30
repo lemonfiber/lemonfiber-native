@@ -75,7 +75,7 @@ function aSummaryWithEveryPart(): TheHealthSummary
             Severity::Critical,
             'The disk is full',
             'Nothing new can be downloaded',
-            Remedies::of(Remedy::of('Make room'), Remedy::of('Add a disk')),
+            Remedies::of(Remedy::pointing('Make room', 'lemonfiber space'), Remedy::of('Add a disk')),
             WhatFollowedFromIt::of('Imports are failing', 'Downloads have stopped'),
         ),
         AnAffectedItem::of(
@@ -104,7 +104,7 @@ function everythingItSays(TheHealthSummary $summary): string
         $remedies = [];
 
         foreach ($item->remedies() as $remedy) {
-            $remedies[] = $remedy->action();
+            $remedies[] = sprintf('%s (%s)', $remedy->action(), $remedy->detail());
         }
 
         $downstream = [];

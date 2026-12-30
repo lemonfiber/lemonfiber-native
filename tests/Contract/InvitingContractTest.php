@@ -98,6 +98,8 @@ function whatAStackSaysOfTheInvitation(): array
             'standing' => 'made',
             'suspended' => [],
             'withdrawn' => ['bob'],
+            'with_code' => false,
+            'signed_out' => [],
             'applied' => ['libraries' => ['Films'], 'limit' => 'PG-13', 'unrated' => 'held-back', 'requesting' => 'not-yet', 'asking' => 'everything-waits', 'filtering' => 'A limit is not a lock'],
         ],
     ];

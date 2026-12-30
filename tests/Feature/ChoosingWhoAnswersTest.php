@@ -184,6 +184,15 @@ it('a tap asks what the choice would come to, writes nothing, and draws all of i
         ->and($drawn->offers())->not->toContain(__('stacks.wiring.fills.close'));
 });
 
+it('says before the yes what the choice means for who signs in, in the stack\'s words, where the stack says it', function (): void {
+    $read = static fn(string $signingIn): AFill => AFill::read(Capability::called('media-server'), ServiceId::called('plex'), Services::none(), Services::none(), WhatTheChoiceLeaves::of(WhatNothingFills::none(), WhatStaysBehind::none(), $signingIn), '', 'reading-1');
+    $says = theScreenChoosingAFiller(AStackThatChoosesFillers::answering(WhatBecameOfTheFill::fill($read('People then sign in at Plex itself, and nobody can be invited.'))));
+    $says->choose('media-server', 'plex');
+
+    expect(WhatTheDeviceWouldDraw::by($says)->said())->toContain('People then sign in at Plex itself, and nobody can be invited.')
+        ->and($read(' ')->signingIn())->toBe('');
+});
+
 it('says so where nothing answers it now, the choice would leave nothing unanswered and nothing stays behind', function (): void {
     $screen = theScreenChoosingAFiller(AStackThatChoosesFillers::answering(WhatBecameOfTheFill::fill(plexForTheMediaServer(was: Services::none(), leaves: WhatNothingFills::none(), behind: WhatStaysBehind::none()))));
     $screen->choose('media-server', 'plex');

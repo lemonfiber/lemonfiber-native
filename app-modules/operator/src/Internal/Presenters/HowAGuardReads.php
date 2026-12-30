@@ -82,7 +82,7 @@ final readonly class HowAGuardReads
         return $this->endedAs(new HowAGuardEnded(
             'stacks.guard.saw_it_go',
             $saw->reason(),
-            new WhatTheGuardStopped($saw->stoppedThem() ? 'stacks.guard.stopped_them' : 'stacks.guard.did_not_stop_them', $this->named($saw->forms())),
+            $this->stopped($saw),
         ));
     }
 
@@ -108,6 +108,34 @@ final readonly class HowAGuardReads
     public function unknown(): HowTheGuardWent
     {
         return $this->endedAs(new HowAGuardEnded('stacks.guard.unknown'));
+    }
+
+    /** What it stopped, what it could not, and what it left running outside its forms. */
+    private function stopped(WhatTheGuardSaw $saw): WhatTheGuardStopped
+    {
+        $services = [];
+        $unstopped = [];
+        $outside = [];
+
+        foreach ($saw->services() as $service) {
+            $services[] = $service->named();
+        }
+
+        foreach ($saw->unstopped() as $left) {
+            $unstopped[$left->service()->named()] = $left->because();
+        }
+
+        foreach ($saw->outside() as $left) {
+            $outside[$left->service()->named()] = $left->stops()->asTyped();
+        }
+
+        return new WhatTheGuardStopped(
+            $saw->stoppedThem() ? 'stacks.guard.stopped_them' : 'stacks.guard.did_not_stop_them',
+            $this->named($saw->forms()),
+            $services === [] ? '' : Listed::these(...$services),
+            $unstopped,
+            $outside,
+        );
     }
 
     /** A guard that ended, as this says. */

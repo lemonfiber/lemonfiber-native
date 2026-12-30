@@ -17,11 +17,13 @@ final readonly class WhoIsInTurnedOutToBe
      * @param list<AMemberAsShown>   $members  everybody, in the stack's order
      * @param list<string>           $remarks  what the stack remarks about the household, in its words
      * @param list<AnObstacleAsShown> $inTheWay what the stack could not read of the household
+     * @param ?WherePeopleSignInAsShown $signsIn where people make their account, where nobody is invited
      */
     public function __construct(
         public HowTheReadingWent $went,
         public array $members,
         public array $remarks = [],
         public array $inTheWay = [],
+        public ?WherePeopleSignInAsShown $signsIn = null,
     ) {}
 }

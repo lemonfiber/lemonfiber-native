@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AGuardAskedFor;
 use Modules\Kernel\Api\ARefusalInItsWords;
+use Modules\Kernel\Api\AServiceLeftRunning;
+use Modules\Kernel\Api\AServiceNotGuarded;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\Form;
 use Modules\Kernel\Api\Forms;
@@ -14,12 +16,17 @@ use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\ServiceId;
+use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\Supervising;
+use Modules\Kernel\Api\TheCommandLine;
+use Modules\Kernel\Api\TheServicesLeftRunning;
+use Modules\Kernel\Api\TheServicesNotGuarded;
 use Modules\Kernel\Api\WhatTheGuardSaw;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\Whose;
@@ -273,6 +280,32 @@ it('a guard that could not stop the forms is never shown as having stopped them'
 
     expect($said)->toContain(aLineOfTheGuard('stacks.guard.did_not_stop_them'))
         ->and($said)->not->toContain(aLineOfTheGuard('stacks.guard.stopped_them'));
+});
+
+it('names each service it stopped, each it could not with why, and each outside its forms with the command that stops it', function (): void {
+    $saw = whatAGuardSaw(stopped: true)->naming(
+        Services::these(ServiceId::called('jellyfin'), ServiceId::called('radarr')),
+        TheServicesLeftRunning::these(AServiceLeftRunning::said(ServiceId::called('sonarr'), 'It did not answer.')),
+        TheServicesNotGuarded::these(AServiceNotGuarded::stoppedBy(ServiceId::called('frigate'), TheCommandLine::of('docker', 'stop', 'my frigate'))),
+    );
+    $screen = aGuardAgreedTo(AStackThatGuards::whichGuarded(HowTheGuardIsGoing::sawItGo($saw)));
+    theGuardAskedAfter($screen);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($drawn->said())->toContain(aLineOfTheGuard('stacks.guard.stopped_services', ['services' => 'jellyfin, radarr']))
+        ->and($drawn->said())->toContain(aLineOfTheGuard('stacks.guard.could_not_stop', ['service' => 'sonarr', 'why' => 'It did not answer.']))
+        ->and($drawn->said())->toContain(aLineOfTheGuard('stacks.guard.left_outside', ['service' => 'frigate']))
+        ->and($drawn->said())->toContain("docker stop 'my frigate'")
+        ->and($drawn->said())->toContain(aLineOfTheGuard('stacks.guard.did_not_stop_them'))
+        ->and($drawn->said())->not->toContain(aLineOfTheGuard('stacks.guard.stopped_them'))
+        ->and(array_values(array_filter($drawn->offers(), static fn(string $offer): bool => str_contains($offer, 'frigate'))))->toBe([]);
+});
+
+it('adds nothing about services where the stack names none', function (): void {
+    $screen = aGuardAgreedTo(AStackThatGuards::whichGuarded(HowTheGuardIsGoing::sawItGo(whatAGuardSaw(stopped: true))));
+    $stopped = theGuardAskedAfter($screen)->ended?->stopped;
+
+    expect([$stopped?->services, $stopped?->unstopped, $stopped?->outside])->toBe(['', [], []]);
 });
 
 it('a guard that saw the data location go and named no forms says so', function (): void {

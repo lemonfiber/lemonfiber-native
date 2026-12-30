@@ -31,6 +31,7 @@ use Modules\Sdk\Internal\GatedClient;
 use Modules\Sdk\Internal\TheWorkAsked;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhatStoodInTheWayOfTheHousehold;
+use Modules\Sdk\Internal\WherePeopleSignInSent;
 use Modules\Sdk\Internal\WhoseYes;
 
 /**
@@ -67,10 +68,10 @@ final readonly class Ushers implements Inviting
 
             // Inside the same `try` as the request, for the argument
             // {@see Recorders::recordedOn()} makes.
-            return WhatWasFoundOfTheMembers::found(Households::whoIsIn($envelope));
+            return $this->members($envelope, $stack)->signingIn(WherePeopleSignInSent::in($envelope));
         } catch (CertificateWasRefused|RequestFailed $why) {
             return WhatWasFoundOfTheMembers::met(WhatARefusalMeant::obstacle($why));
-        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|HouseholdIsUnreadable|HouseholdWentUnread|InvitationSaysNothing $why) {
+        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|HouseholdIsUnreadable|InvitationSaysNothing $why) {
             return WhatWasFoundOfTheMembers::met(WhatStoodInTheWayOfTheHousehold::ofTheHousehold($this->clients, $stack, $why));
         }
     }
@@ -100,6 +101,20 @@ final readonly class Ushers implements Inviting
             return $this->work()->followed($stack, $session, $job, static fn(Envelope $envelope): AnInvitation => Invitations::in($envelope));
         } catch (InvitationIsUnreadable|InvitationSaysNothing $why) {
             return WhatBecameOfTheWork::met($this->clients->whatStoodInTheWay($stack, $why));
+        }
+    }
+
+    /**
+     * Who is in, or that the stack could not read the household, which leaves the rest of its answer standing.
+     *
+     * @param Envelope<mixed> $envelope
+     */
+    private function members(Envelope $envelope, Stack $stack): WhatWasFoundOfTheMembers
+    {
+        try {
+            return WhatWasFoundOfTheMembers::found(Households::whoIsIn($envelope));
+        } catch (HouseholdWentUnread $why) {
+            return WhatWasFoundOfTheMembers::met(WhatStoodInTheWayOfTheHousehold::ofTheHousehold($this->clients, $stack, $why));
         }
     }
 

@@ -224,8 +224,8 @@ final readonly class Uninstalls
     {
         $outside = [];
 
-        foreach (self::rows($manifest, UninstallField::Outside) as $entry) {
-            $thing = self::row($entry, UninstallField::Outside);
+        foreach (self::rows($manifest, WireAftermath::Outside) as $entry) {
+            $thing = self::row($entry, WireAftermath::Outside);
             $said = [
                 self::text($thing, WireField::What),
                 self::text($thing, WireField::Why),

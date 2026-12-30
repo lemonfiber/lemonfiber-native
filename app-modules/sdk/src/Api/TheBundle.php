@@ -171,6 +171,7 @@ final readonly class TheBundle
             self::text($terms, WireField::Window),
             $terms[BundleField::Filenames->value] ? WhatFilenamesShow::Shown : WhatFilenamesShow::Replaced,
             self::revealed($terms),
+            self::text($terms, BundleField::Unreplaced),
         );
     }
 

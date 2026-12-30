@@ -139,7 +139,7 @@
     {{-- What the stack leaves readable, said before the bundle is written and
          again before it is handed over. --}}
     <x-design::notice>
-        <x-design::strong>{{ __('stacks.help.can_stay_in') }}</x-design::strong>
+        <x-design::strong>{{ $this->answer()->bundle->unreplaced }}</x-design::strong>
         <x-design::body>{{ __('stacks.help.send_to_one') }}</x-design::body>
     </x-design::notice>
 

@@ -74,6 +74,7 @@ final readonly class HowAConnectionReads
             WhereAConnectionStands::WouldAdopt => 'stacks.wiring.state.would_adopt',
             WhereAConnectionStands::Observed => 'stacks.wiring.state.observed',
             WhereAConnectionStands::Unmatched => 'stacks.wiring.state.unmatched',
+            WhereAConnectionStands::LeftOff => 'stacks.wiring.state.left_off',
             WhereAConnectionStands::Skipped => 'stacks.wiring.state.skipped',
             WhereAConnectionStands::Failed => 'stacks.wiring.state.failed',
             WhereAConnectionStands::Refused => 'stacks.wiring.state.refused',

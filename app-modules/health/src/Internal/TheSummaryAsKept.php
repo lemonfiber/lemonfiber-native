@@ -112,8 +112,8 @@ final readonly class TheSummaryAsKept
     {
         $remedies = [];
 
-        foreach ($item->lines('remedies') as $action) {
-            $remedies[] = Remedy::of($action);
+        foreach ($item->entries('remedies') as $remedy) {
+            $remedies[] = Remedy::pointing($remedy->text('action'), $remedy->text('detail'));
         }
 
         return AnAffectedItem::of(
@@ -143,7 +143,7 @@ final readonly class TheSummaryAsKept
         $remedies = [];
 
         foreach ($item->remedies() as $remedy) {
-            $remedies[] = $remedy->action();
+            $remedies[] = ['action' => $remedy->action(), 'detail' => $remedy->detail()];
         }
 
         $downstream = [];

@@ -27,6 +27,7 @@ final readonly class ABundleAsShown
      * @param AgoAsShown         $takenAt      how long ago it was taken
      * @param string             $lemonfiber   the version of lemonfiber that took it
      * @param string             $stack        the version of the stack it was taken from
+     * @param string             $unreplaced   what can still be in it, in the stack's words
      */
     public function __construct(
         public int $bytes,
@@ -40,5 +41,6 @@ final readonly class ABundleAsShown
         public AgoAsShown $takenAt,
         public string $lemonfiber,
         public string $stack,
+        public string $unreplaced,
     ) {}
 }

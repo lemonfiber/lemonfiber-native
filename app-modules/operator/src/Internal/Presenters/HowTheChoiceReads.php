@@ -140,6 +140,7 @@ final readonly class HowTheChoiceReads
             askedBy: HowTheLinksRead::named($fill->askedBy()),
             leaves: $leaves,
             behind: $behind,
+            signingIn: $fill->signingIn(),
         );
     }
 }

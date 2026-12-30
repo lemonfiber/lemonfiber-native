@@ -7,6 +7,13 @@
 <x-operator::content>
     <x-design::title>{{ __('stacks.invitation.road_in') }}</x-design::title>
 
+    @if ($this->answer()->signsIn !== null)
+        {{-- The media server signs its own people in, so nobody is invited: in
+             the invitation's place, the stack's words on where an account is
+             made, and the address as text and as a code. --}}
+        <x-operator::where-people-sign-in :there="$this->answer()->signsIn" />
+    @else
+
     {{-- The whole decision, in the stack's terms: a name, the libraries,
          an age, and what becomes of material with no rating. Nothing about
          how the media server stores any of it. --}}
@@ -26,6 +33,7 @@
             @endforelse
         </x-design::chips>
     </x-design::card>
+    @endif
 
     @if ($this->howItIsGoing()->notAskable !== '')
         <x-design::notice>
@@ -105,7 +113,7 @@
                 <x-design::note>{{ __($this->howItIsGoing()->invitation->notOffered) }}</x-design::note>
             @endif
 
-            @if ($this->howItIsGoing()->invitation->mayBeSent)
+            @if ($this->howItIsGoing()->invitation->mayBeSent && $this->answer()->signsIn === null)
                 <x-operator::offered-action :label="__('stacks.invitation.send', ['name' => $this->howItIsGoing()->invitation->toHand->name])" tap="send()" :offer="$this->offered(AskingThemIn::Invite)" />
             @endif
 
@@ -181,7 +189,7 @@
             </x-design::section>
 
             <x-design::action :label="__('stacks.invitation.start_again')" tap="startAgain()" tone="tonal" />
-        @else
+        @elseif ($this->answer()->signsIn === null)
             <x-operator::offered-action :label="__('stacks.invitation.what_would_it_grant')" tap="offer()" :offer="$this->offered(AskingThemIn::Invite)" />
         @endif
     @else
@@ -261,7 +269,13 @@
         :settings-would-not-open="$this->theSettingsWouldNotOpen"
         :went="$this->answer()->went"
         :goes="$this->goes()"
-    />
+    >
+        @if ($this->answer()->signsIn !== null)
+            {{-- Who is in could not be read, and where people sign in does
+                 not hang on it. --}}
+            <x-operator::where-people-sign-in :there="$this->answer()->signsIn" />
+        @endif
+    </x-operator::what-stopped-the-reading>
 @endif
 
 <x-operator::screen-closes :goes="$this->goes()" :here="$this->itsTab()" :marks="$this->marks()" />

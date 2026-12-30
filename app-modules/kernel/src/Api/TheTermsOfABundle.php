@@ -16,12 +16,13 @@ final readonly class TheTermsOfABundle
         private string $window,
         private WhatFilenamesShow $filenames,
         private SettingsToReveal $revealed,
+        private string $unreplaced,
     ) {}
 
     /** The terms a bundle carries. */
-    public static function stated(string $window, WhatFilenamesShow $filenames, SettingsToReveal $revealed): self
+    public static function stated(string $window, WhatFilenamesShow $filenames, SettingsToReveal $revealed, string $unreplaced): self
     {
-        return new self($window, $filenames, $revealed);
+        return new self($window, $filenames, $revealed, $unreplaced);
     }
 
     /** How much of each service's logs it takes, in the stack's words. */
@@ -40,5 +41,11 @@ final readonly class TheTermsOfABundle
     public function revealed(): SettingsToReveal
     {
         return $this->revealed;
+    }
+
+    /** What can still be in it, in the stack's words. */
+    public function unreplaced(): string
+    {
+        return $this->unreplaced;
     }
 }

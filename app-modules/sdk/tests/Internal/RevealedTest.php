@@ -94,6 +94,8 @@ function eachAnswerWithASecretTheAppReads(): array
                 'standing' => 'made',
                 'suspended' => [],
                 'withdrawn' => [],
+                'with_code' => false,
+                'signed_out' => [],
                 'join' => aLinkCarryingTheMark('lemonfiber://join?claim='),
                 'decline' => aLinkCarryingTheMark('http://loft.local:5056/decline/'),
             ]],

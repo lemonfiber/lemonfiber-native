@@ -78,6 +78,9 @@
                     @empty
                         <x-design::body>{{ __('stacks.wiring.fills.leaves_nothing_behind') }}</x-design::body>
                     @endforelse
+                    @if ($this->choice->reading->signingIn !== '')
+                        <x-design::body>{{ $this->choice->reading->signingIn }}</x-design::body>
+                    @endif
                     <native:outlined-text-input native:model="because" label="{{ __('stacks.wiring.fills.reason') }}" />
                 @endif
             @endif

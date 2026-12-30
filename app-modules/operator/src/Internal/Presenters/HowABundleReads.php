@@ -96,6 +96,7 @@ final readonly class HowABundleReads
                 takenAt: AgoAsShown::sinceWritten($bundle->taken()->moment(), $now),
                 lemonfiber: $bundle->taken()->lemonfiber(),
                 stack: $bundle->taken()->stack(),
+                unreplaced: $bundle->terms()->unreplaced(),
             ),
         );
     }

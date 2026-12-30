@@ -60,7 +60,7 @@ function anAffectedRow(string $check = 'disk.space', string $severity = 'warning
         'severity' => $severity,
         'summary' => 'The disk is nearly full',
         'meaning' => 'New downloads will start failing soon',
-        'remedies' => ['Make room', 'Add a disk'],
+        'remedies' => [['action' => 'Make room', 'detail' => 'lemonfiber space'], ['action' => 'Add a disk']],
         'downstream' => ['Imports are failing'],
     ];
 }
@@ -127,7 +127,7 @@ it('reads every field of the summary, and every field of every affected item', f
         ->and($items[0]->severity())->toBe(Severity::Warning)
         ->and($items[0]->summary())->toBe('The disk is nearly full')
         ->and($items[0]->meaning())->toBe('New downloads will start failing soon')
-        ->and(implode('|', array_map(static fn(Remedy $remedy): string => $remedy->action(), iterator_to_array($items[0]->remedies(), preserve_keys: false))))->toBe('Make room|Add a disk')
+        ->and(implode('|', array_map(static fn(Remedy $remedy): string => sprintf('%s (%s)', $remedy->action(), $remedy->detail()), iterator_to_array($items[0]->remedies(), preserve_keys: false))))->toBe('Make room (lemonfiber space)|Add a disk ()')
         ->and(iterator_to_array($items[0]->downstream(), preserve_keys: false))->toBe(['Imports are failing'])
         ->and($items[1]->check()->shown())->toBe('vpn.leak')
         ->and($items[1]->severity())->toBe(Severity::Critical);
@@ -204,7 +204,9 @@ it('refuses an item it cannot read, naming the item rather than always the first
         'an item with no meaning' => [anAffectedRowWithout('meaning'), 'meaning'],
         'an item with no remedies' => [anAffectedRowWithout('remedies'), 'remedies'],
         'an item whose remedies are not a list' => [[...anAffectedRow(), 'remedies' => 'restart'], 'remedies'],
-        'an item with a remedy that is not text' => [[...anAffectedRow(), 'remedies' => [3]], 'remedies'],
+        'an item with a remedy that is no remedy' => [[...anAffectedRow(), 'remedies' => ['Make room']], 'remedies'],
+        'an item with a remedy that says no action' => [[...anAffectedRow(), 'remedies' => [['detail' => 'lemonfiber space']]], 'action'],
+        'an item with a remedy whose detail is not text' => [[...anAffectedRow(), 'remedies' => [['action' => 'Make room', 'detail' => 3]]], 'detail'],
         'an item with nothing downstream said' => [anAffectedRowWithout('downstream'), 'downstream'],
         'an item whose downstream is not text' => [[...anAffectedRow(), 'downstream' => [false]], 'downstream'],
     ];
@@ -239,7 +241,7 @@ it('reads a severity it has no word for as such, and the rest of the item and it
 it('hands a blank check, a blank remedy and a count below nothing to the values that refuse them', function (): void {
     expect(static fn(): TheHealthSummary => Summaries::in(aDashboardSaying(aHealthSummary(['affected' => [anAffectedRow('  ')]]))))
         ->toThrow(CheckIsUnnamed::class)
-        ->and(static fn(): TheHealthSummary => Summaries::in(aDashboardSaying(aHealthSummary(['affected' => [[...anAffectedRow(), 'remedies' => ['  ']]]]))))
+        ->and(static fn(): TheHealthSummary => Summaries::in(aDashboardSaying(aHealthSummary(['affected' => [[...anAffectedRow(), 'remedies' => [['action' => '  ']]]]]))))
         ->toThrow(RemedySaysNothing::class)
         ->and(static fn(): TheHealthSummary => Summaries::in(aDashboardSaying(aHealthSummary(['wanting_attention' => -1]))))
         ->toThrow(SummaryCountsBelowNothing::class);

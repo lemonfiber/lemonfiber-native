@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\ViewModels;
 
+use Modules\Kernel\Api\Remedy;
+
 /**
  * One thing the health summary counts as wrong, flattened for a template to read.
  *
@@ -23,7 +25,7 @@ final readonly class AnAffectedItemAsShown
      * @param string       $tone       the tone it is drawn in, a `Modules\Design\View\Tone` value
      * @param string       $summary    what is wrong, in one line
      * @param string       $meaning    what it costs the operator
-     * @param list<string> $remedies   what to try, most likely first
+     * @param list<Remedy> $remedies   what to try, most likely first
      * @param list<string> $downstream what else is wrong because of it
      * @param string       $check      which check raised it, to find it again by
      * @param string       $exited     the code a service it names exited on, or empty

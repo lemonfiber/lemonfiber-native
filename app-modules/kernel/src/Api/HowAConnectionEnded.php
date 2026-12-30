@@ -37,6 +37,7 @@ final readonly class HowAConnectionEnded
     private const array WITH_A_REASON = [
         WhereAConnectionStands::Observed,
         WhereAConnectionStands::Unmatched,
+        WhereAConnectionStands::LeftOff,
         WhereAConnectionStands::Skipped,
         WhereAConnectionStands::Refused,
     ];
