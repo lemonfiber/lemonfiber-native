@@ -304,7 +304,7 @@ it('reads how much it matters and where it stands, off the same verdict', functi
 });
 
 it('reads a severity and a standing this app has no word for as such, and the rest of the verdict as it came', function (): void {
-    $verdict = ['outcome' => 'fail', 'code' => 'VPN-3', 'severity' => 'from-a-newer-stack', 'state' => 'from-a-newer-stack', 'meaning' => 'Visible'];
+    $verdict = ['outcome' => 'fail', 'code' => 'VPN-3', 'severity' => 'from-a-newer-stack', 'state' => 'from-a-newer-stack', 'meaning' => 'Visible', 'remedies' => []];
     $report = Reports::in(doctorSaying(aRun('broken', [aFinding('vpn.egress-match', 'vpn', 'Egress', $verdict)])));
     $said = [];
 
@@ -419,12 +419,15 @@ it('refuses a remedy on an unverified check that is not a remedy', function (): 
     ]))))->toThrow(ReportIsUnreadable::class, 'remedy');
 });
 
+it('refuses a failed or warned check that leaves out what to do about it', function (string $outcome): void {
+    $verdict = ['outcome' => $outcome, 'code' => 'VPN-3', 'severity' => 'critical', 'state' => 'guided', 'meaning' => 'Your address was visible'];
+
+    expect(static fn(): Report => Reports::in(doctorSaying(aRun('broken', [aFinding('vpn.egress-match', 'vpn', 'Egress', $verdict)]))))
+        ->toThrow(ReportIsUnreadable::class, 'Finding 0 has no `remedies`');
+})->with(['fail', 'warn']);
+
 it('a failure the core offered nothing for carries no remedies', function (): void {
-    // Different from a failure whose remedies are an empty list, and read the
-    // same way on purpose: both mean there is nothing to offer, and a screen
-    // that told them apart would be showing the difference between the core
-    // having no suggestion and the core saying so.
-    $verdict = ['outcome' => 'fail', 'code' => 'VPN-3', 'severity' => 'critical', 'state' => 'guided', 'meaning' => 'Your address was visible'];
+    $verdict = ['outcome' => 'fail', 'code' => 'VPN-3', 'severity' => 'critical', 'state' => 'guided', 'meaning' => 'Your address was visible', 'remedies' => []];
     $report = Reports::in(doctorSaying(aRun('broken', [aFinding('vpn.egress-match', 'vpn', 'Egress', $verdict)])));
     $counted = [];
 

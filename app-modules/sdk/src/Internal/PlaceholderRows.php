@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Internal;
 
-use function array_key_exists;
 use function is_array;
 
 use Modules\Kernel\Api\AFileReshipped;
@@ -23,28 +22,22 @@ use Modules\Sdk\Api\WireField;
 final readonly class PlaceholderRows
 {
     /**
-     * The placeholders a change's starting file names, none where the stack says nothing of them.
+     * The placeholders a change's starting file names, none for anything else.
      *
      * @param array<mixed> $change
      */
     public static function ofAChange(array $change, int $position): ThePlaceholders
     {
-        return array_key_exists(PluginsField::Placeholders->value, $change)
-            ? self::under($change, PluginsField::Placeholders, WireField::Changes, $position)
-            : ThePlaceholders::these();
+        return self::under($change, PluginsField::Placeholders, WireField::Changes, $position);
     }
 
     /**
-     * Each starting file an update changes the placeholders of, none where the stack says nothing of them.
+     * Each starting file an update changes the placeholders of, in the order sent.
      *
      * @param array<mixed> $update
      */
     public static function reshippedBy(array $update): TheFilesReshipped
     {
-        if (! array_key_exists(PluginsField::Reshipped->value, $update)) {
-            return TheFilesReshipped::these();
-        }
-
         $found = [];
 
         foreach (InTheOrderSent::rows(Required::rows($update, PluginsField::Reshipped, PluginsAreUnreadable::missing(PluginsField::Reshipped))) as $position => $row) {

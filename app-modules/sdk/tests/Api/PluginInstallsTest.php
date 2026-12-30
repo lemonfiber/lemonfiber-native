@@ -172,29 +172,22 @@ it('reads each answer out of contract against the plugin whose adapter gave it, 
         ->and(iterator_to_array(PluginInstalls::in(pluginsSaying($data))->answersOutOfContractOf(APluginAsItArrives::held()), preserve_keys: false))->toBe([]);
 });
 
-it('reads each service taking a privileged shape with what it is granted and given, and an install saying nothing of it as none taking one', function (): void {
+it('reads each service taking a privileged shape with what it is granted and given', function (): void {
     $guarded = PluginInstalls::in(pluginsSaying(APluginAsItArrives::theAnswer(APluginAsItArrives::aGuardedReadingOnTheWire(), APluginAsItArrives::AGREEMENT)['data']));
-    $silent = PluginInstalls::in(anInstallAnswerWith(theInstallWith(static function (array $install): array {
-        unset($install['taking']);
 
-        return $install;
-    })));
-
-    expect($guarded)->toEqual(APluginAsItArrives::theGuardedReading())
-        ->and($silent->shapesTaken()->isEmpty())->toBeTrue()
-        ->and(iterator_to_array($silent->approvals(), preserve_keys: false))->toBe([APluginAsItArrives::APPROVAL]);
+    expect($guarded)->toEqual(APluginAsItArrives::theGuardedReading());
 });
 
-it('reads each adapter writing the files of the service it fronts, and an install saying nothing of it as none writing any', function (): void {
+it('refuses an install that leaves out what it asks apart from its offer', function (string $field): void {
+    $without = anInstallAnswerWith(theInstallWith(static fn(array $install): array => array_diff_key($install, [$field => true])));
+
+    expect(static fn(): ThePlugins => PluginInstalls::in($without))->toThrow(PluginsAreUnreadable::class, sprintf('`%s`', $field));
+})->with(['taking', 'sharing', 'granting']);
+
+it('reads each adapter writing the files of the service it fronts', function (): void {
     $sharing = PluginInstalls::in(pluginsSaying(APluginAsItArrives::theAnswer(APluginAsItArrives::aSharingReadingOnTheWire(), APluginAsItArrives::AGREEMENT)['data']));
-    $silent = PluginInstalls::in(anInstallAnswerWith(theInstallWith(static function (array $install): array {
-        unset($install['sharing']);
 
-        return $install;
-    })));
-
-    expect($sharing)->toEqual(APluginAsItArrives::theSharingReading())
-        ->and($silent)->toEqual(APluginAsItArrives::theReading());
+    expect($sharing)->toEqual(APluginAsItArrives::theSharingReading());
 });
 
 it('reads a want of a kind this app has no word for as something, with everything else an install would leave held back', function (): void {
@@ -421,6 +414,7 @@ function everyPluginsAnswerThatCannotBeRead(): array
         'grants asked that are not a list' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'granting' => 'plex.token@tdarr'])), $unreadable],
         'a grant asked that is not a table' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'granting' => ['plex.token@tdarr']])), $unreadable],
         'a grant asked with no line to approve it by' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'granting' => [['credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'approval' => ' ']]])), $unreadable],
+        'a grant asked that does not say whose it is' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'granting' => [['credential' => 'plex.token', 'of' => 'plex', 'for' => 'library-scan', 'approval' => 'plex.token@tdarr']]])), $unreadable],
         'a grant asked of nothing' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'granting' => [['credential' => '', 'of' => 'plex', 'for' => 'library-scan', 'approval' => 'x@tdarr']]])), $unreadable],
         'grants held that are not a list' => [anInstallAnswerWith(thePluginWith(static fn(array $would): array => [...$would, 'granted' => 'plex.token'])), $unreadable],
         'a grant that is not a table' => [anInstallAnswerWith(thePluginWith(static fn(array $would): array => [...$would, 'granted' => ['plex.token']])), $unreadable],
@@ -542,17 +536,11 @@ it('reads each grant an installed plugin holds, by its record, and a record keep
     ]);
 });
 
-it('reads each password of another service an install would hand the plugin, with the line it is approved by, and none where a stack says nothing of it', function (): void {
+it('reads each password of another service an install would hand the plugin, with the line it is approved by', function (): void {
     $granting = PluginInstalls::in(pluginsSaying(APluginAsItArrives::theAnswer(APluginAsItArrives::aGrantingReadingOnTheWire(), APluginAsItArrives::AGREEMENT)['data']));
-    $silent = PluginInstalls::in(anInstallAnswerWith(theInstallWith(static function (array $install): array {
-        unset($install['granting']);
-
-        return $install;
-    })));
 
     expect($granting)->toEqual(APluginAsItArrives::theGrantingReading())
-        ->and(iterator_to_array($granting->approvals(), preserve_keys: false))->toBe([APluginAsItArrives::APPROVAL, APluginAsItArrives::GRANT_APPROVAL])
-        ->and(iterator_to_array($silent->approvals(), preserve_keys: false))->toBe([APluginAsItArrives::APPROVAL]);
+        ->and(iterator_to_array($granting->approvals(), preserve_keys: false))->toBe([APluginAsItArrives::APPROVAL, APluginAsItArrives::GRANT_APPROVAL]);
 });
 
 it('reads each grant a removal ended, with what the plugin may still hold, and none where it says nothing of it', function (): void {
@@ -655,13 +643,14 @@ it('reads a starting file\'s placeholders by secret and form, and refuses one it
     expect(static fn(): ThePlugins => PluginInstalls::in(anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'changes' => [['path' => '/a', 'puts' => 'starting', 'placeholders' => $placeholders]]]))))
         ->toThrow(PluginsAreUnreadable::class, '`placeholders`');
 })->with([
+    'nothing at all' => [null],
     'not a list' => ['api_key'],
     'not a table' => [['api_key']],
     'no secret' => [[['form' => 'plain']]],
     'no form' => [[['secret' => 'api_key']]],
 ]);
 
-it('reads each starting file an update reshipped, none where the update says nothing of them, and refuses one it cannot read', function (): void {
+it('reads each starting file an update reshipped, and refuses one it cannot read', function (): void {
     $answer = static fn(array $update): Envelope => pluginsSaying(APluginAsItArrives::theAnswerAbout('update', $update)['data']);
     $said = static fn(array $update): string => PluginInstalls::in($answer($update))->either(
         listed: static fn(): TheWordCarriedOut => new TheWordCarriedOut('none'),
@@ -689,7 +678,7 @@ it('reads each starting file an update reshipped, none where the update says not
 
     expect($read([['path' => '/c.xml', 'was' => [['secret' => 'key', 'form' => 'plain']], 'becomes' => [['secret' => 'key', 'form' => 'pbkdf2']]]]))
         ->toBe('/c.xml was key plain; /c.xml becomes key pbkdf2')
-        ->and($said(array_diff_key(APluginAsItArrives::anUpdateReadingOnTheWire(), ['reshipped' => true])))->toBe('')
+        ->and(static fn(): string => $said(array_diff_key(APluginAsItArrives::anUpdateReadingOnTheWire(), ['reshipped' => true])))->toThrow(PluginsAreUnreadable::class, '`reshipped`')
         ->and(static fn(): string => $read('c.xml'))->toThrow(PluginsAreUnreadable::class, '`reshipped`')
         ->and(static fn(): string => $read(['c.xml']))->toThrow(PluginsAreUnreadable::class, '`reshipped`')
         ->and(static fn(): string => $read([['was' => [], 'becomes' => []]]))->toThrow(PluginsAreUnreadable::class, '`reshipped`')
@@ -811,7 +800,7 @@ it('reads a source standing, a change, a placeholder\'s form and a verdict in wo
     expect(PluginInstalls::in(pluginsSaying($data))->sourceOf(APluginAsItArrives::held())->standing())->toBe(WhereItsSourceStands::Something)
         ->and(PluginInstalls::in(pluginsSaying($data))->sourceOf(APluginAsItArrives::held())->why())->toBe('It moved')
         ->and($installing([])->isOffered())->toBeTrue()
-        ->and($installing(['changes' => [['path' => '/a', 'puts' => 'symlink']]])->isOffered())->toBeFalse()
+        ->and($installing(['changes' => [['path' => '/a', 'puts' => 'symlink', 'placeholders' => []]]])->isOffered())->toBeFalse()
         ->and($installing(['changes' => [['path' => '/a', 'puts' => 'starting', 'placeholders' => [['secret' => 'api_key', 'form' => 'rot13']]]]])->isOffered())->toBeFalse()
         ->and($installing(['proofs' => [['proof' => 'a', 'establishes' => 'b', 'asks' => 'c', 'why' => 'd', 'came_to' => ['outcome' => 'maybe']]]])->isOffered())->toBeTrue();
 });

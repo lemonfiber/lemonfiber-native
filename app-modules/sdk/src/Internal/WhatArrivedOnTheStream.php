@@ -26,8 +26,7 @@ use Lemonfiber\Sdk\Generated\Kind;
  * alert came back.** A stack answering that opens with one `replay` event,
  * and only one that says `whole` vouches for what follows. One that says
  * `partial`, one that cannot be read, and a stream that opens with anything
- * else, which is how a stack too old to say so answers, all leave some alerts
- * that may be missing.
+ * else all leave some alerts that may be missing.
  */
 final readonly class WhatArrivedOnTheStream
 {

@@ -31,6 +31,7 @@ use Modules\Kernel\Api\WhoPutItThere;
 use Modules\Sdk\Api\Fields\DoctorField;
 use Modules\Sdk\Internal\Attributions;
 use Modules\Sdk\Internal\InTheOrderSent;
+use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheCheckThatDisturbs;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
@@ -402,30 +403,17 @@ final readonly class Reports
     }
 
     /**
-     * The remedies the core offered, in its words.
+     * The remedies the core offered, in its words, none where it had nothing to suggest.
      *
-     * A verdict with no `remedies` key is a check the core had nothing to
-     * suggest for, which is different from one it suggested nothing for — and
-     * both read as no remedies, which is the honest answer either way.
      * `Remedies::likeliest()` is what a screen shows first.
      *
      * @param array<mixed> $verdict
      */
     private static function remedies(array $verdict, int $position): Remedies
     {
-        if (! array_key_exists(WireField::Remedies->value, $verdict)) {
-            return Remedies::none();
-        }
-
-        $offered = $verdict[WireField::Remedies->value];
-
-        if (! is_array($offered)) {
-            throw ReportIsUnreadable::inFinding($position, WireField::Remedies);
-        }
-
         $read = [];
 
-        foreach ($offered as $one) {
+        foreach (Required::rows($verdict, WireField::Remedies, ReportIsUnreadable::inFinding($position, WireField::Remedies)) as $one) {
             if (! is_array($one)) {
                 throw ReportIsUnreadable::inFinding($position, WireField::Remedies);
             }

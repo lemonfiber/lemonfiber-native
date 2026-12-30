@@ -6,7 +6,6 @@ return [
     'left_alone' => [
         'heading' => 'Left alone',
         'intro' => 'lemonfiber watches these parts of the stack and never changes them.',
-        'not_carried' => 'This stack does not say what it was told to leave alone. Its settings still hold it.',
         'none' => 'You have not told lemonfiber to leave anything alone.',
         'declared' => '{1} You told lemonfiber to leave one area alone.|[2,*] You told lemonfiber to leave :count areas alone.',
         'area_cut' => 'The stack shortened this area.',

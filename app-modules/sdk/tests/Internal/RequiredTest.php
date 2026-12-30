@@ -23,6 +23,17 @@ it('reads text with something in it as it arrived, and refuses text that is abse
     }
 });
 
+it('reads text that may be blank as it arrived, and refuses it left out or not text', function (): void {
+    $refused = new InvalidArgumentException('refused');
+
+    expect(Required::textOrBlank(['name' => ''], WireField::Name, $refused))->toBe('')
+        ->and(Required::textOrBlank(['name' => 'Dune'], WireField::Name, $refused))->toBe('Dune');
+
+    foreach ([[], ['name' => null], ['name' => 3]] as $table) {
+        expect(static fn(): string => Required::textOrBlank($table, WireField::Name, $refused))->toThrow($refused);
+    }
+});
+
 it('takes only text with something in it for text', function (): void {
     expect(Required::isText(' Dune '))->toBeTrue()
         ->and(Required::isText('   '))->toBeFalse()

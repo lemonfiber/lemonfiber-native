@@ -6,19 +6,14 @@ namespace Modules\Kernel\Api;
 
 use Closure;
 
-/** What asking a stack what it was told to leave alone came to: a list, a stack too old to say, or an obstacle. */
+/** What asking a stack what it was told to leave alone came to: a list, or an obstacle. */
 final readonly class WhatWasFoundOfTheAreasLeftAlone
 {
-    private function __construct(private TheAreasLeftAlone|Obstacle|null $answer) {}
+    private function __construct(private TheAreasLeftAlone|Obstacle $answer) {}
 
     public static function listed(TheAreasLeftAlone $areas): self
     {
         return new self($areas);
-    }
-
-    public static function notCarried(): self
-    {
-        return new self(null);
     }
 
     public static function met(Obstacle $why): self
@@ -28,20 +23,14 @@ final readonly class WhatWasFoundOfTheAreasLeftAlone
 
     /**
      * @template TListed of object
-     * @template TNotCarried of object
      * @template TMet of object
      *
      * @param  Closure(TheAreasLeftAlone): TListed  $listed
-     * @param  Closure(): TNotCarried  $notCarried
      * @param  Closure(Obstacle): TMet  $met
-     * @return TListed|TNotCarried|TMet
+     * @return TListed|TMet
      */
-    public function either(Closure $listed, Closure $notCarried, Closure $met): object
+    public function either(Closure $listed, Closure $met): object
     {
-        if ($this->answer instanceof Obstacle) {
-            return $met($this->answer);
-        }
-
-        return $this->answer instanceof TheAreasLeftAlone ? $listed($this->answer) : $notCarried();
+        return $this->answer instanceof Obstacle ? $met($this->answer) : $listed($this->answer);
     }
 }

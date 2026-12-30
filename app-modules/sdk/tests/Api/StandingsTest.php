@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Tests\Api;
 
+use function array_diff_key;
 use function array_map;
 use function count;
 use function expect;
@@ -548,6 +549,13 @@ it('reads an update that names nothing it stops as stopping nothing', function (
     expect($stops->services()->isEmpty())->toBeTrue()
         ->and($stops->answering()->isEmpty())->toBeTrue()
         ->and($stops->backsUp())->toBeFalse();
+});
+
+it('reads an offer with a blank name as one the stack did not name, and refuses an answer that leaves it out', function (): void {
+    $without = array_diff_key(whatAStackSaysAboutItsUpkeep(), ['offer' => true]);
+
+    expect(Standings::in(anUpkeepSaying(whatAStackSaysAboutItsUpkeep(differently: ['offer' => ''])))->offer()->name()->wasNamed())->toBeFalse()
+        ->and(static fn(): Upkeep => Standings::in(anUpkeepSaying($without)))->toThrow(UpkeepIsUnreadable::class, '`offer`');
 });
 
 it('refuses a reading that does not say what it stops readably', function (array $said): void {

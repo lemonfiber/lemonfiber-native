@@ -140,7 +140,7 @@ it('refuses a household the stack says it could not read, rather than an empty o
 });
 
 it('refuses a payload that is not a household at all', function (): void {
-    expect(fn(): array => whatOneMemberIsTold([]))->toThrow(HouseholdIsUnreadable::class);
+    expect(fn(): array => whatOneMemberIsTold([]))->toThrow(HouseholdIsUnreadable::class, 'no `available`');
 
     // The envelope's `data` is whatever arrived rather than the shape the
     // generated type asserts, so a payload that is not a list of fields at all

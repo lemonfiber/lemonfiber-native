@@ -78,10 +78,8 @@ it('folds each answer into its own arm', function (): void {
     $areas = TheAreasLeftAlone::these(0);
     $why = Obstacle::of(KindOfObstacle::StackDidNotAnswer);
     $listed = static fn(TheAreasLeftAlone $got): ArrayObject => new ArrayObject(['listed', $got]);
-    $notCarried = static fn(): ArrayObject => new ArrayObject(['not carried']);
     $met = static fn(Obstacle $got): ArrayObject => new ArrayObject(['met', $got]);
 
-    expect(WhatWasFoundOfTheAreasLeftAlone::listed($areas)->either($listed, $notCarried, $met)->getArrayCopy())->toBe(['listed', $areas])
-        ->and(WhatWasFoundOfTheAreasLeftAlone::notCarried()->either($listed, $notCarried, $met)->getArrayCopy())->toBe(['not carried'])
-        ->and(WhatWasFoundOfTheAreasLeftAlone::met($why)->either($listed, $notCarried, $met)->getArrayCopy())->toBe(['met', $why]);
+    expect(WhatWasFoundOfTheAreasLeftAlone::listed($areas)->either($listed, $met)->getArrayCopy())->toBe(['listed', $areas])
+        ->and(WhatWasFoundOfTheAreasLeftAlone::met($why)->either($listed, $met)->getArrayCopy())->toBe(['met', $why]);
 });

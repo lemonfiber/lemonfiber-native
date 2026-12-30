@@ -15,6 +15,7 @@ use Modules\Kernel\Api\Sentence;
 use Modules\Kernel\Api\Sentences;
 use Modules\Sdk\Api\Fields\HouseholdField;
 use Modules\Sdk\Internal\InTheOrderSent;
+use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -87,18 +88,11 @@ final readonly class Tellings
     /**
      * Whether the stack said it could not read the household.
      *
-     * Absent is not false. A payload without the field is one this app cannot
-     * check, and the contract requires it of every household answer — so a
-     * missing one is a stack of a version this app does not know rather than a
-     * household that read cleanly, and {@see self::rows()} refuses it a moment
-     * later for the same reason.
-     *
      * @param array<mixed> $data
      */
     private static function couldNotBeRead(array $data): bool
     {
-        return array_key_exists(WireField::Available->value, $data)
-            && $data[WireField::Available->value] === false;
+        return ! Required::flag($data, WireField::Available, HouseholdIsUnreadable::missing(WireField::Available));
     }
 
     /**

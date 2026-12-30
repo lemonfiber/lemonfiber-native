@@ -58,6 +58,20 @@ final readonly class Required
     }
 
     /**
+     * Text that may have nothing in it, and may not be left out.
+     *
+     * @param array<mixed> $table
+     */
+    public static function textOrBlank(array $table, NamesAWireField $field, InvalidArgumentException $refused): string
+    {
+        if (! array_key_exists($field->value, $table) || ! is_string($table[$field->value])) {
+            throw $refused;
+        }
+
+        return $table[$field->value];
+    }
+
+    /**
      * Whether a value is text with something in it.
      *
      * @phpstan-assert-if-true =non-empty-string $said

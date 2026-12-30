@@ -24,11 +24,6 @@ final class AStackThatSaysWhatIsLeftAlone implements AskingWhatIsLeftAlone
         return new self(WhatWasFoundOfTheAreasLeftAlone::listed($areas));
     }
 
-    public static function tooOldToSay(): self
-    {
-        return new self(WhatWasFoundOfTheAreasLeftAlone::notCarried());
-    }
-
     public static function met(Obstacle $why): self
     {
         return new self(WhatWasFoundOfTheAreasLeftAlone::met($why));
