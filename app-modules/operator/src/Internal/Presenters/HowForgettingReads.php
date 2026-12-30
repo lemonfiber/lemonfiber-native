@@ -84,7 +84,7 @@ final readonly class HowForgettingReads
                 return new TheForgettingTurnedOutToBe(
                     stands: WhereTheWorkStands::answered(),
                     removed: new WhatForgettingRemoved(
-                        said: $left === [] && $jobs->jobs === [] ? 'stacks.forget.done' : 'stacks.forget.done_in_part',
+                        said: $left === [] ? 'stacks.forget.done' : 'stacks.forget.done_in_part',
                         gone: $places,
                         left: array_map(static fn(APathLeft $one): APlaceLeftAsShown => new APlaceLeftAsShown(where: $one->where(), why: $one->why()), array_values($left)),
                         jobs: $jobs,

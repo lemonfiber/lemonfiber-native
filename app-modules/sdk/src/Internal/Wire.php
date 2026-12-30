@@ -17,7 +17,8 @@ use Modules\Kernel\Api\WireVersion;
  * the missing check is not an error, it is a field read out of a payload whose
  * meaning changed, handed to a screen as a fact.
  *
- * **It answers with the envelope it was given.** A guard that returned nothing
+ * **It answers with the envelope it was given**, its titles and descriptions on
+ * one line ({@see ProseOnOneLine}). A guard that returned nothing
  * would be a statement a reader can delete without the line beneath it
  * changing; written this way, `self::payload(Wire::checked($envelope))` cannot
  * be shortened without removing the check on purpose.
@@ -30,16 +31,14 @@ use Modules\Kernel\Api\WireVersion;
 final readonly class Wire
 {
     /**
-     * @template TData
-     *
-     * @param Envelope<TData> $envelope
-     * @return Envelope<TData>
+     * @param Envelope<mixed> $envelope
+     * @return Envelope<mixed>
      */
     public static function checked(Envelope $envelope): Envelope
     {
         WireVersion::tryFrom($envelope->apiVersion)
             ?? throw EnvelopeIsNotRead::inVersion($envelope->apiVersion);
 
-        return $envelope;
+        return new Envelope($envelope->apiVersion, $envelope->kind, ProseOnOneLine::in($envelope->kind, $envelope->data), $envelope->host, $envelope->job);
     }
 }

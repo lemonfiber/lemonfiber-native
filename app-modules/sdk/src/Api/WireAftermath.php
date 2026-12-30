@@ -17,4 +17,7 @@ enum WireAftermath: string implements NamesAWireField
 
     /** Stop: the command that ends such a run before it ends by itself. */
     case Stop = 'stop';
+
+    /** Halted: why an update left the stack down, or whether new downloads are stopped for want of room. */
+    case Halted = 'halted';
 }

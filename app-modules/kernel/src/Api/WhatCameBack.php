@@ -22,9 +22,8 @@ use Closure;
  * same six situations whether they were signing in or asking after the machine.
  *
  * **There is no "asked and got nothing" case.** A stack that answered with a
- * report containing no findings is `Overall::Healthy` and an empty
- * {@see Findings}, which is the outcome the product exists to produce rather
- * than an absence — {@see Report} says so at more length.
+ * report containing no findings checked nothing, which it says as
+ * `Overall::Unknown`, and never that all is well.
  */
 final readonly class WhatCameBack
 {

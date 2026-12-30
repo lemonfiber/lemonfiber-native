@@ -77,6 +77,14 @@ final readonly class AClientsHolding
         return $answer instanceof BothDirectionsHeld ? $answered($answer->down(), $answer->up()) : $silent($answer);
     }
 
+    /** Whether it answered, is fetching and keeps to what it was given in both directions; one that answered in a word this app has none for is not said to. */
+    public function keepsToIt(): bool
+    {
+        return $this->pulling !== WhatADownloadClientSaid::Stopped
+            && $this->answer instanceof BothDirectionsHeld
+            && $this->answer->keepsToBoth();
+    }
+
     private static function named(string $client): string
     {
         $named = trim($client);

@@ -303,7 +303,8 @@ it('makes the change the rehearsal was asked with, not what is in the fields whe
     $screen->whileItRuns();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
-    expect($drawn->said())->toContain(__(WhatTheLineRunDid::Applied->saidOnTheScreen()))
+    expect($drawn->said())->toContain(__('stacks.line_change.did.not_kept'))
+        ->and($drawn->said())->not->toContain(__(WhatTheLineRunDid::Applied->saidOnTheScreen()))
         ->and($drawn->offers())->not->toContain(__('stacks.line_change.apply'))
         ->and([$readAfterTheRehearsal, $rationing->askings()])->toBe([1, 2]);
 });
@@ -510,4 +511,16 @@ it('keeps a rehearsal drawn while the line is read again around it', function ()
 
 it('renders its own view', function (): void {
     expect(theLineChangeScreen(aStackThatChangesItsLine())->render()->name())->toBe('operator::how-the-line-is-shared-here');
+});
+
+it('says the line was changed where every download client keeps to it', function (): void {
+    $kept = ADirectionHeld::said(WhatALimitCameTo::Holding, ARateGiven::of(WhichRate::Asked, 625_000));
+    $changed = TheLineAsChanged::said(theLineAfterTheChange(), WhatTheLineRunDid::Applied, WhereALiftStands::none(), AClientsHolding::answered('qbittorrent', WhatADownloadClientSaid::Fetching, $kept, $kept));
+    $screen = aRehearsedHalfOfTheLine(aStackThatChangesItsLine(change: WhatBecameOfTheWork::answered($changed)));
+    $screen->apply();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(__(WhatTheLineRunDid::Applied->saidOnTheScreen()))
+        ->and($drawn)->not->toContain(__('stacks.line_change.did.not_kept'));
 });

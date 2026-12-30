@@ -40,6 +40,8 @@ final readonly class HowTheLineChangeReads
     private const string EXPIRED = 'stacks.line_change.lift.expired.%s';
 
     /** What a client's download is headed with. */
+    private const string NOT_KEPT = 'stacks.line_change.did.not_kept';
+
     private const string DOWN = 'stacks.line_change.direction.down';
 
     /** What a client's upload is headed with. */
@@ -102,7 +104,7 @@ final readonly class HowTheLineChangeReads
         return new TheLineChangeTurnedOutToBe(
             stands: WhereTheWorkStands::answered(),
             change: new TheLineChangeAsShown(
-                didSaid: $report->did()->saidOnTheScreen(),
+                didSaid: $report->did() === WhatTheLineRunDid::Applied && ! $report->everyClientKeepsToIt() ? self::NOT_KEPT : $report->did()->saidOnTheScreen(),
                 mayBeApplied: $report->did() === WhatTheLineRunDid::Rehearsed,
                 line: new HowTheLineReads()->this($report->line(), $now),
                 clients: $clients,

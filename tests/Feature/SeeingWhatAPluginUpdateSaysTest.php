@@ -54,6 +54,7 @@ use Modules\Kernel\Api\WhatElseAVerbSaid;
 use Modules\Kernel\Api\WhatFollowedTheAct;
 use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Kernel\Api\WhereAServiceEndedUp;
+use Modules\Kernel\Api\WhyTheStackIsNotBack;
 use Modules\Operator\Internal\Presenters\HowAMoveInPlaceReads;
 use Tests\Support\APluginAsItArrives;
 use Tests\Support\AProofNotHeld;
@@ -413,7 +414,7 @@ it('says first that the stack is not back where an update moved everything and t
     $why = 'The stack would not start again afterwards: the port is taken. lemonfiber up brings the rest of the stack back.';
     $moved = HowAServiceTookIt::of(ServiceId::called('sonarr'), HowItEnded::Updated, HowToUndoIt::Rollback);
     $drew = static fn(HowServicesTookIt $went): array => WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::aScreenThatTookTheUpdate(AStackThatKeepsCurrent::whichTook(aStackBehindOnlyOnPlugins(seerrBehind()), HowAgreedWorkIsGoing::done(whatAnUpdateCameTo($went)->followedBy(AStepLeftUnsettled::afterTheAct())))))->said();
-    $drawn = $drew(HowServicesTookIt::these($moved)->halting($why));
+    $drawn = $drew(HowServicesTookIt::these($moved)->halting(WhyTheStackIsNotBack::said($why)));
     $at = static fn(string $line): int => (int) array_search($line, $drawn, strict: true);
 
     expect($drawn)->toContain(__('updates.halted'), $why, 'sonarr', ...AStepLeftUnsettled::drawn())
@@ -429,3 +430,11 @@ it('claims nothing of an update after which a service it started did not come ou
     expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
         ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
 })->with(AProofNotHeld::everyWay());
+
+it('never says an update finished without changing anything where the stack is not back as it was', function (): void {
+    $came = anUpdateThatTried(HowServicesTookIt::none()->halting(WhyTheStackIsNotBack::said('The stack would not start again afterwards: the port is taken.')), WhatBecameOfAMoveInPlace::notTaken(seerrBehind(), 'the stack was not whole'));
+    $drawn = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::aScreenThatTookTheUpdate(AStackThatKeepsCurrent::whichTook(aStackBehindOnlyOnPlugins(seerrBehind()), $came)))->said();
+
+    expect($drawn)->toContain(__('updates.halted'))
+        ->and($drawn)->not->toContain(__('updates.touched_nothing'));
+});

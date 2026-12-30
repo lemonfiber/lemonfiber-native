@@ -238,6 +238,6 @@ return [
         'jobs' => 'Achtergrondtaken',
         'no_jobs' => 'Geen achtergrondtaken',
         'jobs_unread' => 'Taken niet gelezen',
-        'jobs_stayed' => 'Taken die bleven',
+        'jobs_stayed' => 'Taken bewust gelaten',
     ],
 ];

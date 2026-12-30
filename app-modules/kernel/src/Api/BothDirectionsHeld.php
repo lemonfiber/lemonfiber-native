@@ -25,4 +25,13 @@ final readonly class BothDirectionsHeld
     {
         return $this->up;
     }
+
+    /** Whether the client keeps to what it was given both ways. */
+    public function keepsToBoth(): bool
+    {
+        return ! $this->down->verdict()->isAMiss()
+            && ! $this->up->verdict()->isAMiss()
+            && $this->down->verdict() !== WhatALimitCameTo::Something
+            && $this->up->verdict() !== WhatALimitCameTo::Something;
+    }
 }

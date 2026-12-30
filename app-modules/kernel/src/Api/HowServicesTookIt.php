@@ -15,8 +15,6 @@ use function count;
 use IteratorAggregate;
 use Traversable;
 
-use function trim;
-
 /**
  * What became of every service an applied update touched, and what it came to for each service it started for the first time.
  *
@@ -32,7 +30,7 @@ use function trim;
 final readonly class HowServicesTookIt implements IteratorAggregate
 {
     /** @param list<HowAServiceTookIt> $services */
-    private function __construct(private array $services, private WhatTheProofsOwedCameTo $proofs, private Services $stoppedAgain, private TheServicesStillDown $stillDown, private string $halted) {}
+    private function __construct(private array $services, private WhatTheProofsOwedCameTo $proofs, private Services $stoppedAgain, private TheServicesStillDown $stillDown, private WhyTheStackIsNotBack $halted) {}
 
     /**
      * What the stack reported, in the order it reported it.
@@ -43,13 +41,13 @@ final readonly class HowServicesTookIt implements IteratorAggregate
      */
     public static function these(HowAServiceTookIt ...$services): self
     {
-        return new self(array_values($services), WhatTheProofsOwedCameTo::nothing(), Services::none(), TheServicesStillDown::these(), '');
+        return new self(array_values($services), WhatTheProofsOwedCameTo::nothing(), Services::none(), TheServicesStillDown::these(), WhyTheStackIsNotBack::itIs());
     }
 
     /** Nothing has been applied, which is every stack that has not taken one. */
     public static function none(): self
     {
-        return new self([], WhatTheProofsOwedCameTo::nothing(), Services::none(), TheServicesStillDown::these(), '');
+        return new self([], WhatTheProofsOwedCameTo::nothing(), Services::none(), TheServicesStillDown::these(), WhyTheStackIsNotBack::itIs());
     }
 
     /** The same, with what the update came to for each service it started for the first time. */
@@ -132,21 +130,21 @@ final readonly class HowServicesTookIt implements IteratorAggregate
     }
 
     /** The same, where the stack is not as the update found it: it stopped part way, or would not start again afterwards. */
-    public function halting(string $why): self
+    public function halting(WhyTheStackIsNotBack $why): self
     {
-        return new self($this->services, $this->proofs, $this->stoppedAgain, $this->stillDown, trim($why));
+        return new self($this->services, $this->proofs, $this->stoppedAgain, $this->stillDown, $why);
     }
 
     /** Why the stack is not as the update found it and what to do, in its words, or blank where it is. */
     public function whyItHalted(): string
     {
-        return $this->halted;
+        return $this->halted->why();
     }
 
     /** Whether every service it touched arrived and answers, the stack is up again and every service it started came out as it should. */
     public function heldThroughout(): bool
     {
-        return $this->halted === ''
+        return $this->halted->isBack()
             && [...$this->stillDown] === []
             && $this->thatDidNotArrive()->isEmpty()
             && ! $this->anythingUnanswered()

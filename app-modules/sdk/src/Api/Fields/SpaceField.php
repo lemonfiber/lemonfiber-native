@@ -17,8 +17,6 @@ enum SpaceField: string implements NamesAWireField
 {
     use SaysWhereItSits;
 
-    /** Whether the stack has stopped starting new downloads to keep its services writable. */
-    case Halted = 'halted';
 
     /** The volumes a stack watches. */
     case Volumes = 'volumes';

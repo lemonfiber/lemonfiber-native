@@ -375,7 +375,7 @@
                 @endif
             </x-design::card>
         @empty
-            @if (! $this->lastUpdate()->took->broughtAPlugin)
+            @if (! $this->lastUpdate()->took->broughtAPlugin && $this->lastUpdate()->took->halted === '')
                 <x-design::body>{{ __('updates.touched_nothing') }}</x-design::body>
             @endif
         @endforelse

@@ -276,7 +276,7 @@ it('names each job that stayed after everything kept was removed, that they coul
     expect($drawn)->toContain(__($headed), ...$said)
         ->and($drawn)->not->toContain(...$notSaid);
 })->with([
-    'one stayed' => [TheJobsOnTheMachine::these(AJobOnTheMachine::said('boot', 'Starts the stack', ''), AJobOnTheMachine::said('boot-2', 'Starts the other', 'It is in /srv/other')), 'stacks.forget.done_in_part', fn(): array => [__('stacks.forget.jobs_stayed'), 'Starts the other', 'It is in /srv/other'], fn(): array => ['Starts the stack']],
+    'one stayed' => [TheJobsOnTheMachine::these(AJobOnTheMachine::said('boot', 'Starts the stack', ''), AJobOnTheMachine::said('boot-2', 'Starts the other', 'It is in /srv/other')), 'stacks.forget.done', fn(): array => [__('stacks.forget.jobs_stayed'), 'Starts the other', 'It is in /srv/other'], fn(): array => ['Starts the stack']],
     'none stayed' => [TheJobsOnTheMachine::these(AJobOnTheMachine::said('boot', 'Starts the stack', '')), 'stacks.forget.done', fn(): array => [], fn(): array => [__('stacks.forget.jobs_stayed'), __('stacks.forget.jobs_unread'), 'Starts the stack']],
     'not read' => [TheJobsOnTheMachine::unread(), 'stacks.forget.done', fn(): array => [__('stacks.forget.jobs_unread')], fn(): array => [__('stacks.forget.jobs_stayed')]],
 ]);

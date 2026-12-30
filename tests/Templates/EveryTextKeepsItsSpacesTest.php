@@ -6,17 +6,18 @@ use Tests\Support\Template;
 
 // NativePHP folds every run of spaces in a text into one unless the text says
 // otherwise, and a path or a command with one space fewer is another path or
-// command. So every text keeps what it is given, and what it is given starts
-// and ends where its tag does.
+// command. So every text an operator can be shown one in keeps what it is
+// given, and what it is given starts and ends where its tag does. A template
+// of a member's own screens draws none, and leaves the folding on.
 
-it('keeps the spaces of every text a template draws', function (): void {
+it('keeps the spaces of every text an operator can be shown a path or a command in, and of none a member alone is shown', function (): void {
     $folding = [];
 
     foreach (Template::all() as $template) {
         preg_match_all('/<native:text\\b(?:[^>"\']|"[^"]*"|\'[^\']*\')*>/', $template->source, $texts);
 
         foreach ($texts[0] as $text) {
-            if (! str_contains($text, 'whitespace-pre-wrap')) {
+            if (str_contains($text, 'whitespace-pre-wrap') === str_starts_with($template->path, 'app-modules/household/')) {
                 $folding[] = sprintf('%s: %s', $template->path, $text);
             }
         }

@@ -257,6 +257,6 @@ return [
         'jobs' => 'Background jobs',
         'no_jobs' => 'No background jobs',
         'jobs_unread' => 'Jobs not read',
-        'jobs_stayed' => 'Jobs that stayed',
+        'jobs_stayed' => 'Jobs left on purpose',
     ],
 ];

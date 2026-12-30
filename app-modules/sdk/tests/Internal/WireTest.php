@@ -26,7 +26,7 @@ use Modules\Sdk\Internal\Wire;
 it('lets through an answer in a version this app reads', function (): void {
     $envelope = new Envelope(WireVersion::One->value, 'doctor', []);
 
-    expect(Wire::checked($envelope))->toBe($envelope);
+    expect(Wire::checked($envelope))->toEqual($envelope);
 });
 
 it('refuses an answer in a version this app does not read', function (): void {

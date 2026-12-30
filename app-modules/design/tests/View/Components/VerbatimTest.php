@@ -2,10 +2,6 @@
 
 declare(strict_types=1);
 
-use function json_encode;
-
-use const JSON_UNESCAPED_SLASHES;
-
 use Modules\Design\Api\Typeface;
 use Modules\Design\Api\TypeSize;
 use Tests\Support\WhatMarkupDraws;

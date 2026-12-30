@@ -125,6 +125,7 @@ return [
         'did' => [
             'rehearsed' => 'A rehearsal: nothing has changed yet. This is what the change would do.',
             'applied' => 'Changed. This is what each download client then said.',
+            'not_kept' => 'The limits were set, and not every download client keeps to them. This is what each one said.',
             'only-read' => 'Nothing was changed. This is the line as it stands.',
         ],
         'clients' => 'Download clients',

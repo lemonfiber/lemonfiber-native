@@ -51,3 +51,19 @@ it('refuses a client named nothing', function (): void {
     expect(static fn(): AClientsHolding => AClientsHolding::silent(' ', WhatADownloadClientSaid::Unsaid, 'no'))
         ->toThrow(LineSaysNothing::class, '`client`');
 });
+
+it('keeps to what it was given only where it fetches and misses neither way', function (WhatADownloadClientSaid $pulling, WhatALimitCameTo $down, WhatALimitCameTo $up, bool $keeps): void {
+    expect(AClientsHolding::answered('qbittorrent', $pulling, ADirectionHeld::said($down), ADirectionHeld::said($up))->keepsToIt())->toBe($keeps);
+})->with([
+    'both kept' => [WhatADownloadClientSaid::Fetching, WhatALimitCameTo::Holding, WhatALimitCameTo::NothingToLimit, true],
+    'down missed' => [WhatADownloadClientSaid::Fetching, WhatALimitCameTo::Ignored, WhatALimitCameTo::Holding, false],
+    'up missed' => [WhatADownloadClientSaid::Fetching, WhatALimitCameTo::Holding, WhatALimitCameTo::Overrunning, false],
+    'down in a word it has none for' => [WhatADownloadClientSaid::Fetching, WhatALimitCameTo::Something, WhatALimitCameTo::Holding, false],
+    'up in a word it has none for' => [WhatADownloadClientSaid::Fetching, WhatALimitCameTo::Holding, WhatALimitCameTo::Something, false],
+    'stopped' => [WhatADownloadClientSaid::Stopped, WhatALimitCameTo::Holding, WhatALimitCameTo::Holding, false],
+]);
+
+it('is not said to keep to it where it was silent or answered in something else', function (): void {
+    expect(AClientsHolding::silent('sabnzbd', WhatADownloadClientSaid::Unsaid, 'connection refused')->keepsToIt())->toBeFalse()
+        ->and(AClientsHolding::somethingElse('sabnzbd', WhatADownloadClientSaid::Fetching)->keepsToIt())->toBeFalse();
+});
