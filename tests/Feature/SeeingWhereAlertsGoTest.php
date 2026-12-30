@@ -292,7 +292,9 @@ it('draws a state, a back-end and a delivery of a kind this app has no word for 
     ), UnreadBackEnds::these()))))->said();
 
     expect($drawn)->toContain(__(TheWordsForSomethingElse::SAID), 'coop.example/loft', __('alerts.kind.gotify'), 'push.example.com/application')
-        ->and($drawn)->not->toContain('alerts.state.something', 'alerts.kind.something', 'notifications.kind.something');
+        ->and($drawn)->not->toContain('alerts.state.something')
+        ->and($drawn)->not->toContain('alerts.kind.something')
+        ->and($drawn)->not->toContain('notifications.kind.something');
 });
 
 it('hands its template nothing to fill where a back-end has no member, host, reason or retry to say', function (): void {

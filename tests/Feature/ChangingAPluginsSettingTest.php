@@ -270,7 +270,10 @@ it('lists every setting and secret one of the plugin\'s services reads, and noth
     )
         ->and(theTwoLinesUnder($drawn->said(), 'vpn.key'))->toContain(__('plugins.settings.secret_held'))
         ->and(theTwoLinesUnder($drawn->said(), 'vpn.user'))->toContain(__('plugins.settings.secret_unset'))
-        ->and($drawn->said())->not->toContain('tls.email', 'ops@example.org', 'proxy.token', __('plugins.settings.a_namespaces', ['namespace' => 'gluetun']))
+        ->and($drawn->said())->not->toContain('tls.email')
+        ->and($drawn->said())->not->toContain('ops@example.org')
+        ->and($drawn->said())->not->toContain('proxy.token')
+        ->and($drawn->said())->not->toContain(__('plugins.settings.a_namespaces', ['namespace' => 'gluetun']))
         ->and($drawn->offers())->toContain(__('plugins.settings.change'), __('plugins.settings.back_to_default'));
 });
 

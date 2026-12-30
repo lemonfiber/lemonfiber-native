@@ -252,7 +252,11 @@ it('lists every setting and secret no installed plugin reads, grouped as the cor
         'tls.email',
         __('plugins.settings.own_no_secrets'),
     )
-        ->and($drawn->said())->not->toContain('vpn.countries', 'Belgium', 'vpn.key', 'shared.region', __('plugins.settings.a_namespaces', ['namespace' => 'gluetun']))
+        ->and($drawn->said())->not->toContain('vpn.countries')
+        ->and($drawn->said())->not->toContain('Belgium')
+        ->and($drawn->said())->not->toContain('vpn.key')
+        ->and($drawn->said())->not->toContain('shared.region')
+        ->and($drawn->said())->not->toContain(__('plugins.settings.a_namespaces', ['namespace' => 'gluetun']))
         ->and(array_values(array_filter($drawn->said(), static fn(string $line): bool => $line === __('plugins.settings.the_cores') || $line === __('plugins.settings.a_namespaces', ['namespace' => 'caddy']))))->toBe([__('plugins.settings.the_cores'), __('plugins.settings.a_namespaces', ['namespace' => 'caddy'])])
         ->and($drawn->offers())->toContain(__('plugins.settings.change'), __('plugins.settings.back_to_default'));
 });
@@ -320,7 +324,8 @@ it('says what stood in the way of reading the plugins', function (): void {
     $drawn = WhatTheDeviceWouldDraw::by(theStacksOwnSettingsScreen(aStackThatSetsItsOwn(), AStackThatExtendsItself::met(Obstacle::of(KindOfObstacle::DeviceHasNoNetwork))));
 
     expect($drawn->said())->toContain(__(Obstacle::of(KindOfObstacle::DeviceHasNoNetwork)->said()))
-        ->and($drawn->said())->not->toContain('domain', __('plugins.settings.own_reading'));
+        ->and($drawn->said())->not->toContain('domain')
+        ->and($drawn->said())->not->toContain(__('plugins.settings.own_reading'));
 });
 
 it('draws a refusal of the change in the stack\'s words, and reads the settings again', function (): void {

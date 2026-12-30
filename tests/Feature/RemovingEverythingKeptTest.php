@@ -133,7 +133,8 @@ it('sends the yes against the list shown, and says the way in went where the ans
 
     expect($drawn->said())->toContain(__('stacks.forget.way_in_went'))
         ->and($drawn->said())->not->toContain(__(KindOfObstacle::CredentialWasRefused->said()))
-        ->and($drawn->offers())->not->toContain(__('stacks.forget.forget_it'), __('stacks.forget.what_would_go'))
+        ->and($drawn->offers())->not->toContain(__('stacks.forget.forget_it'))
+        ->and($drawn->offers())->not->toContain(__('stacks.forget.what_would_go'))
         ->and($keychain->isHolding(TheHealthScreenOfTheLoft::theStackBeingLookedAt()->id()))->toBeFalse();
 });
 
@@ -252,7 +253,8 @@ it('says the stack cannot tell what runs, and still offers the yes', function ()
     $drawn = WhatTheDeviceWouldDraw::by(theListShownTaking(WhatForgettingTakes::said('A removal makes no backup.', WhatStillRuns::untold(), TheBackupsThatStay::none())));
 
     expect($drawn->said())->toContain(__('stacks.forget.running_untold'))
-        ->and($drawn->said())->not->toContain(__('stacks.forget.nothing_runs'), __('stacks.forget.only_backups'))
+        ->and($drawn->said())->not->toContain(__('stacks.forget.nothing_runs'))
+        ->and($drawn->said())->not->toContain(__('stacks.forget.only_backups'))
         ->and($drawn->offers())->toContain(__('stacks.forget.forget_it'));
 });
 
@@ -274,7 +276,7 @@ it('names each job that stayed after everything kept was removed, that they coul
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
     expect($drawn)->toContain(__($headed), ...$said)
-        ->and($drawn)->not->toContain(...$notSaid);
+        ->and(array_values(array_filter($drawn, static fn(string $line): bool => in_array($line, $notSaid, strict: true))))->toBe([]);
 })->with([
     'one stayed' => [TheJobsOnTheMachine::these(AJobOnTheMachine::said('boot', 'Starts the stack', ''), AJobOnTheMachine::said('boot-2', 'Starts the other', 'It is in /srv/other')), 'stacks.forget.done', fn(): array => [__('stacks.forget.jobs_stayed'), 'Starts the other', 'It is in /srv/other'], fn(): array => ['Starts the stack']],
     'none stayed' => [TheJobsOnTheMachine::these(AJobOnTheMachine::said('boot', 'Starts the stack', '')), 'stacks.forget.done', fn(): array => [], fn(): array => [__('stacks.forget.jobs_stayed'), __('stacks.forget.jobs_unread'), 'Starts the stack']],

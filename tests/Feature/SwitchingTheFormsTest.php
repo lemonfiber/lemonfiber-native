@@ -196,7 +196,13 @@ it('adds none of the headings of a start to a switch whose report gives nothing 
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
     expect($drawn)->toContain(__('stacks.switch.did.carried_out'))
-        ->and($drawn)->not->toContain(__('health.left.outside_fence'), __('health.left.over'), __('health.render.heading'), __('updates.guards.heading'), __('health.unsettled.heading'), __('health.unsettled.held.heading'), __('health.still_going.heading'));
+        ->and($drawn)->not->toContain(__('health.left.outside_fence'))
+        ->and($drawn)->not->toContain(__('health.left.over'))
+        ->and($drawn)->not->toContain(__('health.render.heading'))
+        ->and($drawn)->not->toContain(__('updates.guards.heading'))
+        ->and($drawn)->not->toContain(__('health.unsettled.heading'))
+        ->and($drawn)->not->toContain(__('health.unsettled.held.heading'))
+        ->and($drawn)->not->toContain(__('health.still_going.heading'));
 });
 
 it('makes the switch the rehearsal was asked with, not what is chosen when the yes is tapped', function (): void {
@@ -395,7 +401,8 @@ it('offers no yes to a switch whose install could not be read, or asks an approv
     $screen->makeTheSwitch();
 
     expect($drawn->said())->toContain(__($said))
-        ->and($drawn->offers())->not->toContain(__('stacks.switch.apply'), __('plugins.approve_shape', ['service' => 'gluetun']))
+        ->and($drawn->offers())->not->toContain(__('stacks.switch.apply'))
+        ->and($drawn->offers())->not->toContain(__('plugins.approve_shape', ['service' => 'gluetun']))
         ->and($switching->carriedOut())->toBe([]);
 })->with([
     'unread' => [AnOffer::none(), 'health.installs.unreadable'],

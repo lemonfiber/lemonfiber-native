@@ -177,7 +177,8 @@ it('before a walk, asks for the glossary and then, on the next frame, the offer,
             __('stacks.words.in_place', ['word' => 'grab', 'short' => 'Sending a release to the download client']),
             __('health.at_stage', ['stage' => 'available']),
         )
-        ->and($drawn->said())->not->toContain(__('health.walkthrough.no_road'), __('health.walkthrough.reading_offer'))
+        ->and($drawn->said())->not->toContain(__('health.walkthrough.no_road'))
+        ->and($drawn->said())->not->toContain(__('health.walkthrough.reading_offer'))
         ->and($drawn->offers())->toContain(__('health.walkthrough.walk'))
         ->and($drawn->offers())->not->toContain(__('health.ask_again'))
         ->and(WhatTheFieldsHold::on($screen))->toBe(['']);
@@ -226,7 +227,8 @@ it('before a walk, says the stack did not say which walk it would give, and stil
 
     expect($screen->answer()->stands->went->met)->toBe('')
         ->and($drawn->said())->toContain(__('health.walkthrough.offer_unsaid'), __('health.walkthrough.road'))
-        ->and($drawn->said())->not->toContain(__('health.walkthrough.would_give'), __('health.walkthrough.would_stop'))
+        ->and($drawn->said())->not->toContain(__('health.walkthrough.would_give'))
+        ->and($drawn->said())->not->toContain(__('health.walkthrough.would_stop'))
         ->and($drawn->offers())->toContain(__('health.walkthrough.walk'))
         ->and($keychain->isHolding(TheWalkthroughScreenOfTheLoft::theStackAWalkRunsOn()->id()))->toBeTrue();
 });
@@ -279,7 +281,8 @@ it('asks for no offer while a walk runs, and draws none', function (): void {
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
     expect($walking->offersAsked())->toBe($asked)
-        ->and($drawn->said())->not->toContain(__('health.walkthrough.would_give'), __('health.walkthrough.offer_unsaid'));
+        ->and($drawn->said())->not->toContain(__('health.walkthrough.would_give'))
+        ->and($drawn->said())->not->toContain(__('health.walkthrough.offer_unsaid'));
 });
 
 it('walks what was typed, empties the box, and says it is running', function (): void {

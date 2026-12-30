@@ -280,7 +280,9 @@ it('says the stack told no policy for what they ask for where it named none, and
     $drawn = WhatTheDeviceWouldDraw::by(annaRehearsedOn(AStackThatInvites::answering(...theWorkThenIts(annasInvitation(rehearsed: true)))));
 
     expect($drawn->said())->toContain(__('stacks.invitation.held_to.untold'))
-        ->and($drawn->said())->not->toContain(__('stacks.invitation.held_to.trusted'), __('stacks.invitation.held_to.within-a-limit'), __('stacks.invitation.held_to.everything-waits'));
+        ->and($drawn->said())->not->toContain(__('stacks.invitation.held_to.trusted'))
+        ->and($drawn->said())->not->toContain(__('stacks.invitation.held_to.within-a-limit'))
+        ->and($drawn->said())->not->toContain(__('stacks.invitation.held_to.everything-waits'));
 });
 
 it('never draws a rehearsal as an account that exists: no address, no code, nothing to hand over', function (): void {
@@ -700,7 +702,8 @@ it('says an account nobody has claimed is one, and never that somebody is in the
     ))))->said();
 
     expect($drawn)->toContain('fenna', 'gijs', __('stacks.invitation.member.unclaimed'), __('stacks.invitation.member.unclaimed_and_off'))
-        ->and($drawn)->not->toContain(__('stacks.invitation.member.active'), __('stacks.invitation.member.suspended'));
+        ->and($drawn)->not->toContain(__('stacks.invitation.member.active'))
+        ->and($drawn)->not->toContain(__('stacks.invitation.member.suspended'));
 });
 
 it('draws every remark the stack makes about the household, and what it could not read of it, in the stack\'s words', function (): void {

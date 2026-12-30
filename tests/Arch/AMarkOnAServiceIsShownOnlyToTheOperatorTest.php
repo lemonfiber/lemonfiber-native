@@ -28,7 +28,7 @@ it('draws no mark on a service, no proof it names and no reason a service could 
         $said = (string) file_get_contents($file);
 
         foreach (WHAT_DRAWS_A_MARK_ON_A_SERVICE as $naming) {
-            expect($said)->not->toContain($naming, sprintf('%s names %s: a mark on a service is shown to the operator alone.', $file, $naming));
+            expect(str_contains($said, $naming))->toBeFalse(sprintf('%s names %s: a mark on a service is shown to the operator alone.', $file, $naming));
         }
     }
 });

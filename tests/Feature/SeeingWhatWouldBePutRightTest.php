@@ -488,7 +488,8 @@ it('a finished run says what became of each repair, and what one left', function
         ->and($done->came?->outcomes[1]->left)->toBe('Half of the library on the old disk')
         ->and($done->came?->outcomes[1]->worthAnotherGo)->toBeTrue()
         ->and([$done->came?->outcomes[0]->leftAloneByDeclaration, $done->came?->outcomes[1]->leftAloneByDeclaration])->toBe([false, false])
-        ->and(WhatTheDeviceWouldDraw::by($screen)->offers())->not->toContain(__('stacks.left_alone.open_for', ['what' => $done->came?->outcomes[0]->repair->does]), __('stacks.left_alone.open_for', ['what' => $done->came?->outcomes[1]->repair->does]));
+        ->and(WhatTheDeviceWouldDraw::by($screen)->offers())->not->toContain(__('stacks.left_alone.open_for', ['what' => $done->came?->outcomes[0]->repair->does]))
+        ->and(WhatTheDeviceWouldDraw::by($screen)->offers())->not->toContain(__('stacks.left_alone.open_for', ['what' => $done->came?->outcomes[1]->repair->does]));
 });
 
 it('an outcome still carries what the repair said it would do', function (): void {

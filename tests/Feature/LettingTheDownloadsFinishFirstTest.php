@@ -160,7 +160,8 @@ it('adds nothing where nothing is coming down, and asks nothing before a restart
     $screen = TheThingScreenOfTheShed::theScreen(AStackThatSupervises::with(WhatAMachineRuns::twoThings()), comingDown: $restarting);
     $screen->wouldYouLike(WhatToDoWithIt::Restart->value);
 
-    expect($drawn->said())->not->toContain(__('health.coming.heading'), __('health.coming.unknown'))
+    expect($drawn->said())->not->toContain(__('health.coming.heading'))
+        ->and($drawn->said())->not->toContain(__('health.coming.unknown'))
         ->and($drawn->offers())->toContain(__('health.go_ahead'))
         ->and($restarting->asked())->toBe([])
         ->and($screen->comingDown)->toBeNull();
@@ -318,7 +319,8 @@ it('follows a change the stack takes on as a job to its end, without saying it w
         ->and($adjusting->landings())->toBe(0)
         ->and($running->said())->toContain(__('config.landing.taken_on'))
         ->and($running->said())->not->toContain(__('config.landing.waiting'))
-        ->and($running->offers())->not->toContain(__('config.agree'), __('health.coming.go_ahead_now'))
+        ->and($running->offers())->not->toContain(__('config.agree'))
+        ->and($running->offers())->not->toContain(__('health.coming.go_ahead_now'))
         ->and($stillRunning)->toBeTrue()
         ->and($later->said())->toContain(__('config.landing.taken_on'))
         ->and($later->said())->not->toContain(__('config.landing.waiting'))

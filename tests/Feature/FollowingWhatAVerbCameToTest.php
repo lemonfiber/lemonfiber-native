@@ -145,10 +145,8 @@ it('names what a restart did not bring back, and does not call it a completed st
         Catalogue::line('health.came_to.not_back', ['name' => 'Sonarr', 'runs' => Catalogue::line('health.service.crash-looping')]),
         Catalogue::line('health.came_to.not_back', ['name' => 'Prowlarr', 'runs' => Catalogue::line('health.service.absent')]),
     );
-    expect($drawn)->not->toContain(
-        Catalogue::line('health.came_to.everything_back'),
-        Catalogue::line('health.came_to.not_back', ['name' => 'Jellyfin', 'runs' => Catalogue::line('health.service.healthy')]),
-    );
+    expect($drawn)->not->toContain(Catalogue::line('health.came_to.everything_back'))
+        ->and($drawn)->not->toContain(Catalogue::line('health.came_to.not_back', ['name' => 'Jellyfin', 'runs' => Catalogue::line('health.service.healthy')]));
 });
 
 it('is not a completed start where the stack called it active and a service is still short of running', function (): void {
@@ -190,7 +188,8 @@ it('says a start that brought everything back did', function (): void {
     $drawn = TheThingScreenOfTheShed::whatStartingSonarrDrew(TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done($started))));
 
     expect($drawn)->toContain(Catalogue::line('health.came_to.everything_back'), Catalogue::line('health.running.active'));
-    expect($drawn)->not->toContain(Catalogue::line('health.came_to.not_everything_back'), Catalogue::line('health.came_to.none_named'));
+    expect($drawn)->not->toContain(Catalogue::line('health.came_to.not_everything_back'))
+        ->and($drawn)->not->toContain(Catalogue::line('health.came_to.none_named'));
 });
 
 it('shows the command the stack ran, under its heading', function (): void {
@@ -215,13 +214,10 @@ it('says a start the stack declined, with the stack\'s reason, and names nothing
     $drawn = TheThingScreenOfTheShed::whatStartingSonarrDrew(TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done($declined))));
 
     expect($drawn)->toContain(Catalogue::line('health.came_to.declined', ['why' => 'This machine is on its battery.']));
-    expect($drawn)->not->toContain(
-        Catalogue::line('health.came_to.not_everything_back'),
-        Catalogue::line('health.came_to.not_back', ['name' => 'Sonarr', 'runs' => Catalogue::line('health.service.stopped')]),
-        // It ran nothing, so there is no command to show for it.
-        Catalogue::line('stacks.command.ran'),
-        Catalogue::line('stacks.command.will_run'),
-    );
+    expect($drawn)->not->toContain(Catalogue::line('health.came_to.not_everything_back'))
+        ->and($drawn)->not->toContain(Catalogue::line('health.came_to.not_back', ['name' => 'Sonarr', 'runs' => Catalogue::line('health.service.stopped')]))
+        ->and($drawn)->not->toContain(Catalogue::line('stacks.command.ran'))
+        ->and($drawn)->not->toContain(Catalogue::line('stacks.command.will_run'));
 });
 
 it('labels a rehearsal as one, in the tense of what would happen, and names nothing as not back', function (): void {
@@ -245,12 +241,10 @@ it('labels a rehearsal as one, in the tense of what would happen, and names noth
         Catalogue::line('health.came_to.rehearsed'),
         Catalogue::line('health.came_to.would_be_left_out', ['name' => 'qBittorrent', 'needs' => WhatANeedSays::of(WhatItWouldNeed::Torrent)]),
     );
-    expect($drawn)->not->toContain(
-        Catalogue::line('health.came_to.left_out', ['name' => 'qBittorrent', 'needs' => WhatANeedSays::of(WhatItWouldNeed::Torrent)]),
-        Catalogue::line('health.came_to.not_everything_back'),
-        Catalogue::line('health.came_to.not_back', ['name' => 'Sonarr', 'runs' => Catalogue::line('health.service.stopped')]),
-        Catalogue::line('stacks.command.ran'),
-    );
+    expect($drawn)->not->toContain(Catalogue::line('health.came_to.left_out', ['name' => 'qBittorrent', 'needs' => WhatANeedSays::of(WhatItWouldNeed::Torrent)]))
+        ->and($drawn)->not->toContain(Catalogue::line('health.came_to.not_everything_back'))
+        ->and($drawn)->not->toContain(Catalogue::line('health.came_to.not_back', ['name' => 'Sonarr', 'runs' => Catalogue::line('health.service.stopped')]))
+        ->and($drawn)->not->toContain(Catalogue::line('stacks.command.ran'));
 });
 
 it('does not judge a stop by what came back', function (): void {
@@ -267,10 +261,8 @@ it('does not judge a stop by what came back', function (): void {
 
     expect($screen->whatItCameTo()->namesWhatDidNotComeBack)->toBeFalse();
     expect($drawn)->toContain(Catalogue::line('health.came_to.stopped'), Catalogue::line('health.running.inactive'));
-    expect($drawn)->not->toContain(
-        Catalogue::line('health.came_to.not_everything_back'),
-        Catalogue::line('health.came_to.not_back', ['name' => 'Sonarr', 'runs' => Catalogue::line('health.service.stopped')]),
-    );
+    expect($drawn)->not->toContain(Catalogue::line('health.came_to.not_everything_back'))
+        ->and($drawn)->not->toContain(Catalogue::line('health.came_to.not_back', ['name' => 'Sonarr', 'runs' => Catalogue::line('health.service.stopped')]));
 });
 
 it('names what the plan left out with what each needed, and what holds each port it wanted', function (): void {

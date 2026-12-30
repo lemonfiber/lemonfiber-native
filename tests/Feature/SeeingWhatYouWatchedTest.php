@@ -170,7 +170,8 @@ it('tells the member in plain words where the house keeps no viewing history, an
     $drawn = WhatTheDeviceWouldDraw::by(whatYouWatchedOpened(AStackThatKeepsWhatTheyWatched::with(aHistoryThatIs(HowTheirHistoryIsKept::Off))));
 
     expect($drawn->said())->toContain(aWatchedLine('household.watched.off'), aWatchedLine('household.watched.off_says'))
-        ->and($drawn->offers())->not->toContain(aWatchedLine('household.watched.hide'), aWatchedLine('household.watched.show_again'));
+        ->and($drawn->offers())->not->toContain(aWatchedLine('household.watched.hide'))
+        ->and($drawn->offers())->not->toContain(aWatchedLine('household.watched.show_again'));
 });
 
 it('says how the history is kept is a word this app has no word for, and offers nothing to hide or show', function (): void {
@@ -178,7 +179,8 @@ it('says how the history is kept is a word this app has no word for, and offers 
 
     expect($drawn->said())->toContain(aWatchedLine(TheWordsForSomethingElse::SAID))
         ->and($drawn->said())->not->toContain(aWatchedLine('household.watched.off'))
-        ->and($drawn->offers())->not->toContain(aWatchedLine('household.watched.hide'), aWatchedLine('household.watched.show_again'));
+        ->and($drawn->offers())->not->toContain(aWatchedLine('household.watched.hide'))
+        ->and($drawn->offers())->not->toContain(aWatchedLine('household.watched.show_again'));
 });
 
 it('says what stood in the way, in the household\'s words, where the stack could not be asked', function (): void {

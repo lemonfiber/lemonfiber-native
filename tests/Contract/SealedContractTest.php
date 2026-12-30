@@ -196,8 +196,8 @@ it('seals one value differently every time, and each opens', function (): void {
 
 it('writes nothing of the value into the payload', function (): void {
     foreach (everySealOnAFirstLaunch() as $which => $seal) {
-        expect(thePayloadOf($seal->seal(Unsealed::of(WHAT_IS_SEALED)))->forTheStore())
-            ->not->toContain('photos', $which);
+        expect(thePayloadOf($seal->seal(Unsealed::of(WHAT_IS_SEALED)))->forTheStore())->not->toContain('photos')
+            ->and(thePayloadOf($seal->seal(Unsealed::of(WHAT_IS_SEALED)))->forTheStore())->not->toContain($which);
     }
 });
 
@@ -288,7 +288,8 @@ it('never puts the stack\'s identity in its hash', function (): void {
     ];
 
     foreach ($seals as $which => $seal) {
-        expect($seal->stack(aStackToSealFor())->forTheStore())->not->toContain(A_STACK_TO_SEAL_FOR, $which);
+        expect($seal->stack(aStackToSealFor())->forTheStore())->not->toContain(A_STACK_TO_SEAL_FOR)
+            ->and($seal->stack(aStackToSealFor())->forTheStore())->not->toContain($which);
     }
 });
 

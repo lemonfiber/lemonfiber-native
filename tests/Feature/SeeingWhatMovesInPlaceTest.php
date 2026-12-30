@@ -141,7 +141,8 @@ it('names no move where a start named none', function (): void {
         TheThingScreenOfTheShed::aVerbThatRan(WhereAServiceEndedUp::as('Sonarr', HowAServiceRuns::Healthy)),
     ))));
 
-    expect($drawn)->not->toContain(__('updates.moves.heading'), __('updates.moves.an_update_takes_it'));
+    expect($drawn)->not->toContain(__('updates.moves.heading'))
+        ->and($drawn)->not->toContain(__('updates.moves.an_update_takes_it'));
 });
 
 it('says every line about a move in place in every language', function (string $locale): void {
@@ -149,6 +150,7 @@ it('says every line about a move in place in every language', function (string $
 
     foreach ([HowAMoveInPlaceReads::WOULD_TAKE, HowAMoveInPlaceReads::ON_OFFER, HowAMoveInPlaceReads::TOOK, HowAMoveInPlaceReads::DID_NOT_TAKE] as $said) {
         expect(aMoveSaid($said, jellyfinMovingInPlace()))->toContain('plugin-jellyfin', 'jellyfin')
-            ->and(aMoveSaid($said, jellyfinMovingInPlace()))->not->toContain(':plugin', ':service');
+            ->and(aMoveSaid($said, jellyfinMovingInPlace()))->not->toContain(':plugin')
+            ->and(aMoveSaid($said, jellyfinMovingInPlace()))->not->toContain(':service');
     }
 })->with(['en', 'nl']);

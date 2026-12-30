@@ -116,7 +116,8 @@ it('draws the two settings for a running copy, one set with its value and one at
     $drawn = WhatTheDeviceWouldDraw::by(howCopiesRunOpened(aStackThatSetsHowCopiesRun()))->said();
 
     expect($drawn)->toContain(TheCopySettings::BackupLimit->value, TheCopySettings::StalledAfter->value, __('plugins.settings.set_by_you'), '12', __('plugins.settings.default'), __('stacks.copy.settings.of'))
-        ->and($drawn)->not->toContain('LEMONFIBER_DASHBOARD_SEARCH', 'https://search.example.org/?q=');
+        ->and($drawn)->not->toContain('LEMONFIBER_DASHBOARD_SEARCH')
+        ->and($drawn)->not->toContain('https://search.example.org/?q=');
 });
 
 it('says the default\'s value where the stack sends one, and only that it is the stack\'s default where it sends none', function (): void {
@@ -148,7 +149,8 @@ it('says the operator\'s value, not the default, where the operator set one', fu
     $drawn = WhatTheDeviceWouldDraw::by(howCopiesRunOpened($tuning))->said();
 
     expect($drawn)->toContain(__('plugins.settings.set_by_you'), '12')
-        ->and($drawn)->not->toContain(__('plugins.settings.default_is', ['default' => '30']), __('plugins.settings.default'));
+        ->and($drawn)->not->toContain(__('plugins.settings.default_is', ['default' => '30']))
+        ->and($drawn)->not->toContain(__('plugins.settings.default'));
 });
 
 it('says a default a service declares beside the service that reads it, never as the setting\'s own', function (): void {

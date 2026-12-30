@@ -338,5 +338,6 @@ it('tells a member beside letting a device in that signing in is not working, an
         ->and($told)->toBeLessThan(whereTheWordsAreDrawn($drawn, '"Let it in"'))
         ->and($drawn)->not->toContain('Doing play isn')
         ->and($stillDrawn)->toContain('"Let it in"')
-        ->and($stillDrawn)->not->toContain('Doing sign-in isn', 'Try sign-in again a little later.');
+        ->and($stillDrawn)->not->toContain('Doing sign-in isn')
+        ->and($stillDrawn)->not->toContain('Try sign-in again a little later.');
 });

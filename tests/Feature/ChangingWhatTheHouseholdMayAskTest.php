@@ -149,7 +149,8 @@ it('offers the whole household or one member, every policy, and a limit, and ask
             __(HowTheHouseholdAsks::EverythingWaits->saidOnTheScreen()),
             __('stacks.allowance_change.rehearse'),
         )
-        ->and($drawn->offers())->not->toContain(__('stacks.allowance_change.apply'), 'alex')
+        ->and($drawn->offers())->not->toContain(__('stacks.allowance_change.apply'))
+        ->and($drawn->offers())->not->toContain('alex')
         ->and($choosing->rehearsed())->toBe([])
         ->and($inviting->readings())->toBe(0);
 
@@ -185,7 +186,8 @@ it('offers a member whose account nobody has claimed too, marked as such, and ch
     $screen->forSomebody('sam');
 
     expect($offers)->toContain('alex', __('stacks.allowance_change.not_claimed', ['name' => 'sam']))
-        ->and($offers)->not->toContain('sam', __('stacks.allowance_change.not_claimed', ['name' => 'alex']))
+        ->and($offers)->not->toContain('sam')
+        ->and($offers)->not->toContain(__('stacks.allowance_change.not_claimed', ['name' => 'alex']))
         ->and($screen->who)->toBe('sam');
 });
 

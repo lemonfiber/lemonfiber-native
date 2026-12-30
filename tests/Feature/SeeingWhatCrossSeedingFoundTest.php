@@ -228,7 +228,8 @@ it('says a client credential in a word this app has no word for, withholds the s
     $screen->searchAndSeed();
 
     expect($drawn->said())->toContain(__('words.something_else'), __('words.update_to_do_it'), 'the key expired', 'Sintel (2010)')
-        ->and($drawn->said())->not->toContain(aCrossSeedingLine('cross_seeding.client.halted'), aCrossSeedingLine('cross_seeding.client.taken'))
+        ->and($drawn->said())->not->toContain(aCrossSeedingLine('cross_seeding.client.halted'))
+        ->and($drawn->said())->not->toContain(aCrossSeedingLine('cross_seeding.client.taken'))
         ->and($drawn->offers())->not->toContain(aCrossSeedingLine('cross_seeding.now.add'))
         ->and($drawn->offers())->toContain(aCrossSeedingLine('cross_seeding.now.look'))
         ->and($seeding->asked())->toBe(['cross-seeding']);

@@ -95,7 +95,7 @@ it('draws no address on any screen a member is shown', function (): void {
     foreach ($household as $file) {
         $said = (string) file_get_contents(sprintf('%s/%s', Tree::root(), $file));
 
-        expect($said)->not->toContain('connection.tried_at', $file)
-            ->and($said)->not->toContain('what-stood-in-the-way', $file);
+        expect(str_contains($said, 'connection.tried_at'))->toBeFalse($file)
+            ->and(str_contains($said, 'operator::what-stood-in-the-way'))->toBeFalse($file);
     }
 });

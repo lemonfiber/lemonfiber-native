@@ -25,7 +25,7 @@ it('draws no client a changed login was handed on to on any screen a member is s
         $said = (string) file_get_contents($file);
 
         foreach (WHAT_DRAWS_WHERE_A_LOGIN_WENT as $naming) {
-            expect($said)->not->toContain($naming, sprintf('%s names %s: the clients a login was handed on to are shown to the operator alone.', $file, $naming));
+            expect(str_contains($said, $naming))->toBeFalse(sprintf('%s names %s: the clients a login was handed on to are shown to the operator alone.', $file, $naming));
         }
     }
 });

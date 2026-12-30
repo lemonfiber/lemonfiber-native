@@ -475,7 +475,8 @@ it('draws a choice and an asking the stack names in words this app has no word f
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
     expect($drawn)->toContain(__('words.something_else'), __('words.update_to_do_it'), 'What is fetched for music from now on')
-        ->and($drawn)->not->toContain('quality.asked.something', 'quality.became.something')
+        ->and($drawn)->not->toContain('quality.asked.something')
+        ->and($drawn)->not->toContain('quality.became.something')
         ->and($screen->music?->format->format)->toBe('Lossless')
         ->and($screen->mayConfirm())->toBeFalse();
 });

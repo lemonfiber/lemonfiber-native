@@ -38,7 +38,7 @@ it('draws no proof an act asked, no part it claimed or could not claim, no servi
         $said = (string) file_get_contents($file);
 
         foreach (WHAT_DRAWS_WHAT_THE_PROOFS_CAME_TO as $naming) {
-            expect($said)->not->toContain($naming, sprintf('%s names %s: what the proofs owed came to is shown to the operator alone.', $file, $naming));
+            expect(str_contains($said, $naming))->toBeFalse(sprintf('%s names %s: what the proofs owed came to is shown to the operator alone.', $file, $naming));
         }
     }
 });

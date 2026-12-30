@@ -86,7 +86,8 @@ it('says no client has the login that the stack does not name', function (): voi
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
     expect($drawn->said())->toContain(aClientAsDrawn('sabnzbd', HowFarAHolderWasReached::Updated))
-        ->and(implode("\n", $drawn->said()))->not->toContain('nzbget', 'prowlarr');
+        ->and(implode("\n", $drawn->said()))->not->toContain('nzbget')
+        ->and(implode("\n", $drawn->said()))->not->toContain('prowlarr');
 });
 
 it('draws nothing of handing on where the stack names no client', function (): void {

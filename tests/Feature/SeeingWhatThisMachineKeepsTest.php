@@ -459,7 +459,9 @@ it('draws nothing of a copy where none runs, and says it cannot tell where the s
     $none = WhatTheDeviceWouldDraw::onTheThirdFrame(theKeepingScreen(AStackThatSaysWhatItKeeps::with(whatTheLoftKeeps()), twoCopies()))->said();
     $unread = WhatTheDeviceWouldDraw::onTheThirdFrame(theKeepingScreen(AStackThatSaysWhatItKeeps::with(whatTheLoftKeeps()), twoCopies(), running: AStackThatCopies::holdingOpen(HowTheCopyRunningWasRead::refused(Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead)))))->said();
 
-    expect($none)->not->toContain(aLineOfTheBackup(HowTheCopyRunningReads::NONE), aLineOfTheBackup(HowTheCopyRunningReads::CANNOT_TELL), aLineOfTheBackup('navigation.menu.copies_run'))
+    expect($none)->not->toContain(aLineOfTheBackup(HowTheCopyRunningReads::NONE))
+        ->and($none)->not->toContain(aLineOfTheBackup(HowTheCopyRunningReads::CANNOT_TELL))
+        ->and($none)->not->toContain(aLineOfTheBackup('navigation.menu.copies_run'))
         ->and($unread)->toContain(aLineOfTheBackup(HowTheCopyRunningReads::CANNOT_TELL));
 });
 

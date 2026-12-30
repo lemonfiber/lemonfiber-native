@@ -42,7 +42,9 @@ it('paints the widgets in the member\'s theme once booted, the same in light and
         ->and(TheTheme::WIDGET_ROLES['outline-variant'])->toBe(ThemeToken::Line)
         ->and(TheTheme::WIDGET_ROLES['surface'])->toBe(ThemeToken::Surface)
         ->and(TheTheme::WIDGET_ROLES['on-surface'])->toBe(ThemeToken::Text)
-        ->and(TheTheme::WIDGET_ROLES)->not->toHaveKeys(['destructive', 'success', 'accent']);
+        ->and(TheTheme::WIDGET_ROLES)->not->toHaveKey('destructive')
+        ->and(TheTheme::WIDGET_ROLES)->not->toHaveKey('success')
+        ->and(TheTheme::WIDGET_ROLES)->not->toHaveKey('accent');
 });
 
 it('leaves the widget colours it does not assert as the package set them', function (): void {
