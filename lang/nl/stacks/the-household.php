@@ -84,6 +84,7 @@ return [
         'replace' => [
             'working' => 'De machine wordt gevraagd',
             'reading' => 'Er is nog niets vervangen. Dit is wat het vervangen van het certificaat zou doen',
+            'in_part' => 'Vervangen, en niet elke dienst die het gebruikt heeft het nieuwe',
             'moved' => 'Waar je mee instemde, veranderde voordat het werd uitgevoerd, dus er is niets vervangen. Dit is wat vervangen nu zou doen',
             'watching' => 'Kijkt nu op de mediaserver, en stopt bij een herstart:',
             'session' => ':member, op :device',

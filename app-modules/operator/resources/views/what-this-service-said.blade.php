@@ -82,7 +82,7 @@
                              another, so it reads as one of the lines beside
                              it. Written here rather than through `verbatim`,
                              whose slot it cannot choose between two faces. --}}
-                        <native:text class="text-[13] font-medium text-theme-text" font="DMMono-Medium">{{ $line->line }}</native:text>
+                        <native:text class="whitespace-pre-wrap text-[13] font-medium text-theme-text" font="DMMono-Medium">{{ $line->line }}</native:text>
                     @else
                         <x-design::verbatim>{{ $line->line }}</x-design::verbatim>
                     @endif

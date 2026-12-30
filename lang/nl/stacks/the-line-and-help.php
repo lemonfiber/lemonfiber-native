@@ -117,6 +117,9 @@ return [
         'did' => [
             'rehearsed' => 'Een proef: er is nog niets veranderd. Dit is wat de aanpassing zou doen.',
             'applied' => 'Aangepast. Dit zei elk downloadprogramma daarna.',
+            'unanswered' => 'Niet elk downloadprogramma gaf een antwoord dat te lezen was. Dit is wat elk ervan zei.',
+            'missed' => 'Niet elk downloadprogramma doet wat gevraagd is. Dit is wat elk ervan zei.',
+            'stopped' => 'Een downloadprogramma haalt niets op. Dit is wat elk ervan zei.',
             'only-read' => 'Er is niets veranderd. Dit is de lijn zoals hij is.',
         ],
         'clients' => 'Downloadprogramma\'s',

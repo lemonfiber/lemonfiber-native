@@ -239,7 +239,8 @@ it('reports each client before and after, and names the one it could not reach',
         ['nzbget', 'stacks.pausing.said.unsaid', '', false, ''],
     ])
         ->and($screen->done()->wasRehearsed)->toBeFalse()
-        ->and($drawn)->toContain(__('stacks.pausing.done.pause'))
+        ->and($drawn)->toContain(__('stacks.pausing.not_every_client'))
+        ->and($drawn)->not->toContain(__('stacks.pausing.done.pause'))
         ->and($drawn)->toContain(aLineOfPausing('stacks.pausing.before_and_after', ['was' => aLineOfPausing('stacks.pausing.said.fetching'), 'now' => aLineOfPausing('stacks.pausing.said.stopped')]))
         ->and($drawn)->toContain(__('stacks.pausing.unreached'), __('stacks.pausing.unreached_no_reason'));
 });
@@ -414,4 +415,16 @@ it('renders its own view, and is reached from Services each way', function (): v
     expect($screen->render()->name())->toBe('operator::pausing-the-downloads')
         ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->about(AStacksScreen::Downloads, WhatToDoWithTheDownloads::Pause)))->toBe(PausingTheDownloads::class)
         ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->about(AStacksScreen::Downloads, WhatToDoWithTheDownloads::Resume)))->toBe(PausingTheDownloads::class);
+});
+
+it('says the downloads were paused only where every client stopped', function (): void {
+    $did = WhatPausingComesTo::said(WhatPausingWasAsked::Pause, WhetherItWasRehearsed::CarriedOut, 'pause-qbittorrent-fetching', '', ADownloadClientAsked::reached('qbittorrent', WhatADownloadClientSaid::Fetching, WhatADownloadClientSaid::Stopped));
+    $screen = thePausingScreen(aStackRehearsingAPause(HowPausingIsGoing::answered($did)));
+    $screen->answer();
+    $screen->agree();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(__('stacks.pausing.done.pause'))
+        ->and($drawn)->not->toContain(__('stacks.pausing.not_every_client'));
 });

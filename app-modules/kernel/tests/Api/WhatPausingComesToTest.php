@@ -71,3 +71,18 @@ it('carries out a pause or a resume as asked, and refuses what this app has no w
         ->and(static fn(): WhatToDoWithTheDownloads => $offer(WhatPausingWasAsked::Something)->toCarryOut())
         ->toThrow(NotAWordToSend::class, 'A what pausing was asked to do this app has no word for was about to be asked for');
 });
+
+it('says every client did it only where each was reached and read back what was asked', function (WhatPausingWasAsked $asked, WhatADownloadClientSaid $now, bool $reached, bool $did): void {
+    $client = $reached
+        ? ADownloadClientAsked::reached('qbittorrent', WhatADownloadClientSaid::Fetching, $now)
+        : ADownloadClientAsked::unreached('qbittorrent', WhatADownloadClientSaid::Fetching, 'connection refused');
+
+    expect(WhatPausingComesTo::said($asked, WhetherItWasRehearsed::CarriedOut, 'the-offer', '', $client)->everyClientDid())->toBe($did);
+})->with([
+    'paused' => [WhatPausingWasAsked::Pause, WhatADownloadClientSaid::Stopped, true, true],
+    'still fetching after a pause' => [WhatPausingWasAsked::Pause, WhatADownloadClientSaid::Fetching, true, false],
+    'resumed' => [WhatPausingWasAsked::Resume, WhatADownloadClientSaid::Fetching, true, true],
+    'still stopped after a resume' => [WhatPausingWasAsked::Resume, WhatADownloadClientSaid::Stopped, true, false],
+    'not reached' => [WhatPausingWasAsked::Pause, WhatADownloadClientSaid::Stopped, false, false],
+    'asked something this app does not know' => [WhatPausingWasAsked::Something, WhatADownloadClientSaid::Stopped, true, false],
+]);

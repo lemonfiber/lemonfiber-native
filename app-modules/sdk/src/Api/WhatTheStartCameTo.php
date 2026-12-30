@@ -24,6 +24,7 @@ use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheWord;
+use Modules\Sdk\Internal\WhatFollowedSent;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -109,7 +110,7 @@ final readonly class WhatTheStartCameTo
             self::tunnel($check),
             self::port($check),
             Optional::text($check, WireField::Said, StartIsUnreadable::missing(WireField::Said)),
-        ));
+        )->leavingUnsettled(WhatFollowedSent::unsettled($check, StartIsUnreadable::missing(WireAftermath::Unsettled))));
     }
 
     /**

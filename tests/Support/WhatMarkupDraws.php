@@ -81,16 +81,18 @@ final readonly class WhatMarkupDraws
      * classes resolved through that theme, and a colour handed as a value read
      * from it. The theme on the glass before is put back after.
      *
+     * @param array<string, mixed> $data what the markup is rendered with
+     *
      * @return array<array-key, mixed>
      */
-    public static function drawnIn(WhoseTheme $theme, string $markup): array
+    public static function drawnIn(WhoseTheme $theme, string $markup, array $data = []): array
     {
         $before = app(WhichThemeIsOnTheGlass::class);
 
         try {
             self::paint(AThemeOnTheGlass::showing($theme));
 
-            return self::drawn($markup);
+            return self::drawn($markup, $data);
         } finally {
             self::paint($before);
         }

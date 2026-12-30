@@ -24,7 +24,7 @@ use Modules\Kernel\Api\ThereIsNothingToAgreeTo;
 use Modules\Kernel\Api\TheReset;
 use Modules\Kernel\Api\TheServicesLeftRunning;
 use Modules\Kernel\Api\TheStackEdits;
-use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
+use Modules\Kernel\Api\WhatFollowedTheAct;
 use Modules\Kernel\Api\WhatItWouldBreak;
 
 use function sprintf;
@@ -128,7 +128,7 @@ it('keeps each connection it could not put back and every service left running, 
     $notPutBack = TheConnections::these(AConnection::of('sonarr → qbittorrent', WhatItWouldBreak::nothing(), HowAConnectionEnded::failed('the service refused it')));
     $unstopped = TheServicesLeftRunning::these(AServiceLeftRunning::said(ServiceId::called('gluetun'), 'the engine did not answer the stop'));
     $carriedOut = TheReset::carriedOut($edits, ConnectionsReverted::these());
-    $leaving = $carriedOut->leaving($notPutBack, $unstopped)->guarding(WhatBecameOfTheMovesInPlace::none());
+    $leaving = $carriedOut->leaving($notPutBack, $unstopped)->followedBy(WhatFollowedTheAct::nothing());
 
     expect([$carriedOut->notPutBack()->count(), $carriedOut->unstopped()->count()])->toBe([0, 0])
         ->and(TheReset::previewed($edits, ConnectionsReverted::these(), 'reset-1')->notPutBack())->toHaveCount(0)

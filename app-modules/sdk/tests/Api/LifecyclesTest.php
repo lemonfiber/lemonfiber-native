@@ -17,6 +17,7 @@ use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheCommandLine;
+use Modules\Kernel\Api\TheMovesInPlace;
 use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Kernel\Api\WhatTheVerbCameTo;
 use Modules\Sdk\Api\LifecycleIsUnreadable;
@@ -25,6 +26,7 @@ use Modules\Sdk\Api\StackEditsAreUnreadable;
 
 use function sprintf;
 
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheContractAccepts;
 
@@ -365,7 +367,7 @@ it('reads each guard an act moved, each service without the render devices, and 
     ]))->besides();
     $guards = [];
 
-    foreach ($else->guards() as $went) {
+    foreach ($else->followed()->guards() as $went) {
         $guards[] = sprintf('%s:%s:%s', $went->move()->service()->named(), $went->wasTaken() ? 'taken' : 'not', $went->why());
     }
 
@@ -374,10 +376,28 @@ it('reads each guard an act moved, each service without the render devices, and 
         ->and($else->whyNoRender())->toBe('The host answers no group');
 });
 
+it('reads each step after a start that did not come through and each scheduled run that goes on after a stop', function (): void {
+    $sent = [...aRestartInFull(), 'unsettled' => AStepLeftUnsettled::onTheWire(), 'still_going' => [['service' => 'recyclarr', 'stop' => 'docker stop recyclarr-run']]];
+    $else = Lifecycles::in(lifecycleSaying($sent))->besides();
+    $runs = [];
+
+    foreach ($else->left()->stillGoing() as $run) {
+        $runs[] = sprintf('%s:%s', $run->service()->named(), $run->endedWith());
+    }
+
+    expect($else->followed()->unsettled())->toEqual(AStepLeftUnsettled::steps())
+        ->and($runs)->toBe(['recyclarr:docker stop recyclarr-run'])
+        ->and(WhatTheContractAccepts::complaintsAbout('LifecycleEnvelope', ['api_version' => 1, 'kind' => 'lifecycle', 'data' => $sent]))->toBe([])
+        ->and(static fn(): WhatTheVerbCameTo => Lifecycles::in(lifecycleSaying([...aRestartInFull(), 'unsettled' => 'the routes'])))->toThrow(LifecycleIsUnreadable::class, '`unsettled`')
+        ->and(static fn(): WhatTheVerbCameTo => Lifecycles::in(lifecycleSaying([...aRestartInFull(), 'still_going' => 'recyclarr'])))->toThrow(LifecycleIsUnreadable::class, '`still_going`');
+});
+
 it('reads nothing beside the verb where the stack sent nothing', function (): void {
     $else = Lifecycles::in(lifecycleSaying(aRestartInFull()))->besides();
 
-    expect($else->guards())->toHaveCount(0)
+    expect($else->followed()->guards())->toHaveCount(0)
+        ->and($else->followed()->unsettled())->toHaveCount(0)
+        ->and($else->left()->stillGoing())->toHaveCount(0)
         ->and($else->installs())->toHaveCount(0)
         ->and($else->withoutRender()->isEmpty())->toBeTrue()
         ->and($else->whyNoRender())->toBe('');
@@ -515,4 +535,23 @@ it('refuses what a start left that it cannot read', function (string $field, mix
     'a container that is not a table' => ['left_over', ['readarr']],
     'a container with no command' => ['left_over', [['service' => 'readarr']]],
     'a container cut off in a word' => ['left_over', [['service' => 'readarr', 'remove' => 'docker rm', 'cut_off' => 'yes']]],
+]);
+
+it('reads a command as failed for any status but zero, with what it wrote, and never for a rehearsal', function (array $sent, bool $failed, string $wrote): void {
+    $came = Lifecycles::in(lifecycleSaying([...aRestartInFull(), ...$sent]))->naming(TheMovesInPlace::none())->ended();
+
+    expect([$came->hasFailed(), $came->wrote()])->toBe([$failed, $wrote]);
+})->with([
+    'zero' => [['status' => 0], false, ''],
+    'one, with what it wrote' => [['status' => 1, 'compose_said' => 'no such image'], true, 'no such image'],
+    'one, with nothing written' => [['status' => 1], true, ''],
+    'none, a signal having ended it' => [['status' => null], true, ''],
+    'a rehearsal' => [['rehearsed' => true, 'status' => null], false, ''],
+]);
+
+it('refuses a status or a last word of the command it cannot read', function (array $sent, string $field): void {
+    expect(static fn(): WhatTheVerbCameTo => Lifecycles::in(lifecycleSaying([...aRestartInFull(), ...$sent])))->toThrow(LifecycleIsUnreadable::class, $field);
+})->with([
+    'a status that is not a number' => [['status' => 'one'], '`status`'],
+    'words that are not text' => [['status' => 1, 'compose_said' => 3], '`compose_said`'],
 ]);

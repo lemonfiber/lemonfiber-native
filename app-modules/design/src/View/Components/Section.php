@@ -6,6 +6,8 @@ namespace Modules\Design\View\Components;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
+use Modules\Design\Api\WhichThemeIsOnTheGlass;
+use Modules\Design\Internal\AsItIsRead;
 use Modules\Design\View\HoldsItsSlot;
 use Override;
 
@@ -21,7 +23,12 @@ final class Section extends Component
 {
     use HoldsItsSlot;
 
-    public function __construct(public readonly string $label = '') {}
+    public readonly string $label;
+
+    public function __construct(WhichThemeIsOnTheGlass $glass, string $label = '')
+    {
+        $this->label = AsItIsRead::on($glass, $label);
+    }
 
     public function render(): View
     {

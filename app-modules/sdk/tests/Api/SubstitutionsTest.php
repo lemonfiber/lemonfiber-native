@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Tests\Api;
 
+use function array_map;
 use function expect;
 use function is_array;
 use function it;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\AFill;
+use Modules\Kernel\Api\AServiceNotMoved;
 use Modules\Sdk\Api\SubstitutionIsUnreadable;
 use Modules\Sdk\Api\Substitutions;
 
 use function sprintf;
 
 use Tests\Support\APluginAsItArrives;
+use Tests\Support\AStepLeftUnsettled;
 
 /**
  * A `substitution` envelope whose choice has these fields changed.
@@ -76,8 +79,8 @@ it('reads each guard a choice moved, beside the choice', function (): void {
     $data = is_array($data) ? $data : [];
     $moved = new Envelope(1, 'substitution', [...$data, 'guards' => [['service' => 'decline', 'plugin' => 'plugin-decline', 'taken' => true]]]);
 
-    expect(Substitutions::fillIn($moved)->guards())->toHaveCount(1)
-        ->and(Substitutions::fillIn($envelope)->guards())->toHaveCount(0);
+    expect(Substitutions::fillIn($moved)->followed()->guards())->toHaveCount(1)
+        ->and(Substitutions::fillIn($envelope)->followed()->guards())->toHaveCount(0);
 });
 
 it('reads each grant to a plugin a choice ended, with what the plugin may still hold, and none where it says nothing of it', function (): void {
@@ -95,4 +98,29 @@ it('reads each grant to a plugin a choice ended, with what the plugin may still 
         ->and(Substitutions::fillIn($envelope)->ended())->toHaveCount(0)
         ->and(static fn(): AFill => Substitutions::fillIn(new Envelope(1, 'substitution', [...$data, 'ended' => [['grant' => 'jellyfin.key']]])))
         ->toThrow(SubstitutionIsUnreadable::class, '`ended`');
+});
+
+it('reads each step after a choice that did not come through', function (): void {
+    $data = aChoiceSaying([])->data;
+    $data = is_array($data) ? $data : [];
+    $answer = static fn(mixed $sent): AFill => Substitutions::fillIn(new Envelope(1, 'substitution', [...$data, 'unsettled' => $sent]));
+
+    expect($answer(AStepLeftUnsettled::onTheWire())->followed()->unsettled())->toEqual(AStepLeftUnsettled::steps())
+        ->and(static fn(): AFill => $answer('the routes'))->toThrow(SubstitutionIsUnreadable::class, '`unsettled`');
+});
+
+it('reads each service a choice did not move and why, and refuses one it cannot read', function (): void {
+    $data = aChoiceSaying([])->data;
+    $data = is_array($data) ? $data : [];
+    $answer = static fn(mixed $sent): array => array_map(
+        static fn(AServiceNotMoved $service): array => [$service->service()->named(), $service->why()],
+        [...Substitutions::fillIn(new Envelope(1, 'substitution', [...$data, 'unran' => $sent]))->followed()->notMoved()],
+    );
+
+    expect($answer([['service' => 'emby', 'because' => 'it never became healthy']]))->toBe([['emby', 'it never became healthy']])
+        ->and($answer(null))->toBe([]);
+
+    foreach (['emby', ['emby'], [['service' => 'emby']], [['because' => 'it never became healthy']]] as $unreadable) {
+        expect(static fn(): array => $answer($unreadable))->toThrow(SubstitutionIsUnreadable::class, '`unran`');
+    }
 });

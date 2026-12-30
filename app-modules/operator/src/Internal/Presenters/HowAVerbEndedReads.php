@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Presenters;
 
+use function array_filter;
+use function array_values;
 use function count;
+use function explode;
 
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\Obstacle;
@@ -22,9 +25,11 @@ use Modules\Operator\Internal\ViewModels\APortHeldAsShown;
 use Modules\Operator\Internal\ViewModels\AServiceNotBackAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheVerbWent;
 use Modules\Operator\Internal\ViewModels\TheProofsOwedAsShown;
+use Modules\Operator\Internal\ViewModels\TheStepsUnsettledAsShown;
 use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
 
 use function sprintf;
+use function trim;
 
 /**
  * What became of a verb sent from the screen about one thing, as the template draws it.
@@ -73,8 +78,36 @@ final readonly class HowAVerbEndedReads
         return $this->following(WhereTheWorkStands::ended($why));
     }
 
+    /** What starting the new set of a switch came to; where the switch failed its command is the one it was to run, since the stack may have stopped before it. */
+    public function ofASwitch(WhatTheVerbCameTo $report): HowTheVerbWent
+    {
+        return $this->reported($report, WhatToDoWithIt::Start, $report->ended()->hasFailed() ? 'stacks.command.was_to_run' : 'stacks.command.ran');
+    }
+
     /** The stack's report of the verb, judged against what the verb was for. */
     public function done(WhatTheVerbCameTo $report, WhatToDoWithIt $verb): HowTheVerbWent
+    {
+        return $this->reported($report, $verb, 'stacks.command.ran');
+    }
+
+    /**
+     * Each running service of another part that installing them stops and starts again, by its name.
+     *
+     * @return list<string>
+     */
+    public function startsAgain(TheInstallsAStartOffers $installs): array
+    {
+        $shown = [];
+
+        foreach ($installs->restarts() as $service) {
+            $shown[] = $service->named();
+        }
+
+        return $shown;
+    }
+
+    /** The report, with the heading over the command it carried out. */
+    private function reported(WhatTheVerbCameTo $report, WhatToDoWithIt $verb, string $commandRan): HowTheVerbWent
     {
         $rehearsed = $report->was() === WhetherItWasRehearsed::Rehearsed;
         $because = $report->whetherItRan(
@@ -83,6 +116,8 @@ final readonly class HowAVerbEndedReads
         )->said;
         $unstarted = $this->isUnstarted($report);
         $ran = $because === '' && ! $unstarted;
+        $failed = $ran && $report->ended()->hasFailed();
+        $wasToBringUp = $ran && ! $rehearsed && $verb->bringsSomethingUp();
         $command = $report->whetherItRan(
             ran: static fn(TheCommandLine $command): AsText => AsText::of($command->asTyped()),
             declined: static fn(): AsText => AsText::nothing(),
@@ -101,40 +136,27 @@ final readonly class HowAVerbEndedReads
                 said: static fn(HowTheStackIsRunning $condition): AsText => AsText::of($condition->saidOnTheScreen()),
                 unsaid: static fn(): AsText => AsText::nothing(),
             )->said,
-            namesWhatDidNotComeBack: $ran && ! $rehearsed && $verb->bringsSomethingUp() && ! $report->broughtEverythingBack(),
+            namesWhatDidNotComeBack: $wasToBringUp && ! $report->broughtEverythingBack(),
             notBack: $this->notBack($report->whatDidNotComeBack()),
             leftOutSaid: $rehearsed ? 'health.came_to.would_be_left_out' : 'health.came_to.left_out',
             leftOut: new HowWhatWasLeftOutReads()->of($report->leftOut()),
             portsHeld: $this->portsHeld($report->portsHeld()),
             editsKept: new HowAStackEditReads()->these($report->editsKept()),
             movesOnOffer: new HowAMoveInPlaceReads()->onOffer($report->movesInPlace()),
-            guards: new HowAMoveInPlaceReads()->guards($report->besides()->guards()),
+            guards: new HowAMoveInPlaceReads()->guards($report->besides()->followed()->guards()),
             installs: $this->installs($report->besides()->installs()),
             installOffer: $unstarted ? $report->offer()->either(named: AsText::of(...), none: AsText::nothing(...))->said : '',
             startsAgain: $this->startsAgain($report->besides()->installs()),
             withoutRender: [...$report->besides()->withoutRender()],
             whyNoRender: $report->besides()->whyNoRender(),
-            commandSaid: $this->commandSaid($ran, $rehearsed),
+            commandSaid: $this->commandSaid($ran, $rehearsed, $commandRan),
             command: $command,
             proofs: HowTheProofsOwedRead::afterAStartOrAnUpdate()->came($report->besides()->proofs()),
             left: new HowWhatAVerbLeftReads()->of($report->besides()->left()),
+            unsettled: $this->unsettled($report, $verb),
+            failed: $failed,
+            commandWrote: $this->lines($report->ended()->wrote()),
         );
-    }
-
-    /**
-     * Each running service of another part that installing them stops and starts again, by its name.
-     *
-     * @return list<string>
-     */
-    public function startsAgain(TheInstallsAStartOffers $installs): array
-    {
-        $shown = [];
-
-        foreach ($installs->restarts() as $service) {
-            $shown[] = $service->named();
-        }
-
-        return $shown;
     }
 
     /**
@@ -163,13 +185,33 @@ final readonly class HowAVerbEndedReads
     }
 
     /** The heading over the command, in the tense the report allows, or none where nothing ran. */
-    private function commandSaid(bool $ran, bool $rehearsed): ?string
+    private function commandSaid(bool $ran, bool $rehearsed, string $commandRan): ?string
     {
         return match (true) {
             ! $ran => null,
             $rehearsed => 'stacks.command.will_run',
-            default => 'stacks.command.ran',
+            default => $commandRan,
         };
+    }
+
+    /** Each step after it that did not come through, worded by whether it failed, held or cannot be said to have. */
+    private function unsettled(WhatTheVerbCameTo $report, WhatToDoWithIt $verb): TheStepsUnsettledAsShown
+    {
+        $steps = $report->besides()->followed()->unsettled();
+
+        return $report->ended()->hasFailed()
+            ? new HowStepsUnsettledRead()->afterItFailed($steps)
+            : new HowStepsUnsettledRead()->after((! $verb->bringsSomethingUp() || $report->broughtEverythingBack()) && $report->besides()->proofs()->heldThroughout(), $steps);
+    }
+
+    /**
+     * What the command wrote, line by line, with no empty one.
+     *
+     * @return list<string>
+     */
+    private function lines(string $wrote): array
+    {
+        return array_values(array_filter(explode("\n", $wrote), static fn(string $line): bool => trim($line) !== ''));
     }
 
     /** What a verb that ran came to, in the tense the report allows. */
@@ -177,10 +219,12 @@ final readonly class HowAVerbEndedReads
     {
         return match (true) {
             $rehearsed => 'health.came_to.rehearsed',
+            $report->ended()->hasFailed() => 'health.came_to.failed',
             $verb->fetchesAhead() => 'health.came_to.fetched',
             ! $verb->bringsSomethingUp() => 'health.came_to.stopped',
-            $report->broughtEverythingBack() => 'health.came_to.everything_back',
-            default => 'health.came_to.not_everything_back',
+            ! $report->broughtEverythingBack() => 'health.came_to.not_everything_back',
+            $report->besides()->proofs()->heldThroughout() => 'health.came_to.everything_back',
+            default => 'health.came_to.not_all_as_it_should',
         };
     }
 

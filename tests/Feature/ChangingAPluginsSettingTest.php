@@ -69,8 +69,10 @@ use Modules\Operator\Internal\ViewModels\ALineToSay;
 use Modules\Operator\Internal\ViewModels\TheSecretEntryTurnedOutToBe;
 use Modules\Operator\Internal\ViewModels\TheSettingChangeTurnedOutToBe;
 use Tests\Support\AProblemSent;
+use Tests\Support\AProofNotHeld;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ASettingChangeAsReported;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -707,3 +709,41 @@ it('draws the stack\'s own words and every way out where a change stopped on a p
     expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
         ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
 });
+
+it('says what did not come through after a setting was changed', function (): void {
+    $written = aChangeToTheCountries(WhatTheSettingRunDid::Applied)->followedBy(AStepLeftUnsettled::afterTheAct());
+    $screen = aRehearsalOfGermany(aStackThatSetsTheGuard(change: WhatBecameOfTheWork::answered($written)));
+    $screen->agree();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(__(WhatTheSettingRunDid::Applied->saidOnTheScreen()), ...AStepLeftUnsettled::drawnAfterItHeld());
+});
+
+it('claims nothing of a change that was not written, beside a step that did not come through', function (): void {
+    $screen = aRehearsalOfGermany(aStackThatSetsTheGuard(change: WhatBecameOfTheWork::answered(aChangeToTheCountries(WhatTheSettingRunDid::NotWritten)->followedBy(AStepLeftUnsettled::afterTheAct()))));
+    $screen->agree();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
+});
+
+it('claims nothing of a change after which a service did not restart or come out as it should', function (string $how): void {
+    $reaches = WhatTheChangeReaches::said(Services::none(), Services::none(), Services::none(), TheServicesWaiting::none(), $how === 'not restarted' ? 'the engine did not answer' : '');
+    $changed = TheSettingAsChanged::said(
+        ASettingChangeAsReported::moves(ASettingChange::toHold('vpn.countries', 'Germany'), ASettingValue::value('Belgium'), '', WhatASettingFallsBackTo::declared('Netherlands')),
+        $how === 'not restarted' ? $reaches : $reaches->proving(AProofNotHeld::named($how)),
+        WhatTheSettingRunDid::Applied,
+        AnOffer::named('settings-set:vpn.countries:7'),
+        theMachinesSettings('Germany'),
+    )->followedBy(AStepLeftUnsettled::afterTheAct());
+    $screen = aRehearsalOfGermany(aStackThatSetsTheGuard(change: WhatBecameOfTheWork::answered($changed)));
+    $screen->agree();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
+})->with(['not restarted', ...AProofNotHeld::everyWay()]);

@@ -49,7 +49,7 @@ return [
         'apart' => 'Los aangeboden, en per soort beschreven voordat er iets wordt opgehaald.',
         'describe' => 'Bekijk de verbetering',
         'described' => 'Wat verbeteren zou inhouden. Er is niets opgehaald.',
-        'carried_out' => 'Verbeteren: elke dienst is gevraagd opnieuw te zoeken',
+        'carried_out' => 'Verbeteren: wat het vragen om opnieuw te zoeken per dienst opleverde',
         'kind' => ':kind, op :preset',
         'takes' => 'Kost :figure :unit om opnieuw op te halen',
         'takes_unknown' => 'Wat het kost kon niet worden uitgerekend: :why',

@@ -13,7 +13,6 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheCommandLine;
 use Modules\Kernel\Api\TheServicesNamed;
 use Modules\Kernel\Api\TheSwitch;
-use Modules\Kernel\Api\WhatToDoWithIt;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\AsText;
@@ -31,6 +30,12 @@ final readonly class HowTheSwitchReads
 
     /** What a switch that was made is headed with. */
     private const string CARRIED_OUT = 'stacks.switch.did.carried_out';
+
+    /** What a switch that moved nothing for want of a yes to its installs is headed with. */
+    private const string UNMOVED = 'stacks.switch.did.unmoved';
+
+    /** What a switch that failed is headed with, over what it was to move. */
+    private const string FAILED = 'stacks.switch.did.failed';
 
     public function notAsked(): TheSwitchTurnedOutToBe
     {
@@ -79,7 +84,13 @@ final readonly class HowTheSwitchReads
         return new TheSwitchTurnedOutToBe(
             stands: WhereTheWorkStands::answered(),
             change: new TheSwitchAsShown(
-                didSaid: $rehearsed ? self::REHEARSED : self::CARRIED_OUT,
+                didSaid: match (true) {
+                    $rehearsed => self::REHEARSED,
+                    ! $switch->movedAnything() => self::UNMOVED,
+                    $switch->start()->ended()->hasFailed() => self::FAILED,
+                    default => self::CARRIED_OUT,
+                },
+                movedAnything: $switch->movedAnything(),
                 mayBeApplied: $rehearsed && $switch->mayBeAgreed(),
                 stopped: $this->names($switch->stopped()),
                 started: $this->names($switch->started()),
@@ -88,7 +99,7 @@ final readonly class HowTheSwitchReads
                     with: static fn(TheCommandLine $command): AsText => AsText::of($command->asTyped()),
                     none: static fn(): AsText => AsText::nothing(),
                 )->said,
-                start: new HowAVerbEndedReads()->done($switch->start(), WhatToDoWithIt::Start),
+                start: new HowAVerbEndedReads()->ofASwitch($switch->start()),
                 installsSaid: $this->installsSaid($switch),
                 startsAgain: $startsAgain,
             ),

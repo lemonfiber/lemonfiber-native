@@ -9,6 +9,7 @@ use Modules\Kernel\Api\AFootprint;
 use Modules\Kernel\Api\Fingerprint;
 use Modules\Kernel\Api\HowAgreedWorkIsGoing;
 use Modules\Kernel\Api\HowAServiceRuns;
+use Modules\Kernel\Api\HowTheCommandEnded;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Services;
@@ -103,6 +104,7 @@ final readonly class TheThingScreenOfTheShed
             ThePortsHeld::of(),
             TheStackEdits::none(),
             TheCommandLine::of('docker', 'compose', 'up', '-d'),
+            HowTheCommandEnded::succeeded(),
         );
     }
 
@@ -138,6 +140,7 @@ final readonly class TheThingScreenOfTheShed
             ThePortsHeld::of(),
             TheStackEdits::none(),
             TheCommandLine::of('docker', 'compose', 'restart', 'sonarr'),
+            HowTheCommandEnded::succeeded(),
         );
     }
 

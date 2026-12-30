@@ -303,7 +303,8 @@ it('makes the change the rehearsal was asked with, not what is in the fields whe
     $screen->whileItRuns();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
-    expect($drawn->said())->toContain(__(WhatTheLineRunDid::Applied->saidOnTheScreen()))
+    expect($drawn->said())->toContain(__('stacks.line_change.did.unanswered'))
+        ->and($drawn->said())->not->toContain(__(WhatTheLineRunDid::Applied->saidOnTheScreen()))
         ->and($drawn->offers())->not->toContain(__('stacks.line_change.apply'))
         ->and([$readAfterTheRehearsal, $rationing->askings()])->toBe([1, 2]);
 });
@@ -511,3 +512,41 @@ it('keeps a rehearsal drawn while the line is read again around it', function ()
 it('renders its own view', function (): void {
     expect(theLineChangeScreen(aStackThatChangesItsLine())->render()->name())->toBe('operator::how-the-line-is-shared-here');
 });
+
+/**
+ * What the screen draws once a change came to this at these clients.
+ *
+ * @return list<string>
+ */
+function whatAChangeToTheLineDrew(WhereALiftStands $lift, AClientsHolding ...$clients): array
+{
+    $screen = aRehearsedHalfOfTheLine(aStackThatChangesItsLine(change: WhatBecameOfTheWork::answered(TheLineAsChanged::said(theLineAfterTheChange(), WhatTheLineRunDid::Applied, $lift, ...$clients))));
+    $screen->apply();
+    $screen->whileItRuns();
+
+    return WhatTheDeviceWouldDraw::by($screen)->said();
+}
+
+/** A client that answered this of both directions. */
+function aClientAnsweringOfTheLine(WhatALimitCameTo $down, WhatALimitCameTo $up, WhatADownloadClientSaid $pulling = WhatADownloadClientSaid::Fetching): AClientsHolding
+{
+    return AClientsHolding::answered('qbittorrent', $pulling, ADirectionHeld::said($down), ADirectionHeld::said($up));
+}
+
+it('heads a change by what the download clients made of it, and never says more than they answered', function (int $liftedFor, ?WhatALimitCameTo $second, WhatADownloadClientSaid $pulling, string $headed): void {
+    $drawn = whatAChangeToTheLineDrew(
+        $liftedFor > 0 ? WhereALiftStands::inForce($liftedFor, 'The limits are lifted') : WhereALiftStands::none(),
+        aClientAnsweringOfTheLine(WhatALimitCameTo::Holding, WhatALimitCameTo::Holding),
+        $second instanceof WhatALimitCameTo ? aClientAnsweringOfTheLine(WhatALimitCameTo::Holding, $second, $pulling) : AClientsHolding::silent('sabnzbd', $pulling, 'connection refused'),
+    );
+    $every = ['stacks.line_change.did.applied', 'stacks.line_change.did.unanswered', 'stacks.line_change.did.missed', 'stacks.line_change.did.stopped'];
+
+    expect(array_values(array_filter($every, static fn(string $key): bool => in_array(__($key), $drawn, strict: true))))->toBe([$headed]);
+})->with([
+    'a lift, and a client that was silent' => [3_600, null, WhatADownloadClientSaid::Unsaid, 'stacks.line_change.did.unanswered'],
+    'limits set, and a client that was silent' => [0, null, WhatADownloadClientSaid::Unsaid, 'stacks.line_change.did.unanswered'],
+    'a client answering in a word this app has none for' => [0, WhatALimitCameTo::Something, WhatADownloadClientSaid::Fetching, 'stacks.line_change.did.unanswered'],
+    'a client that ignores its limit' => [0, WhatALimitCameTo::Ignored, WhatADownloadClientSaid::Fetching, 'stacks.line_change.did.missed'],
+    'a client the monthly cap stopped' => [0, WhatALimitCameTo::Holding, WhatADownloadClientSaid::Stopped, 'stacks.line_change.did.stopped'],
+    'every client doing what it was asked' => [0, WhatALimitCameTo::NothingToLimit, WhatADownloadClientSaid::Fetching, 'stacks.line_change.did.applied'],
+]);

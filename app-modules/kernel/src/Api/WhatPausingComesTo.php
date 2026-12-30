@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_all;
 use function array_values;
 
 use ArrayIterator;
@@ -102,5 +103,15 @@ final readonly class WhatPausingComesTo implements IteratorAggregate
     public function getIterator(): Traversable
     {
         return new ArrayIterator($this->clients);
+    }
+
+    /** Whether every client then read back what was asked of it: each stopped after a pause, each fetching after a resume. */
+    public function everyClientDid(): bool
+    {
+        return array_all($this->clients, fn(ADownloadClientAsked $client): bool => match ($this->asked) {
+            WhatPausingWasAsked::Pause => $client->now() === WhatADownloadClientSaid::Stopped,
+            WhatPausingWasAsked::Resume => $client->now() === WhatADownloadClientSaid::Fetching,
+            WhatPausingWasAsked::Something => false,
+        });
     }
 }

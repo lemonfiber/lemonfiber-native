@@ -16,6 +16,8 @@ final readonly class TheSecretAsEnteredAsShown
      * @param list<AServiceWaitingAsShown> $waiting     each service still held back, with what it waits for
      * @param string                       $unrestarted why the services it restarts were not restarted, blank where they were
      * @param TheProofsOwedAsShown         $proofs      what the proofs owed the services it started came to
+     * @param list<AMoveInPlaceAsShown>    $guards      each of lemonfiber's own guards it moved or could not
+     * @param TheStepsUnsettledAsShown $unsettled each step after it that did not come through
      */
     public function __construct(
         public string $secret,
@@ -26,5 +28,7 @@ final readonly class TheSecretAsEnteredAsShown
         public array $waiting,
         public string $unrestarted,
         public TheProofsOwedAsShown $proofs,
+        public array $guards = [],
+        public TheStepsUnsettledAsShown $unsettled = new TheStepsUnsettledAsShown(),
     ) {}
 }

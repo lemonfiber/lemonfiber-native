@@ -31,6 +31,7 @@ return [
         'network' => 'Network',
         'image' => 'Image',
         'path' => 'On the disk',
+        'job' => 'Background job',
     ],
     'takes' => 'Takes :figure :unit',
     'size_unread' => 'How much room it takes could not be read',

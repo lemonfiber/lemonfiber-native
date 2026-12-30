@@ -80,7 +80,8 @@ final readonly class HowASettingChangeReads
                 waiting: new HowAServiceWaitingReads()->these($report->reaches()->leavesWaiting()),
                 unrestarted: $report->reaches()->unrestarted(),
                 proofs: HowTheProofsOwedRead::afterAValueGiven()->came($report->reaches()->proofs()),
-                guards: new HowAMoveInPlaceReads()->guards($report->guards()),
+                guards: new HowAMoveInPlaceReads()->guards($report->followed()->guards()),
+                unsettled: new HowStepsUnsettledRead()->after($report->did() === WhatTheSettingRunDid::Applied && $report->reaches()->heldThroughout(), $report->followed()->unsettled()),
             ),
         );
     }

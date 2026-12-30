@@ -37,6 +37,7 @@ use Modules\Kernel\Api\WhichRemoval;
 use Modules\Sdk\Api\Fields\UninstallField;
 use Modules\Sdk\Internal\BackupsSent;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\RunsStillGoingSent;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
@@ -66,7 +67,7 @@ final readonly class Uninstalls
 
         return AnUninstall::of(
             self::manifest(self::table($data, WireField::Manifest)),
-            self::removal(self::table($data, WireField::Removal)),
+            self::removal(self::table($data, WireField::Removal))->goingOn(RunsStillGoingSent::in($data, UninstallIsUnreadable::missing(WireAftermath::StillGoing))),
         );
     }
 

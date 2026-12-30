@@ -8,7 +8,8 @@ namespace Modules\Operator\Internal\ViewModels;
 final readonly class TheSwitchAsShown
 {
     /**
-     * @param string       $didSaid      the catalogue key leading the report: rehearsed or made
+     * @param string       $didSaid      the catalogue key leading the report: rehearsed, made, failed or moved nothing
+     * @param bool         $movedAnything whether it moved anything, was to or on a rehearsal would, so the lists are drawn
      * @param bool         $mayBeApplied whether this is a rehearsal a yes may be given to
      * @param list<string> $stopped      each service it stops, in the stack's order
      * @param list<string> $started      each service it starts
@@ -20,6 +21,7 @@ final readonly class TheSwitchAsShown
      */
     public function __construct(
         public string $didSaid,
+        public bool $movedAnything,
         public bool $mayBeApplied,
         public array $stopped,
         public array $started,

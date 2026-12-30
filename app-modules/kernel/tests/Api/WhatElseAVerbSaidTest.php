@@ -17,8 +17,10 @@ use Modules\Kernel\Api\APluginChange;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\APrivilegedShape;
 use Modules\Kernel\Api\AShapeTaken;
+use Modules\Kernel\Api\AStepUnsettled;
 use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\PluginSaysNothing;
+use Modules\Kernel\Api\Remedy;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\TheFilesReshipped;
@@ -26,10 +28,12 @@ use Modules\Kernel\Api\TheInstallsAStartOffers;
 use Modules\Kernel\Api\ThePlaceholders;
 use Modules\Kernel\Api\TheProofs;
 use Modules\Kernel\Api\TheServicesLeftRunning;
+use Modules\Kernel\Api\TheStepsUnsettled;
 use Modules\Kernel\Api\WhatAChangePuts;
 use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Kernel\Api\WhatElseAVerbSaid;
+use Modules\Kernel\Api\WhatFollowedTheAct;
 use Modules\Kernel\Api\WhatTheProofsOwedCameTo;
 
 it('holds a placeholder by its secret and its form, and refuses a blank secret', function (): void {
@@ -90,13 +94,17 @@ it('says nothing beside a verb until told, and then each thing as told', functio
     $guards = WhatBecameOfTheMovesInPlace::these(WhatBecameOfAMoveInPlace::taken(AMoveInPlace::of(ServiceId::called('decline'), APluginId::called('plugin-decline'))));
     $installs = TheInstallsAStartOffers::these(AnInstallAStartOffers::of('plugin-jellyfin', ''));
     $without = PluginLines::under('unrendered', 'jellyfin runs without hardware transcoding');
-    $said = WhatElseAVerbSaid::these($guards, $installs, $without, 'The host has no render group');
+    $followed = WhatFollowedTheAct::said($guards, TheStepsUnsettled::these(AStepUnsettled::said('the routes', 'It did not answer', Remedy::of('Start it again'))));
+    $said = WhatElseAVerbSaid::these($followed, $installs, $without, 'The host has no render group');
 
-    expect(WhatElseAVerbSaid::nothing()->guards())->toHaveCount(0)
+    expect(WhatElseAVerbSaid::nothing()->followed()->guards())->toHaveCount(0)
         ->and(WhatElseAVerbSaid::nothing()->installs())->toHaveCount(0)
         ->and(WhatElseAVerbSaid::nothing()->withoutRender()->isEmpty())->toBeTrue()
         ->and(WhatElseAVerbSaid::nothing()->whyNoRender())->toBe('')
-        ->and($said->guards())->toBe($guards)
+        ->and($said->followed())->toBe($followed)
+        ->and($said->followed()->guards())->toBe($guards)
+        ->and($said->followed()->unsettled())->toHaveCount(1)
+        ->and(WhatElseAVerbSaid::nothing()->followed()->unsettled())->toHaveCount(0)
         ->and($said->installs())->toBe($installs)
         ->and($said->withoutRender())->toBe($without)
         ->and($said->whyNoRender())->toBe('The host has no render group');
@@ -104,11 +112,11 @@ it('says nothing beside a verb until told, and then each thing as told', functio
 
 it('says nothing of a first start until told what a start came to for it', function (): void {
     $proofs = WhatTheProofsOwedCameTo::said(TheProofs::these(), Services::these(ServiceId::called('radarr')), TheServicesLeftRunning::these(), '');
-    $said = WhatElseAVerbSaid::these(WhatBecameOfTheMovesInPlace::none(), TheInstallsAStartOffers::these(), PluginLines::under('unrendered', 'jellyfin'), 'no render group');
+    $said = WhatElseAVerbSaid::these(WhatFollowedTheAct::nothing(), TheInstallsAStartOffers::these(), PluginLines::under('unrendered', 'jellyfin'), 'no render group');
     $proving = $said->proving($proofs);
 
     expect(WhatElseAVerbSaid::nothing()->proofs())->toEqual(WhatTheProofsOwedCameTo::nothing())
         ->and($said->proofs())->toEqual(WhatTheProofsOwedCameTo::nothing())
         ->and($proving->proofs())->toBe($proofs)
-        ->and([$proving->guards(), $proving->installs(), $proving->withoutRender(), $proving->whyNoRender()])->toBe([$said->guards(), $said->installs(), $said->withoutRender(), 'no render group']);
+        ->and([$proving->followed()->guards(), $proving->installs(), $proving->withoutRender(), $proving->whyNoRender()])->toBe([$said->followed()->guards(), $said->installs(), $said->withoutRender(), 'no render group']);
 });

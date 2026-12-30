@@ -34,6 +34,7 @@ use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 use Modules\Operator\Internal\ViewModels\AResetAsShown;
 use Modules\Stacks\Api\AStacksScreen;
 use Tests\Support\AroundThePhone;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
@@ -649,7 +650,15 @@ it('names each connection a reset could not put back and each service it could n
         ->and($drawn)->toContain(__('stacks.reset.reverted_connections'));
 });
 
-it('names what a reset that changed nothing could not put back or stop again, beside saying it changed nothing', function (): void {
+it('says a preview would put nothing back, and not that nothing differs, where it names a connection it could not', function (): void {
+    $preview = aPreviewRevertingNothing()->leaving(TheConnections::these(AConnection::of('sonarr → qbittorrent', WhatItWouldBreak::nothing(), HowAConnectionEnded::failed('the service refused it'))), TheServicesLeftRunning::these());
+    $drawn = WhatTheDeviceWouldDraw::by(thePuttingItAllBackScreen(AStackThatResets::previewing(HowTheResetIsGoing::done($preview), HowTheResetIsGoing::stillRunning())))->said();
+
+    expect($drawn)->toContain(__('stacks.reset.nothing_would_go_back'), 'sonarr → qbittorrent')
+        ->and($drawn)->not->toContain(__('stacks.reset.would_change_nothing'));
+});
+
+it('names what a reset that changed nothing could not put back or stop again, and never that nothing differed or that it was put back', function (): void {
     $leaving = TheReset::carriedOut(TheStackEdits::these(), ConnectionsReverted::these())->leaving(
         TheConnections::these(AConnection::of('sonarr → qbittorrent', WhatItWouldBreak::nothing(), HowAConnectionEnded::failed('the service refused it'))),
         TheServicesLeftRunning::these(),
@@ -660,7 +669,9 @@ it('names what a reset that changed nothing could not put back or stop again, be
     $screen->whileItRuns();
     $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
 
-    expect($drawn)->toContain(__('stacks.reset.changed_nothing'), __('stacks.reset.not_put_back'), 'sonarr → qbittorrent')
+    expect($drawn)->toContain(__('stacks.reset.put_back_in_part'), __('stacks.reset.nothing_went_back'), __('stacks.reset.not_put_back'), 'sonarr → qbittorrent')
+        ->and($drawn)->not->toContain(__('stacks.reset.changed_nothing'))
+        ->and($drawn)->not->toContain(__('stacks.reset.put_back'))
         ->and($drawn)->not->toContain(__('plugins.proved.left_running'));
 });
 
@@ -672,3 +683,29 @@ it('names nothing as not put back where a reset put everything back', function (
 
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('stacks.reset.not_put_back'), __('plugins.proved.left_running'));
 });
+
+it('says what did not come through after a reset ahead of what it put back', function (): void {
+    $screen = thePuttingItAllBackScreen(aStackPreviewingTheReset(HowTheResetIsGoing::done(WhatAResetSays::carriedOut()->followedBy(AStepLeftUnsettled::afterTheAct()))));
+    $screen->answer();
+    $screen->agree();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AStepLeftUnsettled::drawnAfterItHeld())
+        ->and(array_search(__('health.unsettled.held.heading'), $drawn, strict: true))->toBeLessThan((int) array_search(__('stacks.reset.put_back'), $drawn, strict: true));
+});
+
+it('claims nothing of a reset that left a connection as it was, or a service running, beside a step that did not come through', function (TheConnections $notPutBack, TheServicesLeftRunning $unstopped): void {
+    $came = WhatAResetSays::carriedOut()->leaving($notPutBack, $unstopped)->followedBy(AStepLeftUnsettled::afterTheAct());
+    $screen = thePuttingItAllBackScreen(aStackPreviewingTheReset(HowTheResetIsGoing::done($came)));
+    $screen->answer();
+    $screen->agree();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
+})->with([
+    'a connection' => [TheConnections::these(AConnection::of('sonarr → qbittorrent', WhatItWouldBreak::nothing(), HowAConnectionEnded::failed('the service refused it'))), TheServicesLeftRunning::these()],
+    'a service' => [TheConnections::these(), TheServicesLeftRunning::these(AServiceLeftRunning::said(ServiceId::called('gluetun'), 'the engine did not answer the stop'))],
+]);

@@ -102,7 +102,8 @@ return [
     'stopped_blocking' => 'The service said: :words',
     'slow_heading' => 'Slow, not stuck',
     'slow_explained' => 'These are still moving. They need time, not a fix.',
-    'no_findings' => 'Nothing needs attention.',
+    'checked_nothing' => 'Nothing was checked, so how the stack stands is not known.',
+    'none_in_this_family' => 'This report holds no check of this family.',
     'alerts_may_be_missing' => 'Some alerts raised while you were away may be missing.',
     'repair_refused' => 'The stack refused that repair: :reason',
     'what_it_says_underneath' => 'What the check reported',
@@ -460,6 +461,23 @@ return [
     'render' => [
         'heading' => 'Software transcoding',
     ],
+    'unsettled' => [
+        'heading' => 'Not everything worked',
+        'means' => 'This did not come through:',
+        'held' => [
+            'heading' => 'Not everything after it worked',
+            'means' => 'What you asked for was done and stays done. A step after it did not work:',
+        ],
+        'failed' => [
+            'heading' => 'Also unfinished',
+            'means' => 'What was done before it failed left this:',
+        ],
+    ],
+    'still_going' => [
+        'heading' => 'Still running',
+        'means' => 'A scheduled run was busy when its services stopped. It ends by itself, so there is nothing wrong.',
+        'ended_with' => 'To end it now, run this at the terminal:',
+    ],
     'left' => [
         'outside_fence' => 'Outside their fence',
         'outside_fence_means' => 'These still run as they did before they had one, so nothing keeps them from the rest of your network. Start the whole stack to put each behind its fence.',
@@ -478,6 +496,8 @@ return [
         'unstarted' => 'Nothing was written or started: starting this installs what is listed here, and nobody has agreed to it.',
         'everything_back' => 'Everything it was to bring up is running.',
         'not_everything_back' => 'It did not bring everything back.',
+        'not_all_as_it_should' => 'Not everything it started came out as it should. What did not is named here.',
+        'failed' => 'It failed.',
         'stopped' => 'The stack carried out the stop.',
         'fetched' => 'The stack fetched what it could. What it says it came to is below.',
         'not_back' => ':name did not come back: :runs',
@@ -513,7 +533,7 @@ return [
         'run_it' => 'Run them',
         'working' => 'The stack is running the checks',
         'found' => 'What the run came back with',
-        'found_nothing' => 'The run came back with no problems.',
+        'checked_nothing' => 'The run checked nothing, so how the stack stands is not known.',
         'no_outcome' => 'The stack no longer has an answer for this run.',
         'refused' => 'The stack did not run these',
     ],

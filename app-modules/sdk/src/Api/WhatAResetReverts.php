@@ -16,12 +16,12 @@ use Modules\Kernel\Api\ConnectionsReverted;
 use Modules\Kernel\Api\TheConnections;
 use Modules\Kernel\Api\TheReset;
 use Modules\Sdk\Api\Fields\ResetField;
-use Modules\Sdk\Internal\MovesInPlaceSent;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\ServicesLeftRunningSent;
 use Modules\Sdk\Internal\StackEditsSent;
 use Modules\Sdk\Internal\TheConnectionsSent;
+use Modules\Sdk\Internal\WhatFollowedSent;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -64,7 +64,7 @@ final readonly class WhatAResetReverts
             : TheReset::previewed($edits, $connections, Required::text($data, WireField::Offer, ResetIsUnreadable::missing(WireField::Offer)));
 
         return $reset
-            ->guarding(MovesInPlaceSent::guards($data, ResetIsUnreadable::missing(PluginWireField::Guards)))
+            ->followedBy(WhatFollowedSent::in($data, ResetIsUnreadable::missing(PluginWireField::Guards), ResetIsUnreadable::missing(WireAftermath::Unsettled)))
             ->leaving(
                 TheConnections::these(...TheConnectionsSent::in(
                     Optional::rows($data, ResetField::NotPutBack, ResetIsUnreadable::missing(ResetField::NotPutBack)),

@@ -244,6 +244,7 @@ return [
         'refused' => 'The stack did not remove anything',
         'unread' => 'The stack could not be asked what removing everything would take.',
         'done' => 'Removed. This is what went.',
+        'done_in_part' => 'Not everything went. This is what did, and what is still there.',
         'gone' => 'Gone',
         'nothing_gone' => 'Nothing went',
         'left' => 'Still there: :where',
@@ -253,5 +254,9 @@ return [
         'still_runs' => 'Stop these first, then look again',
         'nothing_runs' => 'No service is running',
         'running_untold' => 'The stack cannot tell whether a service still runs',
+        'jobs' => 'Background jobs',
+        'no_jobs' => 'No background jobs',
+        'jobs_unread' => 'Jobs not read',
+        'jobs_stayed' => 'Jobs left on purpose',
     ],
 ];

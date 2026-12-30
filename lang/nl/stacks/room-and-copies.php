@@ -225,6 +225,7 @@ return [
         'refused' => 'De stack heeft niets verwijderd',
         'unread' => 'De stack kon niet worden gevraagd wat alles verwijderen zou meenemen.',
         'done' => 'Verwijderd. Dit is wat verdween.',
+        'done_in_part' => 'Niet alles is weg. Dit is wat verdween, en wat er nog staat.',
         'gone' => 'Verdwenen',
         'nothing_gone' => 'Er is niets verdwenen',
         'left' => 'Nog aanwezig: :where',
@@ -234,5 +235,9 @@ return [
         'still_runs' => 'Stop deze eerst en kijk dan opnieuw',
         'nothing_runs' => 'Er draait geen service',
         'running_untold' => 'De stack weet niet of er nog een service draait',
+        'jobs' => 'Achtergrondtaken',
+        'no_jobs' => 'Geen achtergrondtaken',
+        'jobs_unread' => 'Taken niet gelezen',
+        'jobs_stayed' => 'Taken bewust gelaten',
     ],
 ];

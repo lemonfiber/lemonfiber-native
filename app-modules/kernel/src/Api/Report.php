@@ -13,9 +13,8 @@ namespace Modules\Kernel\Api;
  * findings would leave every caller to work the word out again, which is the
  * derivation `Overall` exists to prevent.
  *
- * **Empty findings with `Healthy` is the ordinary case**, not an absent report.
- * A run where nothing had anything to say is the outcome the product is for,
- * and `Findings::none()` says it without a null.
+ * **Empty findings are a run that checked nothing**, which the engine calls
+ * `Unknown`. A check that passed is a finding like any other.
  *
  * **The pairing is not checked here.** A `Broken` report with no findings, or a
  * `Healthy` one with a failure in it, would be the engine contradicting itself —

@@ -16,6 +16,7 @@ final readonly class WhatTakingItOffDidAsShown
      * @param list<string>                  $credentials the credentials it destroyed, by name
      * @param list<SomethingOutsideAsShown> $left        what is still there, with what the machine said and how to finish by hand
      * @param ?TheBackupsAsShown            $backups     the backups it left, or null where the stack said nothing of them
+     * @param list<ARunStillGoingAsShown>   $stillGoing  each scheduled run that goes on after the services were stopped
      */
     public function __construct(
         public string $saidAs,
@@ -24,5 +25,6 @@ final readonly class WhatTakingItOffDidAsShown
         public array $credentials,
         public array $left,
         public ?TheBackupsAsShown $backups = null,
+        public array $stillGoing = [],
     ) {}
 }

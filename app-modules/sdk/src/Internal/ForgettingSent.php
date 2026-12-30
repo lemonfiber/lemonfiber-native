@@ -7,9 +7,11 @@ namespace Modules\Sdk\Internal;
 use function array_key_exists;
 use function is_array;
 
+use Modules\Kernel\Api\AJobOnTheMachine;
 use Modules\Kernel\Api\AServicesOwnFiles;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
+use Modules\Kernel\Api\TheJobsOnTheMachine;
 use Modules\Kernel\Api\WhatForgettingTakes;
 use Modules\Kernel\Api\WhatStillRuns;
 use Modules\Sdk\Api\Fields\StoredField;
@@ -30,7 +32,35 @@ final readonly class ForgettingSent
             self::running($data),
             BackupsSent::under($data, StoredField::OnlyBackups, StoredIsUnreadable::missing(StoredField::OnlyBackups)),
             ...self::services($data),
-        );
+        )->takingOff(self::jobs($data));
+    }
+
+    /**
+     * Each job a removal takes off the machine, or leaves with why.
+     *
+     * @param array<array-key, mixed> $data
+     */
+    private static function jobs(array $data): TheJobsOnTheMachine
+    {
+        if (! array_key_exists(StoredField::Jobs->value, $data) || $data[StoredField::Jobs->value] === null) {
+            return TheJobsOnTheMachine::unread();
+        }
+
+        $jobs = [];
+
+        foreach (InTheOrderSent::rows(Required::rows($data, StoredField::Jobs, StoredIsUnreadable::missing(StoredField::Jobs))) as $position => $row) {
+            if (! is_array($row)) {
+                throw StoredIsUnreadable::row(StoredField::Jobs, $position);
+            }
+
+            $jobs[] = AJobOnTheMachine::said(
+                Required::text($row, WireField::Name, StoredIsUnreadable::said(StoredField::Jobs, WireField::Name, $position)),
+                Required::text($row, WireField::What, StoredIsUnreadable::said(StoredField::Jobs, WireField::What, $position)),
+                Optional::text($row, WireField::Kept, StoredIsUnreadable::said(StoredField::Jobs, WireField::Kept, $position)),
+            );
+        }
+
+        return TheJobsOnTheMachine::these(...$jobs);
     }
 
     /** @param array<array-key, mixed> $data */

@@ -1,8 +1,10 @@
-{{-- What a change to the settings store comes to, as the stack reported it, rehearsed or written: what the proofs owed the services it started came to first, then each setting with the default it falls back to. --}}
+{{-- What a change to the settings store comes to, as the stack reported it, rehearsed or written: each step after it that did not come through first, then what the proofs owed the services it started came to, then each setting with the default it falls back to. --}}
+<x-operator::the-steps-unsettled :steps="$change->unsettled" />
 <x-operator::what-the-proofs-came-to :proofs="$change->proofs" />
 <x-design::notice>
     <x-design::strong>{{ __($change->didSaid) }}</x-design::strong>
 </x-design::notice>
+<x-operator::the-steps-unsettled :steps="$change->unsettled" under />
 <x-operator::guards-moved :guards="$change->guards" />
 @forelse ($change->moves as $move)
     <x-design::body>{{ __($move->moves->key, $move->moves->filling) }}</x-design::body>

@@ -12,6 +12,7 @@ use function iterator_to_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use LogicException;
+use Modules\Kernel\Api\AJobOnTheMachine;
 use Modules\Kernel\Api\AServicesOwnFiles;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
@@ -217,4 +218,28 @@ it('refuses what removing all of it takes where it cannot read it', function (ar
     'running that is a word' => [['running' => 'sonarr'], '`running`'],
     'a blank running service' => [['running' => [' ']], '`running`'],
     'only backups that are a word' => [['only_backups' => 'two'], '`only_backups`'],
+]);
+
+it('reads each job on the machine a removal takes or leaves, and that they could not be read', function (mixed $sent, string $said): void {
+    $read = WhatIsStored::in(storedSaying([...whatALoftStores(), ...($sent === 'left out' ? [] : ['jobs' => $sent])]))->takes()->jobs()->either(
+        read: static fn(AJobOnTheMachine ...$jobs): TheWordCarriedOut => new TheWordCarriedOut(implode(';', array_map(static fn(AJobOnTheMachine $job): string => sprintf('%s|%s|%s', $job->name(), $job->what(), $job->whyKept()), $jobs))),
+        unread: static fn(): TheWordCarriedOut => new TheWordCarriedOut('unread'),
+    )->said;
+
+    expect($read)->toBe($said);
+})->with([
+    'two, one of another installation' => [[['name' => 'boot', 'what' => 'Starts the stack', 'kept' => null], ['name' => 'boot-2', 'what' => 'Starts the other', 'kept' => 'It is in /srv/other']], 'boot|Starts the stack|;boot-2|Starts the other|It is in /srv/other'],
+    'none' => [[], ''],
+    'not read' => [null, 'unread'],
+    'left out' => ['left out', 'unread'],
+]);
+
+it('refuses jobs it cannot read', function (mixed $sent): void {
+    expect(static fn(): WhatThisMachineKeeps => WhatIsStored::in(storedSaying([...whatALoftStores(), 'jobs' => $sent])))->toThrow(StoredIsUnreadable::class, '`jobs`');
+})->with([
+    'not a list' => ['boot'],
+    'not a table' => [['boot']],
+    'no name' => [[['what' => 'x']]],
+    'no purpose' => [[['name' => 'x']]],
+    'a reason that is not text' => [[['name' => 'x', 'what' => 'y', 'kept' => 3]]],
 ]);

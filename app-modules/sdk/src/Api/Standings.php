@@ -23,6 +23,7 @@ use Modules\Sdk\Internal\MovesInPlaceSent;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\StackEditsSent;
 use Modules\Sdk\Internal\TheWord;
+use Modules\Sdk\Internal\WhatFollowedSent;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -70,7 +71,7 @@ final readonly class Standings
                 MovesInPlaceSent::offered($data, UpkeepIsUnreadable::missing(WireField::Moves)),
                 MovesInPlaceSent::tried($data, UpkeepIsUnreadable::missing(WireField::Moved)),
             )
-            ->guarding(MovesInPlaceSent::guards($data, UpkeepIsUnreadable::missing(PluginWireField::Guards)));
+            ->followedBy(WhatFollowedSent::in($data, UpkeepIsUnreadable::missing(PluginWireField::Guards), UpkeepIsUnreadable::missing(WireAftermath::Unsettled)));
 
         return $inUse instanceof Release ? $upkeep->runningOn($inUse) : $upkeep;
     }

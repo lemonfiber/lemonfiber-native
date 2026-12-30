@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Modules\Kernel\Api;
 
 /**
- * What a verb's report says beside the verb itself: lemonfiber's own guards it moved, the parts a start offers to install, each service it wrote without the host's render devices, with why, what it came to for each service it started for the first time, and what it left running that is not as the stack is written.
+ * What a verb's report says beside the verb itself: lemonfiber's own guards it moved and each step after it that did not come through, the parts a start offers to install, each service it wrote without the host's render devices, with why, what it came to for each service it started for the first time, and what it left running that is not as the stack is written.
  */
 final readonly class WhatElseAVerbSaid
 {
     private function __construct(
-        private WhatBecameOfTheMovesInPlace $guards,
+        private WhatFollowedTheAct $followed,
         private TheInstallsAStartOffers $installs,
         private PluginLines $withoutRender,
         private string $whyNoRender,
@@ -21,25 +21,25 @@ final readonly class WhatElseAVerbSaid
     /** Nothing beside the verb. */
     public static function nothing(): self
     {
-        return self::these(WhatBecameOfTheMovesInPlace::none(), TheInstallsAStartOffers::these(), PluginLines::none(), '');
+        return self::these(WhatFollowedTheAct::nothing(), TheInstallsAStartOffers::these(), PluginLines::none(), '');
     }
 
     /** What the report says; `whyNoRender` is empty where the stack gave no reason. */
-    public static function these(WhatBecameOfTheMovesInPlace $guards, TheInstallsAStartOffers $installs, PluginLines $withoutRender, string $whyNoRender): self
+    public static function these(WhatFollowedTheAct $followed, TheInstallsAStartOffers $installs, PluginLines $withoutRender, string $whyNoRender): self
     {
-        return new self($guards, $installs, $withoutRender, $whyNoRender, WhatTheProofsOwedCameTo::nothing(), WhatAVerbLeftAsItWas::these());
+        return new self($followed, $installs, $withoutRender, $whyNoRender, WhatTheProofsOwedCameTo::nothing(), WhatAVerbLeftAsItWas::these());
     }
 
     /** The same, with what it came to for each service it started for the first time. */
     public function proving(WhatTheProofsOwedCameTo $proofs): self
     {
-        return new self($this->guards, $this->installs, $this->withoutRender, $this->whyNoRender, $proofs, $this->left);
+        return new self($this->followed, $this->installs, $this->withoutRender, $this->whyNoRender, $proofs, $this->left);
     }
 
     /** The same, with what it left running that is not as the stack is written. */
     public function leaving(WhatAVerbLeftAsItWas $left): self
     {
-        return new self($this->guards, $this->installs, $this->withoutRender, $this->whyNoRender, $this->proofs, $left);
+        return new self($this->followed, $this->installs, $this->withoutRender, $this->whyNoRender, $this->proofs, $left);
     }
 
     /** What it left running that is not as the stack is written. */
@@ -54,10 +54,10 @@ final readonly class WhatElseAVerbSaid
         return $this->proofs;
     }
 
-    /** Each of lemonfiber's own guards it moved onto its plugin, or on a rehearsal would, or could not. */
-    public function guards(): WhatBecameOfTheMovesInPlace
+    /** What it did beside itself. */
+    public function followed(): WhatFollowedTheAct
     {
-        return $this->guards;
+        return $this->followed;
     }
 
     /** The parts a start offers to install from this build. */

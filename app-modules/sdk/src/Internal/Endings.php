@@ -16,9 +16,11 @@ use Modules\Kernel\Api\HowToUndoIt;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\TheServicesStillDown;
+use Modules\Kernel\Api\WhyTheStackIsNotBack;
 use Modules\Sdk\Api\Fields\UpdateField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\UpkeepIsUnreadable;
+use Modules\Sdk\Api\WireAftermath;
 use Modules\Sdk\Api\WireField;
 
 /**
@@ -67,7 +69,7 @@ final readonly class Endings
             ++$position;
         }
 
-        return HowServicesTookIt::these(...$services)->stoppingAgain(self::stoppedAgain($data))->leavingDown(self::stillDown($data))->proving(TheProofsOwedRead::ifSaid($data, '', static fn(string $where): UpkeepIsUnreadable => UpkeepIsUnreadable::at($where), static fn(string $where, string $said, string ...$accepted): UpkeepIsUnreadable => UpkeepIsUnreadable::word($where, $said, ...$accepted)));
+        return HowServicesTookIt::these(...$services)->stoppingAgain(self::stoppedAgain($data))->leavingDown(self::stillDown($data))->halting(WhyTheStackIsNotBack::said(Optional::text($data, WireAftermath::Halted, UpkeepIsUnreadable::missing(WireAftermath::Halted))))->proving(TheProofsOwedRead::ifSaid($data, '', static fn(string $where): UpkeepIsUnreadable => UpkeepIsUnreadable::at($where), static fn(string $where, string $said, string ...$accepted): UpkeepIsUnreadable => UpkeepIsUnreadable::word($where, $said, ...$accepted)));
     }
 
     /**

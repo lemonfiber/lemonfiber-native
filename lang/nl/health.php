@@ -100,7 +100,8 @@ return [
     'stopped_blocking' => 'De dienst zei: :words',
     'slow_heading' => 'Traag, niet vastgelopen',
     'slow_explained' => 'Deze bewegen nog. Ze hebben tijd nodig, geen oplossing.',
-    'no_findings' => 'Er is niets dat aandacht nodig heeft.',
+    'checked_nothing' => 'Er is niets gecontroleerd, dus hoe de stack ervoor staat is niet bekend.',
+    'none_in_this_family' => 'Dit rapport bevat geen controle van deze groep.',
     'alerts_may_be_missing' => 'Er kunnen meldingen ontbreken van terwijl je weg was.',
     'repair_refused' => 'De stack heeft die reparatie geweigerd: :reason',
     'what_it_says_underneath' => 'Wat de controle meldde',
@@ -456,6 +457,23 @@ return [
     'render' => [
         'heading' => 'Softwaretranscodering',
     ],
+    'unsettled' => [
+        'heading' => 'Niet alles is gelukt',
+        'means' => 'Dit is niet gelukt:',
+        'held' => [
+            'heading' => 'Niet alles erna is gelukt',
+            'means' => 'Wat je vroeg is gedaan en blijft zo. Een stap daarna is niet gelukt:',
+        ],
+        'failed' => [
+            'heading' => 'Ook niet af',
+            'means' => 'Wat gedaan was voordat het mislukte, liet dit achter:',
+        ],
+    ],
+    'still_going' => [
+        'heading' => 'Loopt nog',
+        'means' => 'Een geplande taak was bezig toen de services stopten. Die eindigt vanzelf, dus er is niets mis.',
+        'ended_with' => 'Voer dit uit in de terminal om hem nu te beëindigen:',
+    ],
     'left' => [
         'outside_fence' => 'Buiten hun afscherming',
         'outside_fence_means' => 'Deze draaien nog zoals voordat ze een afscherming hadden, dus niets houdt ze weg van de rest van je netwerk. Start de hele stack om elk achter zijn afscherming te zetten.',
@@ -474,6 +492,8 @@ return [
         'unstarted' => 'Er is niets geschreven of gestart: dit starten installeert wat hier staat, en niemand heeft daarmee ingestemd.',
         'everything_back' => 'Alles wat het moest opstarten draait.',
         'not_everything_back' => 'Het heeft niet alles teruggebracht.',
+        'not_all_as_it_should' => 'Niet alles wat het startte is zoals het hoort. Wat niet, staat hieronder.',
+        'failed' => 'Het is mislukt.',
         'stopped' => 'De stack heeft de stop uitgevoerd.',
         'fetched' => 'De stack heeft opgehaald wat hij kon. Wat het volgens hem opleverde staat hieronder.',
         'not_back' => ':name kwam niet terug: :runs',
@@ -509,7 +529,7 @@ return [
         'run_it' => 'Uitvoeren',
         'working' => 'De stack voert de controles uit',
         'found' => 'Waar de uitvoering mee terugkwam',
-        'found_nothing' => 'De uitvoering kwam terug zonder problemen.',
+        'checked_nothing' => 'Er is niets gecontroleerd, dus hoe de stack ervoor staat is niet bekend.',
         'no_outcome' => 'De stack heeft geen antwoord meer voor deze uitvoering.',
         'refused' => 'De stack heeft deze niet uitgevoerd',
     ],

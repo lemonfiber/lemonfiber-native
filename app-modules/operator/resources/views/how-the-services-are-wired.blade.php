@@ -39,9 +39,20 @@
                 <x-design::body>{{ __('stacks.wiring.fills.not_chosen') }}</x-design::body>
                 <x-operator::refused-in-its-words :refused="$this->choice->refused" />
             @else
+                <x-operator::the-steps-unsettled :steps="$this->choice->unsettled" />
                 @if ($this->choice->said !== null)
                     <x-design::body>{{ __($this->choice->said->key, $this->choice->said->filling) }}</x-design::body>
                 @endif
+                @forelse ($this->choice->notMoved as $service)
+                    @if ($loop->first)
+                        <x-design::strong>{{ __('stacks.wiring.fills.not_moved') }}</x-design::strong>
+                    @endif
+                    <x-design::body>{{ $service->service }}</x-design::body>
+                    <x-design::note>{{ $service->because }}</x-design::note>
+                @empty
+                    {{-- Every service stopped and started as the choice asked. --}}
+                @endforelse
+                <x-operator::the-steps-unsettled :steps="$this->choice->unsettled" under />
                 @if ($this->choice->meaning !== null && $this->choice->meaning !== '')
                     {{-- The stack's own account: which parts of a reading moved,
                          or what stood in the way of keeping it. --}}

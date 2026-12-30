@@ -16,13 +16,13 @@ use Modules\Kernel\Api\WhatTheChangeReaches;
 use Modules\Kernel\Api\WhatTheSettingRunDid;
 use Modules\Sdk\Api\Fields\SettingsField;
 use Modules\Sdk\Internal\APath;
-use Modules\Sdk\Internal\MovesInPlaceSent;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\SettingsRows;
 use Modules\Sdk\Internal\TheProofsOwedRead;
 use Modules\Sdk\Internal\TheWaitingRead;
 use Modules\Sdk\Internal\WhatAMoveFallsBackTo;
+use Modules\Sdk\Internal\WhatFollowedSent;
 
 use function trim;
 
@@ -61,7 +61,7 @@ final readonly class WhatTheSettingCameTo
             ),
             AnOffer::named(Required::text($change, WireField::Agreement, SettingsAreUnreadable::missing(APath::beneath($at, WireField::Agreement->value)))),
             TheSettingsListed::in($envelope),
-        )->guarding(MovesInPlaceSent::guards($data, SettingsAreUnreadable::missing(PluginWireField::Guards->value)));
+        )->followedBy(WhatFollowedSent::in($data, SettingsAreUnreadable::missing(PluginWireField::Guards->value), SettingsAreUnreadable::missing(WireAftermath::Unsettled->value)));
     }
 
     /**

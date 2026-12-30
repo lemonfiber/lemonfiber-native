@@ -27,6 +27,7 @@ final readonly class AResetAsShown implements SaysWhereTheWorkStands
      * @param list<AMoveInPlaceAsShown> $guards   each of lemonfiber's own guards it moved, would move or could not
      * @param list<TheServicesLeftRunningAsShown> $leftRunning every service a stop of a part it could not claim back left running, under the stack's reason
      * @param list<AConnectionAsShown> $notPutBack each connection it could not put back
+     * @param TheStepsUnsettledAsShown $unsettled each step after it that did not come through
      */
     public function __construct(
         public WhereTheWorkStands $stands,
@@ -38,6 +39,7 @@ final readonly class AResetAsShown implements SaysWhereTheWorkStands
         public array $edits,
         public array $connections,
         public array $guards = [],
+        public TheStepsUnsettledAsShown $unsettled = new TheStepsUnsettledAsShown(),
         public array $leftRunning = [],
         public array $notPutBack = [],
     ) {}

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function count;
+
 /**
  * What an act that started services came to for them: what claiming the part in front of each came to, each proof asked, each service stopped again or left running because it could not be, and why the proofs could not be asked or kept.
  *
@@ -80,5 +82,14 @@ final readonly class WhatTheProofsOwedCameTo
     public function unasked(): string
     {
         return $this->unasked;
+    }
+
+    /** Whether every service it started came out as it should: each part claimed, each proof asked, and none stopped again or left running where it should not. */
+    public function heldThroughout(): bool
+    {
+        return $this->unasked === ''
+            && $this->stopped->isEmpty()
+            && count($this->unstopped) === 0
+            && count($this->claims->unclaimed()) === 0;
     }
 }

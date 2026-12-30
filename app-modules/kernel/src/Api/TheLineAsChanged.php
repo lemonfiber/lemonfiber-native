@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_all;
+use function array_any;
 use function array_values;
 
 use ArrayIterator;
@@ -59,5 +61,16 @@ final readonly class TheLineAsChanged implements IteratorAggregate
     public function getIterator(): Traversable
     {
         return new ArrayIterator($this->clients);
+    }
+
+    /** What the change came to at the download clients, the least certain first. */
+    public function atTheClients(): WhatTheClientsMadeOfIt
+    {
+        return match (true) {
+            ! array_all($this->clients, static fn(AClientsHolding $client): bool => $client->hasAnswered()) => WhatTheClientsMadeOfIt::Unanswered,
+            array_any($this->clients, static fn(AClientsHolding $client): bool => $client->misses()) => WhatTheClientsMadeOfIt::Missed,
+            array_any($this->clients, static fn(AClientsHolding $client): bool => $client->isStopped()) => WhatTheClientsMadeOfIt::Stopped,
+            default => WhatTheClientsMadeOfIt::Kept,
+        };
     }
 }

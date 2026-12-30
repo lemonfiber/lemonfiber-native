@@ -125,6 +125,9 @@ return [
         'did' => [
             'rehearsed' => 'A rehearsal: nothing has changed yet. This is what the change would do.',
             'applied' => 'Changed. This is what each download client then said.',
+            'unanswered' => 'Not every download client gave an answer that could be read. This is what each one said.',
+            'missed' => 'Not every download client does what it was asked. This is what each one said.',
+            'stopped' => 'A download client is fetching nothing. This is what each one said.',
             'only-read' => 'Nothing was changed. This is the line as it stands.',
         ],
         'clients' => 'Download clients',

@@ -50,4 +50,10 @@ enum LifecycleField: string implements NamesAWireField
 
     /** What it means for the household that a start took the pass service away. */
     case Unwatched = 'unwatched';
+
+    /** The exit status of the command, left out for a rehearsal or a process a signal ended. */
+    case Status = 'status';
+
+    /** The last lines Compose wrote where the command it ran did not succeed. */
+    case ComposeSaid = 'compose_said';
 }

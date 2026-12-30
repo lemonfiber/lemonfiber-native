@@ -19,6 +19,7 @@ final readonly class ACheckAfterAStartAsShown
      * @param APortAfterAStartAsShown $port           what became of the forwarded port
      * @param bool                    $notEveryClient whether a client does not take the port yet
      * @param string                  $said           the sentence the run raised, or empty
+     * @param TheStepsUnsettledAsShown $unsettled each step after it that did not come through
      */
     public function __construct(
         public string $whenSaid,
@@ -30,5 +31,6 @@ final readonly class ACheckAfterAStartAsShown
         public APortAfterAStartAsShown $port,
         public bool $notEveryClient,
         public string $said,
+        public TheStepsUnsettledAsShown $unsettled = new TheStepsUnsettledAsShown(),
     ) {}
 }

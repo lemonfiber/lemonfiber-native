@@ -88,7 +88,7 @@ final readonly class WhereTheRoomIs
             TheAccount::of(...self::account($data)),
             TheDownloadsOnDisk::of(...self::downloads($data)),
             TheOfferOfRoom::in($data),
-            halted: self::flag($data, SpaceField::Halted->value, SpaceField::Halted),
+            halted: self::flag($data, WireAftermath::Halted->value, WireAftermath::Halted),
         );
     }
 

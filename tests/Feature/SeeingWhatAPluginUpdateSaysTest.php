@@ -24,8 +24,11 @@ use Modules\Kernel\Api\AServiceStillDown;
 use Modules\Kernel\Api\AVersionStep;
 use Modules\Kernel\Api\HowAgreedWorkIsGoing;
 use Modules\Kernel\Api\HowAServiceRuns;
+use Modules\Kernel\Api\HowAServiceTookIt;
+use Modules\Kernel\Api\HowItEnded;
 use Modules\Kernel\Api\HowServicesTookIt;
 use Modules\Kernel\Api\HowTheNotesStand;
+use Modules\Kernel\Api\HowToUndoIt;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\PluginLines;
@@ -38,6 +41,7 @@ use Modules\Kernel\Api\TheInstallsAStartOffers;
 use Modules\Kernel\Api\TheMovesInPlace;
 use Modules\Kernel\Api\TheServicesStillDown;
 use Modules\Kernel\Api\TheStackEdits;
+use Modules\Kernel\Api\TheStepsUnsettled;
 use Modules\Kernel\Api\TheVersionSteps;
 use Modules\Kernel\Api\Upkeep;
 use Modules\Kernel\Api\WhatAnUpdateStops;
@@ -47,10 +51,14 @@ use Modules\Kernel\Api\WhatAVerbLeftAsItWas;
 use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
 use Modules\Kernel\Api\WhatBecameOfTheMovesInPlace;
 use Modules\Kernel\Api\WhatElseAVerbSaid;
+use Modules\Kernel\Api\WhatFollowedTheAct;
 use Modules\Kernel\Api\WhatIsApprovedApart;
 use Modules\Kernel\Api\WhereAServiceEndedUp;
+use Modules\Kernel\Api\WhyTheStackIsNotBack;
 use Modules\Operator\Internal\Presenters\HowAMoveInPlaceReads;
 use Tests\Support\APluginAsItArrives;
+use Tests\Support\AProofNotHeld;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Fakes\AStackThatKeepsCurrent;
 use Tests\Support\Fakes\AStackThatSaysWhatIsComingDown;
 use Tests\Support\TheThingScreenOfTheShed;
@@ -95,10 +103,16 @@ function aStackBehindOnlyOnPlugins(AMoveInPlace ...$moves): Upkeep
         ->moving(TheMovesInPlace::these(...$moves), WhatBecameOfTheMovesInPlace::none());
 }
 
-/** What an update that touched no service of the stack's own came to for these plugins. */
+/** The answer to an update that touched no service of the stack's own, as it came to these plugins. */
 function anUpdateThatTried(HowServicesTookIt $went, WhatBecameOfAMoveInPlace ...$tried): HowAgreedWorkIsGoing
 {
-    return HowAgreedWorkIsGoing::done(Upkeep::reported(
+    return HowAgreedWorkIsGoing::done(whatAnUpdateCameTo($went, ...$tried));
+}
+
+/** What an update that touched no service of the stack's own came to for these plugins. */
+function whatAnUpdateCameTo(HowServicesTookIt $went, WhatBecameOfAMoveInPlace ...$tried): Upkeep
+{
+    return Upkeep::reported(
         AgainstThePins::Current,
         Releases::none(),
         Services::none(),
@@ -106,7 +120,7 @@ function anUpdateThatTried(HowServicesTookIt $went, WhatBecameOfAMoveInPlace ...
         $went,
         HowTheNotesStand::Current,
         TheStackEdits::none(),
-    )->moving(TheMovesInPlace::none(), WhatBecameOfTheMovesInPlace::these(...$tried)));
+    )->moving(TheMovesInPlace::none(), WhatBecameOfTheMovesInPlace::these(...$tried));
 }
 
 /** The same reading, stopping the proxy, seerr and jellyfin for a backup, or jellyfin alone. */
@@ -280,7 +294,7 @@ it('says a guard was updated, would be, or was not and why, and never that it to
         [HowAMoveInPlaceReads::NOT_UPDATED, '0.19.2', true, 'It asks an approval'],
     ]);
 
-    $drawn = whatAStartDrew(WhatElseAVerbSaid::these(WhatBecameOfTheMovesInPlace::these(WhatBecameOfAMoveInPlace::taken($behind)), TheInstallsAStartOffers::these(), PluginLines::none(), ''));
+    $drawn = whatAStartDrew(WhatElseAVerbSaid::these(WhatFollowedTheAct::said(WhatBecameOfTheMovesInPlace::these(WhatBecameOfAMoveInPlace::taken($behind)), TheStepsUnsettled::these()), TheInstallsAStartOffers::these(), PluginLines::none(), ''));
 
     expect($drawn)->toContain(__('updates.guards.no_yes'), __(HowAMoveInPlaceReads::UPDATED, ['plugin' => 'decline', 'from' => '0.19.2']));
 });
@@ -374,3 +388,53 @@ it('goes ahead over a download only where the operator read of one or was told i
     'could not be found out' => [AStackThatSaysWhatIsComingDown::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), 'go_ahead_now', true],
     'nothing coming down' => [AStackThatSaysWhatIsComingDown::nothing(), 'go_ahead_now', false],
 ]);
+
+it('says what did not come through after an update, ahead of what it came to', function (): void {
+    $came = HowAgreedWorkIsGoing::done(whatAnUpdateCameTo(HowServicesTookIt::none(), WhatBecameOfAMoveInPlace::taken(thePluginOf('seerr')->updating(TheCopyInstalled::at('0.19.2'))))->followedBy(AStepLeftUnsettled::afterTheAct()));
+    $drawn = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::aScreenThatTookTheUpdate(AStackThatKeepsCurrent::whichTook(aStackBehindOnlyOnPlugins(seerrBehind()), $came)))->said();
+
+    $updated = __(HowAMoveInPlaceReads::UPDATED, ['plugin' => 'seerr', 'from' => '0.19.2']);
+
+    expect($drawn)->toContain($updated, ...AStepLeftUnsettled::drawnAfterItHeld())
+        ->and(array_search(__('health.unsettled.held.heading'), $drawn, strict: true))->toBeLessThan((int) array_search($updated, $drawn, strict: true));
+});
+
+it('claims nothing of an update that did not bring everything, beside a step that did not come through', function (HowServicesTookIt $went, WhatBecameOfAMoveInPlace $move): void {
+    $came = HowAgreedWorkIsGoing::done(whatAnUpdateCameTo($went, $move)->followedBy(AStepLeftUnsettled::afterTheAct()));
+    $drawn = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::aScreenThatTookTheUpdate(AStackThatKeepsCurrent::whichTook(aStackBehindOnlyOnPlugins(seerrBehind()), $came)))->said();
+
+    expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
+})->with([
+    'a plugin that was not updated' => [HowServicesTookIt::none(), fn(): WhatBecameOfAMoveInPlace => WhatBecameOfAMoveInPlace::notTaken(seerrBehind(), 'its update was put back')],
+    'a service still down' => [fn(): HowServicesTookIt => HowServicesTookIt::none()->leavingDown(TheServicesStillDown::these(AServiceStillDown::because(ServiceId::called('bazarr'), 'Bazarr waits for a key.'))), fn(): WhatBecameOfAMoveInPlace => WhatBecameOfAMoveInPlace::taken(seerrBehind())],
+]);
+
+it('says first that the stack is not back where an update moved everything and the stack would not start again, with what to do', function (): void {
+    $why = 'The stack would not start again afterwards: the port is taken. lemonfiber up brings the rest of the stack back.';
+    $moved = HowAServiceTookIt::of(ServiceId::called('sonarr'), HowItEnded::Updated, HowToUndoIt::Rollback);
+    $drew = static fn(HowServicesTookIt $went): array => WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::aScreenThatTookTheUpdate(AStackThatKeepsCurrent::whichTook(aStackBehindOnlyOnPlugins(seerrBehind()), HowAgreedWorkIsGoing::done(whatAnUpdateCameTo($went)->followedBy(AStepLeftUnsettled::afterTheAct())))))->said();
+    $drawn = $drew(HowServicesTookIt::these($moved)->halting(WhyTheStackIsNotBack::said($why)));
+    $at = static fn(string $line): int => (int) array_search($line, $drawn, strict: true);
+
+    expect($drawn)->toContain(__('updates.halted'), $why, 'sonarr', ...AStepLeftUnsettled::drawn())
+        ->and((int) array_search(__('updates.halted'), $drawn, strict: true))->toBeLessThan($at('sonarr'))
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'))
+        ->and($drew(HowServicesTookIt::these($moved)))->not->toContain(__('updates.halted'));
+});
+
+it('claims nothing of an update after which a service it started did not come out as it should', function (string $how): void {
+    $came = HowAgreedWorkIsGoing::done(whatAnUpdateCameTo(HowServicesTookIt::none()->proving(AProofNotHeld::named($how)), WhatBecameOfAMoveInPlace::taken(seerrBehind()))->followedBy(AStepLeftUnsettled::afterTheAct()));
+    $drawn = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::aScreenThatTookTheUpdate(AStackThatKeepsCurrent::whichTook(aStackBehindOnlyOnPlugins(seerrBehind()), $came)))->said();
+
+    expect($drawn)->toContain(...AStepLeftUnsettled::drawn())
+        ->and($drawn)->not->toContain(__('health.unsettled.held.means'));
+})->with(AProofNotHeld::everyWay());
+
+it('never says an update finished without changing anything where the stack is not back as it was', function (): void {
+    $came = anUpdateThatTried(HowServicesTookIt::none()->halting(WhyTheStackIsNotBack::said('The stack would not start again afterwards: the port is taken.')), WhatBecameOfAMoveInPlace::notTaken(seerrBehind(), 'the stack was not whole'));
+    $drawn = WhatTheDeviceWouldDraw::by(TheUpkeepScreenOfTheLoft::aScreenThatTookTheUpdate(AStackThatKeepsCurrent::whichTook(aStackBehindOnlyOnPlugins(seerrBehind()), $came)))->said();
+
+    expect($drawn)->toContain(__('updates.halted'))
+        ->and($drawn)->not->toContain(__('updates.touched_nothing'));
+});

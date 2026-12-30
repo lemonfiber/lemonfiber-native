@@ -117,6 +117,7 @@ return [
         'working_it_out' => 'Elke downloadclient vragen wat hij doet',
         'offer_ended' => 'De stack weet niet meer wat de downloadclients deden. Vraag het opnieuw om het vers te horen.',
         'no_clients' => 'Deze stack draait geen downloadclient',
+        'not_every_client' => 'Niet elk downloadprogramma heeft dit gedaan. Dit is wat elk ervan zei.',
         'unreached' => 'Niet bereikt',
         'unreached_no_reason' => 'Hij gaf geen reden',
         'before_and_after' => 'Eerst: :was. Nu: :now.',
@@ -166,6 +167,8 @@ return [
         'did' => [
             'rehearsed' => 'Een proef: er is nog niets bewogen. Dit is wat de wissel zou doen.',
             'carried_out' => 'Gewisseld. Dit is wat er bewoog.',
+            'failed' => 'De wissel is mislukt. Dit is wat hij zou verplaatsen.',
+            'unmoved' => 'Er is niets veranderd. Wisselen installeert wat hier staat, en daar is niemand mee akkoord gegaan.',
         ],
         'stops' => 'Stopt',
         'starts' => 'Start',

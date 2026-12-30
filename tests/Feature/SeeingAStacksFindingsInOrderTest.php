@@ -251,3 +251,13 @@ it('draws a family, a verdict and a severity this app has no word for in the wor
         ->and($screen->findings()[0]->about)->toBe(TheWordsForSomethingElse::SAID)
         ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__(TheWordsForSomethingElse::SAID), 'Something newer went wrong', 'Room to grow');
 });
+
+it('says a family read on its own has no finding, and never that nothing was checked, where other families have some', function (): void {
+    $screen = TheHealthScreenOfTheLoft::theHealthScreen(AStackThatWasAsked::saying(aRunAcrossTwoFamilies()));
+    $screen->read(Category::Vpn->value);
+
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(__('health.none_in_this_family'))
+        ->and($drawn)->not->toContain(__('health.checked_nothing'));
+});

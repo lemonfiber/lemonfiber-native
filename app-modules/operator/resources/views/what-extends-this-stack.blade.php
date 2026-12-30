@@ -9,6 +9,8 @@
     <x-operator::heading>{{ __('plugins.heading') }}</x-operator::heading>
     <x-operator::what-entering-came-to :going="$this->howEnteringGoes()" :open="$this->secretOpen" :settings-would-not-open="$this->theSettingsWouldNotOpen" :goes="$this->goes()" />
 
+    <x-operator::the-steps-unsettled :steps="$this->answer()->unsettled" />
+
     <x-operator::guards-moved :guards="$this->answer()->guards" />
 
 @if ($this->answer()->stands->isWorking())

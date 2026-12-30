@@ -37,9 +37,10 @@ final readonly class WhatTheVerbCameTo
         private ?AnOffer $offer = null,
         private ?TheMovesInPlace $moves = null,
         private ?WhatElseAVerbSaid $else = null,
+        private ?HowTheCommandEnded $ended = null,
     ) {}
 
-    /** What the stack reported of a verb it ran, with the command it ran it with. */
+    /** What the stack reported of a verb it ran, with the command it ran it with and how that ended. */
     public static function reported(
         WhetherItWasRehearsed $was,
         WhereTheServicesEndedUp $services,
@@ -47,8 +48,9 @@ final readonly class WhatTheVerbCameTo
         ThePortsHeld $portsHeld,
         TheStackEdits $edits,
         TheCommandLine $command,
+        HowTheCommandEnded $ended,
     ): self {
-        return new self($was, $services, $leftOut, $portsHeld, $edits, $command);
+        return new self($was, $services, $leftOut, $portsHeld, $edits, $command, ended: $ended);
     }
 
     /** What the stack reported of a start it declined to run, with the reason it gave; a blank reason is refused. */
@@ -76,7 +78,7 @@ final readonly class WhatTheVerbCameTo
     /** The same report, with what else it says beside the verb. */
     public function saying(WhatElseAVerbSaid $else): self
     {
-        return new self($this->was, $this->services, $this->leftOut, $this->portsHeld, $this->edits, $this->ranOrWhyNot, $this->condition, $this->offer, $this->moves, $else);
+        return new self($this->was, $this->services, $this->leftOut, $this->portsHeld, $this->edits, $this->ranOrWhyNot, $this->condition, $this->offer, $this->moves, $else, $this->ended);
     }
 
     /** What else it says beside the verb. */
@@ -88,19 +90,19 @@ final readonly class WhatTheVerbCameTo
     /** The same report, with what the stack says those services amount to. */
     public function amountingTo(HowTheStackIsRunning $condition): self
     {
-        return new self($this->was, $this->services, $this->leftOut, $this->portsHeld, $this->edits, $this->ranOrWhyNot, $condition, $this->offer, $this->moves, $this->else);
+        return new self($this->was, $this->services, $this->leftOut, $this->portsHeld, $this->edits, $this->ranOrWhyNot, $condition, $this->offer, $this->moves, $this->else, $this->ended);
     }
 
     /** The same report, under the name the stack gave what a rehearsal of it offers, which a yes carries back. */
     public function offering(AnOffer $offer): self
     {
-        return new self($this->was, $this->services, $this->leftOut, $this->portsHeld, $this->edits, $this->ranOrWhyNot, $this->condition, $offer, $this->moves, $this->else);
+        return new self($this->was, $this->services, $this->leftOut, $this->portsHeld, $this->edits, $this->ranOrWhyNot, $this->condition, $offer, $this->moves, $this->else, $this->ended);
     }
 
     /** The same report, naming the moves in place on offer, which a start names and an update takes. */
     public function naming(TheMovesInPlace $moves): self
     {
-        return new self($this->was, $this->services, $this->leftOut, $this->portsHeld, $this->edits, $this->ranOrWhyNot, $this->condition, $this->offer, $moves, $this->else);
+        return new self($this->was, $this->services, $this->leftOut, $this->portsHeld, $this->edits, $this->ranOrWhyNot, $this->condition, $this->offer, $moves, $this->else, $this->ended);
     }
 
     /** The moves in place on offer, which this verb did not take. */
@@ -148,6 +150,12 @@ final readonly class WhatTheVerbCameTo
     public function portsHeld(): ThePortsHeld
     {
         return $this->portsHeld;
+    }
+
+    /** How the command it ran ended; a rehearsal ran none, which failed at nothing. */
+    public function ended(): HowTheCommandEnded
+    {
+        return $this->ended ?? HowTheCommandEnded::succeeded();
     }
 
     /** Whether everything it was to bring up is up, as the stack judged it. */

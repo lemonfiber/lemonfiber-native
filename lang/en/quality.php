@@ -49,7 +49,7 @@ return [
         'apart' => 'Offered on its own, and described kind by kind before anything is fetched.',
         'describe' => 'Preview the upgrade',
         'described' => 'What upgrading would come to. Nothing has been fetched.',
-        'carried_out' => 'Upgrading: each service was asked to search again',
+        'carried_out' => 'Upgrading: what came of asking each service to search again',
         'kind' => ':kind, at :preset',
         'takes' => 'Takes :figure :unit to fetch again',
         'takes_unknown' => 'What it takes could not be worked out: :why',

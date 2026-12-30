@@ -58,14 +58,12 @@
 
             {{-- Past the budget is the size of what is kept, not a fault, and
                  that is the difference somebody watching a long copy needs. --}}
-            <x-design::body>
-                {{ __($this->lastCopy()->pace->said, [
+            <x-design::body>{{ __($this->lastCopy()->pace->said, [
                     'moved' => $this->lastCopy()->pace->moved->figure,
                     'moved_unit' => __($this->lastCopy()->pace->moved->unit),
                     'budget' => $this->lastCopy()->pace->budget->figure,
                     'budget_unit' => __($this->lastCopy()->pace->budget->unit),
-                ]) }}
-            </x-design::body>
+                ]) }}</x-design::body>
 
             <x-design::note>{{ __($this->lastCopy()->holdsSaid) }}</x-design::note>
         </x-design::card>

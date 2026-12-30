@@ -28,4 +28,7 @@ enum SubstitutionField: string implements NamesAWireField
 
     /** What the part the choice stops holds that its replacement is not carried. */
     case LeavesBehind = 'leaves_behind';
+
+    /** Each service the choice was to stop or start and could not, or that did not become healthy. */
+    case Unran = 'unran';
 }

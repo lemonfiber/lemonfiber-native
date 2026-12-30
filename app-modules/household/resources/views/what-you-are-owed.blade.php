@@ -49,8 +49,9 @@
                 @if ($request->wasRefused())
                     {{-- The reason the stack gave, shown as it was given. A refusal
                          a member is told about without the reason is a screen
-                         asking them to go and find somebody. --}}
-                    <x-design::body>{{ $request->reason }}</x-design::body>
+                         asking them to go and find somebody. Its line ends are
+                         those of whoever runs the house, and are kept. --}}
+                    <x-design::body as-sent>{{ $request->reason }}</x-design::body>
                 @endif
             </x-design::card>
         @empty

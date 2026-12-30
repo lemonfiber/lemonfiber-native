@@ -145,6 +145,7 @@ final readonly class HowAMoveReads
                 $pending => 'stacks.moving_in.import.not_run',
                 $move->stance() === Stance::Unchanged => 'stacks.moving_in.import.nothing_to_carry',
                 $move->stance() === Stance::Applied && $import->carried()->count() === 0 => 'stacks.moving_in.import.carried_nothing',
+                $move->stance() === Stance::Applied && $leftBehind !== [] => 'stacks.moving_in.import.carried_in_part',
                 default => $this->stance($move->stance()),
             },
             refusal: $move->refusal(),

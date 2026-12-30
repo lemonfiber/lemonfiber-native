@@ -515,10 +515,6 @@ final readonly class UnreadOnEnvelopesMToS
             'because' => 'The parts a choice of filler would take out of its form, for `SubstitutionEnvelope.substitution.starts`\'s reason.',
         ],
         [
-            'path' => 'SubstitutionEnvelope.unran',
-            'because' => 'Each part a choice of filler was to stop or start and could not, with why. Whether the choice was written is `applied`, which is read, and what runs afterwards is what the services listing shows; no requirement asks a choice to name each part (`N1-R17`).',
-        ],
-        [
             'path' => 'SubtitleFlagEnvelope.rehearsed',
             'because' => WhatThisAppDoesNotRead::NEVER_ASKED_FOR_A_REHEARSAL,
         ],

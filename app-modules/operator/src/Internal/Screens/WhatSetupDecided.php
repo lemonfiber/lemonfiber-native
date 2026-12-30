@@ -153,7 +153,7 @@ final class WhatSetupDecided extends NativeComponent implements AwaitsAnOutcome
 
         $named = $this->catalogue->get(self::COPY_NAMED);
 
-        $this->copied = $this->sharing->offerToCopy(ACommandToHand::of(TheCommandLine::of($command), is_string($named) ? $named : self::COPY_NAMED))->either(
+        $this->copied = $this->sharing->offerToCopy(ACommandToHand::of(TheCommandLine::written($command), is_string($named) ? $named : self::COPY_NAMED))->either(
             over: static fn(): WhatTheSheetSaid => new WhatTheSheetSaid('decided.copied'),
             refused: static fn(): WhatTheSheetSaid => new WhatTheSheetSaid('decided.not_copied'),
         )->said;

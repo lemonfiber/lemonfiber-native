@@ -88,6 +88,7 @@ return [
         'replace' => [
             'working' => 'Asking the machine',
             'reading' => 'Nothing has been replaced yet. This is what replacing the certificate would do',
+            'in_part' => 'Replaced, and not every service that uses it has the new one',
             'moved' => 'What you agreed to changed before it was carried out, so nothing was replaced. This is what replacing it would do now',
             'watching' => 'Watching on the media server now, which a restart stops:',
             'session' => ':member, on :device',

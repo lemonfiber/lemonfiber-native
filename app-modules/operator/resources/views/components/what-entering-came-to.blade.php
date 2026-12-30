@@ -1,8 +1,9 @@
 {{-- What entering a secret came to, drawn once on the screen rather than beside
      the service, which may wait for nothing once the secret is held: the
-     secret by its name and whose it is, never its value, what holds it now,
-     what the proofs owed the services it started came to, first, and what the
-     entry restarted, started or left waiting. --}}
+     secret by its name and whose it is, never its value, whether it is held,
+     and what the entry restarted, started, moved or left waiting. Each step
+     after it that did not come through goes first, then what the proofs owed
+     the services it started came to. --}}
 @if ($going->stands->wasAsked())
     @if (! $going->stands->went->cameBack())
         <x-operator::what-stood-in-the-way
@@ -23,10 +24,12 @@
             <x-operator::refused-in-its-words :refused="$going->refused" />
         </x-design::notice>
     @elseif ($going->entered !== null)
+        <x-operator::the-steps-unsettled :steps="$going->entered->unsettled" />
         <x-operator::what-the-proofs-came-to :proofs="$going->entered->proofs" />
         <x-design::notice>
             <x-design::strong>{{ __($going->entered->held ? 'plugins.waiting.entered' : 'plugins.waiting.entered_unheld', ['secret' => $going->entered->secret]) }}</x-design::strong>
         </x-design::notice>
+        <x-operator::the-steps-unsettled :steps="$going->entered->unsettled" under />
         <x-design::note>{{ __($going->entered->whose->key, $going->entered->whose->filling) }}</x-design::note>
         @unless ($going->entered->restarts === '')
             <x-design::body>{{ __('plugins.waiting.entered_restarts', ['services' => $going->entered->restarts]) }}</x-design::body>
@@ -37,6 +40,7 @@
         @unless ($going->entered->starts === '')
             <x-design::body>{{ __('plugins.settings.starts', ['services' => $going->entered->starts]) }}</x-design::body>
         @endunless
+        <x-operator::guards-moved :guards="$going->entered->guards" />
         @forelse ($going->entered->waiting as $waiting)
             <x-operator::a-service-waiting :waiting="$waiting" :entering="null" />
         @empty

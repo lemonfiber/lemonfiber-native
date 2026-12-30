@@ -279,7 +279,7 @@ it('leads with what did not come across, before where the import stands and befo
 
     $heading = array_search(__('stacks.moving_in.left_behind'), $drawn, strict: true);
     $left = array_search(__('stacks.moving_in.not_carried', ['what' => 'radarr', 'because' => 'its indexers could not be read']), $drawn, strict: true);
-    $stance = array_search(__('stacks.moving_in.stance.applied'), $drawn, strict: true);
+    $stance = array_search(__('stacks.moving_in.import.carried_in_part'), $drawn, strict: true);
     $carried = array_search(__('stacks.moving_in.carried', ['service' => 'sonarr', 'kind' => 'root folders', 'name' => '/tv']), $drawn, strict: true);
 
     expect($move->leftBehindSaid)->toBe('stacks.moving_in.left_behind')
@@ -287,6 +287,13 @@ it('leads with what did not come across, before where the import stands and befo
         ->and(theKeysOf($move->lines))->toBe(['stacks.already_here.project', 'stacks.moving_in.carried'])
         ->and($move->agreeSaid)->toBe('')
         ->and(is_int($heading) && is_int($left) && is_int($stance) && is_int($carried) && $heading < $left && $left < $stance && $stance < $carried)->toBeTrue();
+});
+
+it('says an import is done only where nothing stayed behind', function (): void {
+    $whole = AMove::at(Stance::Applied, TheImport::of('media', TheRecords::of(ARecord::of('sonarr', 'root folders', '/tv')), TheRecords::of(), WhatIsUnsupported::none()));
+
+    expect(theMoveDrawn(theScreenAfterAsking('import', aStackAnsweringTheMove(WhatBecameOfTheWork::answered($whole))))->stanceSaid)->toBe('stacks.moving_in.stance.applied')
+        ->and(theMoveDrawn(theScreenAfterAsking('import', aStackAnsweringTheMove(WhatBecameOfTheWork::answered(anImportAt(Stance::Applied, ARecord::of('sonarr', 'root folders', '/tv'))))))->stanceSaid)->toBe('stacks.moving_in.import.carried_in_part');
 });
 
 it('tells an import that carried nothing from one that has not run, and from one with nothing to carry', function (): void {

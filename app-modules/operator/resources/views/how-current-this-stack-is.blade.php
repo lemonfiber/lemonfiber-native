@@ -209,13 +209,7 @@
                 <x-design::note>{{ __('updates.delivers_unsaid') }}</x-design::note>
             @endif
 
-            <x-design::note>
-                @if ($this->answer()->inUse->theHouseholdWouldNotice)
-                    {{ __('updates.would_be_noticed') }}
-                @else
-                    {{ __('updates.would_not_be_noticed') }}
-                @endif
-            </x-design::note>
+            <x-design::note>{{ __($this->answer()->inUse->theHouseholdWouldNotice ? 'updates.would_be_noticed' : 'updates.would_not_be_noticed') }}</x-design::note>
         </x-design::card>
     @elseif ($this->answer()->notesWithheld !== null)
         {{-- The record does not describe the running build: notes not written
@@ -253,13 +247,7 @@
                 <x-design::note>{{ __('updates.delivers_unsaid') }}</x-design::note>
             @endif
 
-            <x-design::note>
-                @if ($release->theHouseholdWouldNotice)
-                    {{ __('updates.would_be_noticed') }}
-                @else
-                    {{ __('updates.would_not_be_noticed') }}
-                @endif
-            </x-design::note>
+            <x-design::note>{{ __($release->theHouseholdWouldNotice ? 'updates.would_be_noticed' : 'updates.would_not_be_noticed') }}</x-design::note>
         </x-design::card>
     @empty
         <x-design::body>{{ __('updates.no_history') }}</x-design::body>
@@ -302,6 +290,15 @@
     @elseif ($this->lastUpdate()->took === null)
         <x-design::body>{{ __('updates.nothing_applied') }}</x-design::body>
     @else
+        @if ($this->lastUpdate()->took->halted !== '')
+            {{-- Ahead of what each service came to: every one of them can have
+                 been updated while the stack is still down. --}}
+            <x-design::notice tone="trouble">
+                <x-design::strong>{{ __('updates.halted') }}</x-design::strong>
+                <x-design::body>{{ $this->lastUpdate()->took->halted }}</x-design::body>
+            </x-design::notice>
+        @endif
+        <x-operator::the-steps-unsettled :steps="$this->lastUpdate()->took->unsettled" />
         {{-- What it came to for each service it started for the first time,
              before the rest of what it came to. --}}
         <x-operator::what-the-proofs-came-to :proofs="$this->lastUpdate()->took->proofs" />
@@ -349,6 +346,8 @@
             {{-- Everything it started ran before the update. --}}
         @endforelse
 
+        <x-operator::the-steps-unsettled :steps="$this->lastUpdate()->took->unsettled" under />
+
         @forelse ($this->lastUpdate()->took->applied as $took)
             <x-design::card>
                 <x-design::strong>{{ $took->service }}</x-design::strong>
@@ -376,7 +375,7 @@
                 @endif
             </x-design::card>
         @empty
-            @if (! $this->lastUpdate()->took->broughtAPlugin)
+            @if (! $this->lastUpdate()->took->broughtAPlugin && $this->lastUpdate()->took->halted === '')
                 <x-design::body>{{ __('updates.touched_nothing') }}</x-design::body>
             @endif
         @endforelse

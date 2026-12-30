@@ -15,25 +15,25 @@ final readonly class TheSettingAsChanged
         private WhatTheSettingRunDid $did,
         private AnOffer $offer,
         private TheServicesSettings $settings,
-        private WhatBecameOfTheMovesInPlace $guards,
+        private WhatFollowedTheAct $followed,
     ) {}
 
     /** The report, as the stack wrote it. */
     public static function said(TheSettingMoves $moves, WhatTheChangeReaches $reaches, WhatTheSettingRunDid $did, AnOffer $offer, TheServicesSettings $settings): self
     {
-        return new self($moves, $reaches, $did, $offer, $settings, WhatBecameOfTheMovesInPlace::none());
+        return new self($moves, $reaches, $did, $offer, $settings, WhatFollowedTheAct::nothing());
     }
 
-    /** Each setting the change moves. */
-    public function guarding(WhatBecameOfTheMovesInPlace $guards): self
+    /** The same report, with what the change did beside itself. */
+    public function followedBy(WhatFollowedTheAct $followed): self
     {
-        return new self($this->moves, $this->reaches, $this->did, $this->offer, $this->settings, $guards);
+        return new self($this->moves, $this->reaches, $this->did, $this->offer, $this->settings, $followed);
     }
 
-    /** Each of lemonfiber's own guards it moved, or would move, or could not. */
-    public function guards(): WhatBecameOfTheMovesInPlace
+    /** What it did beside itself. */
+    public function followed(): WhatFollowedTheAct
     {
-        return $this->guards;
+        return $this->followed;
     }
 
     /** Each setting it moves. */

@@ -27,6 +27,7 @@ use Modules\Sdk\Api\Fields\PluginsField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\PluginsAreUnreadable;
 use Modules\Sdk\Api\PluginWireField;
+use Modules\Sdk\Api\WireAftermath;
 use Modules\Sdk\Api\WireField;
 
 /**
@@ -203,7 +204,7 @@ final readonly class PluginInstallReports
 
         return WhatTheChecksMade::of(
             PluginLines::under(PluginsField::Broke->value, ...self::titles($verified, PluginsField::Broke)),
-            PluginLines::under(PluginsField::Unsettled->value, ...self::titles($verified, PluginsField::Unsettled)),
+            PluginLines::under(WireAftermath::Unsettled->value, ...self::titles($verified, WireAftermath::Unsettled)),
         );
     }
 

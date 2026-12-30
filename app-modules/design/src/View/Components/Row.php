@@ -7,6 +7,7 @@ namespace Modules\Design\View\Components;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use Modules\Design\Api\WhichThemeIsOnTheGlass;
+use Modules\Design\Internal\AsItIsRead;
 use Modules\Design\View\Tone;
 
 use function view;
@@ -43,7 +44,7 @@ final class Row extends Component
     public readonly ?string $colour;
 
     public function __construct(
-        WhichThemeIsOnTheGlass $glass,
+        private readonly WhichThemeIsOnTheGlass $glass,
         public readonly string $headline,
         public readonly string $supporting = '',
         public readonly string $trailing = '',
@@ -58,11 +59,17 @@ final class Row extends Component
         public readonly array $carries = [],
         public readonly string $image = '',
     ) {
-        $this->named = $answersTo === '' ? $headline : $answersTo;
+        $this->named = $this->asRead($answersTo === '' ? $headline : $answersTo);
         $says = $tone === '' ? null : Tone::from($tone);
         $this->glyph = $icon === '' ? $says?->glyph() : $icon;
         $this->iosGlyph = $iosIcon === '' ? $says?->iosGlyph() : $iosIcon;
         $this->colour = $icon === '' ? $says?->colour()->in($glass->whose()) : null;
+    }
+
+    /** One of its texts as the person looking is shown it. */
+    public function asRead(string $said): string
+    {
+        return AsItIsRead::on($this->glass, $said);
     }
 
     public function render(): View

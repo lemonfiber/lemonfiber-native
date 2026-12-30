@@ -22,7 +22,6 @@ use Modules\Kernel\Api\ThePluginSources;
 use Modules\Kernel\Api\WhereItsSourceStands;
 use Modules\Sdk\Api\Fields\PluginsField;
 use Modules\Sdk\Internal\InTheOrderSent;
-use Modules\Sdk\Internal\MovesInPlaceSent;
 use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\PluginInstallReports;
 use Modules\Sdk\Internal\PluginRecipeRuns;
@@ -31,6 +30,7 @@ use Modules\Sdk\Internal\PluginUpdatesAndRemovals;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatAProofsVerdictWas;
+use Modules\Sdk\Internal\WhatFollowedSent;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -74,7 +74,7 @@ final readonly class PluginInstalls
             default => ThePlugins::listed($installed, $sources, $outOfContract),
         };
 
-        return $plugins->guarding(MovesInPlaceSent::guards($data, PluginsAreUnreadable::missing(PluginWireField::Guards)));
+        return $plugins->followedBy(WhatFollowedSent::in($data, PluginsAreUnreadable::missing(PluginWireField::Guards), PluginsAreUnreadable::missing(WireAftermath::Unsettled)));
     }
 
     /**

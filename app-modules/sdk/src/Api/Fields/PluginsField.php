@@ -50,12 +50,8 @@ enum PluginsField: string implements NamesAWireField
     /** Whether proving a plugin again cleared every answer kept against it. */
     case Cleared = 'cleared';
 
-
     /** Every check an install made worse. */
     case Broke = 'broke';
-
-    /** Every check nothing could be concluded about. */
-    case Unsettled = 'unsettled';
 
     /** Every ask an install would leave contested. */
     case Contests = 'contests';

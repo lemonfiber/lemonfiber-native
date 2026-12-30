@@ -13,6 +13,7 @@ final readonly class WhatForgettingTakesAsShown
      * @param string             $runningSaid the key for what the stack said of what runs
      * @param ?TheBackupsAsShown $onlyBackups the backups, where they are all that is left, or null
      * @param string             $noBackup    that no backup is made and how to keep what goes, in the stack's words
+     * @param TheJobsAsShown     $jobs        the jobs on the machine that go with it
      */
     public function __construct(
         public array $services,
@@ -20,5 +21,6 @@ final readonly class WhatForgettingTakesAsShown
         public string $runningSaid,
         public ?TheBackupsAsShown $onlyBackups,
         public string $noBackup,
+        public TheJobsAsShown $jobs,
     ) {}
 }

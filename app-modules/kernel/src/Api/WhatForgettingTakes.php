@@ -18,18 +18,29 @@ use Traversable;
 final readonly class WhatForgettingTakes implements IteratorAggregate
 {
     /** @param list<AServicesOwnFiles> $services */
-    private function __construct(private array $services, private WhatStillRuns $running, private TheBackupsThatStay $onlyBackups, private string $noBackup) {}
+    private function __construct(private array $services, private WhatStillRuns $running, private TheBackupsThatStay $onlyBackups, private string $noBackup, private TheJobsOnTheMachine $jobs) {}
 
     /** The stack was asked about nothing of the kind. */
     public static function nothingSaid(): self
     {
-        return new self([], WhatStillRuns::untold(), TheBackupsThatStay::none(), '');
+        return new self([], WhatStillRuns::untold(), TheBackupsThatStay::none(), '', TheJobsOnTheMachine::unread());
     }
 
     /** What the stack said of it: its sentence that no backup is made, what runs, the backups where they are all that is left, and each service whose files go. */
     public static function said(string $noBackup, WhatStillRuns $running, TheBackupsThatStay $onlyBackups, AServicesOwnFiles ...$services): self
     {
-        return new self(array_values($services), $running, $onlyBackups, $noBackup);
+        return new self(array_values($services), $running, $onlyBackups, $noBackup, TheJobsOnTheMachine::unread());
+    }
+
+    /** The same, taking these jobs off the machine. */
+    public function takingOff(TheJobsOnTheMachine $jobs): self
+    {
+        return new self($this->services, $this->running, $this->onlyBackups, $this->noBackup, $jobs);
+    }
+
+    public function jobs(): TheJobsOnTheMachine
+    {
+        return $this->jobs;
     }
 
     /** @return Traversable<int, AServicesOwnFiles> */

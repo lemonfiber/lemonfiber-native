@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ASecret;
@@ -38,8 +39,11 @@ use Modules\Kernel\Api\WhereASecretCameFrom;
 use Modules\Kernel\Api\WhoseASettingIs;
 use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\SecretKeepers;
+use Modules\Sdk\Api\SettingsAreUnreadable;
+use Modules\Sdk\Api\WhatTheSecretCameTo;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheProofsAnActOwed;
@@ -340,4 +344,15 @@ it('stands in for a stack with payloads the contract would accept', function ():
         ->toBe([], "The entry this suite stands in for a stack with is not one a stack would send.\n")
         ->and(WhatTheContractAccepts::complaintsAbout('ErrorEnvelope', aSecretAlreadyHeld()))
         ->toBe([], "The refusal this suite stands in for a stack with is not one a stack would send.\n");
+});
+
+it('reads each step after entering a secret that did not come through, and each guard it moved', function (): void {
+    $sent = whatAStackSaysOfASecretEntered(changed: ['unsettled' => AStepLeftUnsettled::onTheWire(), 'guards' => [['service' => 'decline', 'plugin' => 'plugin-decline', 'taken' => true]]]);
+    $entered = WhatTheSecretCameTo::in(new Envelope(1, 'settings', $sent['data']));
+
+    expect($entered->followed()->unsettled())->toEqual(AStepLeftUnsettled::steps())
+        ->and($entered->followed()->guards())->toHaveCount(1)
+        ->and(WhatTheContractAccepts::complaintsAbout('SettingsEnvelope', $sent))->toBe([])
+        ->and(static fn(): TheSecretAsEntered => WhatTheSecretCameTo::in(new Envelope(1, 'settings', whatAStackSaysOfASecretEntered(changed: ['unsettled' => 'the routes'])['data'])))
+        ->toThrow(SettingsAreUnreadable::class, '`unsettled`');
 });

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Kernel\Api\AJobOnTheMachine;
 use Modules\Kernel\Api\APathLeft;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\AServicesOwnFiles;
@@ -15,6 +16,7 @@ use Modules\Kernel\Api\SomethingKept;
 use Modules\Kernel\Api\TheBackupsThatStay;
 use Modules\Kernel\Api\TheCopies;
 use Modules\Kernel\Api\TheForgetting;
+use Modules\Kernel\Api\TheJobsOnTheMachine;
 use Modules\Kernel\Api\ThePlacesGone;
 use Modules\Kernel\Api\TheRoots;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
@@ -165,8 +167,10 @@ it('draws what went and what was left, where the stack could still say', functio
     $screen->forgetEverything();
     $screen->whileItRuns();
 
-    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(
-        __('stacks.forget.done'),
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->not->toContain(__('stacks.forget.done'))->and($drawn)->toContain(
+        __('stacks.forget.done_in_part'),
         '/home/op/.config/lemonfiber',
         __('stacks.forget.left', ['where' => '/home/op/.local/share/lemonfiber']),
         'permission denied',
@@ -251,3 +255,28 @@ it('says the stack cannot tell what runs, and still offers the yes', function ()
         ->and($drawn->said())->not->toContain(__('stacks.forget.nothing_runs'), __('stacks.forget.only_backups'))
         ->and($drawn->offers())->toContain(__('stacks.forget.forget_it'));
 });
+
+it('names each job on the machine that goes and why one stays, that there are none, or that they could not be read', function (TheJobsOnTheMachine $jobs, array $said): void {
+    $takes = WhatForgettingTakes::said('A removal makes no backup.', WhatStillRuns::these(Services::none()), TheBackupsThatStay::none())->takingOff($jobs);
+
+    expect(WhatTheDeviceWouldDraw::by(theListShownTaking($takes))->said())->toContain(...$said);
+})->with([
+    'two' => [TheJobsOnTheMachine::these(AJobOnTheMachine::said('boot', 'Starts the stack', ''), AJobOnTheMachine::said('boot-2', 'Starts the other', 'It is in /srv/other')), fn(): array => [__('stacks.forget.jobs'), 'Starts the stack', 'boot', 'Starts the other', 'It is in /srv/other']],
+    'none' => [TheJobsOnTheMachine::these(), fn(): array => [__('stacks.forget.no_jobs')]],
+    'not read' => [TheJobsOnTheMachine::unread(), fn(): array => [__('stacks.forget.jobs_unread')]],
+]);
+
+it('names each job that stayed after everything kept was removed, that they could not be read, and nothing where none stayed', function (TheJobsOnTheMachine $jobs, string $headed, array $said, array $notSaid): void {
+    $listed = whatWouldGoFromTheLoft()->whereForgetting(WhatForgettingTakes::said('A removal makes no backup.', WhatStillRuns::these(Services::none()), TheBackupsThatStay::none())->takingOff($jobs));
+    $screen = theListShownToForget(aStackThatListsThenRemoves(WhatBecameOfTheWork::answered(TheForgetting::said($listed, WhereForgettingGot::done(ThePlacesGone::of('/home/op/.config/lemonfiber'))))));
+    $screen->forgetEverything();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(__($headed), ...$said)
+        ->and($drawn)->not->toContain(...$notSaid);
+})->with([
+    'one stayed' => [TheJobsOnTheMachine::these(AJobOnTheMachine::said('boot', 'Starts the stack', ''), AJobOnTheMachine::said('boot-2', 'Starts the other', 'It is in /srv/other')), 'stacks.forget.done', fn(): array => [__('stacks.forget.jobs_stayed'), 'Starts the other', 'It is in /srv/other'], fn(): array => ['Starts the stack']],
+    'none stayed' => [TheJobsOnTheMachine::these(AJobOnTheMachine::said('boot', 'Starts the stack', '')), 'stacks.forget.done', fn(): array => [], fn(): array => [__('stacks.forget.jobs_stayed'), __('stacks.forget.jobs_unread'), 'Starts the stack']],
+    'not read' => [TheJobsOnTheMachine::unread(), 'stacks.forget.done', fn(): array => [__('stacks.forget.jobs_unread')], fn(): array => [__('stacks.forget.jobs_stayed')]],
+]);

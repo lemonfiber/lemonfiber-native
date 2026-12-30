@@ -81,6 +81,7 @@ function whatAStackSaysOfASwitch(array $switched = [], bool $rehearsed = true, a
         'restarts' => [],
         'services' => [],
         'stack_edits' => [],
+        'status' => $rehearsed ? null : 0,
         'switched' => [
             'stopped' => ['qbittorrent'],
             'started' => ['jellyseerr'],
@@ -286,10 +287,15 @@ it('stands in for a stack with payloads the contract would accept', function ():
         ->toBe([]);
 });
 
-/** What a switch's rehearsal offers to install: gluetun's plugin, taking the egress guard's shape, under one offer. */
-function aSwitchOfferingAnInstall(): MockResponse
+/**
+ * What a stack sends of an install it offers, changed where a case says.
+ *
+ * @param  array<string, mixed> $instead
+ * @return array<string, mixed>
+ */
+function anInstallOfferedWith(array $instead = []): array
 {
-    return MockResponse::make((string) json_encode(whatAStackSaysOfASwitch(instead: [
+    return [
         'offer' => 'the-installs-offer',
         'installing' => [[
             'plugin' => 'plugin-gluetun',
@@ -297,7 +303,14 @@ function aSwitchOfferingAnInstall(): MockResponse
             'taking' => [['service' => 'gluetun', 'shape' => 'egress-guard', 'grants' => ['NET_ADMIN'], 'devices' => ['/dev/net/tun'], 'grouped' => false, 'approval' => APluginAsItArrives::SHAPE_APPROVAL]],
             'approvals' => [APluginAsItArrives::SHAPE_APPROVAL],
         ]],
-    ])));
+        ...$instead,
+    ];
+}
+
+/** What a switch's rehearsal offers to install: gluetun's plugin, taking the egress guard's shape, under one offer. */
+function aSwitchOfferingAnInstall(): MockResponse
+{
+    return MockResponse::make((string) json_encode(whatAStackSaysOfASwitch(instead: anInstallOfferedWith())));
 }
 
 it('reads each install a switch offers, each service it has take a shape and every approval it asks, under the offer named', function (): void {
@@ -333,4 +346,24 @@ it('sends the offer a switch quotes and every shape approved apart from it', fun
     [$yes] = array_map(whatWasSentToSwitch(...), MockClient::global()->getRecordedResponses());
 
     expect($yes)->toMatchArray(['to' => '/api/actions/switch', 'forms' => ['library'], 'offer' => 'the-installs-offer', 'approved' => [APluginAsItArrives::SHAPE_APPROVAL]]);
+});
+
+it('reads a yes the stack answered with its installs and no switch as one that moved nothing, and one that ran something unsaid as unreadable', function (): void {
+    $read = static function (array $command, ?array $switched): string {
+        $sent = whatAStackSaysOfASwitch(rehearsed: false, instead: anInstallOfferedWith(['command' => $command, 'status' => null, 'switched' => $switched]));
+
+        expect(WhatTheContractAccepts::complaintsAbout('LifecycleEnvelope', $sent))->toBe([]);
+
+        return aSwitcherAnswered(MockResponse::make((string) json_encode($sent)))->whatBecameOf(aStackWhoseFormsSwitch(), Session::of('a-session-not-a-secret'), Job::named(AStackThatSwitches::THE_REHEARSAL))->either(
+            underway: static fn(): TheWordCarriedOut => new TheWordCarriedOut('underway'),
+            answered: static fn(TheSwitch $switch): TheWordCarriedOut => new TheWordCarriedOut($switch->movedAnything() ? 'moved' : 'moved nothing'),
+            ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
+            refused: static fn(): TheWordCarriedOut => new TheWordCarriedOut('refused'),
+            met: static fn(): TheWordCarriedOut => new TheWordCarriedOut('unreadable'),
+        )->said;
+    };
+
+    expect($read([], null))->toBe('moved nothing')
+        ->and($read(['docker', 'compose', 'up', '-d'], null))->toBe('unreadable')
+        ->and($read(['docker', 'compose', 'up', '-d'], ['stopped' => [], 'started' => [], 'kept' => []]))->toBe('moved');
 });

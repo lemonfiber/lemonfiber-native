@@ -7,6 +7,7 @@ namespace Modules\Design\View\Components;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use Modules\Design\Api\WhichThemeIsOnTheGlass;
+use Modules\Design\Internal\AsItIsRead;
 use Modules\Design\View\Tone;
 
 use function view;
@@ -28,12 +29,18 @@ final class MarkedLine extends Component
 
     public readonly string $colour;
 
+    public readonly string $line;
+
+    public readonly string $word;
+
     public function __construct(
         WhichThemeIsOnTheGlass $glass,
-        public readonly string $line,
+        string $line,
         string $tone,
-        public readonly string $word,
+        string $word,
     ) {
+        $this->line = AsItIsRead::on($glass, $line);
+        $this->word = AsItIsRead::on($glass, $word);
         $this->says = Tone::from($tone);
         $this->colour = $this->says->colour()->in($glass->whose());
     }

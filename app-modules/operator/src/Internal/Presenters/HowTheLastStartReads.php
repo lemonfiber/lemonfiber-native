@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\ACheckAfterAStart;
+use Modules\Kernel\Api\HowTheCheckAfterAStartEnded;
+use Modules\Kernel\Api\HowTheTunnelCameBack;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\ThePortAfterAStart;
@@ -14,6 +16,7 @@ use Modules\Operator\Internal\ViewModels\ACheckAfterAStartAsShown;
 use Modules\Operator\Internal\ViewModels\APortAfterAStartAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
 use Modules\Operator\Internal\ViewModels\TheLastStartAsShown;
+use Modules\Operator\Internal\ViewModels\TheStepsUnsettledAsShown;
 use Modules\Operator\Internal\ViewModels\WhatFailingCameTo;
 
 /**
@@ -97,7 +100,21 @@ final readonly class HowTheLastStartReads
             port: self::port($check->port()),
             notEveryClient: ! $check->port()->everyClientTakesIt(),
             said: $check->said(),
+            unsettled: self::unsettled($check),
         );
+    }
+
+    /** Each step after the start: ahead of a check that passed, and under any other; left by what was done before it only where the start itself failed, which is where the tunnel was never looked at. */
+    private static function unsettled(ACheckAfterAStart $check): TheStepsUnsettledAsShown
+    {
+        $reads = new HowStepsUnsettledRead();
+        $startFailed = $check->ended() === HowTheCheckAfterAStartEnded::Failed && $check->tunnel()->came() === HowTheTunnelCameBack::NotChecked;
+
+        return match (true) {
+            $check->ended() === HowTheCheckAfterAStartEnded::Passed => $reads->these($check->unsettled()),
+            $startFailed => $reads->afterItFailed($check->unsettled()),
+            default => $reads->under($check->unsettled()),
+        };
     }
 
     private static function port(ThePortAfterAStart $port): APortAfterAStartAsShown

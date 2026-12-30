@@ -77,6 +77,24 @@ final readonly class AClientsHolding
         return $answer instanceof BothDirectionsHeld ? $answered($answer->down(), $answer->up()) : $silent($answer);
     }
 
+    /** Whether it answered, in words this app has. */
+    public function hasAnswered(): bool
+    {
+        return $this->answer instanceof BothDirectionsHeld && $this->answer->isKnown();
+    }
+
+    /** Whether it answered that it does not do what it was asked in one direction. */
+    public function misses(): bool
+    {
+        return $this->answer instanceof BothDirectionsHeld && $this->answer->misses();
+    }
+
+    /** Whether it said it is fetching nothing. */
+    public function isStopped(): bool
+    {
+        return $this->pulling === WhatADownloadClientSaid::Stopped;
+    }
+
     private static function named(string $client): string
     {
         $named = trim($client);

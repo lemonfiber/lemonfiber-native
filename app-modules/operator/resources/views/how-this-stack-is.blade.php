@@ -232,7 +232,7 @@
             @endif
         </x-design::card>
     @empty
-        <x-design::body>{{ __('health.no_findings') }}</x-design::body>
+        <x-design::body>{{ __($this->answer()->findings->count() === 0 ? 'health.checked_nothing' : 'health.none_in_this_family') }}</x-design::body>
     @endforelse
 
     <x-operator::somebody-to-ask :cards="$this->findings()" :goes="$this->goes()->to(AStacksScreen::Help)" />

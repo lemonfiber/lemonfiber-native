@@ -865,3 +865,9 @@ it('the findings reach the glass, not only the view model', function (): void {
     expect($drawn->said())->toContain(__('health.summary.waiting'))
         ->and($drawn->said())->toContain($screen->findings()[0]->title);
 });
+
+it('says nothing was checked where a report holds no finding at all, and never that nothing needs attention', function (): void {
+    $screen = TheHealthScreenOfTheLoft::theHealthScreen(AStackThatWasAsked::saying(Report::of(Overall::Unknown, Findings::of())));
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('health.checked_nothing'));
+});

@@ -34,7 +34,7 @@ final readonly class Upkeep
         private AnUpdateOnOffer $offer,
         private TheMovesInPlace $moves,
         private WhatBecameOfTheMovesInPlace $moved,
-        private WhatBecameOfTheMovesInPlace $guards,
+        private WhatFollowedTheAct $followed,
     ) {}
 
     /**
@@ -54,37 +54,37 @@ final readonly class Upkeep
         HowTheNotesStand $notes,
         TheStackEdits $edits,
     ): self {
-        return new self($pins, $history, $changing, $cannotBePutBack, $went, $notes, $edits, null, AnUpdateOnOffer::under(AnOffer::none(), WhatAnUpdateStops::nothing()), TheMovesInPlace::none(), WhatBecameOfTheMovesInPlace::none(), WhatBecameOfTheMovesInPlace::none());
+        return new self($pins, $history, $changing, $cannotBePutBack, $went, $notes, $edits, null, AnUpdateOnOffer::under(AnOffer::none(), WhatAnUpdateStops::nothing()), TheMovesInPlace::none(), WhatBecameOfTheMovesInPlace::none(), WhatFollowedTheAct::nothing());
     }
 
     /** The same reading, where the stack named the release that is running. */
     public function runningOn(Release $inUse): self
     {
-        return new self($this->pins, $this->history, $this->changing, $this->cannotBePutBack, $this->went, $this->notes, $this->edits, $inUse, $this->offer, $this->moves, $this->moved, $this->guards);
+        return new self($this->pins, $this->history, $this->changing, $this->cannotBePutBack, $this->went, $this->notes, $this->edits, $inUse, $this->offer, $this->moves, $this->moved, $this->followed);
     }
 
     /** The same reading, offering this: the name a yes carries back, and what taking it stops. */
     public function offering(AnUpdateOnOffer $offer): self
     {
-        return new self($this->pins, $this->history, $this->changing, $this->cannotBePutBack, $this->went, $this->notes, $this->edits, $this->inUse, $offer, $this->moves, $this->moved, $this->guards);
+        return new self($this->pins, $this->history, $this->changing, $this->cannotBePutBack, $this->went, $this->notes, $this->edits, $this->inUse, $offer, $this->moves, $this->moved, $this->followed);
     }
 
     /** The same reading, with the moves in place on offer and what became of each one a run tried. */
     public function moving(TheMovesInPlace $moves, WhatBecameOfTheMovesInPlace $moved): self
     {
-        return new self($this->pins, $this->history, $this->changing, $this->cannotBePutBack, $this->went, $this->notes, $this->edits, $this->inUse, $this->offer, $moves, $moved, $this->guards);
+        return new self($this->pins, $this->history, $this->changing, $this->cannotBePutBack, $this->went, $this->notes, $this->edits, $this->inUse, $this->offer, $moves, $moved, $this->followed);
     }
 
-    /** The same reading, naming each of lemonfiber's own guards it moved, or would move, or could not. */
-    public function guarding(WhatBecameOfTheMovesInPlace $guards): self
+    /** The same reading, with what it did beside itself. */
+    public function followedBy(WhatFollowedTheAct $followed): self
     {
-        return new self($this->pins, $this->history, $this->changing, $this->cannotBePutBack, $this->went, $this->notes, $this->edits, $this->inUse, $this->offer, $this->moves, $this->moved, $guards);
+        return new self($this->pins, $this->history, $this->changing, $this->cannotBePutBack, $this->went, $this->notes, $this->edits, $this->inUse, $this->offer, $this->moves, $this->moved, $followed);
     }
 
-    /** Each of lemonfiber's own guards it moved, or would move, or could not. */
-    public function guards(): WhatBecameOfTheMovesInPlace
+    /** What it did beside itself. */
+    public function followed(): WhatFollowedTheAct
     {
-        return $this->guards;
+        return $this->followed;
     }
 
     /** The moves in place and the plugin updates a confirmed update would take. */

@@ -42,7 +42,7 @@
                     @endif
                 </x-design::card>
             @empty
-                <x-design::body>{{ __('health.run_every.found_nothing') }}</x-design::body>
+                <x-design::body>{{ __('health.run_every.checked_nothing') }}</x-design::body>
             @endforelse
         @endif
 
