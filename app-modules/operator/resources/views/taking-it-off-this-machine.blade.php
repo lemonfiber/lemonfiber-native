@@ -49,6 +49,7 @@
     @if ($this->answer()->did !== null)
         {{-- What the removal did, drawn from the stack's report and apart from
              how much of the reading could be read. --}}
+        <x-operator::what-was-not-copied :none="$this->answer()->did->madeNoCopy" />
         <x-operator::emphasis>{{ __($this->answer()->did->saidAs) }}</x-operator::emphasis>
         @if ($this->answer()->did->isFinished)
             <x-operator::heading>{{ __('uninstall.left') }}</x-operator::heading>

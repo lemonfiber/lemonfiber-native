@@ -62,6 +62,11 @@ it('reads every part of the report', function (): void {
         ->and($taken->was())->toBe(WhetherItWasRehearsed::CarriedOut);
 });
 
+it('reads each part a copy holds nothing of, in the stack\'s order', function (): void {
+    expect([...aCopyTakenReading(aBackupReportSaying(['missing' => ['sonarr', '/srv/bare']]))->lacks()])->toBe(['sonarr', '/srv/bare'])
+        ->and([...aCopyTakenReading(aBackupReportSaying())->lacks()])->toBe([]);
+});
+
 it('reads a rehearsal as one, a copy past the budget as past it, and one holding nothing secret as that', function (): void {
     $taken = aCopyTakenReading(aBackupReportSaying([
         'rehearsed' => true,
@@ -88,6 +93,9 @@ it('refuses a report missing a part of it, naming which, rather than reading it 
 })->with([
     'no payload' => ['nothing', '`data`'],
     'removed copies left out' => [array_diff_key(aBackupReportSaying(), ['pruned' => true]), '`pruned`'],
+    'what it holds nothing of left out' => [array_diff_key(aBackupReportSaying(), ['missing' => true]), '`missing`'],
+    'what it holds nothing of as a word' => [aBackupReportSaying(['missing' => 'sonarr']), '`missing`'],
+    'a blank part it holds nothing of' => [aBackupReportSaying(['missing' => ['sonarr', ' ']]), 'Entry 1 of what a backup holds nothing of'],
     'no removed copies' => [aBackupReportSaying(['pruned' => null]), '`pruned`'],
     'removed copies that are a word' => [aBackupReportSaying(['pruned' => 'none']), '`pruned`'],
     'removed copies that are not a list' => [aBackupReportSaying(['pruned' => ['first' => 'lemonfiber-20260901-0300-sonarr']]), '`pruned`'],

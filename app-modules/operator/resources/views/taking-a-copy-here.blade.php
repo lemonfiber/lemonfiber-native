@@ -47,6 +47,8 @@
             <x-design::body>{{ __('stacks.copy.a_rehearsal_said') }}</x-design::body>
         @endif
 
+        <x-operator::what-was-not-copied :names="$this->lastCopy()->lacks" />
+
         <x-design::card>
             <x-design::strong>{{ __($this->lastCopy()->tookSaid, ['scope' => __($this->lastCopy()->scope->said, $this->lastCopy()->scope->with)]) }}</x-design::strong>
 

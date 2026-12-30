@@ -127,7 +127,15 @@ final readonly class HowAMoveReads
             $copyFirst[] = new ALineOfTheSurvey('stacks.moving_in.copies', ['path' => $path]);
         }
 
-        return $this->shown($move, $lines, $copyFirst, $this->stance($move->stance()));
+        $applied = $move->stance() === Stance::Applied;
+        $notCopied = [...$adoption->lacks()];
+        $madeNoCopy = $applied && $adoption->backedUp() === '';
+
+        return $this->shown($move, $lines, $copyFirst, match (true) {
+            $madeNoCopy => 'stacks.moving_in.stance.applied_without_a_copy',
+            $applied && $notCopied !== [] => 'stacks.moving_in.stance.applied_copied_in_part',
+            default => $this->stance($move->stance()),
+        }, $notCopied, $madeNoCopy);
     }
 
     /** Importing: what could not come across first, then what did or would. */
@@ -217,8 +225,9 @@ final readonly class HowAMoveReads
      * @param list<ALineOfTheSurvey> $lines
      * @param list<ALineOfTheSurvey> $copyFirst
      * @param string                 $stanceSaid the catalogue key the stance is drawn with
+     * @param list<string>           $notCopied  each path no copy holds
      */
-    private function shown(AMove $move, array $lines, array $copyFirst, string $stanceSaid): AMoveAsShown
+    private function shown(AMove $move, array $lines, array $copyFirst, string $stanceSaid, array $notCopied = [], bool $madeNoCopy = false): AMoveAsShown
     {
         $pending = $move->stance() === Stance::Pending;
 
@@ -230,6 +239,8 @@ final readonly class HowAMoveReads
             lines: $lines,
             copyFirst: $pending ? $copyFirst : [],
             agreeSaid: $pending ? $this->agree($move->by()) : '',
+            notCopied: $notCopied,
+            madeNoCopy: $madeNoCopy,
         );
     }
 

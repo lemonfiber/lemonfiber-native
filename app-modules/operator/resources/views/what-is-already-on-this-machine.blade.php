@@ -137,6 +137,8 @@
                 </x-design::section>
             @endif
 
+            <x-operator::what-was-not-copied :none="$this->howTheMoveIsGoing()->move->madeNoCopy" :names="$this->howTheMoveIsGoing()->move->notCopied" />
+
             {{-- Where it stands, as the stack gave it, over what it came to; a
                  move turned away carries the stack's reason and nothing to try
                  again. --}}

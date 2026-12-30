@@ -71,6 +71,8 @@ return [
             // A replacement the stack applied while something it replaces is
             // still up: never said to be done.
             'applied_still_running' => 'Not finished: something it replaces is still running',
+            'applied_without_a_copy' => 'Taken over, but no copy was made first',
+            'applied_copied_in_part' => 'Taken over, but not everything was copied first',
         ],
         // An import that carried nothing and one that has not run are both
         // quiet, and mean opposite things.

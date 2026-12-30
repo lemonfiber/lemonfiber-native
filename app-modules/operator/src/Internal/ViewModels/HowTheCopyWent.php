@@ -17,6 +17,7 @@ final readonly class HowTheCopyWent implements SaysWhereTheWorkStands
      * @param bool               $wasRehearsed whether the report is of a rehearsal, which wrote nothing
      * @param ?AScopeAsShown     $scope        what it covers, where a copy was asked for
      * @param ?string            $tookSaid     the catalogue key for what it did, in the tense the report allows
+     * @param list<string>       $lacks        each part it holds nothing of, because no file was there
      * @param list<string>       $pruned       the older copies it removed, by name
      * @param ?string            $prunedSaid   the catalogue key for how many it removed, counted on the names
      * @param ?APaceAsShown      $pace         what it came to against the budget
@@ -27,6 +28,7 @@ final readonly class HowTheCopyWent implements SaysWhereTheWorkStands
         public bool $wasRehearsed,
         public ?AScopeAsShown $scope,
         public ?string $tookSaid,
+        public array $lacks,
         public array $pruned,
         public ?string $prunedSaid,
         public ?APaceAsShown $pace,

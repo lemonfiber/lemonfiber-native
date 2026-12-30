@@ -30,6 +30,7 @@ final readonly class WhereTakingItOffGot
         private WhereTheUninstallStands $said = WhereTheUninstallStands::Surveyed,
         private ?TheBackupsThatStay $backups = null,
         private ?TheRunsStillGoing $stillGoing = null,
+        private bool $uncopied = false,
     ) {}
 
     /** Everything is listed with its size, and nothing has been removed. */
@@ -65,13 +66,13 @@ final readonly class WhereTakingItOffGot
     /** The same, having left these backups. */
     public function leaving(TheBackupsThatStay $backups): self
     {
-        return new self($this->surveyed, $this->removed, $this->left, $this->said, $backups, $this->stillGoing);
+        return new self($this->surveyed, $this->removed, $this->left, $this->said, $backups, $this->stillGoing, $this->uncopied);
     }
 
     /** The same, with each scheduled run that goes on after the services were stopped. */
     public function goingOn(TheRunsStillGoing $runs): self
     {
-        return new self($this->surveyed, $this->removed, $this->left, $this->said, $this->backups, $runs);
+        return new self($this->surveyed, $this->removed, $this->left, $this->said, $this->backups, $runs, $this->uncopied);
     }
 
     /** Each scheduled run that goes on until it ends by itself. */
@@ -84,6 +85,18 @@ final readonly class WhereTakingItOffGot
     public function backups(): TheBackupsThatStay
     {
         return $this->backups ?? TheBackupsThatStay::none();
+    }
+
+    /** The same, with no copy made of the configuration it destroyed. */
+    public function withoutACopy(): self
+    {
+        return new self($this->surveyed, $this->removed, $this->left, $this->said, $this->backups, $this->stillGoing, uncopied: true);
+    }
+
+    /** Whether it destroyed configuration no copy was made of. */
+    public function madeNoCopy(): bool
+    {
+        return $this->uncopied;
     }
 
     /** Whether this is a reading, which is the only answer a removal can be agreed against. */

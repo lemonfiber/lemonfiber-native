@@ -22,6 +22,8 @@ final readonly class AMoveAsShown
      * @param list<ALineOfTheSurvey> $lines          what it came to, or would come to
      * @param list<ALineOfTheSurvey> $copyFirst      what it copies before anything is opened, said before the yes
      * @param string                 $agreeSaid      the catalogue key for the yes, or empty where there is nothing to agree to
+     * @param list<string>           $notCopied      each path no copy holds, because no file was there
+     * @param bool                   $madeNoCopy     whether it went on without any copy
      */
     public function __construct(
         public string $stanceSaid,
@@ -31,5 +33,7 @@ final readonly class AMoveAsShown
         public array $lines,
         public array $copyFirst,
         public string $agreeSaid,
+        public array $notCopied = [],
+        public bool $madeNoCopy = false,
     ) {}
 }

@@ -65,6 +65,8 @@ return [
             // Een vervanging die de stack heeft uitgevoerd terwijl iets wat het
             // vervangt nog draait: nooit gedaan genoemd.
             'applied_still_running' => 'Niet klaar: iets wat het vervangt draait nog',
+            'applied_without_a_copy' => 'Overgenomen, maar er is vooraf geen kopie gemaakt',
+            'applied_copied_in_part' => 'Overgenomen, maar niet alles is vooraf gekopieerd',
         ],
         'import' => [
             'not_run' => 'Er is nog niets overgezet: dit is wat importeren zou doen',

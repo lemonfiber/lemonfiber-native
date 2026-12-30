@@ -93,13 +93,14 @@ final readonly class HowTakingItOffReads
         $manifest = $uninstall->manifest();
         $backups = new HowTheBackupsRead()->this($uninstall->removal()->backups());
         $stillGoing = new HowRunsStillGoingRead()->these($uninstall->removal()->stillGoing());
+        $uncopied = $uninstall->removal()->madeNoCopy();
         $did = $uninstall->removal()->either(
             surveyed: static fn(): AsText => AsText::nothing(),
             rehearsed: static fn(): WhatTakingItOffDidAsShown => new WhatTakingItOffDidAsShown('uninstall.did.rehearsed', isFinished: false, gone: [], credentials: [], left: []),
             complete: fn(NamedOnTheManifest $gone, NamedOnTheManifest $credentials): WhatTakingItOffDidAsShown
-                => new WhatTakingItOffDidAsShown('uninstall.did.complete', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: [], backups: $backups, stillGoing: $stillGoing),
+                => new WhatTakingItOffDidAsShown($uncopied ? 'uninstall.did.complete_without_a_copy' : 'uninstall.did.complete', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: [], backups: $backups, stillGoing: $stillGoing, madeNoCopy: $uncopied),
             partial: fn(NamedOnTheManifest $gone, NamedOnTheManifest $credentials, WhatWasLeftBehind $left): WhatTakingItOffDidAsShown
-                => new WhatTakingItOffDidAsShown('uninstall.did.partial', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: $this->left($left), backups: $backups, stillGoing: $stillGoing),
+                => new WhatTakingItOffDidAsShown($uncopied ? 'uninstall.did.partial_without_a_copy' : 'uninstall.did.partial', isFinished: true, gone: $this->names($gone), credentials: $this->names($credentials), left: $this->left($left), backups: $backups, stillGoing: $stillGoing, madeNoCopy: $uncopied),
             something: static fn(): WhatTakingItOffDidAsShown => new WhatTakingItOffDidAsShown(TheWordsForSomethingElse::SAID, isFinished: false, gone: [], credentials: [], left: [], backups: $backups, stillGoing: $stillGoing),
         );
 

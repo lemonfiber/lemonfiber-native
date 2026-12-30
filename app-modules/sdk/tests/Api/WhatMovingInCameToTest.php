@@ -65,7 +65,7 @@ function everyMoveWithTwoOfEverything(): array
     $limit = ['what' => 'sonarr', 'because' => 'its indexers could not be read'];
 
     return [
-        'adoption' => ['project' => 'media', 'stance' => 'applied', 'upgrades' => [$upgrade, [...$upgrade, 'service' => 'radarr', 'backup_first' => false, 'refused' => true]], 'back_up' => ['/srv/sonarr', '/srv/radarr'], 'backed_up' => '/srv/copy.tar', 'not_backed_up' => [], 'rehearsed' => false],
+        'adoption' => ['project' => 'media', 'stance' => 'applied', 'upgrades' => [$upgrade, [...$upgrade, 'service' => 'radarr', 'backup_first' => false, 'refused' => true]], 'back_up' => ['/srv/sonarr', '/srv/radarr'], 'backed_up' => '/srv/copy.tar', 'not_backed_up' => ['/srv/empty', '/srv/bare'], 'rehearsed' => false],
         'import' => ['project' => 'media', 'stance' => 'applied', 'carried' => [$record, [...$record, 'name' => 'SD']], 'would_carry' => [$record, $record], 'not_carried' => [$limit, [...$limit, 'what' => 'radarr']], 'rehearsed' => false],
         'beside' => ['stance' => 'applied', 'ports' => [['service' => 'sonarr', 'from' => 8989, 'to' => 8990], ['service' => 'radarr', 'from' => 7878, 'to' => 7879]], 'written' => '/srv/beside.yml', 'rehearsed' => false],
         'replacement' => ['project' => 'media', 'stance' => 'applied', 'would_stop' => ['sonarr', 'radarr'], 'stopped' => ['sonarr', 'radarr'], 'still_running' => ['tautulli', 'bazarr'], 'agreement' => '5c3a1d20', 'rehearsed' => false],
@@ -236,7 +236,7 @@ it('refuses a field of the move itself that is missing or not what the contract 
     expect(fn(): AMove => WhatMovingInCameTo::in(aMoveSaying($kind, aMoveWith(everyMoveWithTwoOfEverything()[$kind], [$field], $said))))
         ->toThrow(MoveIsUnreadable::class, sprintf('The %s envelope has no readable `%s`', $kind, $field));
 })->with([
-    ['adoption', 'upgrades', 'absent'], ['adoption', 'back_up', 'nothing'], ['adoption', 'project', ' '], ['adoption', 'backed_up', 7],
+    ['adoption', 'upgrades', 'absent'], ['adoption', 'back_up', 'nothing'], ['adoption', 'not_backed_up', 'absent'], ['adoption', 'project', ' '], ['adoption', 'backed_up', 7],
     ['import', 'carried', 'absent'], ['import', 'would_carry', 'nothing'], ['import', 'not_carried', 'absent'], ['import', 'project', 7],
     ['beside', 'ports', 'nothing'], ['beside', 'written', ''],
     ['replacement', 'would_stop', 'absent'], ['replacement', 'stopped', 'nothing'], ['replacement', 'still_running', 'absent'], ['replacement', 'project', ''],
@@ -266,7 +266,7 @@ it('refuses a name in a list that is blank or is not a name, naming the list and
     expect(fn(): AMove => WhatMovingInCameTo::in(aMoveSaying($kind, aMoveWith(everyMoveWithTwoOfEverything()[$kind], [$list, 1], $said))))
         ->toThrow(MoveIsUnreadable::class, sprintf('Entry 1 of `%s` in the %s envelope has no readable `%s`', $list, $kind, $list));
 })->with([
-    ['adoption', 'back_up', ' '], ['replacement', 'would_stop', 7], ['replacement', 'stopped', ''], ['replacement', 'still_running', ['tautulli']],
+    ['adoption', 'back_up', ' '], ['adoption', 'not_backed_up', ' '], ['replacement', 'would_stop', 7], ['replacement', 'stopped', ''], ['replacement', 'still_running', ['tautulli']],
 ]);
 
 it('refuses a kind that is none of the four ways of moving in', function (): void {

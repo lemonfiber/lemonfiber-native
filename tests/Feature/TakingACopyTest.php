@@ -35,6 +35,7 @@ use Modules\Kernel\Api\WhatAStreamSaid;
 use Modules\Kernel\Api\WhatIsBeingCopied;
 use Modules\Kernel\Api\WhatIsCopied;
 use Modules\Kernel\Api\WhatWasHeardFromAJob;
+use Modules\Kernel\Api\WhatWasNamed;
 use Modules\Kernel\Api\WhetherItHoldsASecret;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Kernel\Api\Whose;
@@ -161,6 +162,7 @@ function everythingAboutTheCopy(HowTheCopyWent $went): array
         'wasRehearsed' => $went->wasRehearsed,
         'scope' => $went->scope instanceof AScopeAsShown ? [$went->scope->said, $went->scope->with, $went->scope->trees] : null,
         'tookSaid' => $went->tookSaid,
+        'lacks' => $went->lacks,
         'pruned' => $went->pruned,
         'prunedSaid' => $went->prunedSaid,
         'pace' => $went->pace instanceof APaceAsShown ? [$went->pace->said, $went->pace->moved->said, $went->pace->moved->filling, $went->pace->budget->said, $went->pace->budget->filling] : null,
@@ -186,6 +188,7 @@ function nothingReportedOfTheCopy(array $changed = []): array
         'wasRehearsed' => false,
         'scope' => null,
         'tookSaid' => null,
+        'lacks' => [],
         'pruned' => [],
         'prunedSaid' => null,
         'pace' => null,
@@ -324,6 +327,7 @@ it('reports what the copy covered, what it removed, its size against the minute 
         'wasRehearsed' => false,
         'scope' => ['stacks.copy.scope.whole_stack', [], []],
         'tookSaid' => 'stacks.copy.copied',
+        'lacks' => [],
         'pruned' => ['lemonfiber-20260901-0300-full', 'lemonfiber-20260902-0300-full'],
         'prunedSaid' => 'stacks.copy.removed',
         'pace' => ['stacks.copy.pace.slow', 'sizes.gibibytes', ['whole' => 1, 'tenths' => 1], 'sizes.mebibytes', ['whole' => 572, 'tenths' => 2]],
@@ -337,6 +341,30 @@ it('reports what the copy covered, what it removed, its size against the minute 
         ->and($drawn)->toContain(__('stacks.copy.holds_credentials'))
         ->and($drawn)->not->toContain(__('stacks.a_rehearsal'))
         ->and(WhatTheDeviceWouldDraw::by($screen)->offers())->toContain(__('stacks.copy.see_the_copies'));
+});
+
+it('names each part a copy holds nothing of before what it did, and never says it took the whole of it', function (WhetherItWasRehearsed $was, string $whole, string $inPart): void {
+    $report = aCopyReported(ScopeOfACopy::theWholeStack(), TheCopies::named(), brisk: true, holds: WhetherItHoldsASecret::Plain, was: $was)->lacking(WhatWasNamed::of('missing', 'sonarr', '/srv/bare'));
+    $screen = aCopyAgreedTo(aStackThatFinishedTaking($report));
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+    $whole = aLineOfTheCopy($whole, ['scope' => aLineOfTheCopy('stacks.copy.scope.whole_stack')]);
+    $expected = [aLineOfTheCopy('stacks.copy.not_copied.some'), aLineOfTheCopy('stacks.copy.not_copied.no_file_for'), 'sonarr', '/srv/bare', aLineOfTheCopy($inPart, ['scope' => aLineOfTheCopy('stacks.copy.scope.whole_stack')])];
+
+    expect(array_values(array_intersect($drawn, $expected)))->toBe($expected)
+        ->and($drawn)->not->toContain($whole)
+        ->and($drawn)->not->toContain(__('stacks.copy.not_copied.none'));
+})->with([
+    'a copy taken' => [WhetherItWasRehearsed::CarriedOut, 'stacks.copy.copied', 'stacks.copy.copied_in_part'],
+    'a rehearsal' => [WhetherItWasRehearsed::Rehearsed, 'stacks.copy.would_copy', 'stacks.copy.would_copy_in_part'],
+]);
+
+it('says nothing is missing from a copy that holds everything', function (): void {
+    $screen = aCopyAgreedTo(aStackThatFinishedTaking(aCopyReported(ScopeOfACopy::theWholeStack(), TheCopies::named(), brisk: true, holds: WhetherItHoldsASecret::Plain, was: WhetherItWasRehearsed::CarriedOut)));
+    $screen->whileItRuns();
+
+    expect($screen->lastCopy()->tookSaid)->toBe('stacks.copy.copied')
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('stacks.copy.not_copied.some'));
 });
 
 it('says a copy that removed nothing kept every other one', function (): void {

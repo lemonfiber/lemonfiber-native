@@ -76,6 +76,8 @@ return [
         'rehearsed' => 'A rehearsal: the removal was agreed to, and nothing was removed',
         'complete' => 'Everything this removal named as going is gone',
         'partial' => 'Not all of it could be removed. Each thing left is below, with how to finish it by hand',
+        'complete_without_a_copy' => 'Everything this removal named as going is gone, but no copy of the configuration was made first',
+        'partial_without_a_copy' => 'Not all of it could be removed, and no copy of the configuration was made first. Each thing left is below, with how to finish it by hand',
     ],
     'gone' => 'Gone',
     'nothing_gone' => 'Nothing went',
