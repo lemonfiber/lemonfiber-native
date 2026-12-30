@@ -292,6 +292,10 @@ final readonly class UnreadOnEnvelopesMToS
                 . 'The forms are read from `FormsEnvelope.forms`, the one answer that lists them.',
         ],
         [
+            'path' => 'StatusEnvelope.nonconforming',
+            'because' => 'Each capability a plugin is asked nothing of. The plugins screen draws the same list off `PluginsEnvelope.nonconforming`, beside the proof that clears it, and no `N` requirement asks for it on what the stack runs (`N1-R17`).',
+        ],
+        [
             'path' => 'StatusEnvelope.disturbs.stopping_after_downloads',
             'because' => 'What stopping after the downloads finish would take away. `N2-R7` offers start, stop '
                 . 'and restart, so this app has no verb this bound belongs to — and `N2-R8` states the bound on '
