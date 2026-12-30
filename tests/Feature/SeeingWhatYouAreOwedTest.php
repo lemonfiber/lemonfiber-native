@@ -176,6 +176,13 @@ it('draws a refusal as a refusal rather than as an empty reading', function (): 
         ->and($nothing->answer()->sentences)->toBe([]);
 });
 
+it('tells a member to tell whoever runs the house where the house refused or could not be read, and never that they were told', function (KindOfObstacle $kind): void {
+    $drawn = WhatTheDeviceWouldDraw::by(theOwedScreen(AMemberWhoIsOwed::met(Obstacle::of($kind))))->said();
+
+    expect(array_values(array_filter($drawn, static fn(string $line): bool => str_contains($line, 'ell whoever runs the house'))))->not->toBe([])
+        ->and(array_values(array_filter($drawn, static fn(string $line): bool => str_contains($line, 'has been told'))))->toBe([]);
+})->with([KindOfObstacle::StackRefused, KindOfObstacle::AnswerCouldNotBeRead]);
+
 it('says nothing about entitlement that the core did not say', function (): void {
     // The app implements no permission model, so what a refusal says is the
     // obstacle's own pair of keys and nothing this module wrote. Asserted as

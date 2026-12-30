@@ -404,6 +404,19 @@ it('asks for face or fingerprint alone once this phone is registered, and marks 
         ->and(array_map(static fn(APhoneKeyAsShown $key): bool => $key->isThisPhone, $screen->phoneKeys()->keys ?? []))->toBe([true, false]);
 });
 
+it('says what a key reads in the logs before one that reads or acts is made, and not of one member\'s own', function (string $scope, bool $says): void {
+    $minting = APhoneThatMints::onAnAndroidPhone();
+    $screen = theFormForAKey($minting);
+    $screen->admitting($scope);
+
+    expect(in_array(aKeysLine('stacks.mint.reads_the_logs'), WhatTheDeviceWouldDraw::by($screen)->said(), strict: true))->toBe($says)
+        ->and($minting->stack->claimed())->toBe([]);
+})->with([
+    'it reads' => ['read', true],
+    'it acts' => ['act', true],
+    'a member\'s own' => ['member', false],
+]);
+
 it('makes a key for one member of the household, chosen from those who joined', function (): void {
     $minting = APhoneThatMints::onAnAndroidPhone();
     $screen = theFormForAKey($minting);

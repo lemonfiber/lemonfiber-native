@@ -186,6 +186,7 @@ return [
             'act' => 'Read everything and do a few things',
             'member' => 'See what one member sees',
         ],
+        'reads_the_logs' => 'It reads every line the services write to their logs. The secrets lemonfiber keeps are withheld there, and the logs can still hold names, titles and addresses.',
         'for' => 'What it is for',
         'no_members' => 'Nobody in the household could be read just now, so a key for one member cannot be made.',
         'first_from_this_phone' => 'This is the first key made from this phone for this stack. The password is asked once, to register this phone; it is sent once and not kept.',
