@@ -43,22 +43,14 @@ final class Row extends Component
     /** The tone's colour for its glyph, and the platform's own where the glyph is the row's. */
     public readonly ?string $colour;
 
-    public readonly string $headline;
-
-    public readonly string $supporting;
-
-    public readonly string $trailing;
-
-    public readonly string $badge;
-
     public function __construct(
-        WhichThemeIsOnTheGlass $glass,
-        string $headline,
-        string $supporting = '',
-        string $trailing = '',
+        private readonly WhichThemeIsOnTheGlass $glass,
+        public readonly string $headline,
+        public readonly string $supporting = '',
+        public readonly string $trailing = '',
         public readonly string $tap = '',
         public readonly string $goes = '',
-        string $badge = '',
+        public readonly string $badge = '',
         string $answersTo = '',
         string $tone = '',
         string $icon = '',
@@ -67,15 +59,17 @@ final class Row extends Component
         public readonly array $carries = [],
         public readonly string $image = '',
     ) {
-        $this->headline = AsItIsRead::on($glass, $headline);
-        $this->supporting = AsItIsRead::on($glass, $supporting);
-        $this->trailing = AsItIsRead::on($glass, $trailing);
-        $this->badge = AsItIsRead::on($glass, $badge);
-        $this->named = $answersTo === '' ? $this->headline : AsItIsRead::on($glass, $answersTo);
+        $this->named = $this->asRead($answersTo === '' ? $headline : $answersTo);
         $says = $tone === '' ? null : Tone::from($tone);
         $this->glyph = $icon === '' ? $says?->glyph() : $icon;
         $this->iosGlyph = $iosIcon === '' ? $says?->iosGlyph() : $iosIcon;
         $this->colour = $icon === '' ? $says?->colour()->in($glass->whose()) : null;
+    }
+
+    /** One of its texts as the person looking is shown it. */
+    public function asRead(string $said): string
+    {
+        return AsItIsRead::on($this->glass, $said);
     }
 
     public function render(): View

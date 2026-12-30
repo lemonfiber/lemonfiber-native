@@ -103,15 +103,19 @@ final readonly class HowAResetReads
             ? ['stacks.reset.putting_back', 'stacks.reset.no_outcome', 'stacks.reset.refused']
             : ['stacks.reset.asking', 'stacks.reset.no_preview', 'stacks.reset.refused_preview'];
 
+        $putBack = $everythingWentBack ? 'stacks.reset.put_back' : 'stacks.reset.put_back_in_part';
+        $changedNothing = $everythingWentBack ? 'stacks.reset.changed_nothing' : 'stacks.reset.nothing_went_back';
+        $wouldChangeNothing = $everythingWentBack ? 'stacks.reset.would_change_nothing' : 'stacks.reset.nothing_would_go_back';
+
         [$heading, $files, $noFile, $noLine, $connections, $noConnection, $nothing] = $carriedOut
             ? [
-                $everythingWentBack ? 'stacks.reset.put_back' : 'stacks.reset.put_back_in_part',
+                $putBack,
                 'stacks.reset.reverted_files',
                 'stacks.reset.reverted_no_file',
                 'stacks.reset.differed_in_no_line',
                 'stacks.reset.reverted_connections',
                 'stacks.reset.reverted_no_connection',
-                $everythingWentBack ? 'stacks.reset.changed_nothing' : 'stacks.reset.nothing_went_back',
+                $changedNothing,
             ]
             : [
                 'stacks.reset.a_preview',
@@ -120,7 +124,7 @@ final readonly class HowAResetReads
                 'stacks.reset.differs_in_no_line',
                 'stacks.reset.would_revert_connections',
                 'stacks.reset.would_revert_no_connection',
-                $everythingWentBack ? 'stacks.reset.would_change_nothing' : 'stacks.reset.nothing_would_go_back',
+                $wouldChangeNothing,
             ];
 
         return new AResetAsWorded(
