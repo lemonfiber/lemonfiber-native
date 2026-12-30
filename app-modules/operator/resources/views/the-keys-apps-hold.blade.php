@@ -86,6 +86,8 @@
                         <x-design::note>{{ __('stacks.mint.no_members') }}</x-design::note>
                     @endforelse
                 </x-design::chips>
+            @else
+                <x-design::note>{{ __('stacks.mint.reads_the_logs') }}</x-design::note>
             @endif
 
             <x-design::body>{{ __('stacks.mint.for') }}</x-design::body>

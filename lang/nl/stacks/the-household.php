@@ -178,6 +178,7 @@ return [
             'act' => 'Alles lezen en een paar dingen doen',
             'member' => 'Zien wat één lid ziet',
         ],
+        'reads_the_logs' => 'Hij leest elke regel die de services in hun logs schrijven. De geheimen die lemonfiber bewaart worden daar weggelaten, en in de logs kunnen nog steeds namen, titels en adressen staan.',
         'for' => 'Waarvoor hij is',
         'no_members' => 'Niemand in het huishouden kon nu worden gelezen, dus een sleutel voor één lid kan niet worden gemaakt.',
         'first_from_this_phone' => 'Dit is de eerste sleutel die deze telefoon voor deze stack maakt. Het wachtwoord wordt één keer gevraagd, om deze telefoon te registreren; het wordt één keer verstuurd en niet bewaard.',
