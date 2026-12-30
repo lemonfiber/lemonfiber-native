@@ -6,6 +6,8 @@ namespace Modules\Design\View\Components;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
+use Modules\Design\Api\WhichThemeIsOnTheGlass;
+use Modules\Design\View\ReadsItsSlot;
 
 use function view;
 
@@ -17,8 +19,13 @@ use function view;
  */
 final class Note extends Component
 {
+    use ReadsItsSlot;
+
     /** @param string $answersTo what a screen reader says for it, where that is not what it shows */
-    public function __construct(public readonly string $answersTo = '') {}
+    public function __construct(WhichThemeIsOnTheGlass $glass, public readonly string $answersTo = '')
+    {
+        $this->glass = $glass;
+    }
 
     public function render(): View
     {

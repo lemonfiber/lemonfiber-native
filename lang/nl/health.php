@@ -101,6 +101,7 @@ return [
     'slow_heading' => 'Traag, niet vastgelopen',
     'slow_explained' => 'Deze bewegen nog. Ze hebben tijd nodig, geen oplossing.',
     'checked_nothing' => 'Er is niets gecontroleerd, dus hoe de stack ervoor staat is niet bekend.',
+    'none_in_this_family' => 'Dit rapport bevat geen controle van deze groep.',
     'alerts_may_be_missing' => 'Er kunnen meldingen ontbreken van terwijl je weg was.',
     'repair_refused' => 'De stack heeft die reparatie geweigerd: :reason',
     'what_it_says_underneath' => 'Wat de controle meldde',

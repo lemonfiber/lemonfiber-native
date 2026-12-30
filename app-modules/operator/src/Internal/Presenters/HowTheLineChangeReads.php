@@ -14,6 +14,7 @@ use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheLineAsChanged;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatADownloadClientSaid;
+use Modules\Kernel\Api\WhatTheClientsMadeOfIt;
 use Modules\Kernel\Api\WhatTheLineRunDid;
 use Modules\Kernel\Api\WhereALiftStands;
 use Modules\Kernel\Api\WhyTheWorkEnded;
@@ -40,8 +41,6 @@ final readonly class HowTheLineChangeReads
     private const string EXPIRED = 'stacks.line_change.lift.expired.%s';
 
     /** What a client's download is headed with. */
-    private const string NOT_KEPT = 'stacks.line_change.did.not_kept';
-
     private const string DOWN = 'stacks.line_change.direction.down';
 
     /** What a client's upload is headed with. */
@@ -104,13 +103,28 @@ final readonly class HowTheLineChangeReads
         return new TheLineChangeTurnedOutToBe(
             stands: WhereTheWorkStands::answered(),
             change: new TheLineChangeAsShown(
-                didSaid: $report->did() === WhatTheLineRunDid::Applied && ! $report->everyClientKeepsToIt() ? self::NOT_KEPT : $report->did()->saidOnTheScreen(),
+                didSaid: $this->did($report),
                 mayBeApplied: $report->did() === WhatTheLineRunDid::Rehearsed,
                 line: new HowTheLineReads()->this($report->line(), $now),
                 clients: $clients,
                 lift: $this->lift($report->lift()),
             ),
         );
+    }
+
+    /** What the run is headed with: a change by what the clients made of it, since a run that wrote says nothing of whether each took it. */
+    private function did(TheLineAsChanged $report): string
+    {
+        if ($report->did() !== WhatTheLineRunDid::Applied) {
+            return $report->did()->saidOnTheScreen();
+        }
+
+        return match ($report->atTheClients()) {
+            WhatTheClientsMadeOfIt::Unanswered => 'stacks.line_change.did.unanswered',
+            WhatTheClientsMadeOfIt::Missed => 'stacks.line_change.did.missed',
+            WhatTheClientsMadeOfIt::Stopped => 'stacks.line_change.did.stopped',
+            WhatTheClientsMadeOfIt::Kept => $report->did()->saidOnTheScreen(),
+        };
     }
 
     private function lift(WhereALiftStands $lift): ?ALiftAsShown

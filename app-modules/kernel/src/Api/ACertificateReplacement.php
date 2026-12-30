@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_all;
 use function trim;
 
 /**
@@ -69,5 +70,11 @@ final readonly class ACertificateReplacement
     public function landed(): bool
     {
         return $this->settled === WhereAReplacementSettled::Replaced;
+    }
+
+    /** Whether every holder has the new one, or is to be given it on its own. */
+    public function reachesEveryHolder(): bool
+    {
+        return array_all([...$this->holders], static fn(AHolderReached $holder): bool => $holder->reach() === HowFarAHolderWasReached::Updated || $holder->reach() === HowFarAHolderWasReached::Pending);
     }
 }

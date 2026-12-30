@@ -6,6 +6,8 @@ namespace Modules\Design\View\Components;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
+use Modules\Design\Api\WhichThemeIsOnTheGlass;
+use Modules\Design\Internal\AsItIsRead;
 use Modules\Design\View\Prominence;
 
 use function view;
@@ -22,8 +24,11 @@ final class Action extends Component
 
     public readonly string $variant;
 
+    public readonly string $label;
+
     public function __construct(
-        public readonly string $label,
+        WhichThemeIsOnTheGlass $glass,
+        string $label,
         public readonly string $tap = '',
         public readonly string $goes = '',
         public readonly bool $disabled = false,
@@ -32,7 +37,8 @@ final class Action extends Component
         /** @var array<string, mixed> what the screen it opens is handed, besides the route */
         public readonly array $carries = [],
     ) {
-        $this->named = $answersTo === '' ? $label : $answersTo;
+        $this->label = AsItIsRead::on($glass, $label);
+        $this->named = $answersTo === '' ? $this->label : AsItIsRead::on($glass, $answersTo);
         $this->variant = Prominence::from($tone)->variant();
     }
 

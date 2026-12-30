@@ -7,6 +7,7 @@ namespace Modules\Design\View\Components;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use Modules\Design\Api\WhichThemeIsOnTheGlass;
+use Modules\Design\Internal\AsItIsRead;
 use Modules\Design\View\Tone;
 
 use function view;
@@ -42,14 +43,22 @@ final class Row extends Component
     /** The tone's colour for its glyph, and the platform's own where the glyph is the row's. */
     public readonly ?string $colour;
 
+    public readonly string $headline;
+
+    public readonly string $supporting;
+
+    public readonly string $trailing;
+
+    public readonly string $badge;
+
     public function __construct(
         WhichThemeIsOnTheGlass $glass,
-        public readonly string $headline,
-        public readonly string $supporting = '',
-        public readonly string $trailing = '',
+        string $headline,
+        string $supporting = '',
+        string $trailing = '',
         public readonly string $tap = '',
         public readonly string $goes = '',
-        public readonly string $badge = '',
+        string $badge = '',
         string $answersTo = '',
         string $tone = '',
         string $icon = '',
@@ -58,7 +67,11 @@ final class Row extends Component
         public readonly array $carries = [],
         public readonly string $image = '',
     ) {
-        $this->named = $answersTo === '' ? $headline : $answersTo;
+        $this->headline = AsItIsRead::on($glass, $headline);
+        $this->supporting = AsItIsRead::on($glass, $supporting);
+        $this->trailing = AsItIsRead::on($glass, $trailing);
+        $this->badge = AsItIsRead::on($glass, $badge);
+        $this->named = $answersTo === '' ? $this->headline : AsItIsRead::on($glass, $answersTo);
         $says = $tone === '' ? null : Tone::from($tone);
         $this->glyph = $icon === '' ? $says?->glyph() : $icon;
         $this->iosGlyph = $iosIcon === '' ? $says?->iosGlyph() : $iosIcon;

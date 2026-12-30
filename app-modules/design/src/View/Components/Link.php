@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use Modules\Design\Api\ThemeToken;
 use Modules\Design\Api\WhichThemeIsOnTheGlass;
+use Modules\Design\Internal\AsItIsRead;
 
 use function view;
 
@@ -25,18 +26,21 @@ final class Link extends Component
 
     public readonly string $colour;
 
+    public readonly string $label;
+
     /**
      * @param array<string, string> $carries what the road hands the screen it opens, besides the route
      */
     public function __construct(
         WhichThemeIsOnTheGlass $glass,
-        public readonly string $label,
+        string $label,
         public readonly string $tap = '',
         public readonly string $goes = '',
         string $answersTo = '',
         public readonly array $carries = [],
     ) {
-        $this->named = $answersTo === '' ? $label : $answersTo;
+        $this->label = AsItIsRead::on($glass, $label);
+        $this->named = $answersTo === '' ? $this->label : AsItIsRead::on($glass, $answersTo);
         $this->colour = ThemeToken::Muted->in($glass->whose());
     }
 

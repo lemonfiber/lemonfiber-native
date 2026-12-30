@@ -26,12 +26,15 @@ final readonly class BothDirectionsHeld
         return $this->up;
     }
 
-    /** Whether the client keeps to what it was given both ways. */
-    public function keepsToBoth(): bool
+    /** Whether both are said in words this app has. */
+    public function isKnown(): bool
     {
-        return ! $this->down->verdict()->isAMiss()
-            && ! $this->up->verdict()->isAMiss()
-            && $this->down->verdict() !== WhatALimitCameTo::Something
-            && $this->up->verdict() !== WhatALimitCameTo::Something;
+        return $this->down->verdict() !== WhatALimitCameTo::Something && $this->up->verdict() !== WhatALimitCameTo::Something;
+    }
+
+    /** Whether the client does not do what it was asked one way or the other. */
+    public function misses(): bool
+    {
+        return $this->down->verdict()->isAMiss() || $this->up->verdict()->isAMiss();
     }
 }

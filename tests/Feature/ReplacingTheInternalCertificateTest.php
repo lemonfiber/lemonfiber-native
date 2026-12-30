@@ -396,3 +396,17 @@ it('draws what replacing it says while it runs, apart from ending a grant', func
         ->and($screen->whatItSays(CredentialsFollowed::TheGrantChange)->newest)->toBeNull()
         ->and($screen->awaitsAnOutcome(CredentialsFollowed::TheGrantChange))->toBeFalse();
 });
+
+it('never says plainly that it was replaced where a service that uses it was not given the new one', function (HowFarAHolderWasReached $reach, string $headed): void {
+    $came = theReplacementSettled(WhereAReplacementSettled::Replaced, 'Jellyfin serves the new certificate', theDigestAfter(), AHolderReached::said('the decline service', HowFarAHolderWasReached::Updated, ''), AHolderReached::said('the request gate', $reach, 'it reads the new one when it is started next'));
+    $screen = theReplacementReadOn(AStackThatReplacesItsCertificate::answering(WhatBecameOfTheWork::answered(theReplacementAsRead()), WhatBecameOfTheWork::answered($came)));
+    $screen->agreeToReplace();
+    $screen->whileItRuns();
+    $either = [aLineAboutTheCertificate('stacks.credentials.replace.in_part'), aLineAboutTheCertificate(WhereAReplacementSettled::Replaced->saidOnTheScreen())];
+
+    expect(array_values(array_intersect($either, WhatTheDeviceWouldDraw::by($screen)->said())))->toBe([aLineAboutTheCertificate($headed)]);
+})->with([
+    'one was not reached' => [HowFarAHolderWasReached::Failed, 'stacks.credentials.replace.in_part'],
+    'one answered in a word this app has none for' => [HowFarAHolderWasReached::Something, 'stacks.credentials.replace.in_part'],
+    'one is given it on its own' => [HowFarAHolderWasReached::Pending, WhereAReplacementSettled::Replaced->saidOnTheScreen()],
+]);

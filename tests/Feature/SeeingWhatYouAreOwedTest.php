@@ -583,3 +583,14 @@ it('reads the ways on a frame of their own, after the frame that read what they 
         ->and($screen->waitsForTheNextFrame())->toBeFalse()
         ->and($second)->toContain(__('household.told.heading'));
 });
+
+it('keeps the line ends of the reason whoever runs the house wrote, and folds every sentence the stack wrote', function (): void {
+    $screen = theOwedScreen(AMemberWhoIsOwed::owedAndAsking(
+        Sentences::of(Sentence::of("Your limit:\n  two a month.")),
+        Requested::of(Wanted::turnedDown(RequestId::named('2'), 'Robin', 'Solaris', KindOfRequest::Something, Size::unknown(), TurnedDown::because("Not this month.\nAsk again in May."))),
+    ), whose: Whose::member('robin'));
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())
+        ->toContain("Not this month.\nAsk again in May.")
+        ->toContain('Your limit: two a month.');
+});

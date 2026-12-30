@@ -103,6 +103,7 @@ return [
     'slow_heading' => 'Slow, not stuck',
     'slow_explained' => 'These are still moving. They need time, not a fix.',
     'checked_nothing' => 'Nothing was checked, so how the stack stands is not known.',
+    'none_in_this_family' => 'This report holds no check of this family.',
     'alerts_may_be_missing' => 'Some alerts raised while you were away may be missing.',
     'repair_refused' => 'The stack refused that repair: :reason',
     'what_it_says_underneath' => 'What the check reported',

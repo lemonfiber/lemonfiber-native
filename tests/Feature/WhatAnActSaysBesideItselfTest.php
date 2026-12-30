@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use function __;
+use function app;
 use function array_search;
 use function expect;
 use function in_array;
 use function it;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
+use Modules\Design\Api\WhichThemeIsOnTheGlass;
+use Modules\Design\Api\WhoseTheme;
 use Modules\Kernel\Api\AMoveInPlace;
 use Modules\Kernel\Api\AnInstallAStartOffers;
 use Modules\Kernel\Api\APluginId;
@@ -48,6 +51,7 @@ use function sprintf;
 
 use Tests\Support\AStepLeftUnsettled;
 use Tests\Support\Fakes\AStackThatSupervises;
+use Tests\Support\Fakes\AThemeOnTheGlass;
 use Tests\Support\TheThingScreenOfTheShed;
 use Tests\Support\WhatAMachineRuns;
 use Tests\Support\WhatAResetSays;
@@ -220,6 +224,7 @@ it('says a stop whose command failed as failed, and never as carried out', funct
 });
 
 it('draws each line a failed command wrote on its own, with the spaces it wrote', function (): void {
+    app()->instance(WhichThemeIsOnTheGlass::class, AThemeOnTheGlass::showing(WhoseTheme::Operator));
     $wrote = "NAME      STATUS\n\nsonarr    Exited (1)";
     $came = WhatStartingThemCameTo::failing($wrote);
     $drawn = TheThingScreenOfTheShed::whatStartingSonarrDrew(TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done($came))));

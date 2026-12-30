@@ -6,6 +6,8 @@ namespace Modules\Design\View\Components;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
+use Modules\Design\Api\WhichThemeIsOnTheGlass;
+use Modules\Design\Internal\AsItIsRead;
 
 use function view;
 
@@ -17,14 +19,18 @@ final class Chip extends Component
 {
     public readonly string $named;
 
+    public readonly string $label;
+
     public function __construct(
-        public readonly string $label,
+        WhichThemeIsOnTheGlass $glass,
+        string $label,
         public readonly string $tap,
         public readonly bool $chosen = false,
         string $answersTo = '',
         public readonly bool $disabled = false,
     ) {
-        $this->named = $answersTo === '' ? $label : $answersTo;
+        $this->label = AsItIsRead::on($glass, $label);
+        $this->named = $answersTo === '' ? $this->label : AsItIsRead::on($glass, $answersTo);
     }
 
     public function render(): View

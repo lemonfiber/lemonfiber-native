@@ -70,7 +70,7 @@ final readonly class HowAReplacementReads
             replacement: new AReplacementAsShown(
                 reading: $replacement->isAReading(),
                 landed: $replacement->landed(),
-                settledSaid: $replacement->settledAt()->saidOnTheScreen(),
+                settledSaid: $replacement->landed() && ! $replacement->reachesEveryHolder() ? 'stacks.credentials.replace.in_part' : $replacement->settledAt()->saidOnTheScreen(),
                 said: $replacement->said(),
                 holders: $this->holders($replacement),
                 inForce: $came->held()->theInternalCertificateInForce()->atAGlance(),
@@ -117,6 +117,7 @@ final readonly class HowAReplacementReads
     {
         return match (true) {
             $replacement->isAReading() => Tone::Attention,
+            $replacement->landed() && ! $replacement->reachesEveryHolder() => Tone::Trouble,
             $replacement->landed() => Tone::Fine,
             default => Tone::Unknown,
         };
