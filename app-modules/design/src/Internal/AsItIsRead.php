@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Design\Internal;
 
 use Modules\Design\Api\WhichThemeIsOnTheGlass;
-use Modules\Design\Api\WhoseTheme;
 use Modules\Kernel\Api\OnOneLine;
 
 /**
@@ -19,9 +18,6 @@ final readonly class AsItIsRead
 {
     public static function on(WhichThemeIsOnTheGlass $glass, string $said): string
     {
-        return match ($glass->whose()) {
-            WhoseTheme::Operator => $said,
-            WhoseTheme::Member => OnOneLine::of($said)->text,
-        };
+        return $glass->whose()->readsOnOneLine() ? OnOneLine::of($said)->text : $said;
     }
 }

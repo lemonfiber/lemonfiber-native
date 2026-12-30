@@ -18,4 +18,10 @@ enum WhoseTheme: string
 
     /** The operator's: the web console's language on a phone, on ink with hairline rules. */
     case Operator = 'operator';
+
+    /** Whether a text is read on one line in it: an operator reads one as it was sent, since a path or a command says something with its spaces. */
+    public function readsOnOneLine(): bool
+    {
+        return $this === self::Member;
+    }
 }
