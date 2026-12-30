@@ -25,19 +25,19 @@
             <x-design::body>{{ __($volume->standsSaid) }}</x-design::body>
 
             @if ($volume->free !== null)
-                <x-design::note>{{ __('stacks.room.free', ['figure' => $volume->free->figure, 'unit' => __($volume->free->unit)]) }}</x-design::note>
+                <x-design::note>{{ __('stacks.room.free', ['size' => __($volume->free->said, $volume->free->filling)]) }}</x-design::note>
             @else
                 <x-design::note>{{ __('stacks.room.free_unread') }}</x-design::note>
             @endif
 
             @if ($volume->limit !== null)
-                <x-design::note>{{ __('stacks.room.limit', ['figure' => $volume->limit->figure, 'unit' => __($volume->limit->unit)]) }}</x-design::note>
+                <x-design::note>{{ __('stacks.room.limit', ['size' => __($volume->limit->said, $volume->limit->filling)]) }}</x-design::note>
             @endif
 
-            <x-design::note>{{ __('stacks.room.committed', ['figure' => $volume->committed->figure, 'unit' => __($volume->committed->unit)]) }}</x-design::note>
+            <x-design::note>{{ __('stacks.room.committed', ['size' => __($volume->committed->said, $volume->committed->filling)]) }}</x-design::note>
 
             @if ($volume->projected !== null)
-                <x-design::note>{{ __('stacks.room.projected', ['figure' => $volume->projected->figure, 'unit' => __($volume->projected->unit)]) }}</x-design::note>
+                <x-design::note>{{ __('stacks.room.projected', ['size' => __($volume->projected->said, $volume->projected->filling)]) }}</x-design::note>
             @endif
 
             {{-- A network share answers with what it was last told, so its
@@ -61,8 +61,8 @@
         @forelse ($this->answer()->account as $line)
             <x-design::row
                 :headline="__($line->aboutSaid, ['tree' => $line->tree])"
-                :supporting="$line->unshared === null ? __($line->costsSaid) : __('stacks.room.unshared', ['figure' => $line->unshared->figure, 'unit' => __($line->unshared->unit)]) . ' · ' . __($line->costsSaid)"
-                :trailing="__('stacks.room.occupies', ['figure' => $line->occupies->figure, 'unit' => __($line->occupies->unit)])"
+                :supporting="$line->unshared === null ? __($line->costsSaid) : __('stacks.room.unshared', ['size' => __($line->unshared->said, $line->unshared->filling)]) . ' · ' . __($line->costsSaid)"
+                :trailing="__('stacks.room.occupies', ['size' => __($line->occupies->said, $line->occupies->filling)])"
             />
         @empty
             <x-design::row :headline="__('stacks.room.nothing_accounted')" />
@@ -76,7 +76,7 @@
         @forelse ($this->answer()->offered as $category)
             <x-design::row
                 :headline="__($category->aboutSaid)"
-                :trailing="__('stacks.room.occupies', ['figure' => $category->size->figure, 'unit' => __($category->size->unit)])"
+                :trailing="__('stacks.room.occupies', ['size' => __($category->size->said, $category->size->filling)])"
             />
             @if ($category->about !== null)
                 <x-design::action
@@ -101,7 +101,7 @@
     @forelse ($this->answer()->downloads as $download)
         <x-design::card>
             <x-design::strong>{{ $download->name }}</x-design::strong>
-            <x-design::note>{{ __('stacks.room.takes', ['figure' => $download->size->figure, 'unit' => __($download->size->unit)]) }}</x-design::note>
+            <x-design::note>{{ __('stacks.room.takes', ['size' => __($download->size->said, $download->size->filling)]) }}</x-design::note>
             <x-design::body>{{ __($download->standingSaid) }}</x-design::body>
 
             @if ($download->ratioSaid !== '')

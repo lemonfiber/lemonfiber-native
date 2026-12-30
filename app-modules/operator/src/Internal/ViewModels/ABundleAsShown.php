@@ -16,7 +16,7 @@ use Modules\Operator\Internal\Presenters\AgoAsShown;
 final readonly class ABundleAsShown
 {
     /**
-     * @param int                $bytes        how large the file is, or would be
+     * @param ASizeAsShown       $size         how large the file is, or would be
      * @param string             $whereSaid    the catalogue key for where it went, or would go
      * @param string             $where        the path on the stack's machine, blank where the stack named none
      * @param string             $window       how much of each service's logs it takes, in the stack's words
@@ -29,7 +29,7 @@ final readonly class ABundleAsShown
      * @param string             $stack        the version of the stack it was taken from
      */
     public function __construct(
-        public int $bytes,
+        public ASizeAsShown $size,
         public string $whereSaid,
         public string $where,
         public string $window,

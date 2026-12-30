@@ -102,10 +102,10 @@
     <x-design::section :label="__('metrics.store.title')">
         <x-design::note>{{ __('metrics.store.kept_for', ['days' => $this->answer()->keepDays]) }}</x-design::note>
         @if ($this->answer()->held !== null)
-            <x-design::body>{{ __('metrics.store.holds', ['figure' => $this->answer()->held->figure, 'unit' => __($this->answer()->held->unit)]) }}</x-design::body>
+            <x-design::body>{{ __('metrics.store.holds', ['size' => __($this->answer()->held->said, $this->answer()->held->filling)]) }}</x-design::body>
         @endif
         @if ($this->answer()->projected !== null)
-            <x-design::body>{{ __('metrics.store.projected', ['figure' => $this->answer()->projected->figure, 'unit' => __($this->answer()->projected->unit)]) }}</x-design::body>
+            <x-design::body>{{ __('metrics.store.projected', ['size' => __($this->answer()->projected->said, $this->answer()->projected->filling)]) }}</x-design::body>
         @endif
     </x-design::section>
 

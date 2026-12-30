@@ -102,7 +102,7 @@ final readonly class HowTheMetricsRead
     {
         $big = HowBig::of($bytes);
 
-        return new ASizeAsShown(figure: $big->figure, unit: $big->said);
+        return new ASizeAsShown($big->said, $big->filling);
     }
 
     private function without(HowTheReadingWent $went): TheMetricsAsShown

@@ -128,15 +128,19 @@ function theRoomScreen(
 function roomSize(string $key, int $bytes): string
 {
     $big = HowBig::of($bytes);
-    $said = __($key, ['figure' => $big->figure, 'unit' => roomWords($big->said)]);
+    $said = __($key, ['size' => roomWords($big->said, $big->filling)]);
 
     return is_string($said) ? $said : throw new LogicException(sprintf('`%s` names a group of lines, not a sentence', $key));
 }
 
-/** One line of the catalogue, refused where the key names a group of them. */
-function roomWords(string $key): string
+/**
+ * One line of the catalogue, refused where the key names a group of them.
+ *
+ * @param array<string, int> $with
+ */
+function roomWords(string $key, array $with = []): string
 {
-    $said = __($key);
+    $said = __($key, $with);
 
     return is_string($said) ? $said : throw new LogicException(sprintf('`%s` names a group of lines, not a unit', $key));
 }

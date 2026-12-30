@@ -13,6 +13,7 @@ use Modules\Kernel\Api\TurnedDown;
 use Modules\Kernel\Api\Waiting;
 use Modules\Kernel\Api\Wanted;
 use Modules\Operator\Internal\AsText;
+use Modules\Operator\Internal\ViewModels\ASizeAsShown;
 use Modules\Operator\Internal\ViewModels\WhatOneRequestSays;
 
 use function sprintf;
@@ -99,8 +100,7 @@ final readonly class HowARequestReads
                 standing: $standing,
                 wantsADecision: $wantsADecision,
                 sizeSaid: 'household.size_measured',
-                sizeFigure: HowBig::of($bytes)->figure,
-                sizeUnit: HowBig::of($bytes)->said,
+                size: new ASizeAsShown(HowBig::of($bytes)->said, HowBig::of($bytes)->filling),
                 refusedReason: $reason,
                 refusedAt: $at,
                 untitled: $untitled,
@@ -117,8 +117,7 @@ final readonly class HowARequestReads
                 standing: $standing,
                 wantsADecision: $wantsADecision,
                 sizeSaid: 'household.size_guessed',
-                sizeFigure: HowBig::of($bytes)->figure,
-                sizeUnit: HowBig::of($bytes)->said,
+                size: new ASizeAsShown(HowBig::of($bytes)->said, HowBig::of($bytes)->filling),
                 refusedReason: $reason,
                 refusedAt: $at,
                 untitled: $untitled,
@@ -135,8 +134,7 @@ final readonly class HowARequestReads
                 standing: $standing,
                 wantsADecision: $wantsADecision,
                 sizeSaid: 'household.size_unknown',
-                sizeFigure: 0,
-                sizeUnit: '',
+                size: null,
                 refusedReason: $reason,
                 refusedAt: $at,
                 untitled: $untitled,

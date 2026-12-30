@@ -10,6 +10,7 @@ use Modules\Kernel\Api\AMomentAsWritten;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\AWrittenBundle;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\HowBig;
 use Modules\Kernel\Api\HowTheBundleIsGoing;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\KindOfObstacle;
@@ -36,6 +37,7 @@ use Modules\Operator\Internal\Screens\AskingForHelpHere;
 use Modules\Operator\Internal\TheOnlyJob;
 use Modules\Operator\Internal\ViewModels\ABundleAsShown;
 use Modules\Operator\Internal\ViewModels\APieceAsShown;
+use Modules\Operator\Internal\ViewModels\ASizeAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheBundleWent;
 use Modules\Operator\Internal\ViewModels\WhereTheWorkStands;
 use Modules\Wayfinding\Internal\TheMenu;
@@ -324,7 +326,7 @@ it('draws the description whole, what it reveals and what is missing among it, a
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
     expect($screen->answer()->bundle)->toEqual(new ABundleAsShown(
-        bytes: 48_213,
+        size: new ASizeAsShown(HowBig::of(48_213)->said, HowBig::of(48_213)->filling),
         whereSaid: 'stacks.help.would_go',
         where: WhatABundleSays::WOULD_GO,
         window: 'the last 200 lines of each service',
@@ -343,7 +345,7 @@ it('draws the description whole, what it reveals and what is missing among it, a
         ->and($screen->answer()->refused)->toBeNull()
         ->and($drawn->said())->toContain(__('stacks.help.described'))
         ->and($drawn->said())->toContain(__('stacks.help.would_go', ['path' => WhatABundleSays::WOULD_GO]))
-        ->and($drawn->said())->toContain(trans_choice('stacks.help.bytes', 48_213))
+        ->and($drawn->said())->toContain('47.1 KiB')
         ->and($drawn->said())->toContain(__('stacks.help.taken', ['when' => trans_choice('health.ago.days', 1), 'lemonfiber' => '1.4.0', 'stack' => '2026.09']))
         ->and($drawn->said())->toContain(__('stacks.help.reveals', ['name' => 'SONARR_URL']))
         ->and($drawn->said())->toContain('the last 200 lines of each service')

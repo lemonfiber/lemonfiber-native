@@ -29,7 +29,7 @@
         <x-operator::refused-in-its-words :refused="$this->done()->refused" />
         <x-operator::action :label="__('stacks.let_go.see_the_room')" :goes="$this->goes()->to(AStacksScreen::Room)" />
     @elseif ($this->done()->returned !== null)
-        <x-operator::emphasis>{{ __('stacks.give_back.returned', ['figure' => $this->done()->returned->figure, 'unit' => __($this->done()->returned->unit)]) }}</x-operator::emphasis>
+        <x-operator::emphasis>{{ __('stacks.give_back.returned', ['size' => __($this->done()->returned->said, $this->done()->returned->filling)]) }}</x-operator::emphasis>
         <x-design::body>{{ trans_choice('stacks.give_back.went', $this->done()->went, ['count' => $this->done()->went]) }}</x-design::body>
 
         {{-- Each item left behind, by the stack's reason and never by where
@@ -68,7 +68,7 @@
 
         <x-operator::entry>
             <x-design::body>{{ __($this->answer()->category->aboutSaid) }}</x-design::body>
-            <x-operator::note>{{ __('stacks.room.takes', ['figure' => $this->answer()->category->size->figure, 'unit' => __($this->answer()->category->size->unit)]) }}</x-operator::note>
+            <x-operator::note>{{ __('stacks.room.takes', ['size' => __($this->answer()->category->size->said, $this->answer()->category->size->filling)]) }}</x-operator::note>
             <x-operator::note>{{ trans_choice('stacks.give_back.files', $this->answer()->category->files, ['count' => $this->answer()->category->files]) }}</x-operator::note>
         </x-operator::entry>
 

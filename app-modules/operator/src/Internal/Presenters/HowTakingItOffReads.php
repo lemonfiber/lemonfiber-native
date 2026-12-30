@@ -245,7 +245,7 @@ final readonly class HowTakingItOffReads
     {
         $big = HowBig::of($bytes);
 
-        return new ASizeAsShown(figure: $big->figure, unit: $big->said);
+        return new ASizeAsShown($big->said, $big->filling);
     }
 
     /** A state with neither a reading nor a removal in it. */

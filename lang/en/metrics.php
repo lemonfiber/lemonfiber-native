@@ -65,7 +65,7 @@ return [
     'store' => [
         'title' => 'Store',
         'kept_for' => 'Up to :days days are kept.',
-        'holds' => 'It holds :figure :unit.',
-        'projected' => 'At the last week\'s pace it will hold :figure :unit.',
+        'holds' => 'It holds :size.',
+        'projected' => 'At the last week\'s pace it will hold :size.',
     ],
 ];

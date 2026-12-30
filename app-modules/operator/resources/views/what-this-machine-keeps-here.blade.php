@@ -149,7 +149,7 @@
                 @if ($this->howForgettingIsGoing()->takes->onlyBackups !== null)
                     <x-design::notice>
                         <x-design::strong>{{ __('stacks.forget.only_backups') }}</x-design::strong>
-                        <x-design::body>{{ trans_choice('uninstall.backups.stay', $this->howForgettingIsGoing()->takes->onlyBackups->archives, ['figure' => $this->howForgettingIsGoing()->takes->onlyBackups->size->figure, 'unit' => __($this->howForgettingIsGoing()->takes->onlyBackups->size->unit)]) }}</x-design::body>
+                        <x-design::body>{{ trans_choice('uninstall.backups.stay', $this->howForgettingIsGoing()->takes->onlyBackups->archives, ['size' => __($this->howForgettingIsGoing()->takes->onlyBackups->size->said, $this->howForgettingIsGoing()->takes->onlyBackups->size->filling)]) }}</x-design::body>
                         <x-design::verbatim>{{ $this->howForgettingIsGoing()->takes->onlyBackups->where }}</x-design::verbatim>
                     </x-design::notice>
                 @endif

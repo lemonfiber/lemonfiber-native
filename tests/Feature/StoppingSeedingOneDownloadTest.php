@@ -63,7 +63,7 @@ function aSizeLetGo(string $key, int $bytes): string
 {
     $big = HowBig::of($bytes);
 
-    return aLineOfLettingGo($key, ['figure' => $big->figure, 'unit' => aLineOfLettingGo($big->said)]);
+    return aLineOfLettingGo($key, ['size' => aLineOfLettingGo($big->said, $big->filling)]);
 }
 
 /** The machine a download is let go on. */
@@ -170,7 +170,7 @@ function everythingLettingGoShows(HowLettingItGoWent $went): array
         'hasEnded' => $went->stands->hasEnded(),
         'wasRehearsed' => $went->wasRehearsed,
         'name' => $went->name,
-        'size' => $went->size instanceof ASizeAsShown ? [$went->size->figure, $went->size->unit] : null,
+        'size' => $went->size instanceof ASizeAsShown ? [$went->size->said, $went->size->filling] : null,
     ];
 }
 
@@ -401,7 +401,7 @@ it('reports the download let go and the room it took', function (): void {
     $drawn = WhatTheDeviceWouldDraw::by($screen);
     $big = HowBig::of(8_000_000_000);
 
-    expect(everythingLettingGoShows($screen->done()))->toBe(nothingReportedOfLettingGo(['name' => 'Some.Film.2024', 'size' => [$big->figure, $big->said]]))
+    expect(everythingLettingGoShows($screen->done()))->toBe(nothingReportedOfLettingGo(['name' => 'Some.Film.2024', 'size' => [$big->said, $big->filling]]))
         ->and($drawn->said())->toContain(__('stacks.let_go.let_go', ['download' => 'Some.Film.2024']))
         ->and($drawn->said())->toContain(aSizeLetGo('stacks.let_go.occupied', 8_000_000_000))
         ->and($drawn->said())->not->toContain(__('stacks.a_rehearsal'))
@@ -420,7 +420,7 @@ it('labels a rehearsal as one and never reports it as room freed', function (): 
     $said = array_search(__('stacks.let_go.rehearsed', ['download' => 'Some.Film.2024']), $drawn, strict: true);
 
     // Labelled before anything else about it is said.
-    expect(everythingLettingGoShows($screen->done()))->toBe(nothingReportedOfLettingGo(['wasRehearsed' => true, 'name' => 'Some.Film.2024', 'size' => [$big->figure, $big->said]]))
+    expect(everythingLettingGoShows($screen->done()))->toBe(nothingReportedOfLettingGo(['wasRehearsed' => true, 'name' => 'Some.Film.2024', 'size' => [$big->said, $big->filling]]))
         ->and($labelled)->toBeInt()
         ->and($said)->toBeInt()
         ->and(is_int($labelled) && is_int($said) && $labelled < $said)->toBeTrue()

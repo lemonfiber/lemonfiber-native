@@ -408,7 +408,7 @@ function aBackupOfSonarrThatIs(HowTheCopyMoves $moves): AStackThatCopies
     return AStackThatCopies::holdingOpen(HowTheCopyRunningWasRead::said(WhatIsBeingCopied::running(new ACopyRunning(WhatIsCopied::Backup, ScopeOfACopy::oneService(ServiceId::called('sonarr')), aMomentOfTheBackup(-600), 536_870_912, 2_147_483_648, 'sonarr database', $moves))));
 }
 
-/** @param array<string, string> $with */
+/** @param array<string, int|string> $with */
 function aLineOfTheBackup(string $key, array $with = []): string
 {
     $said = __($key, $with);
@@ -445,7 +445,7 @@ it('draws a backup running above the copies: of what, a bar and how much of how 
 
     expect($drawn)->toContain(
         $title,
-        aLineOfTheBackup('stacks.copy.running.written', ['written' => (string) $written->figure, 'written_unit' => aLineOfTheBackup($written->said), 'whole' => (string) $whole->figure, 'whole_unit' => aLineOfTheBackup($whole->said)]),
+        aLineOfTheBackup('stacks.copy.running.written', ['written' => aLineOfTheBackup($written->said, $written->filling), 'whole' => aLineOfTheBackup($whole->said, $whole->filling)]),
         aLineOfTheBackup('stacks.copy.running.part', ['part' => 'sonarr database']),
         trans_choice('stacks.copy.running.started.minutes', 10),
         aLineOfTheBackup(HowTheCopyRunningReads::WORKING),

@@ -72,7 +72,7 @@ function aSizeGivenBack(string $key, int $bytes): string
 {
     $big = HowBig::of($bytes);
 
-    return aLineOfGivingBack($key, ['figure' => $big->figure, 'unit' => aLineOfGivingBack($big->said)]);
+    return aLineOfGivingBack($key, ['size' => aLineOfGivingBack($big->said, $big->filling)]);
 }
 
 /** The machine room is given back on. */

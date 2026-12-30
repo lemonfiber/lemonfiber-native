@@ -33,10 +33,10 @@ return [
         'none' => 'Er is geen plan gemaakt.',
         'nothing_matches' => 'Het laatste plan vond niets om te verwijderen.',
         'drawn' => 'Gemaakt :ago',
-        'reclaims' => '{1} Eén bestand, dat :figure :unit vrijmaakt|[2,*] :count bestanden, die :figure :unit vrijmaken',
+        'reclaims' => '{1} Eén bestand, dat :size vrijmaakt|[2,*] :count bestanden, die :size vrijmaken',
     ],
     'candidate' => [
-        'size' => ':figure :unit',
+        'size' => ':size',
         'evidence' => 'Laatst afgespeeld :ago · :finished',
         'none' => 'Geen bestand van deze titel is gekozen.',
         'finished' => '{0} nooit afgemaakt|{1} één keer afgemaakt|[2,*] :count keer afgemaakt',
@@ -48,7 +48,7 @@ return [
         'why' => 'Waarom: :why',
     ],
     'confirm' => [
-        'removes' => '{1} Eén bestand verwijderen en :figure :unit vrijmaken?|[2,*] :count bestanden verwijderen en :figure :unit vrijmaken?',
+        'removes' => '{1} Eén bestand verwijderen en :size vrijmaken?|[2,*] :count bestanden verwijderen en :size vrijmaken?',
         'only_this_plan' => 'Dit geldt voor het getoonde plan en geen ander. Een opnieuw gemaakt plan bevestig je opnieuw.',
         'what_stays' => 'Elke titel blijft in de lijst en wordt niet meer gezocht, en elk verzoek ervoor blijft beantwoord.',
         'remove' => 'Verwijderen',

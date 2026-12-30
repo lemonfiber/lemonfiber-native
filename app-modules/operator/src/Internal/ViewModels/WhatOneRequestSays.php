@@ -36,8 +36,7 @@ final readonly class WhatOneRequestSays
      * @param string $standing      the key for where the request stands
      * @param bool   $wantsADecision whether this one is waiting on a decision
      * @param string $sizeSaid   the key for how big it is, and how sure that is
-     * @param int    $sizeFigure  the number that key is rendered with, whole and under a thousand
-     * @param string $sizeUnit    the key for what the figure counts, or empty where there is none
+     * @param ?ASizeAsShown $size how big it is, or nothing where that is not known
      * @param string $refusedReason what they were told, where it was refused
      * @param AgoAsShown $refusedAt how long ago it was turned down, saying nothing where the stack recorded no moment
      * @param AgoAsShown $asked     how long ago it was asked for, saying nothing where the stack recorded no moment
@@ -45,18 +44,12 @@ final readonly class WhatOneRequestSays
      * @param list<string> $alsoBy    the other members this one ask is also for, by name
      * @param string       $notOffered the key said where a decision would be drawn, where its standing is a word this app has no word for, or empty
      *
-     * The refusal is two fields rather than one composed sentence, for the size
-     * pair's reason above: the reason is the stack's words and the moment is
+     * The refusal is two fields rather than one composed sentence: the reason is the stack's words and the moment is
      * the stack's words, and joining them here would put a sentence in this
      * class that no translator can reach (`L1`). Both are empty where the
      * request was not refused, and both are only ever filled with a standing of
      * `declined` — {@see \Modules\Kernel\Api\Wanted::turnedDown()} is the only
      * way such a row is built.
-     *
-     * The figure and the unit both come off one {@see \Modules\Kernel\Api\HowBig},
-     * which is the only place the bands are decided. Two ladders here — one
-     * picking the divisor and one picking the word — were one decision spelled
-     * twice, with thresholds that had to agree and nothing holding them to it.
      */
     public function __construct(
         public string $reference,
@@ -65,8 +58,7 @@ final readonly class WhatOneRequestSays
         public string $standing,
         public bool $wantsADecision,
         public string $sizeSaid,
-        public int $sizeFigure,
-        public string $sizeUnit,
+        public ?ASizeAsShown $size,
         public string $refusedReason,
         public AgoAsShown $refusedAt,
         public string $untitled,

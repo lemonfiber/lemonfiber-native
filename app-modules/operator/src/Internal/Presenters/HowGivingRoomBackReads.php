@@ -107,7 +107,7 @@ final readonly class HowGivingRoomBackReads
         return new HowGivingItBackWent(
             stands: WhereTheWorkStands::answered(),
             refused: null,
-            returned: new ASizeAsShown(figure: $big->figure, unit: $big->said),
+            returned: new ASizeAsShown($big->said, $big->filling),
             went: $report->went(),
             left: $left,
         );

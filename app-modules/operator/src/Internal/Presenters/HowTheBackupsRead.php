@@ -24,7 +24,7 @@ final readonly class HowTheBackupsRead
         return new TheBackupsAsShown(
             where: $backups->where(),
             archives: $backups->archives(),
-            size: new ASizeAsShown(figure: $big->figure, unit: $big->said),
+            size: new ASizeAsShown($big->said, $big->filling),
             newest: $backups->newest(),
             byHand: $backups->byHand(),
         );

@@ -7,12 +7,12 @@ use Modules\Kernel\Api\AFormatChoiceMade;
 use Modules\Kernel\Api\AFormatInForce;
 use Modules\Kernel\Api\APresetInForce;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\HowBig;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\OneKindUpgraded;
 use Modules\Kernel\Api\Session;
-use Modules\Kernel\Api\SizeUnit;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackIsUnidentified;
@@ -32,6 +32,7 @@ use Modules\Kernel\Api\WordsToChooseFrom;
 use Modules\Operator\Internal\Screens\ChoosingHowGood;
 use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\ViewModels\APresetAsShown;
+use Modules\Operator\Internal\ViewModels\ASizeAsShown;
 use Modules\Operator\Internal\ViewModels\AStacksWordOnAChip;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Internal\TheMenu;
@@ -91,14 +92,6 @@ function theQualityThatBecame(WhatBecameOfTheChoice $became, bool $customised = 
         WhatAChoiceMayBeMadeFrom::of(WordsToChooseFrom::under('presets', 'balanced', 'maximum'), WordsToChooseFrom::under('formats', 'lossless'), WordsToChooseFrom::under('media_types', 'tv', 'movies', 'music')),
         $became === WhatBecameOfTheChoice::Recorded ? 'What is fetched from now on, and nothing already here' : '',
     );
-}
-
-/** A unit's word, as the quality screen draws it beside a figure. */
-function aUnitOnTheQualityScreen(string $key): string
-{
-    $said = __($key);
-
-    return is_string($said) ? $said : throw new LogicException(sprintf('`%s` names a group of lines, not a unit', $key));
 }
 
 /** An upgrade covering films and television. */
@@ -500,15 +493,16 @@ it('describes upgrading kind by kind before anything is fetched, and upgrades on
 
     $screen->describe();
     $described = WhatTheDeviceWouldDraw::by($screen);
+    $big = HowBig::of(64_000_000_000);
 
     expect($described->said())->toContain(__('quality.upgrade.described'))
         ->and($described->said())->toContain(__('quality.upgrade.kind', ['kind' => 'movies', 'preset' => 'Maximum']))
         ->and($described->said())->toContain(__('quality.upgrade.kind', ['kind' => 'tv', 'preset' => 'Space-saving']))
-        ->and($described->said())->toContain(__('quality.upgrade.takes', ['figure' => 64, 'unit' => aUnitOnTheQualityScreen(SizeUnit::Gigabytes->saidOnTheScreen())]))
+        ->and($described->said())->toContain(__('quality.upgrade.takes', ['size' => '59.6 GiB']))
         ->and($described->said())->toContain(__('quality.upgrade.takes_unknown', ['why' => 'Sonarr did not answer']))
-        ->and(array_map(get_object_vars(...), $screen->upgrading->kinds ?? []))->toBe([
-            ['kind' => 'movies', 'preset' => 'Maximum', 'totalSaid' => 'quality.upgrade.takes', 'figure' => 64, 'unit' => SizeUnit::Gigabytes->saidOnTheScreen(), 'why' => '', 'askingSaid' => 'quality.asked.nothing-asked', 'detail' => ''],
-            ['kind' => 'tv', 'preset' => 'Space-saving', 'totalSaid' => 'quality.upgrade.takes_unknown', 'figure' => 0, 'unit' => '', 'why' => 'Sonarr did not answer', 'askingSaid' => 'quality.asked.nothing-asked', 'detail' => ''],
+        ->and(array_map(get_object_vars(...), $screen->upgrading->kinds ?? []))->toEqual([
+            ['kind' => 'movies', 'preset' => 'Maximum', 'totalSaid' => 'quality.upgrade.takes', 'size' => new ASizeAsShown($big->said, $big->filling), 'why' => '', 'askingSaid' => 'quality.asked.nothing-asked', 'detail' => ''],
+            ['kind' => 'tv', 'preset' => 'Space-saving', 'totalSaid' => 'quality.upgrade.takes_unknown', 'size' => null, 'why' => 'Sonarr did not answer', 'askingSaid' => 'quality.asked.nothing-asked', 'detail' => ''],
         ])
         ->and($described->offers())->toContain(__('quality.upgrade.agree'))
         ->and($described->offers())->not->toContain(__('quality.upgrade.describe'))

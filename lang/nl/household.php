@@ -93,12 +93,9 @@ return [
         'book_series' => 'Wacht altijd op jou: een hele boekenreeks',
     ],
     'reference' => 'Referentie :reference',
-    'size_measured' => ':size :unit',
-    'size_guessed' => 'Ongeveer :size :unit',
+    'size_measured' => ':size',
+    'size_guessed' => 'Ongeveer :size',
     'size_unknown' => 'Grootte nog onbekend',
-    'megabytes' => 'MB',
-    'gigabytes' => 'GB',
-    'terabytes' => 'TB',
     // A waiting request is approvable and refusable from here, and the sentence
     // is part of turning one down rather than something beside it.
     'approve' => 'Goedkeuren',

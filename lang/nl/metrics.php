@@ -65,7 +65,7 @@ return [
     'store' => [
         'title' => 'Opslag',
         'kept_for' => 'Tot :days dagen worden bewaard.',
-        'holds' => 'Hij bevat :figure :unit.',
-        'projected' => 'In het tempo van de afgelopen week zal hij :figure :unit bevatten.',
+        'holds' => 'Hij bevat :size.',
+        'projected' => 'In het tempo van de afgelopen week zal hij :size bevatten.',
     ],
 ];

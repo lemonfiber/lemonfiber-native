@@ -171,17 +171,17 @@ function aSizeOnTheUninstallScreen(int $bytes): ASizeAsShown
 {
     $big = HowBig::of($bytes);
 
-    return new ASizeAsShown(figure: $big->figure, unit: $big->said);
+    return new ASizeAsShown($big->said, $big->filling);
 }
 
 /**
  * A size as drawn, as a row two sizes can be compared by, or nothing where none is drawn.
  *
- * @return list<int|string>|null
+ * @return array{string, array<string, int>}|null
  */
 function aSizeHeldOnTheUninstallScreen(?ASizeAsShown $size): ?array
 {
-    return $size instanceof ASizeAsShown ? [$size->figure, $size->unit] : null;
+    return $size instanceof ASizeAsShown ? [$size->said, $size->filling] : null;
 }
 
 /**
@@ -196,12 +196,12 @@ function aLineOnTheUninstallScreen(string $key, array $with = []): string
     return is_string($said) ? $said : '';
 }
 
-/** The words the screen draws for a figure in bytes, under a catalogue key taking `figure` and `unit`. */
+/** The words the screen draws for a figure in bytes, under a catalogue key taking `size`. */
 function aSizeSaidOnTheUninstallScreen(string $key, int $bytes): string
 {
     $size = aSizeOnTheUninstallScreen($bytes);
 
-    return aLineOnTheUninstallScreen($key, ['figure' => $size->figure, 'unit' => aLineOnTheUninstallScreen($size->unit)]);
+    return aLineOnTheUninstallScreen($key, ['size' => aLineOnTheUninstallScreen($size->said, $size->filling)]);
 }
 
 /** Whether the first line is drawn above the second, both being drawn. */
@@ -427,7 +427,7 @@ it('names what is not lemonfiber\'s apart, and what it cannot take with whether 
     $foreign = aSizeOnTheUninstallScreen(2_147_483_648);
 
     expect($said)->toContain(__('uninstall.foreign_is'))
-        ->and($said)->toContain(trans_choice('uninstall.foreign_line', 12, ['at' => 'photos', 'figure' => $foreign->figure, 'unit' => aLineOnTheUninstallScreen($foreign->unit)]))
+        ->and($said)->toContain(trans_choice('uninstall.foreign_line', 12, ['at' => 'photos', 'size' => aLineOnTheUninstallScreen($foreign->said, $foreign->filling)]))
         ->and($said)->toContain(__('uninstall.outside_is'))
         ->and($said)->toContain(__('uninstall.was_found'))
         ->and($said)->toContain(__('uninstall.not_found'))
@@ -501,7 +501,7 @@ it('names the backups that stay before the yes and in what it came to: where, ho
     $screen->whileItRuns();
     $after = WhatTheDeviceWouldDraw::by($screen)->said();
     $size = aSizeOnTheUninstallScreen(1_073_741_824);
-    $line = static fn(int $archives): string => trans_choice('uninstall.backups.stay', $archives, ['figure' => $size->figure, 'unit' => __($size->unit)]);
+    $line = static fn(int $archives): string => trans_choice('uninstall.backups.stay', $archives, ['size' => __($size->said, $size->filling)]);
     $everything = [__('uninstall.backups.heading'), '/srv/lemonfiber/backups', __('uninstall.backups.hold_credentials'), __('uninstall.backups.restore'), '/srv/lemonfiber/backups/two.tar', 'rm -r /srv/lemonfiber/backups'];
 
     expect($before)->toContain($line(2), ...$everything)

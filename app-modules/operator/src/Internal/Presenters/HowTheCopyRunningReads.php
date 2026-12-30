@@ -100,6 +100,6 @@ final readonly class HowTheCopyRunningReads
     {
         $big = HowBig::of($bytes);
 
-        return new ASizeAsShown(figure: $big->figure, unit: $big->said);
+        return new ASizeAsShown($big->said, $big->filling);
     }
 }

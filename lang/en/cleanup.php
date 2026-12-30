@@ -33,10 +33,10 @@ return [
         'none' => 'No plan is drawn.',
         'nothing_matches' => 'The last plan found nothing to remove.',
         'drawn' => 'Drawn :ago',
-        'reclaims' => '{1} One file, giving back :figure :unit|[2,*] :count files, giving back :figure :unit',
+        'reclaims' => '{1} One file, giving back :size|[2,*] :count files, giving back :size',
     ],
     'candidate' => [
-        'size' => ':figure :unit',
+        'size' => ':size',
         'evidence' => 'Last played :ago · :finished',
         'none' => 'No file of this title was chosen.',
         'finished' => '{0} never finished|{1} finished once|[2,*] finished :count times',
@@ -48,7 +48,7 @@ return [
         'why' => 'Why: :why',
     ],
     'confirm' => [
-        'removes' => '{1} Remove one file, giving back :figure :unit?|[2,*] Remove :count files, giving back :figure :unit?',
+        'removes' => '{1} Remove one file, giving back :size?|[2,*] Remove :count files, giving back :size?',
         'only_this_plan' => 'This covers the plan shown and no other. A plan drawn again is confirmed again.',
         'what_stays' => 'Each title stays listed and is no longer looked for, and every request for it stays answered.',
         'remove' => 'Remove them',

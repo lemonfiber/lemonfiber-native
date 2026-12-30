@@ -33,16 +33,16 @@ return [
         'path' => 'On the disk',
         'job' => 'Background job',
     ],
-    'takes' => 'Takes :figure :unit',
+    'takes' => 'Takes :size',
     'size_unread' => 'How much room it takes could not be read',
     'holds_a_credential' => 'Holds a credential, which removing it destroys. Its value is never shown here',
     'kept' => 'Kept, and why',
     'nothing_kept' => 'Nothing is kept back',
-    'frees' => 'What goes takes :figure :unit. What is kept is not counted',
-    'frees_as_read' => 'What could be read of what goes takes :figure :unit. What is kept is not counted, and what could not be read is not either',
+    'frees' => 'What goes takes :size. What is kept is not counted',
+    'frees_as_read' => 'What could be read of what goes takes :size. What is kept is not counted, and what could not be read is not either',
     'foreign' => 'Not lemonfiber\'s',
     'foreign_is' => 'These are under the data location and lemonfiber did not put them there. They are not counted as lemonfiber\'s, and the data location is not removed as one tree while they are there',
-    'foreign_line' => '{1} :at: one file, :figure :unit|[0,*] :at: :count files, :figure :unit',
+    'foreign_line' => '{1} :at: one file, :size|[0,*] :at: :count files, :size',
     'nothing_foreign' => 'Nothing here belongs to anybody else',
     'coming' => 'Still coming down',
     'coming_line' => ':name, :progress% of the way',
@@ -67,7 +67,7 @@ return [
         'stop' => 'Stop everything',
         'services' => 'Remove the services',
         'configuration' => 'Remove the configuration',
-        'media' => 'Remove the library and the downloads: :figure :unit',
+        'media' => 'Remove the library and the downloads: :size',
     ],
 
     // What the removal did.
@@ -93,7 +93,7 @@ return [
     // The backups a removal leaves, said before the yes and after it.
     'backups' => [
         'heading' => 'Your backups stay',
-        'stay' => '{0} No backup, :figure :unit in this folder:|{1} One backup, :figure :unit, in this folder:|[2,*] :count backups, :figure :unit, in this folder:',
+        'stay' => '{0} No backup, :size in this folder:|{1} One backup, :size, in this folder:|[2,*] :count backups, :size, in this folder:',
         'hold_credentials' => 'They hold passwords, so keep them as safe as the stack itself.',
         'restore' => 'After a new install, this one can be put back on the computer lemonfiber runs on:',
         'for_good' => 'To remove them for good:',

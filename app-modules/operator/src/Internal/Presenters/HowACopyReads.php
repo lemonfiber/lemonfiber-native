@@ -106,7 +106,7 @@ final readonly class HowACopyReads
     {
         $big = HowBig::of($bytes);
 
-        return new ASizeAsShown(figure: $big->figure, unit: $big->said);
+        return new ASizeAsShown($big->said, $big->filling);
     }
 
     /** A state with no report to draw. */

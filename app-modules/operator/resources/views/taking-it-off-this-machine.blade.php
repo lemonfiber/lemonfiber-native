@@ -119,7 +119,7 @@
                 <x-design::body>{{ $line->what }}</x-design::body>
                 <x-operator::note>{{ __($line->sortSaid) }}</x-operator::note>
                 @if ($line->size !== null)
-                    <x-operator::note>{{ __('uninstall.takes', ['figure' => $line->size->figure, 'unit' => __($line->size->unit)]) }}</x-operator::note>
+                    <x-operator::note>{{ __('uninstall.takes', ['size' => __($line->size->said, $line->size->filling)]) }}</x-operator::note>
                 @else
                     <x-operator::note>{{ __('uninstall.size_unread') }}</x-operator::note>
                 @endif
@@ -131,9 +131,9 @@
             <x-operator::note>{{ __('uninstall.nothing_going') }}</x-operator::note>
         @endforelse
         @if ($this->answer()->reading->isComplete)
-            <x-design::body>{{ __('uninstall.frees', ['figure' => $this->answer()->reading->frees->figure, 'unit' => __($this->answer()->reading->frees->unit)]) }}</x-design::body>
+            <x-design::body>{{ __('uninstall.frees', ['size' => __($this->answer()->reading->frees->said, $this->answer()->reading->frees->filling)]) }}</x-design::body>
         @else
-            <x-design::body>{{ __('uninstall.frees_as_read', ['figure' => $this->answer()->reading->frees->figure, 'unit' => __($this->answer()->reading->frees->unit)]) }}</x-design::body>
+            <x-design::body>{{ __('uninstall.frees_as_read', ['size' => __($this->answer()->reading->frees->said, $this->answer()->reading->frees->filling)]) }}</x-design::body>
         @endif
 
         {{-- What is kept, apart from what goes and not counted in it. --}}
@@ -156,7 +156,7 @@
             <x-operator::note>{{ __('uninstall.foreign_is') }}</x-operator::note>
         @endif
         @forelse ($this->answer()->reading->foreign as $foreign)
-            <x-design::body>{{ trans_choice('uninstall.foreign_line', $foreign->files, ['at' => $foreign->at, 'figure' => $foreign->size->figure, 'unit' => __($foreign->size->unit)]) }}</x-design::body>
+            <x-design::body>{{ trans_choice('uninstall.foreign_line', $foreign->files, ['at' => $foreign->at, 'size' => __($foreign->size->said, $foreign->size->filling)]) }}</x-design::body>
         @empty
             <x-operator::note>{{ __('uninstall.nothing_foreign') }}</x-operator::note>
         @endforelse
@@ -217,20 +217,20 @@
             @if ($this->answer()->reading->coming !== [])
                 <x-operator::note>{{ __('uninstall.interrupts') }}</x-operator::note>
                 <x-operator::offered-action
-                    :label="__('uninstall.wait', ['agree' => __($this->answer()->reading->agreeSaid, ['figure' => $this->answer()->reading->frees->figure, 'unit' => __($this->answer()->reading->frees->unit)])])"
+                    :label="__('uninstall.wait', ['agree' => __($this->answer()->reading->agreeSaid, ['size' => __($this->answer()->reading->frees->said, $this->answer()->reading->frees->filling)])])"
                     tap="waitThenGo()"
                     :offer="$this->offered(TakingItOff::TakeItOff)"
                     :disabled="$this->stillToAcknowledge()"
                 />
                 <x-operator::offered-action
-                    :label="__('uninstall.go_ahead_now', ['agree' => __($this->answer()->reading->agreeSaid, ['figure' => $this->answer()->reading->frees->figure, 'unit' => __($this->answer()->reading->frees->unit)])])"
+                    :label="__('uninstall.go_ahead_now', ['agree' => __($this->answer()->reading->agreeSaid, ['size' => __($this->answer()->reading->frees->said, $this->answer()->reading->frees->filling)])])"
                     tap="goAhead()"
                     :offer="$this->offered(TakingItOff::TakeItOff)"
                     :disabled="$this->stillToAcknowledge()"
                 />
             @else
                 <x-operator::offered-action
-                    :label="__($this->answer()->reading->agreeSaid, ['figure' => $this->answer()->reading->frees->figure, 'unit' => __($this->answer()->reading->frees->unit)])"
+                    :label="__($this->answer()->reading->agreeSaid, ['size' => __($this->answer()->reading->frees->said, $this->answer()->reading->frees->filling)])"
                     tap="goAhead()"
                     :offer="$this->offered(TakingItOff::TakeItOff)"
                     :disabled="$this->stillToAcknowledge()"

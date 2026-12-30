@@ -66,7 +66,7 @@ const WHEN_A_COPY_IS_LISTED = 1_790_305_200;
 /**
  * One line of the catalogue, as text, for filling another.
  *
- * @param array<string, string> $with
+ * @param array<string, int|string> $with
  */
 function aLineOfPuttingBack(string $key, array $with = []): string
 {
@@ -658,7 +658,7 @@ it('draws a restore running as a backup running is drawn: how much of how much, 
     expect($running->read())->toBe(1)
         ->and($drawn)->toContain(
             __('stacks.copy.running.what.restore', ['scope' => aLineOfPuttingBack('stacks.copy.scope.whole_stack')]),
-            __('stacks.copy.running.written', ['written' => (string) $written->figure, 'written_unit' => aLineOfPuttingBack($written->said), 'whole' => (string) $whole->figure, 'whole_unit' => aLineOfPuttingBack($whole->said)]),
+            __('stacks.copy.running.written', ['written' => aLineOfPuttingBack($written->said, $written->filling), 'whole' => aLineOfPuttingBack($whole->said, $whole->filling)]),
             __('stacks.copy.running.part', ['part' => 'sonarr database']),
             trans_choice('stacks.copy.running.stalled.minutes', 7),
         );

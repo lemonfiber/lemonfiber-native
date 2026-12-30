@@ -50,7 +50,7 @@ return [
         'unmeasured' => 'Nothing has measured the line',
         'monthly_cap' => 'Monthly cap',
         // Nought is a cap, and drawn as one.
-        'capped_at' => ':figure :unit a month',
+        'capped_at' => ':size a month',
         'cap' => [
             'pause' => 'Reaching it stops fetching until the month turns over',
             'throttle' => 'Reaching it slows fetching so what is half-finished can finish',
@@ -184,7 +184,6 @@ return [
         'would_go' => 'It would be written to :path',
         'written_at' => 'It is on the machine at :path',
         'would_go_unsaid' => 'The stack does not say where it would be written',
-        'bytes' => '{1} One byte|[0,*] :count bytes',
         'taken' => 'Taken :when, by lemonfiber :lemonfiber, from stack :stack',
         'missing' => 'Not collected: :what',
         'nothing_missing' => 'Everything was collected',
