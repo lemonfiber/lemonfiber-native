@@ -46,4 +46,16 @@ enum InvitationField: string implements NamesAWireField
 
     /** Why the invitation carries no join link, in the stack's words, where it said. */
     case Unjoinable = 'unjoinable';
+
+    /** Until when the personal link is good. */
+    case LinkUntil = 'link_until';
+
+    /** Whether what is typed on the personal link's page is encrypted on its way. */
+    case Encrypted = 'encrypted';
+
+    /** Each place a reset signed somebody out of, or could not. */
+    case SignedOut = 'signed_out';
+
+    /** The place one of those is about. */
+    case Place = 'place';
 }

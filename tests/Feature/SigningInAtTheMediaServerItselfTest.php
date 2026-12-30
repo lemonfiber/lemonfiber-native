@@ -7,6 +7,7 @@ use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AMember;
 use Modules\Kernel\Api\AnAddressToHand;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
@@ -25,6 +26,7 @@ use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AShareSheetThatWasOffered;
 use Tests\Support\Fakes\AStackThatInvites;
+use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
 
@@ -56,6 +58,7 @@ function theInvitingScreenOf(AStackThatInvites $inviting, ?ACodeOfWhatItWasGiven
         new AppsSettingsThatOpen(),
         AroundThePhone::listening(),
         AJobThatSays::nothing(),
+        FrozenClock::at(Instant::atEpochSeconds(1798466400)),
     );
     $screen->setParams(['stack' => $stack->id()->stored()]);
 

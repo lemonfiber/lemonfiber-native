@@ -27,7 +27,7 @@ final readonly class UnreadOnThePersonalLink
         ],
         [
             'path' => 'HouseholdEnvelope.members[].link_until',
-            'because' => 'Until when somebody\'s link is good, for `InvitationEnvelope.link`\'s reason.',
+            'because' => 'Until when somebody\'s link is good, for `HouseholdEnvelope.members[].way_in`\'s reason.',
         ],
         [
             'path' => 'HouseholdEnvelope.members[].locked',
@@ -46,24 +46,12 @@ final readonly class UnreadOnThePersonalLink
             'because' => 'The one-time code. It is answered only to an act that asked for one, and the app asks for none.',
         ],
         [
+            'path' => 'InvitationEnvelope.decline',
+            'because' => 'Where somebody can decline the invitation. The page the personal link opens declines it too, and that link is what is handed over.',
+        ],
+        [
             'path' => 'InvitationEnvelope.with_code',
             'because' => 'Whether a one-time code was asked for. The app asks for none, so the answer is always that it was not.',
-        ],
-        [
-            'path' => 'InvitationEnvelope.encrypted',
-            'because' => 'Whether what is typed on the personal link\'s page is encrypted, for `InvitationEnvelope.link`\'s reason.',
-        ],
-        [
-            'path' => 'InvitationEnvelope.link',
-            'because' => 'The personal link. The invitation the app hands over carries the media server\'s address and the join link.',
-        ],
-        [
-            'path' => 'InvitationEnvelope.link_until',
-            'because' => 'Until when the personal link is good, for `InvitationEnvelope.link`\'s reason.',
-        ],
-        [
-            'path' => 'InvitationEnvelope.signed_out',
-            'because' => 'Where a reset signed somebody out and where not. The screen says of a reset that the password is taken off, which is `standing`.',
         ],
     ];
 }

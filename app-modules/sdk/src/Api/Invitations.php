@@ -25,6 +25,7 @@ use Modules\Kernel\Api\WhoWasTakenBack;
 use Modules\Sdk\Api\Fields\InvitationField;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\Revealed;
+use Modules\Sdk\Internal\TheWayInSent;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 use SensitiveParameter;
@@ -67,6 +68,7 @@ final readonly class Invitations
         $invitation = self::rehearsed($data)
             ? AnInvitation::rehearsed($toHand, $standing, $linked, $withdrawn, $suspended)
             : AnInvitation::carriedOut($toHand, $standing, $linked, $withdrawn, $suspended);
+        $invitation = $invitation->lettingInBy(TheWayInSent::in($data))->signingOut(TheWayInSent::signedOut($data));
 
         if (! array_key_exists(WireField::Applied->value, $data) || $data[WireField::Applied->value] === null) {
             return $invitation;
