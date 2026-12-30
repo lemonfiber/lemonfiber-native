@@ -106,7 +106,9 @@ it('draws the name and port it answers on, and the certificate it presents besid
             __('served.replacing'),
         )
         ->and(array_count_values($said)[$pinned])->toBe(2)
-        ->and($said)->not->toContain(__('served.pin.different'), __('served.self_signed'), __('served.cut'));
+        ->and($said)->not->toContain(__('served.pin.different'))
+        ->and($said)->not->toContain(__('served.self_signed'))
+        ->and($said)->not->toContain(__('served.cut'));
 });
 
 it('says the certificate is not the one this phone pins, in the comparable form of each', function (): void {
@@ -116,7 +118,8 @@ it('says the certificate is not the one this phone pins, in the comparable form 
         AtAGlance::of(Fingerprint::of(str_repeat('c', Fingerprint::CHARACTERS)))->shown(),
         AtAGlance::of(TheHealthScreenOfTheLoft::theStackBeingLookedAt()->presents())->shown(),
         __('served.pin.different'),
-    )->and($said)->not->toContain(__('served.pin.same'), str_repeat('c', Fingerprint::CHARACTERS));
+    )->and($said)->not->toContain(__('served.pin.same'))
+        ->and($said)->not->toContain(str_repeat('c', Fingerprint::CHARACTERS));
 });
 
 it('draws a subject holding markup and written-out control characters as the plain text it is, and says it was cut short', function (): void {
@@ -133,7 +136,8 @@ it('says a certificate that signed itself was signed by itself, and an unencrypt
     expect($selfSigned)->toContain(__('served.self_signed'))
         ->and($selfSigned)->not->toContain('CN=House CA,O=Home')
         ->and($plain)->toContain('8080', __('served.no_name'), __('served.encrypted.no'), __('served.network.no'), __('served.plain'))
-        ->and($plain)->not->toContain(__('served.certificate'), __('served.pin.held'));
+        ->and($plain)->not->toContain(__('served.certificate'))
+        ->and($plain)->not->toContain(__('served.pin.held'));
 });
 
 it('says when the certificate became valid ahead of now and that it has expired', function (): void {

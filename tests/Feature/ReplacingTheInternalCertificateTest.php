@@ -239,7 +239,8 @@ it('replaces it on a yes carrying the reading\'s offer, and says replaced only w
             aLineAboutTheCertificate('stacks.credentials.replace.in_force', ['glance' => theCertificateAtAGlance(theDigestAfter())]),
             aLineAboutTheCertificate('stacks.credentials.certificate.not_the_pairing'),
         )
-        ->and($drawn->offers())->not->toContain(aLineAboutTheCertificate('stacks.credentials.replace.agree'), aLineAboutTheCertificate('stacks.credentials.replace.again'));
+        ->and($drawn->offers())->not->toContain(aLineAboutTheCertificate('stacks.credentials.replace.agree'))
+        ->and($drawn->offers())->not->toContain(aLineAboutTheCertificate('stacks.credentials.replace.again'));
 
     $screen->backToTheCredentials();
 

@@ -128,7 +128,8 @@ it('draws everything the service waits for, never by value, and only the setting
         __('plugins.waiting.secret', ['secret' => 'vpn.key']),
         'vpn.provider',
     )
-        ->and($drawn->said())->not->toContain('vpn.type', 'domain')
+        ->and($drawn->said())->not->toContain('vpn.type')
+        ->and($drawn->said())->not->toContain('domain')
         ->and($drawn->offers())->toContain(__('plugins.settings.change'))
         ->and($tuning->askings())->toBe(1);
 });

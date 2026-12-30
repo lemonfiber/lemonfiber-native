@@ -219,7 +219,8 @@ it('draws every value a setting lists, each that is not a choice now with what i
         __('plugins.settings.not_a_choice_now', ['value' => 'ivpn']),
         __('plugins.settings.needs', ['setting' => 'vpn.region', 'values' => 'eu']),
     )
-        ->and($drawn->said())->not->toContain(__('plugins.settings.not_a_choice_now', ['value' => 'mullvad']), __('plugins.settings.needs', ['setting' => 'vpn.type', 'values' => 'wireguard']))
+        ->and($drawn->said())->not->toContain(__('plugins.settings.not_a_choice_now', ['value' => 'mullvad']))
+        ->and($drawn->said())->not->toContain(__('plugins.settings.needs', ['setting' => 'vpn.type', 'values' => 'wireguard']))
         ->and($drawn->offersThatWait())->toContain('pia', 'ivpn')
         ->and($drawn->offersThatWait())->not->toContain('mullvad')
         ->and($drawn->offers())->not->toContain(__('plugins.settings.value'));

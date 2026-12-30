@@ -239,7 +239,8 @@ it('writes them again or runs the proof, sends nothing more while it runs, and s
 
     expect($screen->awaitsAnOutcome())->toBeTrue()
         ->and($running->said())->toContain(aMetricsLine('metrics.now.running'))
-        ->and($running->offers())->not->toContain(aMetricsLine('metrics.now.regenerate'), aMetricsLine('metrics.now.prove'));
+        ->and($running->offers())->not->toContain(aMetricsLine('metrics.now.regenerate'))
+        ->and($running->offers())->not->toContain(aMetricsLine('metrics.now.prove'));
 
     $screen->whileItRuns();
 

@@ -95,7 +95,9 @@ it('draws nothing of a copy before the stream says one runs, and never reads it'
     $drawn = WhatTheDeviceWouldDraw::onTheThirdFrame($screen)->said();
     $screen->followTheCopy();
 
-    expect($drawn)->not->toContain(theWholeStackBeingCopied(), aLineOfTheHome(HowTheCopyRunningReads::CANNOT_TELL), aLineOfTheHome(HowTheCopyRunningReads::NONE))
+    expect($drawn)->not->toContain(theWholeStackBeingCopied())
+        ->and($drawn)->not->toContain(aLineOfTheHome(HowTheCopyRunningReads::CANNOT_TELL))
+        ->and($drawn)->not->toContain(aLineOfTheHome(HowTheCopyRunningReads::NONE))
         ->and(WhatTheDeviceWouldDraw::onTheThirdFrame($screen)->said())->not->toContain(theWholeStackBeingCopied())
         ->and($running->read())->toBe(0)
         ->and($running->asked())->toBe(1);

@@ -120,7 +120,8 @@ it('adopts only against that rehearsal, and draws an adopted value as the operat
 
     expect($wiring->asked())->toBe(['rehearse-adopting', 'after:a-rehearsal', 'adopt', 'after:an-adoption'])
         ->and($drawn->said())->toContain(__('stacks.wiring.state.adopted'))
-        ->and($drawn->said())->not->toContain(__('stacks.wiring.state.drifted'), __('stacks.wiring.rehearsed'))
+        ->and($drawn->said())->not->toContain(__('stacks.wiring.state.drifted'))
+        ->and($drawn->said())->not->toContain(__('stacks.wiring.rehearsed'))
         ->and($drawn->offers())->not->toContain(__('stacks.wiring.adopt'));
 });
 

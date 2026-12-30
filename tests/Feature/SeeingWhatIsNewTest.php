@@ -98,7 +98,9 @@ it('lists what came after, a section per kind in the order updates, requests, pr
 
     expect($order)->toBe([__('news.kind.update'), 'lemonfiber 0.18.0', __('news.kind.request'), 'Dune', __('news.kind.problem'), 'service.sonarr is wrong'])
         ->and($said)->toContain('Request · The loft')
-        ->and($said)->not->toContain('Bluey', 'lemonfiber 0.17.0', 'vpn.egress is wrong');
+        ->and($said)->not->toContain('Bluey')
+        ->and($said)->not->toContain('lemonfiber 0.17.0')
+        ->and($said)->not->toContain('vpn.egress is wrong');
 });
 
 it('shows one kind when asked, and Mark all seen clears only what is shown', function (): void {

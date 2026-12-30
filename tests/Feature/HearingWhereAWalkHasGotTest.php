@@ -62,10 +62,8 @@ it('opens the stream as a walk starts and draws the stage it says in the stack\'
             'Two indexers answered',
             __('health.walkthrough.lines_when_done'),
         )
-        ->and($drawn)->not->toContain(
-            __('health.walkthrough.stage_not_said_yet'),
-            __('health.walkthrough.stage_unheard'),
-        );
+        ->and($drawn)->not->toContain(__('health.walkthrough.stage_not_said_yet'))
+        ->and($drawn)->not->toContain(__('health.walkthrough.stage_unheard'));
 
     // A stage is what the walk is doing; a bar would say only that it was
     // doing something, so the screen has none to draw.
@@ -272,10 +270,8 @@ it('says the last stage heard, with when, and not that it could not be heard, wh
 
     expect($screen->stage()->broke)->toBeFalse()
         ->and($drawn)->toContain(__('health.walkthrough.last_at_stage', ['stage' => 'downloading', 'ago' => trans_choice('health.ago.minutes', 0)]))
-        ->and($drawn)->not->toContain(
-            __('health.walkthrough.stage_unheard'),
-            __('health.walkthrough.at_stage_now', ['stage' => 'downloading']),
-        );
+        ->and($drawn)->not->toContain(__('health.walkthrough.stage_unheard'))
+        ->and($drawn)->not->toContain(__('health.walkthrough.at_stage_now', ['stage' => 'downloading']));
 
     $screen->whileItRuns();
 

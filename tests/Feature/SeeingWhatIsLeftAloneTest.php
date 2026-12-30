@@ -186,7 +186,8 @@ it('says what stood in the way rather than an empty list', function (): void {
 
     expect([$answer->went->isSignedIn, $answer->went->met, $answer->said, $answer->howMany, $answer->areas, $answer->more])
         ->toBe([true, KindOfObstacle::StackDidNotAnswer->said(), '', 0, [], 0])
-        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('stacks.left_alone.none'), __('stacks.left_alone.not_carried'));
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('stacks.left_alone.none'))
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('stacks.left_alone.not_carried'));
 });
 
 it('does not ask a stack this phone is no longer signed into', function (): void {

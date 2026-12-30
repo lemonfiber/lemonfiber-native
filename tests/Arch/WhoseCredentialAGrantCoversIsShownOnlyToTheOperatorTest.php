@@ -25,7 +25,7 @@ it('draws no grant of a credential, nor whose it is, on any screen a member is s
         $said = (string) file_get_contents($file);
 
         foreach (WHAT_DRAWS_WHOSE_CREDENTIAL_IT_IS as $naming) {
-            expect($said)->not->toContain($naming, sprintf('%s names %s: whose credential a grant covers is shown to the operator alone.', $file, $naming));
+            expect(str_contains($said, $naming))->toBeFalse(sprintf('%s names %s: whose credential a grant covers is shown to the operator alone.', $file, $naming));
         }
     }
 });

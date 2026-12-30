@@ -457,7 +457,8 @@ it('shows each credential as set, not set or refused with the command at the mac
     expect(theDecisionOn($screen, 'INDEXER_APIKEY'))->toEqual(new ADecisionAsShown('INDEXER_APIKEY', 'the key searches are sent with', '', isSet: true, costSaid: 'decided.cost.cheap', how: HowADecisionIsChanged::AtTheMachine, goes: '', command: 'lemonfiber config set INDEXER_APIKEY <value>', standsSaid: 'decided.credential.refused', setting: null))
         ->and(theDecisionOn($screen, 'USENET_PASS')->standsSaid)->toBe('decided.credential.not_set')
         ->and($drawn->said())->toContain(__('decided.credential.refused'), __('decided.credential.not_set'), 'lemonfiber config set USENET_PASS <value>')
-        ->and($drawn->offers())->not->toContain(__('config.change_key', ['key' => 'INDEXER_APIKEY']), __('config.change_key', ['key' => 'USENET_PASS']))
+        ->and($drawn->offers())->not->toContain(__('config.change_key', ['key' => 'INDEXER_APIKEY']))
+        ->and($drawn->offers())->not->toContain(__('config.change_key', ['key' => 'USENET_PASS']))
         ->and($drawn->offers())->toContain(__('decided.copy'));
 
     $screen->change('INDEXER_APIKEY');

@@ -125,7 +125,9 @@ it('draws the two settings, says what they decide and that turning viewing histo
         __('plugins.settings.set_by_you'),
         'false',
         __('plugins.settings.default_is', ['default' => '365']),
-    )->and($drawn)->not->toContain('LEMONFIBER_DASHBOARD_SEARCH', 'https://search.example.org/?q=', __('stacks.copy.settings.of'));
+    )->and($drawn)->not->toContain('LEMONFIBER_DASHBOARD_SEARCH')
+        ->and($drawn)->not->toContain('https://search.example.org/?q=')
+        ->and($drawn)->not->toContain(__('stacks.copy.settings.of'));
 });
 
 it('keeps a member\'s session from the screen, and builds the member\'s Home in its place', function (): void {

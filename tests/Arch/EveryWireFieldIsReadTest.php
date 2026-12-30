@@ -192,7 +192,7 @@ it('names each field once, so two cases cannot describe the same wire word', fun
 
     foreach (everyWireVocabulary() as $cases) {
         foreach ($cases as $word) {
-            expect($seen)->not->toContain($word, sprintf(
+            expect(in_array($word, $seen, strict: true))->toBeFalse(sprintf(
                 '`%s` is named by two cases. The wire has one field by that name, and a reader '
                 . 'picking either of them would be right — until somebody renamed one.',
                 $word,

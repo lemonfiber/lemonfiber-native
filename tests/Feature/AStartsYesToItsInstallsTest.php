@@ -168,7 +168,8 @@ it('shows a shape this app has no word for with what it gives, offers neither it
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
     expect($drawn->said())->toContain('gluetun', __('words.something_else'), __('words.update_to_do_it'), __('plugins.granted', ['grant' => 'NET_ADMIN']), __('plugins.given', ['device' => '/dev/net/tun']))
-        ->and($drawn->offers())->not->toContain(__('plugins.approve_shape', ['service' => 'gluetun']), __('health.installs.install_and_start'));
+        ->and($drawn->offers())->not->toContain(__('plugins.approve_shape', ['service' => 'gluetun']))
+        ->and($drawn->offers())->not->toContain(__('health.installs.install_and_start'));
 
     $screen->approveTheShape(0);
     $screen->installAndStart();
@@ -222,7 +223,8 @@ it('offers no yes where an install asks an approval beyond its shapes, and says 
     $drawn = WhatTheDeviceWouldDraw::by($screen);
 
     expect($drawn->said())->toContain(__('health.installs.beyond_the_shapes'), 'gluetun')
-        ->and($drawn->offers())->not->toContain(__('health.installs.install_and_start'), __('plugins.approve_shape', ['service' => 'gluetun']));
+        ->and($drawn->offers())->not->toContain(__('health.installs.install_and_start'))
+        ->and($drawn->offers())->not->toContain(__('plugins.approve_shape', ['service' => 'gluetun']));
 
     $screen->installAndStart();
 

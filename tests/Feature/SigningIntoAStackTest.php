@@ -747,7 +747,8 @@ it('says no wait where the stack named none', function (): void {
     $screen = typedPassword(signInScreen(ADoorThatWasKnockedOn::refusing(Obstacle::of(KindOfObstacle::TooManyAttempts))), 'the-operators-password');
     $screen->offer();
 
-    expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('connection.try_again_in.minutes', ['count' => 0]), __('connection.try_again_in.seconds', ['count' => 0]));
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('connection.try_again_in.minutes', ['count' => 0]))
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('connection.try_again_in.seconds', ['count' => 0]));
 });
 
 it('lets go of the wait once the next try is offered', function (): void {

@@ -27,7 +27,7 @@ it('draws no proof a plugin owes on any screen a member is shown', function (): 
         $said = (string) file_get_contents($file);
 
         foreach (WHAT_DRAWS_THE_PROOFS_A_PLUGIN_OWES as $naming) {
-            expect($said)->not->toContain($naming, sprintf('%s names %s: the proofs a plugin owes are shown to the operator alone.', $file, $naming));
+            expect(str_contains($said, $naming))->toBeFalse(sprintf('%s names %s: the proofs a plugin owes are shown to the operator alone.', $file, $naming));
         }
     }
 });

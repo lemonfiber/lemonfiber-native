@@ -418,7 +418,8 @@ it('says beside the operator\'s own credential that a grant of it is theirs, and
         ->and($waiting->offers())->toContain(aLineAboutGrants('stacks.credentials.grants.give'))
         ->and($granted->said())->toContain(aLineAboutGrants('stacks.credentials.grants.is_yours'))
         ->and($granted->said())->not->toContain($why)
-        ->and($services->said())->not->toContain(aLineAboutGrants('stacks.credentials.grants.is_yours'), $why);
+        ->and($services->said())->not->toContain(aLineAboutGrants('stacks.credentials.grants.is_yours'))
+        ->and($services->said())->not->toContain($why);
 });
 
 it('shows a grant of the operator\'s own that the list does not hold as theirs, by its setting', function (): void {

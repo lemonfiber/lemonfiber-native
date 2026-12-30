@@ -179,7 +179,8 @@ it('a tap asks what the choice would come to, writes nothing, and draws all of i
             __('stacks.wiring.fills.leaves_unfilled', ['by' => 'tdarr', 'capability' => 'transcoder']),
             __('stacks.wiring.fills.leaves_behind', ['said' => 'the accounts Jellyfin holds', 'capability' => 'media-server']),
         )
-        ->and($drawn->said())->not->toContain(__('stacks.wiring.fills.leaves_nothing'), __('stacks.wiring.fills.leaves_nothing_behind'))
+        ->and($drawn->said())->not->toContain(__('stacks.wiring.fills.leaves_nothing'))
+        ->and($drawn->said())->not->toContain(__('stacks.wiring.fills.leaves_nothing_behind'))
         ->and($drawn->offers())->toContain(__('stacks.wiring.fills.agree'), __('stacks.wiring.fills.never_mind'))
         ->and($drawn->offers())->not->toContain(__('stacks.wiring.fills.close'));
 });

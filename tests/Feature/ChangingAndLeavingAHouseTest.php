@@ -58,7 +58,8 @@ it('opens neither asking to take the house off nor saying it could not be, until
 
     expect($profile->confirmingTheRemoval)->toBeFalse()
         ->and($profile->removalRefused)->toBeFalse()
-        ->and($drawn->said())->not->toContain(__('household.remove_house_confirm', ['house' => 'The loft']), __('household.remove_house_refused', ['house' => 'The loft']))
+        ->and($drawn->said())->not->toContain(__('household.remove_house_confirm', ['house' => 'The loft']))
+        ->and($drawn->said())->not->toContain(__('household.remove_house_refused', ['house' => 'The loft']))
         ->and($drawn->offers())->not->toContain(__('household.keep_it'));
 });
 

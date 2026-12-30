@@ -26,7 +26,7 @@ it('draws no plugin\'s images on any screen a member is shown', function (): voi
         $said = (string) file_get_contents($file);
 
         foreach (WHAT_DRAWS_A_PLUGINS_IMAGES as $naming) {
-            expect($said)->not->toContain($naming, sprintf('%s names %s: a plugin\'s images are shown to the operator alone.', $file, $naming));
+            expect(str_contains($said, $naming))->toBeFalse(sprintf('%s names %s: a plugin\'s images are shown to the operator alone.', $file, $naming));
         }
     }
 });

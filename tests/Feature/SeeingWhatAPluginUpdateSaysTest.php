@@ -322,7 +322,8 @@ it('names what a start left outside its fence, left over and cut off, and what t
 });
 
 it('says nothing was left where a start left nothing', function (): void {
-    expect(whatAStartDrew(WhatElseAVerbSaid::nothing()))->not->toContain(__('health.left.outside_fence'), __('health.left.over'));
+    expect(whatAStartDrew(WhatElseAVerbSaid::nothing()))->not->toContain(__('health.left.outside_fence'))
+        ->and(whatAStartDrew(WhatElseAVerbSaid::nothing()))->not->toContain(__('health.left.over'));
 });
 
 it('says every line about a plugin update in every language', function (string $locale): void {
@@ -330,7 +331,9 @@ it('says every line about a plugin update in every language', function (string $
 
     foreach ([HowAMoveInPlaceReads::WOULD_UPDATE, HowAMoveInPlaceReads::CAN_UPDATE, HowAMoveInPlaceReads::WILL_NOT_UPDATE, HowAMoveInPlaceReads::UPDATED, HowAMoveInPlaceReads::NOT_UPDATED, HowAMoveInPlaceReads::GUARD_WOULD_UPDATE] as $said) {
         expect(aPluginLine($said, ['plugin' => 'plugin-seerr', 'from' => '0.19.2']))->toContain('plugin-seerr', '0.19.2')
-            ->and(aPluginLine($said, ['plugin' => 'plugin-seerr', 'from' => '0.19.2']))->not->toContain(':plugin', ':from', 'updates.');
+            ->and(aPluginLine($said, ['plugin' => 'plugin-seerr', 'from' => '0.19.2']))->not->toContain(':plugin')
+            ->and(aPluginLine($said, ['plugin' => 'plugin-seerr', 'from' => '0.19.2']))->not->toContain(':from')
+            ->and(aPluginLine($said, ['plugin' => 'plugin-seerr', 'from' => '0.19.2']))->not->toContain('updates.');
     }
 })->with(['en', 'nl']);
 

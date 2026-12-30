@@ -733,9 +733,11 @@ it('says a paced copy is slowed on purpose to the limit and a stalled one is stu
     $stalled = WhatTheDeviceWouldDraw::onTheSecondFrame(theCopyingScreen(aCopyStillBeingTaken(), running: AStackThatCopies::holdingOpen(aCopyRunningThatIs(HowTheCopyMoves::stalled(aMomentOfTheCopy(-420))))))->said();
 
     expect($paced)->toContain(aCopySlowedTo(52_428_800))
-        ->and($paced)->not->toContain(aCopyStuckFor(7), aLineOfTheCopy(HowTheCopyRunningReads::WORKING))
+        ->and($paced)->not->toContain(aCopyStuckFor(7))
+        ->and($paced)->not->toContain(aLineOfTheCopy(HowTheCopyRunningReads::WORKING))
         ->and($stalled)->toContain(aCopyStuckFor(7))
-        ->and($stalled)->not->toContain(aCopySlowedTo(52_428_800), aLineOfTheCopy(HowTheCopyRunningReads::WORKING));
+        ->and($stalled)->not->toContain(aCopySlowedTo(52_428_800))
+        ->and($stalled)->not->toContain(aLineOfTheCopy(HowTheCopyRunningReads::WORKING));
 });
 
 it('says no copy is running where the stack says none is', function (): void {
@@ -746,7 +748,9 @@ it('says it cannot tell, drawing neither working nor stalled, where the stack gi
     $drawn = WhatTheDeviceWouldDraw::onTheSecondFrame(theCopyingScreen(aCopyStillBeingTaken(), running: AStackThatCopies::holdingOpen(HowTheCopyRunningWasRead::refused(Obstacle::of(KindOfObstacle::AnswerCouldNotBeRead)))))->said();
 
     expect($drawn)->toContain(aLineOfTheCopy(HowTheCopyRunningReads::CANNOT_TELL))
-        ->and($drawn)->not->toContain(aLineOfTheCopy(HowTheCopyRunningReads::WORKING), aCopyStuckFor(7), aLineOfTheCopy(HowTheCopyRunningReads::NONE));
+        ->and($drawn)->not->toContain(aLineOfTheCopy(HowTheCopyRunningReads::WORKING))
+        ->and($drawn)->not->toContain(aCopyStuckFor(7))
+        ->and($drawn)->not->toContain(aLineOfTheCopy(HowTheCopyRunningReads::NONE));
 });
 
 it('takes what the stream says in place of what it read, and cannot tell once the stream no longer vouches for it', function (): void {
@@ -797,7 +801,9 @@ it('never asks with a member\'s session, nor without one, and draws nothing of a
         ->and($running->asked())->toBe(0)
         ->and($shown)->toBeNull()
         ->and($screen->copyIsShown)->toBeFalse()
-        ->and($drawn)->not->toContain(aLineOfTheCopy(HowTheCopyRunningReads::CANNOT_TELL), aLineOfTheCopy(HowTheCopyRunningReads::NONE), aLineOfTheCopy('navigation.menu.copies_run'));
+        ->and($drawn)->not->toContain(aLineOfTheCopy(HowTheCopyRunningReads::CANNOT_TELL))
+        ->and($drawn)->not->toContain(aLineOfTheCopy(HowTheCopyRunningReads::NONE))
+        ->and($drawn)->not->toContain(aLineOfTheCopy('navigation.menu.copies_run'));
 })->with(['a member\'s session' => true, 'no session' => false]);
 
 it('lets go of the copy\'s stream when nobody can see the screen, and when the screen stops', function (): void {

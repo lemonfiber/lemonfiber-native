@@ -98,7 +98,8 @@ it('carries back the offer the reading named, and says a proof that held cleared
 
     expect($extending->asked())->toBe(['list', 'read proving:tdarr', 'after:j-1', sprintf('prove:tdarr:%s', APluginAsItArrives::AGREEMENT)])
         ->and($said)->toContain(aLineAboutProving('plugins.proved_it'), aLineAboutProving('plugins.nothing_kept_against_it'))
-        ->and($said)->not->toContain(aLineAboutProving('plugins.proof_reading'), aLineAboutProving('plugins.not_proved'));
+        ->and($said)->not->toContain(aLineAboutProving('plugins.proof_reading'))
+        ->and($said)->not->toContain(aLineAboutProving('plugins.not_proved'));
 });
 
 it('says the adapters are being asked again while the proof agreed to runs', function (): void {

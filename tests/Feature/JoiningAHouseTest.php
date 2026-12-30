@@ -648,7 +648,8 @@ it('still says how long the house asked to wait where the two passwords typed af
 it('asks for a password once, and says nothing of a television, where the person signs in with one they have', function (): void {
     $screen = signingInAs(theWayIn(ACameraInMemory::reading(theCodeForANewPhone())));
 
-    expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('household.joining.chosen_password_again'), __('household.joining.on_your_television'));
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('household.joining.chosen_password_again'))
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('household.joining.on_your_television'));
 
     $screen->signIn();
 

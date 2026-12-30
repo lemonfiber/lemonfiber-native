@@ -681,7 +681,8 @@ it('names nothing as not put back where a reset put everything back', function (
     $screen->agree();
     $screen->whileItRuns();
 
-    expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('stacks.reset.not_put_back'), __('plugins.proved.left_running'));
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('stacks.reset.not_put_back'))
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('plugins.proved.left_running'));
 });
 
 it('says what did not come through after a reset ahead of what it put back', function (): void {

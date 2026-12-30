@@ -289,7 +289,7 @@ it('names no service, in any language it speaks', function (): void {
             $line = __(sprintf('connection.%s', $key), [], $language);
 
             expect(is_string($line) ? strtolower($line) : '')->not->toBe('')
-                ->and(is_string($line) ? strtolower($line) : '')->not->toContain('plex', sprintf('%s %s', $language, $key));
+                ->and(is_string($line) && str_contains(strtolower($line), 'plex'))->toBeFalse(sprintf('%s %s', $language, $key));
         }
     }
 });

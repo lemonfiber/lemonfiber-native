@@ -84,7 +84,8 @@ it('draws what a start claimed, could not claim, left unchecked and could not st
     expect($drawn)->toContain(...everyLineAFirstStartDraws())
         ->and(array_count_values($drawn)[Catalogue::line('plugins.proved.unclaimed_running')] ?? 0)->toBe(1)
         ->and(array_count_values($drawn)[Catalogue::line('plugins.proved.unclaimed_stopped')] ?? 0)->toBe(1)
-        ->and($drawn)->not->toContain(Catalogue::line('plugins.proved.value_kept'), Catalogue::line('plugins.proved.heading'));
+        ->and($drawn)->not->toContain(Catalogue::line('plugins.proved.value_kept'))
+        ->and($drawn)->not->toContain(Catalogue::line('plugins.proved.heading'));
 });
 
 it('draws what an update claimed, could not claim, left unchecked and could not stop again', function (): void {
@@ -105,6 +106,6 @@ it('draws nothing of a first start where the act started nothing for the first t
         Catalogue::line('plugins.proved.heading'),
     ];
 
-    expect(whatAFirstStartOfSonarrDrew(WhatTheProofsOwedCameTo::nothing()))->not->toContain(...$nothing)
-        ->and(whatAnUpdateThatStartedOneDrew(WhatTheProofsOwedCameTo::said(TheProofs::these(), Services::none(), TheServicesLeftRunning::these(), '')))->not->toContain(...$nothing);
+    expect(array_values(array_intersect($nothing, whatAFirstStartOfSonarrDrew(WhatTheProofsOwedCameTo::nothing()))))->toBe([])
+        ->and(array_values(array_intersect($nothing, whatAnUpdateThatStartedOneDrew(WhatTheProofsOwedCameTo::said(TheProofs::these(), Services::none(), TheServicesLeftRunning::these(), '')))))->toBe([]);
 });
