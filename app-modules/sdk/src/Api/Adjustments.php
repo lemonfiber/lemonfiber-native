@@ -105,6 +105,9 @@ final readonly class Adjustments implements Adjusting
     /**
      * The one call both methods make.
      *
+     * The reading is sent as a rehearsal: without a yes alone, the stack
+     * writes a setting it counts as cheap.
+     *
      * `agreed` is a named argument at both call sites above and never a
      * positional one, which is the whole protection: the two lines that decide
      * whether somebody's stack is written to read as `agreed: false` and
@@ -118,10 +121,11 @@ final readonly class Adjustments implements Adjusting
         bool $agreed,
     ): WhatTheStackMadeOfIt {
         $client = GatedClient::of($this->clients, $stack, $session);
+        $change = new ConfigSetAction(key: $asked->key, value: $asked->value, confirm: $agreed);
 
         try {
             $envelope = $client->act(
-                new ConfigSetAction(key: $asked->key, value: $asked->value, confirm: $agreed),
+                $agreed ? $change : $change->rehearsed(),
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
                 $agreed ? WhoseYes::APersons : WhoseYes::Nobodys,
             );

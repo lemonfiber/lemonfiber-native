@@ -491,6 +491,7 @@ it('asks for a review without agreeing to it', function (): void {
             'key' => 'LIBRARY_PATH',
             'value' => '/data/films',
             'confirm' => false,
+            'dry_run' => true,
         ]);
 });
 
