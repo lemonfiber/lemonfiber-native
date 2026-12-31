@@ -67,7 +67,7 @@ final readonly class ForgettingSent
     private static function running(array $data): WhatStillRuns
     {
         if (! array_key_exists(WireField::Running->value, $data) || $data[WireField::Running->value] === null) {
-            return WhatStillRuns::untold();
+            return WhatStillRuns::untold(Optional::text($data, WireField::Agreement, StoredIsUnreadable::missing(WireField::Agreement)));
         }
 
         $running = [];

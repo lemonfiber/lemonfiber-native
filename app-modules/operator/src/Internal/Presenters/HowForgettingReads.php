@@ -88,6 +88,7 @@ final readonly class HowForgettingReads
                         gone: $places,
                         left: array_map(static fn(APathLeft $one): APlaceLeftAsShown => new APlaceLeftAsShown(where: $one->where(), why: $one->why()), array_values($left)),
                         jobs: $jobs,
+                        mayStillRun: $forgetting->listed()->takes()->running()->isUntold(),
                     ),
                 );
             },

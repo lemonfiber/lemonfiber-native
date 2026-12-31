@@ -377,3 +377,21 @@ it('never says silence of an answer that is the stack\'s own problem, whatever i
 
     expect($silent)->toBe([]);
 });
+
+it('says of one refusal alone that the stack goes on all the same on a yes of its own', function (): void {
+    $goesOn = [];
+
+    foreach (RefusalCode::cases() as $code) {
+        $takes = WhatARefusalMeant::inItsWords(
+            refusedFor($code),
+            refused: static fn(ARefusalInItsWords $words): TheWordCarriedOut => new TheWordCarriedOut($words->goesOnAllTheSame() ? 'goes on' : ''),
+            met: static fn(): TheWordCarriedOut => new TheWordCarriedOut(''),
+        )->said;
+
+        if ($takes === 'goes on') {
+            $goesOn[] = $code;
+        }
+    }
+
+    expect($goesOn)->toBe([RefusalCode::UseUnknown]);
+});

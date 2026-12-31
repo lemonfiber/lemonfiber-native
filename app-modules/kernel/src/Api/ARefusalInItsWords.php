@@ -25,6 +25,7 @@ final readonly class ARefusalInItsWords
         private string $meaning,
         private WhatTheRefusalNamed $named,
         private Remedies $remedies,
+        private bool $goesOnAllTheSame,
     ) {}
 
     /** What the stack said, with every remedy it gave in its order, refused where the summary is blank. */
@@ -36,7 +37,19 @@ final readonly class ARefusalInItsWords
             throw RefusalSaysNothing::about('summary');
         }
 
-        return new self($summary, trim($meaning), $named, Remedies::of(...$remedies));
+        return new self($summary, trim($meaning), $named, Remedies::of(...$remedies), goesOnAllTheSame: false);
+    }
+
+    /** The same refusal, of an act the stack carries out all the same on a yes of its own. */
+    public function unlessAgreedApart(): self
+    {
+        return new self($this->summary, $this->meaning, $this->named, $this->remedies, goesOnAllTheSame: true);
+    }
+
+    /** Whether the stack carries it out all the same on a yes of its own, apart from the one it refused. */
+    public function goesOnAllTheSame(): bool
+    {
+        return $this->goesOnAllTheSame;
     }
 
     /** The stack's one sentence. */

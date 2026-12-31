@@ -543,10 +543,6 @@ final readonly class UnreadOnEnvelopesMToS
             'because' => 'What is said of each monitor the outside watcher lost to a changed setting, for `LifecycleEnvelope.watched`\'s reason.',
         ],
         [
-            'path' => 'StoredEnvelope.agreement',
-            'because' => 'The name of the listing where Docker did not say whether a service runs, which a removal going on without that answer gives back. This app sends no such removal, so one the stack turns down for it stays turned down, in the stack\'s words.',
-        ],
-        [
             'path' => 'SubtitleFlagEnvelope.rehearsed',
             'because' => WhatThisAppDoesNotRead::NEVER_ASKED_FOR_A_REHEARSAL,
         ],
