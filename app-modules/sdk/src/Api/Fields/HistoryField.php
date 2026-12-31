@@ -27,4 +27,10 @@ enum HistoryField: string implements NamesAWireField
      * single line would take with it if it were undone.
      */
     case Alongside = 'alongside';
+
+    /** Whether putting a change back deletes files. */
+    case DeletesFiles = 'deletes_files';
+
+    /** The deletion a change was. */
+    case Deleted = 'deleted';
 }

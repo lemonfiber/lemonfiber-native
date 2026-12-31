@@ -12,7 +12,7 @@ namespace Modules\Operator\Internal\ViewModels;
  * {@see \Modules\Operator\Internal\Presenters\HowARecordedChangeReads} folds it once
  * per row into this — the argument {@see WhatOneUnattendedCommandSays} makes.
  *
- * **Everything but the last two is always set**, because the value it comes
+ * **Everything but `$because`, `$instead` and `$deleted` is always set**, because the value it comes
  * from refuses to be built without it; this must not undo that by defaulting a
  * field.
  *
@@ -31,6 +31,8 @@ final readonly class WhatOneRecordedChangeSays
      * @param int    $alongside    how many changes the operation made, this one among them
      * @param string $because      why putting it back stops short, or empty
      * @param string $instead      what to do instead, or empty
+     * @param bool $deletesFiles whether putting it back deletes files
+     * @param list<ATitleDeletedAsShown> $deleted the title it deleted, where it is a deletion
      */
     public function __construct(
         public string $did,
@@ -40,5 +42,7 @@ final readonly class WhatOneRecordedChangeSays
         public int $alongside,
         public string $because,
         public string $instead,
+        public bool $deletesFiles = false,
+        public array $deleted = [],
     ) {}
 }

@@ -71,6 +71,7 @@ use Modules\Kernel\Api\AResetAgreed;
 use Modules\Kernel\Api\ARoomGivenBackAgreed;
 use Modules\Kernel\Api\ARun;
 use Modules\Kernel\Api\ARunAgreedTo;
+use Modules\Kernel\Api\ARunToPutBack;
 use Modules\Kernel\Api\ASecretToEnter;
 use Modules\Kernel\Api\ASettingChange;
 use Modules\Kernel\Api\ASettingChangeAgreed;
@@ -665,6 +666,8 @@ final readonly class EveryAdapterCallThatReads
                 => new Restorers($clients, $entropy)->putBack($stack, $session, self::aListingToSpoilTheAnswerTo()),
             'Restorers::whatBecameOf' => static fn(): object
                 => new Restorers($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
+            'Reversers::look' => static fn(): object
+                => new Reversers($clients, $entropy)->look($stack, $session, self::aRunToLookAt()),
             'Reversers::putBack' => static fn(): object
                 => new Reversers($clients, $entropy)->putBack($stack, $session, self::aRunToSpoilTheAnswerTo()),
             'Reversers::whatBecameOf' => static fn(): object
@@ -875,9 +878,15 @@ final readonly class EveryAdapterCallThatReads
     /** A run the record shows, to put back against. */
     private static function aRunToSpoilTheAnswerTo(): ARunAgreedTo
     {
+        return ARunAgreedTo::by(self::aRunToLookAt());
+    }
+
+    /** A run to ask what putting it back would delete. */
+    private static function aRunToLookAt(): ARunToPutBack
+    {
         $change = Change::made('Set LIBRARY_PATH', 'reconfigure', 'lemonfiber', WhenItWasMade::unreadable(), HowFarItGoesBack::Whole, 1);
 
-        return ARunAgreedTo::by(TheRecord::reaching('the last 50 runs', $change)->theRun(ARun::stamped('0')));
+        return TheRecord::reaching('the last 50 runs', $change)->theRun(ARun::stamped('0'));
     }
 
     /** A choice of filler the stack worked out, to agree against. */

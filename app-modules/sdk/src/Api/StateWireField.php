@@ -23,4 +23,7 @@ enum StateWireField: string implements NamesAWireField
 
     /** The rate coming down, or what did not stay up. */
     case Down = 'down';
+
+    /** What a title is: an album, a book, or everything by somebody. */
+    case Unit = 'unit';
 }

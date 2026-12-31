@@ -8,7 +8,7 @@ use Modules\Kernel\Api\KindOfTitle;
 use Modules\Kernel\Api\NotAWordToSend;
 use Modules\Kernel\Api\UnitOfTitle;
 use Modules\Kernel\Api\WhichTitles;
-use Modules\Sdk\Api\Fields\AskableField;
+use Modules\Sdk\Api\StateWireField;
 use Modules\Sdk\Api\WireField;
 
 /**
@@ -34,7 +34,7 @@ final readonly class TheQuery
 
         return $which->either(
             filmsAndSeries: static fn(): self => new self([]),
-            of: static fn(KindOfTitle $kind, UnitOfTitle $unit): self => new self([WireField::Kind->value => $kind->value, AskableField::Unit->value => $unit->value]),
+            of: static fn(KindOfTitle $kind, UnitOfTitle $unit): self => new self([WireField::Kind->value => $kind->value, StateWireField::Unit->value => $unit->value]),
         )->said;
     }
 }

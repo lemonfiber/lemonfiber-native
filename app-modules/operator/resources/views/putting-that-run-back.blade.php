@@ -1,3 +1,4 @@
+@use('Modules\Kernel\Api\TheWordsForSomethingElse')
 @use('Modules\Kernel\Api\WhatToDoWithARun')
 @use('Modules\Stacks\Api\AStacksScreen')
 <x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :signed-in="$this->maySignOut()" />
@@ -19,29 +20,52 @@
             :goes="$this->goes()"
         />
     @elseif ($this->done()->stands->isWorking())
-        <x-operator::emphasis>{{ __('stacks.run_back.putting_back') }}</x-operator::emphasis>
+        <x-operator::emphasis>{{ __($this->isLooking() ? 'stacks.run_back.looking' : 'stacks.run_back.putting_back') }}</x-operator::emphasis>
         <x-operator::following-a-job :said="$this->whatItSays()" />
 
         {{-- The stack says what went back once it has finished, and not while
              it runs. --}}
-        <x-design::body>{{ __('stacks.run_back.no_progress_while_running') }}</x-design::body>
+        @if (! $this->isLooking())
+            <x-design::body>{{ __('stacks.run_back.no_progress_while_running') }}</x-design::body>
+        @endif
     @elseif ($this->done()->refused !== null)
         {{-- The stack's answer, in its words, and not a fault: asking after
              the same work is answered the same way, so the one road offered
              is back to the record. --}}
         <x-operator::heading>{{ __('stacks.run_back.refused') }}</x-operator::heading>
         <x-operator::refused-in-its-words :refused="$this->done()->refused" />
-        <x-design::body>{{ __('stacks.run_back.refused_same_answer') }}</x-design::body>
+        @if ($this->answer()->deletesFiles)
+            {{-- What would go may have changed since it was read, so it is
+                 read again before another yes. --}}
+            <x-design::body>{{ __('stacks.run_back.refused_look_again') }}</x-design::body>
+            <x-operator::action :label="__('stacks.run_back.look')" tap="look()" />
+        @else
+            <x-design::body>{{ __('stacks.run_back.refused_same_answer') }}</x-design::body>
+        @endif
         <x-operator::action :label="__('stacks.record.road_in')" :goes="$this->goes()->to(AStacksScreen::Record)" />
     @elseif ($this->done()->stands->hasEnded())
         <x-operator::why-it-ended :stands="$this->done()->stands" />
         {{-- Not a failure: it may well have gone back, and the record is where
              to look. --}}
-        <x-operator::emphasis>{{ __('stacks.run_back.no_outcome') }}</x-operator::emphasis>
-        <x-design::body>{{ __('stacks.run_back.no_outcome_action') }}</x-design::body>
+        @if ($this->isLooking())
+            <x-operator::emphasis>{{ __('stacks.run_back.look_no_outcome') }}</x-operator::emphasis>
+            <x-operator::action :label="__('stacks.run_back.look')" tap="look()" />
+        @else
+            <x-operator::emphasis>{{ __('stacks.run_back.no_outcome') }}</x-operator::emphasis>
+            <x-design::body>{{ __('stacks.run_back.no_outcome_action') }}</x-design::body>
+        @endif
         <x-operator::action :label="__('stacks.record.road_in')" :goes="$this->goes()->to(AStacksScreen::Record)" />
     @else
         <x-operator::what-going-back-came-to :report="$this->done()" />
+
+        @if ($this->mayAgreeToWhatItRead())
+            {{-- A yes for this run alone, carrying the name of what was just read. --}}
+            <x-operator::offered-action :label="__($this->done()->deletes === [] ? 'stacks.run_back.put_it_back' : 'stacks.run_back.delete_them')" tap="agree()" :offer="$this->offered(WhatToDoWithARun::PutBack)" />
+        @elseif ($this->isLooking())
+            {{-- It would delete something this app has no word for, or named
+                 no reading a yes could carry. --}}
+            <x-operator::emphasis>{{ __(TheWordsForSomethingElse::NOT_OFFERED) }}</x-operator::emphasis>
+        @endif
 
         <x-operator::action :label="__('stacks.record.road_in')" :goes="$this->goes()->to(AStacksScreen::Record)" />
     @endif
@@ -68,6 +92,10 @@
             <x-operator::note>{{ __('stacks.record.by', ['operation' => $change->operation, 'target' => $change->target]) }}</x-operator::note>
             <x-design::body>{{ __($change->reversalSaid) }}</x-design::body>
 
+            @if ($change->deletesFiles)
+                <x-operator::note>{{ __('stacks.record.deletes_files') }}</x-operator::note>
+            @endif
+
             @if ($change->because !== '')
                 <x-operator::note>{{ __('stacks.record.stops_short', ['because' => $change->because]) }}</x-operator::note>
             @endif
@@ -84,7 +112,13 @@
 
     @if ($this->answer()->goesBack)
         <x-design::body>{{ __('stacks.run_back.whole_or_nothing') }}</x-design::body>
-        <x-operator::offered-action :label="__('stacks.run_back.put_it_back')" tap="agree()" :offer="$this->offered(WhatToDoWithARun::PutBack)" />
+        @if ($this->answer()->deletesFiles)
+            {{-- What goes for good is read from the stack before any yes. --}}
+            <x-design::body>{{ __('stacks.run_back.look_first') }}</x-design::body>
+            <x-operator::offered-action :label="__('stacks.run_back.look')" tap="look()" :offer="$this->offered(WhatToDoWithARun::PutBack)" />
+        @else
+            <x-operator::offered-action :label="__('stacks.run_back.put_it_back')" tap="agree()" :offer="$this->offered(WhatToDoWithARun::PutBack)" />
+        @endif
     @elseif ($this->answer()->notOffered !== '')
         <x-operator::emphasis>{{ __($this->answer()->notOffered) }}</x-operator::emphasis>
     @else

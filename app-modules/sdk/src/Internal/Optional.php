@@ -65,6 +65,21 @@ final readonly class Optional
     }
 
     /**
+     * An object under a field that may be left out or null, by its own field names; empty where it is.
+     *
+     * @param  array<mixed> $table
+     * @return array<mixed>
+     */
+    public static function table(array $table, NamesAWireField $field, InvalidArgumentException $refused): array
+    {
+        if (! array_key_exists($field->value, $table) || $table[$field->value] === null) {
+            return [];
+        }
+
+        return Required::rows($table, $field, $refused);
+    }
+
+    /**
      * A list, in the order sent, or empty where nothing was said.
      *
      * @param  array<mixed> $table

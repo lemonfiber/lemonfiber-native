@@ -2,19 +2,24 @@
 
 declare(strict_types=1);
 
+use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\AChangeAndWhy;
 use Modules\Kernel\Api\AChangePutBack;
 use Modules\Kernel\Api\ACredentialGrant;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AMomentAsWritten;
+use Modules\Kernel\Api\AnAmountOfRoom;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ARun;
 use Modules\Kernel\Api\ARunAgreedTo;
 use Modules\Kernel\Api\ARunPutBack;
+use Modules\Kernel\Api\ARunToPutBack;
+use Modules\Kernel\Api\ATitleDeleted;
 use Modules\Kernel\Api\Change;
 use Modules\Kernel\Api\ChangesAndWhy;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\HowADeletionEnded;
 use Modules\Kernel\Api\HowFarItGoesBack;
 use Modules\Kernel\Api\HowPuttingARunBackIsGoing;
 use Modules\Kernel\Api\Instant;
@@ -29,7 +34,10 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheCredentialGrants;
+use Modules\Kernel\Api\TheFilesHeld;
 use Modules\Kernel\Api\TheRecord;
+use Modules\Kernel\Api\Underway;
+use Modules\Kernel\Api\WhatBecameOfTheFiles;
 use Modules\Kernel\Api\WhatGoingBackDoes;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatWentBack;
@@ -37,6 +45,8 @@ use Modules\Kernel\Api\WhenItWasMade;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 use Modules\Sdk\Api\PinnedClients;
 use Modules\Sdk\Api\Reversers;
+use Modules\Sdk\Api\TheRunPutBack;
+use Modules\Sdk\Api\UndoIsUnreadable;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 use Tests\Support\APluginAsItArrives;
@@ -512,4 +522,93 @@ it('reads a grant going back standing in a word this app has no word for as some
     MockClient::global([MockResponse::make((string) json_encode(whatAStackSaysOfPuttingARunBack(['given' => [['plugin' => 'tdarr', 'credential' => 'plex.token', 'owner' => 'service', 'of' => 'plex', 'for' => 'library-scan', 'state' => 'lent']]])))]);
 
     expect(theGrantsPuttingARunBackTouched(new Reversers(new PinnedClients(), SequencedEntropy::counting())))->not->toEqual(KindOfObstacle::AnswerCouldNotBeRead->name);
+});
+
+/**
+ * What a stack says of the files putting a run back deletes, one entry in each way it can.
+ *
+ * @return array<string, mixed>
+ */
+function theFilesGoingBackDeletesOnTheWire(): array
+{
+    $album = ['medium' => 'music', 'unit' => 'album'];
+
+    return ['deletes' => [
+        ['target' => 'lidarr', 'unit' => $album, 'title' => 'Blue Train', 'reference' => 'mbid-1', 'files' => 5, 'bytes' => 2048],
+        ['target' => 'lidarr', 'unit' => $album, 'title' => 'Giant Steps', 'reference' => 'mbid-2', 'files' => null, 'bytes' => null, 'uncounted' => 'lidarr did not answer'],
+        ['target' => 'lidarr', 'unit' => $album, 'title' => 'Crescent', 'reference' => 'mbid-3', 'files' => 2, 'bytes' => null, 'became' => ['outcome' => 'gone']],
+        ['target' => 'lidarr', 'unit' => $album, 'title' => 'Ballads', 'reference' => 'mbid-4', 'files' => 8, 'bytes' => 4096, 'became' => ['outcome' => 'kept', 'files' => 1, 'bytes' => 512]],
+        ['target' => 'lidarr', 'unit' => $album, 'title' => 'Impressions', 'reference' => 'mbid-5', 'files' => 4, 'bytes' => 1024, 'became' => ['outcome' => 'unread', 'why' => 'the disk did not answer']],
+    ], 'offer' => 'the-name-of-what-would-go'];
+}
+
+/** What stands for a title, as one word. */
+function theFilesSaidToStand(TheFilesHeld $files): string
+{
+    return $files->either(
+        counted: static fn(int $count, AnAmountOfRoom $size): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%d of %s', $count, $size->either(
+            known: static fn(int $bytes): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%d', $bytes)),
+            unread: static fn(): TheWordCarriedOut => new TheWordCarriedOut('unread'),
+        )->said)),
+        uncounted: static fn(string $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('not known %s', $why)),
+    )->said;
+}
+
+/** @param array<string, mixed> $changed */
+function theRunReadBack(array $changed): ARunPutBack
+{
+    return TheRunPutBack::in(new Envelope(1, 'undo', whatAStackSaysOfPuttingARunBack($changed)['data']));
+}
+
+it('reads each title whose files going back deletes, a number nobody could read as that, and what became of each', function (): void {
+    $read = theRunReadBack(theFilesGoingBackDeletesOnTheWire());
+    $said = array_map(static fn(ATitleDeleted $title): string => sprintf('%s: %s, %s', $title->title(), theFilesSaidToStand($title->files()), $title->became(
+        asked: static fn(WhatBecameOfTheFiles $became): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s %s', $became->how()->name, theFilesSaidToStand($became->standing()))),
+        notAsked: static fn(): TheWordCarriedOut => new TheWordCarriedOut('not asked'),
+    )->said), [...$read->deletes()]);
+
+    expect($said)->toBe([
+        'Blue Train: 5 of 2048, not asked',
+        'Giant Steps: not known lidarr did not answer, not asked',
+        'Crescent: 2 of unread, Gone not known ',
+        'Ballads: 8 of 4096, Kept 1 of 512',
+        'Impressions: 4 of 1024, Unread not known the disk did not answer',
+    ])
+        ->and($read->offer()->wasNamed())->toBeTrue()
+        ->and(WhatTheContractAccepts::complaintsAbout('UndoEnvelope', whatAStackSaysOfPuttingARunBack(theFilesGoingBackDeletesOnTheWire())))->toBe([])
+        ->and(theRunReadBack([])->deletes())->toHaveCount(0)
+        ->and(theRunReadBack([])->offer()->wasNamed())->toBeFalse();
+});
+
+it('reads files that ended in a word this app has no word for as something, never as gone', function (): void {
+    $row = ['target' => 'lidarr', 'unit' => ['medium' => 'music', 'unit' => 'album'], 'title' => 'Blue Train', 'files' => 5, 'became' => ['outcome' => 'half-gone']];
+    $title = [...theRunReadBack(['deletes' => [$row]])->deletes()][0];
+
+    expect($title->became(asked: static fn(WhatBecameOfTheFiles $became): WhatBecameOfTheFiles => $became, notAsked: static fn(): WhatBecameOfTheFiles => WhatBecameOfTheFiles::unread('not asked'))->how())->toBe(HowADeletionEnded::Something);
+});
+
+it('refuses files going back deletes that it cannot read', function (mixed $deletes): void {
+    expect(static fn(): ARunPutBack => theRunReadBack(['deletes' => $deletes]))->toThrow(UndoIsUnreadable::class);
+})->with([
+    'a word' => ['Blue Train'],
+    'an entry that is a word' => [['Blue Train']],
+    'an entry with no title' => [[['target' => 'lidarr', 'unit' => ['medium' => 'music', 'unit' => 'album'], 'files' => 1]]],
+    'a count below nothing' => [[['target' => 'lidarr', 'title' => 'Blue Train', 'unit' => ['medium' => 'music', 'unit' => 'album'], 'files' => -1]]],
+    'a size below nothing' => [[['target' => 'lidarr', 'title' => 'Blue Train', 'unit' => ['medium' => 'music', 'unit' => 'album'], 'files' => 1, 'bytes' => -1]]],
+]);
+
+it('asks what would go as a rehearsal that carries no yes, and puts back with the name it was read under', function (): void {
+    $change = Change::made('Asked for Blue Train', 'ask', 'lidarr', WhenItWasMade::at(Instant::atEpochSeconds(1_790_142_800)), HowFarItGoesBack::Whole, 1)->deletingFiles();
+    $shown = ARunToPutBack::of(ARun::stamped('1790142800'), $change);
+    $sent = static function (Closure $asked): mixed {
+        MockClient::destroyGlobal();
+        $client = MockClient::global([aRunTakenOn()]);
+        $asked(new Reversers(new PinnedClients(), SequencedEntropy::counting()));
+
+        return $client->getLastPendingRequest()?->body()?->all();
+    };
+    $read = theRunReadBack([...theFilesGoingBackDeletesOnTheWire(), 'rehearsed' => true]);
+
+    expect($sent(static fn(Reversers $stack): Underway => $stack->look(aStackARunIsPutBackOn(), Session::of('a-session-not-a-secret'), $shown)))->toMatchArray(['at' => 1_790_142_800, 'dry_run' => true])
+        ->and($sent(static fn(Reversers $stack): Underway => $stack->putBack(aStackARunIsPutBackOn(), Session::of('a-session-not-a-secret'), ARunAgreedTo::having($shown, $read))))->toBe(['at' => 1_790_142_800, 'offer' => 'the-name-of-what-would-go']);
 });

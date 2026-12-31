@@ -7,9 +7,8 @@ namespace Modules\Operator\Internal\ViewModels;
 /**
  * What putting one run back would take with it, flattened for a template.
  *
- * Drawn from the record's own rows for the run and nothing else: the stack
- * offers no rehearsal of this, so the agreement is what the record already
- * says. Nothing here describes something that has happened.
+ * Drawn from the record's own rows for the run and nothing else. A run that
+ * deletes files is agreed to against what the stack says would go instead. Nothing here describes something that has happened.
  */
 final readonly class WhatPuttingARunBackWouldShow
 {
@@ -23,6 +22,7 @@ final readonly class WhatPuttingARunBackWouldShow
      * @param int                             $alongside     how many changes go with the run, as the record's row says
      * @param list<WhatOneRecordedChangeSays> $changes       every change the record holds under the stamp, in its order
      * @param string                          $notOffered    the catalogue key said in place of the yes where a row says how far it goes back in a word this app has no word for, or empty
+     * @param bool                            $deletesFiles  whether putting it back deletes files, so what goes is read before the yes
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -34,5 +34,6 @@ final readonly class WhatPuttingARunBackWouldShow
         public int $alongside,
         public array $changes,
         public string $notOffered = '',
+        public bool $deletesFiles = false,
     ) {}
 }

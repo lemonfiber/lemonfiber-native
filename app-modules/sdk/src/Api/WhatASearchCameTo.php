@@ -130,7 +130,7 @@ final readonly class WhatASearchCameTo
      */
     private static function unit(array $row, string $where): ?UnitOfTitle
     {
-        $said = Optional::text($row, AskableField::Unit, SearchIsUnreadable::missing(APath::beneath($where, AskableField::Unit->value)));
+        $said = Optional::text($row, StateWireField::Unit, SearchIsUnreadable::missing(APath::beneath($where, StateWireField::Unit->value)));
 
         if ($said === '') {
             return null;

@@ -9,13 +9,15 @@ namespace Modules\Kernel\Api;
  *
  * One conversation, so one port, for the reason {@see KeepingCurrent} gives.
  *
- * **The yes takes the record's own rows.** The stack offers no rehearsal of
- * this over the wire and asks for no confirmation, so what the operator agrees
- * to is what the record already says: which changes carry the run's stamp and
- * how many go with it. {@see ARunAgreedTo} can only be built from that.
+ * **The yes takes what the operator was shown.** For most runs that is the
+ * record's own rows. A run that deletes files is asked about first, and its yes
+ * takes that answer: {@see ARunAgreedTo} can only be built from the one or the other.
  */
 interface PuttingARunBack
 {
+    /** Ask what putting the run back would do, files deleted among it, with nothing put back; followed as {@see putBack()} is. */
+    public function look(Stack $stack, Session $session, ARunToPutBack $shown): Underway;
+
     /**
      * Put the run back, or come away with a reason.
      *

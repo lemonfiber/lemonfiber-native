@@ -63,6 +63,7 @@ final readonly class HowARunBackReads
             whenCount: $when->count,
             alongside: $run->alongside(),
             changes: $rows,
+            deletesFiles: $run->deletesFiles(),
             notOffered: $run->needsAnUpdate() ? TheWordsForSomethingElse::NOT_OFFERED : '',
         );
     }
@@ -148,6 +149,7 @@ final readonly class HowARunBackReads
             givenSaid: $rehearsed ? 'stacks.run_back.would.given' : 'stacks.run_back.did.given',
             given: $this->givenAgain($report->given(), $names),
             refused: null,
+            deletes: new HowTheTitlesDeletedRead()->these($report->deletes()),
         );
     }
 

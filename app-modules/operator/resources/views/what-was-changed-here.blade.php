@@ -1,5 +1,6 @@
+@use('Modules\Operator\Internal\AGlossedWord')
 @use('Modules\Stacks\Api\AStacksScreen')
-<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :signed-in="$this->maySignOut()" />
+<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :words="$this->wordsOnThisScreen(AGlossedWord::Curator)" :signed-in="$this->maySignOut()" />
 
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
@@ -17,6 +18,11 @@
                 <x-design::strong>{{ $change->did }}</x-design::strong>
                 <x-design::note>{{ __('stacks.record.by', ['operation' => $change->operation, 'target' => $change->target]) }}</x-design::note>
                 <x-design::body>{{ __($change->reversalSaid) }}</x-design::body>
+
+                @if ($change->deletesFiles)
+                    <x-design::note>{{ __('stacks.record.deletes_files') }}</x-design::note>
+                @endif
+                <x-operator::the-titles-deleted :titles="$change->deleted" />
 
                 {{-- Always said, including *on its own*: undoing one line of
                      an operation that made more leaves a machine in a state

@@ -36,6 +36,7 @@ final readonly class HowPuttingARunBackWent implements SaysWhereTheWorkStands
      * @param string                      $givenSaid   the key heading the grants going back gave again, or would give again, in the report's tense
      * @param list<AGrantAsShown>         $given       each grant to a third-party plugin going back gave again, or would give again
      * @param ?ARefusalAsShown             $refused     why the stack would not put the run back, in its words, and nothing unless it refused
+     * @param list<ATitleDeletedAsShown>  $deletes     each title whose files going back deletes, or would, with what became of them where the curator was asked
      */
     public function __construct(
         public WhereTheWorkStands $stands,
@@ -53,5 +54,6 @@ final readonly class HowPuttingARunBackWent implements SaysWhereTheWorkStands
         public string $givenSaid,
         public array $given,
         public ?ARefusalAsShown $refused,
+        public array $deletes = [],
     ) {}
 }

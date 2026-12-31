@@ -37,6 +37,8 @@ final readonly class Change
         private HowFarItGoesBack $reversal,
         private int $alongside,
         private ?WhereItStopsShort $short = null,
+        private bool $deletesFiles = false,
+        private ?ATitleDeleted $deleted = null,
     ) {}
 
     /** One change as the stack recorded it. */
@@ -79,7 +81,33 @@ final readonly class Change
             $this->reversal,
             $this->alongside,
             $where,
+            $this->deletesFiles,
+            $this->deleted,
         );
+    }
+
+    /** The same change, whose putting back deletes files a curator holds. */
+    public function deletingFiles(): self
+    {
+        return new self($this->did, $this->operation, $this->target, $this->when, $this->reversal, $this->alongside, $this->short, deletesFiles: true, deleted: $this->deleted);
+    }
+
+    /** The same change, being a deletion itself: the title, and what became of its files. */
+    public function whichDeleted(ATitleDeleted $deleted): self
+    {
+        return new self($this->did, $this->operation, $this->target, $this->when, $this->reversal, $this->alongside, $this->short, $this->deletesFiles, $deleted);
+    }
+
+    /** Whether putting it back deletes files a curator holds. */
+    public function deletesFiles(): bool
+    {
+        return $this->deletesFiles;
+    }
+
+    /** The title it deleted, where it is a deletion, and none otherwise. */
+    public function deleted(): TheTitlesDeleted
+    {
+        return $this->deleted instanceof ATitleDeleted ? TheTitlesDeleted::of($this->deleted) : TheTitlesDeleted::of();
     }
 
     /** What it did, in the operator's terms. */

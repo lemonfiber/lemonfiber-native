@@ -7,13 +7,17 @@ use Modules\Kernel\Api\AChangePutBack;
 use Modules\Kernel\Api\ACredentialGrant;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AMomentAsWritten;
+use Modules\Kernel\Api\AnAmountOfRoom;
+use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ARunAgreedTo;
 use Modules\Kernel\Api\ARunPutBack;
+use Modules\Kernel\Api\ATitleDeleted;
 use Modules\Kernel\Api\Change;
 use Modules\Kernel\Api\ChangesAndWhy;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\HowADeletionEnded;
 use Modules\Kernel\Api\HowFarItGoesBack;
 use Modules\Kernel\Api\HowLongAgo;
 use Modules\Kernel\Api\HowPuttingARunBackIsGoing;
@@ -28,7 +32,12 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheCredentialGrants;
+use Modules\Kernel\Api\TheFilesHeld;
 use Modules\Kernel\Api\TheRecord;
+use Modules\Kernel\Api\TheTitlesDeleted;
+use Modules\Kernel\Api\TheWordsForSomethingElse;
+use Modules\Kernel\Api\UnitOfTitle;
+use Modules\Kernel\Api\WhatBecameOfTheFiles;
 use Modules\Kernel\Api\WhatGoingBackDoes;
 use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatWentBack;
@@ -715,4 +724,146 @@ it('says a grant of the operator\'s own credential going back ended or gave agai
     expect(array_keys($said, __('stacks.credentials.grants.yours', ['credential' => YoursOnAPlugin::NAME]), strict: true))->toHaveCount(2)
         ->and($said)->toContain(__('stacks.credentials.grants.handed_to', ['asks' => 'tdarr-node']))
         ->and($safekeeping->askings())->toBe(1);
+});
+
+/** A record holding one ask, whose undo deletes files. */
+function aRecordHoldingAnAsk(): TheRecord
+{
+    return TheRecord::reaching('the last 50 runs', aChangeOfTheRun('Asked for Blue Train', alongside: 1)->deletingFiles());
+}
+
+/** What the stack says of the files of the ask, under this name. */
+function whatGoesWithTheAsk(TheFilesHeld $files, string $offer = 'what-was-read', WhetherItWasRehearsed $was = WhetherItWasRehearsed::Rehearsed, ?WhatBecameOfTheFiles $became = null): HowPuttingARunBackIsGoing
+{
+    $title = ATitleDeleted::held('Blue Train', UnitOfTitle::Album, 'lidarr', $files);
+
+    return HowPuttingARunBackIsGoing::done(aReportOfTheRun($was)->deleting(TheTitlesDeleted::of($became instanceof WhatBecameOfTheFiles ? $title->becoming($became) : $title), AnOffer::named($offer)));
+}
+
+it('reads what would go before any yes to an undo that deletes files, names each title and its files, and sends the yes under that reading alone', function (): void {
+    $stack = AStackThatPutsRunsBack::sayingInTurn([
+        whatGoesWithTheAsk(TheFilesHeld::counted(5, AnAmountOfRoom::of(2_000_000_000, 'bytes'))),
+        whatGoesWithTheAsk(TheFilesHeld::counted(5, AnAmountOfRoom::of(2_000_000_000, 'bytes')), was: WhetherItWasRehearsed::CarriedOut, became: WhatBecameOfTheFiles::ended(HowADeletionEnded::Gone)),
+    ]);
+    $screen = thePuttingARunBackScreen(AStackThatKeepsARecord::with(aRecordHoldingAnAsk()), $stack);
+    $before = WhatTheDeviceWouldDraw::by($screen)->said();
+    $screen->agree();
+
+    expect($before)->toContain(__('stacks.record.deletes_files'), __('stacks.run_back.look_first'), __('stacks.run_back.look'))
+        ->and($before)->not->toContain(__('stacks.run_back.put_it_back'))
+        ->and($stack->agreed())->toBe([]);
+
+    $screen->look();
+    $whileLooking = WhatTheDeviceWouldDraw::by($screen)->said();
+    $screen->whileItRuns();
+    $read = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($whileLooking)->toContain(__('stacks.run_back.looking'))
+        ->and($whileLooking)->not->toContain(__('stacks.run_back.putting_back'))
+        ->and($read)->toContain('Blue Train', __('stacks.run_back.would.deletes'), __('stacks.run_back.files.everything_goes'), __('stacks.run_back.delete_them'))
+        ->and(implode(' ', $read))->toContain('5 files')
+        ->and($read)->not->toContain(__('stacks.run_back.files.gone'))
+        ->and($stack->agreed())->toBe([]);
+
+    $screen->agree();
+    $screen->whileItRuns();
+    $after = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($stack->lookedAt())->toHaveCount(1)
+        ->and($stack->agreed())->toHaveCount(1)
+        ->and($stack->agreed()[0]->offer())->toEqual(AnOffer::named('what-was-read'))
+        ->and($after)->toContain(__('stacks.run_back.did.deletes'), __('stacks.run_back.files.gone'))
+        ->and($after)->not->toContain(__('stacks.run_back.delete_them'));
+
+    $screen->agree();
+
+    expect($stack->agreed())->toHaveCount(1);
+});
+
+it('still asks where the number of files is not known, saying why', function (): void {
+    $screen = thePuttingARunBackScreen(AStackThatKeepsARecord::with(aRecordHoldingAnAsk()), AStackThatPutsRunsBack::saying(whatGoesWithTheAsk(TheFilesHeld::uncounted('lidarr did not answer'))));
+    $screen->answer();
+    $screen->look();
+    $screen->whileItRuns();
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('stacks.run_back.files.uncounted_why', ['why' => 'lidarr did not answer']), __('stacks.run_back.delete_them'));
+});
+
+it('says what still stands or could not be read after the act, and never that it is gone', function (WhatBecameOfTheFiles $became, string $said): void {
+    $screen = aRunAgreedToAndAskedAfter(whatGoesWithTheAsk(TheFilesHeld::counted(5, AnAmountOfRoom::unread()), was: WhetherItWasRehearsed::CarriedOut, became: $became));
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect(implode(' ', $drawn))->toContain($said)
+        ->and($drawn)->not->toContain(__('stacks.run_back.files.gone'));
+})->with([
+    'some still there' => [fn(): WhatBecameOfTheFiles => WhatBecameOfTheFiles::kept(TheFilesHeld::counted(2, AnAmountOfRoom::of(1_000, 'bytes'))), '2 files are still there'],
+    'not read' => [fn(): WhatBecameOfTheFiles => WhatBecameOfTheFiles::unread('the disk did not answer'), 'the disk did not answer'],
+    'a word of tomorrow' => [fn(): WhatBecameOfTheFiles => WhatBecameOfTheFiles::ended(HowADeletionEnded::Something), 'Blue Train'],
+]);
+
+it('says why a yes whose reading moved was refused, and asks again only against a new reading', function (): void {
+    $moved = ARefusalInItsWords::said('What this deletes has changed.', '', WhatTheRefusalNamed::as('Blue Train: 9 files'));
+    $stack = AStackThatPutsRunsBack::sayingInTurn([
+        whatGoesWithTheAsk(TheFilesHeld::counted(5, AnAmountOfRoom::unread())),
+        HowPuttingARunBackIsGoing::refused($moved),
+        whatGoesWithTheAsk(TheFilesHeld::counted(9, AnAmountOfRoom::unread()), offer: 'read-anew'),
+    ]);
+    $screen = thePuttingARunBackScreen(AStackThatKeepsARecord::with(aRecordHoldingAnAsk()), $stack);
+    $screen->answer();
+    $screen->look();
+    $screen->whileItRuns();
+    $screen->done();
+    $screen->agree();
+    $screen->whileItRuns();
+    $refused = WhatTheDeviceWouldDraw::by($screen)->said();
+    $screen->agree();
+
+    expect($refused)->toContain('What this deletes has changed.', __('stacks.refusal.named', ['named' => 'Blue Train: 9 files']), __('stacks.run_back.refused_look_again'), __('stacks.run_back.look'))
+        ->and($refused)->not->toContain(__('stacks.run_back.refused_same_answer'))
+        ->and($stack->agreed())->toHaveCount(1);
+
+    $screen->look();
+    $screen->whileItRuns();
+
+    expect(implode(' ', WhatTheDeviceWouldDraw::by($screen)->said()))->toContain('9 files');
+
+    $screen->agree();
+
+    expect($stack->agreed()[1]->offer())->toEqual(AnOffer::named('read-anew'));
+});
+
+it('says nothing was put back where the stack no longer has what would go', function (): void {
+    $screen = thePuttingARunBackScreen(AStackThatKeepsARecord::with(aRecordHoldingAnAsk()), AStackThatPutsRunsBack::saying(HowPuttingARunBackIsGoing::noOutcome()));
+    $screen->answer();
+    $screen->look();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain(__('stacks.run_back.look_no_outcome'), __('stacks.run_back.look'))
+        ->and($drawn)->not->toContain(__('stacks.run_back.no_outcome_action'));
+});
+
+it('asks nothing of what would go for a run that deletes no files', function (): void {
+    $stack = AStackThatPutsRunsBack::saying(HowPuttingARunBackIsGoing::stillRunning());
+    $screen = thePuttingARunBackScreen(AStackThatKeepsARecord::with(aRecordHoldingTheRun()), $stack);
+    $screen->answer();
+    $screen->look();
+
+    expect($stack->lookedAt())->toBe([])
+        ->and($screen->wasAgreedTo())->toBeFalse();
+});
+
+it('offers no yes for a title that is something this app has no word for, and says what to do about it', function (): void {
+    $title = ATitleDeleted::held('Blue Train', UnitOfTitle::Something, 'lidarr', TheFilesHeld::counted(5, AnAmountOfRoom::unread()));
+    $stack = AStackThatPutsRunsBack::saying(HowPuttingARunBackIsGoing::done(aReportOfTheRun(WhetherItWasRehearsed::Rehearsed)->deleting(TheTitlesDeleted::of($title), AnOffer::named('what-was-read'))));
+    $screen = thePuttingARunBackScreen(AStackThatKeepsARecord::with(aRecordHoldingAnAsk()), $stack);
+    $screen->answer();
+    $screen->look();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+    $screen->agree();
+
+    expect($drawn)->toContain('Blue Train', __(TheWordsForSomethingElse::NOT_OFFERED))
+        ->and($drawn)->not->toContain(__('stacks.run_back.delete_them'))
+        ->and($stack->agreed())->toBe([]);
 });

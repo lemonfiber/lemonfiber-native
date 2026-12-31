@@ -16,6 +16,7 @@ use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\TheRecord;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Operator\Internal\LooksAgainWhileOpen;
+use Modules\Operator\Internal\NamesTheWordsItDraws;
 use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\HowTheRecordReads;
 use Modules\Operator\Internal\ViewModels\TheRecordTurnedOutToBe;
@@ -61,6 +62,7 @@ final class WhatWasChangedHere extends NativeComponent
     use LetsGoOfARefusedSession;
     use FindsItsWayAround;
     use DrawsItsTemplate;
+    use NamesTheWordsItDraws;
     use AsksAgain;
 
     public const string TEMPLATE = 'operator::what-was-changed-here';

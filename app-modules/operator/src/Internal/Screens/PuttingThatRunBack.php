@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\Screens;
 
+use Closure;
 use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\ARun;
@@ -23,6 +24,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\TheRecord;
+use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\UndoSaysNothing;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhyTheWorkEnded;
@@ -43,11 +45,11 @@ use Native\Mobile\Edge\NativeComponent;
 /**
  * Putting back one run the record shows, agreed to against the record's own rows.
  *
- * **The agreement is the record.** The stack takes no yes for this and offers
- * no rehearsal of it over the wire, so what the operator agrees to is what the
- * record already says of the run: every change it holds under the run's stamp,
- * and how many changes go with it. Where a row says it cannot be put back, the
- * stack would put none of the run back, and nothing is offered.
+ * **The agreement is what was shown.** For most runs that is what the record
+ * already says of the run: every change it holds under the run's stamp, and how
+ * many changes go with it. Where a row says it cannot be put back, the stack
+ * would put none of the run back, and nothing is offered. A run that deletes
+ * files is asked about first, and only that answer can be agreed to.
  *
  * **Putting it back answers a job,** followed by {@see FollowsOneJobAtATime}, as
  * putting a copy back is: while it runs the screen shows what the job says. The report leads with what was left and why,
@@ -96,6 +98,12 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
     /** Whether the operator has agreed, which is which of the two readings a frame draws. */
     public bool $agreed = false;
 
+    /** What the stack said putting the run back would delete, once read, until a yes spends it. */
+    protected ?ARunPutBack $lookedAt = null;
+
+    /** Whether the job followed only asks what would go. */
+    protected bool $looking = false;
+
     public function __construct(
         private readonly History $history,
         private readonly PuttingARunBack $puttingBack,
@@ -132,36 +140,59 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
         return $this->whatBecameOfTheJob();
     }
 
+    /** Whether the answer being followed is only of what putting the run back would delete. */
+    public function isLooking(): bool
+    {
+        return $this->looking;
+    }
+
+    /** Whether what the stack said would go has been read and takes a yes. */
+    public function mayAgreeToWhatItRead(): bool
+    {
+        return $this->lookedAt instanceof ARunPutBack && $this->lookedAt->takesAYes();
+    }
+
     /**
-     * Put the run back, as the record showed it.
+     * Ask what putting the run back would delete, with nothing put back.
      *
-     * Silent where no run is held that can go back: a frame that has not read
-     * the record, a record holding nothing under the stamp, or one saying part
-     * of the run cannot go back. There is nothing to agree to.
+     * Silent where no run is held that can go back, or where it deletes nothing.
+     */
+    public function look(): void
+    {
+        $shown = $this->shown;
+
+        if (! $shown instanceof ARunToPutBack || ! $shown->goesBack() || ! $shown->deletesFiles()) {
+            return;
+        }
+
+        $this->ask(looking: true, asked: fn(Stack $stack, Session $session): Underway => $this->puttingBack->look($stack, $session, $shown));
+    }
+
+    /**
+     * Put the run back, as it was shown.
+     *
+     * Silent where no run is held that can go back, and where the run deletes
+     * files and what would go was not read: there is nothing to agree to. A
+     * reading is spent by the yes it is given to.
      */
     public function agree(): void
     {
         $shown = $this->shown;
+        $read = $this->lookedAt;
 
         if (! $shown instanceof ARunToPutBack || ! $shown->goesBack()) {
             return;
         }
 
-        $stack = $this->stack();
-        $this->agreed = true;
-        $this->forget();
+        if (! $shown->deletesFiles()) {
+            $this->putBack(ARunAgreedTo::by($shown));
 
-        $this->reported($this->storage->resume($stack->id())->either(
-            held: fn(Session $session): HowPuttingARunBackWent => $this->puttingBack->putBack($stack, $session, ARunAgreedTo::by($shown))->either(
-                started: function (Job $job): HowPuttingARunBackWent {
-                    $this->follow($job);
+            return;
+        }
 
-                    return new HowARunBackReads()->running();
-                },
-                met: $this->lettingGoIfRefused($stack, $session, new HowARunBackReads()->met(...)),
-            ),
-            notHeld: static fn(): HowPuttingARunBackWent => new HowARunBackReads()->signedOut(),
-        ));
+        if ($read instanceof ARunPutBack && $read->takesAYes()) {
+            $this->putBack(ARunAgreedTo::having($shown, $read));
+        }
     }
 
     /**
@@ -180,6 +211,8 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
         }
 
         $this->agreed = false;
+        $this->looking = false;
+        $this->lookedAt = null;
         $this->shown = null;
         $this->answered = null;
     }
@@ -195,7 +228,11 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
     {
         return $this->puttingBack->whatBecameOf($stack, $session, $job)->either(
             stillRunning: static fn(): HowPuttingARunBackWent => new HowARunBackReads()->running(),
-            done: fn(ARunPutBack $report): HowPuttingARunBackWent => new HowARunBackReads()->done($report, $this->calledWhere($report->namesTheOperatorsOwn(), $stack, $session)),
+            done: function (ARunPutBack $report) use ($stack, $session): HowPuttingARunBackWent {
+                $this->lookedAt = $this->looking ? $report : null;
+
+                return new HowARunBackReads()->done($report, $this->calledWhere($report->namesTheOperatorsOwn(), $stack, $session));
+            },
             refused: static fn(ARefusalInItsWords $why): HowPuttingARunBackWent => new HowARunBackReads()->refused($why),
             ended: static fn(?WhyTheWorkEnded $why): HowPuttingARunBackWent => new HowARunBackReads()->ended($why),
             met: $this->lettingGoIfRefused($stack, $session, new HowARunBackReads()->met(...)),
@@ -210,6 +247,38 @@ final class PuttingThatRunBack extends NativeComponent implements AwaitsAnOutcom
     protected function withNoSessionHeld(): HowPuttingARunBackWent
     {
         return new HowARunBackReads()->signedOut();
+    }
+
+    /** Send the yes. */
+    private function putBack(ARunAgreedTo $agreed): void
+    {
+        $this->ask(looking: false, asked: fn(Stack $stack, Session $session): Underway => $this->puttingBack->putBack($stack, $session, $agreed));
+    }
+
+    /**
+     * Ask the stack one or the other, and follow the job it answers with.
+     *
+     * @param Closure(Stack, Session): Underway $asked
+     */
+    private function ask(bool $looking, Closure $asked): void
+    {
+        $stack = $this->stack();
+        $this->agreed = true;
+        $this->looking = $looking;
+        $this->lookedAt = null;
+        $this->forget();
+
+        $this->reported($this->storage->resume($stack->id())->either(
+            held: fn(Session $session): HowPuttingARunBackWent => $asked($stack, $session)->either(
+                started: function (Job $job): HowPuttingARunBackWent {
+                    $this->follow($job);
+
+                    return new HowARunBackReads()->running();
+                },
+                met: $this->lettingGoIfRefused($stack, $session, new HowARunBackReads()->met(...)),
+            ),
+            notHeld: static fn(): HowPuttingARunBackWent => new HowARunBackReads()->signedOut(),
+        ));
     }
 
     /** Resume the session and read what the record says of the run. */

@@ -114,6 +114,12 @@ final readonly class ARunToPutBack implements Countable, IteratorAggregate
         return $this->changes !== [];
     }
 
+    /** Whether putting any change of it back deletes files, which takes a reading and a yes of its own. */
+    public function deletesFiles(): bool
+    {
+        return array_any($this->changes, static fn(Change $change): bool => $change->deletesFiles());
+    }
+
     /** Whether any change of it says how far it goes back in a word this app has no word for, so putting it back is not offered. */
     public function needsAnUpdate(): bool
     {

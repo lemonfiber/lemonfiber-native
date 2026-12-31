@@ -10,11 +10,13 @@ use function is_bool;
 
 use Modules\Kernel\Api\AChangeAndWhy;
 use Modules\Kernel\Api\AChangePutBack;
+use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\ARunPutBack;
 use Modules\Kernel\Api\ChangesAndWhy;
 use Modules\Kernel\Api\WhatGoingBackDoes;
 use Modules\Kernel\Api\WhatWentBack;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
+use Modules\Sdk\Api\DeletionWireField;
 use Modules\Sdk\Api\GrantWireField;
 use Modules\Sdk\Api\NamesAWireField;
 use Modules\Sdk\Api\UndoIsUnreadable;
@@ -62,6 +64,9 @@ final readonly class TheReversal
         )->touchingGrants(
             GrantRows::ended($data, static fn(NamesAWireField $field, int $position): UndoIsUnreadable => UndoIsUnreadable::entry(WireField::Ended, $field, $position)),
             GrantRows::given($data, static fn(NamesAWireField $field, int $position): UndoIsUnreadable => UndoIsUnreadable::entry(GrantWireField::Given, $field, $position)),
+        )->deleting(
+            TitlesDeletedSent::in($data, UndoIsUnreadable::missing(DeletionWireField::Deletes)),
+            AnOffer::named(Optional::text($data, WireField::Offer, UndoIsUnreadable::missing(WireField::Offer))),
         );
     }
 

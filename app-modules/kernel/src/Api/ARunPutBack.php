@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use function array_all;
+
 /**
  * What putting a run back came to, as the stack reported it.
  *
@@ -30,6 +32,8 @@ final readonly class ARunPutBack
         private ChangesAndWhy $noted,
         private TheGrantsEnded $ended,
         private TheCredentialGrants $given,
+        private TheTitlesDeleted $deletes,
+        private AnOffer $offer,
     ) {}
 
     /** The report as the stack gave it. */
@@ -39,13 +43,41 @@ final readonly class ARunPutBack
         ChangesAndWhy $left,
         ChangesAndWhy $noted,
     ): self {
-        return new self($rehearsed, $reversed, $left, $noted, TheGrantsEnded::these(), TheCredentialGrants::of());
+        return new self($rehearsed, $reversed, $left, $noted, TheGrantsEnded::these(), TheCredentialGrants::of(), TheTitlesDeleted::of(), AnOffer::none());
     }
 
     /** The same report, ending these grants and giving these again. */
     public function touchingGrants(TheGrantsEnded $ended, TheCredentialGrants $given): self
     {
-        return new self($this->rehearsed, $this->reversed, $this->left, $this->noted, $ended, $given);
+        return new self($this->rehearsed, $this->reversed, $this->left, $this->noted, $ended, $given, $this->deletes, $this->offer);
+    }
+
+    /** The same report, deleting the files of these titles, under the name a yes to that carries back. */
+    public function deleting(TheTitlesDeleted $deletes, AnOffer $offer): self
+    {
+        return new self($this->rehearsed, $this->reversed, $this->left, $this->noted, $this->ended, $this->given, $deletes, $offer);
+    }
+
+    /** Every title whose files it deletes, or would. */
+    public function deletes(): TheTitlesDeleted
+    {
+        return $this->deletes;
+    }
+
+    /** The name a yes to deleting them carries back, or none. */
+    public function offer(): AnOffer
+    {
+        return $this->offer;
+    }
+
+    /** Whether a yes can follow it: a rehearsal that would delete nothing, or that named what it would delete, each title a thing this app has a word for. */
+    public function takesAYes(): bool
+    {
+        if ($this->rehearsed !== WhetherItWasRehearsed::Rehearsed) {
+            return false;
+        }
+
+        return $this->deletes->count() === 0 || ($this->offer->wasNamed() && array_all([...$this->deletes], static fn(ATitleDeleted $title): bool => $title->isOffered()));
     }
 
     /** Every grant to a third-party plugin going back ended, or would end. */

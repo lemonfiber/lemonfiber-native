@@ -55,6 +55,15 @@
     {{-- Going back gave no grant again. --}}
 @endforelse
 
+@if ($report->deletes !== [])
+    {{-- Files going for good, ahead of what goes back. --}}
+    <x-operator::emphasis>{{ __($report->rehearsed ? 'stacks.run_back.would.deletes' : 'stacks.run_back.did.deletes') }}</x-operator::emphasis>
+    @if ($report->rehearsed)
+        <x-design::body>{{ __('stacks.run_back.files.everything_goes') }}</x-design::body>
+    @endif
+    <x-operator::the-titles-deleted :titles="$report->deletes" />
+@endif
+
 <x-operator::emphasis>{{ __($report->reversedSaid) }}</x-operator::emphasis>
 
 @forelse ($report->reversed as $reversed)

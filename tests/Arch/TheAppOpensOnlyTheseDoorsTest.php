@@ -349,7 +349,7 @@ const VERBS_THE_APP_ASKS_FOR = [
     // agreement built from the record's own rows for that run — and a run the
     // record says cannot go back builds none.
     'run' => 'runs one run-and-exit service at once, named from the schedule the stack read, after one yes naming it; never rehearsed',
-    'undo' => 'puts back one run the record shows, named by its stamp, after the record\'s rows for it were agreed to',
+    'undo' => 'puts back one run the record shows, named by its stamp, after the record\'s rows for it were agreed to, or, where it deletes files, what the stack said would go',
     // One removal at a time, and only against the reading of it the operator
     // was shown: the yes quotes that reading by name, so a reading that has
     // moved on is refused by the stack rather than carried out.

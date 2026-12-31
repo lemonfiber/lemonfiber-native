@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Sdk\Tests\Api;
 
+use function array_map;
+use function count;
 use function expect;
 use function it;
 
@@ -298,3 +300,20 @@ it('stands in for a stack with a payload the contract would accept', function ()
         ],
     ]))->toBe([], "The payload this suite reads is not one a stack would send.\n");
 });
+
+it('reads whether putting a change back deletes files, and a deletion with what became of the files', function (): void {
+    $deleted = ['target' => 'lidarr', 'unit' => ['medium' => 'music', 'unit' => 'album'], 'title' => 'Blue Train', 'reference' => 'mbid-1', 'files' => 5, 'bytes' => 2048, 'became' => ['outcome' => 'gone']];
+    $rows = [[...aRecordedChange('Asked for Blue Train'), 'deletes_files' => true], [...aRecordedChange('Deleted Blue Train'), 'deleted' => $deleted]];
+    $changes = [...Records::in(aRecordOf($rows))];
+
+    expect(array_map(static fn(Change $change): array => [$change->deletesFiles(), count($change->deleted())], $changes))->toBe([[true, 0], [false, 1]])
+        ->and(WhatTheContractAccepts::complaintsAbout('HistoryEnvelope', ['api_version' => 1, 'kind' => 'history', 'data' => ['horizon' => 'The last 90 days', 'changes' => $rows]]))->toBe([]);
+});
+
+it('refuses a change that does not say whether putting it back deletes files, or a deletion it cannot read', function (array $changed): void {
+    expect(static fn(): TheRecord => Records::in(aRecordOf([[...aRecordedChange(), ...$changed]])))->toThrow(HistoryIsUnreadable::class);
+})->with([
+    'no yes or no' => [['deletes_files' => 'yes']],
+    'a deletion that is a word' => [['deleted' => 'Blue Train']],
+    'a deletion with no title' => [['deleted' => ['target' => 'lidarr', 'unit' => ['medium' => 'music', 'unit' => 'album']]]],
+]);

@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Support\Fakes;
 
+use ArrayObject;
 use Closure;
+
+use function count;
+use function min;
+
 use Modules\Kernel\Api\ARunAgreedTo;
+use Modules\Kernel\Api\ARunToPutBack;
 use Modules\Kernel\Api\HowPuttingARunBackIsGoing;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Obstacle;
@@ -29,6 +35,9 @@ final class AStackThatPutsRunsBack implements PuttingARunBack
     /** @var list<ARunAgreedTo> */
     private array $agreed = [];
 
+    /** @var list<ARunToPutBack> */
+    private array $lookedAt = [];
+
     /** @var list<Job> */
     private array $followed = [];
 
@@ -50,6 +59,25 @@ final class AStackThatPutsRunsBack implements PuttingARunBack
         );
     }
 
+    /**
+     * A stack that takes each request on and, asked after them, says these in turn, the last for good.
+     *
+     * @param non-empty-list<HowPuttingARunBackIsGoing> $became
+     */
+    public static function sayingInTurn(array $became): self
+    {
+        $asked = new ArrayObject();
+
+        return new self(
+            static fn(): Underway => Underway::as(Job::named(self::THE_JOB)),
+            static function () use ($asked, $became): HowPuttingARunBackIsGoing {
+                $asked->append(self::THE_JOB);
+
+                return $became[min(count($asked), count($became)) - 1];
+            },
+        );
+    }
+
     /** A stack that meets every question with the same obstacle. */
     public static function met(Obstacle $why): self
     {
@@ -57,6 +85,13 @@ final class AStackThatPutsRunsBack implements PuttingARunBack
             static fn(): Underway => Underway::met($why),
             static fn(): HowPuttingARunBackIsGoing => HowPuttingARunBackIsGoing::met($why),
         );
+    }
+
+    public function look(Stack $stack, Session $session, ARunToPutBack $shown): Underway
+    {
+        $this->lookedAt[] = $shown;
+
+        return ($this->putting)();
     }
 
     public function putBack(Stack $stack, Session $session, ARunAgreedTo $agreed): Underway
@@ -77,6 +112,12 @@ final class AStackThatPutsRunsBack implements PuttingARunBack
     public function agreed(): array
     {
         return $this->agreed;
+    }
+
+    /** @return list<ARunToPutBack> every run it was asked what would go of, in order */
+    public function lookedAt(): array
+    {
+        return $this->lookedAt;
     }
 
     /** @return list<Job> every handle it was asked after by, in order */

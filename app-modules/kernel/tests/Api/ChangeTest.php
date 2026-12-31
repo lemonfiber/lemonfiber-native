@@ -7,10 +7,13 @@ namespace Modules\Kernel\Tests\Api;
 use function expect;
 use function it;
 
+use Modules\Kernel\Api\ATitleDeleted;
 use Modules\Kernel\Api\Change;
 use Modules\Kernel\Api\ChangeSaysNothing;
 use Modules\Kernel\Api\HowFarItGoesBack;
 use Modules\Kernel\Api\Instant;
+use Modules\Kernel\Api\TheFilesHeld;
+use Modules\Kernel\Api\UnitOfTitle;
 use Modules\Kernel\Api\WhenItWasMade;
 use Modules\Kernel\Api\WhereItStopsShort;
 
@@ -107,4 +110,15 @@ it('carries where putting it back stops short, and keeps everything else', funct
         ->and($change->target())->toBe('sonarr')
         ->and($change->when()->isTheSameMomentAs(WhenItWasMade::at(Instant::atEpochSeconds(1_790_142_840))))->toBeTrue()
         ->and($change->alongside())->toBe(1);
+});
+
+it('says whether putting it back deletes files and which title it deleted, none until told, and keeps both beside where it stops short', function (): void {
+    $change = Change::made('Asked for Blue Train', 'ask', 'lidarr', WhenItWasMade::unreadable(), HowFarItGoesBack::Partial, 1);
+    $title = ATitleDeleted::held('Blue Train', UnitOfTitle::Album, 'lidarr', TheFilesHeld::uncounted(''));
+    $told = $change->deletingFiles()->whichDeleted($title)->stoppingShort(WhereItStopsShort::because('why'));
+
+    expect($change->deletesFiles())->toBeFalse()
+        ->and($change->deleted())->toHaveCount(0)
+        ->and($told->deletesFiles())->toBeTrue()
+        ->and([...$told->deleted()])->toBe([$title]);
 });

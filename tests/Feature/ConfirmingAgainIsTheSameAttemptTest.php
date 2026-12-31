@@ -189,6 +189,7 @@ const NOBODY_CONFIRMED_IT = [
     'Removers::wouldRemove',
     'Resetters::wouldRevert',
     'Restorers::rehearse',
+    'Reversers::look',
     'Scouts::wouldMoveIn',
     'Speakers::spoke',
     'Supervisors::rehearsed',

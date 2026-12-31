@@ -39,6 +39,8 @@ final readonly class HowARecordedChangeReads
                 alongside: $change->alongside(),
                 because: $where->why(),
                 instead: self::insteadOf($where),
+                deletesFiles: $change->deletesFiles(),
+                deleted: new HowTheTitlesDeletedRead()->these($change->deleted()),
             ),
             nowhere: static fn(): WhatOneRecordedChangeSays => new WhatOneRecordedChangeSays(
                 did: $change->did(),
@@ -48,6 +50,8 @@ final readonly class HowARecordedChangeReads
                 alongside: $change->alongside(),
                 because: '',
                 instead: '',
+                deletesFiles: $change->deletesFiles(),
+                deleted: new HowTheTitlesDeletedRead()->these($change->deleted()),
             ),
         );
     }

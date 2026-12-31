@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Sdk\Api\ActWireField;
 use Modules\Sdk\Api\ConnectionWireField;
+use Modules\Sdk\Api\DeletionWireField;
 use Modules\Sdk\Api\Fields\AdoptionField;
 use Modules\Sdk\Api\Fields\AlertField;
 use Modules\Sdk\Api\Fields\AnnounceField;
@@ -129,6 +130,7 @@ function everyFieldNamedOnTheWire(): array
         ...GrantWireField::cases(),
         ...HandedOnWireField::cases(),
         ...PluginWireField::cases(),
+        ...DeletionWireField::cases(),
         ...RoomWireField::cases(),
         ...StateWireField::cases(),
         ...WhoseWireField::cases(),

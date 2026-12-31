@@ -15,6 +15,7 @@ use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\UndoAction;
 use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\ARunAgreedTo;
+use Modules\Kernel\Api\ARunToPutBack;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\HowPuttingARunBackIsGoing;
 use Modules\Kernel\Api\IdempotencyKey;
@@ -25,6 +26,7 @@ use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Underway;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\Quoted;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
@@ -32,10 +34,10 @@ use Modules\Sdk\Internal\WhyItEnded;
 /**
  * Telling a stack to put back one run of changes, and following it, through the SDK.
  *
- * Built as {@see Restorers} is. `undo` takes one argument, the stamp the record
- * keeps the run under, and no yes: the agreement is made on this side against
- * the record's own rows, and a stamp naming no run, or more than one, is
- * refused by the stack rather than guessed at here.
+ * Built as {@see Restorers} is. `undo` takes the stamp the record keeps the run
+ * under. A run that deletes files is asked about first, as a rehearsal, and its
+ * yes carries the offer that rehearsal named. A stamp naming no run, or more
+ * than one, is refused by the stack rather than guessed at here.
  *
  * **Asking carries a key, because it changes a stack.** Following asks after
  * work already named and changes nothing, so it carries none.
@@ -52,23 +54,14 @@ final readonly class Reversers implements PuttingARunBack
 {
     public function __construct(private Clients $clients, private Entropy $entropy) {}
 
+    public function look(Stack $stack, Session $session, ARunToPutBack $shown): Underway
+    {
+        return $this->sent($stack, $session, new UndoAction(at: $shown->run()->seconds())->rehearsed(), WhoseYes::Nobodys);
+    }
+
     public function putBack(Stack $stack, Session $session, ARunAgreedTo $agreed): Underway
     {
-        $client = GatedClient::of($this->clients, $stack, $session);
-
-        try {
-            $envelope = $client->act(
-                new UndoAction(at: $agreed->run()->seconds()),
-                IdempotencyKey::from($this->entropy->nonce())->sent(),
-                WhoseYes::APersons,
-            );
-
-            return Underway::as(Handles::in($envelope));
-        } catch (CertificateWasRefused|RequestFailed $why) {
-            return Underway::met(WhatARefusalMeant::obstacle($why));
-        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|HandleIsUnreadable|JobHasNoName $why) {
-            return Underway::met($this->clients->whatStoodInTheWay($stack, $why));
-        }
+        return $this->sent($stack, $session, new UndoAction(at: $agreed->run()->seconds(), offer: Quoted::offer($agreed->offer())), WhoseYes::APersons);
     }
 
     public function whatBecameOf(Stack $stack, Session $session, Job $job): HowPuttingARunBackIsGoing
@@ -83,6 +76,26 @@ final readonly class Reversers implements PuttingARunBack
             );
         } catch (ApiVersionMismatch|Unreachable|UnreadableResponse|UnexpectedKind|UndoIsUnreadable $why) {
             return HowPuttingARunBackIsGoing::met($this->clients->whatStoodInTheWay($stack, $why));
+        }
+    }
+
+    /** Send it, and come away with the job the stack named, or with what was met. */
+    private function sent(Stack $stack, Session $session, UndoAction $action, WhoseYes $yes): Underway
+    {
+        $client = GatedClient::of($this->clients, $stack, $session);
+
+        try {
+            $envelope = $client->act(
+                $action,
+                IdempotencyKey::from($this->entropy->nonce())->sent(),
+                $yes,
+            );
+
+            return Underway::as(Handles::in($envelope));
+        } catch (CertificateWasRefused|RequestFailed $why) {
+            return Underway::met(WhatARefusalMeant::obstacle($why));
+        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|HandleIsUnreadable|JobHasNoName $why) {
+            return Underway::met($this->clients->whatStoodInTheWay($stack, $why));
         }
     }
 

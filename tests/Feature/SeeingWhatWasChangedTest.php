@@ -3,8 +3,11 @@
 declare(strict_types=1);
 
 use Modules\Kernel\Api\Address;
+use Modules\Kernel\Api\AnAmountOfRoom;
+use Modules\Kernel\Api\ATitleDeleted;
 use Modules\Kernel\Api\Change;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\HowADeletionEnded;
 use Modules\Kernel\Api\HowFarItGoesBack;
 use Modules\Kernel\Api\HowLongAgo;
 use Modules\Kernel\Api\Instant;
@@ -16,7 +19,10 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\TheFilesHeld;
 use Modules\Kernel\Api\TheRecord;
+use Modules\Kernel\Api\UnitOfTitle;
+use Modules\Kernel\Api\WhatBecameOfTheFiles;
 use Modules\Kernel\Api\WhenItWasMade;
 use Modules\Kernel\Api\WhereItStopsShort;
 use Modules\Kernel\Api\Whose;
@@ -337,4 +343,15 @@ it('leads from each moment to putting back what was done then, by the stamp the 
         ->toBe(['Pointed Sonarr at the new library', 'Wrote the first configuration'])
         ->and($ways)->toHaveCount(2)
         ->and(WhereAScreenCanSendYou::theScreenAt($screen->goes()->puttingARunBack($moments[0]->stamp)))->toBe(PuttingThatRunBack::class);
+});
+
+it('shows a change whose undo deletes files as one, and a deletion with what became of the files', function (): void {
+    $gone = ATitleDeleted::held('Giant Steps', UnitOfTitle::Album, 'lidarr', TheFilesHeld::counted(7, AnAmountOfRoom::unread()))->becoming(WhatBecameOfTheFiles::ended(HowADeletionEnded::Gone));
+    $asked = WhatTheDeviceWouldDraw::by(theRecordScreen(AStackThatKeepsARecord::with(TheRecord::reaching('the last 50 runs', aChangeMadeBefore('Asked for Blue Train', 60)->deletingFiles()))))->said();
+    $deleted = WhatTheDeviceWouldDraw::by(theRecordScreen(AStackThatKeepsARecord::with(TheRecord::reaching('the last 50 runs', aChangeMadeBefore('Deleted Giant Steps', 60)->whichDeleted($gone)))))->said();
+
+    expect($asked)->toContain(__('stacks.record.deletes_files'))
+        ->and($asked)->not->toContain(__('stacks.run_back.files.gone'))
+        ->and($deleted)->toContain('Giant Steps', __('stacks.run_back.files.gone'))
+        ->and($deleted)->not->toContain(__('stacks.record.deletes_files'));
 });

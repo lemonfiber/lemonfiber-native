@@ -30,6 +30,7 @@ return [
         // stack does not say.
         'stops_short' => 'Stops short because: :because',
         'instead' => 'Instead: :instead',
+        'deletes_files' => 'Putting this back deletes files',
         // An answer, within the horizon below it, and not a machine that could
         // not be asked.
         'nothing_changed' => 'Nothing has been changed',
@@ -44,7 +45,7 @@ return [
     ],
 
     // Putting back one run the record shows. The record's own rows are what is
-    // agreed to, because the stack takes no yes and offers no rehearsal of it.
+    // agreed to, but for a run that deletes files: what the stack says would go is.
     'run_back' => [
         'names_no_run' => 'This names nothing on the record to put back',
         // A stamp nothing on the record carries: fallen past the horizon, or
@@ -55,6 +56,12 @@ return [
         'whole_or_nothing' => 'The stack puts back the whole of it or none of it, and says what it could not put back and why.',
         'cannot_go_back' => 'One of these cannot be put back, so the stack would put back none of them.',
         'put_it_back' => 'Put it back',
+        'look_first' => 'Putting this back deletes files for good. See first which files go; nothing is put back until you agree to that.',
+        'look' => 'See what goes',
+        'looking' => 'Reading what would go',
+        'look_no_outcome' => 'The stack no longer has the answer. Nothing was put back.',
+        'refused_look_again' => 'What would go may have changed since you read it. See what goes now, and choose again.',
+        'delete_them' => 'Delete these files',
         'putting_back' => 'Putting it back',
         'no_progress_while_running' => 'The stack says what it put back once it has finished, and nothing about how far it has got while it runs.',
         'no_outcome' => 'The stack no longer knows what became of putting it back',
@@ -66,7 +73,19 @@ return [
         // A rehearsal is said to be one, and nothing about it is in the past tense.
         'a_rehearsal_said' => 'Nothing has been put back.',
         // What was left leads, in the report's tense.
+        'files' => [
+            'of' => ':unit, held by :curator',
+            'everything_goes' => 'Everything held for each title goes, not only what the ask brought.',
+            'held' => '{0} No file is held for it|{1} :count file, :size|[2,*] :count files, :size',
+            'uncounted' => 'How many files there are is not known.',
+            'uncounted_why' => 'How many files there are is not known: :why',
+            'size_unread' => 'size not known',
+            'gone' => 'Nothing is left where they were.',
+            'kept' => '{0} No file is left there|{1} :count file is still there, :size|[2,*] :count files are still there, :size',
+            'unread' => 'Whether they are gone could not be read: :why',
+        ],
         'did' => [
+            'deletes' => 'Files it asked to have deleted:',
             'all' => 'All of it went back.',
             'not_all' => 'Not all of it went back. Still standing, and why:',
             'reversed' => 'What went back:',
@@ -75,6 +94,7 @@ return [
             'given' => 'These grants were given again:',
         ],
         'would' => [
+            'deletes' => 'Files that would be deleted for good:',
             'all' => 'All of it would go back.',
             'not_all' => 'Not all of it can be promised. What might stay standing, and why:',
             'reversed' => 'What would go back:',
@@ -112,7 +132,7 @@ return [
             'leave-cleaned' => 'A file cleanup removed stays removed; asking for the title again fetches it',
             'push-endpoint' => 'A phone\'s push endpoint is left as it stands; only the phone can register it again',
             'regrab' => 'The release is grabbed again and taken off the blocklist',
-            'unask' => 'The curator is asked to remove what was asked for, and the ask comes off the household list; nothing is removed that the curator held before',
+            'unask' => 'The curator is asked to remove what was asked for, and the ask comes off the household list; where that deletes files, everything held for the title goes',
             'unsynced' => 'The curator is left as the quality sync left it; only syncing it again puts it back',
             'let-in' => 'A device a member let in is left as it stands; it holds its own session at the media server',
             'keep-metadata' => 'The authenticator metadata imported is left as it stands; an older file would bring back what the newer one changed',

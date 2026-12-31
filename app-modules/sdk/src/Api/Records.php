@@ -18,8 +18,10 @@ use Modules\Kernel\Api\WhenItWasMade;
 use Modules\Kernel\Api\WhereItStopsShort;
 use Modules\Sdk\Api\Fields\HistoryField;
 use Modules\Sdk\Internal\InTheOrderSent;
+use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheWord;
+use Modules\Sdk\Internal\TitlesDeletedSent;
 use Modules\Sdk\Internal\Wire;
 
 /**
@@ -157,7 +159,22 @@ final readonly class Records
             self::alongside($row, $position),
         );
 
-        return self::shortfall($change, $row, $position);
+        return self::deleting(self::shortfall($change, $row, $position), $row, $position);
+    }
+
+    /**
+     * The change, carrying whether putting it back deletes files, and the title it deleted where it is a deletion.
+     *
+     * @param array<mixed> $row
+     */
+    private static function deleting(Change $change, array $row, int $position): Change
+    {
+        $refused = HistoryIsUnreadable::said(HistoryField::DeletesFiles, $position);
+        $change = Required::flag($row, HistoryField::DeletesFiles, $refused) ? $change->deletingFiles() : $change;
+        $refused = HistoryIsUnreadable::said(HistoryField::Deleted, $position);
+        $deleted = Optional::table($row, HistoryField::Deleted, $refused);
+
+        return $deleted === [] ? $change : $change->whichDeleted(TitlesDeletedSent::one($deleted, $refused));
     }
 
     /**
