@@ -37,7 +37,7 @@ return [
     ],
     'your_requests' => 'Je verzoeken',
 
-    // Een verzoek dat nog geen dienst een naam heeft gegeven, naar wat voor iets
+    // Een verzoek dat nog geen service een naam heeft gegeven, naar wat voor iets
     // het is: in de eigen lijst van het lid, en in die van wie het huis beheert.
     'not_yet_named' => [
         'theirs' => [

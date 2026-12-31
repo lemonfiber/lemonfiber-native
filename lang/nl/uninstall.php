@@ -9,7 +9,7 @@ return [
     // De vier verwijderingen, zoals ze worden gekozen en zoals ze worden afgesproken.
     'tier' => [
         'stop' => 'Alles stoppen',
-        'services' => 'De diensten verwijderen',
+        'services' => 'De services verwijderen',
         'configuration' => 'De configuratie verwijderen',
         'media' => 'De bibliotheek en de downloads verwijderen',
     ],
@@ -65,7 +65,7 @@ return [
     'ends_this_session' => 'Dit verwijdert ook wat deze app binnenlaat. De sessie van deze app op deze machine eindigt als dit draait, en de machine biedt niet langer aan wat deze app bereikt',
     'agree' => [
         'stop' => 'Alles stoppen',
-        'services' => 'De diensten verwijderen',
+        'services' => 'De services verwijderen',
         'configuration' => 'De configuratie verwijderen',
         'media' => 'De bibliotheek en de downloads verwijderen: :size',
     ],
