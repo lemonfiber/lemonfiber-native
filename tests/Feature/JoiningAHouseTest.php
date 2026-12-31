@@ -232,14 +232,14 @@ it('offers nothing to the door before a password is typed at all', function (): 
     expect($door->knocks())->toBe(0);
 });
 
-it('says a name and password that did not match in the household words, and stays', function (): void {
+it('says a name and password not accepted in the same words as the sign-in screen, and stays', function (): void {
     $screen = signingInAs(theWayIn(ACameraInMemory::reading(theCodeForANewPhone()), ADoorThatWasKnockedOn::refusing(Obstacle::of(KindOfObstacle::CredentialWasRefused))));
 
     $screen->signIn();
 
     expect($screen->stoodInTheWay())->toBe(WhatStoodInTheWayOfJoining::Refused)
         ->and($screen->getNavigationIntent())->toBeNull()
-        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('household.joining.refused'), __('household.joining.refused_action'));
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('connection.pair_was_refused'), __('connection.pair_was_refused_action'));
 });
 
 it('says a house out of reach as every member screen says it', function (): void {

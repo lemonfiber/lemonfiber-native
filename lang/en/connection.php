@@ -118,7 +118,7 @@ return [
     'password_was_refused' => 'This stack did not accept that password.',
     'password_was_refused_action' => 'Check it and type it again.',
     'pair_was_refused' => 'That name and password were not recognised.',
-    'pair_was_refused_action' => 'Try them again. The stack does not say which of the two it did not recognise.',
+    'pair_was_refused_action' => 'Check them and try again. If you are sure of both, wait a few minutes and try again, or ask whoever invited you.',
     'no_store_for_a_session' => 'This phone has nowhere to keep a session.',
     'no_store_for_a_session_action' => 'You are not signed in. A phone with a screen lock set has somewhere to keep it; set one and try again.',
     'session_would_not_keep' => 'This phone would not let the app keep the session.',

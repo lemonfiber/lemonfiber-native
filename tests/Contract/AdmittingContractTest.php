@@ -305,6 +305,22 @@ it('tells a name and password the stack did not recognise from a door that has s
     }
 });
 
+it('meets every name and password that is not accepted alike, whatever the stack says beside it', function (MockResponse $answered): void {
+    MockClient::destroyGlobal();
+    MockClient::global([$answered]);
+    $met = new Admissions(new PinnedDoors(), new PinnedClients())->admitAs(aStackWithADoor(), AMembersName::of('ada'), Credential::of('a-members-password'))->either(
+        opened: static fn(): Obstacle => Obstacle::of(KindOfObstacle::StackDidNotAnswer),
+        refused: static fn(Obstacle $why): Obstacle => $why,
+    );
+
+    expect($met)->toEqual(Obstacle::of(KindOfObstacle::CredentialWasRefused));
+})->with([
+    'no words' => [MockResponse::make('', 401)],
+    'the usual refusal, in words' => [aClaimRefusedUnder('ADMIT-8', 401)],
+    'a refusal about the account' => [aClaimRefusedUnder('ADMIT-6', 401)],
+    'a code this app does not know' => [aClaimRefusedUnder('LOCKOUT-1', 401)],
+]);
+
 /** A refusal the door answers a claim with, carrying its code and the house's words. */
 function aClaimRefusedUnder(string $code, int $status): MockResponse
 {
