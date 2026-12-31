@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
-use function sprintf;
-
 /** Whether a reset signed somebody out of one place. */
 enum HowASignOutWent: string implements AWordFromTheStack
 {
@@ -20,13 +18,4 @@ enum HowASignOutWent: string implements AWordFromTheStack
 
     /** How it went, in a word this app has no word for. */
     case Something = TheWordsForSomethingElse::WORD;
-
-    /** The catalogue key for this, as an operator reads it. */
-    public function saidOnTheScreen(): string
-    {
-        return match ($this) {
-            self::SignedOut, self::StillSignedIn, self::NotKnown => sprintf('stacks.invitation.sign_out.%s', $this->value),
-            self::Something => TheWordsForSomethingElse::SAID,
-        };
-    }
 }

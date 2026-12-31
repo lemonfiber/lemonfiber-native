@@ -14,6 +14,11 @@ final class ResetWasNotShown extends LogicException
         return new self('A reset for a lost device was agreed to without the rehearsal that says where it signs them out.');
     }
 
+    public static function forNoLostDevice(): self
+    {
+        return new self('A refused reset was gone ahead with for no lost device, where a refusal leaves nothing to do.');
+    }
+
     public static function becauseItWasCarriedOut(): self
     {
         return new self('A reset was agreed to after an answer that was already carried out, which nobody can say yes to again.');

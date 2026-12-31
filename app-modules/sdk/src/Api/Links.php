@@ -105,7 +105,7 @@ final readonly class Links
      */
     private static function reaches(array $reaches, int $position): HowItReaches
     {
-        $said = self::text($reaches, WiringField::Wired, WiringField::How, $position);
+        $said = self::text($reaches, WiringField::Wired, StateWireField::How, $position);
 
         return match (TheWord::in(HowItWasReached::tryFrom($said), HowItWasReached::Something)) {
             HowItWasReached::ByName => HowItReaches::byName(ServiceId::called(self::text($reaches, WiringField::Wired, WireField::Service, $position)), self::text($reaches, WiringField::Wired, WireField::Why, $position)),

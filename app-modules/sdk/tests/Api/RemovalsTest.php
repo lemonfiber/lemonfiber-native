@@ -46,6 +46,7 @@ function aPlainRemoval(): array
         'findings' => [],
         'watch-history' => 'Her watch history goes with her account.',
         'offer' => 'removal-anna-2',
+        'taken-out' => 'deleted',
     ];
 }
 

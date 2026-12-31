@@ -35,6 +35,7 @@ use Modules\Kernel\Api\WhereAMemberStands;
 use Modules\Kernel\Api\WhereAPasswordWasChosen;
 use Modules\Kernel\Api\WhereASessionStands;
 use Modules\Kernel\Api\WhereTheInvitationStands;
+use Modules\Kernel\Api\WhereTheyAccept;
 use Modules\Kernel\Api\WhereTheyWereSignedOut;
 use Modules\Kernel\Api\WhetherACodeIsWanted;
 use Modules\Kernel\Api\WhetherADeviceIsLost;
@@ -176,7 +177,7 @@ it('draws no page, no line about one and no code where the stack sent no link', 
     expect($said)->toContain('http://films.example:8096')
         ->and($said)->not->toContain(__('stacks.invitation.page.heading'))
         ->and($said)->not->toContain(__('stacks.invitation.page.they_sign_in'))
-        ->and($said)->not->toContain(__('stacks.invitation.one_time.heading'))
+        ->and($said)->not->toContain(__('stacks.invitation.one_time.shown_once'))
         ->and($screen->howItIsGoing()->invitation?->wayIn?->web)->toBeNull();
 });
 
@@ -198,7 +199,7 @@ it('asks for a one-time code only where the switch was on when the rehearsal was
 
 it('shows the one-time code in two groups, and puts it in the message only where told to', function (): void {
     $sharing = AShareSheetThatWasOffered::working();
-    $screen = theScreenOnceAnswered(annasWayIn(aPageForTwoDays()->withCode('bcdfghjkmn'), appsLink: THE_APPS_LINK), $sharing);
+    $screen = theScreenOnceAnswered(annasWayIn(AWayIn::withACode(aPageForTwoDays(), 'bcdfghjkmn'), appsLink: THE_APPS_LINK), $sharing);
     $said = WhatTheDeviceWouldDraw::by($screen)->said();
     $screen->passOn();
     $without = theMessagePassedOn($sharing);
@@ -366,7 +367,8 @@ it('shows in the list how somebody gets in, in the stack\'s sentence, with each 
 ]);
 
 it('says an account is locked, in the stack\'s sentence, beside how they get in', function (): void {
-    $said = theListWhereAnnaGetsIn(HowAMemberGetsIn::said(HowSomebodyGetsIn::Password, 'With a password of their own')->lockedOut(
+    $said = theListWhereAnnaGetsIn(HowAMemberGetsIn::lockedOut(
+        HowAMemberGetsIn::said(HowSomebodyGetsIn::Password, 'With a password of their own'),
         'Locked after wrong passwords',
         AMomentOfTheirWayIn::of(WhatHappenedToTheirWayIn::WasLocked, twoDaysOff(-1)),
         AMomentOfTheirWayIn::of(WhatHappenedToTheirWayIn::TheLockEnds, twoDaysOff(1)),
@@ -377,7 +379,7 @@ it('says an account is locked, in the stack\'s sentence, beside how they get in'
 
 it('refuses a way in or a lock the stack gave no sentence for, and says nothing where it said nothing', function (): void {
     expect(static fn(): HowAMemberGetsIn => HowAMemberGetsIn::said(HowSomebodyGetsIn::Open, ' '))->toThrow(InvitationSaysNothing::class, '`way_said`')
-        ->and(static fn(): HowAMemberGetsIn => HowAMemberGetsIn::unsaid()->lockedOut(' '))->toThrow(InvitationSaysNothing::class, '`locked`')
+        ->and(static fn(): HowAMemberGetsIn => HowAMemberGetsIn::lockedOut(HowAMemberGetsIn::unsaid(), ' '))->toThrow(InvitationSaysNothing::class, '`locked`')
         ->and([HowAMemberGetsIn::unsaid()->way(), HowAMemberGetsIn::unsaid()->inTheStacksWords(), [...HowAMemberGetsIn::unsaid()]])->toBe([HowSomebodyGetsIn::NotKnown, '', []]);
 });
 
@@ -396,7 +398,7 @@ it('never passes an invitation on without the address to sign in at afterwards',
 })->with([
     'a link' => [aPageForTwoDays(), '', false],
     'a link and the app\'s' => [aPageForTwoDays(), THE_APPS_LINK, false],
-    'a link and a code' => [aPageForTwoDays()->withCode('bcdfghjkmn'), THE_APPS_LINK, true],
+    'a link and a code' => [AWayIn::withACode(aPageForTwoDays(), 'bcdfghjkmn'), THE_APPS_LINK, true],
     'no link' => [AWayIn::none(), '', false],
 ]);
 
@@ -450,4 +452,85 @@ it('reads who is in again once somebody was given a new way in', function (): vo
     WhatTheDeviceWouldDraw::by($screen);
 
     expect($inviting->readings())->toBe($before + 1);
+});
+
+it('offers to go ahead for a lost device where the rehearsal was refused, once, and not after a refused yes', function (): void {
+    $refused = WhatBecameOfTheWork::refused(ARefusalInItsWords::said('Their password is elsewhere', 'Nothing was reset', WhatTheRefusalNamed::nothing(), Remedy::pointing('This signs the lost device out', 'lemonfiber reissue anna --lost --confirm')));
+    $inviting = aStackWithAnnaIn($refused, $refused);
+    $screen = theScreenThatGivesAWayIn($inviting);
+    $screen->goAheadForTheLostDevice();
+    $screen->wouldGiveANewWayIn('anna');
+    $screen->lostDeviceTurned();
+    $screen->giveANewWayIn();
+    $before = WhatTheDeviceWouldDraw::by($screen)->offers();
+    $askedBefore = $inviting->asked();
+    $screen->goAheadForTheLostDevice();
+    $after = WhatTheDeviceWouldDraw::by($screen)->offers();
+    $screen->goAheadForTheLostDevice();
+
+    expect($before)->toContain(__('stacks.invitation.lost.go_ahead'), __('stacks.invitation.lost.again'))
+        ->and($askedBefore)->toBe(['would-reset'])
+        ->and($after)->not->toContain(__('stacks.invitation.lost.go_ahead'))
+        ->and($after)->toContain(__('stacks.invitation.lost.again'))
+        ->and($inviting->asked())->toBe(['would-reset', 'reset'])
+        ->and($inviting->resetWith()?->device())->toBe(WhetherADeviceIsLost::Lost);
+});
+
+it('offers no going ahead where a reset for no lost device was refused', function (): void {
+    $refused = WhatBecameOfTheWork::refused(ARefusalInItsWords::said('Their password is elsewhere', 'Nothing was reset', WhatTheRefusalNamed::nothing()));
+    $inviting = aStackWithAnnaIn($refused);
+    $screen = theScreenThatGivesAWayIn($inviting);
+    $screen->wouldGiveANewWayIn('anna');
+    $screen->giveANewWayIn();
+    $screen->goAheadForTheLostDevice();
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->offers())->not->toContain(__('stacks.invitation.lost.go_ahead'))
+        ->and($inviting->asked())->toBe(['reset']);
+});
+
+it('says where an account held elsewhere is, whether they accepted, and offers only to shut a lost device out', function (): void {
+    $inviting = AStackThatInvites::answering()->holding(TheMembers::of(AMember::stillInvited('anna')->gettingIn(HowAMemberGetsIn::withAnAccountAt('accounts.example', hasAccepted: false))));
+    $screen = theScreenThatGivesAWayIn($inviting);
+    $screen->wouldGiveANewWayIn('anna');
+    $picked = WhatTheDeviceWouldDraw::by($screen);
+    $screen->lostDeviceTurned();
+    $lost = WhatTheDeviceWouldDraw::by($screen)->offers();
+
+    expect($picked->said())->toContain(__('stacks.invitation.elsewhere.not_accepted', ['host' => 'accounts.example']), __('stacks.invitation.elsewhere.no_reset', ['host' => 'accounts.example']))
+        ->and($picked->said())->not->toContain(__('stacks.invitation.taking_it_off_means', ['name' => 'anna']))
+        ->and($picked->offers())->not->toContain(__('stacks.invitation.take_it_off'))
+        ->and($picked->offers())->not->toContain(__('stacks.invitation.lost.see'))
+        ->and($lost)->toContain(__('stacks.invitation.lost.see'))
+        ->and($lost)->not->toContain(__('stacks.invitation.take_it_off'))
+        ->and(theListWhereAnnaGetsIn(HowAMemberGetsIn::withAnAccountAt('accounts.example', hasAccepted: true))->said())->toContain(__('stacks.invitation.elsewhere.gets_in', ['host' => 'accounts.example']));
+});
+
+it('says an invitation accepted elsewhere is accepted there, and never speaks of choosing a password', function (bool $before): void {
+    $sharing = AShareSheetThatWasOffered::working();
+    $screen = theScreenOnceAnswered(annasWayIn(AWayIn::none())->acceptedAt(WhereTheyAccept::at('accounts.example', $before)), $sharing);
+    $said = WhatTheDeviceWouldDraw::by($screen)->said();
+    $screen->passOn();
+    $message = theMessagePassedOn($sharing);
+    $shared = __('stacks.invitation.elsewhere.shared_before');
+
+    expect($said)->toContain(
+        __('stacks.invitation.elsewhere.invited', ['name' => 'anna']),
+        __('stacks.invitation.elsewhere.accepts', ['host' => 'accounts.example']),
+        trans_choice('stacks.invitation.elsewhere.lapses', 48),
+        __('stacks.invitation.elsewhere.code'),
+    )
+        ->and($said)->not->toContain(__('stacks.invitation.standing.made', ['name' => 'anna']))
+        ->and($said)->not->toContain(__('stacks.invitation.code'))
+        ->and($said)->not->toContain(trans_choice('stacks.invitation.lapses', 48))
+        ->and(in_array($shared, $said, strict: true))->toBe($before)
+        ->and(str_starts_with($message, trans_choice('stacks.invitation.elsewhere.covering', 48, ['stack' => 'The loft', 'host' => 'accounts.example'])))->toBeTrue()
+        ->and($message)->toContain('http://films.example:8096');
+})->with(['shared by nobody before' => [false], 'shared before' => [true]]);
+
+it('says of somebody already in, whose account is held elsewhere, only that they are in', function (): void {
+    $said = WhatTheDeviceWouldDraw::by(theScreenOnceAnswered(annasWayIn(AWayIn::none(), '', WhereTheInvitationStands::Joined)->acceptedAt(WhereTheyAccept::at('accounts.example', wasSharedBefore: true))))->said();
+
+    expect($said)->toContain(__('stacks.invitation.standing.joined', ['name' => 'anna']))
+        ->and($said)->not->toContain(__('stacks.invitation.elsewhere.accepts', ['host' => 'accounts.example']))
+        ->and($said)->not->toContain(__('stacks.invitation.elsewhere.shared_before'));
 });

@@ -37,6 +37,8 @@ use Modules\Kernel\Api\TheMembers;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Kernel\Api\WhereTheInvitationStands;
+use Modules\Kernel\Api\WhetherACodeIsWanted;
+use Modules\Kernel\Api\WhetherADeviceIsLost;
 use Modules\Kernel\Api\WhetherTheyCanAsk;
 use Modules\Kernel\Api\WhoWasSwitchedOff;
 use Modules\Kernel\Api\WhoWasTakenBack;
@@ -192,6 +194,7 @@ function thePasswordTakenOffAnna(array $otherwise = []): array
             'suspended' => [],
             'withdrawn' => [],
             'with_code' => false,
+            'shared_before' => false,
             'signed_out' => [],
             ...$otherwise,
         ],
@@ -240,7 +243,7 @@ it('asks for the rehearsal at the invite action, with everything asked and no ye
 
     expect(whereItGot($ushers->wouldInvite(theStackSomebodyIsAskedInTo(), Session::of('a-session-not-a-secret'), anInvitationForAnnaAsked())))->toBe('underway:j-1')
         ->and(theLastRequestSent($mock)->getUrl())->toEndWith('/api/actions/invite')
-        ->and(theBodySent($mock))->toBe(['name' => 'anna', 'libraries' => ['Films', 'Kids'], 'age_limit' => 12, 'unrated' => 'block', 'confirm' => false])
+        ->and(theBodySent($mock))->toBe(['name' => 'anna', 'libraries' => ['Films', 'Kids'], 'age_limit' => 12, 'unrated' => 'block', 'with_code' => false, 'confirm' => false])
         ->and(itNamedTheAttempt($mock))->toBeTrue();
 });
 
@@ -250,7 +253,7 @@ it('sends no age and no word about unrated material where neither was said', fun
 
     $ushers->wouldInvite(theStackSomebodyIsAskedInTo(), Session::of('a-session-not-a-secret'), AnInvitationAskedFor::for('anna', TheLibraries::of()));
 
-    expect(theBodySent($mock))->toBe(['name' => 'anna', 'libraries' => [], 'age_limit' => null, 'unrated' => null, 'confirm' => false]);
+    expect(theBodySent($mock))->toBe(['name' => 'anna', 'libraries' => [], 'age_limit' => null, 'unrated' => null, 'with_code' => false, 'confirm' => false]);
 });
 
 it('sends the same request with the yes, under a key naming the attempt', function (): void {
@@ -260,7 +263,7 @@ it('sends the same request with the yes, under a key naming the attempt', functi
 
     expect(whereItGot($ushers->invite(theStackSomebodyIsAskedInTo(), Session::of('a-session-not-a-secret'), $agreed)))->toBe('underway:j-1')
         ->and(theLastRequestSent($mock)->getUrl())->toEndWith('/api/actions/invite')
-        ->and(theBodySent($mock))->toBe(['name' => 'anna', 'libraries' => ['Films', 'Kids'], 'age_limit' => 12, 'unrated' => 'block', 'confirm' => true])
+        ->and(theBodySent($mock))->toBe(['name' => 'anna', 'libraries' => ['Films', 'Kids'], 'age_limit' => 12, 'unrated' => 'block', 'with_code' => false, 'confirm' => true])
         ->and(itNamedTheAttempt($mock))->toBeTrue();
 });
 
@@ -270,8 +273,29 @@ it('takes a password off by naming the person and nothing else, under a key', fu
 
     expect(whereItGot($ushers->giveANewWayIn(theStackSomebodyIsAskedInTo(), Session::of('a-session-not-a-secret'), ANewWayInAgreed::plainly(ANewWayIn::for(SomebodyInTheHousehold::called('anna'))))))->toBe('underway:j-1')
         ->and(theLastRequestSent($mock)->getUrl())->toEndWith('/api/actions/reissue')
-        ->and(theBodySent($mock))->toBe(['name' => 'anna'])
+        ->and(theBodySent($mock))->toBe(['name' => 'anna', 'with_code' => false, 'lost' => false, 'confirm' => true])
         ->and(itNamedTheAttempt($mock))->toBeTrue();
+});
+
+it('asks what a reset would come to as a rehearsal without a yes, whatever is asked with it', function (WhetherACodeIsWanted $code, WhetherADeviceIsLost $device, array $sent): void {
+    $ushers = theUshersAnswering(aHandleNamedJ1());
+    $mock = theMockTheUshersAsk();
+    $asked = ANewWayIn::for(SomebodyInTheHousehold::called('anna'))->giving($code)->where($device);
+
+    expect(whereItGot($ushers->wouldGiveANewWayIn(theStackSomebodyIsAskedInTo(), Session::of('a-session-not-a-secret'), $asked)))->toBe('underway:j-1')
+        ->and(theBodySent($mock))->toBe(['name' => 'anna', ...$sent, 'confirm' => false, 'dry_run' => true]);
+})->with([
+    'neither' => [WhetherACodeIsWanted::Unwanted, WhetherADeviceIsLost::NoneLost, ['with_code' => false, 'lost' => false]],
+    'a code' => [WhetherACodeIsWanted::Wanted, WhetherADeviceIsLost::NoneLost, ['with_code' => true, 'lost' => false]],
+    'a lost device' => [WhetherACodeIsWanted::Unwanted, WhetherADeviceIsLost::Lost, ['with_code' => false, 'lost' => true]],
+]);
+
+it('asks for a one-time code with an invitation only where one is wanted', function (): void {
+    $ushers = theUshersAnswering(aHandleNamedJ1());
+    $mock = theMockTheUshersAsk();
+    $ushers->wouldInvite(theStackSomebodyIsAskedInTo(), Session::of('a-session-not-a-secret'), anInvitationForAnnaAsked()->giving(WhetherACodeIsWanted::Wanted));
+
+    expect(theBodySent($mock))->toMatchArray(['with_code' => true, 'confirm' => false]);
 });
 
 it('hands on the stack\'s own words where it answers with a problem, and an obstacle otherwise', function (): void {

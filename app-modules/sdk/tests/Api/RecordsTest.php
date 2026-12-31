@@ -49,6 +49,7 @@ function aRecordedChange(string $did = 'Pointed Sonarr at the new library', int 
     return [
         'did' => $did,
         'operation' => 'reconfigure',
+        'deletes_files' => false,
         'target' => 'sonarr',
         'at' => $at,
         'reversal' => 'whole',

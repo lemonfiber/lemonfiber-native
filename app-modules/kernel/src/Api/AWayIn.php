@@ -83,14 +83,14 @@ final readonly class AWayIn implements JsonSerializable
         return new self('', null, WhetherTypingIsEncrypted::InTheClear, '');
     }
 
-    /** The same, with that one-time code beside it; a blank code is refused. */
-    public function withCode(#[SensitiveParameter] string $code): self
+    /** That way in, with that one-time code beside it; a blank code is refused. */
+    public static function withACode(self $wayIn, #[SensitiveParameter] string $code): self
     {
         if (trim($code) === '') {
             throw InvitationSaysNothing::about('code');
         }
 
-        return new self($this->link, $this->until, $this->typing, $code);
+        return new self($wayIn->link, $wayIn->until, $wayIn->typing, $code);
     }
 
     /**

@@ -43,6 +43,7 @@ function anInvitationWithALink(array $changed = []): array
         'suspended' => [],
         'withdrawn' => [],
         'with_code' => false,
+        'shared_before' => false,
         'link' => THE_LINK_SENT,
         'link_until' => 1_893_456_300,
         'encrypted' => true,
@@ -76,7 +77,15 @@ it('reads no way in where the stack sent no link', function (): void {
         ->and(theWayInAsRead(TheWayInSent::in(anInvitationWithALink(['link' => null, 'link_until' => null, 'encrypted' => null]))))->toBe('none');
 });
 
+it('reads the one-time code where the stack gave one, beside the link or without it, and none where it gave none', function (): void {
+    expect(TheWayInSent::in(anInvitationWithALink(['with_code' => true, 'code' => 'bcdfghjkmn']))->code())->toBe('bcdfg hjkmn')
+        ->and(TheWayInSent::in(anInvitationWithALink(['link' => null, 'code' => 'bcdfghjkmn']))->code())->toBe('bcdfg hjkmn')
+        ->and(TheWayInSent::in(anInvitationWithALink(['code' => null]))->code())->toBe('')
+        ->and(TheWayInSent::in(anInvitationWithALink())->code())->toBe('');
+});
+
 it('refuses a link it cannot read whole', function (array $changed, string $field): void {
+    /** @var array<string, mixed> $changed */
     expect(static fn(): AWayIn => TheWayInSent::in(anInvitationWithALink($changed)))->toThrow(InvitationIsUnreadable::class, sprintf('no readable `%s`', $field));
 })->with([
     'a link that is not text' => [['link' => 3], 'link'],
@@ -84,6 +93,8 @@ it('refuses a link it cannot read whole', function (array $changed, string $fiel
     'no moment it ends' => [['link_until' => null], 'link_until'],
     'a moment that is not one' => [['link_until' => 'tomorrow'], 'link_until'],
     'no word on encryption' => [['encrypted' => null], 'encrypted'],
+    'a code that is not text' => [['code' => 3], 'code'],
+    'a blank code' => [['code' => ' '], 'code'],
 ]);
 
 it('reads each place a reset signed somebody out of or could not, a word it does not know as one, and none where there is none', function (): void {
@@ -100,6 +111,7 @@ it('reads each place a reset signed somebody out of or could not, a word it does
 });
 
 it('refuses a list of places it cannot read', function (array $changed, string $field): void {
+    /** @var array<string, mixed> $changed */
     expect(static fn(): WhereTheyWereSignedOut => TheWayInSent::signedOut(anInvitationWithALink($changed)))->toThrow(InvitationIsUnreadable::class, sprintf('no readable `%s`', $field));
 })->with([
     'no list' => [['signed_out' => null], 'signed_out'],

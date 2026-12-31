@@ -42,6 +42,16 @@ trait PassesAnInvitationOn
     {
         $toHand = $invitation->toHand();
         $named = ['name' => $toHand->name(), 'stack' => $this->stack()->name()->shown()];
+        $accepting = $invitation->accepting();
+
+        if ($accepting->isElsewhere()) {
+            return AnInvitationToPassOn::of(
+                $toHand,
+                $this->catalogue->choice('stacks.invitation.elsewhere.covering', $toHand->hours(), [...$named, 'host' => $accepting->host()]),
+                $this->sentence('stacks.invitation.joining', $named),
+            );
+        }
+
         $hasAPage = $invitation->wayIn()->isByALink();
         $message = AnInvitationToPassOn::of(
             $toHand,
@@ -50,7 +60,7 @@ trait PassesAnInvitationOn
         );
 
         return $hasAPage
-            ? $message->openingThePage($invitation->wayIn(), $this->sentence('stacks.invitation.page.after', $named), $this->sentence('stacks.invitation.page.keep', $named), $this->theCodeGoesAlong ? $this->sentence('stacks.invitation.one_time.covering', $named) : '')
+            ? AnInvitationToPassOn::openingThePage($message, $invitation->wayIn(), $this->sentence('stacks.invitation.page.after', $named), $this->sentence('stacks.invitation.page.keep', $named), $this->theCodeGoesAlong ? $this->sentence('stacks.invitation.one_time.covering', $named) : '')
             : $message;
     }
 

@@ -38,4 +38,22 @@ enum HouseholdField: string implements NamesAWireField
 
     /** The other members one ask the core keeps is also for, by name. */
     case AlsoAsked = 'also_asked';
+
+    /** How a member gets in. */
+    case WayIn = 'way_in';
+
+    /** The same, in the stack's words. */
+    case WaySaid = 'way_said';
+
+    /** When a member signed in with their one-time code. */
+    case CodeUsed = 'code_used';
+
+    /** When a member was invited or reset, while that stands open. */
+    case InvitedAt = 'invited_at';
+
+    /** When the stack last tried a member's account. */
+    case TriedAt = 'tried_at';
+
+    /** The lock on a member's account, where it is locked or was left off. */
+    case Locked = 'locked';
 }

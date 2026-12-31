@@ -31,6 +31,7 @@ final readonly class AnInvitation
         private ?WhatWasGranted $granted = null,
         private ?AWayIn $wayIn = null,
         private ?WhereTheyWereSignedOut $signedOut = null,
+        private ?WhereTheyAccept $accepting = null,
     ) {}
 
     /** What inviting them would come to, with nothing made, taken back or switched off. */
@@ -58,19 +59,31 @@ final readonly class AnInvitation
     /** The same answer, with what it wrote, or would write, on the account. */
     public function granting(WhatWasGranted $granted): self
     {
-        return new self($this->toHand, $this->standing, $this->linked, $this->withdrawn, $this->suspended, $this->rehearsed, $granted, $this->wayIn, $this->signedOut);
+        return new self($this->toHand, $this->standing, $this->linked, $this->withdrawn, $this->suspended, $this->rehearsed, $granted, $this->wayIn, $this->signedOut, $this->accepting);
     }
 
     /** The same, with what it hands them to get in with. */
     public function lettingInBy(AWayIn $wayIn): self
     {
-        return new self($this->toHand, $this->standing, $this->linked, $this->withdrawn, $this->suspended, $this->rehearsed, $this->granted, $wayIn, $this->signedOut);
+        return new self($this->toHand, $this->standing, $this->linked, $this->withdrawn, $this->suspended, $this->rehearsed, $this->granted, $wayIn, $this->signedOut, $this->accepting);
     }
 
     /** The same, with each place it signs them out of. */
     public function signingOut(WhereTheyWereSignedOut $signedOut): self
     {
-        return new self($this->toHand, $this->standing, $this->linked, $this->withdrawn, $this->suspended, $this->rehearsed, $this->granted, $this->wayIn, $signedOut);
+        return new self($this->toHand, $this->standing, $this->linked, $this->withdrawn, $this->suspended, $this->rehearsed, $this->granted, $this->wayIn, $signedOut, $this->accepting);
+    }
+
+    /** The same, accepted there. */
+    public function acceptedAt(WhereTheyAccept $accepting): self
+    {
+        return new self($this->toHand, $this->standing, $this->linked, $this->withdrawn, $this->suspended, $this->rehearsed, $this->granted, $this->wayIn, $this->signedOut, $accepting);
+    }
+
+    /** Where they accept it, which is here unless the stack named a host. */
+    public function accepting(): WhereTheyAccept
+    {
+        return $this->accepting ?? WhereTheyAccept::here();
     }
 
     /** What it hands them to get in with, or nothing. */

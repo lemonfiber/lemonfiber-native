@@ -26,14 +26,9 @@ enum WiringField: string implements NamesAWireField
     /** What one link reaches, and how that was settled. */
     case Reaches = 'reaches';
 
-    /** Which arm of what a link reaches this is: asked for a capability, or kept to a named service. */
-    case How = 'how';
-
     /** Where each service that claims a capability came from, by the service's name. */
     case Origins = 'origins';
 
-
     /** The claimants not chosen, where a choice is recorded. */
     case Over = 'over';
-
 }

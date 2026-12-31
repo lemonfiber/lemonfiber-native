@@ -387,5 +387,13 @@ final readonly class UnreadOnThePluginUpdates
             'path' => 'PluginsEnvelope.update.install.would.declared.secrets[].why',
             'because' => 'As `PluginsEnvelope.installed[].declared.secrets[].why`: an update carries the new version\'s install account whole, and the one reader reads both.',
         ],
+        [
+            'path' => 'PluginsEnvelope.update.install.proofs[].said',
+            'because' => 'The last lines a service wrote where asking its proof established nothing. No `N` requirement asks a proof to carry them (`N1-R17`): what a proof came to, with why, is read.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.update.install.would.services[].offers',
+            'because' => 'What a plugin\'s service offers of each contract it fills, as its manifest says. The plugin is drawn by what an install of it changes and leaves; no `N` requirement asks which operations it offers (`N1-R17`).',
+        ],
     ];
 }

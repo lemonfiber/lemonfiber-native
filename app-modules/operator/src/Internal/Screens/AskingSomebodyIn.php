@@ -118,10 +118,10 @@ final class AskingSomebodyIn extends NativeComponent implements AwaitsAnOutcome
     public function __construct(
         private readonly Inviting $inviting,
         private readonly Encoding $encoding,
-        private readonly Sharing $sharing,
+        protected readonly Sharing $sharing,
         private readonly SecureStorage $storage,
         protected readonly TheWayAround $around,
-        private readonly Translator $catalogue,
+        protected readonly Translator $catalogue,
         protected readonly TheAppsSettings $settings,
         protected readonly WhatItListensWith $listening,
         protected readonly HearingTheJobs $hearingTheJobs,

@@ -586,5 +586,29 @@ final readonly class UnreadOnEnvelopesMToS
             'path' => 'StoredEnvelope.only_backups.newest_made',
             'because' => 'When the newest archive was made. `N13-R22` asks how one is put back, which its path answers, and not when it was made (`N1-R17`).',
         ],
+        [
+            'path' => 'RemovalEnvelope.own-account',
+            'because' => 'The host outside the stack that holds somebody\'s account. What taking them out does there is said among the findings, which are read.',
+        ],
+        [
+            'path' => 'RemovalEnvelope.taken-out',
+            'because' => 'What taking somebody out does to their account, as a value, for `RemovalEnvelope.own-account`\'s reason.',
+        ],
+        [
+            'path' => 'SettingsEnvelope.change.proved[].said',
+            'because' => 'The last lines a service wrote where asking its proof established nothing. No `N` requirement asks a proof to carry them (`N1-R17`): what a proof came to, with why, is read.',
+        ],
+        [
+            'path' => 'SettingsEnvelope.entered.proved[].said',
+            'because' => 'The last lines a service wrote where asking its proof established nothing. No `N` requirement asks a proof to carry them (`N1-R17`): what a proof came to, with why, is read.',
+        ],
+        [
+            'path' => 'StatusEnvelope.marked[].proofs[].said',
+            'because' => 'The last lines a service wrote where asking its proof established nothing. No `N` requirement asks a proof to carry them (`N1-R17`): what a proof came to, with why, is read.',
+        ],
+        [
+            'path' => 'SubstitutionEnvelope.restarts',
+            'because' => 'The other running services a choice of filler stops and starts again, for `SubstitutionEnvelope.substitution.starts`\'s reason.',
+        ],
     ];
 }

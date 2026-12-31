@@ -40,7 +40,7 @@ final readonly class TheServedRead
         $named = Optional::text($data, WireField::Named, ServedIsUnreadable::missing(WireField::Named));
         $unrecorded = Optional::text($data, ServedField::Unrecorded, ServedIsUnreadable::missing(ServedField::Unrecorded));
 
-        if (! Required::flag($data, ServedField::Encrypted, ServedIsUnreadable::missing(ServedField::Encrypted))) {
+        if (! Required::flag($data, StateWireField::Encrypted, ServedIsUnreadable::missing(StateWireField::Encrypted))) {
             return HowItIsServed::plainly($port, $network, $named, $unrecorded);
         }
 

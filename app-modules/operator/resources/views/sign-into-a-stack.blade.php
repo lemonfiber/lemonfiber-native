@@ -1,8 +1,14 @@
 <x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :signed-in="$this->maySignOut()" />
 
 <x-operator::content>
-    <x-design::title>{{ __($this->went()->said(), ['stack' => $this->stack()->name()->shown()]) }}</x-design::title>
-    @if ($this->isSignedIn())
+    @if ($this->told !== null)
+        <x-design::title>{{ $this->told->sentence() }}</x-design::title>
+    @else
+        <x-design::title>{{ __($this->went()->said(), ['stack' => $this->stack()->name()->shown()]) }}</x-design::title>
+    @endif
+    @if ($this->told !== null)
+        <x-design::body>{{ $this->told->remedy() }}</x-design::body>
+    @elseif ($this->isSignedIn())
         <x-design::body>{{ __($this->given->opened()) }}</x-design::body>
     @else
         <x-design::body>{{ __($this->explained()) }}</x-design::body>

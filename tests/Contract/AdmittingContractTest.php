@@ -376,6 +376,18 @@ it('reads an invitation no longer open, a choice too short and a media server th
     }
 });
 
+it('carries the house\'s words where a right password opens no session, and never reads it as a wrong one', function (string $code): void {
+    MockClient::destroyGlobal();
+    MockClient::global([aClaimRefusedUnder($code, 403)]);
+    $met = new Admissions(new PinnedDoors(), new PinnedClients())->admitAs(aStackWithADoor(), AMembersName::of('ada'), Credential::of('a-one-time-code'))->either(
+        opened: static fn(): Obstacle => Obstacle::of(KindOfObstacle::CredentialWasRefused),
+        refused: static fn(Obstacle $why): Obstacle => $why,
+    );
+
+    expect($met->is(KindOfObstacle::StackRefused))->toBeTrue()
+        ->and($met->whatTheHouseholdWasTold()->wasSaid())->toBeTrue();
+})->with(['a one-time code' => ['ADMIT-22'], 'a password from before an unfinished reset' => ['ADMIT-24']]);
+
 it('stands in for a door with a payload the contract would accept', function (): void {
     expect(WhatTheContractAccepts::complaintsAbout('AdmissionEnvelope', whatADoorThatOpenedSends()))
         ->toBe([], "The payload this suite stands in for a stack with is not one a stack would send.\n");

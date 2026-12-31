@@ -22,10 +22,4 @@ enum FrontDoorField: string implements NamesAWireField
 
     /** What a service is to the household. */
     case Facing = 'facing';
-
-    /**
-     * How the door came to be the one it is — the tag of that union, and the
-     * field that carries it.
-     */
-    case Chosen = 'chosen';
 }

@@ -61,9 +61,6 @@ enum BandwidthField: string implements NamesAWireField
     /** Whether a client is fetching at all, where a cap made that a question. */
     case Pulling = 'pulling';
 
-    /** What a client reports as in force in one direction. */
-    case Accepted = 'accepted';
-
     /** What a client is moving right now in one direction. */
     case Moving = 'moving';
 

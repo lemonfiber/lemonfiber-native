@@ -14,9 +14,6 @@ enum ServedField: string implements NamesAWireField
 {
     use SaysWhereItSits;
 
-    /** Whether the surface is encrypted. */
-    case Encrypted = 'encrypted';
-
     /** Why where it is served could not be written down. */
     case Unrecorded = 'unrecorded';
 

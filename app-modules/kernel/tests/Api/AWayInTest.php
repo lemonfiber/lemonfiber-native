@@ -29,7 +29,7 @@ it('carries the link, until when it is good, and whether typing there is encrypt
 });
 
 it('keeps its link where a one-time code is put beside it', function (): void {
-    $wayIn = aWayInByALink()->withCode('abcdefghij');
+    $wayIn = AWayIn::withACode(aWayInByALink(), 'abcdefghij');
 
     expect($wayIn->code())->toBe('abcde fghij')
         ->and(theLinkOf($wayIn))->toBe(theLinkOf(aWayInByALink()));
@@ -44,11 +44,11 @@ it('refuses a blank link and a blank code, naming which', function (Closure $mad
     expect($made)->toThrow(InvitationSaysNothing::class, $which);
 })->with([
     'link' => [static fn(): AWayIn => AWayIn::by(' ', Instant::atEpochSeconds(1798725600), WhetherTypingIsEncrypted::InTheClear), '`link`'],
-    'code' => [static fn(): AWayIn => aWayInByALink()->withCode(' '), '`code`'],
+    'code' => [static fn(): AWayIn => AWayIn::withACode(aWayInByALink(), ' '), '`code`'],
 ]);
 
 it('shows neither the link nor the code when it is dumped or encoded', function (): void {
-    $wayIn = aWayInByALink()->withCode('abcdefghij');
+    $wayIn = AWayIn::withACode(aWayInByALink(), 'abcdefghij');
 
     foreach ([print_r($wayIn, return: true), (string) json_encode($wayIn)] as $shown) {
         expect($shown)->toContain('hidden')

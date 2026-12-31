@@ -976,5 +976,13 @@ final readonly class UnreadOnEnvelopesAToL
             'path' => 'LifecycleEnvelope.installing[].offer',
             'because' => 'The name one part\'s install offer goes by. The report\'s own `offer` answers them all, and the web API\'s `up` takes no offer, so the phone gives no yes to it (`N2-R36`).',
         ],
+        [
+            'path' => 'KeyClaimEnvelope.logs',
+            'because' => 'What a key reads of the services\' logs, in one sentence. The app says that before the key is made, beside the choice of its scope (`N29-R11`).',
+        ],
+        [
+            'path' => 'LifecycleEnvelope.proved[].said',
+            'because' => 'The last lines a service wrote where asking its proof established nothing. No `N` requirement asks a proof to carry them (`N1-R17`): what a proof came to, with why, is read.',
+        ],
     ];
 }

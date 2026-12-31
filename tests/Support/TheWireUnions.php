@@ -28,11 +28,13 @@ use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\HowAChannelStands;
 use Modules\Kernel\Api\HowAFetchWent;
 use Modules\Kernel\Api\HowALinkFormed;
+use Modules\Kernel\Api\HowALockStands;
 use Modules\Kernel\Api\HowAMonitorStands;
 use Modules\Kernel\Api\HowAnImageIsVouchedFor;
 use Modules\Kernel\Api\HowAProviderStands;
 use Modules\Kernel\Api\HowAScoreStands;
 use Modules\Kernel\Api\HowAServiceRuns;
+use Modules\Kernel\Api\HowASignOutWent;
 use Modules\Kernel\Api\HowDeliveryStands;
 use Modules\Kernel\Api\HowDriftWasJudged;
 use Modules\Kernel\Api\HowFarItGoesBack;
@@ -49,6 +51,7 @@ use Modules\Kernel\Api\HowLemonfiberWasInstalled;
 use Modules\Kernel\Api\HowMuchItMatters;
 use Modules\Kernel\Api\HowSeriousAConnectionIs;
 use Modules\Kernel\Api\HowSeriousALineIs;
+use Modules\Kernel\Api\HowSomebodyGetsIn;
 use Modules\Kernel\Api\HowSureTheTraceIs;
 use Modules\Kernel\Api\HowTheCheckAfterAStartEnded;
 use Modules\Kernel\Api\HowTheDoorWasChosen;
@@ -112,7 +115,9 @@ use Modules\Kernel\Api\WhereACredentialStands;
 use Modules\Kernel\Api\WhereAFoundTitleStands;
 use Modules\Kernel\Api\WhereAKeyStands;
 use Modules\Kernel\Api\WhereAMemberStands;
+use Modules\Kernel\Api\WhereAPasswordWasChosen;
 use Modules\Kernel\Api\WhereAPhoneKeyLives;
+use Modules\Kernel\Api\WhereASessionStands;
 use Modules\Kernel\Api\WhereASyncStands;
 use Modules\Kernel\Api\WhereCleanupStands;
 use Modules\Kernel\Api\WhereCrossSeedingStands;
@@ -304,6 +309,11 @@ final readonly class TheWireUnions
         WhereTheAnnouncesStand::class => 'state',
         HowAChannelStands::class => 'state',
         HowALinkFormed::class => 'kind',
+        HowALockStands::class => 'standing',
+        HowASignOutWent::class => 'how',
+        HowSomebodyGetsIn::class => 'way_in',
+        WhereAPasswordWasChosen::class => 'by',
+        WhereASessionStands::class => 'place',
     ];
 
     /**

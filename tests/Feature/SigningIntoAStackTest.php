@@ -19,6 +19,7 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackIsNotConfigured;
 use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
+use Modules\Kernel\Api\WhatTheHouseholdWasTold;
 use Modules\Kernel\Api\WhenToTryAgain;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\HowThisStackIs;
@@ -648,6 +649,30 @@ it('says a name and password were not recognised, keeping the name and clearing 
         ->and($drawn)->toContain(__('connection.pair_was_refused', ['stack' => aStackToSignInto()->name()->shown()]))
         ->and($drawn)->toContain(__('connection.pair_was_refused_action'));
 });
+
+it('says what the house said where it refused a right password in words of its own, and forgets it on starting over', function (): void {
+    $refused = Obstacle::of(KindOfObstacle::StackRefused)->withWhatTheHouseholdWasTold(WhatTheHouseholdWasTold::said('This code doesn\'t work here.', 'Open the link in your invitation and choose a password.'));
+    $screen = typedPassword(typedName(signInScreen(ADoorThatWasKnockedOn::refusing($refused)), 'ada'), 'a-one-time-code');
+    $screen->offer();
+    $drawn = WhatTheDeviceWouldDraw::by($screen)->said();
+    $screen->startOver();
+    $after = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($drawn)->toContain('This code doesn\'t work here.', 'Open the link in your invitation and choose a password.')
+        ->and($drawn)->not->toContain(__('connection.stack_refused'))
+        ->and($after)->not->toContain('This code doesn\'t work here.');
+});
+
+it('says a refusal the house wrote nothing for in this app\'s words, and one of the pair never in the house\'s', function (Obstacle $why, string $said): void {
+    $screen = typedPassword(typedName(signInScreen(ADoorThatWasKnockedOn::refusing($why)), 'ada'), 'a-members-password');
+    $screen->offer();
+
+    expect($screen->told)->toBeNull()
+        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__($said));
+})->with([
+    'nothing written' => [Obstacle::of(KindOfObstacle::StackRefused), 'connection.stack_refused'],
+    'the pair refused, with words beside it' => [Obstacle::of(KindOfObstacle::CredentialWasRefused)->withWhatTheHouseholdWasTold(WhatTheHouseholdWasTold::said('That account is locked.', 'Wait.')), 'connection.pair_was_refused'],
+]);
 
 it('asks to try again after a refusal, naming the password only on the operator\'s form', function (): void {
     $refusing = static fn(): ADoorThatWasKnockedOn => ADoorThatWasKnockedOn::refusing(Obstacle::of(KindOfObstacle::CredentialWasRefused));

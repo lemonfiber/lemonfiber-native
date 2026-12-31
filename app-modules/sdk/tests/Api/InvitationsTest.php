@@ -53,6 +53,7 @@ function aPlainInvitation(): array
         'suspended' => [],
         'withdrawn' => [],
         'with_code' => false,
+        'shared_before' => false,
         'signed_out' => [],
     ];
 }
@@ -249,4 +250,20 @@ it('reads only payloads the contract would accept as an invitation', function ()
 
     expect(WhatTheContractAccepts::complaintsAbout('InvitationEnvelope', ['api_version' => 1, 'kind' => 'invitation', 'data' => aPlainInvitation()]))->toBe([])
         ->and(WhatTheContractAccepts::complaintsAbout('InvitationEnvelope', ['api_version' => 1, 'kind' => 'invitation', 'data' => $full]))->toBe([]);
+});
+
+it('reads where they accept it: here, or at the host that holds their account, shared before or not', function (): void {
+    $here = Invitations::in(invitationSaying([...aPlainInvitation(), 'own_account' => null]))->accepting();
+    $there = Invitations::in(invitationSaying([...aPlainInvitation(), 'own_account' => 'accounts.example']))->accepting();
+    $shared = Invitations::in(invitationSaying([...aPlainInvitation(), 'own_account' => 'accounts.example', 'shared_before' => true]))->accepting();
+
+    expect(Invitations::in(invitationSaying(aPlainInvitation()))->accepting()->isElsewhere())->toBeFalse()
+        ->and($here->isElsewhere())->toBeFalse()
+        ->and([$there->host(), $there->wasSharedBefore()])->toBe(['accounts.example', false])
+        ->and($shared->wasSharedBefore())->toBeTrue();
+});
+
+it('refuses an invitation accepted elsewhere with no word on whether it was shared before', function (): void {
+    expect(static fn(): AnInvitation => Invitations::in(invitationSaying([...aPlainInvitation(), 'own_account' => 'accounts.example', 'shared_before' => null])))
+        ->toThrow(InvitationIsUnreadable::class, 'no readable `shared_before`');
 });

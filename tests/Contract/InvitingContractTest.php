@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AMember;
+use Modules\Kernel\Api\AMomentOfTheirWayIn;
 use Modules\Kernel\Api\AnAddressToHand;
 use Modules\Kernel\Api\ANewWayIn;
 use Modules\Kernel\Api\ANewWayInAgreed;
@@ -13,7 +14,10 @@ use Modules\Kernel\Api\AnInvitationAskedFor;
 use Modules\Kernel\Api\AnInvitationToHand;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\HowAMemberGetsIn;
+use Modules\Kernel\Api\HowSomebodyGetsIn;
 use Modules\Kernel\Api\HowTheHouseholdAsks;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Inviting;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
@@ -31,6 +35,7 @@ use Modules\Kernel\Api\TheMembers;
 use Modules\Kernel\Api\TheObstaclesNamed;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
+use Modules\Kernel\Api\WhatHappenedToTheirWayIn;
 use Modules\Kernel\Api\WhatWasGranted;
 use Modules\Kernel\Api\WhereTheInvitationStands;
 use Modules\Kernel\Api\WhetherTheyCanAsk;
@@ -101,6 +106,7 @@ function whatAStackSaysOfTheInvitation(): array
             'suspended' => [],
             'withdrawn' => ['bob'],
             'with_code' => false,
+            'shared_before' => false,
             'signed_out' => [],
             'applied' => ['libraries' => ['Films'], 'limit' => 'PG-13', 'unrated' => 'held-back', 'requesting' => 'not-yet', 'asking' => 'everything-waits', 'filtering' => 'A limit is not a lock'],
         ],
@@ -269,10 +275,10 @@ it('stands in for a stack with a payload the contract would accept', function ()
 it('reads who is in, joined or still invited, with what the stack remarks about them', function (): void {
     $household = MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'household', 'data' => ['available' => true, 'findings' => [], 'noted' => ['Nobody has claimed bob\'s account.'], 'rehearsed' => false, 'members' => [
         ['name' => 'anna', 'access' => ['administrator' => false, 'disabled' => false, 'every_library' => true, 'libraries' => [], 'restriction' => 'unrestricted', 'unrated' => 'let-through'], 'claimed' => true, 'standing' => 'active', 'to_hand_over' => [], 'requests' => []],
-        ['name' => 'bob', 'access' => ['administrator' => false, 'disabled' => false, 'every_library' => true, 'libraries' => [], 'restriction' => 'unrestricted', 'unrated' => 'let-through'], 'claimed' => false, 'standing' => 'invited', 'to_hand_over' => [], 'requests' => []],
+        ['name' => 'bob', 'access' => ['administrator' => false, 'disabled' => false, 'every_library' => true, 'libraries' => [], 'restriction' => 'unrestricted', 'unrated' => 'let-through'], 'claimed' => false, 'standing' => 'invited', 'way_in' => 'code', 'way_said' => 'On a one-time code, without a password yet', 'invited_at' => 1_893_456_000, 'to_hand_over' => [], 'requests' => []],
     ]]]));
     $ways = [
-        'the fake' => static fn(): Inviting => AStackThatInvites::answering()->holding(TheMembers::of(AMember::joined('anna'), AMember::stillInvited('bob'))->remarkedOn(Sentences::of(Sentence::of('Nobody has claimed bob\'s account.')), TheObstaclesNamed::of())),
+        'the fake' => static fn(): Inviting => AStackThatInvites::answering()->holding(TheMembers::of(AMember::joined('anna'), AMember::stillInvited('bob')->gettingIn(HowAMemberGetsIn::said(HowSomebodyGetsIn::Code, 'On a one-time code, without a password yet', AMomentOfTheirWayIn::of(WhatHappenedToTheirWayIn::WasInvited, Instant::atEpochSeconds(1_893_456_000)))))->remarkedOn(Sentences::of(Sentence::of('Nobody has claimed bob\'s account.')), TheObstaclesNamed::of())),
         'the adapter' => everyWayOfInviting($household)['the adapter'],
     ];
 
@@ -282,7 +288,7 @@ it('reads who is in, joined or still invited, with what the stack remarks about 
                 $found = [];
 
                 foreach ($members as $member) {
-                    $found[] = sprintf('%s:%s', $member->name(), $member->hasJoined() ? 'joined' : 'invited');
+                    $found[] = sprintf('%s:%s:%s:%d', $member->name(), $member->hasJoined() ? 'joined' : 'invited', $member->getsIn()->inTheStacksWords(), iterator_count($member->getsIn()));
                 }
 
                 foreach ($members->remarks() as $remark) {
@@ -294,7 +300,7 @@ it('reads who is in, joined or still invited, with what the stack remarks about 
             met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
         )->said;
 
-        expect($said)->toBe('anna:joined,bob:invited,Nobody has claimed bob\'s account.', $which);
+        expect($said)->toBe('anna:joined::0,bob:invited:On a one-time code, without a password yet:1,Nobody has claimed bob\'s account.', $which);
     }
 });
 

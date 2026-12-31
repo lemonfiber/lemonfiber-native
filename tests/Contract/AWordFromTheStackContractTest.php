@@ -17,6 +17,7 @@ use Modules\Kernel\Api\HowAChannelStands;
 use Modules\Kernel\Api\HowAFetchWent;
 use Modules\Kernel\Api\HowAKeyIsScoped;
 use Modules\Kernel\Api\HowALinkFormed;
+use Modules\Kernel\Api\HowALockStands;
 use Modules\Kernel\Api\HowAMarkedServiceStands;
 use Modules\Kernel\Api\HowAMonitorStands;
 use Modules\Kernel\Api\HowAnImageIsVouchedFor;
@@ -25,6 +26,7 @@ use Modules\Kernel\Api\HowAReplayWent;
 use Modules\Kernel\Api\HowAScoreStands;
 use Modules\Kernel\Api\HowASearchWasTaken;
 use Modules\Kernel\Api\HowAServiceRuns;
+use Modules\Kernel\Api\HowASignOutWent;
 use Modules\Kernel\Api\HowAVolumeWasRead;
 use Modules\Kernel\Api\HowDeliveryStands;
 use Modules\Kernel\Api\HowDriftWasJudged;
@@ -44,6 +46,7 @@ use Modules\Kernel\Api\HowLemonfiberWasInstalled;
 use Modules\Kernel\Api\HowMuchItMatters;
 use Modules\Kernel\Api\HowSeriousAConnectionIs;
 use Modules\Kernel\Api\HowSeriousALineIs;
+use Modules\Kernel\Api\HowSomebodyGetsIn;
 use Modules\Kernel\Api\HowSureTheTraceIs;
 use Modules\Kernel\Api\HowTheCheckAfterAStartEnded;
 use Modules\Kernel\Api\HowTheDoorWasChosen;
@@ -114,8 +117,10 @@ use Modules\Kernel\Api\WhereADownloadStands;
 use Modules\Kernel\Api\WhereAFoundTitleStands;
 use Modules\Kernel\Api\WhereAKeyStands;
 use Modules\Kernel\Api\WhereAMemberStands;
+use Modules\Kernel\Api\WhereAPasswordWasChosen;
 use Modules\Kernel\Api\WhereAPhoneKeyLives;
 use Modules\Kernel\Api\WhereAReplacementSettled;
+use Modules\Kernel\Api\WhereASessionStands;
 use Modules\Kernel\Api\WhereASyncStands;
 use Modules\Kernel\Api\WhereCleanupStands;
 use Modules\Kernel\Api\WhereCrossSeedingStands;
@@ -250,6 +255,11 @@ function everySetOfWordsFromTheStack(): array
         'HowItWasReached' => [HowItWasReached::cases(), HowItWasReached::Something, static fn(string $said): ?AWordFromTheStack => HowItWasReached::tryFrom($said)],
         'HowLemonfiberWasInstalled' => [HowLemonfiberWasInstalled::cases(), HowLemonfiberWasInstalled::Something, static fn(string $said): ?AWordFromTheStack => HowLemonfiberWasInstalled::tryFrom($said)],
         'HowTheDoorWasChosen' => [HowTheDoorWasChosen::cases(), HowTheDoorWasChosen::Something, static fn(string $said): ?AWordFromTheStack => HowTheDoorWasChosen::tryFrom($said)],
+        'HowALockStands' => [HowALockStands::cases(), HowALockStands::Something, static fn(string $said): ?AWordFromTheStack => HowALockStands::tryFrom($said)],
+        'HowASignOutWent' => [HowASignOutWent::cases(), HowASignOutWent::Something, static fn(string $said): ?AWordFromTheStack => HowASignOutWent::tryFrom($said)],
+        'HowSomebodyGetsIn' => [HowSomebodyGetsIn::cases(), HowSomebodyGetsIn::Something, static fn(string $said): ?AWordFromTheStack => HowSomebodyGetsIn::tryFrom($said)],
+        'WhereAPasswordWasChosen' => [WhereAPasswordWasChosen::cases(), WhereAPasswordWasChosen::Something, static fn(string $said): ?AWordFromTheStack => WhereAPasswordWasChosen::tryFrom($said)],
+        'WhereASessionStands' => [WhereASessionStands::cases(), WhereASessionStands::Something, static fn(string $said): ?AWordFromTheStack => WhereASessionStands::tryFrom($said)],
         'HowTheHouseholdAsks' => [HowTheHouseholdAsks::cases(), HowTheHouseholdAsks::Something, static fn(string $said): ?AWordFromTheStack => HowTheHouseholdAsks::tryFrom($said)],
         'HowTheImportLinked' => [HowTheImportLinked::cases(), HowTheImportLinked::Something, static fn(string $said): ?AWordFromTheStack => HowTheImportLinked::tryFrom($said)],
         'WalkthroughStep' => [WalkthroughStep::cases(), WalkthroughStep::Something, static fn(string $said): ?AWordFromTheStack => WalkthroughStep::tryFrom($said)],

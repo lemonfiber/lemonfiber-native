@@ -14,6 +14,7 @@ use Modules\Kernel\Api\AGrantChangeAgreed;
 use Modules\Kernel\Api\AgreedTo;
 use Modules\Kernel\Api\AMoveAgreed;
 use Modules\Kernel\Api\AnAffectedItem;
+use Modules\Kernel\Api\ANewWayInAgreed;
 use Modules\Kernel\Api\AnInvitationAgreed;
 use Modules\Kernel\Api\AnUninstallAgreed;
 use Modules\Kernel\Api\APairingCode;
@@ -113,6 +114,7 @@ const WHAT_THE_PHONE_MAY_NOT_KEEP = [
     ARunAgreedTo::class,
     AMoveAgreed::class,
     AnInvitationAgreed::class,
+    ANewWayInAgreed::class,
     AnUninstallAgreed::class,
     APluginInstallAgreed::class,
     APluginUpdateAgreed::class,

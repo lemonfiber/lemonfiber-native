@@ -19,6 +19,7 @@ use Modules\Kernel\Api\TheLibraries;
 use Modules\Kernel\Api\WhatBecomesOfUnrated;
 use Modules\Kernel\Api\WhatWasGranted;
 use Modules\Kernel\Api\WhereTheInvitationStands;
+use Modules\Kernel\Api\WhereTheyAccept;
 use Modules\Kernel\Api\WhetherTheyCanAsk;
 use Modules\Kernel\Api\WhoWasSwitchedOff;
 use Modules\Kernel\Api\WhoWasTakenBack;
@@ -68,7 +69,7 @@ final readonly class Invitations
         $invitation = self::rehearsed($data)
             ? AnInvitation::rehearsed($toHand, $standing, $linked, $withdrawn, $suspended)
             : AnInvitation::carriedOut($toHand, $standing, $linked, $withdrawn, $suspended);
-        $invitation = $invitation->lettingInBy(TheWayInSent::in($data))->signingOut(TheWayInSent::signedOut($data));
+        $invitation = $invitation->lettingInBy(TheWayInSent::in($data))->signingOut(TheWayInSent::signedOut($data))->acceptedAt(self::accepting($data));
 
         if (! array_key_exists(WireField::Applied->value, $data) || $data[WireField::Applied->value] === null) {
             return $invitation;
@@ -122,6 +123,20 @@ final readonly class Invitations
     private static function said(#[SensitiveParameter] array $data, NamesAWireField $field): ?string
     {
         return array_key_exists($field->value, $data) && $data[$field->value] !== null ? self::text($data, $field) : null;
+    }
+
+    /**
+     * Where they accept it: at the host that holds their account, or here where the stack named none.
+     *
+     * @param array<mixed> $data
+     */
+    private static function accepting(array $data): WhereTheyAccept
+    {
+        $host = self::said($data, WhoseWireField::OwnAccount);
+
+        return $host === null
+            ? WhereTheyAccept::here()
+            : WhereTheyAccept::at($host, Required::flag($data, InvitationField::SharedBefore, InvitationIsUnreadable::missing(InvitationField::SharedBefore)));
     }
 
     /**

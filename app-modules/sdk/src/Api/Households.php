@@ -17,6 +17,7 @@ use Modules\Kernel\Api\Requested;
 use Modules\Kernel\Api\TheMembers;
 use Modules\Kernel\Api\Wanted;
 use Modules\Kernel\Api\WhereAMemberStands;
+use Modules\Sdk\Internal\HowTheyGetInSent;
 use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheWord;
@@ -129,8 +130,8 @@ final readonly class Households
      * Everybody the media server holds an account for, and whether each has taken it up.
      *
      * The same payload read for its people rather than its requests, with what
-     * the stack remarks about them. Of each member the name, `claimed` and
-     * `standing` are read: what a member may watch and ask for stays
+     * the stack remarks about them. Of each member the name, `claimed`,
+     * `standing` and how they get in are read: what a member may watch and ask for stays
      * the core's, for the reasons the unread rows give.
      *
      * @param Envelope<mixed> $envelope the `household` envelope, as the client returned it
@@ -179,9 +180,11 @@ final readonly class Households
 
         $stands = TheWord::in(WhereAMemberStands::tryFrom($row[WireField::Standing->value]), WhereAMemberStands::Something);
 
-        return $row[FirstStartWireField::Claimed->value]
+        $member = $row[FirstStartWireField::Claimed->value]
             ? AMember::joined($row[WireField::Name->value], $stands)
             : AMember::stillInvited($row[WireField::Name->value], $stands);
+
+        return $member->gettingIn(HowTheyGetInSent::in($row, HouseholdIsUnreadable::member($position)));
     }
 
     /**

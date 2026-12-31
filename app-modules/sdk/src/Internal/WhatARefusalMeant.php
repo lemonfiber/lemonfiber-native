@@ -303,6 +303,13 @@ final readonly class WhatARefusalMeant
         RefusalCode::RestartUnmet,
         RefusalCode::FenceUnheld,
         RefusalCode::ProjectUnreadable,
+        RefusalCode::ClaimedAlready,
+        RefusalCode::ChooseFirst,
+        RefusalCode::ClaimUnanswered,
+        RefusalCode::ResetUnfinished,
+        RefusalCode::ClientSilent,
+        RefusalCode::DeletesFiles,
+        RefusalCode::DeletionMoved,
     ];
 
     /**

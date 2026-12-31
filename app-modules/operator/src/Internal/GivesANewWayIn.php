@@ -14,6 +14,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhetherACodeIsWanted;
 use Modules\Kernel\Api\WhetherADeviceIsLost;
+use Modules\Operator\Internal\ViewModels\ARefusalAsShown;
 
 /**
  * Giving somebody already in the household a new way in: who, whether with a one-time code, and whether a device of theirs is lost.
@@ -30,6 +31,9 @@ trait GivesANewWayIn
 
     /** Whether a device of theirs is lost. */
     public bool $aDeviceIsLost = false;
+
+    /** Whether the reset in hand was only rehearsed. */
+    public bool $theResetIsOnlyRehearsed = false;
 
     /** What the reset being followed was asked with, or nothing where none is. */
     public ?ANewWayIn $reset = null;
@@ -78,6 +82,7 @@ trait GivesANewWayIn
         $this->reset = $asked;
 
         if ($asked->device() === WhetherADeviceIsLost::Lost) {
+            $this->theResetIsOnlyRehearsed = true;
             $this->ask($asked->who()->name(), fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->inviting->wouldGiveANewWayIn($stack, $session, $asked));
 
             return;
@@ -99,6 +104,25 @@ trait GivesANewWayIn
         $this->invitation = null;
         $this->forget();
         $this->giveIt(ANewWayInAgreed::after($asked, $shown));
+    }
+
+    /** Whether a rehearsal for a lost device was refused, which says what a yes still does for that device. */
+    public function mayGoAheadForTheLostDevice(): bool
+    {
+        return $this->theResetIsOnlyRehearsed && $this->isForALostDevice() && $this->howItIsGoing()->refusal instanceof ARefusalAsShown;
+    }
+
+    /** Say yes to what the refused rehearsal said is still done for the lost device. */
+    public function goAheadForTheLostDevice(): void
+    {
+        $asked = $this->reset;
+
+        if (! $asked instanceof ANewWayIn || ! $this->mayGoAheadForTheLostDevice()) {
+            return;
+        }
+
+        $this->forget();
+        $this->giveIt(ANewWayInAgreed::havingReadTheRefusal($asked));
     }
 
     /** Whether the reset in hand is for a lost device. */
@@ -133,6 +157,7 @@ trait GivesANewWayIn
 
     private function giveIt(ANewWayInAgreed $agreed): void
     {
+        $this->theResetIsOnlyRehearsed = false;
         $this->ask($agreed->asked()->who()->name(), fn(Stack $stack, Session $session): WhatBecameOfTheWork => $this->inviting->giveANewWayIn($stack, $session, $agreed));
     }
 }

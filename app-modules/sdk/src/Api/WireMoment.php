@@ -38,4 +38,7 @@ enum WireMoment: string implements NamesAWireField
 
     /** The last day a member's grant to play holds, as `YYYY-MM-DD`: on a grant, and on its renewal. */
     case LastsUntil = 'lasts_until';
+
+    /** Until when somebody's personal link is good, or was. */
+    case LinkUntil = 'link_until';
 }

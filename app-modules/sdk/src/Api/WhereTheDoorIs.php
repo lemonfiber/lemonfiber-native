@@ -92,16 +92,16 @@ final readonly class WhereTheDoorIs
      */
     private static function chosen(array $data): HowTheDoorCameToBe
     {
-        if (! array_key_exists(FrontDoorField::Chosen->value, $data) || $data[FrontDoorField::Chosen->value] === null) {
+        if (! array_key_exists(StateWireField::Chosen->value, $data) || $data[StateWireField::Chosen->value] === null) {
             return HowTheDoorCameToBe::untold();
         }
 
-        if (! is_array($data[FrontDoorField::Chosen->value])) {
-            throw FrontDoorIsUnreadable::missing(FrontDoorField::Chosen);
+        if (! is_array($data[StateWireField::Chosen->value])) {
+            throw FrontDoorIsUnreadable::missing(StateWireField::Chosen);
         }
 
-        $chosen = $data[FrontDoorField::Chosen->value];
-        $said = self::text($chosen, FrontDoorField::Chosen);
+        $chosen = $data[StateWireField::Chosen->value];
+        $said = self::text($chosen, StateWireField::Chosen);
         $how = TheWord::in(HowTheDoorWasChosen::tryFrom($said), HowTheDoorWasChosen::Something);
 
         return match ($how) {
@@ -120,7 +120,7 @@ final readonly class WhereTheDoorIs
     private static function refused(array $chosen): HowTheDoorCameToBe
     {
         if (! array_key_exists(WireField::Door->value, $chosen) || ! is_array($chosen[WireField::Door->value])) {
-            throw FrontDoorIsUnreadable::under(FrontDoorField::Chosen, WireField::Door);
+            throw FrontDoorIsUnreadable::under(StateWireField::Chosen, WireField::Door);
         }
 
         $door = $chosen[WireField::Door->value];

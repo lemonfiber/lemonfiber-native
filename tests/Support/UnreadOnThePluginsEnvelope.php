@@ -687,5 +687,21 @@ final readonly class UnreadOnThePluginsEnvelope
             'path' => 'PluginsEnvelope.watched',
             'because' => 'What is said of each monitor the outside watcher lost to a plugin\'s act, for `LifecycleEnvelope.watched`\'s reason.',
         ],
+        [
+            'path' => 'PluginsEnvelope.install.proofs[].said',
+            'because' => 'The last lines a service wrote where asking its proof established nothing. No `N` requirement asks a proof to carry them (`N1-R17`): what a proof came to, with why, is read.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.install.would.services[].offers',
+            'because' => 'What a plugin\'s service offers of each contract it fills, as its manifest says. The plugin is drawn by what an install of it changes and leaves; no `N` requirement asks which operations it offers (`N1-R17`).',
+        ],
+        [
+            'path' => 'PluginsEnvelope.installed[].services[].offers',
+            'because' => 'What a plugin\'s service offers of each contract it fills, as its manifest says. The plugin is drawn by what an install of it changes and leaves; no `N` requirement asks which operations it offers (`N1-R17`).',
+        ],
+        [
+            'path' => 'PluginsEnvelope.proof.proofs[].said',
+            'because' => 'The last lines a service wrote where asking its proof established nothing. No `N` requirement asks a proof to carry them (`N1-R17`): what a proof came to, with why, is read.',
+        ],
     ];
 }

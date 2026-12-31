@@ -38,13 +38,13 @@ final readonly class AnInvitationToPassOn
     }
 
     /**
-     * The same, opening the personal link instead of the address, which follows under a sentence of its own.
+     * That message, opening the personal link instead of the address, which follows under a sentence of its own.
      *
      * The one-time code goes along only under a sentence of its own, and stays
      * out where that sentence is empty. The text ends by asking to keep it to
      * themselves; a blank sentence for either is refused.
      */
-    public function openingThePage(AWayIn $wayIn, string $after, string $keep, string $typing = ''): self
+    public static function openingThePage(self $message, AWayIn $wayIn, string $after, string $keep, string $typing = ''): self
     {
         foreach (['after' => $after, 'keep' => $keep] as $which => $sentence) {
             if (trim($sentence) === '') {
@@ -52,7 +52,7 @@ final readonly class AnInvitationToPassOn
             }
         }
 
-        return new self($this->toHand, $this->covering, $this->joining, $wayIn, $after, $typing, $keep);
+        return new self($message->toHand, $message->covering, $message->joining, $wayIn, $after, $typing, $keep);
     }
 
     /** What the sheet shows it as, which is the name it is for. */

@@ -105,6 +105,7 @@ function whatAStackSaysOfTheRemoval(): array
             'findings' => ['The request service did not answer, so her account there is still held'],
             'watch-history' => 'Her watch history went with her account.',
             'offer' => 'removal-anna-3',
+            'taken-out' => 'deleted',
         ],
     ];
 }

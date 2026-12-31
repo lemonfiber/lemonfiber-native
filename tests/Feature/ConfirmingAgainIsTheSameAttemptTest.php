@@ -195,6 +195,7 @@ const NOBODY_CONFIRMED_IT = [
     'Switchers::rehearse',
     'Tuners::rehearse',
     'Upgraders::whatItWouldComeTo',
+    'Ushers::wouldGiveANewWayIn',
     'Ushers::wouldInvite',
     'Wirers::rehearseAdopting',
 ];

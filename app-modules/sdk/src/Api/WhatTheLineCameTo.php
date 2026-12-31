@@ -118,7 +118,7 @@ final readonly class WhatTheLineCameTo
 
         $rates = array_filter([
             self::rate($held, $where, WireField::Asked, WhichRate::Asked),
-            self::rate($held, $where, BandwidthField::Accepted, WhichRate::Accepted),
+            self::rate($held, $where, StateWireField::Accepted, WhichRate::Accepted),
             self::rate($held, $where, BandwidthField::Moving, WhichRate::Moving),
         ]);
 

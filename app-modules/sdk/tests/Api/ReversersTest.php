@@ -79,7 +79,7 @@ it('asks for the run by the stamp the record keeps it under, and carries a key',
     // No yes: the stack takes none for this, and the agreement was made on
     // this side against the record's rows.
     expect($sent->getUrl())->toEndWith('/api/actions/undo')
-        ->and($sent->body()?->all())->toBe(['at' => $stamp])
+        ->and($sent->body()?->all())->toBe(['at' => $stamp, 'offer' => null])
         ->and($sent->headers()->get(Api::IDEMPOTENCY_HEADER))->toBe(SequencedEntropy::counting()->nonce()->shown());
 })->with([
     'a dated run' => [WhenItWasMade::at(Instant::atEpochSeconds(1_790_150_000)), 1_790_150_000],

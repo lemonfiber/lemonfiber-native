@@ -491,5 +491,9 @@ final readonly class UnreadOnEnvelopesTToZ
             'path' => 'UninstallEnvelope.removal.backups.newest_made',
             'because' => 'When the newest archive was made. `N13-R22` asks how one is put back, which its path answers, and not when it was made (`N1-R17`).',
         ],
+        [
+            'path' => 'UpdateEnvelope.proved[].said',
+            'because' => 'The last lines a service wrote where asking its proof established nothing. No `N` requirement asks a proof to carry them (`N1-R17`): what a proof came to, with why, is read.',
+        ],
     ];
 }

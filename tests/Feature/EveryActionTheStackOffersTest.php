@@ -98,6 +98,7 @@ const ELSEWHERE = [
     'SignedOut' => 'N1-R87 — signing out forgets the session whatever the stack answers, so what `signed-out` says it ended changes nothing the app does',
     'Untuned' => 'N1-R80 — the surface itself closes the live streams whose passes lapsed',
     'Password' => 'N1-R80 — the surface\'s password is typed at the machine',
+    'AdministratorReset' => 'N21-R7 — another administrator of the media server is reset at the command line alone, and the answer carries the new password, which the app never shows',
     'Logs' => 'N1-R80 — the command line\'s account of a read, whose lines the app takes from `GET /api/logs`',
     'Upkeep' => 'N1-R80 — the command line\'s hourly wake that learns what the line carries and looks for a newer lemonfiber',
     'LogsExported' => 'N1-R84 — an export of the logs is a file written beneath the stack\'s directory on the machine, and the app reads the same lines through `GET /api/logs`',

@@ -89,6 +89,7 @@ function whatAStackKeepingARecordSends(string $reversalOfTheFirst = 'partial'): 
                 [
                     'did' => 'Pointed Sonarr at the new library',
                     'operation' => 'reconfigure',
+                    'deletes_files' => false,
                     'target' => 'sonarr',
                     'at' => 1_790_142_840,
                     'reversal' => $reversalOfTheFirst,
@@ -99,6 +100,7 @@ function whatAStackKeepingARecordSends(string $reversalOfTheFirst = 'partial'): 
                 [
                     'did' => 'Set up the download client',
                     'operation' => 'seed',
+                    'deletes_files' => false,
                     'target' => 'qbittorrent',
                     'at' => 1_790_110_000,
                     'reversal' => 'whole',
@@ -107,6 +109,7 @@ function whatAStackKeepingARecordSends(string $reversalOfTheFirst = 'partial'): 
                 [
                     'did' => 'Wrote the first configuration',
                     'operation' => 'seed',
+                    'deletes_files' => false,
                     'target' => 'lemonfiber',
                     'at' => 0,
                     'reversal' => 'none',

@@ -95,6 +95,7 @@ function eachAnswerWithASecretTheAppReads(): array
                 'suspended' => [],
                 'withdrawn' => [],
                 'with_code' => false,
+                'shared_before' => false,
                 'signed_out' => [],
                 'join' => aLinkCarryingTheMark('lemonfiber://join?claim='),
             ]],

@@ -14,7 +14,6 @@ use Lemonfiber\Sdk\Exception\Unreachable;
 use Lemonfiber\Sdk\Exception\UnreadableResponse;
 use Lemonfiber\Sdk\Generated\InviteAction;
 use Lemonfiber\Sdk\Generated\ReissueAction;
-use LogicException;
 use Modules\Kernel\Api\ANewWayIn;
 use Modules\Kernel\Api\ANewWayInAgreed;
 use Modules\Kernel\Api\AnInvitation;
@@ -95,13 +94,13 @@ final readonly class Ushers implements Inviting
     /** @return WhatBecameOfTheWork<AnInvitation> */
     public function wouldGiveANewWayIn(Stack $stack, Session $session, ANewWayIn $asked): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, WhoseYes::Nobodys, $this->reset($asked));
+        return $this->work()->sent($stack, $session, WhoseYes::Nobodys, $this->reset($asked, agreed: false)->rehearsed());
     }
 
     /** @return WhatBecameOfTheWork<AnInvitation> */
     public function giveANewWayIn(Stack $stack, Session $session, ANewWayInAgreed $agreed): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, WhoseYes::APersons, $this->reset($agreed->asked()));
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, $this->reset($agreed->asked(), agreed: true));
     }
 
     /** @return WhatBecameOfTheWork<AnInvitation> */
@@ -114,13 +113,20 @@ final readonly class Ushers implements Inviting
         }
     }
 
-    private function reset(ANewWayIn $asked): ReissueAction
+    /**
+     * The reset as the `reissue` action is asked, with the yes or without it.
+     *
+     * A stack carries a reset out without a yes unless it is a rehearsal, so what one
+     * would come to is only ever sent as one.
+     */
+    private function reset(ANewWayIn $asked, bool $agreed): ReissueAction
     {
-        if ($asked->code() === WhetherACodeIsWanted::Wanted || $asked->device() === WhetherADeviceIsLost::Lost) {
-            throw new LogicException('AWAITS THE PIN: ReissueAction carries neither yet.');
-        }
-
-        return new ReissueAction(name: $asked->who()->name());
+        return new ReissueAction(
+            name: $asked->who()->name(),
+            withCode: $asked->code() === WhetherACodeIsWanted::Wanted,
+            lost: $asked->device() === WhetherADeviceIsLost::Lost,
+            confirm: $agreed,
+        );
     }
 
     /**
@@ -156,9 +162,10 @@ final readonly class Ushers implements Inviting
             $libraries[] = $library;
         }
 
+        $code = $asked->code() === WhetherACodeIsWanted::Wanted;
         $limited = $asked->age(
-            upTo: static fn(int $age): InviteAction => new InviteAction(name: $asked->name(), libraries: $libraries, ageLimit: $age, confirm: $agreed),
-            none: static fn(): InviteAction => new InviteAction(name: $asked->name(), libraries: $libraries, confirm: $agreed),
+            upTo: static fn(int $age): InviteAction => new InviteAction(name: $asked->name(), libraries: $libraries, ageLimit: $age, withCode: $code, confirm: $agreed),
+            none: static fn(): InviteAction => new InviteAction(name: $asked->name(), libraries: $libraries, withCode: $code, confirm: $agreed),
         );
 
         return $asked->unrated(
@@ -167,6 +174,7 @@ final readonly class Ushers implements Inviting
                 libraries: $limited->libraries,
                 ageLimit: $limited->ageLimit,
                 unrated: $unrated->asked(),
+                withCode: $limited->withCode,
                 confirm: $limited->confirm,
             ),
             unsaid: static fn(): InviteAction => $limited,

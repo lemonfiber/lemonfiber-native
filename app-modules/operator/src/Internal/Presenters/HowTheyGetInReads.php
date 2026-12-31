@@ -8,6 +8,7 @@ use Modules\Kernel\Api\AMomentOfTheirWayIn;
 use Modules\Kernel\Api\HowAMemberGetsIn;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\WhatHappenedToTheirWayIn;
+use Modules\Operator\Internal\ViewModels\ALineToSay;
 use Modules\Operator\Internal\ViewModels\AMomentToSayAsShown;
 use Modules\Operator\Internal\ViewModels\HowTheyGetInAsShown;
 
@@ -22,7 +23,10 @@ final readonly class HowTheyGetInReads
             $moments[] = $this->moment($moment, $now);
         }
 
-        return new HowTheyGetInAsShown($getsIn->inTheStacksWords(), $getsIn->aboutTheLock(), $moments);
+        return new HowTheyGetInAsShown($getsIn->inTheStacksWords(), $getsIn->aboutTheLock(), $moments, $getsIn->host() === '' ? null : new ALineToSay(
+            $getsIn->hasAccepted() ? 'stacks.invitation.elsewhere.gets_in' : 'stacks.invitation.elsewhere.not_accepted',
+            ['host' => $getsIn->host()],
+        ));
     }
 
     private function moment(AMomentOfTheirWayIn $moment, Instant $now): AMomentToSayAsShown

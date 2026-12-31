@@ -96,7 +96,7 @@ final readonly class HowTheInvitationReads
                 rehearsed: $invitation->wasRehearsed(),
                 mayBeSent: $invitation->wasRehearsed() && $somethingToHand && $invitation->isOffered(),
                 notOffered: $invitation->wasRehearsed() && ! $invitation->isOffered() ? TheWordsForSomethingElse::NOT_OFFERED : '',
-                standingSaid: $invitation->standing()->saidOnTheScreen(),
+                standingSaid: $this->standingSaid($invitation),
                 askingSaid: $invitation->linked()->saidOnTheScreen(),
                 toHand: $handsOver ? $this->handedOver($toHand, $drawn) : $this->notHandedOver($toHand, $somethingToHand),
                 granted: $invitation->granted(
@@ -109,8 +109,31 @@ final readonly class HowTheInvitationReads
                 suspendedSaid: $invitation->wasRehearsed() ? 'stacks.invitation.would_switch_off' : 'stacks.invitation.switched_off',
                 wayIn: $this->wayIn($invitation, $drawn, $now),
                 signedOut: new HowSigningOutReads()->of($invitation),
+                elsewhere: $this->elsewhere($invitation),
+                wasSharedBefore: $this->wasSharedBefore($invitation),
             ),
         );
+    }
+
+    /** Whether it is accepted at a host outside the stack, which nobody already in is asked to do. */
+    private function isAcceptedElsewhere(AnInvitation $invitation): bool
+    {
+        return $invitation->standing()->leavesSomethingToHandOver() && $invitation->accepting()->isElsewhere();
+    }
+
+    private function standingSaid(AnInvitation $invitation): string
+    {
+        return $this->isAcceptedElsewhere($invitation) ? 'stacks.invitation.elsewhere.invited' : $invitation->standing()->saidOnTheScreen();
+    }
+
+    private function elsewhere(AnInvitation $invitation): ?ALineToSay
+    {
+        return $this->isAcceptedElsewhere($invitation) ? new ALineToSay('stacks.invitation.elsewhere.accepts', ['host' => $invitation->accepting()->host()]) : null;
+    }
+
+    private function wasSharedBefore(AnInvitation $invitation): bool
+    {
+        return $this->isAcceptedElsewhere($invitation) && $invitation->accepting()->wasSharedBefore();
     }
 
     /** What they get in with, or nothing where nothing is handed over. */

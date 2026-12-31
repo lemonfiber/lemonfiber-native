@@ -15,12 +15,14 @@ use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\Credential;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\ItsContent;
+use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\TheAppsSettings;
 use Modules\Kernel\Api\WhatItShowsDoes;
+use Modules\Kernel\Api\WhatTheHouseholdWasTold;
 use Modules\Kernel\Api\WhenToTryAgain;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WhySessionCannotBeKept;
@@ -125,6 +127,9 @@ final class SignIntoAStack extends NativeComponent
     /** What became of the attempt, once one has been made. */
     public HowTheSignInWent $went = HowTheSignInWent::NotYet;
 
+    /** What the house told a member it refused, where it refused in words of its own, or null. */
+    public ?WhatTheHouseholdWasTold $told = null;
+
     /** How long the stack said to wait before trying again, worked out when the refusal arrived. */
     public ?TheWaitAsShown $wait = null;
 
@@ -214,6 +219,7 @@ final class SignIntoAStack extends NativeComponent
     {
         $this->went = HowTheSignInWent::NotYet;
         $this->wait = null;
+        $this->told = null;
     }
 
     /**
@@ -284,6 +290,7 @@ final class SignIntoAStack extends NativeComponent
         }
 
         $this->wait = null;
+        $this->told = null;
         $this->went = $this->runsTheHouse ? $this->asTheOperator() : $this->asAMember(AMembersName::of($this->theirName));
         $this->theirName = $this->went->isSignedIn() ? '' : $this->theirName;
 
@@ -415,7 +422,9 @@ final class SignIntoAStack extends NativeComponent
                 return $this->kept($session, $whose);
             },
             refused: function (Obstacle $why, WhenToTryAgain $tryAgain): HowTheSignInWent {
+                $told = $why->whatTheHouseholdWasTold();
                 $this->wait = new HowTheWaitReads()->of($tryAgain);
+                $this->told = $why->is(KindOfObstacle::StackRefused) && $told->wasSaid() ? $told : null;
 
                 return HowTheSignInWent::metWithAName($why);
             },

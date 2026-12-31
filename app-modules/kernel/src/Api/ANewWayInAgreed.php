@@ -33,6 +33,16 @@ final readonly class ANewWayInAgreed
         return new self($asked);
     }
 
+    /** One for a lost device whose rehearsal the stack refused, saying what a yes still does; one for no lost device is refused. */
+    public static function havingReadTheRefusal(ANewWayIn $asked): self
+    {
+        if ($asked->device() === WhetherADeviceIsLost::NoneLost) {
+            throw ResetWasNotShown::forNoLostDevice();
+        }
+
+        return new self($asked);
+    }
+
     public function asked(): ANewWayIn
     {
         return $this->asked;

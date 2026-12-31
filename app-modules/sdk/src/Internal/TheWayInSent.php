@@ -16,35 +16,30 @@ use Modules\Kernel\Api\WhereASessionStands;
 use Modules\Kernel\Api\WhereTheyWereSignedOut;
 use Modules\Kernel\Api\WhetherTypingIsEncrypted;
 use Modules\Sdk\Api\Fields\InvitationField;
-use Modules\Sdk\Api\Fields\WiringField;
 use Modules\Sdk\Api\InvitationIsUnreadable;
 use Modules\Sdk\Api\NamesAWireField;
+use Modules\Sdk\Api\StateWireField;
 use Modules\Sdk\Api\WireField;
+use Modules\Sdk\Api\WireMoment;
 use SensitiveParameter;
 
 /** What an invitation or a reset hands somebody to get in with, and where a reset signed them out, as the stack sent both. */
 final readonly class TheWayInSent
 {
     /**
-     * The personal link, until when it is good and whether its page is encrypted, or nothing where the stack gave no link.
+     * The personal link, until when it is good and whether its page is encrypted, and the one-time code, each where the stack gave one.
      *
      * @param array<mixed> $data
      */
     public static function in(#[SensitiveParameter] array $data): AWayIn
     {
-        $link = Revealed::field($data, WireField::Link);
+        $wayIn = self::byALink($data);
+        $code = Revealed::field($data, WireField::Code);
+        $refused = InvitationIsUnreadable::missing(WireField::Code);
 
-        if (($link[WireField::Link->value] ?? null) === null) {
-            return AWayIn::none();
-        }
-
-        return AWayIn::by(
-            Required::text($link, WireField::Link, InvitationIsUnreadable::missing(WireField::Link)),
-            self::until($data),
-            Required::flag($data, InvitationField::Encrypted, InvitationIsUnreadable::missing(InvitationField::Encrypted))
-                ? WhetherTypingIsEncrypted::Encrypted
-                : WhetherTypingIsEncrypted::InTheClear,
-        );
+        return Optional::text($code, WireField::Code, $refused) === ''
+            ? $wayIn
+            : AWayIn::withACode($wayIn, Required::text($code, WireField::Code, $refused));
     }
 
     /**
@@ -63,12 +58,31 @@ final readonly class TheWayInSent
         return WhereTheyWereSignedOut::of(...$places);
     }
 
+    /** @param array<mixed> $data */
+    private static function byALink(#[SensitiveParameter] array $data): AWayIn
+    {
+        $link = Revealed::field($data, WireField::Link);
+        $refused = InvitationIsUnreadable::missing(WireField::Link);
+
+        if (Optional::text($link, WireField::Link, $refused) === '') {
+            return AWayIn::none();
+        }
+
+        return AWayIn::by(
+            Required::text($link, WireField::Link, $refused),
+            self::until($data),
+            Required::flag($data, StateWireField::Encrypted, InvitationIsUnreadable::missing(StateWireField::Encrypted))
+                ? WhetherTypingIsEncrypted::Encrypted
+                : WhetherTypingIsEncrypted::InTheClear,
+        );
+    }
+
     /** @param array<mixed> $row */
     private static function place(array $row): ASignOut
     {
         return ASignOut::at(
             TheWord::in(WhereASessionStands::tryFrom(self::under($row, InvitationField::Place)), WhereASessionStands::Something),
-            TheWord::in(HowASignOutWent::tryFrom(self::under($row, WiringField::How)), HowASignOutWent::Something),
+            TheWord::in(HowASignOutWent::tryFrom(self::under($row, StateWireField::How)), HowASignOutWent::Something),
             self::under($row, WireField::Said),
         );
     }
@@ -82,10 +96,10 @@ final readonly class TheWayInSent
     /** @param array<mixed> $data */
     private static function until(array $data): Instant
     {
-        if (! array_key_exists(InvitationField::LinkUntil->value, $data) || ! is_int($data[InvitationField::LinkUntil->value])) {
-            throw InvitationIsUnreadable::missing(InvitationField::LinkUntil);
+        if (! array_key_exists(WireMoment::LinkUntil->value, $data) || ! is_int($data[WireMoment::LinkUntil->value])) {
+            throw InvitationIsUnreadable::missing(WireMoment::LinkUntil);
         }
 
-        return Instant::atEpochSeconds($data[InvitationField::LinkUntil->value]);
+        return Instant::atEpochSeconds($data[WireMoment::LinkUntil->value]);
     }
 }

@@ -11,4 +11,7 @@ enum WhoseWireField: string implements NamesAWireField
 
     /** Whose credential a grant carries, or the tool that owns the running copy. */
     case Owner = 'owner';
+
+    /** The host outside the stack that holds somebody's account, where one does. */
+    case OwnAccount = 'own_account';
 }

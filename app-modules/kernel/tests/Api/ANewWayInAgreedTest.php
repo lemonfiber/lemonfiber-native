@@ -74,3 +74,10 @@ it('carries the way in and each sign-out beside each other, and neither where th
     expect($bare->wayIn()->code())->toBe('')
         ->and($bare->signedOut())->toHaveCount(0);
 });
+
+it('takes a yes after a refused rehearsal only for a lost device', function (): void {
+    $asked = aResetForALostPhone();
+
+    expect(ANewWayInAgreed::havingReadTheRefusal($asked)->asked())->toBe($asked)
+        ->and(static fn(): ANewWayInAgreed => ANewWayInAgreed::havingReadTheRefusal(ANewWayIn::for(SomebodyInTheHousehold::called('anna'))))->toThrow(ResetWasNotShown::class, 'no lost device');
+});

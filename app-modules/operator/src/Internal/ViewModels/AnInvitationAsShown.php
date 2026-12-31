@@ -29,6 +29,8 @@ final readonly class AnInvitationAsShown
      * @param string                    $suspendedSaid the catalogue key for what those are: switched off, or that would be
      * @param AWayInAsShown|null            $wayIn     what they get in with, or nothing where nothing is handed over
      * @param WhereTheyWereSignedOutAsShown $signedOut where a reset signs them out, or would
+     * @param ALineToSay|null $elsewhere where they accept it outside the stack, or nothing where they choose a password here
+     * @param bool $wasSharedBefore whether the media server was shared with them already, and not by lemonfiber
      */
     public function __construct(
         public bool $rehearsed,
@@ -44,5 +46,7 @@ final readonly class AnInvitationAsShown
         public string $suspendedSaid,
         public ?AWayInAsShown $wayIn,
         public WhereTheyWereSignedOutAsShown $signedOut,
+        public ?ALineToSay $elsewhere = null,
+        public bool $wasSharedBefore = false,
     ) {}
 }

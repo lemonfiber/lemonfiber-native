@@ -45,7 +45,7 @@ final readonly class AMember
     /** Whether where they stand is more than how they get in already says: a lapsed, declined or switched-off account, or no word on how. */
     public function standingSaysMore(): bool
     {
-        return $this->getsIn->inTheStacksWords() === '' || $this->stands !== ($this->joined ? WhereAMemberStands::Active : WhereAMemberStands::Invited);
+        return ! $this->getsIn->isSaid() || $this->stands !== ($this->joined ? WhereAMemberStands::Active : WhereAMemberStands::Invited);
     }
 
     /** How they get in, as only the operator is told it. */
