@@ -18,7 +18,7 @@ return [
     'not_set_up' => 'Kon niet worden ingesteld om :wanted te bewaken, dus bewaakt het :watches',
     'switched_off' => 'Uitgeschakeld',
     'uncovered' => 'Niets bewaakt deze',
-    'nothing_uncovered' => 'Elke belangrijke dienst en ingang wordt bewaakt',
+    'nothing_uncovered' => 'Elke belangrijke service en ingang wordt bewaakt',
     'kind' => [
         'http' => 'Webadres',
         'keyword' => 'Webadres en woord',
@@ -41,7 +41,7 @@ return [
         'internal' => 'Bereikt van binnen de stack',
     ],
     'covers' => [
-        'service' => 'dienst',
+        'service' => 'service',
         'entry-point' => 'ingang',
         'job' => 'taak',
     ],

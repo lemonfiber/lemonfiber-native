@@ -49,7 +49,7 @@ return [
         'apart' => 'Los aangeboden, en per soort beschreven voordat er iets wordt opgehaald.',
         'describe' => 'Bekijk de verbetering',
         'described' => 'Wat verbeteren zou inhouden. Er is niets opgehaald.',
-        'carried_out' => 'Verbeteren: wat het vragen om opnieuw te zoeken per dienst opleverde',
+        'carried_out' => 'Verbeteren: wat het vragen om opnieuw te zoeken per service opleverde',
         'kind' => ':kind, op :preset',
         'takes' => 'Kost :size om opnieuw op te halen',
         'takes_unknown' => 'Wat het kost kon niet worden uitgerekend: :why',
@@ -57,12 +57,12 @@ return [
         'agree' => 'Verbeter wat er is',
     ],
 
-    // Wat er werd van het vragen aan een dienst, om opnieuw te zoeken of om
+    // Wat er werd van het vragen aan een service, om opnieuw te zoeken of om
     // een formaat voor muziek over te nemen.
     'asked' => [
-        'nothing-asked' => 'Er is niets aan de dienst gevraagd',
-        'started' => 'De dienst stemde in en is ermee bezig',
-        'not-started' => 'De dienst was nog niet klaar met opstarten, dus er is niets gevraagd',
-        'failed' => 'De dienst weigerde, of was niet te bereiken',
+        'nothing-asked' => 'Er is niets aan de service gevraagd',
+        'started' => 'De service stemde in en is ermee bezig',
+        'not-started' => 'De service was nog niet klaar met opstarten, dus er is niets gevraagd',
+        'failed' => 'De service weigerde, of was niet te bereiken',
     ],
 ];

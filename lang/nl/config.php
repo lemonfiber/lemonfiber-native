@@ -29,7 +29,7 @@ return [
 
 
     'cost' => [
-        'cheap' => 'Een herstart van de betrokken diensten, en verder niets',
+        'cheap' => 'Een herstart van de betrokken services, en verder niets',
         'consequential' => 'Deze is het waard om twee keer te lezen',
     ],
 
@@ -60,7 +60,7 @@ return [
     'never_mind_about' => 'Laat :key zoals het is',
 
     'would_hold' => 'Er zou :value in komen te staan',
-    'services_will_restart' => 'De betrokken diensten starten opnieuw op.',
+    'services_will_restart' => 'De betrokken services starten opnieuw op.',
     'handed_on' => [
         'heading' => 'Doorgegeven aan',
         'consumer' => ':consumer: :reach',
@@ -70,7 +70,7 @@ return [
             'failed' => 'heeft het niet gekregen, omdat',
         ],
     ],
-    'worth_reading_twice' => 'Deze kan gegevens verplaatsen of een dienst wegnemen.',
+    'worth_reading_twice' => 'Deze kan gegevens verplaatsen of een service wegnemen.',
 
     // Waar het terugzetten van elk bewerkt bestand wordt aangeboden.
     'put_it_all_back' => 'Configuratie terugzetten',

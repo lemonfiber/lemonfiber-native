@@ -47,7 +47,7 @@ return [
     'set_up_at_the_machine' => 'Back-ends worden op de machine ingesteld, in de webconsole of in de terminal.',
     'changed_at_the_machine' => 'Back-ends en hun inloggegevens worden op de machine gewijzigd, nooit vanaf deze telefoon.',
     'hosted' => [
-        'heading' => 'Van gekozen diensten',
+        'heading' => 'Van gekozen services',
         'none' => 'Geen back-end waar je meldingen heen gaan wordt elders gehost.',
         'sends_nothing' => 'Er staat niets bij wat ervoor wordt verstuurd.',
         'not_read' => 'Waar meldingen heen gaan kon niet worden gelezen: :reason',

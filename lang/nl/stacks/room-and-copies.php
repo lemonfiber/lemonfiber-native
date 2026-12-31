@@ -129,9 +129,9 @@ return [
     'copy' => [
         'what_to_copy' => 'Wat te kopiëren',
         'the_whole_stack' => 'De hele stack',
-        'or_one_service' => 'Of één dienst',
+        'or_one_service' => 'Of één service',
         'only_this_service' => 'Maak alleen een kopie van :name',
-        'no_services' => 'De stack draait geen dienst om los te kopiëren',
+        'no_services' => 'De stack draait geen service om los te kopiëren',
         'about_to' => 'Op het punt een kopie te maken van :scope',
         'may_remove' => 'De stack bewaart een vast aantal kopieën, dus een nieuwe kan de oudste weghalen. Wat hij weghaalde, staat erbij als hij klaar is.',
         'taking' => 'Bezig met een kopie van :scope',

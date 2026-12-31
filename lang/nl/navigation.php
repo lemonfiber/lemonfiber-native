@@ -15,7 +15,7 @@ return [
     'your_stacks' => 'Jouw stacks',
     'pairing' => 'Koppelen',
     'health' => 'Gezondheid',
-    'services' => 'Diensten',
+    'services' => 'Services',
     'updates' => 'Updates',
     'repairs' => 'Reparaties',
     'waiting' => 'Laden',
@@ -78,6 +78,6 @@ return [
         'sources' => 'Bronnen',
         'get_help' => 'Hulp vragen',
         'glossary' => 'Woordenlijst',
-        'services_explained' => 'Diensten uitgelegd',
+        'services_explained' => 'Services uitgelegd',
     ],
 ];

@@ -21,7 +21,7 @@ return [
         'open' => 'Met rust gelaten',
         'open_for' => 'Met rust gelaten: :what',
         'kind' => [
-            'service' => 'Dienst',
+            'service' => 'Service',
             'path' => 'Bestand of map',
             'setting' => 'Instelling',
         ],

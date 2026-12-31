@@ -97,7 +97,7 @@ return [
     ],
     'stopped_heading' => 'Vast in wachtrij',
     'stopped_stands_for' => '{1} Eén item heeft deze oorzaak|[2,*] :count items delen deze oorzaak',
-    'stopped_blocking' => 'De dienst zei: :words',
+    'stopped_blocking' => 'De service zei: :words',
     'slow_heading' => 'Traag, niet vastgelopen',
     'slow_explained' => 'Deze bewegen nog. Ze hebben tijd nodig, geen oplossing.',
     'checked_nothing' => 'Er is niets gecontroleerd, dus hoe de stack ervoor staat is niet bekend.',
@@ -146,7 +146,7 @@ return [
     // stack, ingevoegd zoals ze kwamen.
     'trace' => [
         'road_in' => 'Zoek “:item”',
-        'nothing_named' => 'Typ een titel om hem door de diensten te volgen',
+        'nothing_named' => 'Typ een titel om hem door de services te volgen',
         'nothing_asked_for' => 'Niets waar op gelet wordt heet “:item”: niemand heeft erom gevraagd',
         'not_known' => 'Niets wat gelezen kon worden let op “:item”, dus of iemand erom vroeg is niet bekend',
         'following' => '“:item” volgen',
@@ -163,7 +163,7 @@ return [
         'search_no_outcome' => 'De stack heeft geen antwoord meer voor deze zoekopdracht. Wat hier staat is hoe het nu is.',
         'search_refused' => 'De stack heeft de indexers niet gevraagd',
         'confidence' => [
-            'certain' => 'Gekoppeld op wat de diensten er samen als kenmerk van hebben',
+            'certain' => 'Gekoppeld op wat de services er samen als kenmerk van hebben',
             'uncertain' => 'Gekoppeld op een gok aan de hand van de naam: dit is misschien niet het item dat je bedoelde',
         ],
         'outcome' => [
@@ -187,7 +187,7 @@ return [
         'tried' => 'Tot nu toe geprobeerd',
         'nothing_tried' => 'Er is nog niets geprobeerd',
         'disagree' => 'Waar ze verschillen',
-        'agree' => 'De diensten zijn het erover eens',
+        'agree' => 'De services zijn het erover eens',
         'untraced' => 'Niet gelezen bibliotheken',
         'untraced_why' => 'De bibliotheek kon niet worden gelezen, dus of die dit heeft is niet bekend',
         'every_library_read' => 'Elke bibliotheek kon worden gelezen',
@@ -224,8 +224,8 @@ return [
         'proves' => 'Wat het wilde laten zien: :proves',
         'stopped_at' => 'Het stopte bij :step',
         'try' => 'Probeer dit: :remedy',
-        'logs' => 'Wat de diensten zeiden',
-        'no_logs' => 'De diensten zeiden op dat moment niets.',
+        'logs' => 'Wat de services zeiden',
+        'no_logs' => 'De services zeiden op dat moment niets.',
         'record' => 'Wat het zei',
         'said_nothing' => 'Het zei niets.',
         'in_background' => 'De download gaat op de achtergrond door in plaats van dat erop gewacht wordt.',
@@ -261,7 +261,7 @@ return [
         ],
         'stopped' => [
             'no-indexers' => 'Er is geen indexer ingesteld, dus er valt niets te doorzoeken.',
-            'indexers-failed' => 'De indexers, of de dienst die ze beheert, antwoordden niet, dus de zoektocht is nooit gedaan.',
+            'indexers-failed' => 'De indexers, of de service die ze beheert, antwoordden niet, dus de zoektocht is nooit gedaan.',
             'nothing-matched' => 'De zoektocht is gedaan en vond niets. De indexers werken.',
             'none-met-the-preset' => 'Er zijn releases, en geen enkele voldoet aan de kwaliteitsinstelling. De stack werkt; de instelling en wat er te vinden is, zijn het oneens.',
             'tunnel-down' => 'Er doen torrents mee en de tunnel is niet bevestigd, dus er is niets gegrabd.',
@@ -299,7 +299,7 @@ return [
     'nothing_stopped' => 'Er is niets blijven steken.',
     'nothing_stopped_action' => 'Alles waar het huishouden om vroeg is onderweg of al binnen.',
 
-    // Een begrensde, doorzoekbare weergave die de dienst noemt en
+    // Een begrensde, doorzoekbare weergave die de service noemt en
     // zegt dat dit een venster is en niet het geheel.
     'stream' => [
         'stdout' => 'Uitvoer',
@@ -313,14 +313,14 @@ return [
     'exit_figure' => 'afsluitcode :code',
     'it_stopped_with_exit_code' => 'Hij stopte met afsluitcode :code',
     'window_of' => 'De laatste :count regels die deze stack bewaarde. Er kan meer achter zitten.',
-    'the_whole_of_it' => 'Alle :count regels die deze stack voor deze dienst heeft.',
+    'the_whole_of_it' => 'Alle :count regels die deze stack voor deze service heeft.',
     'search_label' => 'Zoek in deze regels',
     'search_placeholder' => 'Een woord uit de regel die je zoekt',
     'search_is_over_the_window' => 'Doorzoekt alleen deze regels, niet de hele scrollback.',
     'matched_count' => '{0} Hier past niets bij|{1} Eén regel past|[2,*] :count regels passen',
     'nothing_matched' => 'Geen regel in dit venster bevat dat.',
     'nothing_matched_action' => 'Het kan verder terug liggen dan dit venster reikt. Wis de zoekopdracht om het hele venster weer te zien.',
-    'service_said_nothing' => 'Deze dienst heeft niets gezegd.',
+    'service_said_nothing' => 'Deze service heeft niets gezegd.',
     'service_said_nothing_action' => 'Hij draait rustig door, of is net gestart.',
     'no_moment' => 'Geen tijd opgegeven',
     'decorative_lines' => '{1} 1 decoratieve regel|[2,*] :count decoratieve regels',
@@ -336,7 +336,7 @@ return [
     ],
 
     // Wat er draait, en hoeveel elk ervan uitmaakt. De toestand is waar
-    // een dienst nu staat; hoeveel het uitmaakt is wat het zou kosten als dat
+    // een service nu staat; hoeveel het uitmaakt is wat het zou kosten als dat
     // misging, en dat hoort bij hoe de machine is opgezet.
     'service' => [
         'failed' => 'Omgevallen',
@@ -386,15 +386,15 @@ return [
     // can name something the machine has since stopped running, which is an
     // answer rather than a blank frame.
     'nothing_of_that_name' => 'Deze machine draait niets dat :name heet',
-    'back_to_what_runs' => 'Terug naar diensten',
+    'back_to_what_runs' => 'Terug naar services',
     'open_service' => ':name openen',
     'open_form' => 'Form :name openen',
-    'a_whole_form' => 'Een form is elke dienst erin. De knoppen hieronder raken ze allemaal.',
+    'a_whole_form' => 'Een form is elke service erin. De knoppen hieronder raken ze allemaal.',
     'what_it_is' => 'Wat het is',
 
     // What a stop disturbs. Said before the yes and not after it.
     'about_to' => 'Op het punt :what te wijzigen',
-    'about_to_form' => 'Dit is elke dienst in die form, niet alleen die ene.',
+    'about_to_form' => 'Dit is elke service in die form, niet alleen die ene.',
     'fetch_may_take_long' => 'Ophalen kan lang duren en kan veel van je lijn gebruiken. Hoeveel van je lijn zegt de stack vooraf niet, dus hier wordt niets geschat.',
     'fetch_unbounded' => 'De stack zegt vooraf niet hoe lang, dus hier wordt niets geschat.',
     'disturbance_not_said' => 'De stack zegt vooraf niet wat dit verstoort of hoe lang, dus hier wordt niets geschat.',
@@ -429,7 +429,7 @@ return [
         'would_start' => ':name zou starten',
         'already_running' => ':name draait al',
         'running_unread' => 'Of deze al draaien kon niet worden gelezen.',
-        'would_start_nothing' => 'Er zou geen dienst starten.',
+        'would_start_nothing' => 'Er zou geen service starten.',
         'left_out' => ':name zou worden overgeslagen: :needs',
         'estimate' => 'Geheugen, geschat',
         'estimate_unit' => 'MiB',
@@ -477,7 +477,7 @@ return [
     'left' => [
         'outside_fence' => 'Buiten hun afscherming',
         'outside_fence_means' => 'Deze draaien nog zoals voordat ze een afscherming hadden, dus niets houdt ze weg van de rest van je netwerk. Start de hele stack om elk achter zijn afscherming te zetten.',
-        'over' => 'Overgebleven diensten',
+        'over' => 'Overgebleven services',
         'over_means' => 'De stack heeft deze niet meer. lemonfiber laat ze zoals ze zijn, omdat er iets in kan zitten dat je wilt houden.',
         'cut_off' => 'De stack had de adressen van zijn netwerk nodig, dus :service is afgesneden.',
         'removed_with' => 'Voer dit uit in de terminal om hem te verwijderen:',
@@ -497,7 +497,7 @@ return [
         'stopped' => 'De stack heeft de stop uitgevoerd.',
         'fetched' => 'De stack heeft opgehaald wat hij kon. Wat het volgens hem opleverde staat hieronder.',
         'not_back' => ':name kwam niet terug: :runs',
-        'none_named' => 'De stack noemde geen dienst die niet draait.',
+        'none_named' => 'De stack noemde geen service die niet draait.',
         'left_out' => ':name is overgeslagen: :needs',
         'would_be_left_out' => ':name zou worden overgeslagen: :needs',
         'port_held' => 'Poort :port is bezet door :held_by, en :wanted_by wil hem',
