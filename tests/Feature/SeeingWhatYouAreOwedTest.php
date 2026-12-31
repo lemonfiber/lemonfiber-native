@@ -32,6 +32,7 @@ use Modules\Kernel\Api\TurnedDown;
 use Modules\Kernel\Api\Waiting;
 use Modules\Kernel\Api\Wanted;
 use Modules\Kernel\Api\WaysToBeTold;
+use Modules\Kernel\Api\WhatTheHouseholdWasTold;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\SignIntoAStack;
 use Modules\Stacks\Api\AStacksScreen;
@@ -39,6 +40,7 @@ use Modules\Wayfinding\Api\TheHouseholdsTabs;
 use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AnAppSayingItIsInUse;
 use Tests\Support\AroundThePhone;
+use Tests\Support\Catalogue;
 use Tests\Support\Fakes\AHouseThatTellsWhenItsReady;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AMemberWhoIsOwed;
@@ -181,7 +183,33 @@ it('tells a member to tell whoever runs the house where the house refused or cou
 
     expect(array_values(array_filter($drawn, static fn(string $line): bool => str_contains($line, 'ell whoever runs the house'))))->not->toBe([])
         ->and(array_values(array_filter($drawn, static fn(string $line): bool => str_contains($line, 'has been told'))))->toBe([]);
-})->with([KindOfObstacle::StackRefused, KindOfObstacle::AnswerCouldNotBeRead]);
+})->with([KindOfObstacle::StackRefused, KindOfObstacle::AnswerCouldNotBeRead, KindOfObstacle::StackDidNotAnswer]);
+
+it('tells a member what the core wrote of the operator being told or not, word for word', function (string $sentence): void {
+    $why = Obstacle::of(KindOfObstacle::StackRefused)->withWhatTheHouseholdWasTold(WhatTheHouseholdWasTold::said($sentence, 'Try again a little later.'));
+    $drawn = WhatTheDeviceWouldDraw::by(theOwedScreen(AMemberWhoIsOwed::met($why)))->said();
+
+    expect($drawn)->toContain($sentence, 'Try again a little later.')
+        ->and($drawn)->not->toContain(__('household.stood_in_the_way.stack_refused'))
+        ->and($drawn)->not->toContain(__('household.stood_in_the_way.stack_refused_action'));
+})->with([
+    'told' => ["This isn't working right now, and whoever runs the house has been told."],
+    'not told' => ["This isn't working right now, and whoever runs the house doesn't know yet, so please tell them."],
+]);
+
+it('says of itself nowhere that whoever runs the house was told or knows of it', function (string $language, string $claims): void {
+    $claiming = array_filter(
+        Catalogue::all($language),
+        static fn(string $line, string $key): bool => str_starts_with($key, 'household.') && preg_match($claims, $line) === 1,
+        ARRAY_FILTER_USE_BOTH,
+    );
+
+    expect($claiming)->toBe([])
+        ->and(Catalogue::all($language))->toHaveKey('household.asked.failed');
+})->with([
+    'English' => ['en', '/whoever (runs|looks after) (the|this) (house|stack) (has been told|was told|is told|knows)/i'],
+    'Dutch' => ['nl', '/wie het huis beheert,? (is|heeft|weet)\b.*(verteld|bericht|gehoord|weet|hoogte)|wie het huis beheert,? weet/i'],
+]);
 
 it('says nothing about entitlement that the core did not say', function (): void {
     // The app implements no permission model, so what a refusal says is the

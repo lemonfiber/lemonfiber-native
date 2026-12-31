@@ -340,7 +340,7 @@ return [
         'local_network_refused' => 'This app isn\'t allowed to look for the house on your Wi-Fi.',
         'local_network_refused_action' => 'Allow it in Settings: turn on Local Network for this app.',
         'no_answer' => 'The house is not answering right now.',
-        'no_answer_action' => 'Check that this phone is on the home network, then try again in a moment.',
+        'no_answer_action' => 'Check that this phone is on the home network, then try again in a moment. If it keeps happening, tell whoever runs the house.',
         'name_not_found' => 'This phone could not find the house.',
         'name_not_found_action' => 'Check that this phone is on the home network. If it is, ask whoever runs the house to set this phone up again.',
         'nothing_at_the_address' => 'The house is not where this phone last found it.',

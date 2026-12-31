@@ -328,7 +328,7 @@ return [
         'local_network_refused' => 'Deze app mag het huis niet zoeken op je wifi.',
         'local_network_refused_action' => 'Sta het toe in Instellingen: zet Lokaal netwerk aan voor deze app.',
         'no_answer' => 'Het huis antwoordt nu niet.',
-        'no_answer_action' => 'Controleer of deze telefoon op het thuisnetwerk zit en probeer het zo nog eens.',
+        'no_answer_action' => 'Controleer of deze telefoon op het thuisnetwerk zit en probeer het zo nog eens. Blijft het zo, laat het dan weten aan wie het huis beheert.',
         'name_not_found' => 'Deze telefoon kon het huis niet vinden.',
         'name_not_found_action' => 'Controleer of deze telefoon op het thuisnetwerk zit. Zo ja, vraag wie het huis beheert om deze telefoon opnieuw in te stellen.',
         'nothing_at_the_address' => 'Het huis is niet meer waar deze telefoon het de vorige keer vond.',
