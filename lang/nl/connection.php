@@ -26,6 +26,8 @@ return [
     'media_server_unconfirmed_action' => 'Er is niets aan je account veranderd. Probeer het opnieuw zodra de mediaserver draait.',
     'invitation_not_open' => 'Deze uitnodiging staat niet meer open.',
     'invitation_not_open_action' => 'Heb je al een wachtwoord gekozen, log dan daarmee in. Zo niet, vraag wie de uitnodiging stuurde om een nieuwe.',
+    'invitation_used' => 'Deze uitnodiging is al gebruikt.',
+    'invitation_used_action' => 'Was jij dat, log dan in met het wachtwoord dat je koos. Was jij het niet, vertel het dan aan wie de uitnodiging stuurde.',
     'chosen_password_too_short' => 'Dat wachtwoord is te kort voor deze stack.',
     'chosen_password_too_short_action' => 'Kies een langer wachtwoord.',
     'household_unread' => 'Deze stack kon niet lezen wie er in het huishouden zit.',

@@ -272,6 +272,7 @@ it('reads every way a sign-in can go wrong as what stood in the way of joining',
     'nothing at the address' => [HowTheSignInWent::NothingAtThePairedAddress, WhatStoodInTheWayOfJoining::NothingAtTheAddress],
     'a connection turned away' => [HowTheSignInWent::ConnectionWasTurnedAway, WhatStoodInTheWayOfJoining::ConnectionRefused],
     'an answer that could not be read' => [HowTheSignInWent::AnswerCouldNotBeRead, WhatStoodInTheWayOfJoining::AnswerUnreadable],
+    'an invitation used before' => [HowTheSignInWent::InvitationWasUsed, WhatStoodInTheWayOfJoining::Used],
     'an invitation no longer open' => [HowTheSignInWent::InvitationWasNotOpen, WhatStoodInTheWayOfJoining::NotOpen],
     'a chosen password too short' => [HowTheSignInWent::ChosenPasswordWasTooShort, WhatStoodInTheWayOfJoining::TooShort],
     'a claim the media server could not confirm' => [HowTheSignInWent::TheMediaServerDidNotAnswer, WhatStoodInTheWayOfJoining::NotConfirmed],
@@ -701,6 +702,19 @@ it('offers a plain sign-in with the same name where the invitation is no longer 
         ->and($screen->went)->toBe(HowTheSignInWent::SignedIn);
 });
 
+it('says an invitation was used before, and to tell whoever sent it where that was not them, apart from one no longer open, and offers signing in', function (): void {
+    [$screen, $door] = aClaimOpenedAt(aDoorRefusingClaims(KindOfObstacle::InvitationUsed));
+
+    choosing($screen)->signIn();
+    $refused = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($refused)->toContain(__('household.joining.used'), __('household.joining.used_action'), __('household.joining.signing_in'))
+        ->and($refused)->not->toContain(__('household.joining.not_open'))
+        ->and($screen->choosing)->toBeFalse()
+        ->and($screen->typed)->toBe('')
+        ->and($door->claims())->toBe(1);
+});
+
 it('keeps the person choosing where the house could not set the password yet, and sends the claim again', function (): void {
     [$screen, $door] = aClaimOpenedAt(aDoorRefusingClaims(KindOfObstacle::MediaServerDidNotAnswer));
 
@@ -710,6 +724,7 @@ it('keeps the person choosing where the house could not set the password yet, an
 
     expect($refused->said())->toContain(__('household.joining.not_confirmed'), __('household.joining.not_confirmed_action'))
         ->and($screen->choosing)->toBeTrue()
+        ->and($screen->typed)->toBe('')
         ->and($door->claims())->toBe(2);
 });
 

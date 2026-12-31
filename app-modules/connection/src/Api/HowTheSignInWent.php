@@ -158,6 +158,9 @@ enum HowTheSignInWent: string
     /** The invitation a claim was offered for is not open, and the person may sign in with a password they already chose. */
     case InvitationWasNotOpen = 'invitation_not_open';
 
+    /** The invitation a claim was offered for was used before; the person signs in where that was them, and tells whoever sent it where it was not. */
+    case InvitationWasUsed = 'invitation_used';
+
     /** The password a member chose to claim their invitation is shorter than the stack accepts. */
     case ChosenPasswordWasTooShort = 'chosen_password_too_short';
 
@@ -190,6 +193,12 @@ enum HowTheSignInWent: string
     public function isSignedIn(): bool
     {
         return $this === self::SignedIn;
+    }
+
+    /** Whether the invitation can be claimed no more, so signing in with a password already chosen is the way on. */
+    public function isTheInvitationSpent(): bool
+    {
+        return $this === self::InvitationWasNotOpen || $this === self::InvitationWasUsed;
     }
 
     /**
@@ -284,7 +293,7 @@ enum HowTheSignInWent: string
     public function standing(): Standing
     {
         return match ($this) {
-            self::NotYet, self::SignedOut, self::SignedOutUnheard, self::CredentialWasRefused, self::ThePairWasRefused, self::InvitationWasNotOpen, self::ChosenPasswordWasTooShort => Standing::Actionable,
+            self::NotYet, self::SignedOut, self::SignedOutUnheard, self::CredentialWasRefused, self::ThePairWasRefused, self::InvitationWasNotOpen, self::InvitationWasUsed, self::ChosenPasswordWasTooShort => Standing::Actionable,
             self::SignedIn => Standing::Suppressed,
             self::TooManyAttempts, self::StackDidNotAnswer, self::TheStackRefused, self::ConnectionWasTurnedAway, self::AnswerCouldNotBeRead, self::TheMediaServerDidNotAnswer => Standing::Guided,
             self::NoStoreOnThisDevice, self::TheStoreWouldNotOpen => Standing::Actionable,
@@ -372,6 +381,7 @@ enum HowTheSignInWent: string
             KindOfObstacle::ConnectionWasTurnedAway => self::ConnectionWasTurnedAway,
             KindOfObstacle::AnswerCouldNotBeRead => self::AnswerCouldNotBeRead,
             KindOfObstacle::InvitationNotOpen => self::InvitationWasNotOpen,
+            KindOfObstacle::InvitationUsed => self::InvitationWasUsed,
             KindOfObstacle::ChosenPasswordTooShort => self::ChosenPasswordWasTooShort,
             KindOfObstacle::MediaServerDidNotAnswer => self::TheMediaServerDidNotAnswer,
             KindOfObstacle::StackRefused => self::TheStackRefused,

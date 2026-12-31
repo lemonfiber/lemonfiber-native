@@ -360,9 +360,11 @@ it('claims an invitation with the name, the chosen password and the claim, and c
         ->and($body instanceof BodyRepository ? $body->all() : [])->toBe(['name' => 'ada', 'password' => 'a-password-of-twelve', 'claim' => 'a-claim-token']);
 });
 
-it('reads an invitation no longer open, a choice too short and a media server that could not confirm from their codes, never as a wrong password', function (): void {
+it('reads an invitation no longer open, one used before, a choice too short and a media server that could not confirm from their codes, never as a wrong password', function (): void {
     $table = [
         [aClaimRefusedUnder('ADMIT-13', 401), KindOfObstacle::InvitationNotOpen],
+        [aClaimRefusedUnder('ADMIT-21', 401), KindOfObstacle::InvitationUsed],
+        [aClaimRefusedUnder('ADMIT-23', 503), KindOfObstacle::MediaServerDidNotAnswer],
         [aClaimRefusedUnder('ADMIT-14', 400), KindOfObstacle::ChosenPasswordTooShort],
         [aClaimRefusedUnder('ADMIT-7', 403), KindOfObstacle::MediaServerDidNotAnswer],
         [MockResponse::make('{"error":"wait"}', 429), KindOfObstacle::TooManyAttempts],

@@ -386,6 +386,7 @@ it('offers the password field only where typing one could help', function (): vo
         [HowTheSignInWent::NameWasNotFound, false, false],
         [HowTheSignInWent::NothingAtThePairedAddress, false, false],
         [HowTheSignInWent::InvitationWasNotOpen, true, false],
+        [HowTheSignInWent::InvitationWasUsed, true, false],
         [HowTheSignInWent::ChosenPasswordWasTooShort, true, false],
         [HowTheSignInWent::TheMediaServerDidNotAnswer, false, true],
         [HowTheSignInWent::SignedOut, true, false],

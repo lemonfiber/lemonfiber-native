@@ -26,6 +26,8 @@ return [
     'media_server_unconfirmed_action' => 'Nothing about your account has changed. Try again once the media server is running.',
     'invitation_not_open' => 'This invitation is no longer open.',
     'invitation_not_open_action' => 'If you already chose a password, sign in with it. If not, ask whoever sent the invitation for a new one.',
+    'invitation_used' => 'This invitation was used already.',
+    'invitation_used_action' => 'If that was you, sign in with the password you chose. If it wasn\'t you, tell whoever sent it.',
     'chosen_password_too_short' => 'That password is too short for this stack.',
     'chosen_password_too_short_action' => 'Choose a longer one.',
     'household_unread' => 'This stack could not read who is in the household.',

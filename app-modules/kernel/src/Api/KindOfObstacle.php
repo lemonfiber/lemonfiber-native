@@ -202,6 +202,9 @@ enum KindOfObstacle: string
      */
     case InvitationNotOpen = 'invitation_not_open';
 
+    /** The invitation a claim was offered for was used before, by its person or by somebody else. */
+    case InvitationUsed = 'invitation_used';
+
     /** The password a member chose is shorter than the stack accepts. */
     case ChosenPasswordTooShort = 'chosen_password_too_short';
 
@@ -434,6 +437,7 @@ enum KindOfObstacle: string
             self::AnswerCouldNotBeRead => 'COMPANION-ANSWER-UNREADABLE',
             self::StackRefused => 'COMPANION-STACK-REFUSED',
             self::InvitationNotOpen => 'COMPANION-INVITATION-NOT-OPEN',
+            self::InvitationUsed => 'COMPANION-INVITATION-USED',
             self::ChosenPasswordTooShort => 'COMPANION-CHOSEN-PASSWORD-TOO-SHORT',
         });
     }
@@ -459,6 +463,7 @@ enum KindOfObstacle: string
             self::StackIsBusy,
             self::NotOnThisStack,
             self::InvitationNotOpen,
+            self::InvitationUsed,
             self::ChosenPasswordTooShort => Severity::Warning,
             self::LocalNetworkIsNotPermitted,
             self::StackDidNotAnswer,
@@ -506,6 +511,7 @@ enum KindOfObstacle: string
             self::StackIsNotTheOnePaired,
             self::NotOnThisStack,
             self::InvitationNotOpen,
+            self::InvitationUsed,
             self::ChosenPasswordTooShort => Standing::Actionable,
         };
     }

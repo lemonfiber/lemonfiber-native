@@ -42,6 +42,7 @@ enum WhatStoodInTheWayOfJoining: string
     case StackRefused = 'stack_refused';
 
     case NotOpen = 'not_open';
+    case Used = 'used';
 
     case TooShort = 'too_short';
 
@@ -66,6 +67,7 @@ enum WhatStoodInTheWayOfJoining: string
             HowTheSignInWent::ConnectionWasTurnedAway => self::ConnectionRefused,
             HowTheSignInWent::AnswerCouldNotBeRead => self::AnswerUnreadable,
             HowTheSignInWent::InvitationWasNotOpen => self::NotOpen,
+            HowTheSignInWent::InvitationWasUsed => self::Used,
             HowTheSignInWent::ChosenPasswordWasTooShort => self::TooShort,
             HowTheSignInWent::TheMediaServerDidNotAnswer => self::NotConfirmed,
         };

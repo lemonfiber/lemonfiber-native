@@ -251,7 +251,7 @@ final class JoiningAHouse extends NativeComponent
             },
         );
 
-        if ($this->went === HowTheSignInWent::InvitationWasNotOpen) {
+        if ($this->went->isTheInvitationSpent()) {
             $this->goingOnAs($named, null);
         }
 
