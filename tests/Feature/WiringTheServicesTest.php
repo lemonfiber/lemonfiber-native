@@ -772,8 +772,11 @@ it('says beside the run it offers that the stack gives no bound for what a run d
     $offered = WhatTheDeviceWouldDraw::by($screen)->said();
     $screen->wire();
 
-    expect($offered)->toContain(__('health.disturbance_not_said'))
-        ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('health.disturbance_not_said'));
+    $working = WhatTheDeviceWouldDraw::by($screen)->said();
+
+    expect($offered)->toContain(__('health.disturbance_not_said'), __('stacks.wiring.may_restart'))
+        ->and($working)->not->toContain(__('health.disturbance_not_said'))
+        ->and($working)->not->toContain(__('stacks.wiring.may_restart'));
 });
 
 it('names each service a run could not stop again under the stack\'s reason, and what a restart left as it was', function (): void {

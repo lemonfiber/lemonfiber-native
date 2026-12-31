@@ -6,6 +6,9 @@ namespace Modules\Sdk\Api;
 
 use function array_key_exists;
 use function array_values;
+
+use Closure;
+
 use function is_array;
 use function is_bool;
 use function is_string;
@@ -20,6 +23,7 @@ use Modules\Kernel\Api\WhatMusicIsSetTo;
 use Modules\Kernel\Api\WordsToChooseFrom;
 use Modules\Sdk\Api\Fields\QualityField;
 use Modules\Sdk\Internal\InTheOrderSent;
+use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\WhatAQualityAnswerCarries;
 use Modules\Sdk\Internal\WhatEachSyncSays;
@@ -57,7 +61,7 @@ final readonly class WhatIsChosen
             throw QualityIsUnreadable::missing($kind, WireField::Data);
         }
 
-        return TheQualityChosen::reported(
+        $chosen = TheQualityChosen::reported(
             ThePresetsInForce::of(...self::choices($data)),
             self::music($data),
             WhatAQualityAnswerCarries::became($data, $kind),
@@ -65,6 +69,12 @@ final readonly class WhatIsChosen
             self::offered($data),
             self::changes($data),
         )->syncing(WhatEachSyncSays::in($data), self::rehearsed($data));
+        $proposed = Optional::table($data, QualityField::Proposed, QualityIsUnreadable::missing($kind, QualityField::Proposed));
+
+        return $proposed === [] ? $chosen : $chosen->proposing(
+            self::preset($proposed, static fn(NamesAWireField $field): QualityIsUnreadable => QualityIsUnreadable::under($kind, QualityField::Proposed, $field)),
+            WhatAQualityAnswerCarries::offer($data, $kind),
+        );
     }
 
     /**
@@ -108,32 +118,29 @@ final readonly class WhatIsChosen
                 throw QualityIsUnreadable::entry(QualityEnvelope::KIND->value, WireField::Choices, WireField::Preset, $position);
             }
 
-            $found[] = APresetInForce::reported(
-                self::inChoice($row, WireField::Scope, $position),
-                self::inChoice($row, WireField::Preset, $position),
-                self::inChoice($row, WireField::Means, $position),
-                self::inChoice($row, QualityField::Resolution, $position),
-                self::inChoice($row, WireField::SizePerHour, $position),
-                self::inChoice($row, QualityField::Transcoding, $position),
-                transcodesHere: self::transcodesHere($row, $position),
-            );
+            $found[] = self::preset($row, static fn(NamesAWireField $field): QualityIsUnreadable => QualityIsUnreadable::entry(QualityEnvelope::KIND->value, WireField::Choices, $field, $position));
         }
 
         return $found;
     }
 
     /**
-     * Whether this machine would have to transcode one choice in software.
+     * One preset, in force or proposed, each field it lacks refused as `$refused` says.
      *
-     * @param array<mixed> $row
+     * @param array<mixed>                                  $row
+     * @param Closure(NamesAWireField): QualityIsUnreadable $refused
      */
-    private static function transcodesHere(array $row, int $position): bool
+    private static function preset(array $row, Closure $refused): APresetInForce
     {
-        if (! array_key_exists(QualityField::NeedsTranscodingHere->value, $row) || ! is_bool($row[QualityField::NeedsTranscodingHere->value])) {
-            throw QualityIsUnreadable::entry(QualityEnvelope::KIND->value, WireField::Choices, QualityField::NeedsTranscodingHere, $position);
-        }
-
-        return $row[QualityField::NeedsTranscodingHere->value];
+        return APresetInForce::reported(
+            Required::text($row, WireField::Scope, $refused(WireField::Scope)),
+            Required::text($row, WireField::Preset, $refused(WireField::Preset)),
+            Required::text($row, WireField::Means, $refused(WireField::Means)),
+            Required::text($row, QualityField::Resolution, $refused(QualityField::Resolution)),
+            Required::text($row, WireField::SizePerHour, $refused(WireField::SizePerHour)),
+            Required::text($row, QualityField::Transcoding, $refused(QualityField::Transcoding)),
+            transcodesHere: Required::flag($row, QualityField::NeedsTranscodingHere, $refused(QualityField::NeedsTranscodingHere)),
+        );
     }
 
     /**
@@ -231,15 +238,5 @@ final readonly class WhatIsChosen
         }
 
         return $data[QualityField::Customised->value];
-    }
-
-    /**
-     * A required field of one choice, as text.
-     *
-     * @param array<mixed> $row
-     */
-    private static function inChoice(array $row, NamesAWireField $field, int $position): string
-    {
-        return Required::text($row, $field, QualityIsUnreadable::entry(QualityEnvelope::KIND->value, WireField::Choices, $field, $position));
     }
 }

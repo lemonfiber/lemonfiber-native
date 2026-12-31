@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Lemonfiber\Sdk\Http\ActRequest;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\Adjusting;
+use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\Fingerprint;
@@ -26,10 +27,12 @@ use Modules\Kernel\Api\WhatAChangeLeavesAlone;
 use Modules\Kernel\Api\WhatItHoldsNow;
 use Modules\Kernel\Api\WhatToSet;
 use Modules\Kernel\Api\WhereTheChangeStands;
+use Modules\Kernel\Api\WhetherToWait;
 use Modules\Sdk\Api\Adjustments;
 use Modules\Sdk\Api\PinnedClients;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Support\AReviewAgreedTo;
 use Tests\Support\Fakes\AStackToldToChangeSomething;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
@@ -168,7 +171,7 @@ function everyWayOfPuttingAChange(array $body, ?Obstacle $why = null): array
                 ),
                 Stance::Pending,
                 WhatAChangeComesTo::nothing(),
-            )),
+            )->offering(AnOffer::named('what-was-read'))),
         'the adapter' => static function () use ($body): Adjusting {
             MockClient::destroyGlobal();
             MockClient::global([MockResponse::make($body)]);
@@ -186,7 +189,7 @@ function howAChangeReadsAsText(Adjusting $adjusting, bool $agreeing = false): st
     $session = theSessionBehindAChange();
 
     $made = $agreeing
-        ? $adjusting->agreedTo($stack, $session, $asked)
+        ? $adjusting->agreedTo($stack, $session, AReviewAgreedTo::setting('LIBRARY_PATH', '/data/films'), WhetherToWait::GoAheadNow)
         : $adjusting->wouldBe($stack, $session, $asked);
 
     return $made->either(
@@ -238,7 +241,7 @@ it('the fake keeps asking apart from agreeing', function (): void {
         ProposedChange::of('BIND', 'lan', WhatItHoldsNow::nothingYet(), Cost::Cheap),
         Stance::Pending,
         WhatAChangeComesTo::nothing(),
-    ));
+    )->offering(AnOffer::named('what-was-read')));
 
     howAChangeReadsAsText($fake);
 
@@ -490,7 +493,7 @@ it('asks for a review without agreeing to it', function (): void {
             'wait' => false,
             'key' => 'LIBRARY_PATH',
             'value' => '/data/films',
-            'confirm' => false,
+            'offer' => null,
             'dry_run' => true,
         ]);
 });
@@ -502,7 +505,8 @@ it('agrees to exactly what it was shown', function (): void {
     new Adjustments(new PinnedClients(), SequencedEntropy::counting())->agreedTo(
         theMachineBeingChanged(),
         theSessionBehindAChange(),
-        WhatToSet::to('LIBRARY_PATH', '/data/films'),
+        AReviewAgreedTo::setting('LIBRARY_PATH', '/data/films'),
+        WhetherToWait::GoAheadNow,
     );
 
     // The key and the value as well as the flag. Agreeing to a change the
@@ -515,7 +519,7 @@ it('agrees to exactly what it was shown', function (): void {
             'wait' => false,
             'key' => 'LIBRARY_PATH',
             'value' => '/data/films',
-            'confirm' => true,
+            'offer' => AReviewAgreedTo::OFFER,
         ]);
 });
 
@@ -550,7 +554,7 @@ it('the fake and the adapter both carry what a change would disturb', function (
             'review' => [
                 'change' => ['key' => 'LIBRARY_PATH', 'from' => '/data/media', 'to' => '/data/films', 'cost' => 'cheap'],
                 'stance' => 'pending',
-                'findings' => ['opens' => [], 'stops' => ['qbittorrent'], 'keeps' => ['sabnzbd'], 'library' => [], 'active' => []],
+                'findings' => ['opens' => [], 'stops' => ['qbittorrent'], 'restarts' => [], 'keeps' => ['sabnzbd'], 'library' => [], 'active' => []],
             ],
         ],
     ])]);
@@ -559,7 +563,7 @@ it('the fake and the adapter both carry what a change would disturb', function (
         ProposedChange::of('LIBRARY_PATH', '/data/films', WhatItHoldsNow::shown('/data/media'), Cost::Cheap),
         Stance::Pending,
         WhatAChangeComesTo::meaning('Every service restarts.')->stopping(ServiceId::called('qbittorrent'))->leaving(WhatAChangeLeavesAlone::said('sabnzbd')),
-    ));
+    )->offering(AnOffer::named('what-was-read')));
 
     expect(whatAPutChangeWouldDisturb(new Adjustments(new PinnedClients(), SequencedEntropy::counting())))
         ->toBe('stops qbittorrent; keeps sabnzbd; Every service restarts.')
@@ -594,15 +598,16 @@ function whatTheLandingCameTo(HowAgreedWorkIsGoing $going): string
 it('sets a change once the downloads land by sending config-set with wait and the yes, and comes away with the job the stack named', function (): void {
     $adjusting = anAdjustmentAnswered(MockResponse::make((string) json_encode(['api_version' => 1, 'kind' => 'job', 'data' => ['action' => 'config-set', 'job' => 'a-landing']]), 202));
 
-    $went = $adjusting->agreedToOnceLanded(theMachineBeingChanged(), theSessionBehindAChange(), WhatToSet::to('LIBRARY_PATH', '/data/films'))->either(
-        started: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut($job->shown()),
-        met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
+    $went = $adjusting->agreedTo(theMachineBeingChanged(), theSessionBehindAChange(), AReviewAgreedTo::setting('LIBRARY_PATH', '/data/films'), WhetherToWait::ForTheDownloads)->either(
+        said: static fn(WhereTheChangeStands $stands): TheWordCarriedOut => new TheWordCarriedOut($stands->stance->value),
+        refused: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->name),
+        underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut($job->shown()),
     )->said;
     $sent = MockClient::global()->getRecordedResponses()[0]->getPendingRequest();
 
     expect($went)->toBe('a-landing')
         ->and($sent->getRequest()->resolveEndpoint())->toBe('/api/actions/config-set')
-        ->and($sent->body()?->all())->toMatchArray(['wait' => true, 'key' => 'LIBRARY_PATH', 'value' => '/data/films', 'confirm' => true]);
+        ->and($sent->body()?->all())->toMatchArray(['wait' => true, 'key' => 'LIBRARY_PATH', 'value' => '/data/films', 'offer' => AReviewAgreedTo::OFFER]);
 });
 
 it('reads a change still waiting on the downloads, the change once the stack made it, and one the stack no longer has', function (MockResponse $answered, string $said): void {
@@ -613,3 +618,25 @@ it('reads a change still waiting on the downloads, the change once the stack mad
     'no longer had' => [MockResponse::make('{"error":"no such job"}', 404), 'ended'],
     'a stack that failed' => [MockResponse::make('{"error":"gone"}', 500), 'StackDidNotAnswer'],
 ]);
+
+it('answers a yes it no longer fits with the review anew, whether or not the downloads were to land first', function (WhetherToWait $letting): void {
+    $body = whatAStackSendsAboutAChange();
+    $anew = [...$body, 'data' => ['changed' => true, 'rehearsed' => false, 'decisions' => [], 'unmanaged' => [], 'unmanaged_more' => 0, 'settings' => [], 'review' => [
+        'change' => ['key' => 'LIBRARY_PATH', 'from' => '/data/media', 'to' => '/data/films', 'cost' => 'cheap'],
+        'stance' => 'pending',
+        'offer' => 'read-anew',
+        'findings' => ['opens' => [], 'stops' => [], 'restarts' => ['jellyfin'], 'keeps' => [], 'library' => [], 'active' => []],
+    ]]];
+    $said = anAdjustmentAnswered(MockResponse::make((string) json_encode($anew)))
+        ->agreedTo(theMachineBeingChanged(), theSessionBehindAChange(), AReviewAgreedTo::setting('LIBRARY_PATH', '/data/films'), $letting)
+        ->either(
+            said: static fn(WhereTheChangeStands $stands): WhereTheChangeStands => $stands,
+            refused: static fn(Obstacle $why): Obstacle => $why,
+            underway: static fn(Job $job): Job => $job,
+        );
+
+    expect($said)->toBeInstanceOf(WhereTheChangeStands::class)
+        ->and($said instanceof WhereTheChangeStands ? [$said->stance, $said->takesAYes(), $said->offer()] : null)->toEqual([Stance::Pending, true, AnOffer::named('read-anew')])
+        ->and($said instanceof WhereTheChangeStands ? array_map(static fn(ServiceId $service): string => $service->named(), $said->comesTo->restarts) : [])->toBe(['jellyfin'])
+        ->and(WhatTheContractAccepts::complaintsAbout('ConfigEnvelope', $anew))->toBe([]);
+})->with(WhetherToWait::cases());

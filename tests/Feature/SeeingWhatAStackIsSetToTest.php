@@ -6,6 +6,7 @@ use Modules\Kernel\Api\ADownloadItWouldInterrupt;
 use Modules\Kernel\Api\ALibraryAMoveReaches;
 use Modules\Kernel\Api\AnAreaLeftAlone;
 use Modules\Kernel\Api\AnEditFoundInTheFile;
+use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\AThingLeftAlone;
 use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\Fingerprint;
@@ -32,6 +33,7 @@ use Modules\Kernel\Api\WhatASettingHolds;
 use Modules\Kernel\Api\WhatIsLeftAlone;
 use Modules\Kernel\Api\WhatItHoldsNow;
 use Modules\Kernel\Api\WhatItReplaced;
+use Modules\Kernel\Api\WhatToSet;
 use Modules\Kernel\Api\WhatWasFoundOfTheAreasLeftAlone;
 use Modules\Kernel\Api\WhereTheChangeStands;
 use Modules\Kernel\Api\WhoPutItThere;
@@ -39,6 +41,7 @@ use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\WhatThisStackIsSetTo;
 use Modules\Stacks\Api\AStacksScreen;
 use Tests\Support\AProblemSent;
+use Tests\Support\AReviewAgreedTo;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AShareSheetThatWasOffered;
 use Tests\Support\Fakes\AStackThatIsSet;
@@ -126,7 +129,7 @@ function aCheapChangeStaged(): WhereTheChangeStands
         ),
         Stance::Pending,
         WhatAChangeComesTo::nothing(),
-    );
+    )->offering(AnOffer::named('what-was-read'));
 }
 
 it('shows every setting the stack sent, in the order it sent them', function (): void {
@@ -317,7 +320,7 @@ function aMoveStagedWithWhatItDisturbs(): WhereTheChangeStands
             ->reaching(ALibraryAMoveReaches::of('radarr', '/downloads', 'It is outside the data location', carried: false))
             ->interrupting(ADownloadItWouldInterrupt::of('A film', HowADownloadComes::Torrent, 40))
             ->withTheEdit(AnEditFoundInTheFile::shown('/data/media', '/srv/media')),
-    );
+    )->offering(AnOffer::named('what-was-read'));
 }
 
 it('draws what a staged change would disturb before the yes, each in the stack\'s words', function (): void {
@@ -363,7 +366,7 @@ it('draws both sides of a staged change, and offers to make it or to leave it', 
         ProposedChange::of('LIBRARY_PATH', '/data/films', WhatItHoldsNow::shown('/data/media'), $cost),
         Stance::Pending,
         WhatAChangeComesTo::nothing(),
-    )));
+    )->offering(AnOffer::named('what-was-read'))));
 
     $screen->change('LIBRARY_PATH');
     typedIntoTheField($screen, '/data/films');
@@ -388,7 +391,7 @@ function aStackStagingAChangeAt(Stance $stance, Cost $cost): AStackToldToChangeS
         ProposedChange::of('LIBRARY_PATH', '/data/films', WhatItHoldsNow::shown('/data/media'), $cost),
         $stance,
         WhatAChangeComesTo::nothing(),
-    ));
+    )->offering(AnOffer::named('what-was-read')));
 }
 
 /** The settings screen with that change asked about. */
@@ -493,7 +496,7 @@ it('asks what a change would do without making it', function (): void {
 
 it('writes only when the operator agrees, and asks the stack again after', function (): void {
     $arranging = AStackThatIsSet::to(whatTheLoftIsSetTo());
-    $adjusting = AStackToldToChangeSomething::saying(WhereTheChangeStands::at(
+    $adjusting = AStackToldToChangeSomething::saying(AReviewAgreedTo::review('LIBRARY_PATH', '/data/films'))->answeringAYesWith(WhereTheChangeStands::at(
         ProposedChange::of('LIBRARY_PATH', '/data/films', WhatItHoldsNow::shown('/data/media'), Cost::Cheap),
         Stance::Applied,
         WhatAChangeComesTo::nothing(),
@@ -503,10 +506,11 @@ it('writes only when the operator agrees, and asks the stack again after', funct
     $screen->answer();
     $screen->change('LIBRARY_PATH');
     $screen->__syncProperty('typed', '/data/films');
+    $screen->wouldBe('LIBRARY_PATH');
     $screen->agree('LIBRARY_PATH');
 
     expect($adjusting->writes())->toBe(1)
-        ->and($adjusting->rehearsals())->toBe(0)
+        ->and($adjusting->rehearsals())->toBe(1)
         ->and($screen->proposed?->wroteSomething)->toBeTrue();
 
     // The listing is dropped rather than patched: what the stack now holds is
@@ -515,6 +519,81 @@ it('writes only when the operator agrees, and asks the stack again after', funct
     $screen->answer();
 
     expect($arranging->askings())->toBe(2);
+});
+
+it('sends the value that was reviewed under the name of that review, whatever has been typed since, and only once', function (): void {
+    $adjusting = AStackToldToChangeSomething::saying(AReviewAgreedTo::review('LIBRARY_PATH', '/data/films'))->answeringAYesWith(Obstacle::of(KindOfObstacle::StackDidNotAnswer));
+    $screen = theSettingsScreen(AStackThatIsSet::to(whatTheLoftIsSetTo()), $adjusting);
+
+    $screen->change('LIBRARY_PATH');
+    $screen->__syncProperty('typed', '/data/films');
+    $screen->wouldBe('LIBRARY_PATH');
+    $screen->__syncProperty('typed', '/data/something-else');
+    $screen->agree('LIBRARY_PATH');
+    $screen->agree('LIBRARY_PATH');
+
+    expect($adjusting->writes())->toBe(0)
+        ->and($adjusting->yeses())->toBe(1)
+        ->and($adjusting->agreed()?->asked())->toEqual(WhatToSet::to('LIBRARY_PATH', '/data/films'))
+        ->and($adjusting->agreed()?->offer())->toEqual(AnOffer::named(AReviewAgreedTo::OFFER));
+});
+
+it('draws the review anew where what was agreed to had moved, says nothing was written, and waits on a yes to that one', function (): void {
+    $anew = AReviewAgreedTo::review('LIBRARY_PATH', '/data/films', 'read-anew');
+    $adjusting = AStackToldToChangeSomething::saying(AReviewAgreedTo::review('LIBRARY_PATH', '/data/films'))->answeringAYesWith($anew);
+    $screen = theSettingsScreen(AStackThatIsSet::to(whatTheLoftIsSetTo()), $adjusting);
+
+    $screen->change('LIBRARY_PATH');
+    $screen->__syncProperty('typed', '/data/films');
+    $screen->wouldBe('LIBRARY_PATH');
+    $first = WhatTheDeviceWouldDraw::by($screen);
+    $screen->agree('LIBRARY_PATH');
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($first->said())->not->toContain(__('config.read_anew'))
+        ->and($adjusting->yeses())->toBe(1)
+        ->and($drawn->said())->toContain(__('config.read_anew'))
+        ->and($drawn->said())->not->toContain(__('config.services_will_restart'))
+        ->and($drawn->offers())->toContain(__('config.agree'));
+
+    $screen->agree('LIBRARY_PATH');
+
+    expect($adjusting->yeses())->toBe(2)
+        ->and($adjusting->agreed()?->offer())->toEqual(AnOffer::named('read-anew'));
+});
+
+it('offers no yes to a review the stack gave no name, and sends none', function (): void {
+    $adjusting = AStackToldToChangeSomething::saying(AReviewAgreedTo::review('LIBRARY_PATH', '/data/films', ' '));
+    $screen = theSettingsScreen(AStackThatIsSet::to(whatTheLoftIsSetTo()), $adjusting);
+
+    $screen->change('LIBRARY_PATH');
+    $screen->__syncProperty('typed', '/data/films');
+    $screen->wouldBe('LIBRARY_PATH');
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->agree('LIBRARY_PATH');
+
+    expect($drawn->said())->toContain(__('words.no_yes_to_send'))
+        ->and($drawn->offers())->not->toContain(__('config.agree'))
+        ->and($adjusting->yeses())->toBe(0);
+});
+
+it('names each running service a change starts again, and says who that cuts off', function (): void {
+    $review = WhereTheChangeStands::at(
+        ProposedChange::of('LIBRARY_PATH', '/data/films', WhatItHoldsNow::shown('/data/media'), Cost::Cheap),
+        Stance::Pending,
+        WhatAChangeComesTo::nothing()->restarting(ServiceId::called('jellyfin'))->restarting(ServiceId::called('sonarr')),
+    )->offering(AnOffer::named('what-was-read'));
+    $screen = theSettingsScreen(AStackThatIsSet::to(whatTheLoftIsSetTo()), AStackToldToChangeSomething::saying($review));
+
+    $screen->change('LIBRARY_PATH');
+    $screen->__syncProperty('typed', '/data/films');
+    $screen->wouldBe('LIBRARY_PATH');
+
+    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(
+        __('config.findings.restarts', ['service' => 'jellyfin']),
+        __('config.findings.restarts', ['service' => 'sonarr']),
+        __('config.findings.cuts_off'),
+    );
 });
 
 it('tells a setting that already held the value apart from one that was written', function (): void {
@@ -557,7 +636,7 @@ it('says a setting holds nothing yet rather than showing a blank', function (): 
         ProposedChange::of('BIND', 'lan', WhatItHoldsNow::nothingYet(), Cost::Cheap),
         Stance::Pending,
         WhatAChangeComesTo::nothing(),
-    ));
+    )->offering(AnOffer::named('what-was-read')));
     $screen = theSettingsScreen(AStackThatIsSet::to(whatTheLoftIsSetTo()), $fresh);
 
     $screen->change('BIND');

@@ -22,13 +22,13 @@ use function sprintf;
  */
 final class ThereIsNothingToAgreeTo extends InvalidArgumentException
 {
-    /** The choice was not held, so there is nothing waiting on a confirmation. */
-    public static function held(WhatBecameOfTheChoice $became): self
+    /** The answer to a choice takes no yes: nothing waits on one, or the stack gave the review no name. */
+    public static function chosen(WhatBecameOfTheChoice $became): self
     {
         return new self(sprintf(
-            'A quality choice was confirmed where the stack answered `%s`, and only a held choice waits on a confirmation.',
+            'A quality choice was agreed to against an answer that says `%s` and takes no yes, and only a pending review the stack named does.',
             match ($became) {
-                WhatBecameOfTheChoice::Shown, WhatBecameOfTheChoice::Recorded, WhatBecameOfTheChoice::Rehearsed, WhatBecameOfTheChoice::Held, WhatBecameOfTheChoice::Reapplied, WhatBecameOfTheChoice::WouldReapply, WhatBecameOfTheChoice::Synced, WhatBecameOfTheChoice::WouldSync => $became->value,
+                WhatBecameOfTheChoice::Shown, WhatBecameOfTheChoice::Recorded, WhatBecameOfTheChoice::Rehearsed, WhatBecameOfTheChoice::Pending, WhatBecameOfTheChoice::Unchanged, WhatBecameOfTheChoice::Reapplied, WhatBecameOfTheChoice::WouldReapply, WhatBecameOfTheChoice::Synced, WhatBecameOfTheChoice::WouldSync => $became->value,
                 WhatBecameOfTheChoice::Something => TheWordsForSomethingElse::WORD,
             },
         ));
@@ -46,15 +46,21 @@ final class ThereIsNothingToAgreeTo extends InvalidArgumentException
         return new self('A quality sync was applied against an answer that was not a rehearsal, and only a previewed sync waits on a yes.');
     }
 
+    /** The review of a setting takes no yes: it is not staged, or the stack gave it no name. */
+    public static function reviewed(Stance $stance): self
+    {
+        return new self(sprintf(
+            'A change of a setting was agreed to against a review that stands at `%s` and takes no yes, and only a pending review the stack named does.',
+            self::word($stance),
+        ));
+    }
+
     /** A way of moving in was not staged, so nothing waits on a yes. */
     public static function staged(Stance $stance): self
     {
         return new self(sprintf(
             'A way of moving in was agreed to where the stack answered `%s`, and only a pending move waits on a yes.',
-            match ($stance) {
-                Stance::Unchanged, Stance::Pending, Stance::Blocked, Stance::Applied => $stance->value,
-                Stance::Something => TheWordsForSomethingElse::WORD,
-            },
+            self::word($stance),
         ));
     }
 
@@ -89,5 +95,14 @@ final class ThereIsNothingToAgreeTo extends InvalidArgumentException
     public static function unnamed(): self
     {
         return new self('A reset preview arrived without the name the stack gave it, and a yes that quotes no preview is not one to send.');
+    }
+
+    /** The stack's word for where a change stands. */
+    private static function word(Stance $stance): string
+    {
+        return match ($stance) {
+            Stance::Unchanged, Stance::Pending, Stance::Blocked, Stance::Applied => $stance->value,
+            Stance::Something => TheWordsForSomethingElse::WORD,
+        };
     }
 }

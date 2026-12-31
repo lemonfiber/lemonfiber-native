@@ -11,6 +11,7 @@ use Modules\Kernel\Api\ScopeOfACopy;
 use Modules\Kernel\Api\WhetherToWait;
 use Modules\Operator\Internal\Presenters\HowABundleReads;
 use Modules\Operator\Internal\Presenters\HowACopyReads;
+use Modules\Operator\Internal\Presenters\HowAFormatIsCarried;
 use Modules\Operator\Internal\Presenters\HowAGrantChangeReads;
 use Modules\Operator\Internal\Presenters\HowAGuardReads;
 use Modules\Operator\Internal\Presenters\HowALandingReads;
@@ -50,6 +51,7 @@ use Modules\Operator\Internal\ViewModels\HowPuttingARunBackWent;
 use Modules\Operator\Internal\ViewModels\HowPuttingItBackWent;
 use Modules\Operator\Internal\ViewModels\HowTheBundleWent;
 use Modules\Operator\Internal\ViewModels\HowTheCopyWent;
+use Modules\Operator\Internal\ViewModels\HowTheFormatIsGoing;
 use Modules\Operator\Internal\ViewModels\HowTheGuardWent;
 use Modules\Operator\Internal\ViewModels\HowTheHandoffWent;
 use Modules\Operator\Internal\ViewModels\HowTheLandingWent;
@@ -176,6 +178,11 @@ function everyReportOnWork(): array
             'running' => new HowEnteringASecretReads()->running(),
             'ended' => new HowEnteringASecretReads()->ended(null),
             'met' => new HowEnteringASecretReads()->met($stood),
+        ],
+        HowTheFormatIsGoing::class => [
+            'running' => new HowAFormatIsCarried()->underway(),
+            'ended' => new HowAFormatIsCarried()->ended(null),
+            'met' => new HowAFormatIsCarried()->met($stood),
         ],
         HowTheLandingWent::class => [
             'running' => new HowALandingReads()->underway('LIBRARY_PATH', WhetherToWait::ForTheDownloads),

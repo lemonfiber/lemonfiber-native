@@ -11,13 +11,10 @@ namespace Modules\Kernel\Api;
  * wrote would hand every caller that only wanted to look the capability to
  * change, and the settings screen is mostly looked at.
  *
- * **Two methods, because the wire has two calls and they are different acts.**
- * The same action unconfirmed is a rehearsal and confirmed is a write, and the
- * core says so: *unconfirmed it is the review — the difference between what the
- * setting holds and what it would hold, and what changing it affects — so what
- * a browser agrees to is what it was shown*. Folding them into one method with
- * a boolean would be the positional flag this codebase refuses, on the one call
- * where reading it backwards writes to somebody's stack without being asked.
+ * **Two methods, because reading and writing are different acts.** Asked without
+ * a yes, the stack answers with its review and writes nothing, whatever the
+ * setting. The yes is the name that review carried, and {@see ASettingAgreed} can
+ * only be made from a review that has one.
  */
 interface Adjusting
 {
@@ -36,20 +33,14 @@ interface Adjusting
     /**
      * Set it, having been shown what that would come to and agreed.
      *
-     * Separate from {@see wouldBe()} rather than a flag on it. The two differ
-     * by one boolean on the wire and by everything to the person whose stack
-     * it is. A stack that takes the change on as a job answers with its name,
-     * and {@see whatBecameOf()} follows it.
-     */
-    public function agreedTo(Stack $stack, Session $session, WhatToSet $asked): WhatTheStackMadeOfIt;
-
-    /**
-     * Set it once every download still coming down inside what it stops has landed.
+     * `letting` says whether every download still coming down inside what it stops
+     * lands first; the stack does that waiting.
      *
-     * The stack does the waiting, so it answers with a name for the work
-     * rather than with the review, and {@see whatBecameOf()} follows it.
+     * A stack whose review no longer stands writes nothing and answers with the
+     * review anew, which is read and agreed to like the first. One that takes the
+     * change on as a job answers with its name, and {@see whatBecameOf()} follows it.
      */
-    public function agreedToOnceLanded(Stack $stack, Session $session, WhatToSet $asked): Underway;
+    public function agreedTo(Stack $stack, Session $session, ASettingAgreed $agreed, WhetherToWait $letting): WhatTheStackMadeOfIt;
 
     /**
      * Where a change the stack took on as a job got to.

@@ -2,7 +2,7 @@
 @use('Modules\Kernel\Api\WhatToDoAboutWiring')
 @use('Modules\Stacks\Api\AStacksScreen')
 @use('Modules\Operator\Internal\WhereAdoptingStands')
-<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :words="$this->wordsOnThisScreen(AGlossedWord::Plugin)" :signed-in="$this->maySignOut()" />
+<x-wayfinding::stack-opens :back="$this->hasAWayBack()" :title="$this->stack()->name()->shown()" :stacks="$this->stacksToChooseFrom()" :choosing="$this->choosingAStack" :words="$this->wordsOnThisScreen(AGlossedWord::MediaServer, AGlossedWord::Plugin)" :signed-in="$this->maySignOut()" />
 
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
@@ -206,6 +206,7 @@
 
             @if ($this->adopting === WhereAdoptingStands::Rehearsed)
                 <x-design::note>{{ __('health.disturbance_not_said') }}</x-design::note>
+                <x-design::note>{{ __('stacks.wiring.may_restart') }}</x-design::note>
                 <x-operator::offered-action :label="__('stacks.wiring.adopt')" tap="adopt()" :offer="$this->offered(WhatToDoAboutWiring::Adopt)" />
             @endif
         @endif
@@ -216,6 +217,7 @@
                  forward. --}}
             <x-design::note>{{ __('stacks.wiring.what_a_run_does') }}</x-design::note>
             <x-design::note>{{ __('health.disturbance_not_said') }}</x-design::note>
+            <x-design::note>{{ __('stacks.wiring.may_restart') }}</x-design::note>
             <x-operator::offered-action :label="__('stacks.wiring.wire')" tap="wire()" :offer="$this->offered(WhatToDoAboutWiring::Wire)" />
             <x-design::note>{{ __('stacks.wiring.what_adopting_does') }}</x-design::note>
             <x-operator::offered-action :label="__('stacks.wiring.rehearse_adopting')" tap="rehearseAdopting()" tone="tonal" :offer="$this->offered(WhatToDoAboutWiring::Adopt)" />

@@ -6,11 +6,13 @@ use Lemonfiber\Sdk\Http\ActRequest;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AFormatChoiceMade;
 use Modules\Kernel\Api\AFormatInForce;
-use Modules\Kernel\Api\AHeldChoice;
+use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\APresetInForce;
 use Modules\Kernel\Api\APresetToChoose;
+use Modules\Kernel\Api\AReviewedChoice;
 use Modules\Kernel\Api\ChoosingQuality;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
@@ -29,6 +31,7 @@ use Modules\Sdk\Api\Graders;
 use Modules\Sdk\Api\PinnedClients;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
+use Tests\Support\AReviewAgreedTo;
 use Tests\Support\Fakes\AStackThatChoosesQuality;
 use Tests\Support\Fakes\SequencedEntropy;
 use Tests\Support\TheWordCarriedOut;
@@ -36,11 +39,11 @@ use Tests\Support\WhatTheContractAccepts;
 
 // The ChoosingQuality contract, run against the adapter and against the fake.
 //
-// `G2`'s shape. What both must keep is that choosing and confirming are two
+// `G2`'s shape. What both must keep is that reviewing and agreeing are two
 // calls, and that what came back is the stack's whole answer: every preset in
 // force with what an hour of it costs, music in its own terms, and what became
-// of the choice — a held one and a rehearsed one each told apart from one that
-// was recorded.
+// of the choice — a pending one and a rehearsed one each told apart from one
+// that was recorded.
 
 afterEach(function (): void {
     MockClient::destroyGlobal();
@@ -256,6 +259,7 @@ function howAChoiceCameBackAsText(WhatTheChoiceCameTo $came): string
             $made->applied()->saidOnTheScreen(),
             $made->applied()->detail(),
         )),
+        underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut(sprintf('underway:%s', $job->shown())),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut(sprintf('refused:%s', $why->kind()->value)),
     )->said;
 }
@@ -270,12 +274,12 @@ function gradersAnswering(mixed $body, int $status = 200): Graders
 }
 
 /** Choosing through the adapter, answered with the body given. */
-function aChoiceAnsweredWith(mixed $body, ?APresetToChoose $asked = null): string
+function aChoiceAnsweredWith(mixed $body, ?AReviewedChoice $agreed = null): string
 {
-    return howAChoiceCameBackAsText(gradersAnswering($body)->choose(
+    return howAChoiceCameBackAsText(gradersAnswering($body)->agreedTo(
         theMachineWhoseQualityIsChosen(),
         theSessionQualityIsChosenOn(),
-        $asked ?? APresetToChoose::named('maximum', 'movies'),
+        $agreed ?? AReviewAgreedTo::preset('maximum', 'movies'),
     ));
 }
 
@@ -289,19 +293,6 @@ function whatTheGradersSent(): array
     $sent = MockClient::getGlobal()?->getLastRequest();
 
     return $sent instanceof ActRequest ? [$sent->resolveEndpoint(), $sent->body()->all()] : ['', null];
-}
-
-/** A held answer about the choice asked, which is what a confirmation is made from. */
-function aChoiceHeldFor(APresetToChoose $asked): AHeldChoice
-{
-    return AHeldChoice::of($asked, TheQualityChosen::reported(
-        ThePresetsInForce::of(),
-        WhatMusicIsSetTo::unset(),
-        WhatBecameOfTheChoice::Held,
-        customised: false,
-        offered: WhatAChoiceMayBeMadeFrom::of(WordsToChooseFrom::under('presets'), WordsToChooseFrom::under('formats'), WordsToChooseFrom::under('media_types')),
-        changes: '',
-    ));
 }
 
 /**
@@ -332,17 +323,18 @@ it('the fake and the adapter both refuse rather than answer with nothing', funct
         ->and(howTheQualityReadsAsText(AStackThatChoosesQuality::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer))))->toBe('refused:no_answer');
 });
 
-it('the fake keeps choosing apart from confirming', function (): void {
+it('the fake keeps reviewing apart from agreeing', function (): void {
     $fake = AStackThatChoosesQuality::with(theQualityTheFakeHolds());
     $asked = APresetToChoose::named('maximum', 'movies');
+    $agreed = AReviewAgreedTo::preset('maximum', 'movies');
 
-    $fake->choose(theMachineWhoseQualityIsChosen(), theSessionQualityIsChosenOn(), $asked);
+    $fake->wouldBe(theMachineWhoseQualityIsChosen(), theSessionQualityIsChosenOn(), $asked);
 
-    expect([$fake->choices(), $fake->confirmations(), $fake->chosen(), $fake->confirmed()])->toBe([1, 0, $asked, null]);
+    expect([$fake->choices(), $fake->yeses(), $fake->chosen(), $fake->agreed()])->toBe([1, 0, $asked, null]);
 
-    $fake->confirm(theMachineWhoseQualityIsChosen(), theSessionQualityIsChosenOn(), aChoiceHeldFor($asked));
+    $fake->agreedTo(theMachineWhoseQualityIsChosen(), theSessionQualityIsChosenOn(), $agreed);
 
-    expect([$fake->choices(), $fake->confirmations(), $fake->confirmed()])->toBe([1, 1, $asked]);
+    expect([$fake->choices(), $fake->yeses(), $fake->agreed()])->toBe([1, 1, $agreed]);
 });
 
 it('reads music in its own terms, with its format and what that means', function (): void {
@@ -358,7 +350,7 @@ it('reads music left out altogether as none set, as it reads music sent as nothi
 it('reads a hand-edited configuration as edited, and every disposition as the stack wrote it', function (string $disposition): void {
     expect(howTheQualityReadsAsText(gradersAnswering(whatAStackSaysOfItsQuality(disposition: $disposition, customised: true))))
         ->toEndWith(sprintf('|%s|edited', $disposition));
-})->with(['shown', 'recorded', 'rehearsed', 'held', 'reapplied', 'would-reapply']);
+})->with(['shown', 'recorded', 'rehearsed', 'pending', 'unchanged', 'reapplied', 'would-reapply']);
 
 it('reads a disposition this app has no word for as something, with the rest of the quality as the stack gave it', function (): void {
     expect(howTheQualityReadsAsText(gradersAnswering(whatAStackSaysOfItsQuality(disposition: 'from-a-newer-stack', customised: true))))
@@ -392,34 +384,108 @@ it('says the credential was refused when the stack refuses it', function (): voi
     expect(howTheQualityReadsAsText(gradersAnswering(['error' => 'no'], 401)))->toBe('refused:credential_refused');
 });
 
-it('chooses for everything without naming a kind, and without a yes', function (): void {
-    aChoiceAnsweredWith(whatAStackSaysOfItsQuality(disposition: 'recorded'), APresetToChoose::named('balanced', ''));
+it('asks what a choice would come to as a rehearsal, without a yes, naming a kind only where it is for one', function (string $kind, ?string $sent): void {
+    gradersAnswering(whatAStackSaysOfItsQuality(disposition: 'pending'))
+        ->wouldBe(theMachineWhoseQualityIsChosen(), theSessionQualityIsChosenOn(), APresetToChoose::named('maximum', $kind));
 
-    expect(whatTheGradersSent())->toBe(['/api/actions/quality-set', ['preset' => 'balanced', 'media_type' => null, 'confirm' => false]]);
+    expect(whatTheGradersSent())->toBe(['/api/actions/quality-set', ['preset' => 'maximum', 'media_type' => $sent, 'offer' => null, 'dry_run' => true]]);
+})->with(['for everything' => ['', null], 'for films' => ['movies', 'movies']]);
+
+
+
+it('agrees to exactly the choice that was reviewed, under the name of that review', function (string $kind, ?string $sent): void {
+    aChoiceAnsweredWith(whatAStackSaysOfItsQuality(disposition: 'recorded'), AReviewAgreedTo::preset('maximum', $kind));
+
+    expect(whatTheGradersSent())->toBe(['/api/actions/quality-set', ['preset' => 'maximum', 'media_type' => $sent, 'offer' => AReviewAgreedTo::OFFER]]);
+})->with(['for everything' => ['', null], 'for films' => ['movies', 'movies']]);
+
+/**
+ * What a stack answers a choice with where it reviewed it and recorded nothing.
+ *
+ * @return array<string, mixed>
+ */
+function aReviewOfAPresetOnTheWire(mixed $proposed): array
+{
+    $answer = aQualityAnswerWith('proposed', $proposed);
+    $data = $answer['data'];
+
+    return [...$answer, 'data' => [...(is_array($data) ? $data : []), 'disposition' => 'pending', 'offer' => 'read-now', 'changes' => 'What is fetched from now on']];
+}
+
+it('reads what was asked for apart from what is in force, with the name of the review', function (): void {
+    $body = aReviewOfAPresetOnTheWire(aPresetOnTheWire('everything', 'Maximum', transcodes: true));
+    $came = gradersAnswering($body)->wouldBe(theMachineWhoseQualityIsChosen(), theSessionQualityIsChosenOn(), APresetToChoose::named('maximum', ''))->either(
+        inForce: static fn(TheQualityChosen $chosen): TheQualityChosen => $chosen,
+        forMusic: static fn(AFormatChoiceMade $made): AFormatChoiceMade => $made,
+        underway: static fn(Job $job): Job => $job,
+        met: static fn(Obstacle $why): Obstacle => $why,
+    );
+    $proposed = $came instanceof TheQualityChosen ? $came->proposal(
+        proposed: static fn(APresetInForce $asked): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s/%s/%s', $asked->scope(), $asked->preset(), $asked->transcodesHere() ? 'here' : 'direct')),
+        nothing: static fn(): TheWordCarriedOut => new TheWordCarriedOut('nothing'),
+    )->said : 'another answer';
+
+    expect($proposed)->toBe('everything/Maximum/here')
+        ->and($came instanceof TheQualityChosen ? [$came->takesAYes(), $came->presets()->count()] : [])->toBe([true, 2])
+        ->and($came instanceof TheQualityChosen ? $came->offer() : null)->toEqual(AnOffer::named('read-now'))
+        ->and(WhatTheContractAccepts::complaintsAbout('QualityEnvelope', $body))->toBe([]);
 });
 
-it('chooses for one kind of media by naming it, and without a yes', function (): void {
-    aChoiceAnsweredWith(whatAStackSaysOfItsQuality(disposition: 'held'));
+it('refuses a review whose proposal it cannot read', function (mixed $proposed): void {
+    expect(aChoiceAnsweredWith(aReviewOfAPresetOnTheWire($proposed)))->toBe('refused:answer_unreadable');
+})->with([
+    'not a table' => ['Maximum'],
+    'no resolution' => [array_diff_key(aPresetOnTheWire(), ['resolution' => true])],
+    'transcoding here that is not yes or no' => [[...aPresetOnTheWire(), 'needs_transcoding_here' => 'no']],
+]);
 
-    expect(whatTheGradersSent())->toBe(['/api/actions/quality-set', ['preset' => 'maximum', 'media_type' => 'movies', 'confirm' => false]]);
+it('reads the format on record that a reviewed one would take the place of', function (): void {
+    $body = [...whatAStackSaysOfAFormatChosen(), 'data' => [...aFormatChoiceData(), 'disposition' => 'pending', 'outcome' => null, 'offer' => 'read-now', 'replaces' => [...aFormatOnTheWire(), 'format' => 'Compressed']]];
+    $came = gradersAnswering($body)->wouldBe(theMachineWhoseQualityIsChosen(), theSessionQualityIsChosenOn(), APresetToChoose::named('lossless', 'music'))->either(
+        inForce: static fn(TheQualityChosen $chosen): TheQualityChosen => $chosen,
+        forMusic: static fn(AFormatChoiceMade $made): AFormatChoiceMade => $made,
+        underway: static fn(Job $job): Job => $job,
+        met: static fn(Obstacle $why): Obstacle => $why,
+    );
+
+    expect($came instanceof AFormatChoiceMade ? [$came->takesAYes(), $came->format()->format(), $came->replaces()->either(
+        set: static fn(AFormatInForce $format): TheWordCarriedOut => new TheWordCarriedOut($format->format()),
+        unset: static fn(): TheWordCarriedOut => new TheWordCarriedOut('none'),
+    )->said] : [])->toBe([true, 'Lossless', 'Compressed'])
+        ->and(WhatTheContractAccepts::complaintsAbout('MusicEnvelope', $body))->toBe([]);
 });
 
-it('confirms exactly the choice that was held, with the yes', function (): void {
-    $asked = APresetToChoose::named('maximum', 'movies');
+it('follows a format the stack took on as a job, and refuses a job to a choice nobody agreed to', function (): void {
+    $job = ['api_version' => 1, 'kind' => 'job', 'data' => ['action' => 'quality-set', 'job' => 'a-format']];
 
-    gradersAnswering(whatAStackSaysOfItsQuality(disposition: 'recorded'))
-        ->confirm(theMachineWhoseQualityIsChosen(), theSessionQualityIsChosenOn(), aChoiceHeldFor($asked));
-
-    expect(whatTheGradersSent())->toBe(['/api/actions/quality-set', ['preset' => 'maximum', 'media_type' => 'movies', 'confirm' => true]]);
+    expect(aChoiceAnsweredWith($job, AReviewAgreedTo::preset('lossless', 'music')))->toBe('underway:a-format')
+        ->and(howAChoiceCameBackAsText(gradersAnswering($job)->wouldBe(theMachineWhoseQualityIsChosen(), theSessionQualityIsChosenOn(), APresetToChoose::named('lossless', 'music'))))->toBe('refused:answer_unreadable');
 });
 
-it('reads a choice answered with the quality in force, held or recorded', function (): void {
-    expect(aChoiceAnsweredWith(whatAStackSaysOfItsQuality(disposition: 'held')))->toEndWith('|held|as written')
-        ->and(aChoiceAnsweredWith(whatAStackSaysOfItsQuality(disposition: 'recorded')))->toEndWith('|recorded|as written');
-});
+it('reads a format still being carried, one recorded, one whose review had moved, and one the stack no longer has', function (mixed $body, int $status, string $said): void {
+    $going = gradersAnswering($body, $status)->whatBecameOf(theMachineWhoseQualityIsChosen(), theSessionQualityIsChosenOn(), Job::named('a-format'));
+
+    expect($going->either(
+        stillRunning: static fn(): TheWordCarriedOut => new TheWordCarriedOut('still running'),
+        done: static fn(AFormatChoiceMade $made): TheWordCarriedOut => new TheWordCarriedOut($made->became()->value),
+        ended: static fn(): TheWordCarriedOut => new TheWordCarriedOut('ended'),
+        met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
+        moved: static fn(): TheWordCarriedOut => new TheWordCarriedOut('moved'),
+    )->said)->toBe($said);
+})->with([
+    'still carried' => [['api_version' => 1, 'kind' => 'job', 'data' => ['action' => 'quality-set', 'job' => 'a-format', 'state' => 'running']], 202, 'still running'],
+    'recorded' => [whatAStackSaysOfAFormatChosen(), 200, 'recorded'],
+    'its review had moved' => [whatAStackSaysOfAFormatChosen(null, 'pending'), 200, 'pending'],
+    'no longer had' => [['error' => 'no such job'], 404, 'ended'],
+    'a stack that failed' => [['error' => 'gone'], 500, 'no_answer'],
+]);
+
+it('reads a choice answered with the quality in force, by what became of it', function (string $disposition): void {
+    expect(aChoiceAnsweredWith(whatAStackSaysOfItsQuality(disposition: $disposition)))->toEndWith(sprintf('|%s|as written', $disposition));
+})->with(['pending', 'unchanged', 'recorded']);
 
 it('reads a choice for music as what its service made of it', function (): void {
-    expect(aChoiceAnsweredWith(whatAStackSaysOfAFormatChosen(), APresetToChoose::named('lossless', 'music')))
+    expect(aChoiceAnsweredWith(whatAStackSaysOfAFormatChosen(), AReviewAgreedTo::preset('lossless', 'music')))
         ->toBe('music:music/Lossless/CD quality, nothing thrown away/FLAC/~300 MB/Some players need it converted|What is fetched from now on, and nothing already here|recorded|quality.asked.started|');
 });
 
@@ -445,7 +511,7 @@ it('refuses a choice answer it cannot read rather than drawing part of one', fun
 ]);
 
 it('says what stood in the way of a choice rather than that it was not made', function (): void {
-    expect(howAChoiceCameBackAsText(gradersAnswering(['error' => 'down'], 503)->choose(
+    expect(howAChoiceCameBackAsText(gradersAnswering(['error' => 'down'], 503)->wouldBe(
         theMachineWhoseQualityIsChosen(),
         theSessionQualityIsChosenOn(),
         APresetToChoose::named('maximum', ''),

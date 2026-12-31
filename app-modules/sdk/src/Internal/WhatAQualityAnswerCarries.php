@@ -9,6 +9,7 @@ use function is_array;
 use function is_string;
 
 use Modules\Kernel\Api\AFormatInForce;
+use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\WhatBecameOfAskingIt;
 use Modules\Kernel\Api\WhatBecameOfTheChoice;
 use Modules\Kernel\Api\WhereTheAskingStands;
@@ -61,6 +62,16 @@ final readonly class WhatAQualityAnswerCarries
             self::under($format, $kind, $under, WireField::SizePerHour),
             self::under($format, $kind, $under, WireField::Note),
         );
+    }
+
+    /**
+     * The name a yes to a review carries back, or none where the answer has none.
+     *
+     * @param array<mixed> $data
+     */
+    public static function offer(array $data, string $kind): AnOffer
+    {
+        return AnOffer::named(Optional::text($data, WireField::Offer, QualityIsUnreadable::missing($kind, WireField::Offer)));
     }
 
     /**

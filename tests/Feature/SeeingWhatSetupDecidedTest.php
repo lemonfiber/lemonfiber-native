@@ -64,6 +64,7 @@ use Modules\Operator\Internal\ViewModels\ADecisionAsShown;
 use Modules\Stacks\Api\AStacksScreen;
 use Native\Mobile\Edge\NativeRouter;
 use Tests\Support\AProblemSent;
+use Tests\Support\AReviewAgreedTo;
 use Tests\Support\AroundThePhone;
 use Tests\Support\ASettingChangeAsReported;
 use Tests\Support\Fakes\AJobThatSays;
@@ -196,7 +197,7 @@ function theDecidedScreen(
 
     $screen = new WhatSetupDecided(
         $decided ?? AStackThatSaysWhatSetupDecided::with(whatTheLoftDecided()),
-        $adjusting ?? AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of('DATA_ROOT', '/srv/elsewhere', WhatItHoldsNow::shown('/srv/media'), Cost::Consequential), Stance::Pending, WhatAChangeComesTo::nothing())),
+        $adjusting ?? AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of('DATA_ROOT', '/srv/elsewhere', WhatItHoldsNow::shown('/srv/media'), Cost::Consequential), Stance::Pending, WhatAChangeComesTo::nothing())->offering(AnOffer::named('what-was-read'))),
         $tuning ?? AStackThatTunesItsSettings::sayingAtOnce(theLoftsStore(), WhatBecameOfTheWork::noOutcome()),
         $credentials ?? theLoftsCredentials(),
         $hosting ?? AStackThatHosts::with(WhatRunsUnattended::keptBy(WhatKeepsItRunning::Launchd, Unattended::called('boot', 'lemonfiber up --at-boot', 'brings the stack back', HowItIsHosted::Stopped))),
@@ -254,7 +255,7 @@ it('lists every decision the stack lists, held or not, with what it holds or tha
 });
 
 it('changes a decision the configuration keeps through the stack review, by config-set, held or not', function (string $key, string $seeded): void {
-    $adjusting = AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of($key, 'news.example', WhatItHoldsNow::nothingYet(), Cost::Cheap), Stance::Pending, WhatAChangeComesTo::nothing()));
+    $adjusting = AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of($key, 'news.example', WhatItHoldsNow::nothingYet(), Cost::Cheap), Stance::Pending, WhatAChangeComesTo::nothing())->offering(AnOffer::named('what-was-read')));
     $screen = theDecidedScreen(adjusting: $adjusting);
 
     $screen->change($key);
@@ -281,7 +282,7 @@ it('changes a decision the configuration keeps through the stack review, by conf
 
 it('changes a decision the settings store keeps here through the stack review, by settings-set under the name the stack gives, held or not', function (string $key, string $named, string $seeded): void {
     $decided = AStackThatSaysWhatSetupDecided::with(whatTheLoftDecided());
-    $adjusting = AStackToldToChangeSomething::saying(turningUsenetOn());
+    $adjusting = AStackToldToChangeSomething::saying(AReviewAgreedTo::review('LEMONFIBER_USENET', 'on'))->answeringAYesWith(turningUsenetOn());
     $tuning = aStoreThatKeeps($named, 'nl');
     $screen = theDecidedScreen(decided: $decided, adjusting: $adjusting, tuning: $tuning);
 
@@ -450,7 +451,7 @@ it('reads the decisions again when the settings store refuses a change, and not 
 
 it('shows each credential as set, not set or refused with the command at the machine, and never opens one', function (): void {
     $sheet = AShareSheetThatWasOffered::working();
-    $adjusting = AStackToldToChangeSomething::saying(turningUsenetOn());
+    $adjusting = AStackToldToChangeSomething::saying(AReviewAgreedTo::review('LEMONFIBER_USENET', 'on'))->answeringAYesWith(turningUsenetOn());
     $screen = theDecidedScreen(adjusting: $adjusting, sheet: $sheet);
     $drawn = WhatTheDeviceWouldDraw::onTheSecondFrame($screen);
 
@@ -520,12 +521,13 @@ it('shows whether the stack starts with the machine as the hosting read says, wi
 });
 
 it('follows turning a way of downloading on through what the review opens, in its order, unproven until the login is proven', function (): void {
-    $adjusting = AStackToldToChangeSomething::saying(turningUsenetOn());
+    $adjusting = AStackToldToChangeSomething::saying(AReviewAgreedTo::review('LEMONFIBER_USENET', 'on'))->answeringAYesWith(turningUsenetOn());
     $credentials = theLoftsCredentials();
     $screen = theDecidedScreen(adjusting: $adjusting, credentials: $credentials);
 
     $screen->change('LEMONFIBER_USENET');
     $screen->typed = 'on';
+    $screen->wouldBe('LEMONFIBER_USENET');
     $screen->agree('LEMONFIBER_USENET');
     $drawn = WhatTheDeviceWouldDraw::onTheFourthFrame($screen);
     $opened = $screen->answer()->opened;
@@ -552,9 +554,10 @@ it('follows turning a way of downloading on through what the review opens, in it
         ->and($adjusting->askedFor()?->key)->toBe('USENET_HOST')
         ->and($screen->answer()->opened?->key)->toBe('LEMONFIBER_USENET');
 
-    $proven = theDecidedScreen(adjusting: AStackToldToChangeSomething::saying(turningUsenetOn()), credentials: theLoftsCredentials(WhereACredentialStands::Active));
+    $proven = theDecidedScreen(adjusting: AStackToldToChangeSomething::saying(AReviewAgreedTo::review('LEMONFIBER_USENET', 'on'))->answeringAYesWith(turningUsenetOn()), credentials: theLoftsCredentials(WhereACredentialStands::Active));
     $proven->change('LEMONFIBER_USENET');
     $proven->typed = 'on';
+    $proven->wouldBe('LEMONFIBER_USENET');
     $proven->agree('LEMONFIBER_USENET');
     $drawnProven = WhatTheDeviceWouldDraw::onTheFourthFrame($proven);
 
@@ -563,7 +566,7 @@ it('follows turning a way of downloading on through what the review opens, in it
 });
 
 it('opens nothing to follow where a change only rehearsed or opened nothing', function (): void {
-    $rehearsed = theDecidedScreen(adjusting: AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of('LEMONFIBER_USENET', 'on', WhatItHoldsNow::nothingYet(), Cost::Consequential), Stance::Pending, WhatAChangeComesTo::nothing()->asking(WhatAChangeAsksFor::toObtain('A Usenet provider account', 'articles are fetched from it')))));
+    $rehearsed = theDecidedScreen(adjusting: AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of('LEMONFIBER_USENET', 'on', WhatItHoldsNow::nothingYet(), Cost::Consequential), Stance::Pending, WhatAChangeComesTo::nothing()->asking(WhatAChangeAsksFor::toObtain('A Usenet provider account', 'articles are fetched from it')))->offering(AnOffer::named('what-was-read'))));
     $rehearsed->change('LEMONFIBER_USENET');
     $rehearsed->typed = 'on';
     $rehearsed->agree('LEMONFIBER_USENET');
@@ -577,7 +580,7 @@ it('opens nothing to follow where a change only rehearsed or opened nothing', fu
 });
 
 it('refuses a name the stack lists as a credential in the field for any other setting, and opens any other name through the same review', function (string $named): void {
-    $adjusting = AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of('LEMONFIBER_EXPLANATIONS', 'off', WhatItHoldsNow::nothingYet(), Cost::Cheap), Stance::Pending, WhatAChangeComesTo::nothing()));
+    $adjusting = AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of('LEMONFIBER_EXPLANATIONS', 'off', WhatItHoldsNow::nothingYet(), Cost::Cheap), Stance::Pending, WhatAChangeComesTo::nothing())->offering(AnOffer::named('what-was-read')));
     $screen = theDecidedScreen(adjusting: $adjusting, credentials: theLoftsCredentials(WhereACredentialStands::Absent, ACredentialHeld::described('A spaced token', ' A_SPACED_TOKEN ', WhereACredentialStands::Active, WhoMadeACredential::Operator, WhatUsesIt::of('the door'), '')));
     $screen->turnTheFold();
     $screen->change('DATA_ROOT');
@@ -683,6 +686,7 @@ it('asks again after a change is agreed to and when asked again', function (): v
     $screen = theDecidedScreen(decided: $decided);
     $screen->answer();
     $screen->change('DATA_ROOT');
+    $screen->wouldBe('DATA_ROOT');
     $screen->agree('DATA_ROOT');
     $screen->answer();
     $screen->again();

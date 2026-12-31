@@ -84,7 +84,6 @@ const NEVER_SENT_THERE = [
  */
 const ANSWERED_AT_ONCE = [
     'Automations' => 'SeeingWhatTheAutomationIsDoingTest::draws the stack\\\'s own words and every way out where a sync stopped on a problem',
-    'Quality' => 'ChoosingHowGoodItShouldBeTest::draws the stack\\\'s own words and every way out where a choice stopped on a problem',
     'Requests' => 'SeeingWhatTheHouseholdAskedForTest::draws why the stack would not take a decision, and the list beside it',
     'Hosting' => 'SeeingWhatKeepsRunningTest::draws every way out of a refusal in the stack\\\'s order, each with the command it names',
 ];

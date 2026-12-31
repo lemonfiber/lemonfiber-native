@@ -6,6 +6,7 @@ use Illuminate\Contracts\Translation\Translator;
 use Lemonfiber\Sdk\Generated\ConfigEnvelope;
 use Modules\Dx\Internal\WhatTheContractDeclares;
 use Modules\Kernel\Api\ADecision;
+use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\ASetting;
 use Modules\Kernel\Api\ASettingValue;
 use Modules\Kernel\Api\Cost;
@@ -86,7 +87,7 @@ function theDecidedScreenOver(TheDecisions $decided, ?AStackThatTunesItsSettings
 
     $screen = new WhatSetupDecided(
         AStackThatSaysWhatSetupDecided::with($decided),
-        $adjusting ?? AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of('DATA_ROOT', '/srv', WhatItHoldsNow::nothingYet(), Cost::Cheap), Stance::Pending, WhatAChangeComesTo::nothing())),
+        $adjusting ?? AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of('DATA_ROOT', '/srv', WhatItHoldsNow::nothingYet(), Cost::Cheap), Stance::Pending, WhatAChangeComesTo::nothing())->offering(AnOffer::named('what-was-read'))),
         $tuning ?? AStackThatTunesItsSettings::sayingAtOnce(WhatWasFoundOfTheSettings::found(TheServicesSettings::of(TheSettingsRead::these(...$stored), TheSecretsRead::these())), WhatBecameOfTheWork::noOutcome()),
         AStackThatHoldsCredentials::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)),
         AStackThatHosts::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)),
@@ -149,7 +150,7 @@ it('offers every decision it says it offers, kept in the configuration or in the
 it('offers the decisions the stack keeps in the settings store here, by settings-set under the name it gives, held or not', function (bool $held): void {
     $kept = ['VPN_PROVIDER' => 'gluetun:provider', 'LEMONFIBER_LOCALE' => 'LEMONFIBER_LOCALE'];
     $tuning = AStackThatTunesItsSettings::sayingAtOnce(WhatWasFoundOfTheSettings::found(TheServicesSettings::of(TheSettingsRead::these(), TheSecretsRead::these())), WhatBecameOfTheWork::noOutcome());
-    $adjusting = AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of('DATA_ROOT', '/srv', WhatItHoldsNow::nothingYet(), Cost::Cheap), Stance::Pending, WhatAChangeComesTo::nothing()));
+    $adjusting = AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of('DATA_ROOT', '/srv', WhatItHoldsNow::nothingYet(), Cost::Cheap), Stance::Pending, WhatAChangeComesTo::nothing())->offering(AnOffer::named('what-was-read')));
     $screen = theDecidedScreenOver(TheDecisions::beside(Settings::none(), ...array_map(static fn(string $key): ADecision => ADecision::inTheSettings($key, Cost::Cheap, 'what it affects', held: $held, credential: false, setting: $kept[$key]), array_keys($kept))), $tuning, $adjusting);
 
     foreach (array_keys($kept) as $key) {

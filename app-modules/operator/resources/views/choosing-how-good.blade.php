@@ -5,29 +5,67 @@
 
 @if ($this->answer()->went->cameBack())
 <x-operator::content>
-    {{-- What became of the choice, first: a rehearsal and a held choice each
-         say so in words of their own, so neither reads as recorded. --}}
+    {{-- What became of the choice, first: a rehearsal, a review and a choice
+         already made each say so in words of their own, so none reads as recorded. --}}
     <x-design::heading>{{ __($this->answer()->becameSaid) }}</x-design::heading>
     {{-- What a choice changes, as the stack says it, under what became of it. --}}
     @if ($this->answer()->changes !== '')
         <x-design::body>{{ $this->answer()->changes }}</x-design::body>
     @endif
 
-    @if ($this->mayConfirm())
-        {{-- Why it was held is what the stack said playing each held preset
-             costs here. The yes is a tap of its own, under the reason. --}}
+    @if ($this->answer()->wasReadAnew || $this->music?->wasReadAnew)
+        {{-- The answer to a yes: nothing was written, and this review is read like the first. --}}
         <x-design::notice>
-            @forelse ($this->answer()->heldBecause as $because)
-                <x-design::body>{{ $because }}</x-design::body>
-            @empty
-                <x-design::body>{{ __('quality.held_unexplained') }}</x-design::body>
-            @endforelse
+            <x-design::body>{{ __('config.read_anew') }}</x-design::body>
         </x-design::notice>
-        <x-operator::offered-action :label="__('quality.confirm')" tap="confirm()" :offer="$this->offered(WhatToDoAboutQuality::Choose)" />
+    @endif
+
+    {{-- What was asked for, above what is in force and apart from it, with
+         what playing it costs here before the yes. --}}
+    @if ($this->answer()->proposed !== null)
+        <x-design::strong>{{ __('quality.asked_for') }}</x-design::strong>
+        <x-operator::a-preset :preset="$this->answer()->proposed" />
+    @endif
+
+    @if ($this->music !== null)
+        {{-- What choosing a format for music comes to or came to, the format
+             it takes the place of, and what its service made of it. --}}
+        <x-design::card>
+            <x-design::strong>{{ __($this->music->becameSaid) }}</x-design::strong>
+            <x-design::body>{{ $this->music->format->format }}</x-design::body>
+            @if ($this->music->replaces !== '')
+                <x-design::note>{{ __('quality.music.replaces', ['format' => $this->music->replaces]) }}</x-design::note>
+            @endif
+            <x-design::body>{{ $this->music->format->means }}</x-design::body>
+            <x-design::body>{{ __('quality.per_hour', ['size' => $this->music->format->sizePerHour]) }}</x-design::body>
+            <x-design::note>{{ __($this->music->appliedSaid) }}</x-design::note>
+            <x-design::body>{{ $this->music->changes }}</x-design::body>
+            @if ($this->music->detail !== '')
+                <x-design::note>{{ $this->music->detail }}</x-design::note>
+            @endif
+            @if ($this->music->notOffered !== '')
+                <x-design::note>{{ __($this->music->notOffered) }}</x-design::note>
+            @endif
+        </x-design::card>
+    @endif
+
+    @if ($this->mayAgree())
+        <x-operator::offered-action :label="__('quality.agree')" tap="agree()" :offer="$this->offered(WhatToDoAboutQuality::Choose)" />
     @elseif ($this->answer()->notOffered !== '')
-        {{-- Where what became of the choice is a word this app has no word
-             for, no yes is offered, and the app says it has to be updated. --}}
         <x-design::note>{{ __($this->answer()->notOffered) }}</x-design::note>
+    @endif
+
+    {{-- A format being carried to the music service, followed to its end. --}}
+    @if (! $this->howTheFormatIsGoing()->stands->went->cameBack())
+        <x-design::notice tone="unknown">
+            <x-operator::what-was-met :went="$this->howTheFormatIsGoing()->stands->went" />
+        </x-design::notice>
+    @elseif ($this->howTheFormatIsGoing()->stands->isWorking())
+        <x-design::standing :said="__($this->howTheFormatIsGoing()->said)" tone="working" />
+        <x-operator::following-a-job :said="$this->whatItSays()" />
+    @elseif ($this->howTheFormatIsGoing()->said !== '')
+        <x-operator::why-it-ended :stands="$this->howTheFormatIsGoing()->stands" />
+        <x-design::body>{{ __($this->howTheFormatIsGoing()->said) }}</x-design::body>
     @endif
 
     {{-- A hand-edit is respected, and putting the preset back over it is not
@@ -42,18 +80,7 @@
     {{-- The presets in force, the overall choice first, each in the stack's
          words with what an hour of it costs. --}}
     @forelse ($this->answer()->presets as $inForce)
-        <x-design::card>
-            <x-design::strong>{{ $inForce->preset }}</x-design::strong>
-            <x-design::note>{{ __('quality.for', ['scope' => $inForce->scope]) }}</x-design::note>
-            <x-design::body>{{ $inForce->means }}</x-design::body>
-            <x-design::body>{{ $inForce->resolution }}</x-design::body>
-            <x-design::body>{{ __('quality.per_hour', ['size' => $inForce->sizePerHour]) }}</x-design::body>
-            <x-design::note>{{ $inForce->transcoding }}</x-design::note>
-            {{-- A property of this machine, not of the preset. --}}
-            @if ($inForce->transcodesHere)
-                <x-design::strong>{{ __('quality.transcodes_here') }}</x-design::strong>
-            @endif
-        </x-design::card>
+        <x-operator::a-preset :preset="$inForce" />
     @empty
         <x-design::body>{{ __('quality.no_presets') }}</x-design::body>
     @endforelse
@@ -72,23 +99,6 @@
         </x-design::card>
     @else
         <x-design::body>{{ __('quality.music.unset') }}</x-design::body>
-    @endif
-
-    @if ($this->music !== null)
-        {{-- What choosing a format for music did, and what its service made
-             of it. --}}
-        <x-design::card>
-            <x-design::strong>{{ __($this->music->becameSaid) }}</x-design::strong>
-            <x-design::body>{{ $this->music->format->format }}</x-design::body>
-            <x-design::note>{{ __($this->music->appliedSaid) }}</x-design::note>
-            <x-design::body>{{ $this->music->changes }}</x-design::body>
-            @if ($this->music->detail !== '')
-                <x-design::note>{{ $this->music->detail }}</x-design::note>
-            @endif
-            @if ($this->music->notOffered !== '')
-                <x-design::note>{{ __($this->music->notOffered) }}</x-design::note>
-            @endif
-        </x-design::card>
     @endif
 
     {{-- Choosing, out of the stack's own words: a kind, then a preset or a
@@ -125,7 +135,9 @@
             @endforelse
         </x-design::chips>
 
-        <x-operator::offered-action :label="__('quality.choose.act')" tap="choose()" :offer="$this->offered(WhatToDoAboutQuality::Choose)" />
+        @if (! $this->awaitsAnOutcome())
+            <x-operator::offered-action :label="__('quality.choose.act')" tap="choose()" :offer="$this->offered(WhatToDoAboutQuality::Choose)" />
+        @endif
     </x-design::card>
 
     {{-- Upgrading what is already here is its own act, described kind by

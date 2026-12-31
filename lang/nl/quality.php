@@ -10,14 +10,20 @@ return [
         'shown' => 'Wat nu gekozen is',
         'recorded' => 'Vastgelegd: dit is nu gekozen',
         'rehearsed' => 'Een repetitie: er is niets vastgelegd',
-        'held' => 'Tegengehouden, niet vastgelegd: deze machine zou het in software moeten transcoderen',
+        'pending' => 'Nog niet gekozen: dit is wat het zou betekenen',
+        'unchanged' => 'Al gekozen: er was niets te wijzigen',
         'reapplied' => 'De voorinstelling is teruggezet over de configuratie die je bewerkte',
         'would-reapply' => 'Een repetitie: de voorinstelling terugzetten zou de configuratie die je bewerkte overschrijven, en er is niets geschreven',
         'synced' => 'Het verschil van elke beheerder met de voorinstelling is vastgelegd en toegepast',
         'would-sync' => 'Een repetitie: het verschil van elke beheerder met de voorinstelling staat hier, en er is niets geschreven',
     ],
-    'held_unexplained' => 'De stack hield het tegen zonder een voorinstelling te noemen die hier getranscodeerd zou worden.',
-    'confirm' => 'Toch kiezen',
+    'asked_for' => 'Wat je vroeg',
+    'agree' => 'Kies dit',
+    'carrying' => [
+        'taken_on' => 'Het formaat gaat naar de muziekdienst',
+        'ended' => 'Of het gekozen is, is niet bekend: de stack heeft er geen uitkomst meer voor. Wat nu gekozen is, staat hieronder.',
+        'moved' => 'Er is niets gekozen: waar je mee instemde is veranderd. Bekijk wat het nu zou doen.',
+    ],
 
     'customised' => 'De kwaliteitsconfiguratie is met de hand bewerkt. Ze blijft zoals jij haar zette, en de voorinstelling gaat er niet over.',
     'not_put_back' => 'De voorinstelling terugzetten over je bewerkingen wordt hier niet aangeboden.',
@@ -32,6 +38,7 @@ return [
         'heading' => 'Muziek, naar formaat',
         'targets' => 'Mikt op :targets',
         'unset' => 'Er is geen formaat gekozen voor muziek.',
+        'replaces' => 'Komt in de plaats van :format',
     ],
 
     'choose' => [
@@ -41,7 +48,7 @@ return [
         'preset' => 'Voorinstelling',
         'format' => 'Of een formaat voor muziek',
         'none_offered' => 'De stack biedt er geen aan',
-        'act' => 'Kiezen',
+        'act' => 'Bekijk het gevolg',
     ],
 
     'upgrade' => [

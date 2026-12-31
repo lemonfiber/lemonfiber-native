@@ -28,7 +28,6 @@ use Modules\Kernel\Api\AGrantChange;
 use Modules\Kernel\Api\AGrantChangeAgreed;
 use Modules\Kernel\Api\AgreedTo;
 use Modules\Kernel\Api\AGuardAskedFor;
-use Modules\Kernel\Api\AHeldChoice;
 use Modules\Kernel\Api\AKeysName;
 use Modules\Kernel\Api\AKeyToMint;
 use Modules\Kernel\Api\ALift;
@@ -354,9 +353,7 @@ final readonly class EveryAdapterCallThatReads
             'Adjustments::wouldBe' => static fn(): object
                 => new Adjustments($clients, $entropy)->wouldBe($stack, $session, WhatToSet::to('LIBRARY_PATH', '/data/films')),
             'Adjustments::agreedTo' => static fn(): object
-                => new Adjustments($clients, $entropy)->agreedTo($stack, $session, WhatToSet::to('LIBRARY_PATH', '/data/films')),
-            'Adjustments::agreedToOnceLanded' => static fn(): object
-                => new Adjustments($clients, $entropy)->agreedToOnceLanded($stack, $session, WhatToSet::to('LIBRARY_PATH', '/data/films')),
+                => new Adjustments($clients, $entropy)->agreedTo($stack, $session, AReviewAgreedTo::setting('LIBRARY_PATH', '/data/films'), WhetherToWait::GoAheadNow),
             'Adjustments::whatBecameOf' => static fn(): object => new Adjustments($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
             'Advisers::advisedBy' => static fn(): object => new Advisers($clients)->advisedBy($stack, $session),
             'Archivists::declaredOn' => static fn(): object => new Archivists($clients)->declaredOn($stack, $session),
@@ -439,10 +436,11 @@ final readonly class EveryAdapterCallThatReads
             'Followers::tracedOn' => static fn(): object
                 => new Followers($clients)->tracedOn($stack, $session, WhatToFollow::called('sonarr')),
             'Graders::inForceOn' => static fn(): object => new Graders($clients, $entropy)->inForceOn($stack, $session),
-            'Graders::choose' => static fn(): object
-                => new Graders($clients, $entropy)->choose($stack, $session, APresetToChoose::named('lossless', 'music')),
-            'Graders::confirm' => static fn(): object
-                => new Graders($clients, $entropy)->confirm($stack, $session, self::aHeldChoiceToSpoilTheAnswerTo()),
+            'Graders::wouldBe' => static fn(): object
+                => new Graders($clients, $entropy)->wouldBe($stack, $session, APresetToChoose::named('maximum', 'movies')),
+            'Graders::agreedTo' => static fn(): object
+                => new Graders($clients, $entropy)->agreedTo($stack, $session, AReviewAgreedTo::preset('maximum', 'movies')),
+            'Graders::whatBecameOf' => static fn(): object => new Graders($clients, $entropy)->whatBecameOf($stack, $session, Job::named('a-job')),
             'Grantors::aGrantFor' => static fn(): object => new Grantors($clients, $entropy)->aGrantFor($stack, $session, ThisDevice::named('this-device')),
             'PlaceKeepers::keep' => static fn(): object => new PlaceKeepers($clients, $entropy)->keep($stack, $session, ThePlace::in(HoldingId::called('a1'), HowFarIn::at(61))),
             'Guards::guard' => static fn(): object
@@ -821,20 +819,6 @@ final readonly class EveryAdapterCallThatReads
             offered: WhatAChoiceMayBeMadeFrom::of(WordsToChooseFrom::under('presets'), WordsToChooseFrom::under('formats'), WordsToChooseFrom::under('media_types')),
             changes: '',
         )->syncing(TheQualitySyncs::these(), rehearsed: true));
-    }
-
-    private static function aHeldChoiceToSpoilTheAnswerTo(): AHeldChoice
-    {
-        $asked = APresetToChoose::named('maximum', 'movies');
-
-        return AHeldChoice::of($asked, TheQualityChosen::reported(
-            ThePresetsInForce::of(),
-            WhatMusicIsSetTo::unset(),
-            WhatBecameOfTheChoice::Held,
-            customised: false,
-            offered: WhatAChoiceMayBeMadeFrom::of(WordsToChooseFrom::under('presets'), WordsToChooseFrom::under('formats'), WordsToChooseFrom::under('media_types')),
-            changes: '',
-        ));
     }
 
     /** A listing of a copy, to put back against. */

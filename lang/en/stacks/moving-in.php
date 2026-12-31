@@ -118,6 +118,7 @@ return [
         'rehearse_adopting' => 'Preview adopting',
         'adopt' => 'Adopt these changes',
         'wire' => 'Wire the services',
+        'may_restart' => 'Services may restart for this, the media server too. Whoever is watching is cut off then.',
         'services' => 'Services it wires',
         'no_services' => 'This machine runs no service to wire',
         'working' => 'The machine is wiring the services',

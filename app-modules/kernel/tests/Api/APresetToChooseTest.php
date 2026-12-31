@@ -9,13 +9,17 @@ use function it;
 
 use Modules\Kernel\Api\AFormatChoiceMade;
 use Modules\Kernel\Api\AFormatInForce;
-use Modules\Kernel\Api\AHeldChoice;
+use Modules\Kernel\Api\AnOffer;
+use Modules\Kernel\Api\APresetInForce;
 use Modules\Kernel\Api\APresetToChoose;
+use Modules\Kernel\Api\AReviewedChoice;
+use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\QualitySaysNothing;
 use Modules\Kernel\Api\ThePresetsInForce;
 use Modules\Kernel\Api\TheQualityChosen;
+use Modules\Kernel\Api\TheQualitySyncs;
 use Modules\Kernel\Api\ThereIsNothingToAgreeTo;
 use Modules\Kernel\Api\WhatAChoiceMayBeMadeFrom;
 use Modules\Kernel\Api\WhatBecameOfAskingIt;
@@ -52,19 +56,36 @@ it('refuses a choice that names no preset', function (): void {
         ->toThrow(QualitySaysNothing::class, '`preset` blank');
 });
 
-it('makes a yes only out of an answer that held the choice, and keeps what was asked', function (): void {
+it('makes a yes only out of a review that waits on one, and keeps what was asked and the name of that review', function (): void {
     $asked = APresetToChoose::named('maximum', 'movies');
+    $offer = AnOffer::named('what-was-read');
+    $preset = APresetInForce::reported('movies', 'Maximum', '4K where it exists', '2160p, HDR kept', '~15 GB', 'Most clients cannot play it directly', transcodesHere: true);
+    $format = AFormatInForce::reported('music', 'Lossless', 'Nothing thrown away', 'FLAC', '~300 MB', 'Some players convert it');
+    $music = AFormatChoiceMade::reported($format, WhatBecameOfTheChoice::Pending, WhatBecameOfAskingIt::notAsked(), 'What is fetched from now on')->reviewing(WhatMusicIsSetTo::set($format), $offer);
+    $reviewed = anAnswerThatBecame(WhatBecameOfTheChoice::Pending)->proposing($preset, $offer);
+    $read = static fn(TheQualityChosen $chosen): object => $chosen->proposal(proposed: static fn(APresetInForce $proposed): APresetInForce => $proposed, nothing: static fn(): ThePresetsInForce => ThePresetsInForce::of());
 
-    expect(AHeldChoice::of($asked, anAnswerThatBecame(WhatBecameOfTheChoice::Held))->asked())->toBe($asked);
+    expect([AReviewedChoice::having($asked, $reviewed)->asked(), AReviewedChoice::having($asked, $reviewed)->offer()])->toBe([$asked, $offer])
+        ->and([AReviewedChoice::having($asked, $music)->asked(), AReviewedChoice::having($asked, $music)->offer()])->toBe([$asked, $offer])
+        ->and($read($reviewed))->toBe($preset)
+        ->and($read($reviewed->syncing(TheQualitySyncs::these(), rehearsed: true)))->toBe($preset)
+        ->and($read(anAnswerThatBecame(WhatBecameOfTheChoice::Shown)))->toBeInstanceOf(ThePresetsInForce::class)
+        ->and($music->replaces()->either(set: static fn(AFormatInForce $on): AFormatInForce => $on, unset: static fn(): ThePresetsInForce => ThePresetsInForce::of()))->toBe($format);
 });
 
-it('refuses a yes to an answer that held nothing, naming what it became', function (WhatBecameOfTheChoice $became): void {
-    expect(static fn(): AHeldChoice => AHeldChoice::of(APresetToChoose::named('maximum', ''), anAnswerThatBecame($became)))
-        ->toThrow(ThereIsNothingToAgreeTo::class, sprintf('answered `%s`', $became->value));
+it('refuses a yes to a review the stack gave no name', function (): void {
+    expect(anAnswerThatBecame(WhatBecameOfTheChoice::Pending)->takesAYes())->toBeFalse()
+        ->and(static fn(): AReviewedChoice => AReviewedChoice::having(APresetToChoose::named('maximum', ''), anAnswerThatBecame(WhatBecameOfTheChoice::Pending)))->toThrow(ThereIsNothingToAgreeTo::class);
+});
+
+it('refuses a yes to an answer nothing waits on, naming what it became', function (WhatBecameOfTheChoice $became): void {
+    expect(static fn(): AReviewedChoice => AReviewedChoice::having(APresetToChoose::named('maximum', ''), anAnswerThatBecame($became)))
+        ->toThrow(ThereIsNothingToAgreeTo::class, sprintf('says `%s`', $became->value));
 })->with([
     WhatBecameOfTheChoice::Shown,
     WhatBecameOfTheChoice::Recorded,
     WhatBecameOfTheChoice::Rehearsed,
+    WhatBecameOfTheChoice::Unchanged,
     WhatBecameOfTheChoice::Reapplied,
     WhatBecameOfTheChoice::WouldReapply,
 ]);
@@ -80,11 +101,13 @@ it('tells a choice answered with what is in force from one for music and from wh
     $arm = static fn(WhatTheChoiceCameTo $came): string => $came->either(
         inForce: static fn(TheQualityChosen $read): TheWordCarriedOut => new TheWordCarriedOut($read->became()->value),
         forMusic: static fn(AFormatChoiceMade $read): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%s %s %s', $read->format()->format(), $read->became()->value, $read->applied()->saidOnTheScreen())),
+        underway: static fn(Job $job): TheWordCarriedOut => new TheWordCarriedOut($job->shown()),
         met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
     )->said;
 
     expect($arm(WhatTheChoiceCameTo::inForce($chosen)))->toBe('recorded')
         ->and($arm(WhatTheChoiceCameTo::forMusic($made)))->toBe('Lossless rehearsed quality.asked.nothing-asked')
+        ->and($arm(WhatTheChoiceCameTo::underway(Job::named('a-format'))))->toBe('a-format')
         ->and($arm(WhatTheChoiceCameTo::met(Obstacle::of(KindOfObstacle::NotForThisAccount))))->toBe('not_for_this_account');
 });
 

@@ -39,6 +39,7 @@ function everythingAReviewFinds(array $overrides = []): array
             ['what' => 'An account', 'because' => 'The provider asks for one'],
         ],
         'stops' => ['qbittorrent', 'gluetun'],
+        'restarts' => ['jellyfin'],
         'keeps' => ['sabnzbd'],
         'library' => [
             ['service' => 'jellyfin', 'path' => '/media/films', 'host' => '/srv/media/films', 'carried' => true, 'because' => 'It moves with the data'],

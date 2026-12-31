@@ -4,20 +4,26 @@ declare(strict_types=1);
 
 return [
 
-    // What became of the choice. A rehearsal and a held choice each have a
-    // sentence of their own, and neither says the choice was recorded.
+    // What became of the choice. A rehearsal, a review and a choice already
+    // made each have a sentence of their own, and none says it was recorded.
     'became' => [
         'shown' => 'What is chosen now',
         'recorded' => 'Recorded: this is what is chosen now',
         'rehearsed' => 'A rehearsal: nothing has been recorded',
-        'held' => 'Held, not recorded: this machine would have to transcode it in software',
+        'pending' => 'Not chosen yet: this is what it would come to',
+        'unchanged' => 'Already chosen: there was nothing to change',
         'reapplied' => 'The preset was put back over the configuration you edited',
         'would-reapply' => 'A rehearsal: putting the preset back would overwrite the configuration you edited, and nothing has been written',
         'synced' => 'Each curator\'s difference from the preset was recorded and applied',
         'would-sync' => 'A rehearsal: each curator\'s difference from the preset is shown, and nothing has been written',
     ],
-    'held_unexplained' => 'The stack held it without naming a preset that would transcode here.',
-    'confirm' => 'Choose it anyway',
+    'asked_for' => 'What you asked for',
+    'agree' => 'Choose this',
+    'carrying' => [
+        'taken_on' => 'Handing the format to the music service',
+        'ended' => 'Whether it was chosen is not known: the stack has no outcome for it any more. What is chosen now is below.',
+        'moved' => 'Nothing was chosen: what you agreed to has changed. Look at what it would do now.',
+    ],
 
     'customised' => 'The quality configuration was edited by hand. It is left as you set it, and the preset is not in charge of it.',
     'not_put_back' => 'Putting the preset back over your edits is not offered here.',
@@ -32,6 +38,7 @@ return [
         'heading' => 'Music, by format',
         'targets' => 'Aims for :targets',
         'unset' => 'No format is chosen for music.',
+        'replaces' => 'Takes the place of :format',
     ],
 
     'choose' => [
@@ -41,7 +48,7 @@ return [
         'preset' => 'Preset',
         'format' => 'Or a format for music',
         'none_offered' => 'The stack offers none',
-        'act' => 'Choose',
+        'act' => 'See what happens',
     ],
 
     'upgrade' => [

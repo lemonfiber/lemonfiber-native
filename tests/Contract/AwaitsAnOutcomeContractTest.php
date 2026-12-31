@@ -7,6 +7,7 @@ use Modules\Kernel\Api\Stacks;
 use Modules\Operator\Internal\AwaitsAnOutcome;
 use Modules\Operator\Internal\Screens\AskingForHelpHere;
 use Modules\Operator\Internal\Screens\AskingSomebodyIn;
+use Modules\Operator\Internal\Screens\ChoosingHowGood;
 use Modules\Operator\Internal\Screens\ConnectingADeviceForThem;
 use Modules\Operator\Internal\Screens\GivingRoomBack;
 use Modules\Operator\Internal\Screens\GuardingWhileYouWatch;
@@ -64,6 +65,7 @@ use Tests\Support\Fakes\AScreenUnderTheLock;
 const EVERY_SCREEN_FOLLOWING_WORK = [
     AskingForHelpHere::class,
     AskingSomebodyIn::class,
+    ChoosingHowGood::class,
     ConnectingADeviceForThem::class,
     GivingRoomBack::class,
     GuardingWhileYouWatch::class,

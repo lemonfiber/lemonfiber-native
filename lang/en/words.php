@@ -7,4 +7,5 @@ declare(strict_types=1);
 return [
     'something_else' => 'Something this app has no word for',
     'update_to_do_it' => 'This app has to be updated to do this.',
+    'no_yes_to_send' => 'The stack did not say how to agree to this, so nothing can be sent. Ask it again.',
 ];

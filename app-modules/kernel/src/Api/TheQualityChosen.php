@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Kernel\Api;
 
+use Closure;
+
 use function trim;
 
 /**
@@ -23,6 +25,8 @@ final readonly class TheQualityChosen
         private string $changes,
         private TheQualitySyncs $syncs,
         private bool $rehearsed,
+        private AnOffer $offer,
+        private ?APresetInForce $proposed,
     ) {}
 
     /**
@@ -39,7 +43,7 @@ final readonly class TheQualityChosen
         WhatAChoiceMayBeMadeFrom $offered,
         string $changes,
     ): self {
-        return new self($presets, $music, $became, $customised, $offered, trim($changes), TheQualitySyncs::these(), rehearsed: false);
+        return new self($presets, $music, $became, $customised, $offered, trim($changes), TheQualitySyncs::these(), rehearsed: false, offer: AnOffer::none(), proposed: null);
     }
 
     /** What a choice may be made from, in the stack's words. */
@@ -92,7 +96,41 @@ final readonly class TheQualityChosen
     /** The same answer, with each curator's quality sync and whether it was a rehearsal. */
     public function syncing(TheQualitySyncs $syncs, bool $rehearsed): self
     {
-        return new self($this->presets, $this->music, $this->became, $this->customised, $this->offered, $this->changes, $syncs, $rehearsed);
+        return new self($this->presets, $this->music, $this->became, $this->customised, $this->offered, $this->changes, $syncs, $rehearsed, $this->offer, $this->proposed);
+    }
+
+    /** The same answer, reviewing this choice under the name the stack gave the review; what is in force stays what is on record. */
+    public function proposing(APresetInForce $proposed, AnOffer $offer): self
+    {
+        return new self($this->presets, $this->music, $this->became, $this->customised, $this->offered, $this->changes, $this->syncs, $this->rehearsed, $offer, $proposed);
+    }
+
+    /** Whether a yes can follow it: a pending choice whose review the stack named. */
+    public function takesAYes(): bool
+    {
+        return $this->became === WhatBecameOfTheChoice::Pending && $this->offer->wasNamed();
+    }
+
+    /** The name a yes to this review carries back, or none where the stack gave none. */
+    public function offer(): AnOffer
+    {
+        return $this->offer;
+    }
+
+    /**
+     * The choice asked for, where the stack reviewed one and has not recorded it.
+     *
+     * @template TProposed of object
+     * @template TNothing of object
+     *
+     * @param Closure(APresetInForce): TProposed $proposed
+     * @param Closure(): TNothing                $nothing
+     *
+     * @return TProposed|TNothing
+     */
+    public function proposal(Closure $proposed, Closure $nothing): object
+    {
+        return $this->proposed instanceof APresetInForce ? $proposed($this->proposed) : $nothing();
     }
 
     public function syncs(): TheQualitySyncs

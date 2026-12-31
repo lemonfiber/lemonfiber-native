@@ -21,6 +21,9 @@ namespace Modules\Operator\Internal\ViewModels;
  * A staged change whose cost this app has no word for is not offered a yes,
  * and `notOffered` is the catalogue key said in its place.
  *
+ * `wasReadAnew` is a review the stack answered a yes with: nothing was written,
+ * and it is read and agreed to like the first.
+ *
  * `comesTo` is what the change would disturb, drawn before the yes.
  *
  * `consumers` is each service the stack reports a changed credential handed on
@@ -45,5 +48,12 @@ final readonly class WhatAChangeTurnedOutToBe
         /** @var list<AHolderAsShown> */
         public array $consumers,
         public string $notOffered = '',
+        public bool $wasReadAnew = false,
     ) {}
+
+    /** The same review, given in answer to a yes, because what was agreed to had moved. */
+    public function readAnew(): self
+    {
+        return new self($this->went, $this->key, $this->fromSaid, $this->toSaid, $this->holdsNothingYet, $this->costSaid, $this->stanceSaid, $this->mustBeAgreedFirst, $this->holdsWhatWasAsked, $this->canBeAgreedTo, $this->wroteSomething, $this->refusalSaid, $this->comesTo, $this->consumers, $this->notOffered, wasReadAnew: true);
+    }
 }

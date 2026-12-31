@@ -108,6 +108,7 @@ return [
         'rehearse_adopting' => 'Bekijk het overnemen',
         'adopt' => 'Deze wijzigingen overnemen',
         'wire' => 'Verbind de services',
+        'may_restart' => 'Services kunnen hiervoor opnieuw starten, de mediaserver ook. Wie dan kijkt, wordt onderbroken.',
         'services' => 'Services die het verbindt',
         'no_services' => 'Deze machine draait geen service om te verbinden',
         'working' => 'De machine verbindt de services',

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Support\Fakes;
 
-use Modules\Kernel\Api\AHeldChoice;
+use Modules\Kernel\Api\AFormatChoiceMade;
 use Modules\Kernel\Api\APresetToChoose;
+use Modules\Kernel\Api\AReviewedChoice;
 use Modules\Kernel\Api\ChoosingQuality;
+use Modules\Kernel\Api\HowAgreedWorkIsGoing;
+use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
@@ -28,13 +31,18 @@ final class AStackThatChoosesQuality implements ChoosingQuality
 {
     private ?APresetToChoose $chosen = null;
 
-    private ?APresetToChoose $confirmed = null;
+    private ?AReviewedChoice $agreed = null;
+
+    private ?WhatTheChoiceCameTo $afterAYes = null;
+
+    /** @var HowAgreedWorkIsGoing<AFormatChoiceMade>|null */
+    private ?HowAgreedWorkIsGoing $becomes = null;
 
     private int $readings = 0;
 
     private int $choices = 0;
 
-    private int $confirmations = 0;
+    private int $yeses = 0;
 
     private function __construct(
         private readonly WhatWasFoundOfTheQuality $reading,
@@ -53,16 +61,16 @@ final class AStackThatChoosesQuality implements ChoosingQuality
         return new self(WhatWasFoundOfTheQuality::met($why), WhatTheChoiceCameTo::met($why));
     }
 
-    /** The choice last asked for, or nothing where none was. */
+    /** The choice last asked about, or nothing where none was. */
     public function chosen(): ?APresetToChoose
     {
         return $this->chosen;
     }
 
-    /** The held choice last confirmed, or nothing where none was. */
-    public function confirmed(): ?APresetToChoose
+    /** The yes last given, or nothing where none was. */
+    public function agreed(): ?AReviewedChoice
     {
-        return $this->confirmed;
+        return $this->agreed;
     }
 
     /** How many times what is in force was read. */
@@ -71,16 +79,16 @@ final class AStackThatChoosesQuality implements ChoosingQuality
         return $this->readings;
     }
 
-    /** How many choices were asked for, confirmations aside. */
+    /** How many choices were asked about, yeses aside. */
     public function choices(): int
     {
         return $this->choices;
     }
 
-    /** How many held choices were confirmed. */
-    public function confirmations(): int
+    /** How many reviewed choices were agreed to. */
+    public function yeses(): int
     {
-        return $this->confirmations;
+        return $this->yeses;
     }
 
     #[Override]
@@ -92,7 +100,7 @@ final class AStackThatChoosesQuality implements ChoosingQuality
     }
 
     #[Override]
-    public function choose(Stack $stack, Session $session, APresetToChoose $asked): WhatTheChoiceCameTo
+    public function wouldBe(Stack $stack, Session $session, APresetToChoose $asked): WhatTheChoiceCameTo
     {
         $this->chosen = $asked;
         $this->choices++;
@@ -101,11 +109,38 @@ final class AStackThatChoosesQuality implements ChoosingQuality
     }
 
     #[Override]
-    public function confirm(Stack $stack, Session $session, AHeldChoice $agreed): WhatTheChoiceCameTo
+    public function agreedTo(Stack $stack, Session $session, AReviewedChoice $agreed): WhatTheChoiceCameTo
     {
-        $this->confirmed = $agreed->asked();
-        $this->confirmations++;
+        $this->agreed = $agreed;
+        $this->yeses++;
 
-        return $this->answer;
+        return $this->afterAYes ?? $this->answer;
+    }
+
+    /** @return HowAgreedWorkIsGoing<AFormatChoiceMade> */
+    #[Override]
+    public function whatBecameOf(Stack $stack, Session $session, Job $job): HowAgreedWorkIsGoing
+    {
+        return $this->becomes ?? HowAgreedWorkIsGoing::stillRunning();
+    }
+
+    /** The same stack, which answers a yes with this rather than with its review. */
+    public function answeringAYesWith(WhatTheChoiceCameTo $came): self
+    {
+        $this->afterAYes = $came;
+
+        return $this;
+    }
+
+    /**
+     * The same stack, whose choice taken on as a job comes to this when it is asked after.
+     *
+     * @param HowAgreedWorkIsGoing<AFormatChoiceMade> $becomes
+     */
+    public function thenBecomes(HowAgreedWorkIsGoing $becomes): self
+    {
+        $this->becomes = $becomes;
+
+        return $this;
     }
 }

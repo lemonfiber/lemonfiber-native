@@ -41,7 +41,7 @@ final readonly class HowALandingReads
     /** The stack finished, and the change came to this. */
     public function made(string $key, WhereTheChangeStands $stands): HowTheLandingWent
     {
-        return new HowTheLandingWent(WhereTheWorkStands::answered(), $key, new HowAChangeReads()->stands($stands), null);
+        return new HowTheLandingWent(WhereTheWorkStands::answered(), $key, new HowAChangeReads()->afterAYes($stands), null);
     }
 
     /** The stack has no outcome for the change, so whether it was made is not known. */

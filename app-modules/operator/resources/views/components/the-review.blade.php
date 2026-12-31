@@ -1,5 +1,11 @@
 {{-- One setting open for changing through the stack's review: what it would come to, agreeing to it, waiting for the downloads, or leaving it. --}}
 @if ($proposal !== null && $proposal->went->cameBack())
+    @if ($proposal->wasReadAnew)
+        {{-- The answer to a yes: nothing was written, and this review is read like the first. --}}
+        <x-design::notice>
+            <x-design::body>{{ __('config.read_anew') }}</x-design::body>
+        </x-design::notice>
+    @endif
     {{-- What the stack said this would come to, before
          anything is agreed to. The difference and not just
          the new value: somebody deciding is deciding between

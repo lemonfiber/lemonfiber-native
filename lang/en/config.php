@@ -63,6 +63,7 @@ return [
         'ended' => 'Whether the change was made is not known: the stack has no outcome for it any more. Open the setting again to see what it holds now.',
         'moved' => 'The change was not made: what it was agreed against has moved. Ask what it would do now.',
     ],
+    'read_anew' => 'Nothing was written: what this would do has changed since you agreed. Read it again before you agree.',
     'agree' => 'Make this change',
     'never_mind' => 'Leave it',
     'change_this' => 'Change this',
@@ -92,6 +93,8 @@ return [
         'in_its_words' => ':words',
         'heading' => 'On the machine',
         'stops' => 'It stops :service.',
+        'restarts' => 'It stops :service and starts it again.',
+        'cuts_off' => 'Where the media server is among these, whoever is watching is cut off.',
         'keeps' => 'It leaves this as it is: :what.',
         'interrupts' => [
             'usenet' => 'It interrupts :name, :progress% down over Usenet.',

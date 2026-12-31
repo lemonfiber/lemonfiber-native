@@ -77,4 +77,7 @@ enum QualityField: string implements NamesAWireField
 
     /** A profile's cutoff score. */
     case Cutoff = 'cutoff';
+
+    /** The choice asked for, on a review that waits on a yes. */
+    case Proposed = 'proposed';
 }

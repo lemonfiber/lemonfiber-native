@@ -34,7 +34,7 @@ final readonly class HowWhatAChangeComesToReads
             $lines[] = $this->line('config.findings.stops', ['service' => $service->named()], aside: false);
         }
 
-        array_push($lines, ...$this->interrupted($comesTo));
+        array_push($lines, ...$this->startedAgain($comesTo), ...$this->interrupted($comesTo));
 
         foreach ($comesTo->libraries as $library) {
             $lines[] = $this->line($library->carried ? 'config.findings.library_carried' : 'config.findings.library_not_carried', ['service' => $library->service, 'path' => $library->path], aside: false);
@@ -60,6 +60,22 @@ final readonly class HowWhatAChangeComesToReads
         }
 
         return new WhatAChangeComesToAsShown($lines, interrupts: $comesTo->interrupts !== [], opens: $this->opens($comesTo), untold: $comesTo->unsaid !== []);
+    }
+
+    /**
+     * Each running service it stops and starts again, and what that means for whoever is watching.
+     *
+     * @return list<ALineOfWhatAChangeComesTo>
+     */
+    private function startedAgain(WhatAChangeComesTo $comesTo): array
+    {
+        $lines = [];
+
+        foreach ($comesTo->restarts as $service) {
+            $lines[] = $this->line('config.findings.restarts', ['service' => $service->named()], aside: false);
+        }
+
+        return [...$lines, ...($comesTo->stops === [] && $lines === [] ? [] : [$this->line('config.findings.cuts_off', [], aside: true)])];
     }
 
     /**

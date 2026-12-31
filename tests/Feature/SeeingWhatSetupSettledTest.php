@@ -18,12 +18,14 @@ use Modules\Kernel\Api\WhoPutItThere;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\WhatThisStackWasSetUpWith;
 use Native\Mobile\Edge\CallbackRegistry;
+use Tests\Support\AReviewAgreedTo;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Catalogue;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatIsSet;
 use Tests\Support\Fakes\AStackThatSaysWhatSetupSettled;
+use Tests\Support\Fakes\AStackToldToChangeSomething;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheHealthScreenOfTheLoft;
 use Tests\Support\TheSettingsOfTheLoft;
@@ -99,7 +101,7 @@ it('says on the settings, above the listing and on the frame after it, what setu
 
 it('reads what setup settled again on the settings after asking again, and after a change is agreed to', function (): void {
     $settled = AStackThatSaysWhatSetupSettled::setUp();
-    $screen = TheSettingsOfTheLoft::screen(AStackThatIsSet::to(Settings::of(Setting::called('LIBRARY_PATH', WhatASettingHolds::shown('/data/media'), WhoPutItThere::bundled()))), settled: $settled);
+    $screen = TheSettingsOfTheLoft::screen(AStackThatIsSet::to(Settings::of(Setting::called('LIBRARY_PATH', WhatASettingHolds::shown('/data/media'), WhoPutItThere::bundled()))), AStackToldToChangeSomething::saying(AReviewAgreedTo::review('LIBRARY_PATH', '/data/media')), settled: $settled);
     WhatTheDeviceWouldDraw::onTheSecondFrame($screen);
 
     $screen->again();
@@ -108,6 +110,7 @@ it('reads what setup settled again on the settings after asking again, and after
     expect($settled->askings())->toBe(2);
 
     $screen->change('LIBRARY_PATH');
+    $screen->wouldBe('LIBRARY_PATH');
     $screen->agree('LIBRARY_PATH');
     WhatTheDeviceWouldDraw::onTheSecondFrame($screen);
 

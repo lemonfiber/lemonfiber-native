@@ -11,6 +11,7 @@ use function is_string;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\ConfigEnvelope;
+use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\ProposedChange;
 use Modules\Kernel\Api\Setting;
@@ -24,6 +25,7 @@ use Modules\Kernel\Api\WhoPutItThere;
 use Modules\Sdk\Api\Fields\ConfigField;
 use Modules\Sdk\Internal\Attributions;
 use Modules\Sdk\Internal\InTheOrderSent;
+use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheHoldersRead;
 use Modules\Sdk\Internal\TheWord;
@@ -95,7 +97,8 @@ final readonly class Dials
             ? WhereTheChangeStands::blocked($change, self::text($review, WireField::Refusal), $comesTo)
             : WhereTheChangeStands::at($change, $stance, $comesTo);
 
-        return $stands->handedOnTo(self::consumers($data));
+        return $stands->handedOnTo(self::consumers($data))
+            ->offering(AnOffer::named(Optional::text($review, WireField::Offer, SettingIsUnreadable::missing(WireField::Offer))));
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\ADownloadItWouldInterrupt;
 use Modules\Kernel\Api\AHolderReached;
+use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\HowADownloadComes;
 use Modules\Kernel\Api\HowAgreedWorkIsGoing;
@@ -29,7 +30,7 @@ use Tests\Support\WhatTheDeviceWouldDraw;
 /** The Usenet login's user, changed from one account to another. */
 function theUsenetUserChanged(Stance $stance, WhatAChangeComesTo $comesTo): WhereTheChangeStands
 {
-    return WhereTheChangeStands::at(ProposedChange::of('USENET_USER', 'household-2', WhatItHoldsNow::shown('household'), Cost::Consequential), $stance, $comesTo);
+    return WhereTheChangeStands::at(ProposedChange::of('USENET_USER', 'household-2', WhatItHoldsNow::shown('household'), Cost::Consequential), $stance, $comesTo)->offering(AnOffer::named('what-was-read'));
 }
 
 /** Each client the stack reports the changed login handed on to: one given it, one still to be, and one not. */

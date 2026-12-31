@@ -8,6 +8,7 @@ use function array_keys;
 
 use Closure;
 use Modules\Kernel\Api\Adjusting;
+use Modules\Kernel\Api\ASettingAgreed;
 use Modules\Kernel\Api\ASettingChange;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Obstacle;
@@ -72,6 +73,12 @@ trait ProposesAChange
     /** Where the proposal stands, once one has been put to the stack. */
     public ?WhatAChangeTurnedOutToBe $proposed = null;
 
+    /** The change last put to the stack, as it was typed then; `public` so it is kept from one frame to the next. */
+    public ?WhatToSet $lastPut = null;
+
+    /** The review that waits on a yes, with the value it is of; none where none does. `public` for the reason above. */
+    public ?ASettingAgreed $reviewed = null;
+
     /**
      * Which setting is open for changing, or nothing.
      *
@@ -99,6 +106,7 @@ trait ProposesAChange
         $this->changing = $key;
         $this->typed = $seed;
         $this->proposed = null;
+        $this->reviewed = null;
     }
 
     /** Close the open setting without asking the stack anything. */
@@ -108,6 +116,7 @@ trait ProposesAChange
         $this->changing = null;
         $this->typed = null;
         $this->proposed = null;
+        $this->reviewed = null;
     }
 
     /**
@@ -131,16 +140,29 @@ trait ProposesAChange
             return;
         }
 
-        $this->proposed = $this->put($key, static fn(
-            Adjusting $adjusting,
-            Stack $stack,
-            Session $session,
-            WhatToSet $asked,
-        ): WhatTheStackMadeOfIt => $adjusting->wouldBe($stack, $session, $asked));
+        $typed = $this->typed;
+
+        if ($typed === null || ! $this->isOpen($key)) {
+            $this->proposed = new HowAChangeReads()->nothingOpen();
+
+            return;
+        }
+
+        $asked = WhatToSet::to($key, $typed);
+        $this->lastPut = $asked;
+        $this->proposed = $this->put(
+            $key,
+            static fn(Adjusting $adjusting, Stack $stack, Session $session): WhatTheStackMadeOfIt => $adjusting->wouldBe($stack, $session, $asked),
+            new HowAChangeReads()->stands(...),
+        );
     }
 
     /**
      * Set it, having been shown what that would come to.
+     *
+     * What is sent is the value that was reviewed, whatever the field holds by
+     * now, and a review is spent by the yes it is given to. Where the stack
+     * answers with its review anew, that one waits on a yes of its own.
      *
      * The listing is dropped afterwards rather than patched: what the stack
      * now holds is the stack's to say, and a screen editing its own copy of
@@ -163,15 +185,21 @@ trait ProposesAChange
             return;
         }
 
+        $agreed = $this->reviewed;
+
+        if (! $agreed instanceof ASettingAgreed || $agreed->asked()->key !== $key || ! $this->isOpen($key)) {
+            $this->proposed = new HowAChangeReads()->nothingOpen();
+
+            return;
+        }
+
         $waits = WhetherToWait::tryFrom($letting) ?? WhetherToWait::GoAheadNow;
-        $this->proposed = $this->put($key, static fn(
-            Adjusting $adjusting,
-            Stack $stack,
-            Session $session,
-            WhatToSet $asked,
-        ): WhatTheStackMadeOfIt => $waits->waits()
-            ? $adjusting->agreedToOnceLanded($stack, $session, $asked)->either(started: WhatTheStackMadeOfIt::underway(...), met: WhatTheStackMadeOfIt::refused(...))
-            : $adjusting->agreedTo($stack, $session, $asked), $waits);
+        $this->proposed = $this->put(
+            $key,
+            static fn(Adjusting $adjusting, Stack $stack, Session $session): WhatTheStackMadeOfIt => $adjusting->agreedTo($stack, $session, $agreed, $waits),
+            new HowAChangeReads()->afterAYes(...),
+            $waits,
+        );
         $this->readAgainAfterAChange();
     }
 
@@ -247,6 +275,21 @@ trait ProposesAChange
         }
     }
 
+    /**
+     * Hold this review for a yes where it is of the setting open and of the value last put, and takes one.
+     *
+     * A review already waiting on a yes is kept, so an earlier change
+     * that ends meanwhile takes no yes away.
+     */
+    protected function mayBeAgreedTo(WhereTheChangeStands $stands): void
+    {
+        $asked = $this->lastPut;
+
+        if (! $this->reviewed instanceof ASettingAgreed && $asked instanceof WhatToSet && $asked->key === $this->changing && $stands->change->key === $asked->key && $stands->takesAYes()) {
+            $this->reviewed = ASettingAgreed::having($asked, $stands);
+        }
+    }
+
     /** Whether this key is the one open, and both it and the name it is kept under may be changed, asked at the moment it is put. */
     private function mayBePut(string $key, string $named): bool
     {
@@ -265,40 +308,34 @@ trait ProposesAChange
         return array_keys($moved) === [$named];
     }
 
+    /** Whether this key is the one open and may be changed, asked at the moment something is put to the stack. */
+    private function isOpen(string $key): bool
+    {
+        return $this->changing === $key && $this->mayBeChanged($key);
+    }
+
     /**
      * The one path to the stack that both asking and agreeing take.
      *
-     * **The key is the caller's and is checked against the open one.** Every
-     * control on this screen sits inside the listing, so each one names the
-     * row it acts on — a tap that did not would be reaching for whichever
-     * setting the screen happened to have open, which on a list is the wrong
-     * row as often as the right one. Disagreeing with what is open means the
-     * tap came from a row that is not the one being changed, and nothing is
-     * put to the stack.
+     * The review a yes was waiting on is let go of first, so no yes is given
+     * twice; whatever review comes back takes its place.
      *
-     * @param Closure(Adjusting, Stack, Session, WhatToSet): WhatTheStackMadeOfIt $asking
+     * @param Closure(Adjusting, Stack, Session): WhatTheStackMadeOfIt        $asking
+     * @param Closure(WhereTheChangeStands): WhatAChangeTurnedOutToBe $reads
      */
-    private function put(string $key, Closure $asking, WhetherToWait $letting = WhetherToWait::GoAheadNow): WhatAChangeTurnedOutToBe
+    private function put(string $key, Closure $asking, Closure $reads, WhetherToWait $letting = WhetherToWait::GoAheadNow): WhatAChangeTurnedOutToBe
     {
-        $typed = $this->typed;
-
-        if ($this->changing !== $key || $typed === null || ! $this->mayBeChanged($key)) {
-            return new HowAChangeReads()->nothingOpen();
-        }
-
+        $this->reviewed = null;
         $this->putAwayWhatEnded();
         $stack = $this->stack();
-        $asked = WhatToSet::to($key, $typed);
 
         return $this->storage->resume($stack->id())->either(
-            held: fn(Session $session): WhatAChangeTurnedOutToBe => $asking(
-                $this->adjusting,
-                $stack,
-                $session,
-                $asked,
-            )->either(
-                said: static fn(WhereTheChangeStands $stands): WhatAChangeTurnedOutToBe
-                    => new HowAChangeReads()->stands($stands),
+            held: fn(Session $session): WhatAChangeTurnedOutToBe => $asking($this->adjusting, $stack, $session)->either(
+                said: function (WhereTheChangeStands $stands) use ($reads): WhatAChangeTurnedOutToBe {
+                    $this->mayBeAgreedTo($stands);
+
+                    return $reads($stands);
+                },
                 refused: function (Obstacle $why) use ($stack, $session): WhatAChangeTurnedOutToBe {
                     $this->letGoOfTheSession($why, $stack, $session);
 

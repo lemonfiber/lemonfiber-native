@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Kernel\Api\AClientThatDidNotSay;
 use Modules\Kernel\Api\ADownloadItWouldInterrupt;
 use Modules\Kernel\Api\AJobFollowed;
+use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\Form;
@@ -106,7 +107,7 @@ function aChangeThatInterruptsAFilm(): WhereTheChangeStands
         ProposedChange::of('LIBRARY_PATH', '/data/films', WhatItHoldsNow::shown('/data/media'), Cost::Consequential),
         Stance::Pending,
         WhatAChangeComesTo::nothing()->interrupting(ADownloadItWouldInterrupt::of('A film', HowADownloadComes::Torrent, 40)),
-    );
+    )->offering(AnOffer::named('what-was-read'));
 }
 
 /** The settings screen with the library path open and a new one typed, asked what the change would come to. */
@@ -430,8 +431,7 @@ it('puts away what a change came to once the setting is asked about again', func
 
 it('says what stood in the way where the waiting could not be started or followed', function (): void {
     $why = Obstacle::of(KindOfObstacle::StackDidNotAnswer);
-    $refused = aChangeAskedAbout(AStackToldToChangeSomething::met($why));
-    $refused->__syncProperty('typed', '/data/films');
+    $refused = aChangeAskedAbout(AStackToldToChangeSomething::saying(aChangeThatInterruptsAFilm())->answeringAYesWith($why));
     $refused->agree('LIBRARY_PATH', 'for_the_downloads');
 
     $adjusting = AStackToldToChangeSomething::saying(aChangeThatInterruptsAFilm());
@@ -447,22 +447,43 @@ it('says what stood in the way where the waiting could not be started or followe
         ->and($followed->proposalFor('LIBRARY_PATH')?->went->cameBack())->toBeFalse();
 });
 
-it('waits on nothing where what is let finish is not the setting open or nothing was typed into it', function (string $key, ?string $typed): void {
+it('waits on nothing where what is let finish is not the setting that was reviewed', function (): void {
     $adjusting = AStackToldToChangeSomething::saying(aChangeThatInterruptsAFilm());
     $screen = aChangeAskedAbout($adjusting);
-    $screen->__syncProperty('typed', $typed);
 
-    $screen->agree($key, 'for_the_downloads');
+    $screen->agree('BIND', 'for_the_downloads');
 
     expect($adjusting->landings())->toBe(0)
         ->and($adjusting->writes())->toBe(0)
         ->and($screen->awaitsAnOutcome())->toBeFalse()
         ->and($screen->proposed?->key)->toBe('')
         ->and($screen->proposed?->went->cameBack())->toBeTrue();
-})->with([
-    'another setting' => ['BIND', '/data/films'],
-    'nothing typed' => ['LIBRARY_PATH', null],
-]);
+});
+
+it('keeps the yes to a later review while an earlier change lands, and waits on one to a landing whose review had moved', function (): void {
+    $adjusting = AStackToldToChangeSomething::saying(aChangeThatInterruptsAFilm());
+    $screen = aChangeAskedAbout($adjusting);
+    $screen->agree('LIBRARY_PATH', 'for_the_downloads');
+    $screen->change('LIBRARY_PATH');
+    $screen->__syncProperty('typed', '/data/series');
+    $screen->wouldBe('LIBRARY_PATH');
+    $adjusting->thenBecomes(HowAgreedWorkIsGoing::done(aChangeThatInterruptsAFilm()->offering(AnOffer::named('read-anew'))));
+    $screen->whileItRuns();
+    $screen->agree('LIBRARY_PATH', 'go_ahead_now');
+
+    expect($adjusting->agreed()?->asked()->value)->toBe('/data/series')
+        ->and($adjusting->agreed()?->offer())->toEqual(AnOffer::named('what-was-read'));
+
+    $again = AStackToldToChangeSomething::saying(aChangeThatInterruptsAFilm())->thenBecomes(HowAgreedWorkIsGoing::done(aChangeThatInterruptsAFilm()->offering(AnOffer::named('read-anew'))));
+    $landed = aChangeAskedAbout($again);
+    $landed->agree('LIBRARY_PATH', 'for_the_downloads');
+    $landed->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($landed);
+    $landed->agree('LIBRARY_PATH', 'go_ahead_now');
+
+    expect($drawn->said())->toContain(__('config.read_anew'))
+        ->and($again->agreed()?->offer())->toEqual(AnOffer::named('read-anew'));
+});
 
 it('stops waiting and says the session ended where it went while the downloads land, and asks after nothing once nothing waits', function (): void {
     $keychain = AKeychainInMemory::working();
@@ -541,7 +562,7 @@ it('sends an update as interrupting where only a silent client may be interrupte
 });
 
 it('names a silent client a change stops, and offers letting it finish beside going ahead', function (): void {
-    $review = WhereTheChangeStands::at(ProposedChange::of('LIBRARY_PATH', '/data/films', WhatItHoldsNow::shown('/data/media'), Cost::Consequential), Stance::Pending, WhatAChangeComesTo::nothing()->interruptingUntold(AClientThatDidNotSay::because(ServiceId::called('sabnzbd'), WhyAClientDidNotSay::Silent)));
+    $review = WhereTheChangeStands::at(ProposedChange::of('LIBRARY_PATH', '/data/films', WhatItHoldsNow::shown('/data/media'), Cost::Consequential), Stance::Pending, WhatAChangeComesTo::nothing()->interruptingUntold(AClientThatDidNotSay::because(ServiceId::called('sabnzbd'), WhyAClientDidNotSay::Silent)))->offering(AnOffer::named('what-was-read'));
     $drawn = WhatTheDeviceWouldDraw::by(aChangeAskedAbout(AStackToldToChangeSomething::saying($review)));
 
     expect($drawn->said())->toContain(__('health.coming.unsaid.silent', ['service' => 'sabnzbd']), __('health.coming.interrupts_untold'))

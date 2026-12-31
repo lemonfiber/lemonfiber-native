@@ -9,7 +9,6 @@ use Modules\Kernel\Api\AFormatInForce;
 use Modules\Kernel\Api\APresetInForce;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\TheQualityChosen;
-use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatBecameOfTheChoice;
 use Modules\Kernel\Api\WordsToChooseFrom;
 use Modules\Operator\Internal\ViewModels\AFormatAsShown;
@@ -24,12 +23,9 @@ use Modules\Operator\Internal\ViewModels\TheQualityTurnedOutToBe;
  * `F2`: data in, view model out. Every word is handed on as the stack wrote
  * it; nothing here names a preset or works out a size.
  *
- * **Why a choice was held is what the stack said of the presets it held.**
- * The stack holds a choice because this machine would transcode it in
- * software, and says so per preset with `needs_transcoding_here` and what
- * playing it costs. Those sentences are the reason, and they are carried only
- * on a held answer: on any other, a preset that transcodes here is a caution
- * on its own row rather than a reason for anything.
+ * **What was asked for is apart from what is in force.** A reviewed choice is
+ * carried as the proposal, with what playing it costs here, and the presets in
+ * force stay the ones on record until the stack says otherwise.
  */
 final readonly class HowTheQualityReads
 {
@@ -43,28 +39,27 @@ final readonly class HowTheQualityReads
     public function this(TheQualityChosen $chosen): TheQualityTurnedOutToBe
     {
         $presets = [];
-        $held = [];
 
         foreach ($chosen->presets() as $preset) {
             $presets[] = $this->preset($preset);
-
-            if ($preset->transcodesHere()) {
-                $held[] = $preset->transcoding();
-            }
         }
 
-        return new TheQualityTurnedOutToBe(
+        $shown = new TheQualityTurnedOutToBe(
             went: HowTheReadingWent::itCameBack(),
             presets: $presets,
             music: $chosen->music()->either(set: $this->format(...), unset: AFormatAsShown::none(...)),
             becameSaid: $chosen->became()->saidOnTheScreen(),
-            heldBecause: $chosen->became() === WhatBecameOfTheChoice::Held ? $held : [],
             customised: $chosen->customised(),
             offeredPresets: $this->words($chosen->offered()->presets()),
             offeredFormats: $this->words($chosen->offered()->formats()),
             offeredKinds: $this->words($chosen->offered()->kinds()),
             changes: $chosen->changes(),
-            notOffered: $chosen->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
+            notOffered: $this->notOffered($chosen),
+        );
+
+        return $chosen->proposal(
+            proposed: fn(APresetInForce $asked): TheQualityTurnedOutToBe => $shown->proposing($this->preset($asked)),
+            nothing: static fn(): TheQualityTurnedOutToBe => $shown,
         );
     }
 
@@ -83,8 +78,33 @@ final readonly class HowTheQualityReads
             appliedSaid: $made->applied()->saidOnTheScreen(),
             detail: $made->applied()->detail(),
             changes: $made->changes(),
-            notOffered: $made->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
+            notOffered: $this->notOffered($made),
+            replaces: $made->replaces()->either(set: $this->format(...), unset: AFormatAsShown::none(...))->format,
         );
+    }
+
+    /** What a choice came to where a yes was given: the review anew where what was agreed to had moved. */
+    public function afterAYes(TheQualityChosen $chosen): TheQualityTurnedOutToBe
+    {
+        $shown = $this->this($chosen);
+
+        return $chosen->became() === WhatBecameOfTheChoice::Pending ? $shown->readAnew() : $shown;
+    }
+
+    /** What choosing a format came to where a yes was given, for {@see self::afterAYes()}'s reason. */
+    public function musicAfterAYes(AFormatChoiceMade $made): AFormatChoiceAsShown
+    {
+        $shown = $this->music($made);
+
+        return $made->became() === WhatBecameOfTheChoice::Pending ? $shown->readAnew() : $shown;
+    }
+
+    /** Why no yes is offered: a word this app does not know, or a pending review the stack gave no name. */
+    private function notOffered(TheQualityChosen|AFormatChoiceMade $answered): string
+    {
+        return $answered->isOffered() && $answered->became() !== WhatBecameOfTheChoice::Pending
+            ? ''
+            : new WhyNoYesIsOffered()->of($answered->isOffered(), $answered->offer());
     }
 
     /** One preset in force, as the row that draws it. */
@@ -138,7 +158,6 @@ final readonly class HowTheQualityReads
             presets: [],
             music: AFormatAsShown::none(),
             becameSaid: '',
-            heldBecause: [],
             customised: false,
             offeredPresets: [],
             offeredFormats: [],

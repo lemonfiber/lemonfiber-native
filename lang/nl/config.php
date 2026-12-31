@@ -50,6 +50,7 @@ return [
         'ended' => 'Of de wijziging is doorgevoerd, is niet bekend: de stack heeft er geen uitkomst meer van. Open de instelling opnieuw om te zien wat er nu in staat.',
         'moved' => 'De wijziging is niet doorgevoerd: waar hij tegen was afgesproken is veranderd. Vraag wat hij nu zou doen.',
     ],
+    'read_anew' => 'Er is niets geschreven: wat dit zou doen is veranderd sinds je instemde. Lees het opnieuw voordat je instemt.',
     'agree' => 'Deze wijziging doorvoeren',
     'never_mind' => 'Laat het',
     'change_this' => 'Dit wijzigen',
@@ -79,6 +80,8 @@ return [
         'in_its_words' => ':words',
         'heading' => 'Op de machine',
         'stops' => 'Het stopt :service.',
+        'restarts' => 'Het stopt :service en start die weer.',
+        'cuts_off' => 'Zit de mediaserver hierbij, dan wordt het kijken van iedereen onderbroken.',
         'keeps' => 'Dit laat het zoals het is: :what.',
         'interrupts' => [
             'usenet' => 'Het onderbreekt :name, voor :progress% binnen via Usenet.',

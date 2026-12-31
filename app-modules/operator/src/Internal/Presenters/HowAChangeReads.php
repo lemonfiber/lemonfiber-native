@@ -6,6 +6,7 @@ namespace Modules\Operator\Internal\Presenters;
 
 use Modules\Kernel\Api\HowFarAHolderWasReached;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\Stance;
 use Modules\Kernel\Api\TheHoldersReached;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhatAChangeComesTo;
@@ -24,6 +25,14 @@ use Modules\Operator\Internal\ViewModels\WhatAChangeTurnedOutToBe;
  */
 final readonly class HowAChangeReads
 {
+    /** What a yes came to: the change where it was made, and the review anew where what was agreed to had moved. */
+    public function afterAYes(WhereTheChangeStands $stands): WhatAChangeTurnedOutToBe
+    {
+        $shown = $this->stands($stands);
+
+        return $stands->stance === Stance::Pending ? $shown->readAnew() : $shown;
+    }
+
     public function stands(WhereTheChangeStands $stands): WhatAChangeTurnedOutToBe
     {
         return $stands->change->from->either(
@@ -72,12 +81,12 @@ final readonly class HowAChangeReads
             stanceSaid: $stands->stance->saidOnTheScreen(),
             mustBeAgreedFirst: $stands->change->cost->mustBeAgreedFirst(),
             holdsWhatWasAsked: $stands->stance->holdsWhatWasAsked(),
-            canBeAgreedTo: $stands->stance->canBeAgreedTo() && $stands->change->isOffered(),
+            canBeAgreedTo: $stands->takesAYes(),
             wroteSomething: $stands->stance->wroteSomething(),
             refusalSaid: $stands->why(),
             comesTo: new HowWhatAChangeComesToReads()->in($stands->comesTo),
             consumers: $this->consumers($stands->consumers()),
-            notOffered: $stands->stance->canBeAgreedTo() && ! $stands->change->isOffered() ? TheWordsForSomethingElse::NOT_OFFERED : '',
+            notOffered: $stands->stance->canBeAgreedTo() ? new WhyNoYesIsOffered()->of($stands->change->isOffered(), $stands->offer()) : '',
         );
     }
 

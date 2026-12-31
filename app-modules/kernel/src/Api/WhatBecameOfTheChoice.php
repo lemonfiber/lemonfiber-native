@@ -9,10 +9,11 @@ use function sprintf;
 /**
  * What the stack did with a quality choice, in its own word for it.
  *
- * *Held* and *rehearsed* are the two that write nothing and could be read as
- * if they had: a held choice waits on a confirmation, and a rehearsed one is
- * what a choice would come to. Each has a sentence of its own, and neither is
- * *recorded*'s. It decides whether the yes to a held choice is offered.
+ * *Pending*, *unchanged* and *rehearsed* write nothing and could be read as if
+ * they had: a pending choice waits on a yes, an unchanged one is already on
+ * record, and a rehearsed one is what a choice would come to. Each has a
+ * sentence of its own, and none is *recorded*'s. It decides whether the yes to
+ * a reviewed choice is offered.
  */
 #[DecidesAnAct]
 enum WhatBecameOfTheChoice: string implements AWordFromTheStack
@@ -26,8 +27,11 @@ enum WhatBecameOfTheChoice: string implements AWordFromTheStack
     /** The choice would be recorded, and this was a rehearsal, so it was not. */
     case Rehearsed = 'rehearsed';
 
-    /** The choice needs transcoding this machine cannot do well, so it waits on a confirmation. */
-    case Held = 'held';
+    /** The choice was reviewed and nothing was written, so it waits on a yes. */
+    case Pending = 'pending';
+
+    /** The choice is the one already on record, so there was nothing to write. */
+    case Unchanged = 'unchanged';
 
     /** The recorded preset was put back over a hand-edited configuration. */
     case Reapplied = 'reapplied';
@@ -49,7 +53,7 @@ enum WhatBecameOfTheChoice: string implements AWordFromTheStack
     {
         return match ($this) {
             self::Something => TheWordsForSomethingElse::SAID,
-            self::Shown, self::Recorded, self::Rehearsed, self::Held, self::Reapplied, self::WouldReapply, self::Synced, self::WouldSync => sprintf('quality.became.%s', $this->value),
+            self::Shown, self::Recorded, self::Rehearsed, self::Pending, self::Unchanged, self::Reapplied, self::WouldReapply, self::Synced, self::WouldSync => sprintf('quality.became.%s', $this->value),
         };
     }
 }

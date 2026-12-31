@@ -16,6 +16,7 @@ use Lemonfiber\Sdk\Generated\ConfigSetAction;
 use Lemonfiber\Sdk\Generated\Kind;
 use Lemonfiber\Sdk\UnrecognisedWord;
 use Modules\Kernel\Api\Adjusting;
+use Modules\Kernel\Api\ASettingAgreed;
 use Modules\Kernel\Api\Entropy;
 use Modules\Kernel\Api\HowAgreedWorkIsGoing;
 use Modules\Kernel\Api\IdempotencyKey;
@@ -24,11 +25,12 @@ use Modules\Kernel\Api\JobHasNoName;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\SettingIsUnnamed;
 use Modules\Kernel\Api\Stack;
-use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatTheStackMadeOfIt;
 use Modules\Kernel\Api\WhatToSet;
 use Modules\Kernel\Api\WhereTheChangeStands;
+use Modules\Kernel\Api\WhetherToWait;
 use Modules\Sdk\Internal\GatedClient;
+use Modules\Sdk\Internal\Quoted;
 use Modules\Sdk\Internal\WhatARefusalMeant;
 use Modules\Sdk\Internal\WhoseYes;
 use Modules\Sdk\Internal\WhyItEnded;
@@ -36,12 +38,9 @@ use Modules\Sdk\Internal\WhyItEnded;
 /**
  * {@see Adjusting}, answered by asking the stack.
  *
- * **One action, two calls, and the difference is the `agreed` argument.** The
- * core reads the same `config-set` unconfirmed as a review and confirmed as a
- * write, so both methods here reach the same name and differ by one value —
- * which is exactly why the port has two methods rather than one with a flag.
- * The flag exists; it is spelled once, in a named private method, and no
- * caller ever holds it.
+ * **One action, two calls, and the difference is the `offer`.** Without one the
+ * stack answers with its review and writes nothing. The name that review carried
+ * is the yes, and only {@see ASettingAgreed} holds one.
  */
 final readonly class Adjustments implements Adjusting
 {
@@ -49,27 +48,14 @@ final readonly class Adjustments implements Adjusting
 
     public function wouldBe(Stack $stack, Session $session, WhatToSet $asked): WhatTheStackMadeOfIt
     {
-        return $this->asking($stack, $session, $asked, agreed: false);
+        return $this->sent($stack, $session, new ConfigSetAction(key: $asked->key, value: $asked->value)->rehearsed(), WhoseYes::Nobodys);
     }
 
-    public function agreedTo(Stack $stack, Session $session, WhatToSet $asked): WhatTheStackMadeOfIt
+    public function agreedTo(Stack $stack, Session $session, ASettingAgreed $agreed, WhetherToWait $letting): WhatTheStackMadeOfIt
     {
-        return $this->asking($stack, $session, $asked, agreed: true);
-    }
+        $asked = $agreed->asked();
 
-    public function agreedToOnceLanded(Stack $stack, Session $session, WhatToSet $asked): Underway
-    {
-        try {
-            return Underway::as(Handles::in(GatedClient::of($this->clients, $stack, $session)->act(
-                new ConfigSetAction(wait: true, key: $asked->key, value: $asked->value, confirm: true),
-                IdempotencyKey::from($this->entropy->nonce())->sent(),
-                WhoseYes::APersons,
-            )));
-        } catch (CertificateWasRefused|RequestFailed $why) {
-            return Underway::met(WhatARefusalMeant::obstacle($why));
-        } catch (ApiVersionMismatch|Unreachable|TheStackDoesNotOfferIt|UnreadableResponse|UnexpectedKind|HandleIsUnreadable|JobHasNoName $why) {
-            return Underway::met($this->clients->whatStoodInTheWay($stack, $why));
-        }
+        return $this->sent($stack, $session, new ConfigSetAction(wait: $letting->waits(), key: $asked->key, value: $asked->value, offer: Quoted::offer($agreed->offer())), WhoseYes::APersons);
     }
 
     /** @return HowAgreedWorkIsGoing<WhereTheChangeStands> */
@@ -102,39 +88,21 @@ final readonly class Adjustments implements Adjusting
         }
     }
 
-    /**
-     * The one call both methods make.
-     *
-     * The reading is sent as a rehearsal: without a yes alone, the stack
-     * writes a setting it counts as cheap.
-     *
-     * `agreed` is a named argument at both call sites above and never a
-     * positional one, which is the whole protection: the two lines that decide
-     * whether somebody's stack is written to read as `agreed: false` and
-     * `agreed: true` rather than as `false` and `true` at the end of an
-     * argument list.
-     */
-    private function asking(
-        Stack $stack,
-        Session $session,
-        WhatToSet $asked,
-        bool $agreed,
-    ): WhatTheStackMadeOfIt {
-        $client = GatedClient::of($this->clients, $stack, $session);
-        $change = new ConfigSetAction(key: $asked->key, value: $asked->value, confirm: $agreed);
-
+    /** The one call both methods make: a job where the stack takes a change agreed to on, and its review otherwise, given anew where the yes no longer fits. A job nobody agreed to is no answer. */
+    private function sent(Stack $stack, Session $session, ConfigSetAction $change, WhoseYes $yes): WhatTheStackMadeOfIt
+    {
         try {
-            $envelope = $client->act(
-                $agreed ? $change : $change->rehearsed(),
+            $envelope = GatedClient::of($this->clients, $stack, $session)->act(
+                $change,
                 IdempotencyKey::from($this->entropy->nonce())->sent(),
-                $agreed ? WhoseYes::APersons : WhoseYes::Nobodys,
+                $yes,
             );
 
             // Inside the same `try` as the call, for {@see Arrangements}'
             // reason: an answer the client fetched and this side could not
             // read is the same thing to the operator as one that never
             // arrived — and on a write, *did it happen* is the question.
-            return $agreed && $envelope->kind === Kind::Job->value
+            return $yes === WhoseYes::APersons && $envelope->kind === Kind::Job->value
                 ? WhatTheStackMadeOfIt::underway(Handles::in($envelope))
                 : WhatTheStackMadeOfIt::said(Dials::reviewIn($envelope));
         } catch (CertificateWasRefused|RequestFailed $why) {

@@ -191,12 +191,12 @@ it('offers no adopting yes where the stack answered the rehearsal with what it w
         ->and($wiring->asked())->toBe(['rehearse-adopting', 'after:a-rehearsal']);
 });
 
-it('says beside the adopting yes that the stack gives no bound for what adopting disturbs', function (): void {
+it('says beside the adopting yes that the stack gives no bound for what adopting disturbs', function (string $sentence): void {
     $screen = theScreenThatAdopts(aStackThatAdopts());
-    $saidHowOften = static fn(): int => count(array_keys(WhatTheDeviceWouldDraw::by($screen)->said(), __('health.disturbance_not_said'), strict: true));
+    $saidHowOften = static fn(): int => count(array_keys(WhatTheDeviceWouldDraw::by($screen)->said(), __($sentence), strict: true));
     $beforeTheRehearsal = $saidHowOften();
     $screen->rehearseAdopting();
     $screen->whileItRuns();
 
     expect($saidHowOften())->toBe($beforeTheRehearsal + 1);
-});
+})->with(['health.disturbance_not_said', 'stacks.wiring.may_restart']);

@@ -10,9 +10,9 @@ use function iterator_to_array;
 
 use Modules\Kernel\Api\AFormatChoiceMade;
 use Modules\Kernel\Api\AFormatInForce;
-use Modules\Kernel\Api\AHeldChoice;
 use Modules\Kernel\Api\APresetInForce;
 use Modules\Kernel\Api\APresetToChoose;
+use Modules\Kernel\Api\AReviewedChoice;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\QualitySaysNothing;
@@ -107,10 +107,10 @@ it('tells music with a format from music with none', function (): void {
 it('keeps everything the quality was reported with', function (): void {
     $presets = ThePresetsInForce::of(aPresetSaying());
     $music = WhatMusicIsSetTo::unset();
-    $chosen = TheQualityChosen::reported($presets, $music, WhatBecameOfTheChoice::Held, customised: true, offered: WhatAChoiceMayBeMadeFrom::of(WordsToChooseFrom::under('presets'), WordsToChooseFrom::under('formats'), WordsToChooseFrom::under('media_types')), changes: '');
+    $chosen = TheQualityChosen::reported($presets, $music, WhatBecameOfTheChoice::Pending, customised: true, offered: WhatAChoiceMayBeMadeFrom::of(WordsToChooseFrom::under('presets'), WordsToChooseFrom::under('formats'), WordsToChooseFrom::under('media_types')), changes: '');
 
     expect([$chosen->presets(), $chosen->music(), $chosen->became(), $chosen->customised()])
-        ->toBe([$presets, $music, WhatBecameOfTheChoice::Held, true])
+        ->toBe([$presets, $music, WhatBecameOfTheChoice::Pending, true])
         ->and(TheQualityChosen::reported($presets, $music, WhatBecameOfTheChoice::Shown, customised: false, offered: WhatAChoiceMayBeMadeFrom::of(WordsToChooseFrom::under('presets'), WordsToChooseFrom::under('formats'), WordsToChooseFrom::under('media_types')), changes: '')->customised())->toBeFalse();
 });
 
@@ -126,7 +126,7 @@ it('tells the quality found from what stood in the way', function (): void {
 });
 
 it('keys what became of a choice by the stack\'s own word', function (): void {
-    expect(WhatBecameOfTheChoice::Held->saidOnTheScreen())->toBe('quality.became.held')
+    expect(WhatBecameOfTheChoice::Pending->saidOnTheScreen())->toBe('quality.became.pending')
         ->and(WhatBecameOfTheChoice::WouldReapply->saidOnTheScreen())->toBe('quality.became.would-reapply');
 });
 
@@ -135,10 +135,10 @@ it('offers the yes a choice decides unless what became of it is a word this app 
     $something = TheQualityChosen::reported(ThePresetsInForce::of(aPresetSaying()), WhatMusicIsSetTo::unset(), WhatBecameOfTheChoice::Something, customised: false, offered: $offered, changes: '');
 
     expect($something->isOffered())->toBeFalse()
-        ->and(TheQualityChosen::reported(ThePresetsInForce::of(), WhatMusicIsSetTo::unset(), WhatBecameOfTheChoice::Held, customised: false, offered: $offered, changes: '')->isOffered())->toBeTrue()
+        ->and(TheQualityChosen::reported(ThePresetsInForce::of(), WhatMusicIsSetTo::unset(), WhatBecameOfTheChoice::Pending, customised: false, offered: $offered, changes: '')->isOffered())->toBeTrue()
         ->and(AFormatChoiceMade::reported(aFormatSaying(), WhatBecameOfTheChoice::Something, WhatBecameOfAskingIt::notAsked(), 'What is fetched from now on')->isOffered())->toBeFalse()
         ->and(AFormatChoiceMade::reported(aFormatSaying(), WhatBecameOfTheChoice::Recorded, WhatBecameOfAskingIt::notAsked(), 'What is fetched from now on')->isOffered())->toBeTrue()
-        ->and(static fn(): AHeldChoice => AHeldChoice::of(APresetToChoose::named('maximum', 'movies'), $something))->toThrow(ThereIsNothingToAgreeTo::class);
+        ->and(static fn(): AReviewedChoice => AReviewedChoice::having(APresetToChoose::named('maximum', 'movies'), $something))->toThrow(ThereIsNothingToAgreeTo::class);
 });
 
 it('keeps what a choice may be made from, and what a choice changes trimmed', function (): void {

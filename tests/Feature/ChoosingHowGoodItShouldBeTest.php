@@ -5,9 +5,13 @@ declare(strict_types=1);
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AFormatChoiceMade;
 use Modules\Kernel\Api\AFormatInForce;
+use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\APresetInForce;
+use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\HowAgreedWorkIsGoing;
 use Modules\Kernel\Api\HowBig;
+use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
@@ -25,10 +29,12 @@ use Modules\Kernel\Api\WhatBecameOfAskingIt;
 use Modules\Kernel\Api\WhatBecameOfTheChoice;
 use Modules\Kernel\Api\WhatMusicIsSetTo;
 use Modules\Kernel\Api\WhatTheChoiceCameTo;
+use Modules\Kernel\Api\WhatTheRefusalNamed;
 use Modules\Kernel\Api\WhatUpgradingItTakes;
 use Modules\Kernel\Api\WhereTheAskingStands;
 use Modules\Kernel\Api\Whose;
 use Modules\Kernel\Api\WordsToChooseFrom;
+use Modules\Operator\Internal\Presenters\HowAFormatIsCarried;
 use Modules\Operator\Internal\Screens\ChoosingHowGood;
 use Modules\Operator\Internal\Screens\HowThisStackIs;
 use Modules\Operator\Internal\ViewModels\APresetAsShown;
@@ -37,7 +43,9 @@ use Modules\Operator\Internal\ViewModels\AStacksWordOnAChip;
 use Modules\Stacks\Api\AStacksScreen;
 use Modules\Wayfinding\Internal\TheMenu;
 use Tests\Support\AProblemSent;
+use Tests\Support\AReviewAgreedTo;
 use Tests\Support\AroundThePhone;
+use Tests\Support\Fakes\AJobThatSays;
 use Tests\Support\Fakes\AKeychainInMemory;
 use Tests\Support\Fakes\AppsSettingsThatOpen;
 use Tests\Support\Fakes\AStackThatChoosesQuality;
@@ -46,8 +54,8 @@ use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatTheDeviceWouldDraw;
 use Tests\Support\WhereAScreenCanSendYou;
 
-// How good the media should be: what is in force, choosing, confirming a held
-// choice, and upgrading what is already here.
+// How good the media should be: what is in force, reviewing a choice and
+// agreeing to it, and upgrading what is already here.
 //
 // Here rather than in the operator module's own tests because a screen renders,
 // and rendering needs the application.
@@ -133,6 +141,7 @@ function theQualityScreen(
         AroundThePhone::holding(StacksInMemory::holding($stack)),
         new AppsSettingsThatOpen(),
         AroundThePhone::listening(),
+        AJobThatSays::nothing(),
     );
     $screen->setParams(['stack' => $stack->id()->stored()]);
 
@@ -236,10 +245,10 @@ it('chooses what was tapped, for one kind of media, and draws what the stack rec
 
     $screen->choose();
 
-    expect([$choosing->chosen()?->preset(), $choosing->chosen()?->kind(), $choosing->confirmations()])->toBe(['maximum', 'movies', 0])
+    expect([$choosing->chosen()?->preset(), $choosing->chosen()?->kind(), $choosing->yeses()])->toBe(['maximum', 'movies', 0])
         ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('quality.became.recorded'))
         ->and(WhatTheDeviceWouldDraw::by($screen)->said())->toContain('What is fetched from now on, and nothing already here')
-        ->and($screen->mayConfirm())->toBeFalse()
+        ->and($screen->mayAgree())->toBeFalse()
         ->and($choosing->readings())->toBe(0);
 });
 
@@ -347,27 +356,171 @@ it('asks nothing where no preset was tapped', function (): void {
     expect($choosing->choices())->toBe(0);
 });
 
-it('shows a held choice with why it was held, and confirming is a tap of its own', function (): void {
-    $choosing = AStackThatChoosesQuality::with(
-        theQualityThatBecame(WhatBecameOfTheChoice::Shown),
-        WhatTheChoiceCameTo::inForce(theQualityThatBecame(WhatBecameOfTheChoice::Held)),
-    );
-    $screen = chosenOnTheQualityScreen(theQualityScreen($choosing), 'maximum', 'movies');
+/** The quality in force with a preset for films reviewed, which this machine would transcode. */
+function aReviewedPresetForFilms(string $offer = AReviewAgreedTo::OFFER): TheQualityChosen
+{
+    return theQualityThatBecame(WhatBecameOfTheChoice::Pending)->proposing(APresetInForce::reported('movies', 'Cinema', 'As good as the disc', '2160p, untouched', '~40 GB', 'Hardly anything plays it directly', transcodesHere: true), AnOffer::named($offer));
+}
+
+it('reviews a choice without making it, says what playing it costs here, and agreeing is a tap of its own', function (): void {
+    $choosing = AStackThatChoosesQuality::with(theQualityThatBecame(WhatBecameOfTheChoice::Shown), WhatTheChoiceCameTo::inForce(aReviewedPresetForFilms()));
+    $screen = chosenOnTheQualityScreen(theQualityScreen($choosing), 'cinema', 'movies');
 
     $screen->choose();
-    $held = WhatTheDeviceWouldDraw::by($screen);
+    $reviewed = WhatTheDeviceWouldDraw::by($screen);
 
-    expect($held->said())->toContain(__('quality.became.held'))
-        ->and($held->said())->toContain('Most clients cannot play it directly')
-        ->and($screen->answer()->heldBecause)->toBe(['Most clients cannot play it directly'])
-        ->and($held->offers())->toContain(__('quality.confirm'))
-        ->and($held->said())->not->toContain(__('quality.became.recorded'))
-        ->and($choosing->confirmations())->toBe(0);
+    expect($reviewed->said())->toContain(__('quality.became.pending'), __('quality.asked_for'), 'Cinema', 'Hardly anything plays it directly', 'Balanced', 'Maximum')
+        ->and(array_keys($reviewed->said(), __('quality.transcodes_here'), strict: true))->toHaveCount(2)
+        ->and(array_values(array_intersect($reviewed->said(), ['Cinema', 'Balanced', 'Maximum'])))->toBe(['Cinema', 'Balanced', 'Maximum'])
+        ->and($reviewed->offers())->toContain(__('quality.agree'))
+        ->and($reviewed->said())->not->toContain(__('quality.became.recorded'))
+        ->and($reviewed->said())->not->toContain(__('config.read_anew'))
+        ->and([$choosing->choices(), $choosing->yeses()])->toBe([1, 0]);
 
-    $screen->confirm();
+    $screen->preset = 'balanced';
+    $screen->agree();
+    $screen->agree();
 
-    expect([$choosing->confirmations(), $choosing->confirmed()?->preset(), $choosing->confirmed()?->kind(), $choosing->choices()])
-        ->toBe([1, 'maximum', 'movies', 1]);
+    expect([$choosing->choices(), $choosing->agreed()?->asked()->preset(), $choosing->agreed()?->asked()->kind()])->toBe([1, 'cinema', 'movies'])
+        ->and($choosing->agreed()?->offer())->toEqual(AnOffer::named(AReviewAgreedTo::OFFER));
+});
+
+it('gives no yes twice, and draws what the stack recorded', function (): void {
+    $choosing = AStackThatChoosesQuality::with(theQualityThatBecame(WhatBecameOfTheChoice::Shown), WhatTheChoiceCameTo::inForce(aReviewedPresetForFilms()))
+        ->answeringAYesWith(WhatTheChoiceCameTo::inForce(theQualityThatBecame(WhatBecameOfTheChoice::Recorded)));
+    $screen = chosenOnTheQualityScreen(theQualityScreen($choosing), 'cinema', 'movies');
+
+    $screen->choose();
+    $screen->agree();
+    $screen->agree();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($choosing->yeses())->toBe(1)
+        ->and($drawn->said())->toContain(__('quality.became.recorded'))
+        ->and($drawn->said())->not->toContain(__('quality.asked_for'))
+        ->and($drawn->said())->not->toContain(__('config.read_anew'))
+        ->and($drawn->offers())->not->toContain(__('quality.agree'));
+});
+
+it('draws the review anew where what was agreed to had moved, says nothing was written, and waits on a yes to that one', function (): void {
+    $choosing = AStackThatChoosesQuality::with(theQualityThatBecame(WhatBecameOfTheChoice::Shown), WhatTheChoiceCameTo::inForce(aReviewedPresetForFilms()))
+        ->answeringAYesWith(WhatTheChoiceCameTo::inForce(aReviewedPresetForFilms('read-anew')));
+    $screen = chosenOnTheQualityScreen(theQualityScreen($choosing), 'cinema', 'movies');
+
+    $screen->choose();
+    $screen->agree();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($choosing->yeses())->toBe(1)
+        ->and($drawn->said())->toContain(__('config.read_anew'), __('quality.became.pending'))
+        ->and($drawn->offers())->toContain(__('quality.agree'));
+
+    $screen->agree();
+
+    expect($choosing->yeses())->toBe(2)
+        ->and($choosing->agreed()?->offer())->toEqual(AnOffer::named('read-anew'));
+});
+
+it('says a choice already on record changed nothing, and offers no yes', function (): void {
+    $choosing = AStackThatChoosesQuality::with(theQualityThatBecame(WhatBecameOfTheChoice::Shown), WhatTheChoiceCameTo::inForce(theQualityThatBecame(WhatBecameOfTheChoice::Unchanged)));
+    $screen = chosenOnTheQualityScreen(theQualityScreen($choosing), 'balanced');
+
+    $screen->choose();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($drawn->said())->toContain(__('quality.became.unchanged'))
+        ->and($drawn->said())->not->toContain(__('words.no_yes_to_send'))
+        ->and($drawn->offers())->not->toContain(__('quality.agree'));
+});
+
+/** A format for music the stack reviewed, in place of another. */
+function aReviewedFormat(string $offer = AReviewAgreedTo::OFFER): AFormatChoiceMade
+{
+    return AFormatChoiceMade::reported(theFormatForMusic(), WhatBecameOfTheChoice::Pending, WhatBecameOfAskingIt::notAsked(), 'What is fetched for music from now on')
+        ->reviewing(WhatMusicIsSetTo::set(AFormatInForce::reported('music', 'Compressed', 'Small files', 'MP3', '~120 MB', 'Plays anywhere')), AnOffer::named($offer));
+}
+
+/** The screen after a format for music was reviewed and agreed to, which the stack took on as a job. */
+function aFormatBeingCarried(AStackThatChoosesQuality $choosing, ?AKeychainInMemory $keychain = null): ChoosingHowGood
+{
+    $screen = chosenOnTheQualityScreen(theQualityScreen($choosing->answeringAYesWith(WhatTheChoiceCameTo::underway(Job::named('a-format'))), keychain: $keychain), 'lossless', 'music');
+    $screen->choose();
+    $screen->agree();
+
+    return $screen;
+}
+
+it('reviews a format for music beside the one it takes the place of', function (): void {
+    $screen = chosenOnTheQualityScreen(theQualityScreen(AStackThatChoosesQuality::with(theQualityThatBecame(WhatBecameOfTheChoice::Shown), WhatTheChoiceCameTo::forMusic(aReviewedFormat()))), 'lossless', 'music');
+
+    $screen->choose();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($drawn->said())->toContain(__('quality.became.pending'), __('quality.music.replaces', ['format' => 'Compressed']))
+        ->and($drawn->offers())->toContain(__('quality.agree'));
+});
+
+it('follows a format to the music service, and makes no other choice meanwhile', function (): void {
+    $choosing = AStackThatChoosesQuality::with(theQualityThatBecame(WhatBecameOfTheChoice::Shown), WhatTheChoiceCameTo::forMusic(aReviewedFormat()));
+    $screen = aFormatBeingCarried($choosing);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->choose();
+    $screen->agree();
+
+    expect($screen->awaitsAnOutcome())->toBeTrue()
+        ->and($drawn->said())->toContain(__(HowAFormatIsCarried::TAKEN_ON), 'Balanced')
+        ->and($drawn->offers())->not->toContain(__('quality.choose.act'))
+        ->and([$choosing->choices(), $choosing->yeses()])->toBe([1, 1]);
+
+    $choosing->thenBecomes(HowAgreedWorkIsGoing::done(AFormatChoiceMade::reported(theFormatForMusic(), WhatBecameOfTheChoice::Recorded, WhatBecameOfAskingIt::asked(WhereTheAskingStands::Started), 'What is fetched for music from now on')));
+    $screen->whileItRuns();
+    $done = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($screen->awaitsAnOutcome())->toBeFalse()
+        ->and($done->said())->toContain(__('quality.became.recorded'), __('quality.asked.started'))
+        ->and($done->said())->not->toContain(__(HowAFormatIsCarried::TAKEN_ON))
+        ->and($done->offers())->toContain(__('quality.choose.act'))
+        ->and($done->offers())->not->toContain(__('quality.agree'));
+});
+
+it('waits on a yes to the review anew where the job ended on one that had moved', function (): void {
+    $choosing = AStackThatChoosesQuality::with(theQualityThatBecame(WhatBecameOfTheChoice::Shown), WhatTheChoiceCameTo::forMusic(aReviewedFormat()));
+    $screen = aFormatBeingCarried($choosing->thenBecomes(HowAgreedWorkIsGoing::done(aReviewedFormat('read-anew'))));
+
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->agree();
+
+    expect($drawn->said())->toContain(__('config.read_anew'), __('quality.became.pending'))
+        ->and($drawn->offers())->toContain(__('quality.agree'))
+        ->and($choosing->agreed()?->offer())->toEqual(AnOffer::named('read-anew'))
+        ->and($choosing->agreed()?->asked()->preset())->toBe('lossless');
+});
+
+it('says where a format being carried came to no answer, and never that it was chosen', function (HowAgreedWorkIsGoing $becomes, string $said): void {
+    $screen = aFormatBeingCarried(AStackThatChoosesQuality::with(theQualityThatBecame(WhatBecameOfTheChoice::Shown), WhatTheChoiceCameTo::forMusic(aReviewedFormat()))->thenBecomes($becomes));
+
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($drawn->said())->toContain(__($said), 'Balanced')
+        ->and($drawn->said())->not->toContain(__('quality.became.recorded'))
+        ->and($screen->awaitsAnOutcome())->toBeFalse();
+})->with([
+    'no outcome' => [HowAgreedWorkIsGoing::noOutcome(), HowAFormatIsCarried::ENDED],
+    'moved' => [HowAgreedWorkIsGoing::moved(ARefusalInItsWords::said('It moved', 'What was agreed to is another choice now', WhatTheRefusalNamed::nothing())), HowAFormatIsCarried::MOVED],
+    'could not be asked' => [HowAgreedWorkIsGoing::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), KindOfObstacle::StackDidNotAnswer->said()],
+]);
+
+it('says the session ended where it went while a format was being carried', function (): void {
+    $keychain = AKeychainInMemory::working();
+    $screen = aFormatBeingCarried(AStackThatChoosesQuality::with(theQualityThatBecame(WhatBecameOfTheChoice::Shown), WhatTheChoiceCameTo::forMusic(aReviewedFormat())), $keychain);
+    $keychain->forget(theStackWhoseQualityIsDrawn()->id());
+
+    $screen->whileItRuns();
+
+    expect($screen->howTheFormatIsGoing()->stands->went->isSignedIn)->toBeFalse()
+        ->and($screen->awaitsAnOutcome())->toBeFalse();
 });
 
 it('says the app has to be updated in place of the yes, where what became of a choice is a word this app has no word for, and a yes tapped asks nothing', function (): void {
@@ -379,37 +532,38 @@ it('says the app has to be updated in place of the yes, where what became of a c
 
     $screen->choose();
     $drawn = WhatTheDeviceWouldDraw::by($screen);
-    $screen->confirm();
+    $screen->agree();
 
     expect($drawn->said())->toContain(__('words.something_else'), __('words.update_to_do_it'))
-        ->and($drawn->offers())->not->toContain(__('quality.confirm'))
-        ->and($screen->answer()->heldBecause)->toBe([])
-        ->and($choosing->confirmations())->toBe(0)
+        ->and($drawn->offers())->not->toContain(__('quality.agree'))
+        ->and($choosing->yeses())->toBe(0)
         ->and($choosing->choices())->toBe(1);
 });
 
-it('offers no yes where nothing was held, and a yes tapped without one asks nothing', function (): void {
-    $choosing = AStackThatChoosesQuality::with(theQualityThatBecame(WhatBecameOfTheChoice::Held));
+it('offers no yes where nothing was reviewed, and a yes tapped without one asks nothing', function (): void {
+    $choosing = AStackThatChoosesQuality::with(aReviewedPresetForFilms());
     $screen = theQualityScreen($choosing);
 
-    // Read rather than chosen: a held disposition on a reading is not a
-    // choice this screen made, so there is nothing of the operator's to confirm.
-    expect(WhatTheDeviceWouldDraw::by($screen)->offers())->not->toContain(__('quality.confirm'))
-        ->and($screen->answer()->heldBecause)->toBe(['Most clients cannot play it directly']);
+    // Read rather than chosen: a review on a reading is of no choice this
+    // screen made, so there is nothing of the operator's to agree to.
+    expect(WhatTheDeviceWouldDraw::by($screen)->offers())->not->toContain(__('quality.agree'));
 
-    $screen->confirm();
+    $screen->agree();
 
-    expect($choosing->confirmations())->toBe(0);
+    expect($choosing->yeses())->toBe(0);
 });
 
-it('says a held choice came with no preset named as the reason, where none was', function (): void {
-    $held = TheQualityChosen::reported(ThePresetsInForce::of(theOverallPreset()), WhatMusicIsSetTo::unset(), WhatBecameOfTheChoice::Held, customised: false, offered: WhatAChoiceMayBeMadeFrom::of(WordsToChooseFrom::under('presets'), WordsToChooseFrom::under('formats'), WordsToChooseFrom::under('media_types')), changes: '');
-    $screen = chosenOnTheQualityScreen(theQualityScreen(AStackThatChoosesQuality::with($held)), 'maximum');
+it('says there is no yes to send where the stack gave its review no name', function (): void {
+    $choosing = AStackThatChoosesQuality::with(aReviewedPresetForFilms(' '));
+    $screen = chosenOnTheQualityScreen(theQualityScreen($choosing), 'maximum');
 
     $screen->choose();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->agree();
 
-    expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('quality.held_unexplained'))
-        ->and($screen->mayConfirm())->toBeTrue();
+    expect($drawn->said())->toContain(__('words.no_yes_to_send'))
+        ->and($drawn->offers())->not->toContain(__('quality.agree'))
+        ->and($choosing->yeses())->toBe(0);
 });
 
 it('says the stack names nothing to upgrade, where it names nothing', function (): void {
@@ -420,11 +574,7 @@ it('says the stack names nothing to upgrade, where it names nothing', function (
     expect(WhatTheDeviceWouldDraw::by($screen)->said())->toContain(__('quality.upgrade.nothing'));
 });
 
-it('lists why a choice was held only when it was held', function (): void {
-    $screen = theQualityScreen(AStackThatChoosesQuality::with(theQualityThatBecame(WhatBecameOfTheChoice::Recorded)));
 
-    expect($screen->answer()->heldBecause)->toBe([]);
-});
 
 it('labels a rehearsed choice as a rehearsal and never as recorded', function (): void {
     $choosing = AStackThatChoosesQuality::with(
@@ -438,7 +588,7 @@ it('labels a rehearsed choice as a rehearsal and never as recorded', function ()
 
     expect($drawn)->toContain(__('quality.became.rehearsed'))
         ->and($drawn)->not->toContain(__('quality.became.recorded'))
-        ->and($screen->mayConfirm())->toBeFalse();
+        ->and($screen->mayAgree())->toBeFalse();
 });
 
 it('draws what choosing a format for music did, and reads what is in force again', function (): void {
@@ -456,7 +606,7 @@ it('draws what choosing a format for music did, and reads what is in force again
         ->and($screen->music?->format->format)->toBe('Lossless')
         ->and($screen->music?->detail)->toBe('Lidarr would not answer')
         ->and($choosing->readings())->toBe(1)
-        ->and($screen->mayConfirm())->toBeFalse();
+        ->and($screen->mayAgree())->toBeFalse();
 });
 
 it('draws a choice and an asking the stack names in words this app has no word for in the shared wording, and offers no confirm', function (): void {
@@ -471,7 +621,7 @@ it('draws a choice and an asking the stack names in words this app has no word f
         ->and($drawn)->not->toContain('quality.asked.something')
         ->and($drawn)->not->toContain('quality.became.something')
         ->and($screen->music?->format->format)->toBe('Lossless')
-        ->and($screen->mayConfirm())->toBeFalse();
+        ->and($screen->mayAgree())->toBeFalse();
 });
 
 it('draws no line about asking the music service where it said nothing', function (): void {
@@ -581,7 +731,7 @@ it('says what stood in the way of a choice rather than that it was not made', fu
 
     expect($screen->answer()->went->met)->toEqual(KindOfObstacle::StackDidNotAnswer->said())
         ->and([$screen->answer()->becameSaid, $screen->answer()->changes])->toBe(['', ''])
-        ->and($screen->mayConfirm())->toBeFalse();
+        ->and($screen->mayAgree())->toBeFalse();
 });
 
 it('lets the session go when a choice is refused on the credential', function (): void {
@@ -610,8 +760,8 @@ it('a stack that could not be asked is not a stack with nothing chosen', functio
 
     expect($answer->went->cameBack())->toBeFalse()
         ->and($answer->went->met)->toEqual(KindOfObstacle::StackDidNotAnswer->said())
-        ->and([$answer->presets, $answer->music->format, $answer->becameSaid, $answer->heldBecause, $answer->customised])
-        ->toBe([[], '', '', [], false])
+        ->and([$answer->presets, $answer->music->format, $answer->becameSaid, $answer->proposed, $answer->customised])
+        ->toBe([[], '', '', null, false])
         ->and(WhatTheDeviceWouldDraw::by($screen)->said())->not->toContain(__('quality.no_presets'));
 });
 
@@ -633,7 +783,7 @@ it('a session that has ended asks the machine nothing', function (): void {
 it('asks the machine once a frame, and again when asked to, forgetting every yes on offer', function (): void {
     $choosing = AStackThatChoosesQuality::with(
         theQualityThatBecame(WhatBecameOfTheChoice::Shown),
-        WhatTheChoiceCameTo::inForce(theQualityThatBecame(WhatBecameOfTheChoice::Held)),
+        WhatTheChoiceCameTo::inForce(aReviewedPresetForFilms()),
     );
     $screen = chosenOnTheQualityScreen(theQualityScreen($choosing), 'maximum');
 
@@ -642,11 +792,11 @@ it('asks the machine once a frame, and again when asked to, forgetting every yes
     $screen->choose();
     $screen->describe();
 
-    expect([$choosing->readings(), $screen->mayConfirm(), $screen->mayUpgrade()])->toBe([1, true, true]);
+    expect([$choosing->readings(), $screen->mayAgree(), $screen->mayUpgrade()])->toBe([1, true, true]);
 
     $screen->again();
 
-    expect([$screen->mayConfirm(), $screen->mayUpgrade(), $screen->music, $screen->upgrading])->toBe([false, false, null, null]);
+    expect([$screen->mayAgree(), $screen->mayUpgrade(), $screen->music, $screen->upgrading])->toBe([false, false, null, null]);
 
     $screen->answer();
 

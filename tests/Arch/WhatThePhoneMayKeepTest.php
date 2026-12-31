@@ -26,8 +26,10 @@ use Modules\Kernel\Api\APluginUpdateAgreed;
 use Modules\Kernel\Api\ARecipeRunAgreed;
 use Modules\Kernel\Api\ARemovalAgreed;
 use Modules\Kernel\Api\AResetAgreed;
+use Modules\Kernel\Api\AReviewedChoice;
 use Modules\Kernel\Api\ARoomGivenBackAgreed;
 use Modules\Kernel\Api\ARunAgreedTo;
+use Modules\Kernel\Api\ASettingAgreed;
 use Modules\Kernel\Api\ASettingChangeAgreed;
 use Modules\Kernel\Api\Confirmed;
 use Modules\Kernel\Api\Credential;
@@ -125,6 +127,8 @@ const WHAT_THE_PHONE_MAY_NOT_KEEP = [
     ACertificateReplacementAgreed::class,
     ARoomGivenBackAgreed::class,
     ASettingChangeAgreed::class,
+    ASettingAgreed::class,
+    AReviewedChoice::class,
     ARemovalAgreed::class,
     AResetAgreed::class,
     AFillAgreed::class,

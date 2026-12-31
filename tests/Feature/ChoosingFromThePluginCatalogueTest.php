@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\ACatalogueEntry;
 use Modules\Kernel\Api\Address;
+use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\ASettingThatReaches;
 use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\Fingerprint;
@@ -117,7 +118,7 @@ function reachWouldBeTurnedOn(): AStackToldToChangeSomething
         ProposedChange::of(THE_REACH_KEY, 'on', WhatItHoldsNow::shown('off'), Cost::Cheap),
         Stance::Pending,
         WhatAChangeComesTo::nothing(),
-    ));
+    )->offering(AnOffer::named('what-was-read')));
 }
 
 it('lists each entry above the typed source with what it is, what the household is without it, its version, and whether it is installed', function (): void {

@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace Tests\Support\Fakes;
 
 use Modules\Kernel\Api\Adjusting;
+use Modules\Kernel\Api\ASettingAgreed;
 use Modules\Kernel\Api\HowAgreedWorkIsGoing;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
-use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatTheStackMadeOfIt;
 use Modules\Kernel\Api\WhatToSet;
 use Modules\Kernel\Api\WhereTheChangeStands;
+use Modules\Kernel\Api\WhetherToWait;
 use Override;
 
 /**
@@ -37,6 +38,9 @@ final class AStackToldToChangeSomething implements Adjusting
         private int $landings = 0,
         private ?HowAgreedWorkIsGoing $becomes = null,
         private ?Job $takenOnAs = null,
+        private WhereTheChangeStands|Obstacle|null $afterAYes = null,
+        private ?ASettingAgreed $agreed = null,
+        private int $yeses = 0,
     ) {}
 
     public static function saying(WhereTheChangeStands $stands): self
@@ -74,12 +78,49 @@ final class AStackToldToChangeSomething implements Adjusting
     }
 
     #[Override]
-    public function agreedTo(Stack $stack, Session $session, WhatToSet $asked): WhatTheStackMadeOfIt
+    public function agreedTo(Stack $stack, Session $session, ASettingAgreed $agreed, WhetherToWait $letting): WhatTheStackMadeOfIt
     {
-        $this->askedFor = $asked;
+        $this->askedFor = $agreed->asked();
+        $this->agreed = $agreed;
+        $this->yeses++;
+
+        if ($this->afterAYes instanceof Obstacle) {
+            return WhatTheStackMadeOfIt::refused($this->afterAYes);
+        }
+
+        if ($letting->waits()) {
+            $this->landings++;
+
+            return WhatTheStackMadeOfIt::underway(Job::named('landing-1'));
+        }
+
         $this->writes++;
 
-        return $this->takenOnAs instanceof Job ? WhatTheStackMadeOfIt::underway($this->takenOnAs) : $this->answered();
+        return match (true) {
+            $this->takenOnAs instanceof Job => WhatTheStackMadeOfIt::underway($this->takenOnAs),
+            $this->afterAYes instanceof WhereTheChangeStands => WhatTheStackMadeOfIt::said($this->afterAYes),
+            default => $this->answered(),
+        };
+    }
+
+    /** The same stack, which answers a yes with this rather than with its first review. */
+    public function answeringAYesWith(WhereTheChangeStands|Obstacle $came): self
+    {
+        $this->afterAYes = $came;
+
+        return $this;
+    }
+
+    /** How many yeses were given, whatever came of them. */
+    public function yeses(): int
+    {
+        return $this->yeses;
+    }
+
+    /** The yes last given, or nothing where none was. */
+    public function agreed(): ?ASettingAgreed
+    {
+        return $this->agreed;
     }
 
     /** The same stack, which takes a change agreed to on as this job rather than answering it at once. */
@@ -106,15 +147,6 @@ final class AStackToldToChangeSomething implements Adjusting
     public function landings(): int
     {
         return $this->landings;
-    }
-
-    #[Override]
-    public function agreedToOnceLanded(Stack $stack, Session $session, WhatToSet $asked): Underway
-    {
-        $this->askedFor = $asked;
-        $this->landings++;
-
-        return $this->answer instanceof Obstacle ? Underway::met($this->answer) : Underway::as(Job::named('landing-1'));
     }
 
     /** @return HowAgreedWorkIsGoing<WhereTheChangeStands> */

@@ -76,6 +76,10 @@ final readonly class WhatTheReviewFound
             $comesTo = $comesTo->stopping(ServiceId::called($name));
         }
 
+        foreach (self::names($found, WireField::Restarts) as $name) {
+            $comesTo = $comesTo->restarting(ServiceId::called($name));
+        }
+
         return $comesTo;
     }
 

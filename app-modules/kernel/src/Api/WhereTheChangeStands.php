@@ -26,6 +26,7 @@ final readonly class WhereTheChangeStands
         public WhatAChangeComesTo $comesTo,
         private string $why,
         private TheHoldersReached $consumers,
+        private AnOffer $offer,
     ) {}
 
     /**
@@ -33,7 +34,7 @@ final readonly class WhereTheChangeStands
      */
     public static function at(ProposedChange $change, Stance $stance, WhatAChangeComesTo $comesTo): self
     {
-        return new self(change: $change, stance: $stance, comesTo: $comesTo, why: '', consumers: TheHoldersReached::of());
+        return new self(change: $change, stance: $stance, comesTo: $comesTo, why: '', consumers: TheHoldersReached::of(), offer: AnOffer::none());
     }
 
     /**
@@ -46,7 +47,7 @@ final readonly class WhereTheChangeStands
      */
     public static function blocked(ProposedChange $change, string $why, WhatAChangeComesTo $comesTo): self
     {
-        return new self(change: $change, stance: Stance::Blocked, comesTo: $comesTo, why: $why, consumers: TheHoldersReached::of());
+        return new self(change: $change, stance: Stance::Blocked, comesTo: $comesTo, why: $why, consumers: TheHoldersReached::of(), offer: AnOffer::none());
     }
 
     /**
@@ -65,7 +66,25 @@ final readonly class WhereTheChangeStands
     /** The same stand, with each service the stack reports a changed credential handed on to, and how far. */
     public function handedOnTo(TheHoldersReached $consumers): self
     {
-        return new self(change: $this->change, stance: $this->stance, comesTo: $this->comesTo, why: $this->why, consumers: $consumers);
+        return new self(change: $this->change, stance: $this->stance, comesTo: $this->comesTo, why: $this->why, consumers: $consumers, offer: $this->offer);
+    }
+
+    /** The same stand, under the name the stack gave this review, which a yes to it carries back. */
+    public function offering(AnOffer $offer): self
+    {
+        return new self(change: $this->change, stance: $this->stance, comesTo: $this->comesTo, why: $this->why, consumers: $this->consumers, offer: $offer);
+    }
+
+    /** The name a yes to this review carries back, or none where the stack gave none. */
+    public function offer(): AnOffer
+    {
+        return $this->offer;
+    }
+
+    /** Whether a yes can follow it: a staged change the stack named, at a cost this app has a word for. */
+    public function takesAYes(): bool
+    {
+        return $this->stance->canBeAgreedTo() && $this->offer->wasNamed() && $this->change->isOffered();
     }
 
     /** Each service the stack reports the changed credential handed on to, and how far; none where the change hands nothing on. */

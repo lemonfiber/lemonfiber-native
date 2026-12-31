@@ -267,11 +267,10 @@ const VERBS_THE_APP_ASKS_FOR = [
     // somebody out would cost and takes nobody out; with it, it takes out the
     // person that reading named, and nobody else.
     'remove' => 'says what taking one member out of the household would cost, and takes them out only on a yes given beneath that reading',
-    // Unconfirmed it records the choice, or holds one this machine would
-    // transcode in software; confirmed it records a held one. The yes is only
-    // ever sent with a choice the stack held, which is the one thing
-    // `AHeldChoice` can be built from.
-    'quality-set' => 'chooses a quality preset, and confirms one the stack held because this machine would transcode it',
+    // Without an offer it reviews the choice and writes nothing; with one it
+    // makes the choice that review was of. The yes is only ever sent after a
+    // review, which is the one thing `AReviewedChoice` can be built from.
+    'quality-set' => 'chooses a quality preset or a format for music, having first said what that comes to',
 
     // Unconfirmed it only says what it would come to; confirmed it asks each
     // service to search again. The yes is only ever sent after a description,
@@ -449,7 +448,7 @@ const WHAT_EACH_VERB_DISTURBS = [
     'household-handoff' => [A_VERB_DISTURBS_NOTHING, 'a code shown for one member; nothing on the machine changes', 'tests/Feature/ConnectingADeviceTest.php::asks nothing on open, and offers to show the code for the member it names'],
     'companion-pair' => [A_VERB_DISTURBS_NOTHING, 'a pairing code that admits nobody; nothing on the machine changes', 'tests/Feature/PairingAPhoneTest.php::asks nothing on open, and offers to make a code'],
     'remove' => [A_VERB_DISTURBS_BOUNDED, 'one member, and the requests named that go with them', 'tests/Feature/TakingSomebodyOutTest.php::draws what taking them out would cost, said to be only that, and offers the yes beneath it'],
-    'quality-set' => [A_VERB_DISTURBS_NOTHING, 'a preset recorded; one the machine would transcode is held and said', 'tests/Feature/ChoosingHowGoodItShouldBeTest.php::shows a held choice with why it was held, and confirming is a tap of its own'],
+    'quality-set' => [A_VERB_DISTURBS_NOTHING, 'a preset recorded, or a format carried to the music service, each after its review was read', 'tests/Feature/ChoosingHowGoodItShouldBeTest.php::reviews a choice without making it, says what playing it costs here, and agreeing is a tap of its own'],
     'quality-upgrade' => [A_VERB_DISTURBS_BOUNDED, 'what it fetches again, kind by kind', 'tests/Feature/ChoosingHowGoodItShouldBeTest.php::describes upgrading kind by kind before anything is fetched, and upgrades only on a second tap'],
     'subtitles-fetch' => [A_VERB_DISTURBS_OPEN_ENDED, 'the providers are asked, and the stack says nothing beforehand of what that disturbs or for how long', 'tests/Feature/SeeingWhereTheSubtitlesStandTest.php::says before any fetch that the stack gives no bound for it, and that the proof is one fetch the stack picks'],
     'subtitles-prove' => [A_VERB_DISTURBS_BOUNDED, 'one test fetch the stack picks', 'tests/Feature/SeeingWhereTheSubtitlesStandTest.php::says before any fetch that the stack gives no bound for it, and that the proof is one fetch the stack picks'],

@@ -44,6 +44,9 @@ trait FollowsAConfigurationChange
         return $report instanceof HowTheLandingWent ? $report : new HowALandingReads()->nothingWaits();
     }
 
+    /** Hold this review for a yes where it takes one and none waits already. */
+    abstract protected function mayBeAgreedTo(WhereTheChangeStands $stands): void;
+
     /** Read again what a change may have moved. */
     abstract protected function readAgainAfterAChange(): void;
 
@@ -55,7 +58,11 @@ trait FollowsAConfigurationChange
         $reads = new HowALandingReads();
         $came = $this->adjusting->whatBecameOf($stack, $session, $job)->either(
             stillRunning: static fn(): HowTheLandingWent => $reads->underway($key, $letting),
-            done: static fn(WhereTheChangeStands $stands): HowTheLandingWent => $reads->made($key, $stands),
+            done: function (WhereTheChangeStands $stands) use ($key, $reads): HowTheLandingWent {
+                $this->mayBeAgreedTo($stands);
+
+                return $reads->made($key, $stands);
+            },
             ended: static fn(?WhyTheWorkEnded $why): HowTheLandingWent => $reads->ended($key, $why),
             met: function (Obstacle $why) use ($stack, $session, $key, $reads): HowTheLandingWent {
                 $this->letGoOfTheSession($why, $stack, $session);

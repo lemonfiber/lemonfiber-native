@@ -80,14 +80,13 @@ const AN_ENVELOPE_BY_NAME = 'envelope:';
 function theAnswerACallIsGiven(string $which, string $asked): string
 {
     return match (true) {
-        $which === 'Adjustments::agreedToOnceLanded' => $asked,
         str_starts_with($which, 'Adjustments::') => Api::CONFIG_ENDPOINT,
         $which === 'Upkeepers::whatBecameOf' => Api::UPDATE_ENDPOINT,
         $which === 'Keepers::handOver' => Api::HOSTING_ENDPOINT,
         $which === 'Ushers::whatBecameOf' => THE_WORK_AN_INVITATION_BECOMES,
-        $which === 'Graders::confirm' => Api::QUALITY_ENDPOINT,
+        $which === 'Graders::wouldBe' => Api::QUALITY_ENDPOINT,
         $which === 'Automators::previewTheSync', $which === 'Automators::sync' => Api::QUALITY_ENDPOINT,
-        $which === 'Graders::choose' => sprintf('%sMusicEnvelope', AN_ENVELOPE_BY_NAME),
+        in_array($which, ['Graders::agreedTo', 'Graders::whatBecameOf'], strict: true) => sprintf('%sMusicEnvelope', AN_ENVELOPE_BY_NAME),
         str_starts_with($which, 'Upgraders::') => sprintf('%sUpgradeEnvelope', AN_ENVELOPE_BY_NAME),
         $which === 'Scouts::whatBecameOf' => sprintf('%sAdoptionEnvelope', AN_ENVELOPE_BY_NAME),
         $which === 'Wirers::whatBecameOf' => sprintf('%sSeedEnvelope', AN_ENVELOPE_BY_NAME),

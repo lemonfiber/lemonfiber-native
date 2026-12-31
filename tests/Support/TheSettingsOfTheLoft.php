@@ -7,6 +7,7 @@ namespace Tests\Support;
 use function app;
 
 use Illuminate\Contracts\Translation\Translator;
+use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\Cost;
 use Modules\Kernel\Api\HearingTheJobs;
 use Modules\Kernel\Api\KindOfObstacle;
@@ -60,7 +61,7 @@ final readonly class TheSettingsOfTheLoft
 
         $screen = new WhatThisStackIsSetTo(
             $arranging,
-            $adjusting ?? AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of('BIND', 'any', WhatItHoldsNow::shown('lan'), Cost::Cheap), Stance::Pending, WhatAChangeComesTo::nothing())),
+            $adjusting ?? AStackToldToChangeSomething::saying(WhereTheChangeStands::at(ProposedChange::of('BIND', 'any', WhatItHoldsNow::shown('lan'), Cost::Cheap), Stance::Pending, WhatAChangeComesTo::nothing())->offering(AnOffer::named('what-was-read'))),
             AStackThatTunesItsSettings::sayingAtOnce(WhatWasFoundOfTheSettings::met(Obstacle::of(KindOfObstacle::StackDidNotAnswer)), WhatBecameOfTheWork::noOutcome()),
             $keychain,
             AStackThatTakesASecret::neverAsked(),

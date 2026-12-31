@@ -42,7 +42,7 @@ it('a change that comes to nothing draws no line', function (): void {
     expect(new HowWhatAChangeComesToReads()->in(WhatAChangeComesTo::nothing())->lines)->toBe([]);
 });
 
-it('draws every finding in order: what it means, what stops, what is interrupted, the libraries, the asks, the edit, and what is kept', function (): void {
+it('draws every finding in order: what it means, what stops, what starts again and whom that cuts off, what is interrupted, the libraries, the asks, the edit, and what is kept', function (): void {
     $comesTo = WhatAChangeComesTo::meaning('Every service restarts.')
         ->withTheEdit(AnEditFoundInTheFile::shown('/data', '/srv'))
         ->leaving(WhatAChangeLeavesAlone::said('everything already downloaded'))
@@ -53,12 +53,15 @@ it('draws every finding in order: what it means, what stops, what is interrupted
         ->asking(WhatAChangeAsksFor::toObtain('A provider', 'Nothing downloads without one'))
         ->interrupting(ADownloadItWouldInterrupt::of('A show', HowADownloadComes::Torrent, 0))
         ->reaching(ALibraryAMoveReaches::of('radarr', '/downloads', 'It stays behind', carried: false))
+        ->restarting(ServiceId::called('jellyfin'))
         ->stopping(ServiceId::called('gluetun'));
 
     expect(new HowWhatAChangeComesToReads()->in($comesTo)->lines)->toEqual([
         aFindingLine('config.findings.in_its_words', ['words' => 'Every service restarts.']),
         aFindingLine('config.findings.stops', ['service' => 'qbittorrent']),
         aFindingLine('config.findings.stops', ['service' => 'gluetun']),
+        aFindingLine('config.findings.restarts', ['service' => 'jellyfin']),
+        anAsideLine('config.findings.cuts_off'),
         aFindingLine('config.findings.interrupts.usenet', ['name' => 'A film', 'progress' => 40]),
         aFindingLine('config.findings.interrupts.torrent', ['name' => 'A show', 'progress' => 0]),
         aFindingLine('config.findings.library_carried', ['service' => 'jellyfin', 'path' => '/media/films']),

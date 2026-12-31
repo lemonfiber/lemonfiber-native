@@ -19,4 +19,7 @@ enum MusicField: string implements NamesAWireField
 
     /** The format chosen, with what it means and costs. */
     case Choice = 'choice';
+
+    /** The format on record that a reviewed one would take the place of. */
+    case Replaces = 'replaces';
 }
