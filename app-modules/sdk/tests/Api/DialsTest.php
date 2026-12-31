@@ -325,3 +325,15 @@ it('reads a body with clients the contract would accept', function (): void {
         ],
     ]))->toBe([], "The payload this suite reads is not one a stack would send.\n");
 });
+
+it('reads each download client a change stops that did not say what it is downloading, and refuses one it cannot read', function (): void {
+    $read = Dials::reviewIn(aChangeAnswered(['findings' => everythingAReviewFinds(['active_unread' => [['service' => 'sabnzbd', 'protocol' => 'usenet', 'because' => 'refused']]])]));
+    $unsaid = [];
+
+    foreach ($read->comesTo->unsaid as $client) {
+        $unsaid[] = sprintf('%s %s', $client->service->named(), $client->why->name);
+    }
+
+    expect($unsaid)->toBe(['sabnzbd Refused'])
+        ->and(static fn(): WhereTheChangeStands => Dials::reviewIn(aChangeAnswered(['findings' => everythingAReviewFinds(['active_unread' => [['service' => 'sabnzbd']]])])))->toThrow(SettingIsUnreadable::class, 'active_unread');
+});

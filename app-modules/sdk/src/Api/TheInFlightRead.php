@@ -13,10 +13,11 @@ use Modules\Kernel\Api\HowADownloadComes;
 use Modules\Kernel\Api\TheDownloadsComingDown;
 use Modules\Sdk\Api\Fields\InFlightField;
 use Modules\Sdk\Internal\Required;
+use Modules\Sdk\Internal\TheClientsThatDidNotSaySent;
 use Modules\Sdk\Internal\Wire;
 
 /**
- * The `in-flight` envelope, as every download still coming down inside what would stop.
+ * The `in-flight` envelope, as every download still coming down inside what would stop, and every client there that did not say.
  */
 final readonly class TheInFlightRead
 {
@@ -43,7 +44,7 @@ final readonly class TheInFlightRead
             );
         }
 
-        return TheDownloadsComingDown::these(...$coming);
+        return TheDownloadsComingDown::these(...$coming)->beside(TheClientsThatDidNotSaySent::under($data, WireField::Unread, InFlightIsUnreadable::missing(WireField::Unread)));
     }
 
     /**

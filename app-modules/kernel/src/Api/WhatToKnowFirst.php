@@ -21,6 +21,7 @@ final readonly class WhatToKnowFirst
         private string $volume,
         private string $copyFirst,
         private TheBackupsThatStay $backups,
+        private TheClientsThatDidNotSay $unsaid,
     ) {}
 
     /** These, as the stack said them; a sentence it did not say is empty. */
@@ -31,13 +32,19 @@ final readonly class WhatToKnowFirst
         string $volume = '',
         string $copyFirst = '',
     ): self {
-        return new self($foreign, $coming, $outside, $volume, $copyFirst, TheBackupsThatStay::none());
+        return new self($foreign, $coming, $outside, $volume, $copyFirst, TheBackupsThatStay::none(), TheClientsThatDidNotSay::of());
     }
 
     /** The same, with the backups the removal leaves. */
     public function leaving(TheBackupsThatStay $backups): self
     {
-        return new self($this->foreign, $this->coming, $this->outside, $this->volume, $this->copyFirst, $backups);
+        return new self($this->foreign, $this->coming, $this->outside, $this->volume, $this->copyFirst, $backups, $this->unsaid);
+    }
+
+    /** The same, beside the download clients that did not say what they are downloading. */
+    public function beside(TheClientsThatDidNotSay $unsaid): self
+    {
+        return new self($this->foreign, $this->coming, $this->outside, $this->volume, $this->copyFirst, $this->backups, $unsaid);
     }
 
     /** What beneath the data location is not lemonfiber's. */
@@ -50,6 +57,12 @@ final readonly class WhatToKnowFirst
     public function coming(): WhatIsStillComing
     {
         return $this->coming;
+    }
+
+    /** The download clients that did not say what they are downloading, which stopping may interrupt. */
+    public function unsaid(): TheClientsThatDidNotSay
+    {
+        return $this->unsaid;
     }
 
     /** What lemonfiber cannot take, each with how to take it by hand. */

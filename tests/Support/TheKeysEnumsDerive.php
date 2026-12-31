@@ -147,6 +147,7 @@ use Modules\Kernel\Api\WhichWayItLooks;
 use Modules\Kernel\Api\WhoMadeACredential;
 use Modules\Kernel\Api\WhoSetIt;
 use Modules\Kernel\Api\WhyACandidateWasChosen;
+use Modules\Kernel\Api\WhyAClientDidNotSay;
 use Modules\Kernel\Api\WhyItIsWedged;
 use Modules\Kernel\Api\WhyNoEndpoint;
 use Modules\Kernel\Api\WhyNothingWasScanned;
@@ -533,6 +534,10 @@ final readonly class TheKeysEnumsDerive
             WhetherItHoldsASecret::class => self::aPairPerCase(
                 WhetherItHoldsASecret::cases(),
                 static fn(WhetherItHoldsASecret $secret): array => [$secret->saidOnTheScreen()],
+            ),
+            WhyAClientDidNotSay::class => self::aPairPerCase(
+                WhyAClientDidNotSay::cases(),
+                static fn(WhyAClientDidNotSay $case): array => [$case->saidOnTheScreen()],
             ),
             HowADownloadComes::class => self::aPairPerCase(
                 HowADownloadComes::cases(),

@@ -44,4 +44,7 @@ enum UninstallField: string implements NamesAWireField
 
     /** The credentials a removal destroyed, said rather than left to be inferred. */
     case Credentials = 'credentials';
+
+    /** The download clients a removal stops that did not say what they are downloading. */
+    case ComingUnread = 'coming_unread';
 }

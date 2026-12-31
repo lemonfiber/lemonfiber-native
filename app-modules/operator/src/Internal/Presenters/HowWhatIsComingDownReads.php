@@ -28,7 +28,7 @@ final readonly class HowWhatIsComingDownReads
             );
         }
 
-        return new WhatIsComingDownAsShown(found: true, coming: $shown);
+        return new WhatIsComingDownAsShown(found: true, coming: $shown, unsaid: new HowTheClientsThatDidNotSayRead()->these($coming->unsaid()));
     }
 
     /** The stack could not be asked, which says nothing of what is coming down. */

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Kernel\Api\AClientThatDidNotSay;
 use Modules\Kernel\Api\ADownloadItWouldInterrupt;
 use Modules\Kernel\Api\AskingWhatAStopWouldInterrupt;
 use Modules\Kernel\Api\Form;
@@ -136,6 +137,31 @@ it('refuses what it cannot read rather than naming a download it does not descri
     'progress past all of it' => [[['protocol' => 'usenet', 'name' => 'A film', 'progress' => 101]]],
     'no protocol' => [[['name' => 'A film', 'progress' => 4]]],
 ]);
+
+it('comes away with each client that did not say what it is downloading, and why', function (): void {
+    $sent = whatAStackSaysIsComingDown([]);
+    $sent['data'] = ['downloads' => [], 'unread' => [
+        ['service' => 'sabnzbd', 'protocol' => 'usenet', 'because' => 'silent'],
+        ['service' => 'qbittorrent', 'protocol' => 'torrent', 'because' => 'refused'],
+        ['service' => 'deluge', 'protocol' => 'torrent', 'because' => 'unasked'],
+        ['service' => 'newer', 'protocol' => 'usenet', 'because' => 'in-a-newer-way'],
+    ]];
+    MockClient::destroyGlobal();
+    MockClient::global([MockResponse::make((string) json_encode($sent))]);
+    $ways = ['the fake' => AStackThatSaysWhatIsComingDown::besideTheSilent(), 'the adapter' => new Forewarners(new PinnedClients())];
+
+    foreach ($ways as $which => $asking) {
+        $said = $asking->inside(TheHealthScreenOfTheLoft::theStackBeingLookedAt(), Session::of('a-session-not-a-secret'), WhatAStopReaches::theWholeStack())->either(
+            said: static fn(TheDownloadsComingDown $coming): TheWordCarriedOut => new TheWordCarriedOut(implode(', ', array_map(
+                static fn(AClientThatDidNotSay $client): string => sprintf('%s %s', $client->service->named(), $client->why->name),
+                iterator_to_array($coming->unsaid(), preserve_keys: false),
+            ))),
+            met: static fn(Obstacle $why): TheWordCarriedOut => new TheWordCarriedOut($why->kind()->value),
+        )->said;
+
+        expect($said)->toBe('sabnzbd Silent, qbittorrent Refused, deluge Unasked, newer Something', $which);
+    }
+});
 
 it('stands in for a stack with a payload the contract would accept', function (): void {
     expect(WhatTheContractAccepts::complaintsAbout('InFlightEnvelope', whatAStackSaysIsComingDown()))->toBe([]);

@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Tests\Support\Fakes;
 
+use Modules\Kernel\Api\AClientThatDidNotSay;
 use Modules\Kernel\Api\ADownloadItWouldInterrupt;
 use Modules\Kernel\Api\AskingWhatAStopWouldInterrupt;
 use Modules\Kernel\Api\HowADownloadComes;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
+use Modules\Kernel\Api\TheClientsThatDidNotSay;
 use Modules\Kernel\Api\TheDownloadsComingDown;
 use Modules\Kernel\Api\WhatAStopReaches;
 use Modules\Kernel\Api\WhatWasFoundComingDown;
+use Modules\Kernel\Api\WhyAClientDidNotSay;
 use Override;
 
 /**
@@ -44,6 +48,17 @@ final class AStackThatSaysWhatIsComingDown implements AskingWhatAStopWouldInterr
     public static function these(ADownloadItWouldInterrupt ...$coming): self
     {
         return new self(WhatWasFoundComingDown::said(TheDownloadsComingDown::these(...$coming)));
+    }
+
+    /** These are coming down, beside a client for each reason that did not say. */
+    public static function besideTheSilent(ADownloadItWouldInterrupt ...$coming): self
+    {
+        return new self(WhatWasFoundComingDown::said(TheDownloadsComingDown::these(...$coming)->beside(TheClientsThatDidNotSay::of(
+            AClientThatDidNotSay::because(ServiceId::called('sabnzbd'), WhyAClientDidNotSay::Silent),
+            AClientThatDidNotSay::because(ServiceId::called('qbittorrent'), WhyAClientDidNotSay::Refused),
+            AClientThatDidNotSay::because(ServiceId::called('deluge'), WhyAClientDidNotSay::Unasked),
+            AClientThatDidNotSay::because(ServiceId::called('newer'), WhyAClientDidNotSay::Something),
+        ))));
     }
 
     /** The stack could not be asked, for the reason given. */

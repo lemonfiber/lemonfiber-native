@@ -46,7 +46,7 @@ final readonly class WhatTheReviewFound
             throw SettingIsUnreadable::missing(WireField::Findings);
         }
 
-        return self::edited($found, self::interrupts($found, self::libraries($found, self::keeps($found, self::stops($found, self::asks($found, $comesTo))))));
+        return self::edited($found, self::untold($found, self::interrupts($found, self::libraries($found, self::keeps($found, self::stops($found, self::asks($found, $comesTo)))))));
     }
 
     /** @param array<mixed> $found */
@@ -143,6 +143,16 @@ final readonly class WhatTheReviewFound
                 HowADownloadComes::named(Required::text($row, WireField::Protocol, $refused)),
                 HowFarADownloadIs::at(Required::number($row, WireNumber::Progress, $refused), $refused)->share,
             ));
+        }
+
+        return $comesTo;
+    }
+
+    /** @param array<mixed> $found */
+    private static function untold(array $found, WhatAChangeComesTo $comesTo): WhatAChangeComesTo
+    {
+        foreach (TheClientsThatDidNotSaySent::under($found, ConfigField::ActiveUnread, SettingIsUnreadable::missing(ConfigField::ActiveUnread)) as $client) {
+            $comesTo = $comesTo->interruptingUntold($client);
         }
 
         return $comesTo;

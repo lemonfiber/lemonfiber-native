@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Modules\Sdk\Tests\Api;
 
 use function array_diff_key;
+use function array_map;
 use function expect;
 use function implode;
 use function it;
 use function iterator_to_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
+use Modules\Kernel\Api\AClientThatDidNotSay;
 use Modules\Kernel\Api\AnUninstall;
 use Modules\Kernel\Api\NamedOnTheManifest;
 use Modules\Kernel\Api\TheBackupsThatStay;
@@ -430,4 +432,26 @@ it('reads each scheduled run that goes on after an uninstall, and a job among wh
         ->and(Uninstalls::in(uninstallSaying($payload))->removal()->stillGoing())->toHaveCount(0)
         ->and(WhatTheContractAccepts::complaintsAbout('UninstallEnvelope', ['api_version' => 1, 'kind' => 'uninstall', 'data' => $sent]))->toBe([])
         ->and(static fn(): AnUninstall => Uninstalls::in(uninstallSaying([...$payload, 'still_going' => 'recyclarr'])))->toThrow(UninstallIsUnreadable::class, '`still_going`');
+});
+
+/**
+ * Each download client a manifest says did not say what it is downloading, with why.
+ *
+ * @param array<string, mixed> $manifest
+ */
+function theClientsThatDidNotSayOn(array $manifest): string
+{
+    return implode(',', array_map(
+        static fn(AClientThatDidNotSay $client): string => sprintf('%s %s', $client->service->named(), $client->why->name),
+        iterator_to_array(Uninstalls::in(uninstallSaying(anUninstallPayload($manifest)))->manifest()->unsaid(), preserve_keys: false),
+    ));
+}
+
+it('reads each download client that did not say what it is downloading, and none where the stack named none', function (): void {
+    $sent = [...aPlainManifest(), 'coming_unread' => [['service' => 'sabnzbd', 'protocol' => 'usenet', 'because' => 'silent']]];
+
+    expect(theClientsThatDidNotSayOn($sent))->toBe('sabnzbd Silent')
+        ->and(theClientsThatDidNotSayOn(aPlainManifest()))->toBe('')
+        ->and(WhatTheContractAccepts::complaintsAbout('UninstallEnvelope', ['api_version' => 1, 'kind' => 'uninstall', 'data' => anUninstallPayload($sent)]))->toBe([])
+        ->and(static fn(): string => theClientsThatDidNotSayOn([...aPlainManifest(), 'coming_unread' => 'sabnzbd']))->toThrow(UninstallIsUnreadable::class, 'coming_unread');
 });

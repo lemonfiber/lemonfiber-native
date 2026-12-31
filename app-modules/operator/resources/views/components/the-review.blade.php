@@ -83,8 +83,8 @@
              check. --}}
         @if ($waiting)
             <x-operator::following-a-job :said="$landingSays" />
-        @elseif ($proposal->comesTo->interrupts)
-            <x-operator::note>{{ __('health.coming.interrupts') }}</x-operator::note>
+        @elseif ($proposal->comesTo->offersWaiting())
+            <x-operator::what-going-ahead-interrupts :named="$proposal->comesTo->interrupts" :untold="$proposal->comesTo->untold" />
             <x-design::action
                 :label="__('health.coming.let_them_finish')"
                 :answers-to="__('config.agree_to', ['key' => $key])"

@@ -27,6 +27,7 @@ final readonly class TheReadingAsShown
      * @param string                        $volume          the stack's sentence about the volume the data is on, or empty
      * @param string                        $copyFirst       the stack's sentence about the copy it takes first, or empty
      * @param ?TheBackupsAsShown            $backups         the backups it leaves, or null where the stack said nothing of them
+     * @param list<ALineToSay>              $unsaid          each download client that did not say what it is downloading, and why
      * @param string                        $notOffered      the catalogue key said in place of the yes where the removal is one this app has no word for, or empty
      */
     public function __construct(
@@ -47,6 +48,13 @@ final readonly class TheReadingAsShown
         public string $volume,
         public string $copyFirst,
         public ?TheBackupsAsShown $backups,
+        public array $unsaid,
         public string $notOffered = '',
     ) {}
+
+    /** Whether going ahead interrupts a download, or may at a client that did not say. */
+    public function mayInterrupt(): bool
+    {
+        return $this->coming !== [] || $this->unsaid !== [];
+    }
 }

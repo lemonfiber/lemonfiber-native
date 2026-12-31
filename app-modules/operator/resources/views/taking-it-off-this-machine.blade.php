@@ -208,15 +208,27 @@
         @forelse ($this->answer()->reading->coming as $coming)
             <x-design::body>{{ __('uninstall.coming_line', ['name' => $coming->name, 'progress' => $coming->progress]) }}</x-design::body>
         @empty
-            <x-operator::note>{{ __('uninstall.nothing_coming') }}</x-operator::note>
+            @if (! $this->answer()->reading->mayInterrupt())
+                <x-operator::note>{{ __('uninstall.nothing_coming') }}</x-operator::note>
+            @endif
+        @endforelse
+        @forelse ($this->answer()->reading->unsaid as $client)
+            <x-design::body>{{ __($client->key, $client->filling) }}</x-design::body>
+        @empty
+            {{-- Nothing: every download client said what it is downloading. --}}
         @endforelse
 
         @if ($this->answer()->reading->notOffered !== '')
             {{-- A removal this app has no word for is said, and no yes is offered for it. --}}
             <x-operator::emphasis>{{ __($this->answer()->reading->notOffered) }}</x-operator::emphasis>
         @else
-            @if ($this->answer()->reading->coming !== [])
-                <x-operator::note>{{ __('uninstall.interrupts') }}</x-operator::note>
+            @if ($this->answer()->reading->mayInterrupt())
+                @if ($this->answer()->reading->coming !== [])
+                    <x-operator::note>{{ __('uninstall.interrupts') }}</x-operator::note>
+                @endif
+                @if ($this->answer()->reading->unsaid !== [])
+                    <x-operator::note>{{ __('health.coming.interrupts_untold') }}</x-operator::note>
+                @endif
                 <x-operator::offered-action
                     :label="__('uninstall.wait', ['agree' => __($this->answer()->reading->agreeSaid, ['size' => __($this->answer()->reading->frees->said, $this->answer()->reading->frees->filling)])])"
                     tap="waitThenGo()"

@@ -495,5 +495,17 @@ final readonly class UnreadOnEnvelopesTToZ
             'path' => 'UpdateEnvelope.proved[].said',
             'because' => 'The last lines a service wrote where asking its proof established nothing. No `N` requirement asks a proof to carry them (`N1-R17`): what a proof came to, with why, is read.',
         ],
+        [
+            'path' => 'UninstallEnvelope.manifest.coming_unread[].protocol',
+            'because' => 'The kind of client that did not say what it is downloading. The app names the client by its service, which `N13-R14` asks for; the kind is asked of a client that holds a download.',
+        ],
+        [
+            'path' => 'UpdateEnvelope.in_flight_unread',
+            'because' => 'Each download client that did not say what it is downloading. The app asks `GET /api/in-flight` for the same before the yes to an update, for `UpdateEnvelope.in_flight`\'s reason.',
+        ],
+        [
+            'path' => 'UpdateEnvelope.interrupted_unread',
+            'because' => 'Each such client a run stopped, for `UpdateEnvelope.interrupted`\'s reason.',
+        ],
     ];
 }

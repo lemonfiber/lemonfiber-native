@@ -561,6 +561,13 @@ return [
             'another-way' => 'download client',
         ],
         'interrupts' => 'Going ahead now interrupts every download above, and what each had fetched so far may be lost.',
+        'interrupts_untold' => 'Going ahead now interrupts whatever is downloading where that can\'t be told, and what was fetched so far may be lost.',
+        'unsaid' => [
+            'silent' => ':service didn\'t answer. It can\'t be told whether anything is downloading there.',
+            'refused' => ':service answered, but wouldn\'t say what it is downloading. It can\'t be told whether anything is downloading there.',
+            'unasked' => 'lemonfiber has no way to ask :service what it is downloading. It can\'t be told whether anything is downloading there.',
+            'something' => ':service didn\'t say what it is downloading, for a reason this app has no words for. It can\'t be told whether anything is downloading there.',
+        ],
         'unknown' => 'Whether anything is still coming down could not be found out.',
         'let_them_finish' => 'Let them finish',
         'go_ahead_now' => 'Go ahead now',

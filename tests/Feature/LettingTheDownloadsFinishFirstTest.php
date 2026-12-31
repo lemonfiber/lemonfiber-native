@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Kernel\Api\AClientThatDidNotSay;
 use Modules\Kernel\Api\ADownloadItWouldInterrupt;
 use Modules\Kernel\Api\AJobFollowed;
 use Modules\Kernel\Api\ARefusalInItsWords;
@@ -28,6 +29,7 @@ use Modules\Kernel\Api\WhatWasHeardFromAJob;
 use Modules\Kernel\Api\WhereTheChangeStands;
 use Modules\Kernel\Api\WhetherToWait;
 use Modules\Kernel\Api\WhoPutItThere;
+use Modules\Kernel\Api\WhyAClientDidNotSay;
 use Modules\Kernel\Api\WhyTheWorkEnded;
 use Modules\Operator\Internal\NotAJobItFollows;
 use Modules\Operator\Internal\PluginActFollowed;
@@ -498,4 +500,52 @@ it('draws the stack\'s own words and every way out where the change waiting for 
 
     expect($drawn)->toContain(...AProblemSent::drawnAs('A folder was left behind at the mount point'))
         ->and($drawn)->not->toContain(__(KindOfObstacle::StackDidNotAnswer->said()));
+});
+
+/**
+ * What is said of each client that did not say what it is downloading.
+ *
+ * @return list<mixed>
+ */
+function whatIsSaidOfTheSilent(): array
+{
+    return [
+        __('health.coming.unsaid.silent', ['service' => 'sabnzbd']),
+        __('health.coming.unsaid.refused', ['service' => 'qbittorrent']),
+        __('health.coming.unsaid.unasked', ['service' => 'deluge']),
+        __('health.coming.unsaid.something', ['service' => 'newer']),
+        __('health.coming.interrupts_untold'),
+    ];
+}
+
+it('names each client a stop would stop that did not say what it is downloading, with why, and offers waiting for it as for a download', function (): void {
+    $alone = WhatTheDeviceWouldDraw::by(aStopAskedAbout(AStackThatSaysWhatIsComingDown::besideTheSilent()));
+    $beside = WhatTheDeviceWouldDraw::by(aStopAskedAbout(AStackThatSaysWhatIsComingDown::besideTheSilent(ADownloadItWouldInterrupt::inFlight('A film', HowADownloadComes::Usenet, 40))));
+
+    expect($alone->said())->toContain(...whatIsSaidOfTheSilent())
+        ->and($alone->said())->not->toContain(__('health.coming.interrupts'))
+        ->and($alone->offers())->toContain(__('health.coming.let_them_finish'), __('health.coming.go_ahead_now'))
+        ->and($alone->offers())->not->toContain(__('health.go_ahead'))
+        ->and($beside->said())->toContain(__('health.coming.interrupts'), ...whatIsSaidOfTheSilent());
+});
+
+it('sends an update as interrupting where only a silent client may be interrupted and it goes ahead now', function (): void {
+    $keeping = AStackThatKeepsCurrent::with(TheUpkeepScreenOfTheLoft::anEveningWorthSpending());
+    $screen = TheUpkeepScreenOfTheLoft::theUpkeepScreen($keeping, comingDown: AStackThatSaysWhatIsComingDown::besideTheSilent());
+    $screen->answer();
+    $screen->wouldYouLike();
+    $screen->agree('go_ahead_now');
+
+    expect($keeping->taken())->toHaveCount(1)
+        ->and($keeping->taken()[0]->interrupts())->toBeTrue();
+});
+
+it('names a silent client a change stops, and offers letting it finish beside going ahead', function (): void {
+    $review = WhereTheChangeStands::at(ProposedChange::of('LIBRARY_PATH', '/data/films', WhatItHoldsNow::shown('/data/media'), Cost::Consequential), Stance::Pending, WhatAChangeComesTo::nothing()->interruptingUntold(AClientThatDidNotSay::because(ServiceId::called('sabnzbd'), WhyAClientDidNotSay::Silent)));
+    $drawn = WhatTheDeviceWouldDraw::by(aChangeAskedAbout(AStackToldToChangeSomething::saying($review)));
+
+    expect($drawn->said())->toContain(__('health.coming.unsaid.silent', ['service' => 'sabnzbd']), __('health.coming.interrupts_untold'))
+        ->and($drawn->said())->not->toContain(__('health.coming.interrupts'))
+        ->and($drawn->offers())->toContain(__('health.coming.let_them_finish'), __('health.coming.go_ahead_now'))
+        ->and($drawn->offers())->not->toContain(__('config.agree'));
 });

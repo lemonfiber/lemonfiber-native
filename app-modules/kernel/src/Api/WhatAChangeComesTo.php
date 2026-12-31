@@ -19,6 +19,7 @@ final readonly class WhatAChangeComesTo
      * @param list<WhatAChangeLeavesAlone>    $keeps
      * @param list<ALibraryAMoveReaches>      $libraries
      * @param list<ADownloadItWouldInterrupt> $interrupts
+     * @param list<AClientThatDidNotSay>      $unsaid
      */
     private function __construct(
         public array $asks,
@@ -28,6 +29,7 @@ final readonly class WhatAChangeComesTo
         public array $interrupts,
         private ?AnEditFoundInTheFile $edit,
         private ?string $means,
+        public array $unsaid = [],
     ) {}
 
     /** A change the stack found nothing about beyond its value, and said nothing of. */
@@ -51,37 +53,43 @@ final readonly class WhatAChangeComesTo
     /** The same, and one more thing it newly asks for. */
     public function asking(WhatAChangeAsksFor $ask): self
     {
-        return new self([...$this->asks, $ask], $this->stops, $this->keeps, $this->libraries, $this->interrupts, $this->edit, $this->means);
+        return new self([...$this->asks, $ask], $this->stops, $this->keeps, $this->libraries, $this->interrupts, $this->edit, $this->means, $this->unsaid);
     }
 
     /** The same, and one more service it stops. */
     public function stopping(ServiceId $service): self
     {
-        return new self($this->asks, [...$this->stops, $service], $this->keeps, $this->libraries, $this->interrupts, $this->edit, $this->means);
+        return new self($this->asks, [...$this->stops, $service], $this->keeps, $this->libraries, $this->interrupts, $this->edit, $this->means, $this->unsaid);
     }
 
     /** The same, and one more thing it leaves as it is. */
     public function leaving(WhatAChangeLeavesAlone $left): self
     {
-        return new self($this->asks, $this->stops, [...$this->keeps, $left], $this->libraries, $this->interrupts, $this->edit, $this->means);
+        return new self($this->asks, $this->stops, [...$this->keeps, $left], $this->libraries, $this->interrupts, $this->edit, $this->means, $this->unsaid);
     }
 
     /** The same, and one more library path a move reaches. */
     public function reaching(ALibraryAMoveReaches $library): self
     {
-        return new self($this->asks, $this->stops, $this->keeps, [...$this->libraries, $library], $this->interrupts, $this->edit, $this->means);
+        return new self($this->asks, $this->stops, $this->keeps, [...$this->libraries, $library], $this->interrupts, $this->edit, $this->means, $this->unsaid);
     }
 
     /** The same, and one more download it interrupts. */
     public function interrupting(ADownloadItWouldInterrupt $download): self
     {
-        return new self($this->asks, $this->stops, $this->keeps, $this->libraries, [...$this->interrupts, $download], $this->edit, $this->means);
+        return new self($this->asks, $this->stops, $this->keeps, $this->libraries, [...$this->interrupts, $download], $this->edit, $this->means, $this->unsaid);
+    }
+
+    /** The same, and one more download client it stops that did not say what it is downloading. */
+    public function interruptingUntold(AClientThatDidNotSay $client): self
+    {
+        return new self($this->asks, $this->stops, $this->keeps, $this->libraries, $this->interrupts, $this->edit, $this->means, [...$this->unsaid, $client]);
     }
 
     /** The same, with the edit the stack found in the file. */
     public function withTheEdit(AnEditFoundInTheFile $edit): self
     {
-        return new self($this->asks, $this->stops, $this->keeps, $this->libraries, $this->interrupts, $edit, $this->means);
+        return new self($this->asks, $this->stops, $this->keeps, $this->libraries, $this->interrupts, $edit, $this->means, $this->unsaid);
     }
 
     /**

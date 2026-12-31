@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\Kernel\Api\AClientThatDidNotSay;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AnAmountOfRoom;
 use Modules\Kernel\Api\AnUninstall;
@@ -27,6 +28,7 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackIsUnidentified;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\TheBackupsThatStay;
+use Modules\Kernel\Api\TheClientsThatDidNotSay;
 use Modules\Kernel\Api\TheRunsStillGoing;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatGoesAndWhatStays;
@@ -42,6 +44,7 @@ use Modules\Kernel\Api\WhatWasLeftBehind;
 use Modules\Kernel\Api\WhereTakingItOffGot;
 use Modules\Kernel\Api\WhichRemoval;
 use Modules\Kernel\Api\Whose;
+use Modules\Kernel\Api\WhyAClientDidNotSay;
 use Modules\Operator\Internal\Screens\TakingACopyHere;
 use Modules\Operator\Internal\Screens\TakingItOffThisMachine;
 use Modules\Operator\Internal\ViewModels\ASizeAsShown;
@@ -118,6 +121,7 @@ function aReadingOfTakingItOff(
     string $volume = '',
     string $copyFirst = '',
     ?TheBackupsThatStay $backups = null,
+    ?TheClientsThatDidNotSay $unsaid = null,
 ): WhatTakingItOffComesTo {
     return WhatTakingItOffComesTo::read(
         $tier,
@@ -140,7 +144,7 @@ function aReadingOfTakingItOff(
             ),
             volume: $volume,
             copyFirst: $copyFirst,
-        )->leaving($backups ?? TheBackupsThatStay::none()),
+        )->leaving($backups ?? TheBackupsThatStay::none())->beside($unsaid ?? TheClientsThatDidNotSay::of()),
         $confidence ?? HowMuchWasRead::everything(),
         sprintf('%s-3-lines', $tier->value),
     );
@@ -590,6 +594,20 @@ it('offers waiting and going ahead where downloads are still coming, chooses nei
 
     expect($waiting->asked())->toBe(['read:services', 'take:services:services-3-lines:for_the_downloads'])
         ->and($now->asked())->toBe(['read:services', 'take:services:services-3-lines:go_ahead_now']);
+});
+
+it('names a client that did not say what it is downloading, never says that nothing is coming down, and offers the same two choices', function (): void {
+    $silent = TheClientsThatDidNotSay::of(AClientThatDidNotSay::because(ServiceId::called('sabnzbd'), WhyAClientDidNotSay::Silent));
+    $drawn = WhatTheDeviceWouldDraw::by(aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff(unsaid: $silent)), WhichRemoval::Services));
+    $none = WhatTheDeviceWouldDraw::by(aRemovalChosenAndRead(aStackReadingTheRemoval(aReadingOfTakingItOff()), WhichRemoval::Services));
+
+    expect($drawn->said())->toContain(__('health.coming.unsaid.silent', ['service' => 'sabnzbd']), __('health.coming.interrupts_untold'))
+        ->and($drawn->said())->not->toContain(__('uninstall.nothing_coming'))
+        ->and($drawn->said())->not->toContain(__('uninstall.interrupts'))
+        ->and($drawn->offers())->toContain(aLineOnTheUninstallScreen('uninstall.wait', ['agree' => aLineOnTheUninstallScreen('uninstall.agree.services')]))
+        ->and($drawn->offers())->toContain(aLineOnTheUninstallScreen('uninstall.go_ahead_now', ['agree' => aLineOnTheUninstallScreen('uninstall.agree.services')]))
+        ->and($none->said())->toContain(__('uninstall.nothing_coming'))
+        ->and($none->said())->not->toContain(__('health.coming.interrupts_untold'));
 });
 
 it('holds the yes until a data location on a volume that unplugs is acknowledged apart', function (): void {

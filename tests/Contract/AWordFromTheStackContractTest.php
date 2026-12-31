@@ -157,6 +157,7 @@ use Modules\Kernel\Api\WhoseCredentialItIs;
 use Modules\Kernel\Api\WhoSetIt;
 use Modules\Kernel\Api\WhoSettledIt;
 use Modules\Kernel\Api\WhyACandidateWasChosen;
+use Modules\Kernel\Api\WhyAClientDidNotSay;
 use Modules\Kernel\Api\WhyItIsWedged;
 use Modules\Kernel\Api\WhyTheWalkthroughStopped;
 use Modules\Kernel\Api\WhyTheWorkEnded;
@@ -260,6 +261,7 @@ function everySetOfWordsFromTheStack(): array
         'HowSomebodyGetsIn' => [HowSomebodyGetsIn::cases(), HowSomebodyGetsIn::Something, static fn(string $said): ?AWordFromTheStack => HowSomebodyGetsIn::tryFrom($said)],
         'WhereAPasswordWasChosen' => [WhereAPasswordWasChosen::cases(), WhereAPasswordWasChosen::Something, static fn(string $said): ?AWordFromTheStack => WhereAPasswordWasChosen::tryFrom($said)],
         'WhereASessionStands' => [WhereASessionStands::cases(), WhereASessionStands::Something, static fn(string $said): ?AWordFromTheStack => WhereASessionStands::tryFrom($said)],
+        'WhyAClientDidNotSay' => [WhyAClientDidNotSay::cases(), WhyAClientDidNotSay::Something, static fn(string $said): ?AWordFromTheStack => WhyAClientDidNotSay::tryFrom($said)],
         'HowTheHouseholdAsks' => [HowTheHouseholdAsks::cases(), HowTheHouseholdAsks::Something, static fn(string $said): ?AWordFromTheStack => HowTheHouseholdAsks::tryFrom($said)],
         'HowTheImportLinked' => [HowTheImportLinked::cases(), HowTheImportLinked::Something, static fn(string $said): ?AWordFromTheStack => HowTheImportLinked::tryFrom($said)],
         'WalkthroughStep' => [WalkthroughStep::cases(), WalkthroughStep::Something, static fn(string $said): ?AWordFromTheStack => WalkthroughStep::tryFrom($said)],

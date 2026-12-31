@@ -148,6 +148,7 @@ use Modules\Kernel\Api\WhichWayItWent;
 use Modules\Kernel\Api\WhoMadeACredential;
 use Modules\Kernel\Api\WhoseCredentialItIs;
 use Modules\Kernel\Api\WhoSettledIt;
+use Modules\Kernel\Api\WhyAClientDidNotSay;
 use Modules\Kernel\Api\WhyItIsWedged;
 use Modules\Kernel\Api\WhyTheWalkthroughStopped;
 use Modules\Kernel\Api\WhyTheWorkEnded;
@@ -314,6 +315,7 @@ final readonly class TheWireUnions
         HowSomebodyGetsIn::class => 'way_in',
         WhereAPasswordWasChosen::class => 'by',
         WhereASessionStands::class => 'place',
+        WhyAClientDidNotSay::class => 'because',
     ];
 
     /**

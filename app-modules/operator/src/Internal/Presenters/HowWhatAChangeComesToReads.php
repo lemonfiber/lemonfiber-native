@@ -34,9 +34,7 @@ final readonly class HowWhatAChangeComesToReads
             $lines[] = $this->line('config.findings.stops', ['service' => $service->named()], aside: false);
         }
 
-        foreach ($comesTo->interrupts as $download) {
-            $lines[] = $this->line($download->by->saidOnTheScreen(), ['name' => $download->name, 'progress' => $download->progress], aside: false);
-        }
+        array_push($lines, ...$this->interrupted($comesTo));
 
         foreach ($comesTo->libraries as $library) {
             $lines[] = $this->line($library->carried ? 'config.findings.library_carried' : 'config.findings.library_not_carried', ['service' => $library->service, 'path' => $library->path], aside: false);
@@ -61,7 +59,27 @@ final readonly class HowWhatAChangeComesToReads
             $lines[] = $this->line('config.findings.keeps', ['what' => $left->shown()], aside: true);
         }
 
-        return new WhatAChangeComesToAsShown($lines, interrupts: $comesTo->interrupts !== [], opens: $this->opens($comesTo));
+        return new WhatAChangeComesToAsShown($lines, interrupts: $comesTo->interrupts !== [], opens: $this->opens($comesTo), untold: $comesTo->unsaid !== []);
+    }
+
+    /**
+     * Each download it interrupts, then each download client it stops that did not say what it is downloading.
+     *
+     * @return list<ALineOfWhatAChangeComesTo>
+     */
+    private function interrupted(WhatAChangeComesTo $comesTo): array
+    {
+        $lines = [];
+
+        foreach ($comesTo->interrupts as $download) {
+            $lines[] = $this->line($download->by->saidOnTheScreen(), ['name' => $download->name, 'progress' => $download->progress], aside: false);
+        }
+
+        foreach ($comesTo->unsaid as $client) {
+            $lines[] = $this->line($client->why->saidOnTheScreen(), ['service' => $client->service->named()], aside: false);
+        }
+
+        return $lines;
     }
 
     /**

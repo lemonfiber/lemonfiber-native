@@ -557,6 +557,13 @@ return [
             'another-way' => 'downloadclient',
         ],
         'interrupts' => 'Nu doorgaan onderbreekt elke download hierboven, en wat elk tot nu toe binnenhaalde kan verloren gaan.',
+        'interrupts_untold' => 'Nu doorgaan onderbreekt wat er wordt gedownload waar dat niet te zeggen is, en wat er al binnen was kan verloren gaan.',
+        'unsaid' => [
+            'silent' => ':service gaf geen antwoord. Of daar iets wordt gedownload, is niet te zeggen.',
+            'refused' => ':service antwoordde, maar zei niet wat er wordt gedownload. Of daar iets wordt gedownload, is niet te zeggen.',
+            'unasked' => 'lemonfiber kan :service niet vragen wat er wordt gedownload. Of daar iets wordt gedownload, is niet te zeggen.',
+            'something' => ':service zei niet wat er wordt gedownload, om een reden waar deze app geen woorden voor heeft. Of daar iets wordt gedownload, is niet te zeggen.',
+        ],
         'unknown' => 'Of er nog iets binnenkomt, kon niet worden nagegaan.',
         'let_them_finish' => 'Eerst laten afmaken',
         'go_ahead_now' => 'Nu doorgaan',

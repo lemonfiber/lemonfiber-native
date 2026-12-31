@@ -167,6 +167,7 @@ final readonly class HowTakingItOffReads
             volume: $manifest->volume(),
             copyFirst: $manifest->copyFirst(),
             backups: new HowTheBackupsRead()->this($manifest->backups()),
+            unsaid: new HowTheClientsThatDidNotSayRead()->these($manifest->unsaid()),
             notOffered: $manifest->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
         );
     }

@@ -38,6 +38,7 @@ use Modules\Sdk\Api\Fields\UninstallField;
 use Modules\Sdk\Internal\BackupsSent;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\RunsStillGoingSent;
+use Modules\Sdk\Internal\TheClientsThatDidNotSaySent;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\Wire;
 
@@ -123,7 +124,8 @@ final readonly class Uninstalls
                 WhatItCannotTake::of(...self::outside($manifest)),
                 volume: self::sentence($manifest, UninstallField::Volume),
                 copyFirst: self::sentence($manifest, WireBackup::Backup),
-            )->leaving(BackupsSent::under($manifest, UninstallField::Backups, UninstallIsUnreadable::missing(UninstallField::Backups))),
+            )->leaving(BackupsSent::under($manifest, UninstallField::Backups, UninstallIsUnreadable::missing(UninstallField::Backups)))
+                ->beside(TheClientsThatDidNotSaySent::under($manifest, UninstallField::ComingUnread, UninstallIsUnreadable::missing(UninstallField::ComingUnread))),
             self::confidence(self::table($manifest, WireField::Confidence)),
             self::text($manifest, WireField::Agreement),
         );

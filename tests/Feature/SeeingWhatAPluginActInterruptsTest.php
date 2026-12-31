@@ -143,3 +143,13 @@ it('lets go of what one act interrupts with its rehearsal', function (): void {
         ->and($screen->whatItInterrupts())->toBeNull()
         ->and($screen->stillAsksWhatItInterrupts())->toBeFalse();
 });
+
+it('names a client that did not say what it is downloading, and offers no waiting for it', function (string $act): void {
+    $screen = theActRehearsed($act, aReadingThatStopsSomething($act), AStackThatSaysWhatIsComingDown::besideTheSilent());
+    WhatTheDeviceWouldDraw::by($screen);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($drawn->said())->toContain(__('health.coming.unsaid.silent', ['service' => 'sabnzbd']), __('health.coming.unsaid.unasked', ['service' => 'deluge']), __('health.coming.interrupts_untold'))
+        ->and($drawn->offers())->toContain(__(sprintf('plugins.%s', $act)))
+        ->and($drawn->offers())->not->toContain(__('health.coming.let_them_finish'));
+})->with('acts that stop something');

@@ -984,5 +984,13 @@ final readonly class UnreadOnEnvelopesAToL
             'path' => 'LifecycleEnvelope.proved[].said',
             'because' => 'The last lines a service wrote where asking its proof established nothing. No `N` requirement asks a proof to carry them (`N1-R17`): what a proof came to, with why, is read.',
         ],
+        [
+            'path' => 'ConfigEnvelope.review.findings.active_unread[].protocol',
+            'because' => 'The kind of client that did not say what it is downloading. The app names the client by its service, which `N2-R42` asks for; the kind is asked of a client that holds a download.',
+        ],
+        [
+            'path' => 'InFlightEnvelope.unread[].protocol',
+            'because' => 'The kind of client that did not say what it is downloading. The app names the client by its service, which `N2-R42` asks for; the kind is asked of a client that holds a download.',
+        ],
     ];
 }

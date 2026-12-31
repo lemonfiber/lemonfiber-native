@@ -101,6 +101,12 @@ final readonly class WhatTakingItOffComesTo
         return $this->first->coming();
     }
 
+    /** The download clients that did not say what they are downloading, which stopping may interrupt. */
+    public function unsaid(): TheClientsThatDidNotSay
+    {
+        return $this->first->unsaid();
+    }
+
     /** What lemonfiber cannot take, each with how to take it by hand. */
     public function outside(): WhatItCannotTake
     {

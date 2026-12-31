@@ -8,6 +8,7 @@ use Modules\Kernel\Api\HowASignOutWent;
 use Modules\Kernel\Api\HowSomebodyGetsIn;
 use Modules\Kernel\Api\WhereAPasswordWasChosen;
 use Modules\Kernel\Api\WhereASessionStands;
+use Modules\Kernel\Api\WhyAClientDidNotSay;
 use Tests\Support\TheWireUnions;
 
 it('has a case for every word the contract closes a set of, and none besides', function (array $cases, string $type): void {
@@ -23,4 +24,5 @@ it('has a case for every word the contract closes a set of, and none besides', f
     'WayIn' => [HowSomebodyGetsIn::cases(), 'WayIn'],
     'ChosenAt' => [WhereAPasswordWasChosen::cases(), 'ChosenAt'],
     'SignedOutOf' => [WhereASessionStands::cases(), 'SignedOutOf'],
+    'UnreadBecause' => [WhyAClientDidNotSay::cases(), 'UnreadBecause'],
 ]);

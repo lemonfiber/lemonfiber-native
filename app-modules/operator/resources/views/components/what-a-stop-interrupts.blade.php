@@ -5,7 +5,12 @@
     @forelse ($comingDown->coming as $coming)
         <x-design::body>{{ __('health.coming.line', ['name' => $coming->name, 'progress' => $coming->progress, 'by' => __($coming->by)]) }}</x-design::body>
     @empty
-        {{-- Unreachable while the branch above guards it: a list is drawn only where the stack named a download. --}}
+        {{-- Nothing: only a client that did not say is named, below. --}}
     @endforelse
-    <x-operator::note>{{ __('health.coming.interrupts') }}</x-operator::note>
+    @forelse ($comingDown->unsaid as $client)
+        <x-design::body>{{ __($client->key, $client->filling) }}</x-design::body>
+    @empty
+        {{-- Nothing: every client said what it is downloading. --}}
+    @endforelse
+    <x-operator::what-going-ahead-interrupts :named="$comingDown->coming !== []" :untold="$comingDown->unsaid !== []" />
 @endif

@@ -52,4 +52,7 @@ enum ConfigField: string implements NamesAWireField
 
     /** How many covered things the stack left out of an area's list. */
     case CoversMore = 'covers_more';
+
+    /** The download clients a change stops that did not say what they are downloading. */
+    case ActiveUnread = 'active_unread';
 }
