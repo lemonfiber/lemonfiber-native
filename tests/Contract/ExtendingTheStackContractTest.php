@@ -111,6 +111,26 @@ function whatPuttingTheInstallBackCameTo(APluginInstall $install): string
     )->said;
 }
 
+/**
+ * Every capability the install leaves contested and every one another service goes on filling, one line each.
+ *
+ * @return list<string>
+ */
+function whoFillsWhatAfterTheInstall(APluginInstall $install): array
+{
+    $lines = [];
+
+    foreach ($install->contests() as $contest) {
+        $lines[] = sprintf('contest %s/%s/%s, %s %s', $contest->capability(), $contest->by(), joinedPluginLines($contest->claimants()), $contest->now(), $contest->goesOn() ? 'goes on' : 'stops');
+    }
+
+    foreach ($install->changing()->stillFilled() as $filled) {
+        $lines[] = sprintf('still filled %s by %s, not %s, %s', $filled->capability()->named(), $filled->filler(), $filled->candidate(), $filled->runs()->name);
+    }
+
+    return $lines;
+}
+
 /** Everything an install's account says, folded to lines. */
 function everythingTheInstallSays(APluginInstall $install): string
 {
@@ -124,9 +144,7 @@ function everythingTheInstallSays(APluginInstall $install): string
         $lines[] = sprintf('proof %s/%s/%s/%s/%s/%s', $proof->proof(), $proof->establishes(), $proof->asks(), $proof->why(), $proof->cameTo()->says()->value, joinedPluginLines($proof->cameTo()->said()));
     }
 
-    foreach ($install->contests() as $contest) {
-        $lines[] = sprintf('contest %s/%s/%s', $contest->capability(), $contest->by(), joinedPluginLines($contest->claimants()));
-    }
+    $lines = [...$lines, ...whoFillsWhatAfterTheInstall($install)];
 
     foreach ($install->overrides() as $override) {
         $lines[] = sprintf('override %s/%s', $override->setting(), $override->why());
@@ -389,7 +407,8 @@ it('rehearses an install, and follows it to the reading and its name', function 
                 sprintf('agreement %s', APluginAsItArrives::AGREEMENT),
                 'change /srv/lemonfiber/plugins/tdarr/plugin.toml/document',
                 'proof answers/It answers on its port/GET /api/status/A service that does not answer is not running/not_asked/',
-                'contest transcode/sonarr/tdarr,unmanic',
+                'contest transcode/sonarr/tdarr,unmanic, Unmanic stops',
+                'still filled media-info by MediaInfo, not Tdarr, DoesNotRun',
                 'override sonarr.rename/Tdarr renames what it transcodes',
                 'checks not asked /',
                 'not put back',
@@ -409,7 +428,8 @@ it('installs, and follows the work to an install that went back', function (): v
                 'agreement ',
                 'change /srv/lemonfiber/plugins/tdarr/plugin.toml/document',
                 'proof answers/It answers on its port/GET /api/status/A service that does not answer is not running/failed/It answered 502',
-                'contest transcode/sonarr/tdarr,unmanic',
+                'contest transcode/sonarr/tdarr,unmanic, Unmanic stops',
+                'still filled media-info by MediaInfo, not Tdarr, DoesNotRun',
                 'override sonarr.rename/Tdarr renames what it transcodes',
                 'checks not asked /',
                 'put back tdarr/delete left tdarr-data/The volume was in use',
@@ -427,7 +447,8 @@ it('installs, and follows the work to an install that held', function (): void {
 
         expect(everythingExtendingItSays($extending->whatBecameOf(aStackToExtend(), theSessionPluginsAreAskedOn(), Job::named('j-1'))))->toEndWith(implode("\n", [
             'proof answers/It answers on its port/GET /api/status/A service that does not answer is not running/passed/',
-            'contest transcode/sonarr/tdarr,unmanic',
+            'contest transcode/sonarr/tdarr,unmanic, Unmanic stops',
+            'still filled media-info by MediaInfo, not Tdarr, DoesNotRun',
             'override sonarr.rename/Tdarr renames what it transcodes',
             'checks asked /',
             'not put back',
@@ -448,7 +469,8 @@ it('rehearses an update, and follows it to the reading of the install it carries
                 'update tdarr 2.1.0>2.2.0 interrupts tdarr',
                 'change /srv/lemonfiber/plugins/tdarr/plugin.toml/document',
                 'proof answers/It answers on its port/GET /api/status/A service that does not answer is not running/not_asked/',
-                'contest transcode/sonarr/tdarr,unmanic',
+                'contest transcode/sonarr/tdarr,unmanic, Unmanic stops',
+                'still filled media-info by MediaInfo, not Tdarr, DoesNotRun',
                 'override sonarr.rename/Tdarr renames what it transcodes',
                 'checks not asked /',
                 'not put back',
@@ -473,7 +495,8 @@ it('updates, and follows the work to a new version that did not hold and the old
                 'update tdarr 2.1.0>2.2.0 interrupts tdarr',
                 'change /srv/lemonfiber/plugins/tdarr/plugin.toml/document',
                 'proof answers/It answers on its port/GET /api/status/A service that does not answer is not running/failed/It answered 502',
-                'contest transcode/sonarr/tdarr,unmanic',
+                'contest transcode/sonarr/tdarr,unmanic, Unmanic stops',
+                'still filled media-info by MediaInfo, not Tdarr, DoesNotRun',
                 'override sonarr.rename/Tdarr renames what it transcodes',
                 'checks not asked /',
                 'put back tdarr/delete left tdarr-data/The volume was in use',

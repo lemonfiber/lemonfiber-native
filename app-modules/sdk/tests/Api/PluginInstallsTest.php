@@ -182,7 +182,7 @@ it('refuses an install that leaves out what it asks apart from its offer', funct
     $without = anInstallAnswerWith(theInstallWith(static fn(array $install): array => array_diff_key($install, [$field => true])));
 
     expect(static fn(): ThePlugins => PluginInstalls::in($without))->toThrow(PluginsAreUnreadable::class, sprintf('`%s`', $field));
-})->with(['taking', 'sharing', 'granting']);
+})->with(['taking', 'sharing', 'granting', 'standing_by']);
 
 it('reads each adapter writing the files of the service it fronts', function (): void {
     $sharing = PluginInstalls::in(pluginsSaying(APluginAsItArrives::theAnswer(APluginAsItArrives::aSharingReadingOnTheWire(), APluginAsItArrives::AGREEMENT)['data']));
@@ -369,6 +369,15 @@ function everyPluginsAnswerThatCannotBeRead(): array
         'a contest that is not a table' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'contests' => ['transcode']])), $unreadable],
         'claimants that are not a list' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'contests' => [['capability' => 'transcode', 'by' => 'sonarr', 'claimants' => 'tdarr']]])), $unreadable],
         'a blank claimant' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'contests' => [['capability' => 'transcode', 'by' => 'sonarr', 'claimants' => [' ']]]])), $unreadable],
+        'a contest with no word on whether what fills it goes on' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'contests' => [['capability' => 'transcode', 'by' => 'sonarr', 'claimants' => ['tdarr']]]])), $unreadable],
+        'a contest filled by nothing that has a name' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'contests' => [['capability' => 'transcode', 'by' => 'sonarr', 'claimants' => ['tdarr'], 'goes_on' => false, 'now' => ['service' => 'unmanic']]]])), $unreadable],
+        'a contest filled by a service that is not a table' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'contests' => [['capability' => 'transcode', 'by' => 'sonarr', 'claimants' => ['tdarr'], 'goes_on' => false, 'now' => 'unmanic']]])), $unreadable],
+        'no word on what other services go on doing' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'standing_by' => null])), $unreadable],
+        'a capability still filled that is not a table' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'standing_by' => ['transcode']])), $unreadable],
+        'a capability still filled that is not named' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'standing_by' => [['capability' => ' ', 'filler' => ['called' => 'Unmanic'], 'candidate' => ['called' => 'Tdarr']]]])), $unreadable],
+        'a capability still filled by nothing' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'standing_by' => [['capability' => 'transcode', 'filler' => null, 'candidate' => ['called' => 'Tdarr']]]])), $unreadable],
+        'a capability still filled with no name for the plugin\'s own service' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'standing_by' => [['capability' => 'transcode', 'filler' => ['called' => 'Unmanic'], 'candidate' => ['service' => 'tdarr']]]])), $unreadable],
+        'a filler running in a word that is not yes or no' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'standing_by' => [['capability' => 'transcode', 'filler' => ['called' => 'Unmanic'], 'candidate' => ['called' => 'Tdarr'], 'running' => 'yes']]])), $unreadable],
         'shapes taken that are not a list' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'taking' => 'gluetun'])), $unreadable],
         'a shape taken that is not a table' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'taking' => ['gluetun']])), $unreadable],
         'a shape taken by no service' => [anInstallAnswerWith(theInstallWith(static fn(array $install): array => [...$install, 'taking' => [[...['service' => 'gluetun', 'shape' => 'egress-guard', 'grants' => ['NET_ADMIN'], 'devices' => ['/dev/net/tun'], 'grouped' => false, 'approval' => 'egress-guard@gluetun'], 'service' => ' ']]])), $unreadable],

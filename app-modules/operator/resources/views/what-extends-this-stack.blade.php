@@ -112,7 +112,7 @@
         <x-operator::emphasis>{{ __($this->answer()->install->headline) }}</x-operator::emphasis>
     @endif
 
-    <x-operator::the-plugins-account :entering="$this->entering()" :install="$this->answer()->install" />
+    <x-operator::the-plugins-account :entering="$this->entering()" :goes="$this->goes()" :install="$this->answer()->install" />
 
     @if ($this->answer()->install->isAReading && $this->takesKeys())
         <x-operator::the-keys-named :keys="$this->keysAsNamed()" />
@@ -165,7 +165,7 @@
     <x-operator::what-going-back-came-to :report="$this->answer()->update->wentBack" />
 
     <x-operator::heading>{{ __('plugins.new_version') }}</x-operator::heading>
-    <x-operator::the-plugins-account :entering="$this->entering()" :install="$this->answer()->update->install" />
+    <x-operator::the-plugins-account :entering="$this->entering()" :goes="$this->goes()" :install="$this->answer()->update->install" />
 
     @if ($this->answer()->update->isAReading && $this->takesKeys())
         <x-operator::the-keys-named :keys="$this->keysAsNamed()" />

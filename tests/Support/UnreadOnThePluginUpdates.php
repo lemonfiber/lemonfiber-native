@@ -22,6 +22,22 @@ final readonly class UnreadOnThePluginUpdates
             'because' => 'The SHA-256 of the manifest the plugin was installed from. Whether it was reviewed, where it came from, its revision and what signed it are drawn (`N25-R8`); matching the digest against the catalogue is the stack\'s check, and not one the operator is asked to make.',
         ],
         [
+            'path' => 'PluginsEnvelope.update.install.contests[].candidates',
+            'because' => 'Every service that can be chosen to fill a contested capability. The claimants are read and drawn, and the choice is made on the Connections screen, which reads who may be chosen from the wiring itself.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.update.install.contests[].now.service',
+            'because' => 'The id of the service that fills a contested capability until then. It is drawn by what people call it, which is read.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.update.install.standing_by[].filler.service',
+            'because' => 'The id of the service that goes on filling a capability. It is drawn by what people call it, which is read.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.update.install.standing_by[].candidate.service',
+            'because' => 'The id of the plugin\'s own service, for `PluginsEnvelope.update.install.standing_by[].filler.service`\'s reason: the choice is made on the Connections screen, which reads it from the wiring.',
+        ],
+        [
             'path' => 'PluginsEnvelope.update.install.would.marked',
             'because' => 'As `PluginsEnvelope.installed[].marked`: an update carries the new version\'s install account whole, and its marks are the status read\'s.',
         ],

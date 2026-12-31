@@ -24,6 +24,7 @@ final readonly class APluginInstallAsShown
      * @param list<AProofAsShown>         $proofs     every proof, with what asking it came to
      * @param list<AChangeAndWhyAsShown>  $overrides  every bundled setting it changes, with why
      * @param list<AContestAsShown>       $contests   every ask it would leave contested
+     * @param list<ACapabilityStillFilledAsShown> $stillFilled every capability it provides that another service goes on filling
      * @param list<AShapeTakenAsShown>    $taking     every service taking a privileged shape, each with its own switch
      * @param list<AGrantAskedAsShown>    $granting   every credential of another service it would hand the plugin, each with its own switch
      * @param list<AnUpstreamWrittenAsShown> $sharing every adapter that would write the files of the service it fronts
@@ -46,6 +47,7 @@ final readonly class APluginInstallAsShown
         public array $proofs,
         public array $overrides,
         public array $contests,
+        public array $stillFilled,
         public array $taking,
         public array $granting,
         public array $sharing,

@@ -57,6 +57,7 @@ final readonly class HowTheChoiceReads
             unsettled: new HowStepsUnsettledRead()->after($everythingMoved, $fill->followed()->unsettled()),
             notMoved: $this->notMoved($fill->followed()->notMoved()),
             ended: new HowGrantsEndedRead($names)->ended($fill->ended()),
+            along: $this->along($fill),
         );
     }
 
@@ -141,6 +142,23 @@ final readonly class HowTheChoiceReads
             leaves: $leaves,
             behind: $behind,
             signingIn: $fill->signingIn(),
+            along: $this->along($fill),
         );
+    }
+
+    /** @return list<ALineToSay> */
+    private function along(AFill $fill): array
+    {
+        $shown = [];
+
+        foreach ($fill->along() as $one) {
+            $shown[] = new ALineToSay(match (true) {
+                $fill->wasMade() => 'stacks.wiring.fills.along_made',
+                $one->was() === '' => 'stacks.wiring.fills.along',
+                default => 'stacks.wiring.fills.along_instead_of',
+            }, ['service' => $one->called(), 'capability' => $one->capability()->named(), 'was' => $one->was()]);
+        }
+
+        return $shown;
     }
 }

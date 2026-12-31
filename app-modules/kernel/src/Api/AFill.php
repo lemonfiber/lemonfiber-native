@@ -36,6 +36,7 @@ final readonly class AFill
         private bool $made,
         private WhatFollowedTheAct $followed,
         private TheGrantsEnded $ended,
+        private WhatGoesAlong $along,
     ) {}
 
     /**
@@ -46,25 +47,37 @@ final readonly class AFill
      */
     public static function read(Capability $capability, ServiceId $now, Services $was, Services $askedBy, WhatTheChoiceLeaves $leaves, string $why, string $agreement): self
     {
-        return new self($capability, $now, $was, $askedBy, $leaves, $why, self::named($agreement), made: false, followed: WhatFollowedTheAct::nothing(), ended: TheGrantsEnded::these());
+        return new self($capability, $now, $was, $askedBy, $leaves, $why, self::named($agreement), made: false, followed: WhatFollowedTheAct::nothing(), ended: TheGrantsEnded::these(), along: WhatGoesAlong::these());
     }
 
     /** A choice the stack worked out and made, with the reason it recorded. */
     public static function made(Capability $capability, ServiceId $now, Services $was, Services $askedBy, WhatTheChoiceLeaves $leaves, string $why, string $agreement): self
     {
-        return new self($capability, $now, $was, $askedBy, $leaves, $why, self::named($agreement), made: true, followed: WhatFollowedTheAct::nothing(), ended: TheGrantsEnded::these());
+        return new self($capability, $now, $was, $askedBy, $leaves, $why, self::named($agreement), made: true, followed: WhatFollowedTheAct::nothing(), ended: TheGrantsEnded::these(), along: WhatGoesAlong::these());
     }
 
     /** The same choice, with what it did beside itself. */
     public function followedBy(WhatFollowedTheAct $followed): self
     {
-        return new self($this->capability, $this->now, $this->was, $this->askedBy, $this->leaves, $this->why, $this->agreement, $this->made, $followed, $this->ended);
+        return new self($this->capability, $this->now, $this->was, $this->askedBy, $this->leaves, $this->why, $this->agreement, $this->made, $followed, $this->ended, $this->along);
     }
 
     /** The same choice, ending these grants of the credential of a service it passes over. */
     public function ending(TheGrantsEnded $ended): self
     {
-        return new self($this->capability, $this->now, $this->was, $this->askedBy, $this->leaves, $this->why, $this->agreement, $this->made, $this->followed, $ended);
+        return new self($this->capability, $this->now, $this->was, $this->askedBy, $this->leaves, $this->why, $this->agreement, $this->made, $this->followed, $ended, $this->along);
+    }
+
+    /** The same choice, taking these capabilities along in the same act. */
+    public function takingAlong(WhatGoesAlong $along): self
+    {
+        return new self($this->capability, $this->now, $this->was, $this->askedBy, $this->leaves, $this->why, $this->agreement, $this->made, $this->followed, $this->ended, $along);
+    }
+
+    /** Every capability it takes along, filled by the service chosen as well. */
+    public function along(): WhatGoesAlong
+    {
+        return $this->along;
     }
 
     /** Every grant to a third-party plugin of the credential of a service it passes over, ended or that it would end. */

@@ -43,6 +43,11 @@
                 @if ($this->choice->said !== null)
                     <x-design::body>{{ __($this->choice->said->key, $this->choice->said->filling) }}</x-design::body>
                 @endif
+                @forelse ($this->choice->along as $line)
+                    <x-design::body>{{ __($line->key, $line->filling) }}</x-design::body>
+                @empty
+                    {{-- Nothing beside the capability chosen for changed hands. --}}
+                @endforelse
                 @forelse ($this->choice->notMoved as $service)
                     @if ($loop->first)
                         <x-design::strong>{{ __('stacks.wiring.fills.not_moved') }}</x-design::strong>
@@ -67,6 +72,11 @@
                     <x-design::strong>{{ $this->choice->reading->capability }}</x-design::strong>
                     <x-design::body>{{ __($this->choice->reading->reachesSaid, $this->choice->reading->reachesWith) }}</x-design::body>
                     <x-design::body>{{ __('stacks.wiring.fills.would_reach', ['service' => $this->choice->reading->now]) }}</x-design::body>
+                    @forelse ($this->choice->reading->along as $line)
+                        <x-design::body>{{ __($line->key, $line->filling) }}</x-design::body>
+                    @empty
+                        {{-- The choice changes who answers this one capability. --}}
+                    @endforelse
                     <x-design::body>{{ __('stacks.wiring.fills.asked_by', ['services' => $this->choice->reading->askedBy]) }}</x-design::body>
                     @forelse ($this->choice->reading->leaves as $left)
                         <x-design::body>{{ __('stacks.wiring.fills.leaves_unfilled', $left) }}</x-design::body>

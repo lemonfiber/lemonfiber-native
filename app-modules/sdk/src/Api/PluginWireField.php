@@ -12,6 +12,9 @@ enum PluginWireField: string implements NamesAWireField
     /** What a plugin declared: about itself when it was installed, or each failure a proof shows only where it said it would. */
     case Declared = 'declared';
 
+    /** What people call a service that fills a capability, or can. */
+    case Called = 'called';
+
     /** What a proof establishes, in one line. */
     case Establishes = 'establishes';
 
