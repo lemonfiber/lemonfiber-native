@@ -282,3 +282,97 @@ it('names each job that stayed after everything kept was removed, that they coul
     'none stayed' => [TheJobsOnTheMachine::these(AJobOnTheMachine::said('boot', 'Starts the stack', '')), 'stacks.forget.done', fn(): array => [], fn(): array => [__('stacks.forget.jobs_stayed'), __('stacks.forget.jobs_unread'), 'Starts the stack']],
     'not read' => [TheJobsOnTheMachine::unread(), 'stacks.forget.done', fn(): array => [__('stacks.forget.jobs_unread')], fn(): array => [__('stacks.forget.jobs_stayed')]],
 ]);
+
+/** What the stack refuses the yes with where Docker does not answer. */
+function dockerDoesNotAnswer(): ARefusalInItsWords
+{
+    return ARefusalInItsWords::said(
+        'Docker does not answer, so lemonfiber cannot tell whether a service still runs',
+        'Nothing was removed. What goes is lost for good.',
+        WhatTheRefusalNamed::nothing(),
+        Remedy::pointing('Start Docker, then ask for the removal again', 'lemonfiber forget --confirm'),
+        Remedy::pointing('Or remove it all the same, which is an answer of its own', 'lemonfiber forget --unseen 1a2b3c4d'),
+    );
+}
+
+/** A listing where the stack cannot tell what runs, which it calls this. */
+function theLoftUnseen(string $listing = '1a2b3c4d'): WhatThisMachineKeeps
+{
+    return whatWouldGoFromTheLoft()->whereForgetting(WhatForgettingTakes::said('A removal makes no backup.', WhatStillRuns::untold($listing), TheBackupsThatStay::none()));
+}
+
+/** The screen once the ordinary yes was answered. */
+function theOrdinaryYesCameTo(AStackThatForgets $forgetting): WhatThisMachineKeepsHere
+{
+    $screen = theListShownToForget($forgetting);
+    $screen->forgetEverything();
+    $screen->whileItRuns();
+    WhatTheDeviceWouldDraw::by($screen);
+
+    return $screen;
+}
+
+/**
+ * A stack that lists the loft so, and says this of every yes.
+ *
+ * @param WhatBecameOfTheWork<TheForgetting> $said
+ */
+function aStackListingUnseen(WhatBecameOfTheWork $said, string $listing = '1a2b3c4d'): AStackThatForgets
+{
+    return AStackThatForgets::answering(WhatBecameOfTheWork::answered(TheForgetting::said(theLoftUnseen($listing), WhereForgettingGot::unconfirmed())), $said);
+}
+
+it('asks for going on without knowing what runs only after the stack refused the yes, as a question of its own beside asking again', function (): void {
+    $forgetting = aStackListingUnseen(WhatBecameOfTheWork::refused(dockerDoesNotAnswer()->unlessAgreedApart()));
+    $before = WhatTheDeviceWouldDraw::by(theListShownToForget($forgetting));
+    $screen = theOrdinaryYesCameTo($forgetting);
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($before->offers())->not->toContain(__('stacks.forget.forget_unseen'))
+        ->and($drawn->said())->toContain(__('stacks.forget.refused'), 'Docker does not answer, so lemonfiber cannot tell whether a service still runs', 'Nothing was removed. What goes is lost for good.', 'lemonfiber forget --confirm', 'lemonfiber forget --unseen 1a2b3c4d', __('stacks.forget.unseen'), __('stacks.forget.unseen_costs'))
+        ->and($drawn->offers())->toContain(__('stacks.forget.forget_unseen'), __('stacks.forget.what_would_go'))
+        ->and($drawn->offers())->not->toContain(__('stacks.forget.forget_it'));
+
+    $screen->whatWouldGo();
+    $screen->forgetUnseen();
+
+    expect($forgetting->agreed())->toHaveCount(1)
+        ->and($forgetting->agreed()[0]->listingUnseen())->toBe('');
+});
+
+it('sends the second yes with the name of the listing shown, and says services may still be there once the way in went', function (): void {
+    $answers = [WhatBecameOfTheWork::refused(dockerDoesNotAnswer()->unlessAgreedApart()), WhatBecameOfTheWork::met(Obstacle::of(KindOfObstacle::CredentialWasRefused))];
+    $forgetting = AStackThatForgets::answeringEachYes(WhatBecameOfTheWork::answered(TheForgetting::said(theLoftUnseen(), WhereForgettingGot::unconfirmed())), ...$answers);
+    $screen = theOrdinaryYesCameTo($forgetting);
+    $screen->forgetUnseen();
+    $screen->whileItRuns();
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+
+    expect($forgetting->agreed())->toHaveCount(2)
+        ->and($forgetting->agreed()[1]->listingUnseen())->toBe('1a2b3c4d')
+        ->and($drawn->said())->toContain(__('stacks.forget.way_in_went'), __('stacks.forget.may_still_run'))
+        ->and($drawn->offers())->not->toContain(__('stacks.forget.forget_unseen'));
+});
+
+it('says services may still be there where the stack could still say what went, and not where it knew that none ran', function (WhatThisMachineKeeps $listed, bool $said): void {
+    $screen = theOrdinaryYesCameTo(aStackListingUnseen(WhatBecameOfTheWork::answered(TheForgetting::said($listed, WhereForgettingGot::done(ThePlacesGone::of('/home/op/.config/lemonfiber'))))));
+
+    expect(in_array(__('stacks.forget.may_still_run'), WhatTheDeviceWouldDraw::by($screen)->said(), strict: true))->toBe($said);
+})->with([
+    'it could not tell' => [fn(): WhatThisMachineKeeps => theLoftUnseen(), true],
+    'none ran' => [fn(): WhatThisMachineKeeps => whatWouldGoFromTheLoft()->whereForgetting(WhatForgettingTakes::said('A removal makes no backup.', WhatStillRuns::these(Services::none()), TheBackupsThatStay::none())), false],
+]);
+
+it('asks for nothing more than another look where the refusal takes no yes of its own, or the listing had no name', function (WhatBecameOfTheWork $refused, string $listing): void {
+    $screen = theOrdinaryYesCameTo(aStackListingUnseen($refused, $listing));
+    $drawn = WhatTheDeviceWouldDraw::by($screen);
+    $screen->forgetUnseen();
+
+    expect($screen->shownUnseen)->toBeNull()
+        ->and($screen->awaitsAnOutcome())->toBeFalse()
+        ->and($drawn->offers())->not->toContain(__('stacks.forget.forget_unseen'))
+        ->and($drawn->offers())->toContain(__('stacks.forget.what_would_go'));
+})->with([
+    'another refusal' => [fn(): WhatBecameOfTheWork => WhatBecameOfTheWork::refused(dockerDoesNotAnswer()), '1a2b3c4d'],
+    'a listing with no name' => [fn(): WhatBecameOfTheWork => WhatBecameOfTheWork::refused(dockerDoesNotAnswer()->unlessAgreedApart()), ''],
+]);

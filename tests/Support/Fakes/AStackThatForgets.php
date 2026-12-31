@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Support\Fakes;
 
+use function array_values;
+
+use ArrayIterator;
 use Closure;
 use Modules\Kernel\Api\Forgetting;
 use Modules\Kernel\Api\ForgettingAgreed;
@@ -52,6 +55,32 @@ final class AStackThatForgets implements Forgetting
             static fn(): WhatBecameOfTheWork => WhatBecameOfTheWork::underway(Job::named(self::THE_LISTING)),
             static fn(): WhatBecameOfTheWork => WhatBecameOfTheWork::underway(Job::named(self::THE_REMOVAL)),
             static fn(Job $job): WhatBecameOfTheWork => $job->shown() === self::THE_REMOVAL ? $removed : $listed,
+        );
+    }
+
+    /**
+     * A stack that says `$listed` of the listing, and of each yes in turn what is given here.
+     *
+     * @param WhatBecameOfTheWork<TheForgetting> $listed
+     * @param WhatBecameOfTheWork<TheForgetting> ...$removed
+     */
+    public static function answeringEachYes(WhatBecameOfTheWork $listed, WhatBecameOfTheWork ...$removed): self
+    {
+        $answers = new ArrayIterator(array_values($removed));
+
+        return new self(
+            static fn(): WhatBecameOfTheWork => WhatBecameOfTheWork::underway(Job::named(self::THE_LISTING)),
+            static fn(): WhatBecameOfTheWork => WhatBecameOfTheWork::underway(Job::named(self::THE_REMOVAL)),
+            static function (Job $job) use ($listed, $answers): WhatBecameOfTheWork {
+                if ($job->shown() !== self::THE_REMOVAL) {
+                    return $listed;
+                }
+
+                $said = $answers->valid() ? $answers->current() : WhatBecameOfTheWork::noOutcome();
+                $answers->next();
+
+                return $said;
+            },
         );
     }
 

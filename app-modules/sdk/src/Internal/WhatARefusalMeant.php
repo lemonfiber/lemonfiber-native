@@ -536,9 +536,13 @@ final readonly class WhatARefusalMeant
      */
     private static function refused(Refusal $problem): Obstacle
     {
-        return trim($problem->summary()) === ''
-            ? Obstacle::refusedAs($problem->code())
-            : Obstacle::refusedSaying(ARefusalInItsWords::said($problem->summary(), $problem->meaning(), self::named($problem), ...self::waysOut($problem)));
+        if (trim($problem->summary()) === '') {
+            return Obstacle::refusedAs($problem->code());
+        }
+
+        $said = ARefusalInItsWords::said($problem->summary(), $problem->meaning(), self::named($problem), ...self::waysOut($problem));
+
+        return Obstacle::refusedSaying($problem->code() === RefusalCode::UseUnknown->value ? $said->unlessAgreedApart() : $said);
     }
 
     /** What the first remedy a problem document gives says to do, or nothing where it gives none. */

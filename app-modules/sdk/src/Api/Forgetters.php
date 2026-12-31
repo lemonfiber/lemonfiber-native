@@ -37,7 +37,9 @@ final readonly class Forgetters implements Forgetting
      */
     public function forget(Stack $stack, Session $session, ForgettingAgreed $agreed): WhatBecameOfTheWork
     {
-        return $this->work()->sent($stack, $session, WhoseYes::APersons, new ForgetAction(confirm: true));
+        $unseen = $agreed->listingUnseen();
+
+        return $this->work()->sent($stack, $session, WhoseYes::APersons, $unseen === '' ? new ForgetAction(confirm: true) : new ForgetAction(unseen: $unseen));
     }
 
     /**

@@ -58,9 +58,10 @@ function aStackThatForgetsWhatItKeeps(): Stack
  * What a stack answers removing everything with, its removal as a case says.
  *
  * @param  array<mixed>         $removal
+ * @param  array<mixed>         $more    fields of the listing beside them
  * @return array<string, mixed>
  */
-function whatAStackSaysOfForgetting(array $removal = ['state' => 'unconfirmed']): array
+function whatAStackSaysOfForgetting(array $removal = ['state' => 'unconfirmed'], array $more = []): array
 {
     return ['api_version' => 1, 'kind' => 'stored', 'data' => [
         'rehearsed' => false,
@@ -70,6 +71,7 @@ function whatAStackSaysOfForgetting(array $removal = ['state' => 'unconfirmed'])
         'services' => [],
         'backup' => 'A removal makes no backup. To keep what it takes, run lemonfiber backup first.',
         'removal' => $removal,
+        ...$more,
     ]];
 }
 
@@ -240,6 +242,25 @@ it('asks without the yes first, and sends the yes only against the listing', fun
         ->and(static fn(): ForgettingAgreed => ForgettingAgreed::after(TheForgetting::said(whatTheLoftListsToForget(), WhereForgettingGot::something())))->toThrow(NotAWordToSend::class, 'A state of forgetting this app has no word for was about to be asked for');
 });
 
+it('sends the yes given without knowing what runs as the name of the listing shown, never beside the ordinary yes, and refuses one without a name', function (): void {
+    $listed = MockResponse::make((string) json_encode(whatAStackSaysOfForgetting(more: ['running' => null, 'agreement' => '1a2b3c4d'])));
+    $forgetters = aForgetterAnswered($listed, forgettingTakenOn('b'));
+    $shown = $forgetters->whatBecameOf(aStackThatForgetsWhatItKeeps(), Session::of('a-session-not-a-secret'), Job::named('a-job'))->either(
+        underway: static fn(): TheForgetting => theListingOfWhatWouldGo(),
+        answered: static fn(TheForgetting $forgetting): TheForgetting => $forgetting,
+        ended: static fn(): TheForgetting => theListingOfWhatWouldGo(),
+        refused: static fn(): TheForgetting => theListingOfWhatWouldGo(),
+        met: static fn(): TheForgetting => theListingOfWhatWouldGo(),
+    );
+    $forgetters->forget(aStackThatForgetsWhatItKeeps(), Session::of('a-session-not-a-secret'), ForgettingAgreed::unseen($shown));
+
+    [, $yes] = array_map(whatWasSentToForget(...), MockClient::global()->getRecordedResponses());
+
+    expect($yes)->toMatchArray(['to' => '/api/actions/forget', 'confirm' => false, 'unseen' => '1a2b3c4d'])
+        ->and(ForgettingAgreed::after($shown)->listingUnseen())->toBe('')
+        ->and(static fn(): ForgettingAgreed => ForgettingAgreed::unseen(theListingOfWhatWouldGo()))->toThrow(ForgettingWasNotShown::class);
+});
+
 it('the fake remembers each asking and each yes', function (): void {
     $forgetting = AStackThatForgets::answering(WhatBecameOfTheWork::noOutcome(), WhatBecameOfTheWork::noOutcome());
     $agreed = ForgettingAgreed::after(theListingOfWhatWouldGo());
@@ -253,6 +274,8 @@ it('the fake remembers each asking and each yes', function (): void {
 
 it('stands in for a stack with payloads the contract would accept', function (): void {
     expect(WhatTheContractAccepts::complaintsAbout('StoredEnvelope', whatAStackSaysOfForgetting()))
+        ->toBe([])
+        ->and(WhatTheContractAccepts::complaintsAbout('StoredEnvelope', whatAStackSaysOfForgetting(more: ['running' => null, 'agreement' => '1a2b3c4d'])))
         ->toBe([])
         ->and(WhatTheContractAccepts::complaintsAbout('StoredEnvelope', whatAStackSaysOfForgetting(['state' => 'done', 'gone' => ['/srv/lemonfiber'], 'left' => [['at' => '/srv/x', 'why' => 'busy']]])))
         ->toBe([])

@@ -104,6 +104,9 @@
         @elseif ($this->howForgettingIsGoing()->theWayInWent)
             <x-design::notice tone="unknown">
                 <x-design::strong>{{ __('stacks.forget.way_in_went') }}</x-design::strong>
+                @if ($this->forgettingUnseen)
+                    <x-design::body>{{ __('stacks.forget.may_still_run') }}</x-design::body>
+                @endif
             </x-design::notice>
         @elseif ($this->howForgettingIsGoing()->stands->hasEnded())
             <x-operator::why-it-ended :stands="$this->howForgettingIsGoing()->stands" />
@@ -115,6 +118,16 @@
                 <x-design::strong>{{ __('stacks.forget.refused') }}</x-design::strong>
                 <x-operator::refused-in-its-words :refused="$this->howForgettingIsGoing()->refused" />
             </x-design::notice>
+            @if ($this->shownUnseen !== null)
+                {{-- A question of its own, asked only after the stack refused
+                     the yes above, and only for the list that yes was given
+                     against. --}}
+                <x-design::notice>
+                    <x-design::strong>{{ __('stacks.forget.unseen') }}</x-design::strong>
+                    <x-design::body>{{ __('stacks.forget.unseen_costs') }}</x-design::body>
+                </x-design::notice>
+                <x-operator::offered-action :label="__('stacks.forget.forget_unseen')" tap="forgetUnseen()" :offer="$this->offered(ForgettingWhatIsKept::Forget)" />
+            @endif
         @elseif ($this->howForgettingIsGoing()->wouldGo !== null)
             <x-design::notice>
                 @if ($this->howForgettingIsGoing()->something !== '')
@@ -179,6 +192,9 @@
         @elseif ($this->howForgettingIsGoing()->removed !== null)
             <x-design::notice>
                 <x-design::strong>{{ __($this->howForgettingIsGoing()->removed->said) }}</x-design::strong>
+                @if ($this->howForgettingIsGoing()->removed->mayStillRun)
+                    <x-design::body>{{ __('stacks.forget.may_still_run') }}</x-design::body>
+                @endif
             </x-design::notice>
             <x-design::section :label="__('stacks.forget.gone')">
                 @forelse ($this->howForgettingIsGoing()->removed->gone as $place)
