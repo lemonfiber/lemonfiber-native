@@ -24,6 +24,8 @@
 @endif
 <x-operator::the-steps-unsettled :steps="$came->unsettled" under />
 
+<x-operator::what-did-not-stay-up :fell="$came->fell" />
+
 @if ($came->namesWhatDidNotComeBack)
     {{-- Every service short of running, by name and with where it
          stood: a restart that brought back four of five is never
@@ -31,7 +33,9 @@
     @forelse ($came->notBack as $service)
         <x-design::note>{{ __('health.came_to.not_back', ['name' => $service->name, 'runs' => __($service->runsSaid)]) }}</x-design::note>
     @empty
-        <x-design::note>{{ __('health.came_to.none_named') }}</x-design::note>
+        @if ($came->fell === [])
+            <x-design::note>{{ __('health.came_to.none_named') }}</x-design::note>
+        @endif
     @endforelse
 @endif
 

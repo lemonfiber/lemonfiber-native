@@ -18,8 +18,8 @@ use function trim;
  * start the stack declined to run, and a verb that was only rehearsed.
  *
  * **Whether it brought everything back is decided here, once.** It did where
- * the stack called what those services amount to `active` and named none of
- * them short of up. A report that leaves the condition out, or gives any
+ * the stack called what those services amount to `active`, named none of
+ * them short of up, and named none that did not stay up. A report that leaves the condition out, or gives any
  * other, is not a completed start however few services it names, which is
  * what keeps a restart that brought back four services of five from reading
  * as done.
@@ -161,7 +161,7 @@ final readonly class WhatTheVerbCameTo
     /** Whether everything it was to bring up is up, as the stack judged it. */
     public function broughtEverythingBack(): bool
     {
-        return $this->condition === HowTheStackIsRunning::Active && count($this->whatDidNotComeBack()) === 0;
+        return $this->condition === HowTheStackIsRunning::Active && count($this->whatDidNotComeBack()) === 0 && count($this->besides()->fell()) === 0;
     }
 
     /**

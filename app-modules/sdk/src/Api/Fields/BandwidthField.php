@@ -23,14 +23,6 @@ enum BandwidthField: string implements NamesAWireField
     /** What is worth knowing about a reading of the line before trusting it. */
     case Cautions = 'cautions';
 
-    /**
-     * The download direction of the line: its limit, or a figure measured.
-     *
-     * One case for both, as `destination` is: one word on the wire naming one
-     * direction, under whichever parent is being read.
-     */
-    case Down = 'down';
-
     /** The upload direction of the line, read as {@see self::Down} is. */
     case Up = 'up';
 

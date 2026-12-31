@@ -12,18 +12,23 @@ use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\APortHeld;
 use Modules\Kernel\Api\AServiceLeftOut;
+use Modules\Kernel\Api\AServiceThatDidNotStayUp;
 use Modules\Kernel\Api\Form;
 use Modules\Kernel\Api\Forms;
+use Modules\Kernel\Api\HowAServiceFell;
 use Modules\Kernel\Api\HowAServiceRuns;
 use Modules\Kernel\Api\HowTheCommandEnded;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheCommandLine;
 use Modules\Kernel\Api\TheHoldSaysNothing;
+use Modules\Kernel\Api\TheLastLines;
 use Modules\Kernel\Api\TheMovesInPlace;
 use Modules\Kernel\Api\ThePortsHeld;
 use Modules\Kernel\Api\TheServicesLeftOut;
+use Modules\Kernel\Api\TheServicesThatDidNotStayUp;
 use Modules\Kernel\Api\TheStackEdits;
+use Modules\Kernel\Api\WhatElseAVerbSaid;
 use Modules\Kernel\Api\WhatItWouldNeed;
 use Modules\Kernel\Api\WhatTheVerbCameTo;
 use Modules\Kernel\Api\WhereAServiceEndedUp;
@@ -163,3 +168,11 @@ it('names the moves in place on offer, whatever it is told before or after', fun
         ->and($named->offer())->toEqual(AnOffer::named('3f2a91c0'))
         ->and(whatItAmountsTo($named))->toBe(whatItAmountsTo(aRestartReported()->amountingTo(HowTheStackIsRunning::Active)));
 });
+
+it('did not bring everything back where a service did not stay up, or was not certain to, whatever the stack calls the rest', function (HowAServiceFell $how): void {
+    $report = aRestartReported(WhereAServiceEndedUp::as('Jellyfin', HowAServiceRuns::Healthy))->amountingTo(HowTheStackIsRunning::Active);
+    $fell = TheServicesThatDidNotStayUp::of(AServiceThatDidNotStayUp::called('Jellyfin', $how, '', TheLastLines::these()));
+
+    expect($report->broughtEverythingBack())->toBeTrue()
+        ->and($report->saying(WhatElseAVerbSaid::nothing()->losing($fell))->broughtEverythingBack())->toBeFalse();
+})->with(HowAServiceFell::cases());

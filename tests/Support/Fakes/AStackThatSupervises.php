@@ -18,6 +18,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Supervising;
 use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Kernel\Api\TheServicesWaiting;
+use Modules\Kernel\Api\TheVolumes;
 use Modules\Kernel\Api\Underway;
 use Modules\Kernel\Api\WhatElseIsRunning;
 use Modules\Kernel\Api\WhatFormsThereAre;
@@ -288,6 +289,14 @@ final class AStackThatSupervises implements Supervising
         $answer = $this->answer;
 
         return new self(static fn(): WhatIsRunning => $answer()->marking($marked), $this->acting, $this->becoming, $this->declares);
+    }
+
+    /** The same stack, which says these disks are low. */
+    public function runningLowOn(TheVolumes $low): self
+    {
+        $answer = $this->answer;
+
+        return new self(static fn(): WhatIsRunning => $answer()->runningLowOn($low), $this->acting, $this->becoming, $this->declares);
     }
 
     /** The same stack, whose forms could not be listed, for the reason given. */

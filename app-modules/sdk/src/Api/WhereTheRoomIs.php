@@ -8,7 +8,6 @@ use function array_key_exists;
 use function implode;
 use function is_array;
 use function is_bool;
-use function is_string;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\SpaceEnvelope;
@@ -16,16 +15,9 @@ use Modules\Kernel\Api\ADownloadOnDisk;
 use Modules\Kernel\Api\ALineOfTheAccount;
 use Modules\Kernel\Api\AnAmountOfRoom;
 use Modules\Kernel\Api\ARatio;
-use Modules\Kernel\Api\AVolume;
-use Modules\Kernel\Api\HowAVolumeWasRead;
-use Modules\Kernel\Api\HowFreshAReadingIs;
-use Modules\Kernel\Api\HowMuchRoomAVolumeHas;
-use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\TheAccount;
 use Modules\Kernel\Api\TheDownloadsOnDisk;
-use Modules\Kernel\Api\TheVolumes;
 use Modules\Kernel\Api\WhatALineIsAbout;
-use Modules\Kernel\Api\WhatAVolumeHolds;
 use Modules\Kernel\Api\WhatGettingItBackCosts;
 use Modules\Kernel\Api\WhatItOccupies;
 use Modules\Kernel\Api\WhereADownloadStands;
@@ -36,6 +28,7 @@ use Modules\Sdk\Internal\InTheOrderSent;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheOfferOfRoom;
 use Modules\Sdk\Internal\TheWord;
+use Modules\Sdk\Internal\VolumesSent;
 use Modules\Sdk\Internal\Wire;
 
 use function sprintf;
@@ -83,7 +76,7 @@ final readonly class WhereTheRoomIs
         }
 
         return WhereTheRoomWent::measured(
-            TheVolumes::of(...self::volumes($data)),
+            VolumesSent::among(self::object($data, SpaceField::Volumes->value, SpaceField::Volumes), SpaceField::Volumes),
             self::level($data, WireField::Level->value),
             TheAccount::of(...self::account($data)),
             TheDownloadsOnDisk::of(...self::downloads($data)),
@@ -102,87 +95,6 @@ final readonly class WhereTheRoomIs
     private static function payload(Envelope $envelope): mixed
     {
         return SpaceEnvelope::in($envelope)->data;
-    }
-
-    /**
-     * Each volume the stack watches.
-     *
-     * @param  array<mixed>  $data
-     * @return list<AVolume>
-     */
-    private static function volumes(array $data): array
-    {
-        $found = [];
-
-        foreach (InTheOrderSent::rows(self::object($data, SpaceField::Volumes->value, SpaceField::Volumes)) as $position => $row) {
-            if (! is_array($row)) {
-                throw SpaceIsUnreadable::row(SpaceField::Volumes->value, $position);
-            }
-
-            $where = self::entry(SpaceField::Volumes, $position);
-            $holds = self::text($row, self::path($where, SpaceField::Role), SpaceField::Role);
-
-            $found[] = AVolume::measured(
-                TheWord::in(WhatAVolumeHolds::tryFrom($holds), WhatAVolumeHolds::Something),
-                self::point($row, $where),
-                HowMuchRoomAVolumeHas::counted(self::amount($row, $where, SpaceField::Free), self::amount($row, $where, WireField::Limit), self::count($row, self::path($where, SpaceField::Committed), SpaceField::Committed), self::amount($row, $where, SpaceField::Projected)),
-                self::level($row, self::path($where, WireField::Level)),
-                self::reading($row, $where),
-            );
-        }
-
-        return $found;
-    }
-
-    /**
-     * Where a volume is mounted, which is blank where the stack could not attribute it to one.
-     *
-     * @param array<mixed> $row
-     */
-    private static function point(array $row, string $where): string
-    {
-        if (! array_key_exists(SpaceField::Point->value, $row) || ! is_string($row[SpaceField::Point->value])) {
-            throw SpaceIsUnreadable::missing(self::path($where, SpaceField::Point));
-        }
-
-        return $row[SpaceField::Point->value];
-    }
-
-    /**
-     * A figure a volume's reading may leave out.
-     *
-     * @param array<mixed> $row
-     */
-    private static function amount(array $row, string $where, NamesAWireField $field): AnAmountOfRoom
-    {
-        if (! array_key_exists($field->value, $row) || $row[$field->value] === null) {
-            return AnAmountOfRoom::unread();
-        }
-
-        return AnAmountOfRoom::of(self::count($row, self::path($where, $field), $field), $field->value);
-    }
-
-    /**
-     * How far a volume's figures can be relied on.
-     *
-     * @param array<mixed> $row
-     */
-    private static function reading(array $row, string $where): HowFreshAReadingIs
-    {
-        $path = self::path($where, SpaceField::Reading);
-
-        if (! array_key_exists(SpaceField::Reading->value, $row) || ! is_array($row[SpaceField::Reading->value])) {
-            throw SpaceIsUnreadable::missing($path);
-        }
-
-        $reading = $row[SpaceField::Reading->value];
-        $as = self::text($reading, self::path($path, SpaceField::As), SpaceField::As);
-
-        return match (TheWord::in(HowAVolumeWasRead::tryFrom($as), HowAVolumeWasRead::Something)) {
-            HowAVolumeWasRead::Live => HowFreshAReadingIs::live(),
-            HowAVolumeWasRead::AsOf => HowFreshAReadingIs::asOf(Instant::atEpochSeconds(self::count($reading, self::path($path, WireMoment::At), WireMoment::At))),
-            HowAVolumeWasRead::Something => HowFreshAReadingIs::unsaid(),
-        };
     }
 
     /**

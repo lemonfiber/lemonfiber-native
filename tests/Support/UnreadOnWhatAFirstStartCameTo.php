@@ -16,6 +16,10 @@ final readonly class UnreadOnWhatAFirstStartCameTo
     /** @var list<array{path: string, because: string}> */
     public const array ROWS = [
         [
+            'path' => 'LifecycleEnvelope.down[].service',
+            'because' => 'What the stack files a service that did not stay up under. The screen names it by its `name`, and `N2-R56` asks for nothing done to it from there.',
+        ],
+        [
             'path' => 'LifecycleEnvelope.claimed[].state.path',
             'because' => 'As `SeedEnvelope.wirings[].state.path`: a claim a first start asked is read by the reader of a wiring run\'s connection.',
         ],

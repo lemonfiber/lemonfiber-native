@@ -20,4 +20,7 @@ enum StateWireField: string implements NamesAWireField
 
     /** How something went, or which way it goes. */
     case How = 'how';
+
+    /** The rate coming down, or what did not stay up. */
+    case Down = 'down';
 }

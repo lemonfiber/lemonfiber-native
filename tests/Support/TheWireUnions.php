@@ -33,6 +33,7 @@ use Modules\Kernel\Api\HowAMonitorStands;
 use Modules\Kernel\Api\HowAnImageIsVouchedFor;
 use Modules\Kernel\Api\HowAProviderStands;
 use Modules\Kernel\Api\HowAScoreStands;
+use Modules\Kernel\Api\HowAServiceFell;
 use Modules\Kernel\Api\HowAServiceRuns;
 use Modules\Kernel\Api\HowASignOutWent;
 use Modules\Kernel\Api\HowDeliveryStands;
@@ -316,6 +317,7 @@ final readonly class TheWireUnions
         WhereAPasswordWasChosen::class => 'by',
         WhereASessionStands::class => 'place',
         WhyAClientDidNotSay::class => 'because',
+        HowAServiceFell::class => 'how',
     ];
 
     /**

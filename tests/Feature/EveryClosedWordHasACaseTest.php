@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Lemonfiber\Sdk\Generated\ClosedWords;
 use Modules\Kernel\Api\HowALockStands;
+use Modules\Kernel\Api\HowAServiceFell;
 use Modules\Kernel\Api\HowASignOutWent;
 use Modules\Kernel\Api\HowSomebodyGetsIn;
 use Modules\Kernel\Api\WhereAPasswordWasChosen;
@@ -25,4 +26,5 @@ it('has a case for every word the contract closes a set of, and none besides', f
     'ChosenAt' => [WhereAPasswordWasChosen::cases(), 'ChosenAt'],
     'SignedOutOf' => [WhereASessionStands::cases(), 'SignedOutOf'],
     'UnreadBecause' => [WhyAClientDidNotSay::cases(), 'UnreadBecause'],
+    'Fell' => [HowAServiceFell::cases(), 'Fell'],
 ]);

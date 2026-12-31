@@ -14,6 +14,7 @@ use Modules\Kernel\Api\AVolume;
 use Modules\Kernel\Api\HowBig;
 use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Obstacle;
+use Modules\Kernel\Api\TheVolumes;
 use Modules\Kernel\Api\TheWordsForSomethingElse;
 use Modules\Kernel\Api\WhereTheRoomStands;
 use Modules\Kernel\Api\WhereTheRoomWent;
@@ -44,12 +45,6 @@ final readonly class HowTheRoomReads
     /** The stack answered, and this is how full it is. */
     public function this(WhereTheRoomWent $room, Instant $now): TheRoomTurnedOutToBe
     {
-        $volumes = [];
-
-        foreach ($room->volumes() as $volume) {
-            $volumes[] = $this->volume($volume, $now);
-        }
-
         $account = [];
 
         foreach ($room->account() as $line) {
@@ -73,7 +68,7 @@ final readonly class HowTheRoomReads
             standsSaid: $room->stands()->saidOnTheScreen(),
             tone: $this->toneOf($room->stands()),
             halted: $room->isHalted(),
-            volumes: $volumes,
+            volumes: $this->disks($room->volumes(), $now),
             account: $account,
             downloads: $downloads,
             offered: $offered,
@@ -122,6 +117,22 @@ final readonly class HowTheRoomReads
             files: $category->files(),
             notOffered: $category->isOffered() ? '' : TheWordsForSomethingElse::NOT_OFFERED,
         );
+    }
+
+    /**
+     * Each disk of a reading, with how old its figures are against the frame's moment.
+     *
+     * @return list<AVolumeAsShown>
+     */
+    public function disks(TheVolumes $volumes, Instant $now): array
+    {
+        $shown = [];
+
+        foreach ($volumes as $volume) {
+            $shown[] = $this->volume($volume, $now);
+        }
+
+        return $shown;
     }
 
     /** An answer with nothing in it, for a reading that did not come back. */

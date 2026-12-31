@@ -33,6 +33,7 @@ use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\StackEditsSent;
 use Modules\Sdk\Internal\TheProofsOwedRead;
+use Modules\Sdk\Internal\TheServicesThatDidNotStayUpSent;
 use Modules\Sdk\Internal\TheWord;
 use Modules\Sdk\Internal\WhatAVerbLeftSent;
 use Modules\Sdk\Internal\WhatFollowedSent;
@@ -110,7 +111,7 @@ final readonly class Lifecycles
             InstallsOfferedSent::in($data),
             PluginLines::under(LifecycleField::Unrendered->value, ...$unrendered),
             Optional::text($data, LifecycleField::Rendering, LifecycleIsUnreadable::missing(LifecycleField::Rendering)),
-        )->proving(TheProofsOwedRead::ifSaid($data, '', static fn(string $where): LifecycleIsUnreadable => LifecycleIsUnreadable::at($where), static fn(string $where, string $said, string ...$accepted): LifecycleIsUnreadable => LifecycleIsUnreadable::word($where, $said, ...$accepted)))->leaving(WhatAVerbLeftSent::in($data));
+        )->proving(TheProofsOwedRead::ifSaid($data, '', static fn(string $where): LifecycleIsUnreadable => LifecycleIsUnreadable::at($where), static fn(string $where, string $said, string ...$accepted): LifecycleIsUnreadable => LifecycleIsUnreadable::word($where, $said, ...$accepted)))->leaving(WhatAVerbLeftSent::in($data))->losing(TheServicesThatDidNotStayUpSent::in($data, LifecycleIsUnreadable::missing(StateWireField::Down)));
     }
 
     /**

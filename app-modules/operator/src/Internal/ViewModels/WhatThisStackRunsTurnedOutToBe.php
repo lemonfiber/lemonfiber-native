@@ -45,6 +45,7 @@ final readonly class WhatThisStackRunsTurnedOutToBe
      * @param bool                         $waitsForTheStack whether the listing drawn is one the phone kept, so nothing on it can be acted on yet
      * @param list<AServiceWaitingAsShown> $waiting  each service the stack holds back until the operator gives what it needs, none where the listing is kept or did not come back
      * @param list<AServiceMarkedAsShown>           $marked   each service marked because a proof owed it did not hold, left running first, none where the listing is kept or did not come back
+     * @param list<AVolumeAsShown> $low each disk the stack says is low, none where the listing is kept or did not come back
      */
     public function __construct(
         public HowTheReadingWent $went,
@@ -59,6 +60,7 @@ final readonly class WhatThisStackRunsTurnedOutToBe
         public bool $waitsForTheStack,
         public array $waiting = [],
         public array $marked = [],
+        public array $low = [],
     ) {}
 
     /**
@@ -68,7 +70,7 @@ final readonly class WhatThisStackRunsTurnedOutToBe
      */
     public function holdingBack(array $waiting): self
     {
-        return new self($this->went, $this->services, $this->overall, $this->isSettling, $this->disturbs, $this->active, $this->leftOut, $this->askedNow, $this->readAgo, $this->waitsForTheStack, $waiting, $this->marked);
+        return new self($this->went, $this->services, $this->overall, $this->isSettling, $this->disturbs, $this->active, $this->leftOut, $this->askedNow, $this->readAgo, $this->waitsForTheStack, $waiting, $this->marked, $this->low);
     }
 
     /**
@@ -80,7 +82,17 @@ final readonly class WhatThisStackRunsTurnedOutToBe
     {
         $waiting = array_values(array_filter($this->waiting, static fn(AServiceWaitingAsShown $one): bool => !self::markOn($marked, $one->id->named()) instanceof AServiceMarkedAsShown));
 
-        return new self($this->went, $this->services, $this->overall, $this->isSettling, $this->disturbs, $this->active, $this->leftOut, $this->askedNow, $this->readAgo, $this->waitsForTheStack, $waiting, $marked);
+        return new self($this->went, $this->services, $this->overall, $this->isSettling, $this->disturbs, $this->active, $this->leftOut, $this->askedNow, $this->readAgo, $this->waitsForTheStack, $waiting, $marked, $this->low);
+    }
+
+    /**
+     * The same listing, with these disks low.
+     *
+     * @param list<AVolumeAsShown> $low
+     */
+    public function runningLowOn(array $low): self
+    {
+        return new self($this->went, $this->services, $this->overall, $this->isSettling, $this->disturbs, $this->active, $this->leftOut, $this->askedNow, $this->readAgo, $this->waitsForTheStack, $this->waiting, $this->marked, $low);
     }
 
     /** The mark on the service by this id, or null where it carries none. */

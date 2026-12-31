@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Modules\Sdk\Tests\Api;
 
 use function array_diff_key;
+use function array_map;
 use function expect;
 use function implode;
 use function it;
 use function iterator_to_array;
 
 use Lemonfiber\Sdk\Envelope\Envelope;
+use Modules\Kernel\Api\AnAmountOfRoom;
+use Modules\Kernel\Api\AVolume;
 use Modules\Kernel\Api\Daemons;
 use Modules\Kernel\Api\Forms;
 use Modules\Kernel\Api\HowAServiceRuns;
@@ -19,14 +22,20 @@ use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Kernel\Api\TheServicesWaiting;
+use Modules\Kernel\Api\TheVolumes;
+use Modules\Kernel\Api\WhatAVolumeHolds;
 use Modules\Kernel\Api\WhatElseIsRunning;
 use Modules\Kernel\Api\WhatItWouldNeed;
+use Modules\Kernel\Api\WhereTheRoomStands;
 use Modules\Sdk\Api\RosterIsUnreadable;
 use Modules\Sdk\Api\Rosters;
+use Modules\Sdk\Api\SpaceIsUnreadable;
 
 use function sprintf;
 
+use Tests\Support\TheWordCarriedOut;
 use Tests\Support\WhatTheContractAccepts;
+use Throwable;
 
 /**
  * A `status` envelope holding whatever the case under test is about.
@@ -628,3 +637,29 @@ it('refuses a service whose forms are absent or not a list of names, naming the 
 it('reads a service left out needing something this app has no word for as needing something', function (): void {
     expect([...theRosterIn(aRosterSaying([...aRosterOf(), 'filtered' => [aServiceLeftOutSaying(['needs' => 'money'])]]))->leftOut()][0]->needs())->toBe(WhatItWouldNeed::Something);
 });
+
+it('reads each disk the stack says is low, with a figure it could not read as unread, and none where it named none', function (): void {
+    $reading = ['as' => 'live'];
+    $sent = [...aRosterOf(), 'low' => [
+        ['role' => 'data', 'at' => '/srv/media', 'point' => '/srv', 'committed' => 0, 'level' => 'critical', 'reading' => $reading, 'free' => 2048],
+        ['role' => 'services', 'at' => '/opt/stack', 'point' => '', 'committed' => 0, 'level' => 'exhausted', 'reading' => $reading, 'free' => null],
+    ]];
+    $free = static fn(AnAmountOfRoom $room): string => $room->either(known: static fn(int $bytes): TheWordCarriedOut => new TheWordCarriedOut(sprintf('%d', $bytes)), unread: static fn(): TheWordCarriedOut => new TheWordCarriedOut('unread'))->said;
+
+    expect(array_map(static fn(AVolume $disk): array => [$disk->holds(), $disk->point(), $disk->stands(), $free($disk->room()->free())], [...Rosters::low(aRosterSaying($sent))]))->toBe([
+        [WhatAVolumeHolds::Data, '/srv', WhereTheRoomStands::Critical, '2048'],
+        [WhatAVolumeHolds::Services, '', WhereTheRoomStands::Exhausted, 'unread'],
+    ])
+        ->and(WhatTheContractAccepts::complaintsAbout('StatusEnvelope', ['kind' => 'status', 'data' => $sent]))->toBe([])
+        ->and(Rosters::low(aRosterSaying(aRosterOf())))->toHaveCount(0);
+});
+
+/** @param class-string<Throwable> $refused */
+it('refuses low disks it cannot read', function (mixed $low, string $refused): void {
+    expect(static fn(): TheVolumes => Rosters::low(aRosterSaying([...aRosterOf(), 'low' => $low])))->toThrow($refused, 'low');
+})->with([
+    'a word' => ['data', RosterIsUnreadable::class],
+    'a row that is not a table' => [['data'], SpaceIsUnreadable::class],
+    'a disk that does not say what it holds' => [[['point' => '/srv', 'level' => 'critical']], SpaceIsUnreadable::class],
+    'a disk that does not say where it stands' => [[['point' => '/srv', 'role' => 'data']], SpaceIsUnreadable::class],
+]);

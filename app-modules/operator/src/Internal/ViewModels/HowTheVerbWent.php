@@ -38,6 +38,7 @@ final readonly class HowTheVerbWent implements SaysWhereTheWorkStands
      * @param TheStepsUnsettledAsShown $unsettled each step after it that did not come through
      * @param bool                         $failed                  whether the command it ran failed, which is said ahead of everything else it came to
      * @param list<string>                       $commandWrote            each of the last lines that command wrote before it failed
+     * @param list<AServiceFellAsShown> $fell each service it brought up that did not stay up
      */
     public function __construct(
         public WhereTheWorkStands $stands,
@@ -65,5 +66,6 @@ final readonly class HowTheVerbWent implements SaysWhereTheWorkStands
         public TheStepsUnsettledAsShown $unsettled = new TheStepsUnsettledAsShown(),
         public bool $failed = false,
         public array $commandWrote = [],
+        public array $fell = [],
     ) {}
 }

@@ -20,16 +20,19 @@ use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\SomethingElseRunning;
 use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Kernel\Api\TheServicesWaiting;
+use Modules\Kernel\Api\TheVolumes;
 use Modules\Kernel\Api\WhatElseIsRunning;
 use Modules\Kernel\Api\WhatLeansOnIt;
 use Modules\Kernel\Api\WhatTheEngineCallsIt;
 use Modules\Sdk\Api\Fields\StatusField;
 use Modules\Sdk\Internal\Costs;
 use Modules\Sdk\Internal\InTheOrderSent;
+use Modules\Sdk\Internal\Optional;
 use Modules\Sdk\Internal\Required;
 use Modules\Sdk\Internal\TheMarksRead;
 use Modules\Sdk\Internal\TheWaitingRead;
 use Modules\Sdk\Internal\TheWord;
+use Modules\Sdk\Internal\VolumesSent;
 use Modules\Sdk\Internal\WhatWasLeftOut;
 use Modules\Sdk\Internal\Wire;
 use Throwable;
@@ -70,11 +73,7 @@ final readonly class Rosters
      */
     public static function in(Envelope $envelope): Daemons
     {
-        $data = self::payload(Wire::checked($envelope));
-
-        if (! is_array($data)) {
-            throw RosterIsUnreadable::missing(WireField::Data);
-        }
+        $data = self::table($envelope);
 
         return Daemons::of(
             self::condition($data),
@@ -106,11 +105,7 @@ final readonly class Rosters
      */
     public static function whatElseIsRunning(Envelope $envelope): WhatElseIsRunning
     {
-        $data = self::payload(Wire::checked($envelope));
-
-        if (! is_array($data)) {
-            throw RosterIsUnreadable::missing(WireField::Data);
-        }
+        $data = self::table($envelope);
 
         $found = [];
 
@@ -138,13 +133,21 @@ final readonly class Rosters
      */
     public static function whatIsWaiting(Envelope $envelope): TheServicesWaiting
     {
-        $data = self::payload(Wire::checked($envelope));
-
-        if (! is_array($data)) {
-            throw RosterIsUnreadable::missing(WireField::Data);
-        }
+        $data = self::table($envelope);
 
         return TheWaitingRead::in($data, RosterIsUnreadable::missing(WireField::Waiting));
+    }
+
+    /**
+     * Every disk the stack says is low.
+     *
+     * @param Envelope<mixed> $envelope the `status` envelope, as the client returned it
+     */
+    public static function low(Envelope $envelope): TheVolumes
+    {
+        $data = self::table($envelope);
+
+        return VolumesSent::among(Optional::rows($data, StatusField::Low, RosterIsUnreadable::missing(StatusField::Low)), StatusField::Low);
     }
 
     /**
@@ -154,13 +157,22 @@ final readonly class Rosters
      */
     public static function marked(Envelope $envelope): TheMarksOnServices
     {
-        $data = self::payload(Wire::checked($envelope));
-
-        if (! is_array($data)) {
-            throw RosterIsUnreadable::missing(WireField::Data);
-        }
+        $data = self::table($envelope);
 
         return TheMarksRead::in($data);
+    }
+
+    /**
+     * The payload as a table, or refused where it is anything else.
+     *
+     * @param  Envelope<mixed> $envelope
+     * @return array<mixed>
+     */
+    private static function table(Envelope $envelope): array
+    {
+        $data = self::payload(Wire::checked($envelope));
+
+        return is_array($data) ? $data : throw RosterIsUnreadable::missing(WireField::Data);
     }
 
     /**

@@ -100,7 +100,7 @@ final readonly class WhatTheLineCameTo
             HowAClientAnswered::Held => AClientsHolding::answered(
                 $client,
                 $pulling,
-                self::direction($answer, BandwidthField::Down, $answerAt),
+                self::direction($answer, StateWireField::Down, $answerAt),
                 self::direction($answer, BandwidthField::Up, $answerAt),
             ),
             HowAClientAnswered::Silent => AClientsHolding::silent($client, $pulling, Required::text($answer, WireField::Said, BandwidthIsUnreadable::missing(APath::beneath($answerAt, WireField::Said->value)))),
@@ -109,7 +109,7 @@ final readonly class WhatTheLineCameTo
     }
 
     /** @param array<mixed> $answer */
-    private static function direction(array $answer, BandwidthField $direction, string $answerAt): ADirectionHeld
+    private static function direction(array $answer, NamesAWireField $direction, string $answerAt): ADirectionHeld
     {
         $where = APath::beneath($answerAt, $direction->value);
         $held = Required::rows($answer, $direction, BandwidthIsUnreadable::missing($where));

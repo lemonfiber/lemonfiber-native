@@ -232,3 +232,22 @@ it('draws each line a failed command wrote on its own, with the spaces it wrote'
     expect($drawn)->toContain('NAME      STATUS', 'sonarr    Exited (1)')
         ->and($drawn)->not->toContain($wrote);
 });
+
+it('names each service that did not stay up after a start, with its disk and its last lines as plain text, and never as succeeded', function (): void {
+    $drawn = TheThingScreenOfTheShed::whatStartingSonarrDrew(TheThingScreenOfTheShed::theScreen(TheThingScreenOfTheShed::aStoppedSonarrThatCameTo(HowAgreedWorkIsGoing::done(WhatStartingThemCameTo::withServicesThatFell()))));
+
+    expect($drawn)->toContain(
+        __('health.came_to.not_all_stayed_up'),
+        __('health.fell.keeps_restarting', ['name' => 'Radarr']),
+        WhatStartingThemCameTo::WHAT_ITS_DISK_SAID,
+        __('health.fell.wrote'),
+        WhatStartingThemCameTo::ITS_LAST_LINE,
+        __('health.fell.stopped', ['name' => 'Sonarr']),
+        __('health.fell.undecided', ['name' => 'Bazarr']),
+        __('health.fell.wrote_nothing'),
+    )
+        ->and($drawn)->not->toContain(__('health.came_to.everything_back'))
+        ->and($drawn)->not->toContain(__('health.came_to.none_named'))
+        ->and($drawn)->not->toContain(__('health.fell.stopped', ['name' => 'Bazarr']))
+        ->and($drawn)->not->toContain(__('health.fell.keeps_restarting', ['name' => 'Bazarr']));
+});

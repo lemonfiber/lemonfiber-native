@@ -15,40 +15,7 @@
     @endif
 
     @forelse ($this->answer()->volumes as $volume)
-        <x-design::card>
-            <x-design::strong>{{ __($volume->holdsSaid) }}</x-design::strong>
-
-            @if ($volume->point !== '')
-                <x-design::verbatim>{{ $volume->point }}</x-design::verbatim>
-            @endif
-
-            <x-design::body>{{ __($volume->standsSaid) }}</x-design::body>
-
-            @if ($volume->free !== null)
-                <x-design::note>{{ __('stacks.room.free', ['size' => __($volume->free->said, $volume->free->filling)]) }}</x-design::note>
-            @else
-                <x-design::note>{{ __('stacks.room.free_unread') }}</x-design::note>
-            @endif
-
-            @if ($volume->limit !== null)
-                <x-design::note>{{ __('stacks.room.limit', ['size' => __($volume->limit->said, $volume->limit->filling)]) }}</x-design::note>
-            @endif
-
-            <x-design::note>{{ __('stacks.room.committed', ['size' => __($volume->committed->said, $volume->committed->filling)]) }}</x-design::note>
-
-            @if ($volume->projected !== null)
-                <x-design::note>{{ __('stacks.room.projected', ['size' => __($volume->projected->said, $volume->projected->filling)]) }}</x-design::note>
-            @endif
-
-            {{-- A network share answers with what it was last told, so its
-                 figures are dated rather than presented as now. --}}
-            @if ($volume->agoSaid !== '')
-                <x-design::note>{{ __('stacks.room.as_of', ['ago' => trans_choice($volume->agoSaid, $volume->agoCount)]) }}</x-design::note>
-            @endif
-            @if ($volume->readSaid !== '')
-                <x-design::note>{{ __($volume->readSaid) }}</x-design::note>
-            @endif
-        </x-design::card>
+        <x-operator::a-disk :disk="$volume" />
     @empty
         <x-design::body>{{ __('stacks.room.no_volumes') }}</x-design::body>
     @endforelse

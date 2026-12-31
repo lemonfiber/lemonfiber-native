@@ -2,23 +2,30 @@
 
 declare(strict_types=1);
 
+use Modules\Kernel\Api\AnAmountOfRoom;
 use Modules\Kernel\Api\AServiceMark;
 use Modules\Kernel\Api\AServiceWaiting;
+use Modules\Kernel\Api\AVolume;
 use Modules\Kernel\Api\Daemon;
 use Modules\Kernel\Api\Daemons;
 use Modules\Kernel\Api\Disturbances;
 use Modules\Kernel\Api\HowAServiceRuns;
+use Modules\Kernel\Api\HowFreshAReadingIs;
 use Modules\Kernel\Api\HowMuchItMatters;
+use Modules\Kernel\Api\HowMuchRoomAVolumeHas;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\Obstacle;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Kernel\Api\TheServicesWaiting;
+use Modules\Kernel\Api\TheVolumes;
 use Modules\Kernel\Api\WhatAServiceWaitsFor;
+use Modules\Kernel\Api\WhatAVolumeHolds;
 use Modules\Kernel\Api\WhatElseIsRunning;
 use Modules\Kernel\Api\WhatIsRunning;
 use Modules\Kernel\Api\WhatItTakesAway;
 use Modules\Kernel\Api\WhatLeansOnIt;
+use Modules\Kernel\Api\WhereTheRoomStands;
 use Tests\Support\AnObstacleOfEachKind;
 use Tests\Support\TheWordCarriedOut;
 
@@ -93,4 +100,15 @@ it('carries the marks the stack keeps on its services, none until it is given th
         ->and($answer->marking($marked)->marked())->toBe($marked)
         ->and(whatCameBackAboutWhatRuns($answer->marking($marked)))->toBe('0 running')
         ->and(WhatIsRunning::met(AnObstacleOfEachKind::all()[0])->marked())->toHaveCount(0);
+});
+
+it('carries each disk the stack says is low, none until it is given them, and none where it met an obstacle', function (): void {
+    $low = TheVolumes::of(AVolume::measured(WhatAVolumeHolds::Data, '/srv', HowMuchRoomAVolumeHas::counted(AnAmountOfRoom::unread(), AnAmountOfRoom::unread(), 0, AnAmountOfRoom::unread()), WhereTheRoomStands::Critical, HowFreshAReadingIs::live()));
+    $marked = TheMarksOnServices::these(AServiceMark::stoppedAgain(ServiceId::called('sonarr')));
+    $answer = WhatIsRunning::these(Daemons::none(whatTheRunningVerbsCostHere()), WhatElseIsRunning::nothing(), TheServicesWaiting::none());
+
+    expect($answer->low())->toHaveCount(0)
+        ->and($answer->runningLowOn($low)->marking($marked)->low())->toBe($low)
+        ->and($answer->marking($marked)->runningLowOn($low)->marked())->toBe($marked)
+        ->and(WhatIsRunning::met(AnObstacleOfEachKind::all()[0])->low())->toHaveCount(0);
 });

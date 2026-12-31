@@ -486,6 +486,14 @@ return [
         'cut_off' => 'The stack needed the addresses of its network, so :service is cut off.',
         'removed_with' => 'To remove it, run this at the terminal:',
     ],
+    'fell' => [
+        'keeps_restarting' => ':name keeps restarting.',
+        'stopped' => ':name failed and is not running.',
+        'undecided' => 'The wait ended before it was certain that :name stays up.',
+        'something' => ':name did not stay up, in a way this app has no word for.',
+        'wrote' => 'The last lines it wrote',
+        'wrote_nothing' => 'The stack sent no lines from it.',
+    ],
     'came_to' => [
         'heading' => 'Last request',
         'running' => 'The stack is carrying it out.',
@@ -496,6 +504,7 @@ return [
         'unstarted' => 'Nothing was written or started: starting this installs what is listed here, and nobody has agreed to it.',
         'everything_back' => 'Everything it was to bring up is running.',
         'not_everything_back' => 'It did not bring everything back.',
+        'not_all_stayed_up' => 'Not everything it started stayed up, or is certain to. Each is named here.',
         'not_all_as_it_should' => 'Not everything it started came out as it should. What did not is named here.',
         'failed' => 'It failed.',
         'stopped' => 'The stack carried out the stop.',

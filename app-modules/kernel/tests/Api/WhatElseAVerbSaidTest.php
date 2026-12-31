@@ -16,8 +16,10 @@ use Modules\Kernel\Api\APlaceholderForm;
 use Modules\Kernel\Api\APluginChange;
 use Modules\Kernel\Api\APluginId;
 use Modules\Kernel\Api\APrivilegedShape;
+use Modules\Kernel\Api\AServiceThatDidNotStayUp;
 use Modules\Kernel\Api\AShapeTaken;
 use Modules\Kernel\Api\AStepUnsettled;
+use Modules\Kernel\Api\HowAServiceFell;
 use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\PluginSaysNothing;
 use Modules\Kernel\Api\Remedy;
@@ -25,9 +27,11 @@ use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\TheFilesReshipped;
 use Modules\Kernel\Api\TheInstallsAStartOffers;
+use Modules\Kernel\Api\TheLastLines;
 use Modules\Kernel\Api\ThePlaceholders;
 use Modules\Kernel\Api\TheProofs;
 use Modules\Kernel\Api\TheServicesLeftRunning;
+use Modules\Kernel\Api\TheServicesThatDidNotStayUp;
 use Modules\Kernel\Api\TheStepsUnsettled;
 use Modules\Kernel\Api\WhatAChangePuts;
 use Modules\Kernel\Api\WhatBecameOfAMoveInPlace;
@@ -119,4 +123,14 @@ it('says nothing of a first start until told what a start came to for it', funct
         ->and($said->proofs())->toEqual(WhatTheProofsOwedCameTo::nothing())
         ->and($proving->proofs())->toBe($proofs)
         ->and([$proving->followed()->guards(), $proving->installs(), $proving->withoutRender(), $proving->whyNoRender()])->toBe([$said->followed()->guards(), $said->installs(), $said->withoutRender(), 'no render group']);
+});
+
+it('names no service as fallen until told, and keeps the rest of what a verb said beside it', function (): void {
+    $fell = TheServicesThatDidNotStayUp::of(AServiceThatDidNotStayUp::called('Radarr', HowAServiceFell::Stopped, '', TheLastLines::these()));
+    $losing = WhatElseAVerbSaid::nothing()->losing($fell);
+
+    expect(WhatElseAVerbSaid::nothing()->fell())->toHaveCount(0)
+        ->and($losing->fell())->toBe($fell)
+        ->and($losing->proving(WhatTheProofsOwedCameTo::nothing())->fell())->toBe($fell)
+        ->and($losing->leaving($losing->left())->fell())->toBe($fell);
 });

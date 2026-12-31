@@ -18,14 +18,6 @@ final readonly class UnreadUntilItsGoalIsBuilt
             'because' => 'Whether putting a change back deletes files. `N11-R12` asks for it, and no reader takes it up yet.',
         ],
         [
-            'path' => 'LifecycleEnvelope.down',
-            'because' => 'Each service a start brought up that did not stay up. `N2-R56` asks for it, and no reader takes it up yet.',
-        ],
-        [
-            'path' => 'StatusEnvelope.low',
-            'because' => 'Each disk that is low. `N2-R56` asks for it, and no reader takes it up yet.',
-        ],
-        [
             'path' => 'UndoEnvelope.deletes',
             'because' => 'What putting a run back would have a curator delete. `N11-R12` asks for it, and no reader takes it up yet.',
         ],

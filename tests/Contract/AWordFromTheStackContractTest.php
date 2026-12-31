@@ -25,6 +25,7 @@ use Modules\Kernel\Api\HowAProviderStands;
 use Modules\Kernel\Api\HowAReplayWent;
 use Modules\Kernel\Api\HowAScoreStands;
 use Modules\Kernel\Api\HowASearchWasTaken;
+use Modules\Kernel\Api\HowAServiceFell;
 use Modules\Kernel\Api\HowAServiceRuns;
 use Modules\Kernel\Api\HowASignOutWent;
 use Modules\Kernel\Api\HowAVolumeWasRead;
@@ -335,6 +336,7 @@ function everySetOfWordsFromTheStack(): array
         'HowACopyIsGoing' => [HowACopyIsGoing::cases(), HowACopyIsGoing::Something, static fn(string $said): ?AWordFromTheStack => HowACopyIsGoing::tryFrom($said)],
         'HowADisturbanceIsBound' => [HowADisturbanceIsBound::cases(), HowADisturbanceIsBound::Something, static fn(string $said): ?AWordFromTheStack => HowADisturbanceIsBound::tryFrom($said)],
         'HowAPanelCameBack' => [HowAPanelCameBack::cases(), HowAPanelCameBack::Something, static fn(string $said): ?AWordFromTheStack => HowAPanelCameBack::tryFrom($said)],
+        'HowAServiceFell' => [HowAServiceFell::cases(), HowAServiceFell::Something, static fn(string $said): ?AWordFromTheStack => HowAServiceFell::tryFrom($said)],
         'HowAVolumeWasRead' => [HowAVolumeWasRead::cases(), HowAVolumeWasRead::Something, static fn(string $said): ?AWordFromTheStack => HowAVolumeWasRead::tryFrom($said)],
         'HowFarItGoesBack' => [HowFarItGoesBack::cases(), HowFarItGoesBack::Something, static fn(string $said): ?AWordFromTheStack => HowFarItGoesBack::tryFrom($said)],
         'HowFarTheRemovalReached' => [HowFarTheRemovalReached::cases(), HowFarTheRemovalReached::Something, static fn(string $said): ?AWordFromTheStack => HowFarTheRemovalReached::tryFrom($said)],

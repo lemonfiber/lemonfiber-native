@@ -11,6 +11,7 @@ use Modules\Kernel\Api\SecureStorage;
 use Modules\Kernel\Api\Session;
 use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Supervising;
+use Modules\Kernel\Api\TheVolumes;
 use Modules\Kernel\Api\WhatIsRunning;
 use Modules\Operator\Internal\Presenters\HowAListingReads;
 use Modules\Operator\Internal\ViewModels\HowTheReadingWent;
@@ -51,10 +52,14 @@ trait TakesItsFormsAFrameLater
      */
     protected ?TheFormsAsFound $formsKept = null;
 
+    /** The disks the listing drawn says are low, or nothing where it is the kept one or did not come back. */
+    protected ?TheVolumes $runningLow = null;
+
     /** Ask what is running again, and the forms where they could not be read. */
     public function again(): void
     {
         $this->answered = null;
+        $this->runningLow = null;
         $this->formsAgain();
     }
 
@@ -119,6 +124,8 @@ trait TakesItsFormsAFrameLater
     /** What the stack answered it is running and holds back, the running kept for the next opening, or what it met instead beside what was kept. */
     private function listedFrom(WhatIsRunning $running, Stack $stack, Session $session, KeepingWhatItRuns $kept): WhatThisStackRunsTurnedOutToBe
     {
+        $this->runningLow = $running->low();
+
         return $running->either(
             these: static function (Daemons $daemons) use ($stack, $kept, $running): WhatThisStackRunsTurnedOutToBe {
                 $kept->keep($stack->id(), $daemons);

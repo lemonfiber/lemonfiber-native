@@ -17,30 +17,8 @@ enum SpaceField: string implements NamesAWireField
 {
     use SaysWhereItSits;
 
-
     /** The volumes a stack watches. */
     case Volumes = 'volumes';
-
-    /** Which of the two volumes a reading is about. */
-    case Role = 'role';
-
-    /** Where a volume is mounted. */
-    case Point = 'point';
-
-    /** Bytes free on a volume. */
-    case Free = 'free';
-
-    /** Bytes already on their way to landing on a volume. */
-    case Committed = 'committed';
-
-    /** What a volume will have free once what is on its way has landed. */
-    case Projected = 'projected';
-
-    /** How far a volume's figures can be relied on. */
-    case Reading = 'reading';
-
-    /** Which kind of reading it was. */
-    case As = 'as';
 
     /** Where the room on a machine went, one line per category. */
     case Consumption = 'consumption';
@@ -56,7 +34,6 @@ enum SpaceField: string implements NamesAWireField
 
     /** What getting a line's room back would cost. */
     case Reclaim = 'reclaim';
-
 
     /** What of the room could be got back, one line per category. */
     case Reclaimable = 'reclaimable';

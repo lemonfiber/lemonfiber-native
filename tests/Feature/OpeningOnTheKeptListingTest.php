@@ -38,6 +38,7 @@ use Tests\Support\Fakes\AStackThatSaysWhatItWaitsOn;
 use Tests\Support\Fakes\AStackThatSupervises;
 use Tests\Support\Fakes\AStackThatSwitches;
 use Tests\Support\Fakes\AStackThatTakesASecret;
+use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatAMachineRuns;
 use Tests\Support\WhatIsKeptOfServices;
@@ -115,6 +116,7 @@ function theAtticsServices(AStackThatSupervises $stack, KeepingWhatItRuns $kept,
         AStackThatSwitches::sayingAtOnce(WhatBecameOfTheWork::noOutcome()),
         AJobThatSays::nothing(),
         AStackThatSaysWhatIsComingDown::nothing(),
+        FrozenClock::at(Instant::atEpochSeconds(1_800_000_000)),
     );
     $screen->setParams(['stack' => $attic->id()->stored()]);
 

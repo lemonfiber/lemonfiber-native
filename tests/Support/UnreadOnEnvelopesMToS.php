@@ -292,6 +292,10 @@ final readonly class UnreadOnEnvelopesMToS
                 . 'The forms are read from `FormsEnvelope.forms`, the one answer that lists them.',
         ],
         [
+            'path' => 'StatusEnvelope.low[].at',
+            'because' => 'As `SpaceEnvelope.volumes[].at`: a low disk is named by where it is mounted, which `N2-R56` asks for.',
+        ],
+        [
             'path' => 'StatusEnvelope.nonconforming',
             'because' => 'Each capability a plugin is asked nothing of. The plugins screen draws the same list off `PluginsEnvelope.nonconforming`, beside the proof that clears it, and no `N` requirement asks for it on what the stack runs (`N1-R17`).',
         ],

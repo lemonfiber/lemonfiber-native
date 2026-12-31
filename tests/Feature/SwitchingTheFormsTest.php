@@ -7,6 +7,7 @@ use Modules\Kernel\Api\AnOffer;
 use Modules\Kernel\Api\ARefusalInItsWords;
 use Modules\Kernel\Api\Form;
 use Modules\Kernel\Api\HowAgreedWorkIsGoing;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Obstacle;
@@ -40,6 +41,7 @@ use Tests\Support\Fakes\AStackThatSaysWhatIsComingDown;
 use Tests\Support\Fakes\AStackThatSupervises;
 use Tests\Support\Fakes\AStackThatSwitches;
 use Tests\Support\Fakes\AStackThatTakesASecret;
+use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheHealthScreenOfTheLoft;
 use Tests\Support\TheThingScreenOfTheShed;
@@ -85,6 +87,7 @@ function theScreenThatSwitches(AStackThatSwitches $switching, ?AStackThatSupervi
         $switching,
         AJobThatSays::nothing(),
         $interrupting ?? AStackThatSaysWhatIsComingDown::nothing(),
+        FrozenClock::at(Instant::atEpochSeconds(1_800_000_000)),
     );
     $screen->setParams(['stack' => $stack->id()->stored()]);
     WhatTheDeviceWouldDraw::onTheSecondFrame($screen);

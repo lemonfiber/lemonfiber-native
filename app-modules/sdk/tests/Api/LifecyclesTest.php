@@ -14,6 +14,8 @@ use function it;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Modules\Kernel\Api\AContainerLeftOver;
 use Modules\Kernel\Api\AnOffer;
+use Modules\Kernel\Api\AServiceThatDidNotStayUp;
+use Modules\Kernel\Api\HowAServiceFell;
 use Modules\Kernel\Api\HowTheStackIsRunning;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheCommandLine;
@@ -417,6 +419,11 @@ it('refuses what it cannot read of what a report says beside the verb', function
     'guards that are not a list' => ['guards', 'decline', '`guards`'],
     'restarts that are not a list' => ['restarts', 'qbittorrent', '`restarts`'],
     'a blank service started again' => ['restarts', [' '], '`restarts`'],
+    'what did not stay up that is not a list' => ['down', 'radarr', '`down`'],
+    'what did not stay up that is not a table' => ['down', ['radarr'], '`down`'],
+    'a service that did not stay up with no name' => ['down', [['service' => 'radarr', 'how' => 'stopped']], '`down`'],
+    'a service that did not stay up without saying how' => ['down', [['service' => 'radarr', 'name' => 'Radarr']], '`down`'],
+    'last lines that are not text' => ['down', [['service' => 'radarr', 'name' => 'Radarr', 'how' => 'stopped', 'said' => [3]]], '`down`'],
 ]);
 
 /**
@@ -555,3 +562,22 @@ it('refuses a status or a last word of the command it cannot read', function (ar
     'a status that is not a number' => [['status' => 'one'], '`status`'],
     'words that are not text' => [['status' => 1, 'compose_said' => 3], '`compose_said`'],
 ]);
+
+it('reads each service that did not stay up, how, what the stack says of its disk and its last lines', function (): void {
+    $known = [
+        ['service' => 'radarr', 'name' => 'Radarr', 'how' => 'keeps-restarting', 'because' => 'its disk is nearly full', 'said' => ['first', 'last']],
+        ['service' => 'sonarr', 'name' => 'Sonarr', 'how' => 'stopped'],
+        ['service' => 'bazarr', 'name' => 'Bazarr', 'how' => 'undecided'],
+    ];
+    $sent = [...$known, ['service' => 'lidarr', 'name' => 'Lidarr', 'how' => 'a-word-of-tomorrow']];
+    $fell = [...Lifecycles::in(lifecycleSaying([...aRestartInFull(), 'down' => $sent]))->besides()->fell()];
+
+    expect(array_map(static fn(AServiceThatDidNotStayUp $one): array => [$one->name(), $one->how(), $one->disk(), [...$one->wrote()]], $fell))->toBe([
+        ['Radarr', HowAServiceFell::KeepsRestarting, 'its disk is nearly full', ['first', 'last']],
+        ['Sonarr', HowAServiceFell::Stopped, '', []],
+        ['Bazarr', HowAServiceFell::Undecided, '', []],
+        ['Lidarr', HowAServiceFell::Something, '', []],
+    ])
+        ->and(WhatTheContractAccepts::complaintsAbout('LifecycleEnvelope', ['kind' => 'lifecycle', 'data' => [...aRestartInFull(), 'down' => $known]]))->toBe([])
+        ->and(Lifecycles::in(lifecycleSaying(aRestartInFull()))->besides()->fell())->toHaveCount(0);
+});

@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AFootprint;
+use Modules\Kernel\Api\AnAmountOfRoom;
 use Modules\Kernel\Api\AProof;
 use Modules\Kernel\Api\AServiceMark;
 use Modules\Kernel\Api\AServiceWaiting;
+use Modules\Kernel\Api\AVolume;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\HowFreshAReadingIs;
+use Modules\Kernel\Api\HowMuchRoomAVolumeHas;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
 use Modules\Kernel\Api\Obstacle;
@@ -23,17 +28,21 @@ use Modules\Kernel\Api\TheMarksOnServices;
 use Modules\Kernel\Api\TheProofs;
 use Modules\Kernel\Api\TheServicesLeftOut;
 use Modules\Kernel\Api\TheServicesWaiting;
+use Modules\Kernel\Api\TheVolumes;
 use Modules\Kernel\Api\WhatAProofCameTo;
 use Modules\Kernel\Api\WhatAServiceWaitsFor;
+use Modules\Kernel\Api\WhatAVolumeHolds;
 use Modules\Kernel\Api\WhatBecameOfTheFill;
 use Modules\Kernel\Api\WhatBecameOfTheWork;
 use Modules\Kernel\Api\WhatIsAlreadyRunning;
 use Modules\Kernel\Api\WhatNothingFills;
 use Modules\Kernel\Api\WhatStartingItWouldComeTo;
+use Modules\Kernel\Api\WhereTheRoomStands;
 use Modules\Kernel\Api\Whose;
 use Modules\Operator\Internal\Screens\HowTheServicesAreWired;
 use Modules\Operator\Internal\Screens\WhatThisStackRuns;
 use Modules\Operator\Internal\Screens\WhatToDoWithThis;
+use Modules\Operator\Internal\ViewModels\ASizeAsShown;
 use Modules\Operator\Internal\ViewModels\WhatOneServiceSays;
 use Tests\Support\AroundThePhone;
 use Tests\Support\Catalogue;
@@ -50,6 +59,7 @@ use Tests\Support\Fakes\AStackThatSupervises;
 use Tests\Support\Fakes\AStackThatSwitches;
 use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\AStackThatWires;
+use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\WhatAMachineRuns;
 use Tests\Support\WhatTheDeviceWouldDraw;
@@ -89,7 +99,7 @@ function theMarkedServicesScreen(AStackThatSupervises $supervising): WhatThisSta
     $stack = theMachineWhoseServicesAreMarked();
     $keychain = AKeychainInMemory::working();
     $keychain->keep($stack->id(), Session::of('a-session-not-a-secret'), Whose::theOperator());
-    $screen = new WhatThisStackRuns($supervising, $keychain, AStackThatTakesASecret::neverAsked(), AroundThePhone::holding(StacksInMemory::holding($stack)), new AppsSettingsThatOpen(), AroundThePhone::listening(), WhatThePhoneKeeps::noListingYet(), AStackThatSwitches::sayingAtOnce(WhatBecameOfTheWork::noOutcome()), AJobThatSays::nothing(), AStackThatSaysWhatIsComingDown::nothing());
+    $screen = new WhatThisStackRuns($supervising, $keychain, AStackThatTakesASecret::neverAsked(), AroundThePhone::holding(StacksInMemory::holding($stack)), new AppsSettingsThatOpen(), AroundThePhone::listening(), WhatThePhoneKeeps::noListingYet(), AStackThatSwitches::sayingAtOnce(WhatBecameOfTheWork::noOutcome()), AJobThatSays::nothing(), AStackThatSaysWhatIsComingDown::nothing(), FrozenClock::at(Instant::atEpochSeconds(1_800_000_000)));
     $screen->setParams(['stack' => $stack->id()->stored()]);
 
     return $screen;
@@ -231,4 +241,36 @@ it('names each marked service on the wiring screen before what is wired, left ru
         ->and(array_count_values($withheld)[Catalogue::line('health.marked.held_back')] ?? 0)->toBe(2)
         ->and($withheld)->not->toContain(Catalogue::line(WhatAProofCameTo::passed()->says()->saidOnTheScreen()))
         ->and($unmarked)->not->toContain(Catalogue::line('health.marked.heading'));
+});
+
+it('names each disk that is low above the services, with what it holds, where it is, how much is free and how old that figure is', function (): void {
+    $unread = AnAmountOfRoom::unread();
+    $low = TheVolumes::of(
+        AVolume::measured(WhatAVolumeHolds::Data, '/srv/media', HowMuchRoomAVolumeHas::counted(AnAmountOfRoom::of(2_000_000_000, 'free'), $unread, 0, $unread), WhereTheRoomStands::Critical, HowFreshAReadingIs::asOf(Instant::atEpochSeconds(1_800_000_000 - 7200))),
+        AVolume::measured(WhatAVolumeHolds::Services, '', HowMuchRoomAVolumeHas::counted($unread, $unread, 0, $unread), WhereTheRoomStands::Exhausted, HowFreshAReadingIs::live()),
+    );
+    $screen = theMarkedServicesScreen(AStackThatSupervises::with(WhatAMachineRuns::twoThings())->runningLowOn($low));
+    $said = WhatTheDeviceWouldDraw::by($screen)->said();
+    $free = $screen->answer()->low[0]->free;
+    $size = $free instanceof ASizeAsShown ? __($free->said, $free->filling) : '';
+    $services = array_keys($said, Catalogue::line('health.services_heading'), strict: true);
+
+    expect($said)->toContain(
+        Catalogue::line(WhatAVolumeHolds::Data->saidOnTheScreen()),
+        '/srv/media',
+        Catalogue::line(WhereTheRoomStands::Critical->saidOnTheScreen()),
+        Catalogue::line('stacks.room.free', ['size' => is_string($size) ? $size : '']),
+        Catalogue::line(WhatAVolumeHolds::Services->saidOnTheScreen()),
+        Catalogue::line('stacks.room.free_unread'),
+    )
+        ->and($screen->answer()->low[0]->agoSaid)->not->toBe('')
+        ->and($screen->answer()->low[1]->agoSaid)->toBe('')
+        ->and((int) array_search('/srv/media', $said, strict: true))->toBeLessThan((int) end($services));
+});
+
+it('draws no disk where the stack named none as low', function (): void {
+    $said = WhatTheDeviceWouldDraw::by(theMarkedServicesScreen(AStackThatSupervises::with(WhatAMachineRuns::twoThings())))->said();
+
+    expect($said)->not->toContain(Catalogue::line('stacks.room.free_unread'))
+        ->and($said)->not->toContain(Catalogue::line(WhatAVolumeHolds::Data->saidOnTheScreen()));
 });

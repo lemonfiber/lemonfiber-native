@@ -8,9 +8,11 @@ use Modules\Kernel\Api\AContainerLeftOver;
 use Modules\Kernel\Api\APortHeld;
 use Modules\Kernel\Api\ARunStillGoing;
 use Modules\Kernel\Api\AServiceLeftOut;
+use Modules\Kernel\Api\AServiceThatDidNotStayUp;
 use Modules\Kernel\Api\AStackEdit;
 use Modules\Kernel\Api\Form;
 use Modules\Kernel\Api\Forms;
+use Modules\Kernel\Api\HowAServiceFell;
 use Modules\Kernel\Api\HowAServiceRuns;
 use Modules\Kernel\Api\HowTheCommandEnded;
 use Modules\Kernel\Api\HowTheStackIsRunning;
@@ -19,9 +21,11 @@ use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\TheCommandLine;
 use Modules\Kernel\Api\TheInstallsAStartOffers;
+use Modules\Kernel\Api\TheLastLines;
 use Modules\Kernel\Api\ThePortsHeld;
 use Modules\Kernel\Api\TheRunsStillGoing;
 use Modules\Kernel\Api\TheServicesLeftOut;
+use Modules\Kernel\Api\TheServicesThatDidNotStayUp;
 use Modules\Kernel\Api\TheStackEdits;
 use Modules\Kernel\Api\WhatAVerbLeftAsItWas;
 use Modules\Kernel\Api\WhatElseAVerbSaid;
@@ -39,6 +43,12 @@ final readonly class WhatStartingThemCameTo
 {
     /** The last line the command of a start that failed wrote. */
     public const string WHAT_IT_WROTE = 'no such image: sonarr';
+
+    /** What the stack says of the disk of a service that fell. */
+    public const string WHAT_ITS_DISK_SAID = 'The disk under /srv/config is nearly full';
+
+    /** The last line a service that fell wrote. */
+    public const string ITS_LAST_LINE = 'database or disk is full <b>now</b>';
 
     /** A start with nothing more to say of it: one carried out brought everything up. */
     public static function plainly(WhetherItWasRehearsed $was): WhatTheVerbCameTo
@@ -68,6 +78,16 @@ final readonly class WhatStartingThemCameTo
             TheCommandLine::of('docker', 'compose', 'up', '-d'),
             HowTheCommandEnded::failed($wrote),
         )->saying(WhatElseAVerbSaid::these(AStepLeftUnsettled::afterTheAct(), TheInstallsAStartOffers::these(), PluginLines::none(), ''));
+    }
+
+    /** A start the stack called active, whose services fell in each way there is: one saying its disk and its last line, one saying neither, one not certain yet. */
+    public static function withServicesThatFell(): WhatTheVerbCameTo
+    {
+        return self::plainly(WhetherItWasRehearsed::CarriedOut)->saying(WhatElseAVerbSaid::nothing()->losing(TheServicesThatDidNotStayUp::of(
+            AServiceThatDidNotStayUp::called('Radarr', HowAServiceFell::KeepsRestarting, self::WHAT_ITS_DISK_SAID, TheLastLines::these(self::ITS_LAST_LINE)),
+            AServiceThatDidNotStayUp::called('Sonarr', HowAServiceFell::Stopped, '', TheLastLines::these()),
+            AServiceThatDidNotStayUp::called('Bazarr', HowAServiceFell::Undecided, '', TheLastLines::these()),
+        )));
     }
 
     /** A rehearsal of a start that offers these installs. */

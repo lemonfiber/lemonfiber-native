@@ -9,6 +9,7 @@ use Modules\Connection\Api\LetsGoOfARefusedSession;
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Kernel\Api\AgreedTo;
 use Modules\Kernel\Api\AskingWhatAStopWouldInterrupt;
+use Modules\Kernel\Api\Clock;
 use Modules\Kernel\Api\Concealed;
 use Modules\Kernel\Api\EnteringASecret;
 use Modules\Kernel\Api\HearingTheJobs;
@@ -21,6 +22,7 @@ use Modules\Kernel\Api\Stack;
 use Modules\Kernel\Api\Supervising;
 use Modules\Kernel\Api\Switching;
 use Modules\Kernel\Api\TheAppsSettings;
+use Modules\Kernel\Api\TheVolumes;
 use Modules\Kernel\Api\WhatItShowsDoes;
 use Modules\Kernel\Api\WhatToDoWithIt;
 use Modules\Kernel\Api\WhatToDoWithTheDownloads;
@@ -32,6 +34,7 @@ use Modules\Operator\Internal\NotAJobItFollows;
 use Modules\Operator\Internal\OffersTheAppsSettings;
 use Modules\Operator\Internal\Presenters\HowEnteringASecretReads;
 use Modules\Operator\Internal\Presenters\HowPausingReads;
+use Modules\Operator\Internal\Presenters\HowTheRoomReads;
 use Modules\Operator\Internal\SwitchesTheForms;
 use Modules\Operator\Internal\TakesItsFormsAFrameLater;
 use Modules\Operator\Internal\TheOnlyJob;
@@ -145,6 +148,7 @@ final class WhatThisStackRuns extends NativeComponent implements AwaitsAnOutcome
         protected readonly Switching $switching,
         protected readonly HearingTheJobs $hearingTheJobs,
         protected readonly AskingWhatAStopWouldInterrupt $interrupting,
+        private readonly Clock $clock,
     ) {}
 
     /**
@@ -156,7 +160,8 @@ final class WhatThisStackRuns extends NativeComponent implements AwaitsAnOutcome
      */
     public function answer(): WhatThisStackRunsTurnedOutToBe
     {
-        return $this->listingOf($this->stack(), $this->storage, $this->supervising, $this->kept);
+        return $this->listingOf($this->stack(), $this->storage, $this->supervising, $this->kept)
+            ->runningLowOn(new HowTheRoomReads()->disks($this->runningLow ?? TheVolumes::of(), $this->clock->now()));
     }
 
     /** The forms the stack declares, or nothing while they wait for the next frame. */

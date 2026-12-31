@@ -15,6 +15,7 @@ use Modules\Kernel\Api\ASettingChange;
 use Modules\Kernel\Api\ASettingValue;
 use Modules\Kernel\Api\EnteringASecret;
 use Modules\Kernel\Api\Fingerprint;
+use Modules\Kernel\Api\Instant;
 use Modules\Kernel\Api\Job;
 use Modules\Kernel\Api\KindOfObstacle;
 use Modules\Kernel\Api\Nonce;
@@ -59,6 +60,7 @@ use Tests\Support\Fakes\AStackThatSupervises;
 use Tests\Support\Fakes\AStackThatSwitches;
 use Tests\Support\Fakes\AStackThatTakesASecret;
 use Tests\Support\Fakes\AStackThatTunesItsSettings;
+use Tests\Support\Fakes\FrozenClock;
 use Tests\Support\Fakes\StacksInMemory;
 use Tests\Support\TheHealthScreenOfTheLoft;
 use Tests\Support\WhatAMachineRuns;
@@ -301,7 +303,7 @@ it('follows a secret entered where what the stack runs is drawn, and says the se
     $keychain = AKeychainInMemory::working();
     $keychain->keep($stack->id(), Session::of('a-session-not-a-secret'), Whose::theOperator());
     $keeping = AStackThatTakesASecret::answering(WhatBecameOfTheWork::answered(theKeyAsEntered()));
-    $screen = new WhatThisStackRuns(AStackThatSupervises::with(WhatAMachineRuns::twoThings()), $keychain, $keeping, AroundThePhone::holding(StacksInMemory::holding($stack)), new AppsSettingsThatOpen(), AroundThePhone::listening(), WhatThePhoneKeeps::noListingYet(), AStackThatSwitches::sayingAtOnce(WhatBecameOfTheWork::noOutcome()), AJobThatSays::nothing(), AStackThatSaysWhatIsComingDown::nothing());
+    $screen = new WhatThisStackRuns(AStackThatSupervises::with(WhatAMachineRuns::twoThings()), $keychain, $keeping, AroundThePhone::holding(StacksInMemory::holding($stack)), new AppsSettingsThatOpen(), AroundThePhone::listening(), WhatThePhoneKeeps::noListingYet(), AStackThatSwitches::sayingAtOnce(WhatBecameOfTheWork::noOutcome()), AJobThatSays::nothing(), AStackThatSaysWhatIsComingDown::nothing(), FrozenClock::at(Instant::atEpochSeconds(1_800_000_000)));
     $screen->setParams(['stack' => $stack->id()->stored()]);
     WhatTheDeviceWouldDraw::onTheSecondFrame($screen);
 

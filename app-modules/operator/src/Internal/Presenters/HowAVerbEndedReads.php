@@ -156,6 +156,7 @@ final readonly class HowAVerbEndedReads
             unsettled: $this->unsettled($report, $verb),
             failed: $failed,
             commandWrote: $this->lines($report->ended()->wrote()),
+            fell: new HowWhatFellReads()->these($report->besides()->fell()),
         );
     }
 
@@ -222,6 +223,7 @@ final readonly class HowAVerbEndedReads
             $report->ended()->hasFailed() => 'health.came_to.failed',
             $verb->fetchesAhead() => 'health.came_to.fetched',
             ! $verb->bringsSomethingUp() => 'health.came_to.stopped',
+            count($report->besides()->fell()) > 0 => 'health.came_to.not_all_stayed_up',
             ! $report->broughtEverythingBack() => 'health.came_to.not_everything_back',
             $report->besides()->proofs()->heldThroughout() => 'health.came_to.everything_back',
             default => 'health.came_to.not_all_as_it_should',

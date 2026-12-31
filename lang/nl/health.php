@@ -482,6 +482,14 @@ return [
         'cut_off' => 'De stack had de adressen van zijn netwerk nodig, dus :service is afgesneden.',
         'removed_with' => 'Voer dit uit in de terminal om hem te verwijderen:',
     ],
+    'fell' => [
+        'keeps_restarting' => ':name start steeds opnieuw.',
+        'stopped' => ':name is mislukt en draait niet.',
+        'undecided' => 'Het wachten stopte voordat zeker was dat :name blijft draaien.',
+        'something' => ':name bleef niet draaien, op een manier waar deze app geen woord voor heeft.',
+        'wrote' => 'De laatste regels die het schreef',
+        'wrote_nothing' => 'De stack stuurde er geen regels van.',
+    ],
     'came_to' => [
         'heading' => 'Laatste verzoek',
         'running' => 'De stack voert het uit.',
@@ -492,6 +500,7 @@ return [
         'unstarted' => 'Er is niets geschreven of gestart: dit starten installeert wat hier staat, en niemand heeft daarmee ingestemd.',
         'everything_back' => 'Alles wat het moest opstarten draait.',
         'not_everything_back' => 'Het heeft niet alles teruggebracht.',
+        'not_all_stayed_up' => 'Niet alles wat het startte bleef draaien, of dat is nog niet zeker. Elk staat hier genoemd.',
         'not_all_as_it_should' => 'Niet alles wat het startte is zoals het hoort. Wat niet, staat hieronder.',
         'failed' => 'Het is mislukt.',
         'stopped' => 'De stack heeft de stop uitgevoerd.',

@@ -64,7 +64,7 @@ final readonly class HowTheLineIs
         $line = HowTheLineIsShared::standing(
             self::restraint($data),
             self::text($data, WireField::Means->value, WireField::Means),
-            self::says($data, BandwidthField::Down),
+            self::says($data, StateWireField::Down),
             self::says($data, BandwidthField::Up),
             self::remarks($data, BandwidthField::Cautions),
             self::remarks($data, BandwidthField::Untouched),
@@ -175,7 +175,7 @@ final readonly class HowTheLineIs
         $source = self::text($capacity, WireField::Source->under(BandwidthField::Capacity), WireField::Source);
 
         return WhatTheLineCarries::measured(
-            self::count($capacity, BandwidthField::Down, BandwidthField::Capacity),
+            self::count($capacity, StateWireField::Down, BandwidthField::Capacity),
             self::count($capacity, BandwidthField::Up, BandwidthField::Capacity),
             TheWord::in(HowTheLineWasMeasured::tryFrom($source), HowTheLineWasMeasured::Something),
             Instant::atEpochSeconds(self::count($capacity, WireMoment::Taken, BandwidthField::Capacity)),

@@ -27,6 +27,12 @@
          reads the answer before the list. --}}
     <x-design::title>{{ __($this->answer()->overall) }}</x-design::title>
 
+    @forelse ($this->answer()->low as $disk)
+        <x-operator::a-disk :disk="$disk" />
+    @empty
+        {{-- No disk is low, which is the ordinary case. --}}
+    @endforelse
+
     {{-- The forms asked for, before the services they expand to: a stack
          running part of itself is the operator's intent, and this says which
          part. --}}

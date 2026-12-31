@@ -16,6 +16,7 @@ final readonly class WhatElseAVerbSaid
         private string $whyNoRender,
         private WhatTheProofsOwedCameTo $proofs,
         private WhatAVerbLeftAsItWas $left,
+        private TheServicesThatDidNotStayUp $fell,
     ) {}
 
     /** Nothing beside the verb. */
@@ -27,19 +28,31 @@ final readonly class WhatElseAVerbSaid
     /** What the report says; `whyNoRender` is empty where the stack gave no reason. */
     public static function these(WhatFollowedTheAct $followed, TheInstallsAStartOffers $installs, PluginLines $withoutRender, string $whyNoRender): self
     {
-        return new self($followed, $installs, $withoutRender, $whyNoRender, WhatTheProofsOwedCameTo::nothing(), WhatAVerbLeftAsItWas::these());
+        return new self($followed, $installs, $withoutRender, $whyNoRender, WhatTheProofsOwedCameTo::nothing(), WhatAVerbLeftAsItWas::these(), TheServicesThatDidNotStayUp::of());
     }
 
     /** The same, with what it came to for each service it started for the first time. */
     public function proving(WhatTheProofsOwedCameTo $proofs): self
     {
-        return new self($this->followed, $this->installs, $this->withoutRender, $this->whyNoRender, $proofs, $this->left);
+        return new self($this->followed, $this->installs, $this->withoutRender, $this->whyNoRender, $proofs, $this->left, $this->fell);
     }
 
     /** The same, with what it left running that is not as the stack is written. */
     public function leaving(WhatAVerbLeftAsItWas $left): self
     {
-        return new self($this->followed, $this->installs, $this->withoutRender, $this->whyNoRender, $this->proofs, $left);
+        return new self($this->followed, $this->installs, $this->withoutRender, $this->whyNoRender, $this->proofs, $left, $this->fell);
+    }
+
+    /** The same, with each service it brought up that did not stay up. */
+    public function losing(TheServicesThatDidNotStayUp $fell): self
+    {
+        return new self($this->followed, $this->installs, $this->withoutRender, $this->whyNoRender, $this->proofs, $this->left, $fell);
+    }
+
+    /** Each service it brought up that did not stay up. */
+    public function fell(): TheServicesThatDidNotStayUp
+    {
+        return $this->fell;
     }
 
     /** What it left running that is not as the stack is written. */

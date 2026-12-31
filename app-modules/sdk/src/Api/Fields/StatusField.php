@@ -55,4 +55,7 @@ enum StatusField: string implements NamesAWireField
 
     /** Whether a marked service was stopped again or left running. */
     case Is = 'is';
+
+    /** Every disk that is low. */
+    case Low = 'low';
 }
