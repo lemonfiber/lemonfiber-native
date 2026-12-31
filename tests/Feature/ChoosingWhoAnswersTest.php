@@ -6,6 +6,7 @@ use Modules\Kernel\Api\AClaimant;
 use Modules\Kernel\Api\ACredentialGrant;
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AFill;
+use Modules\Kernel\Api\AFilledAlong;
 use Modules\Kernel\Api\AFillTurnedDown;
 use Modules\Kernel\Api\AGrantEnded;
 use Modules\Kernel\Api\ALeftBehind;
@@ -33,6 +34,7 @@ use Modules\Kernel\Api\TheServicesNotMoved;
 use Modules\Kernel\Api\Unfilled;
 use Modules\Kernel\Api\WhatAnEndLeaves;
 use Modules\Kernel\Api\WhatBecameOfTheFill;
+use Modules\Kernel\Api\WhatGoesAlong;
 use Modules\Kernel\Api\WhatNothingFills;
 use Modules\Kernel\Api\WhatSettledIt;
 use Modules\Kernel\Api\WhatStaysBehind;
@@ -192,6 +194,19 @@ it('says before the yes what the choice means for who signs in, in the stack\'s 
 
     expect(WhatTheDeviceWouldDraw::by($says)->said())->toContain('People then sign in at Plex itself, and nobody can be invited.')
         ->and($read(' ')->signingIn())->toBe('');
+});
+
+it('names before the yes each capability the choice takes along, and afterwards that it did', function (): void {
+    $along = WhatGoesAlong::these(AFilledAlong::of(Capability::called('identity-source'), 'Plex', 'Jellyfin'), AFilledAlong::of(Capability::called('media-info'), 'Plex', ''));
+    $screen = theScreenChoosingAFiller(AStackThatChoosesFillers::answering(WhatBecameOfTheFill::fill(plexForTheMediaServer()->takingAlong($along)), WhatBecameOfTheFill::fill(plexForTheMediaServer(made: true)->takingAlong($along))));
+    $screen->choose('media-server', 'plex');
+    $read = WhatTheDeviceWouldDraw::by($screen)->said();
+    $screen->agree();
+    $made = WhatTheDeviceWouldDraw::onTheSecondFrame($screen)->said();
+
+    expect($read)->toContain(__('stacks.wiring.fills.along_instead_of', ['service' => 'Plex', 'capability' => 'identity-source', 'was' => 'Jellyfin']), __('stacks.wiring.fills.along', ['service' => 'Plex', 'capability' => 'media-info']))
+        ->and($read)->not->toContain(__('stacks.wiring.fills.along_made', ['service' => 'Plex', 'capability' => 'identity-source']))
+        ->and($made)->toContain(__('stacks.wiring.fills.along_made', ['service' => 'Plex', 'capability' => 'identity-source']), __('stacks.wiring.fills.along_made', ['service' => 'Plex', 'capability' => 'media-info']));
 });
 
 it('says so where nothing answers it now, the choice would leave nothing unanswered and nothing stays behind', function (): void {

@@ -69,7 +69,8 @@ final readonly class PluginInstallReports
             TheUpstreamsWritten::these(...SharingRows::in($install)),
             TheWaitingRead::in($install, PluginsAreUnreadable::missing(WireField::Waiting)),
         )->ending(GrantRows::ended($install, static fn(NamesAWireField $field, int $position): PluginsAreUnreadable => PluginsAreUnreadable::entry(WireField::Ended, $field, $position)))
-            ->restarting(self::restarts($install));
+            ->restarting(self::restarts($install))
+            ->leavingFilled(WhatAnInstallLeavesFilled::in($install));
         $proofs = WhatAProofsVerdictWas::proofs($install);
         $checks = self::checks($install);
 
@@ -151,11 +152,7 @@ final readonly class PluginInstallReports
                 throw PluginsAreUnreadable::entry(PluginsField::Contests, WireField::Capability, $position);
             }
 
-            $found[] = ACapabilityLeftContested::over(
-                self::text($row, PluginsField::Contests, WireField::Capability, $position),
-                self::text($row, PluginsField::Contests, WireField::By, $position),
-                PluginLines::under(WireField::Claimants->value, ...self::words($row, PluginsField::Contests, WireField::Claimants, $position)),
-            );
+            $found[] = WhatAnInstallLeavesFilled::contest($row, PluginLines::under(WireField::Claimants->value, ...self::words($row, PluginsField::Contests, WireField::Claimants, $position)), $position);
         }
 
         return $found;

@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Modules\Operator\Internal\ViewModels;
 
-/** One ask an install would leave contested: what is asked for, by what, and every service claiming it. */
+/** One ask an install would leave contested: what is asked for, by what, how what fills it until then fares, and every service claiming it. */
 final readonly class AContestAsShown
 {
     /**
-     * @param string       $capability what is asked for
-     * @param string       $by         what asks for it, or empty
-     * @param list<string> $claimants  every service that would claim it
+     * @param string       $capability     what is asked for
+     * @param string       $by             what asks for it, or empty
+     * @param ?ALineToSay  $fares          how the service that fills it until then fares, where one does
+     * @param bool         $reachesNothing whether what asks for it then reaches nothing
+     * @param list<string> $claimants      every service that would claim it
      */
-    public function __construct(public string $capability, public string $by, public array $claimants) {}
+    public function __construct(public string $capability, public string $by, public ?ALineToSay $fares, public bool $reachesNothing, public array $claimants) {}
 }

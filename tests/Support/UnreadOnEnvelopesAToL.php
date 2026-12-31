@@ -669,6 +669,14 @@ final readonly class UnreadOnEnvelopesAToL
             'because' => 'Every network the engine held for the project that the project no longer declares, taken away before a start or named by a rehearsal. No `N` requirement asks what a verb came to to name a network: what `N16-R6` asks a start to name is what did not come back, which is read.',
         ],
         [
+            'path' => 'LifecycleEnvelope.created_again',
+            'because' => 'Each stopped service whose container a start creates again because a network it was on is gone or was made anew. What `N16-R6` asks a start to name is what did not come back, which is read off the services it answers with; no `N` requirement asks what a verb came to to name a container created again (`N1-R17`).',
+        ],
+        [
+            'path' => 'LifecycleEnvelope.narrowed',
+            'because' => 'What a start naming fewer forms stops lemonfiber looking after, in the stack\'s words. No `N` requirement asks what a verb came to to carry it (`N1-R17`).',
+        ],
+        [
             'path' => 'LifecycleEnvelope.plan.restarts',
             'because' => 'Empty on every plan but a preview\'s, for `PreviewEnvelope.restarts`\'s reason.',
         ],

@@ -11,6 +11,7 @@ use function is_bool;
 use Lemonfiber\Sdk\Envelope\Envelope;
 use Lemonfiber\Sdk\Generated\SubstitutionEnvelope;
 use Modules\Kernel\Api\AFill;
+use Modules\Kernel\Api\AFilledAlong;
 use Modules\Kernel\Api\ALeftBehind;
 use Modules\Kernel\Api\AServiceNotMoved;
 use Modules\Kernel\Api\Capability;
@@ -18,6 +19,7 @@ use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\Services;
 use Modules\Kernel\Api\TheServicesNotMoved;
 use Modules\Kernel\Api\Unfilled;
+use Modules\Kernel\Api\WhatGoesAlong;
 use Modules\Kernel\Api\WhatNothingFills;
 use Modules\Kernel\Api\WhatStaysBehind;
 use Modules\Kernel\Api\WhatTheChoiceLeaves;
@@ -68,7 +70,35 @@ final readonly class Substitutions
             self::optional($choice, WireField::Why),
             self::text($data, WireField::Agreement),
         )->followedBy(WhatFollowedSent::in($data, SubstitutionIsUnreadable::missing(PluginWireField::Guards), SubstitutionIsUnreadable::missing(WireAftermath::Unsettled))->without(self::notMoved($data)))
-            ->ending(GrantRows::ended($data, static fn(NamesAWireField $field, int $position): SubstitutionIsUnreadable => SubstitutionIsUnreadable::entry(WireField::Ended, $field, $position)));
+            ->ending(GrantRows::ended($data, static fn(NamesAWireField $field, int $position): SubstitutionIsUnreadable => SubstitutionIsUnreadable::entry(WireField::Ended, $field, $position)))
+            ->takingAlong(WhatGoesAlong::these(...self::along($choice)));
+    }
+
+    /**
+     * Each capability the service chosen fills as well, in the same act.
+     *
+     * @param  array<mixed>       $choice
+     * @return list<AFilledAlong>
+     */
+    private static function along(array $choice): array
+    {
+        $found = [];
+
+        foreach (InTheOrderSent::rows(self::rows($choice, SubstitutionField::Along)) as $position => $row) {
+            $refused = static fn(NamesAWireField $field): SubstitutionIsUnreadable => SubstitutionIsUnreadable::entry(SubstitutionField::Along, $field, $position);
+
+            if (! is_array($row)) {
+                throw $refused(WireField::Capability);
+            }
+
+            $found[] = AFilledAlong::of(
+                Capability::called(Required::text($row, WireField::Capability, $refused(WireField::Capability))),
+                Required::text($row, PluginWireField::Called, $refused(PluginWireField::Called)),
+                Optional::text($row, WireField::Was, $refused(WireField::Was)),
+            );
+        }
+
+        return $found;
     }
 
     /**

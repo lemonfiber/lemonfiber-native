@@ -56,6 +56,18 @@ enum PluginsField: string implements NamesAWireField
     /** Every ask an install would leave contested. */
     case Contests = 'contests';
 
+    /** Every capability a plugin provides that another service goes on filling until the plugin's is chosen. */
+    case StandingBy = 'standing_by';
+
+    /** The service that goes on filling a capability. */
+    case Filler = 'filler';
+
+    /** The plugin's service, which does nothing for a capability until it is chosen. */
+    case Candidate = 'candidate';
+
+    /** Whether what fills a contested capability goes on as it was last told, and takes no change. */
+    case GoesOn = 'goes_on';
+
     /** Every bundled setting a plugin declares it will change. */
     case Overrides = 'overrides';
 

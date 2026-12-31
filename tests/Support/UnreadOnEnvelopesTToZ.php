@@ -30,6 +30,10 @@ final readonly class UnreadOnEnvelopesTToZ
             'because' => WhatThisAppDoesNotRead::THE_OPERATORS_OVERLAY,
         ],
         [
+            'path' => 'UpdateEnvelope.watched',
+            'because' => 'What is said of each monitor the outside watcher lost to the update, for `LifecycleEnvelope.watched`\'s reason.',
+        ],
+        [
             'path' => 'UpdateEnvelope.pulled_into',
             'because' => 'Where the container engine keeps what the run pulled, as measured before the pull, or that it could not be measured. A store too full to pull into refuses the update before anything is pulled, and no requirement asks the app to show the measurement (`N1-R17`).',
         ],

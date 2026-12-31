@@ -9,6 +9,7 @@ use Illuminate\View\Component;
 use Modules\Design\Api\WritesItsTaps;
 use Modules\Operator\Internal\ViewModels\APluginInstallAsShown;
 use Modules\Operator\Internal\ViewModels\EnteringASecretAsShown;
+use Modules\Operator\Internal\WhereAStackIs;
 
 use function view;
 
@@ -26,6 +27,7 @@ final class ThePluginsAccount extends Component
     public function __construct(
         public readonly APluginInstallAsShown $install,
         public readonly ?EnteringASecretAsShown $entering,
+        public readonly WhereAStackIs $goes,
     ) {}
 
     public function render(): View

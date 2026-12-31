@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Modules\Kernel\Api\Address;
 use Modules\Kernel\Api\AFill;
 use Modules\Kernel\Api\AFillAgreed;
+use Modules\Kernel\Api\AFilledAlong;
 use Modules\Kernel\Api\AFillTurnedDown;
 use Modules\Kernel\Api\ALeftBehind;
 use Modules\Kernel\Api\ARefusalInItsWords;
@@ -22,6 +23,7 @@ use Modules\Kernel\Api\StackId;
 use Modules\Kernel\Api\StackName;
 use Modules\Kernel\Api\Unfilled;
 use Modules\Kernel\Api\WhatBecameOfTheFill;
+use Modules\Kernel\Api\WhatGoesAlong;
 use Modules\Kernel\Api\WhatNothingFills;
 use Modules\Kernel\Api\WhatStaysBehind;
 use Modules\Kernel\Api\WhatTheChoiceLeaves;
@@ -74,8 +76,11 @@ function whatAStackSaysAFillComesTo(array $changed = [], array $choice = [], arr
         'leaves_behind' => [['capability' => 'media-server', 'kind' => 'accounts', 'said' => 'the accounts the media server holds']],
         'now' => 'plex',
         'setting' => 'media-server=plex',
+        'along' => [['capability' => 'identity-source', 'called' => 'Plex', 'was' => 'Jellyfin']],
         'starts' => [],
+        'starts_called' => [],
         'stops' => [],
+        'stops_called' => [],
         'was' => 'jellyfin',
         ...$choice,
     ];
@@ -100,7 +105,7 @@ function theSameFillWorkedOut(): AFill
         WhatTheChoiceLeaves::of(WhatNothingFills::these(Unfilled::of(ServiceId::called('tdarr'), Capability::called('transcoder'))), WhatStaysBehind::these(ALeftBehind::of(Capability::called('media-server'), 'the accounts the media server holds'))),
         '',
         THE_READING_IS_NAMED,
-    );
+    )->takingAlong(WhatGoesAlong::these(AFilledAlong::of(Capability::called('identity-source'), 'Plex', 'Jellyfin')));
 }
 
 /**
@@ -172,8 +177,14 @@ function whatTheChoiceCameTo(WhatBecameOfTheFill $became): string
                 $behind[] = sprintf('%s (%s)', $left->said(), $left->capability()->named());
             }
 
+            $along = [];
+
+            foreach ($fill->along() as $one) {
+                $along[] = sprintf('%s by %s for %s', $one->capability()->named(), $one->called(), $one->was());
+            }
+
             return new TheWordCarriedOut(sprintf(
-                '%s: %s answers %s, was %s, asked by %s, leaves %s, behind %s, why "%s", named %s%s',
+                '%s: %s answers %s, was %s, asked by %s, leaves %s, behind %s, along %s, why "%s", named %s%s',
                 $fill->wasMade() ? 'made' : 'read',
                 $fill->now()->named(),
                 $fill->capability()->named(),
@@ -181,6 +192,7 @@ function whatTheChoiceCameTo(WhatBecameOfTheFill $became): string
                 theServicesAFillNames($fill->askedBy()),
                 implode('+', $leaving),
                 implode('+', $behind),
+                implode('+', $along),
                 $fill->why(),
                 $fill->agreement(),
                 $fill->signingIn() === '' ? '' : sprintf(', %s', $fill->signingIn()),
@@ -209,7 +221,7 @@ it('reads what a choice would come to, writing nothing', function (): void {
 
     foreach (everyWayOfChoosingAFiller($answered, WhatBecameOfTheFill::fill(theSameFillWorkedOut())) as $which => $build) {
         expect(whatFillingItWouldComeTo($build()))
-            ->toBe(sprintf('read: plex answers media-server, was jellyfin, asked by seerr+bazarr, leaves tdarr loses transcoder, behind the accounts the media server holds (media-server), why "", named %s', THE_READING_IS_NAMED), $which);
+            ->toBe(sprintf('read: plex answers media-server, was jellyfin, asked by seerr+bazarr, leaves tdarr loses transcoder, behind the accounts the media server holds (media-server), along identity-source by Plex for Jellyfin, why "", named %s', THE_READING_IS_NAMED), $which);
     }
 });
 
@@ -223,20 +235,20 @@ it('reads a choice the stack made, with the reason it recorded', function (): vo
         WhatTheChoiceLeaves::of(WhatNothingFills::these(Unfilled::of(ServiceId::called('tdarr'), Capability::called('transcoder'))), WhatStaysBehind::these(ALeftBehind::of(Capability::called('media-server'), 'the accounts the media server holds'))),
         'Plex plays the 4K files',
         THE_READING_IS_NAMED,
-    );
+    )->takingAlong(WhatGoesAlong::these(AFilledAlong::of(Capability::called('identity-source'), 'Plex', 'Jellyfin')));
 
     foreach (everyWayOfChoosingAFiller($answered, WhatBecameOfTheFill::fill($made)) as $which => $build) {
         expect(whatAgreeingCameTo($build()))
-            ->toBe(sprintf('made: plex answers media-server, was jellyfin, asked by seerr+bazarr, leaves tdarr loses transcoder, behind the accounts the media server holds (media-server), why "Plex plays the 4K files", named %s', THE_READING_IS_NAMED), $which);
+            ->toBe(sprintf('made: plex answers media-server, was jellyfin, asked by seerr+bazarr, leaves tdarr loses transcoder, behind the accounts the media server holds (media-server), along identity-source by Plex for Jellyfin, why "Plex plays the 4K files", named %s', THE_READING_IS_NAMED), $which);
     }
 });
 
 it('reads nothing answering now, nothing left unfilled and nothing left behind as answers, absent or null', function (array $choice, array $without): void {
     expect(whatFillingItWouldComeTo(aFillerAnswered(MockResponse::make((string) json_encode(whatAStackSaysAFillComesTo(choice: $choice, without: $without))))))
-        ->toBe(sprintf('read: plex answers media-server, was nothing, asked by seerr+bazarr, leaves , behind , why "", named %s', THE_READING_IS_NAMED));
+        ->toBe(sprintf('read: plex answers media-server, was nothing, asked by seerr+bazarr, leaves , behind , along , why "", named %s', THE_READING_IS_NAMED));
 })->with([
-    'left out' => [['leaves_unfilled' => [], 'leaves_behind' => []], ['was']],
-    'null' => [['leaves_unfilled' => [], 'leaves_behind' => [], 'was' => null, 'why' => null], []],
+    'left out' => [['leaves_unfilled' => [], 'leaves_behind' => [], 'along' => []], ['was']],
+    'null' => [['leaves_unfilled' => [], 'leaves_behind' => [], 'along' => [], 'was' => null, 'why' => null], []],
 ]);
 
 it('reads each refusal of a choice by its code, in words of its own', function (string $code, int $status, string $severity, WhyTheFillWasTurnedDown $why): void {

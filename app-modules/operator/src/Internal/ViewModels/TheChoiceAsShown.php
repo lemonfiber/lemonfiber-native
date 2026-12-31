@@ -19,6 +19,7 @@ final readonly class TheChoiceAsShown
      * @param list<array{by: string, capability: string}> $leaves every service that would lose a capability, with the capability
      * @param list<array{said: string, capability: string}> $behind each kind of thing the part it stops holds that does not carry over, in the stack's words, with the capability that declares it
      * @param string                             $signingIn what it means for inviting and for who signs in now, in the stack's words, or empty
+     * @param list<ALineToSay>                   $along every capability the service chosen fills as well, in the same act
      */
     public function __construct(
         public string $capability,
@@ -29,5 +30,6 @@ final readonly class TheChoiceAsShown
         public array $leaves,
         public array $behind,
         public string $signingIn,
+        public array $along,
     ) {}
 }

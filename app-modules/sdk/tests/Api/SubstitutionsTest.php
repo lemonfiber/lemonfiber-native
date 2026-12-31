@@ -35,7 +35,7 @@ function aChoiceSaying(array $choice): Envelope
         'agreement' => 'a-reading',
         'applied' => false,
         'rehearsed' => false,
-        'substitution' => [...['asked_by' => ['seerr'], 'capability' => 'media-server', 'leaves_unfilled' => [], 'leaves_behind' => [], 'now' => 'plex', 'was' => null], ...$choice],
+        'substitution' => [...['asked_by' => ['seerr'], 'capability' => 'media-server', 'leaves_unfilled' => [], 'leaves_behind' => [], 'along' => [], 'now' => 'plex', 'was' => null], ...$choice],
     ]);
 }
 
@@ -51,6 +51,10 @@ it('refuses a row it cannot read by its position, first or later, in every list'
         'Row 1 of `leaves_behind` in the substitution envelope has no readable `capability`.' => ['leaves_behind' => [$behind, [...$behind, 'capability' => '']]],
         'Row 0 of `leaves_behind` in the substitution envelope has no readable `said`.' => ['leaves_behind' => [[...$behind, 'said' => ' ']]],
         'The substitution envelope has no readable `leaves_behind`' => ['leaves_behind' => null],
+        'The substitution envelope has no readable `along`' => ['along' => null],
+        'Row 0 of `along` in the substitution envelope has no readable `capability`.' => ['along' => ['identity-source']],
+        'Row 1 of `along` in the substitution envelope has no readable `called`.' => ['along' => [['capability' => 'identity-source', 'called' => 'Plex'], ['capability' => 'identity-source', 'called' => ' ']]],
+        'Row 0 of `along` in the substitution envelope has no readable `was`.' => ['along' => [['capability' => 'identity-source', 'called' => 'Plex', 'was' => 3]]],
     ];
 
     foreach ($refused as $message => $choice) {
@@ -123,4 +127,18 @@ it('reads each service a choice did not move and why, and refuses one it cannot 
     foreach (['emby', ['emby'], [['service' => 'emby']], [['because' => 'it never became healthy']]] as $unreadable) {
         expect(static fn(): array => $answer($unreadable))->toThrow(SubstitutionIsUnreadable::class, '`unran`');
     }
+});
+
+it('reads each capability a choice takes along, with what fills it now where one does', function (): void {
+    $read = [];
+
+    foreach (Substitutions::fillIn(aChoiceSaying(['along' => [
+        ['capability' => 'identity-source', 'called' => 'Plex', 'was' => 'Jellyfin'],
+        ['capability' => 'media-info', 'called' => 'Plex', 'was' => null],
+        ['capability' => 'transcoder', 'called' => 'Plex'],
+    ]]))->along() as $one) {
+        $read[] = sprintf('%s|%s|%s', $one->capability()->named(), $one->called(), $one->was());
+    }
+
+    expect($read)->toBe(['identity-source|Plex|Jellyfin', 'media-info|Plex|', 'transcoder|Plex|']);
 });

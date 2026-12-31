@@ -13,7 +13,7 @@ use function trim;
  */
 final readonly class ACapabilityLeftContested
 {
-    private function __construct(private string $capability, private string $by, private PluginLines $claimants) {}
+    private function __construct(private string $capability, private string $by, private PluginLines $claimants, private string $now, private bool $goesOn) {}
 
     /** The contest; a blank capability is refused. */
     public static function over(string $capability, string $by, PluginLines $claimants): self
@@ -22,7 +22,27 @@ final readonly class ACapabilityLeftContested
             throw PluginSaysNothing::about('capability');
         }
 
-        return new self($capability, trim($by), $claimants);
+        return new self($capability, trim($by), $claimants, '', goesOn: false);
+    }
+
+    /** The contest over what this service fills until then, which either stops being asked or goes on as it was last told and takes no change. */
+    public static function filledUntilThen(string $capability, string $by, PluginLines $claimants, string $now, bool $goesOn): self
+    {
+        $contest = self::over($capability, $by, $claimants);
+
+        return new self($contest->capability, $contest->by, $claimants, trim($now), $goesOn);
+    }
+
+    /** The service that fills it until then, by what people call it, or empty where none does. */
+    public function now(): string
+    {
+        return $this->now;
+    }
+
+    /** Whether what fills it goes on as it was last told while nobody chooses, and takes no change. */
+    public function goesOn(): bool
+    {
+        return $this->goesOn;
     }
 
     /** What is asked for. */

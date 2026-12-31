@@ -667,5 +667,25 @@ final readonly class UnreadOnThePluginsEnvelope
             'path' => 'PluginsEnvelope.install.would.declared.secrets[].why',
             'because' => 'As `PluginsEnvelope.installed[].declared.secrets[].why`: an install\'s rehearsal lists no secret from here.',
         ],
+        [
+            'path' => 'PluginsEnvelope.install.contests[].candidates',
+            'because' => 'Every service that can be chosen to fill a contested capability. The claimants are read and drawn, and the choice is made on the Connections screen, which reads who may be chosen from the wiring itself.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.install.contests[].now.service',
+            'because' => 'The id of the service that fills a contested capability until then. It is drawn by what people call it, which is read.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.install.standing_by[].filler.service',
+            'because' => 'The id of the service that goes on filling a capability. It is drawn by what people call it, which is read.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.install.standing_by[].candidate.service',
+            'because' => 'The id of the plugin\'s own service, for `PluginsEnvelope.install.standing_by[].filler.service`\'s reason: the choice is made on the Connections screen, which reads it from the wiring.',
+        ],
+        [
+            'path' => 'PluginsEnvelope.watched',
+            'because' => 'What is said of each monitor the outside watcher lost to a plugin\'s act, for `LifecycleEnvelope.watched`\'s reason.',
+        ],
     ];
 }

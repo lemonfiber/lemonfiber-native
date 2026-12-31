@@ -1,3 +1,4 @@
+@use('Modules\Stacks\Api\AStacksScreen')
 {{-- An install's account: the plugin, every change and proof, every setting
      it overrides and capability it contests, and every recipe in full, each
      value it would send elsewhere with its own switch while it can be agreed
@@ -33,23 +34,49 @@
         <x-operator::note>{{ __('plugins.no_overrides') }}</x-operator::note>
     @endforelse
 
-    {{-- Choosing between the claimants is the Connections screen's. --}}
-    <x-operator::heading>{{ __('plugins.contests') }}</x-operator::heading>
-    @forelse ($install->contests as $contest)
-        <x-operator::entry>
-            <x-operator::emphasis>{{ $contest->capability }}</x-operator::emphasis>
-            @if ($contest->by !== '')
-                <x-operator::note>{{ __('plugins.asked_by', ['by' => $contest->by]) }}</x-operator::note>
-            @endif
-            @forelse ($contest->claimants as $claimant)
-                <x-design::body>{{ __('plugins.claimant', ['claimant' => $claimant]) }}</x-design::body>
-            @empty
-                <x-operator::note>{{ __('plugins.no_claimants') }}</x-operator::note>
-            @endforelse
-        </x-operator::entry>
-    @empty
-        <x-operator::note>{{ __('plugins.no_contests') }}</x-operator::note>
-    @endforelse
+    @if ($install->putBack === null)
+        {{-- Which service does what once it is installed: what it leaves with
+             nothing chosen, then what another service goes on doing. Choosing
+             is the Connections screen's, so each row leads there. An install
+             that was put back changed neither. --}}
+        <x-operator::heading>{{ __('plugins.contests') }}</x-operator::heading>
+        @forelse ($install->contests as $contest)
+            <x-operator::entry>
+                <x-operator::emphasis>{{ $contest->capability }}</x-operator::emphasis>
+                @if ($contest->by !== '')
+                    <x-operator::note>{{ __('plugins.asked_by', ['by' => $contest->by]) }}</x-operator::note>
+                @endif
+                @if ($contest->fares !== null)
+                    <x-design::body>{{ __($contest->fares->key, $contest->fares->filling) }}</x-design::body>
+                @endif
+                @if ($contest->reachesNothing)
+                    <x-design::body>{{ __('plugins.reaches_nothing', ['by' => $contest->by]) }}</x-design::body>
+                @endif
+                @forelse ($contest->claimants as $claimant)
+                    <x-design::body>{{ __('plugins.claimant', ['claimant' => $claimant]) }}</x-design::body>
+                @empty
+                    <x-operator::note>{{ __('plugins.no_claimants') }}</x-operator::note>
+                @endforelse
+                <x-operator::quiet-action :label="__('plugins.where_to_choose')" :answers-to="__('plugins.where_to_choose_for', ['capability' => $contest->capability])" :goes="$goes->to(AStacksScreen::Wiring)" />
+            </x-operator::entry>
+        @empty
+            <x-operator::note>{{ __('plugins.no_contests') }}</x-operator::note>
+        @endforelse
+
+        <x-operator::heading>{{ __('plugins.still_filled') }}</x-operator::heading>
+        @forelse ($install->stillFilled as $filled)
+            <x-operator::entry>
+                <x-operator::emphasis>{{ $filled->capability }}</x-operator::emphasis>
+                <x-design::body>{{ __($filled->said->key, $filled->said->filling) }}</x-design::body>
+                @if ($filled->runs !== null)
+                    <x-design::body>{{ __($filled->runs->key, $filled->runs->filling) }}</x-design::body>
+                @endif
+                <x-operator::quiet-action :label="__('plugins.where_to_choose')" :answers-to="__('plugins.where_to_choose_for', ['capability' => $filled->capability])" :goes="$goes->to(AStacksScreen::Wiring)" />
+            </x-operator::entry>
+        @empty
+            <x-operator::note>{{ __('plugins.none_still_filled') }}</x-operator::note>
+        @endforelse
+    @endif
 
     <x-operator::shapes-taken :shapes="$install->taking" :approvable="$install->agreeable" approving="approve" />
 

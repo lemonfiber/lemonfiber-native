@@ -519,6 +519,34 @@ final readonly class UnreadOnEnvelopesMToS
             'because' => 'The parts a choice of filler would take out of its form, for `SubstitutionEnvelope.substitution.starts`\'s reason.',
         ],
         [
+            'path' => 'SubstitutionEnvelope.substitution.starts_called',
+            'because' => 'What people call the parts a choice of filler would start, for `SubstitutionEnvelope.substitution.starts`\'s reason.',
+        ],
+        [
+            'path' => 'SubstitutionEnvelope.substitution.stops_called',
+            'because' => 'What people call the parts a choice of filler would stop, for `SubstitutionEnvelope.substitution.starts`\'s reason.',
+        ],
+        [
+            'path' => 'SubstitutionEnvelope.created_again',
+            'because' => 'Each stopped part a choice of filler starts whose container is created again first, for `LifecycleEnvelope.created_again`\'s reason. A part it could not start is read off `SubstitutionEnvelope.unran`.',
+        ],
+        [
+            'path' => 'SubstitutionEnvelope.watched',
+            'because' => 'What is said of each monitor the outside watcher lost to the choice, or why it kept one back, for `LifecycleEnvelope.watched`\'s reason.',
+        ],
+        [
+            'path' => 'ResetEnvelope.watched',
+            'because' => 'What is said of each monitor the outside watcher lost to the reset, for `LifecycleEnvelope.watched`\'s reason.',
+        ],
+        [
+            'path' => 'SettingsEnvelope.watched',
+            'because' => 'What is said of each monitor the outside watcher lost to a changed setting, for `LifecycleEnvelope.watched`\'s reason.',
+        ],
+        [
+            'path' => 'StoredEnvelope.agreement',
+            'because' => 'The name of the listing where Docker did not say whether a service runs, which a removal going on without that answer gives back. This app sends no such removal, so one the stack turns down for it stays turned down, in the stack\'s words.',
+        ],
+        [
             'path' => 'SubtitleFlagEnvelope.rehearsed',
             'because' => WhatThisAppDoesNotRead::NEVER_ASKED_FOR_A_REHEARSAL,
         ],

@@ -8,6 +8,7 @@ use function is_array;
 
 use Modules\Kernel\Api\ACapabilityLeftContested;
 use Modules\Kernel\Api\ACapabilityLeftUnfilled;
+use Modules\Kernel\Api\ACapabilityStillFilled;
 use Modules\Kernel\Api\AChangeAndWhy;
 use Modules\Kernel\Api\AChangePutBack;
 use Modules\Kernel\Api\ACredentialGrant;
@@ -36,12 +37,14 @@ use Modules\Kernel\Api\ASettingItOverrides;
 use Modules\Kernel\Api\AShapeTaken;
 use Modules\Kernel\Api\ASourceAsked;
 use Modules\Kernel\Api\AValueItCarries;
+use Modules\Kernel\Api\Capability;
 use Modules\Kernel\Api\ChangesAndWhy;
 use Modules\Kernel\Api\HowItsSourceStands;
 use Modules\Kernel\Api\PluginLines;
 use Modules\Kernel\Api\ServiceId;
 use Modules\Kernel\Api\TheAnswersOutOfContract;
 use Modules\Kernel\Api\TheCapabilitiesLeftUnfilled;
+use Modules\Kernel\Api\TheCapabilitiesStillFilled;
 use Modules\Kernel\Api\TheContestsLeft;
 use Modules\Kernel\Api\TheCredentialGrants;
 use Modules\Kernel\Api\TheFilesReshipped;
@@ -73,6 +76,7 @@ use Modules\Kernel\Api\WhatTheChecksMade;
 use Modules\Kernel\Api\WhatVouchesForAPlugin;
 use Modules\Kernel\Api\WhatWentBack;
 use Modules\Kernel\Api\WhenARecipeRuns;
+use Modules\Kernel\Api\WhetherAFillerRuns;
 use Modules\Kernel\Api\WhetherAGrantCrosses;
 use Modules\Kernel\Api\WhetherItWasRehearsed;
 
@@ -196,7 +200,8 @@ final readonly class APluginAsItArrives
             'recorded' => false,
             'changes' => [['path' => '/srv/lemonfiber/plugins/tdarr/plugin.toml', 'puts' => 'document', 'placeholders' => []]],
             'proofs' => [['proof' => 'answers', 'establishes' => 'It answers on its port', 'asks' => 'GET /api/status', 'why' => 'A service that does not answer is not running', 'of' => 'tdarr']],
-            'contests' => [['capability' => 'transcode', 'by' => 'sonarr', 'claimants' => ['tdarr', 'unmanic']]],
+            'contests' => [['capability' => 'transcode', 'by' => 'sonarr', 'claimants' => ['tdarr', 'unmanic'], 'candidates' => [['service' => 'tdarr', 'called' => 'Tdarr'], ['service' => 'unmanic', 'called' => 'Unmanic']], 'now' => ['service' => 'unmanic', 'called' => 'Unmanic'], 'goes_on' => false]],
+            'standing_by' => [['capability' => 'media-info', 'filler' => ['service' => 'mediainfo', 'called' => 'MediaInfo'], 'candidate' => ['service' => 'tdarr', 'called' => 'Tdarr'], 'running' => false]],
             'overrides' => [['setting' => 'sonarr.rename', 'why' => 'Tdarr renames what it transcodes']],
             'asks' => [['by' => 'tdarr', 'origin' => ['origin' => 'plugin', 'named' => 'tdarr'], 'reaches' => ['how' => 'asked', 'capability' => 'media-server', 'services' => ['jellyfin'], 'settled' => ['settled' => 'outright'], 'origins' => ['jellyfin' => ['origin' => 'bundled']]]]],
             'recipes_ran' => [],
@@ -546,7 +551,7 @@ final readonly class APluginAsItArrives
                     TheGrantsAsked::these(),
                     TheUpstreamsWritten::these(),
                     TheServicesWaiting::none(),
-                ),
+                )->leavingFilled(self::stillFilled()),
                 proofs: TheProofs::these(self::proof(WhatAProofCameTo::notAsked())),
                 checks: WhatTheChecksMade::notAsked(),
             ),
@@ -598,7 +603,7 @@ final readonly class APluginAsItArrives
         return APluginInstall::reported(
             self::held(),
             recorded: false,
-            changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), self::theGuard(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none()),
+            changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), self::theGuard(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none())->leavingFilled(self::stillFilled()),
             proofs: TheProofs::these(self::proof(WhatAProofCameTo::notAsked())),
             checks: WhatTheChecksMade::notAsked(),
         );
@@ -650,7 +655,7 @@ final readonly class APluginAsItArrives
             APluginInstall::reported(
                 self::held(),
                 recorded: false,
-                changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), $waiting ?? self::tdarrWaiting()),
+                changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), $waiting ?? self::tdarrWaiting())->leavingFilled(self::stillFilled()),
                 proofs: TheProofs::these(self::proof(WhatAProofCameTo::notAsked())),
                 checks: WhatTheChecksMade::notAsked(),
             ),
@@ -683,7 +688,7 @@ final readonly class APluginAsItArrives
             APluginInstall::reported(
                 self::held(),
                 recorded: true,
-                changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none()),
+                changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none())->leavingFilled(self::stillFilled()),
                 proofs: TheProofs::these(self::proof(WhatAProofCameTo::passed())),
                 checks: WhatTheChecksMade::of(PluginLines::none(), PluginLines::none()),
                 secured: 'gluetun, restarted to take it up',
@@ -749,7 +754,7 @@ final readonly class APluginAsItArrives
         return APluginInstall::reported(
             self::held(),
             recorded: false,
-            changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none())->restarting(PluginLines::under('restarts', ...$services)),
+            changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none())->leavingFilled(self::stillFilled())->restarting(PluginLines::under('restarts', ...$services)),
             proofs: TheProofs::these(self::proof(WhatAProofCameTo::notAsked())),
             checks: WhatTheChecksMade::notAsked(),
         );
@@ -760,7 +765,7 @@ final readonly class APluginAsItArrives
         return APluginInstall::reported(
             self::held(),
             recorded: false,
-            changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(AnAdapterWritingItsUpstream::by('tdarr-adapter', 'tdarr', '/upstream')), TheServicesWaiting::none()),
+            changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(AnAdapterWritingItsUpstream::by('tdarr-adapter', 'tdarr', '/upstream')), TheServicesWaiting::none())->leavingFilled(self::stillFilled()),
             proofs: TheProofs::these(self::proof(WhatAProofCameTo::notAsked())),
             checks: WhatTheChecksMade::notAsked(),
         );
@@ -774,7 +779,7 @@ final readonly class APluginAsItArrives
             recorded: false,
             changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(
                 AGrantAsked::of(ACredentialGrant::of(APluginId::called('tdarr'), 'plex.token', ServiceId::called('plex'), 'library-scan', AMomentAsWritten::inSeconds(''))->askedBy(ServiceId::called('tdarr-node'))->standing($standing), self::GRANT_APPROVAL),
-            ), TheUpstreamsWritten::these(), TheServicesWaiting::none())->ending(self::theGrantsEnded()),
+            ), TheUpstreamsWritten::these(), TheServicesWaiting::none())->leavingFilled(self::stillFilled())->ending(self::theGrantsEnded()),
             proofs: TheProofs::these(self::proof(WhatAProofCameTo::notAsked())),
             checks: WhatTheChecksMade::notAsked(),
         );
@@ -822,7 +827,7 @@ final readonly class APluginAsItArrives
         return APluginInstall::reported(
             $would,
             recorded: true,
-            changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none()),
+            changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none())->leavingFilled(self::stillFilled()),
             proofs: TheProofs::these(self::proof(WhatAProofCameTo::passed())),
             checks: WhatTheChecksMade::of(PluginLines::none(), PluginLines::none()),
         );
@@ -833,7 +838,7 @@ final readonly class APluginAsItArrives
         return APluginInstall::reported(
             $would,
             recorded: false,
-            changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none()),
+            changing: WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none())->leavingFilled(self::stillFilled()),
             proofs: TheProofs::these(self::proof(WhatAProofCameTo::notAsked())),
             checks: WhatTheChecksMade::notAsked(),
         );
@@ -843,7 +848,7 @@ final readonly class APluginAsItArrives
     {
         return APluginInstall::putBack(
             self::held(),
-            WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none()),
+            WhatAnInstallChanges::these(self::changes(), self::contests(), self::overrides(), TheShapesTaken::these(), TheGrantsAsked::these(), TheUpstreamsWritten::these(), TheServicesWaiting::none())->leavingFilled(self::stillFilled()),
             TheProofs::these(self::proof(WhatAProofCameTo::failed(PluginLines::under('faults', 'It answered 502')))),
             WhatTheChecksMade::notAsked(),
             ARunPutBack::reported(
@@ -867,7 +872,12 @@ final readonly class APluginAsItArrives
 
     private static function contests(): TheContestsLeft
     {
-        return TheContestsLeft::these(ACapabilityLeftContested::over('transcode', 'sonarr', PluginLines::under('claimants', 'tdarr', 'unmanic')));
+        return TheContestsLeft::these(ACapabilityLeftContested::filledUntilThen('transcode', 'sonarr', PluginLines::under('claimants', 'tdarr', 'unmanic'), 'Unmanic', goesOn: false));
+    }
+
+    private static function stillFilled(): TheCapabilitiesStillFilled
+    {
+        return TheCapabilitiesStillFilled::these(ACapabilityStillFilled::by(Capability::called('media-info'), 'MediaInfo', 'Tdarr', WhetherAFillerRuns::DoesNotRun));
     }
 
     private static function overrides(): TheSettingsItOverrides

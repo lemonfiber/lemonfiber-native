@@ -32,7 +32,6 @@ use Modules\Kernel\Api\WhenARecipeRuns;
 use Modules\Operator\Internal\AsText;
 use Modules\Operator\Internal\TheNamesOfYours;
 use Modules\Operator\Internal\ViewModels\AChangeAndWhyAsShown;
-use Modules\Operator\Internal\ViewModels\AContestAsShown;
 use Modules\Operator\Internal\ViewModels\AGrantAskedAsShown;
 use Modules\Operator\Internal\ViewModels\AnAnswerOutOfContractAsShown;
 use Modules\Operator\Internal\ViewModels\AnImageAsShown;
@@ -124,12 +123,7 @@ final readonly class HowAPluginAccountReads
             $overrides[] = new AChangeAndWhyAsShown(target: $override->setting(), because: $override->why());
         }
 
-        $contests = [];
-
-        foreach ($install->contests() as $contest) {
-            $contests[] = new AContestAsShown(capability: $contest->capability(), by: $contest->by(), claimants: $this->lines($contest->claimants()));
-        }
-
+        $fillers = new HowTheFillersFareReads();
         $approvals = $this->lines($install->approvals());
         $taking = [];
 
@@ -154,7 +148,8 @@ final readonly class HowAPluginAccountReads
             changes: $changes,
             proofs: $proofs,
             overrides: $overrides,
-            contests: $contests,
+            contests: $fillers->contests($install->contests(), $install->isAReading()),
+            stillFilled: $fillers->stillFilled($install->changing()->stillFilled()),
             taking: $taking,
             granting: $this->granting($install->granting(), $approvals, $approved),
             sharing: $this->sharing($install->changing()->sharing()),
