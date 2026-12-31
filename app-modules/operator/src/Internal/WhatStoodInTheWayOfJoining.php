@@ -71,9 +71,13 @@ enum WhatStoodInTheWayOfJoining: string
         };
     }
 
-    /** The key for what stood in the way. */
+    /** The key for what stood in the way; a name and password not accepted are said as the sign-in screen says them. */
     public function said(): string
     {
+        if ($this === self::Refused) {
+            return HowTheSignInWent::ThePairWasRefused->said();
+        }
+
         return $this->isTheHouseOutOfReach() ? InTheConnectionCatalogue::forTheHouseholdUnder($this->value)->said() : InTheWayInsWords::said($this->value);
     }
 
@@ -82,6 +86,10 @@ enum WhatStoodInTheWayOfJoining: string
     {
         if ($this->isTheHouseOutOfReach()) {
             return InTheConnectionCatalogue::forTheHouseholdUnder($this->value)->remedy();
+        }
+
+        if ($this === self::Refused) {
+            return HowTheSignInWent::ThePairWasRefused->remedy();
         }
 
         return $this === self::NotTheHouse ? InTheWayInsWords::askingForANewInvitation() : InTheWayInsWords::remedy($this->value);

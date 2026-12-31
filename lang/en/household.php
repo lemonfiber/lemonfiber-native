@@ -314,8 +314,6 @@ return [
         'your_name' => 'Your name',
         'your_password' => 'Your password',
         'sign_in' => 'Sign in',
-        'refused' => 'That name and password did not match.',
-        'refused_action' => 'Check both, and try again.',
         'too_many_attempts' => 'Too many tries for now.',
         'too_many_attempts_action' => 'Wait a little, then try once more.',
         'not_permitted' => 'This phone is not letting this app look for your house.',

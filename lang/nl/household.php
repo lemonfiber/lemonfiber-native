@@ -302,8 +302,6 @@ return [
         'your_name' => 'Je naam',
         'your_password' => 'Je wachtwoord',
         'sign_in' => 'Inloggen',
-        'refused' => 'Die naam en dat wachtwoord horen niet bij elkaar.',
-        'refused_action' => 'Controleer ze allebei en probeer het opnieuw.',
         'too_many_attempts' => 'Even te veel pogingen.',
         'too_many_attempts_action' => 'Wacht even en probeer het dan nog één keer.',
         'not_permitted' => 'Deze telefoon laat deze app niet naar je huis zoeken.',

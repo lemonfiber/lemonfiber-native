@@ -118,7 +118,7 @@ return [
     'password_was_refused' => 'Deze stack heeft dat wachtwoord niet geaccepteerd.',
     'password_was_refused_action' => 'Controleer het en typ het opnieuw.',
     'pair_was_refused' => 'Die naam en dat wachtwoord werden niet herkend.',
-    'pair_was_refused_action' => 'Probeer ze opnieuw. De stack zegt niet welke van de twee hij niet herkende.',
+    'pair_was_refused_action' => 'Controleer ze en probeer het opnieuw. Weet je beide zeker, wacht dan een paar minuten en probeer het nog eens, of vraag het aan degene die je heeft uitgenodigd.',
     'no_store_for_a_session' => 'Deze telefoon heeft geen plek om een sessie te bewaren.',
     'no_store_for_a_session_action' => 'Je bent niet aangemeld. Een telefoon met een schermvergrendeling heeft die plek wel; stel er een in en probeer het opnieuw.',
     'session_would_not_keep' => 'Deze telefoon liet de app de sessie niet bewaren.',
